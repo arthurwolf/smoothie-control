@@ -3,7 +3,7 @@
 ## Private repository setup (2026-10-14)
 - [x] Inventory source, research data and local configuration; define exclusions without deleting local files.
 - [x] Initialize the repository and review staged source/documentation: 468 files, 2.7 MB, no credential-signature matches or research data; preserve existing whitespace diagnostics without unrelated edits.
-- [ ] In progress: create the private GitHub repository under Arthur's account, push the initial commit and verify visibility and matching history.
+- [x] Create `arthurwolf/smoothie-control`, push the initial import to `main`, and verify GitHub visibility is PRIVATE, owner is `arthurwolf`, and local/remote commit hashes match. Research data remains local and ignored.
 
 - [x] 1 Scaffold dirs, SCHEMA.md, merge tool (tools/merge.ts), viewer (index.html/viewer.js/viewer.css), viewer check (tools/verify-viewer.ts: 31/31 pass on 43 graphs)
 - [x] 2 Pilot: 2 interfaces (Prusa MK3S, Smoothieware GLCD) validated
