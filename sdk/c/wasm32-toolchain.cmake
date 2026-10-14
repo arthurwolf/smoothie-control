@@ -1,0 +1,8 @@
+# Unexecuted source configuration. Clang and wasm-ld versions require later qualification.
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR wasm32)
+set(CMAKE_C_COMPILER clang)
+set(CMAKE_C_COMPILER_TARGET wasm32-unknown-unknown)
+set(CMAKE_CXX_COMPILER clang++)
+set(CMAKE_CXX_COMPILER_TARGET wasm32-unknown-unknown)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)

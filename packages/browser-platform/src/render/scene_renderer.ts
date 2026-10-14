@@ -1,0 +1,55 @@
+import type { RenderFrame, Result, ScError, ThemeTokens } from '@smoothie-control/contracts';
+import { success, failure, boundary_error } from '../result';
+import { NodeReconciler } from './node_reconciler';
+import { apply_accessibility, sync_focus } from './accessibility_bridge';
+import { draw_primitives } from './canvas_primitives';
+import type { AssetCache, DecodedAsset } from './asset_cache';
+/** Paint exactly core geometry; no browser layout, binding or navigation interpretation. */
+export class SceneRenderer {
+ private reconciler:NodeReconciler;private frame?:RenderFrame;private visible=true;private disposed=false;
+ constructor(private readonly surface:HTMLElement,private readonly assets:AssetCache,private theme:ThemeTokens,private readonly report:(error:ScError)=>void,private readonly max_nodes=1024,private readonly max_draw=4096,private readonly max_canvas_pixels=16*1024*1024){this.reconciler=new NodeReconciler(surface.ownerDocument,error=>this.report(boundary_error(error,'Release scene node')));surface.tabIndex=0;surface.setAttribute('aria-label','Interface content');surface.style.position='relative';surface.style.overflow='hidden';}
+ set_theme(theme:ThemeTokens):void{this.theme=theme;if(this.frame)this.paint(this.frame);}
+ set_visible(visible:boolean):void{this.visible=visible;if(visible&&this.frame)this.paint(this.frame);}
+ render(frame:RenderFrame):Result<void>{
+  if(this.disposed)return failure('disposed','Scene renderer is closed.',false);
+  if(this.frame&&frame.revision<this.frame.revision)return success(undefined);
+  if(frame.nodes.length>this.max_nodes||frame.nodes.some(node=>[node.bounds.x,node.bounds.y,node.bounds.width,node.bounds.height,node.clip.x,node.clip.y,node.clip.width,node.clip.height].some(value=>!Number.isFinite(value))))return failure('render_limit','Scene geometry or node limit is invalid.',false);
+  const scale=Math.min(4,Math.max(1,frame.viewport.scale));const canvas_pixels=frame.nodes.filter(node=>node.kind==='canvas').reduce((total,node)=>total+Math.ceil(node.bounds.width*scale)*Math.ceil(node.bounds.height*scale),0);if(!Number.isFinite(canvas_pixels)||canvas_pixels>this.max_canvas_pixels||!Number.isFinite(frame.viewport.width)||!Number.isFinite(frame.viewport.height)||frame.viewport.width<0||frame.viewport.height<0||frame.nodes.some(node=>node.bounds.width<0||node.bounds.height<0))return failure('canvas_memory_limit','Scene backing dimensions exceed host bounds.',false);
+  if(frame.theme_tokens)this.theme=frame.theme_tokens;this.frame=frame;if(this.visible)this.paint(frame);return success(undefined);
+ }
+ private paint(frame:RenderFrame):void{
+  const surface=this.surface;surface.style.setProperty('--runtime-focus',this.theme.focus.color);surface.style.setProperty('--runtime-focus-width',`${this.theme.focus.width}px`);surface.style.backgroundColor=this.theme.colors.background??'transparent';surface.style.width=`${frame.viewport.width}px`;surface.style.height=`${frame.viewport.height}px`;surface.style.clipPath=frame.viewport.shape==='round'?`circle(${Math.min(frame.viewport.width,frame.viewport.height)/2}px at 50% 50%)`:'none';
+  this.reconciler.reconcile(frame.nodes,surface);
+  for(const node of frame.nodes){const resource=this.reconciler.nodes.get(node.id);if(!resource)continue;const element=resource.element;const {bounds,clip,style}=node;
+   Object.assign(element.style,{position:'absolute',left:`${bounds.x}px`,top:`${bounds.y}px`,width:`${Math.max(0,bounds.width)}px`,height:`${Math.max(0,bounds.height)}px`,boxSizing:'border-box',overflow:'hidden',margin:'0',whiteSpace:'pre-wrap',overflowWrap:'anywhere',color:style.foreground??this.theme.colors.foreground??'inherit',backgroundColor:style.background??'transparent',borderColor:style.border_color??'transparent',borderWidth:`${style.border_width??0}px`,borderStyle:'solid',borderRadius:`${style.radius??0}px`,opacity:String(style.opacity??1),clipPath:`inset(${Math.max(0,clip.y-bounds.y)}px ${Math.max(0,bounds.x+bounds.width-clip.x-clip.width)}px ${Math.max(0,bounds.y+bounds.height-clip.y-clip.height)}px ${Math.max(0,clip.x-bounds.x)}px)`});
+   const text_style=this.theme.text[style.text_role??'body']??{size:16,weight:400,line_height:1.4};element.style.font=`${text_style.weight} ${text_style.size}px/${text_style.line_height} system-ui,sans-serif`;
+   apply_accessibility(element,node);
+   if(node.kind==='text_input'||node.kind==='number_input'){const input=element as HTMLInputElement;if(input!==surface.ownerDocument.activeElement)input.value=node.interaction.unknown?'':node.text??String(node.value??'');input.placeholder=node.placeholder??'';if(node.max_length!==undefined)input.maxLength=node.max_length;else input.removeAttribute('maxlength');for(const name of ['min','max','step'] as const){const value=node[name];if(value===undefined)input.removeAttribute(name);else input.setAttribute(name,String(value));}}
+   else if(node.kind==='list'){element.replaceChildren();if(node.selected_key!==undefined)element.setAttribute('aria-activedescendant',`runtime-option-${encodeURIComponent(node.id)}-${encodeURIComponent(node.selected_key)}`);else element.removeAttribute('aria-activedescendant');for(const item_data of (node.list_items??[])){const item=surface.ownerDocument.createElement('div');item.setAttribute('role','option');item.dataset.itemKey=item_data.key;item.id=`runtime-option-${encodeURIComponent(node.id)}-${encodeURIComponent(item_data.key)}`;item.setAttribute('aria-selected',String(node.selected_key===item_data.key));item.textContent=item_data.text;element.append(item);}}
+   else if(!['image','icon','canvas'].includes(node.kind))element.textContent=node.interaction.unknown?'Unknown':node.text??(node.value===null||node.value===undefined?'':String(node.value));
+   if(node.asset){const asset_key=node.asset.package_revision+'\0'+node.asset.path;if(resource.asset_key!==asset_key){resource.generation++;resource.release_assets();resource.asset_key=asset_key;const generation=resource.generation;
+    void this.assets.acquire(node.asset).then(result=>{if(!result.ok){if(!this.disposed&&generation===resource.generation){resource.asset_key=undefined;this.report(result.error);}return;}if(this.disposed||generation!==resource.generation){result.value.release();return;}resource.release_assets=result.value.release;const image=element instanceof HTMLImageElement?element:surface.ownerDocument.createElement('img');image.src=result.value.asset.url;image.alt=element instanceof HTMLImageElement?node.a11y.label:'';if(!(element instanceof HTMLImageElement)){image.className='runtime-button-image';element.prepend(image);resource.image=image;}}).catch(()=>this.report({code:'image_failure',message:'Package image could not be displayed.',retryable:true}));
+   }else if(resource.image&&!resource.image.isConnected)element.prepend(resource.image);}else if(resource.asset_key){resource.generation++;resource.release_assets();resource.asset_key=undefined;resource.image?.remove();resource.image=undefined;resource.release_assets=()=>undefined;}
+   if(node.kind==='canvas')this.draw_canvas(resource.element as HTMLCanvasElement,node.draw??[],frame);
+  }
+  sync_focus(surface,frame,new Map([...this.reconciler.nodes].map(([id,resource])=>[id,resource.element])));
+ }
+ private draw_canvas(canvas:HTMLCanvasElement,primitives:NonNullable<RenderFrame['nodes'][number]['draw']>,frame:RenderFrame):void{
+  const node=frame.nodes.find(item=>this.reconciler.nodes.get(item.id)?.element===canvas);if(!node)return;
+  const resource=this.reconciler.nodes.get(node.id);if(!resource)return;resource.draw_generation++;const owned_generation=resource.draw_generation;resource.release_draw_assets();resource.release_draw_assets=()=>undefined;
+  const ratio=Math.min(4,Math.max(1,frame.viewport.scale));canvas.width=Math.ceil(Math.max(0,node.bounds.width)*ratio);canvas.height=Math.ceil(Math.max(0,node.bounds.height)*ratio);const context=canvas.getContext('2d');if(!context)return;
+  context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,node.bounds.width,node.bounds.height);
+  const images=new Map<string,DecodedAsset>();const releases:(()=>void)[]=[];const generation=frame.revision;
+  const paint=():void=>{if(this.disposed||this.frame?.revision!==generation)return;context.clearRect(0,0,node.bounds.width,node.bounds.height);const result=draw_primitives({context,primitives,theme:this.theme,max_primitives:this.max_draw,image:path=>images.get(path)?.image});if(!result.ok)this.report(result.error);};paint();
+  const revision=node.asset?.package_revision; // draw images are scoped by the active frame package, supplied below by set_package_revision.
+  const package_revision=revision??this.package_revision;
+  const paths=[...new Set(primitives.flatMap(primitive=>primitive.kind==='image'?[primitive.asset]:[]))];
+  if(!package_revision||!paths.length)return;
+  resource.release_draw_assets=()=>{for(const release of releases)release();releases.length=0;images.clear();};
+  for(const path of paths)void this.assets.acquire({package_revision,path}).then(result=>{if(!result.ok){this.report(result.error);return;}if(this.disposed||this.frame?.revision!==generation||resource.draw_generation!==owned_generation){result.value.release();return;}releases.push(result.value.release);images.set(path,result.value.asset);paint();}).catch(()=>this.report({code:'canvas_asset',message:'Canvas image could not be decoded.',retryable:true}));
+ }
+ private package_revision?:string;
+ set_package_revision(revision:string):void{this.package_revision=revision;}
+ current_frame():RenderFrame|undefined{return this.frame;}
+ dispose():void{if(this.disposed)return;this.disposed=true;this.reconciler.dispose();this.frame=undefined;this.surface.removeAttribute('aria-label');}
+}

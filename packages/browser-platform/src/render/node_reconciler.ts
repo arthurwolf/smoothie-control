@@ -1,0 +1,39 @@
+import type { RenderNode } from '@smoothie-control/contracts';
+export interface NodeResource {
+ readonly kind:RenderNode['kind'];readonly element:HTMLElement;
+ generation:number;draw_generation:number;release_draw_assets:()=>void;
+ asset_key?:string;image?:HTMLImageElement;release_assets:()=>void;
+}
+/** Stable ID/kind reconciliation releases replaced resources before detaching elements. */
+export class NodeReconciler {
+ readonly nodes=new Map<string,NodeResource>();
+ constructor(private readonly document:Document,private readonly report:(error:unknown)=>void=()=>undefined){}
+ private retire(resource:NodeResource):void{
+  resource.generation++;resource.draw_generation++;
+  for(const release of [resource.release_assets,resource.release_draw_assets,()=>resource.element.remove()]){
+   try{release();}catch(error){this.report(error);}
+  }
+ }
+ reconcile(frame_nodes:readonly RenderNode[],surface:HTMLElement):void{
+  const live=new Set(frame_nodes.map(node=>node.id));
+  for(const [id,resource]of this.nodes){if(live.has(id))continue;this.nodes.delete(id);this.retire(resource);}
+  for(const [index,node]of frame_nodes.entries()){
+   let resource=this.nodes.get(node.id);
+   if(resource?.kind!==node.kind){
+    if(resource){this.nodes.delete(node.id);this.retire(resource);}
+    resource=this.create(node);this.nodes.set(node.id,resource);
+   }
+   const positioned=surface.children.item(index);
+   // Moving an already positioned focused input can blur it in some engines.
+   if(positioned!==resource.element)surface.insertBefore(resource.element,positioned);
+  }
+ }
+ private create(node:RenderNode):NodeResource{
+  const tag=node.kind==='button'||node.kind==='toggle'?'button':node.kind==='text_input'||node.kind==='number_input'?'input':node.kind==='canvas'?'canvas':node.kind==='image'||node.kind==='icon'?'img':'div';
+  const element=this.document.createElement(tag);element.dataset.nodeId=node.id;
+  if(tag==='button')(element as HTMLButtonElement).type='button';
+  if(tag==='input')(element as HTMLInputElement).type=node.kind==='number_input'?'number':'text';
+  return {kind:node.kind,element,generation:0,draw_generation:0,release_draw_assets:()=>undefined,release_assets:()=>undefined};
+ }
+ dispose():void{const resources=[...this.nodes.values()];this.nodes.clear();for(const resource of resources)this.retire(resource);}
+}

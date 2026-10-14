@@ -1,0 +1,17 @@
+import type {AssetReference,Length,MeasurementPort,NodeDefinition,ScError,ThemeTokens} from "@smoothie-control/contracts";
+import {scalar_text} from "../state/number_format.ts";
+import {padding,snap} from "./geometry.ts";
+export interface Size {readonly width:number;readonly height:number}
+export interface MeasuredNode {readonly node:NodeDefinition;readonly size:Size;readonly children:readonly MeasuredNode[]}
+/** Resolve dimensions only against a definite parent axis. */
+export function resolve_length(value:Length|undefined,available:number|undefined,fallback:number):number{if(typeof value==="number")return value;if(value&&typeof value==="object")return available===undefined?fallback:available*value.percent/100;return fallback;}
+/** Pure recursive measurement; ports cannot mutate runtime state. */
+export function measure_tree(args:{node:NodeDefinition;available:Size;theme:ThemeTokens;port:MeasurementPort;package_revision:string;generation:number;diagnostics:ScError[]}):MeasuredNode{
+ const {node,available,theme,port,package_revision,generation,diagnostics}=args;const p=padding(node.layout?.padding),gap=node.layout?.gap??0;const inner={width:Math.max(0,resolve_length(node.layout?.width,available.width,available.width)-p.left-p.right),height:Math.max(0,resolve_length(node.layout?.height,available.height,available.height)-p.top-p.bottom)};let width=0,height=0;
+ const children=(node.children??[]).map(child=>measure_tree({...args,node:child,available:inner}));
+ if(node.text!==undefined||node.kind==="value"||node.kind==="text_input"||node.kind==="number_input"){const text=node.text??(node.value===undefined||node.value===null?"":scalar_text(node.value)??"Unknown");const metric=port.measure_text({text,text_role:node.style?.text_role??"body",max_width:inner.width,theme_id:theme.id,generation});if(metric.ok&&[metric.value.width,metric.value.height,metric.value.baseline].every(n=>Number.isFinite(n)&&n>=0&&n<=16777216)){width=metric.value.width;height=metric.value.height;}else diagnostics.push({code:"measurement_failed",message:`Text metric unavailable for ${node.id}`,retryable:false});}
+ if(!node.asset&&(node.kind==="image"||node.kind==="icon")){width=32;height=32;diagnostics.push({code:"measurement_failed",message:`Asset reference unavailable for ${node.id}`,retryable:false});}
+ if(node.asset){const reference:AssetReference={package_revision,path:node.asset};const metric=port.measure_asset(reference);width=32;height=32;if(metric.ok&&[metric.value.width,metric.value.height].every(n=>Number.isFinite(n)&&n>0&&n<=16777216)){width=metric.value.width;height=metric.value.height;}else diagnostics.push({code:"measurement_failed",message:`Asset metric unavailable for ${node.id}`,retryable:false});}
+ if(children.length){const row=node.layout?.direction==="row";width=Math.max(width,row?children.reduce((n,c)=>n+c.size.width,0)+gap*(children.length-1):children.reduce((n,c)=>Math.max(n,c.size.width),0));height=Math.max(height,row?children.reduce((n,c)=>Math.max(n,c.size.height),0):children.reduce((n,c)=>n+c.size.height,0)+gap*(children.length-1));}
+ width+=p.left+p.right;height+=p.top+p.bottom;const l=node.layout;return {node,size:{width:snap(Math.max(l?.min_width??0,Math.min(l?.max_width??16777216,resolve_length(l?.width,available.width,width)))),height:snap(Math.max(l?.min_height??0,Math.min(l?.max_height??16777216,resolve_length(l?.height,available.height,height))))},children};
+}

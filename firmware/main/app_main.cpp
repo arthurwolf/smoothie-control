@@ -1,0 +1,33 @@
+#include "composition.hpp"
+#include <esp_log.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+namespace {[[noreturn]] void retain_faulted_owners(){for(;;)vTaskDelay(pdMS_TO_TICKS(1000));}}
+extern "C" void app_main(){
+    using namespace smoothie_control::platform;
+    // Allocation exceptions are a private implementation mechanism, with an
+    // emergency pool and no unwinding through the ESP-IDF C/task boundary.
+    if(!AllocationBoundary::initialize()){
+        ESP_LOGE("sc_boot","resource_limit: emergency allocation reserve");
+        for(;;)vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+    try{
+        Application application;
+        try{
+            const auto status=application.initialize();
+            if(!status.ok())ESP_LOGE("sc_boot","%s: %s",status.code.c_str(),status.message.c_str());
+            if(!application.services_initialized())application.shutdown();
+            for(;;){
+                try{if(application.shutdown_requested()||AllocationBoundary::is_failed()){if(AllocationBoundary::is_failed())AllocationBoundary::failed();application.shutdown();}else application.turn();}
+                catch(const std::bad_alloc&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();if(exhausted)retain_faulted_owners();ESP_LOGE("sc_memory","resource_limit: scheduler allocation; retiring services");}
+                catch(const std::length_error&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();if(exhausted)retain_faulted_owners();ESP_LOGE("sc_memory","resource_limit: scheduler container bound; retiring services");}
+                vTaskDelay(pdMS_TO_TICKS(2));
+            }
+        }catch(const std::bad_alloc&){AllocationBoundary::failed();ESP_LOGE("sc_boot","resource_limit: startup allocation");}
+         catch(const std::length_error&){AllocationBoundary::failed();ESP_LOGE("sc_boot","resource_limit: startup container bound");}
+        // Keep partial-startup owners alive until checked teardown succeeds.
+        for(;;){try{application.shutdown();}catch(const std::bad_alloc&){AllocationBoundary::failed();retain_faulted_owners();}catch(const std::length_error&){AllocationBoundary::failed();retain_faulted_owners();}vTaskDelay(pdMS_TO_TICKS(1000));}
+    }catch(const std::bad_alloc&){AllocationBoundary::failed();ESP_LOGE("sc_boot","resource_limit: application ownership construction");}
+     catch(const std::length_error&){AllocationBoundary::failed();ESP_LOGE("sc_boot","resource_limit: application ownership bound");}
+    for(;;)vTaskDelay(pdMS_TO_TICKS(1000));
+}

@@ -1,0 +1,7 @@
+if(COMMAND idf_component_register)
+  idf_component_register(INCLUDE_DIRS "include")
+else()
+  add_library(sc_contracts INTERFACE)
+  target_include_directories(sc_contracts INTERFACE include)
+  target_compile_features(sc_contracts INTERFACE cxx_std_17)
+endif()

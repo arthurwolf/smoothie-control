@@ -1,0 +1,44 @@
+menu "Smoothie Control platform"
+choice SC_BOARD
+    prompt "Board profile (identify purchased SKU before selecting)"
+    default SC_BOARD_UNCONFIGURED
+config SC_BOARD_UNCONFIGURED
+    bool "Unconfigured - no GPIO or machine access"
+config SC_BOARD_WS_ORIGINAL_TOUCH
+    bool "Waveshare ESP32-S3-Touch-LCD-1.85 original"
+config SC_BOARD_WS_185B
+    bool "Waveshare 1.85B (incomplete evidence, startup rejected)"
+endchoice
+config SC_PROFILE_CONFIRMED
+    bool "Exact original-touch SKU and wiring independently confirmed"
+    default n
+config SC_MACHINE_ENABLED
+    bool "Permit explicitly configured machine transports"
+    default n
+config SC_FIRMWARE_RECEIVE
+    bool "Allow firmware reception with configured authenticity verifier"
+    default n
+config SC_FIRMWARE_ACTIVATE
+    bool "Allow separately authorized firmware boot selection"
+    default n
+config SC_EVENT_CAPACITY
+    int "Bounded scheduler queue slots"
+    range 128 128
+    default 128
+config SC_IO_BYTES
+    int "Maximum transport body or chunk bytes"
+    range 1024 262144
+    default 65536
+config SC_ASSET_BYTES
+    int "Decoded asset cache ceiling"
+    range 65536 4194304
+    default 1048576
+config SC_PACKAGE_BYTES
+    int "Maximum candidate package bytes"
+    range 1048576 268435456
+    default 67108864
+config SC_DISPLAY_LINES
+    int "Partial RGB565 buffer lines (two DMA buffers)"
+    range 8 60
+    default 36
+endmenu

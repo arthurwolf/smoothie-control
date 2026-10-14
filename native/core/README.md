@@ -1,0 +1,11 @@
+# Portable C++17 content runtime
+
+Public header `<smoothie_control/core.hpp>` imports canonical `<smoothie_control/contracts.hpp>`. `create_runtime` and `create_package_coordinator` return Result-owned unique pointers; callers own lifetime. Public parsing, path, binding and theme functions correspond to TypeScript exports. No platform I/O, product screen package or embedded Wasm runtime is part of core.
+
+The dual CMake manifest declares `sc_core` with dependency `sc_contracts`, using C++17 in ESP-IDF component or standalone embedding mode. The platform owner supplies the toolchain/component registration; the manifest does not fetch dependencies. Floating decimal parsing uses C++17 std::from_chars, accepted by the qualified host GCC 15.2.0 toolchain; ESP-IDF target acceptance remains separate.
+
+Dispatch runs serially, returns ordered effects and commits only admitted local state. MeasurementPort is borrowed and must outlive Runtime; its methods must be bounded, nonthrowing and nonreentrant. Host queues completions with unchanged keys, pins immutable package revisions, implements durable publication/readback, and owns authorization, plugin execution, display/input/media adapters and machine transport. Drain shutdown effects before disposing services; already delivered machine work remains tracked by machine service.
+
+Configured logical budgets bound source bytes, trees, collections, state, binding work, pending ownership, scenes and effect emission. Typed-envelope preflight bounds native containers before building a second serialized representation. Standard container allocation is still platform-owned: an exception-disabled allocation failure is not translated into a recoverable Result. Allocator integration, peak memory, stack fit and hard real-time behavior remain unqualified. No RTTI or exceptions are required by public signatures.
+
+Normative semantics live in `contracts/spec/`, schemas in `contracts/schema/`. Host qualification passes 132 native cases under address/undefined-behavior sanitizers plus an eleven-event comparison with the actual TypeScript core. `qualification/README.md` documents the remote runner. Counts, versions, receipts and remaining gates are in `docs/implementation/01-shared-content-runtime.md`; host success does not establish ESP32, allocation-exhaustion or physical-machine behavior.

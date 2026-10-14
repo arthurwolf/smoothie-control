@@ -1,0 +1,25 @@
+import type { Result } from '@smoothie-control/contracts';
+import { success, failure, boundary_error } from '../result';
+import type { BrowserDatabase } from './browser_database';
+export interface BrowserSettings { theme: 'light' | 'material-dark' | 'cyberpunk-dark' | 'blueprint-dark'; density: number; sound: boolean; volume: number; selected_revision?: string; }
+export const DEFAULT_SETTINGS: BrowserSettings = { theme: 'material-dark', density: 1, sound: false, volume: 0.3 };
+/** Whitelist settings into a plain versioned record before persistence. */
+export function serialize_settings(value: BrowserSettings): string { return JSON.stringify({ theme: value.theme, density: value.density, sound: value.sound, volume: value.volume, selected_revision: value.selected_revision }); }
+/** Storage owns defaults, validation and writes; shell state never acts as a receipt. */
+export class SettingsRepository {
+ constructor(private readonly database: BrowserDatabase) {}
+ async read(): Promise<Result<BrowserSettings>> {
+  try {
+   const record = await this.database.settings.get('appearance.v1'); if (!record) return success({ ...DEFAULT_SETTINGS });if(record.version!==1)return failure('settings_version','Saved appearance settings use an unsupported version.',false);
+   const parsed: unknown = JSON.parse(record.value);
+   if (!parsed || typeof parsed !== 'object') return failure('invalid_settings', 'Saved settings are invalid.');
+   const value = parsed as Record<string, unknown>;
+   if (!['light','material-dark','cyberpunk-dark','blueprint-dark'].includes(String(value.theme)) || typeof value.density !== 'number' || !Number.isFinite(value.density) || value.density < 0.5 || value.density > 2 || typeof value.sound !== 'boolean' || typeof value.volume !== 'number' || !Number.isFinite(value.volume) || value.volume < 0 || value.volume > 1) return failure('invalid_settings', 'Saved display settings require resetting.');
+   return success({ theme: value.theme as BrowserSettings['theme'], density: value.density, sound: value.sound, volume: value.volume, ...(typeof value.selected_revision === 'string' ? { selected_revision: value.selected_revision } : {}) });
+  } catch (error) { return { ok: false, error: boundary_error(error, 'Read display settings') }; }
+ }
+ async write(value: BrowserSettings): Promise<Result<void>> {
+  try { await this.database.settings.put({ key: 'appearance.v1', version: 1, value: serialize_settings(value) }); return success(undefined); }
+  catch (error) { return { ok: false, error: boundary_error(error, 'Save display settings') }; }
+ }
+}

@@ -1,0 +1,23 @@
+#pragma once
+#include "input.hpp"
+#include "storage.hpp"
+#include "power.hpp"
+namespace smoothie_control::platform {
+struct HostConfiguration {
+    uint32_t version=1;
+    bool serial_electrically_confirmed=false,allow_machine=false,allow_mutations=false,allow_console=false;
+    bool allow_cooperative_trusted_plugins=false;std::map<std::string,std::string> trusted_plugins;
+    MachineProfile machine;
+    std::vector<ButtonConfig> buttons;
+    std::optional<EncoderConfig> encoder;
+    std::optional<JoystickConfig> joystick;
+    TouchCalibration touch;PowerPolicy power;
+    bool sound_enabled=false;double sound_volume=0,density=1;
+    std::optional<JsonValue::Object> theme_override;
+};
+// Host configuration is separate from interface content and guest permissions.
+// Unknown fields/version are rejected so a future safety setting is not ignored.
+Result<HostConfiguration> decode_host_configuration(const Bytes&);
+Result<HostConfiguration> load_host_configuration(Settings&);
+Status save_host_configuration(Settings&,const Bytes&,bool operator_authorized);
+}

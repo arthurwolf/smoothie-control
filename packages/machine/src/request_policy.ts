@@ -1,0 +1,29 @@
+import type { MachineConfig, MachineRequest, Result, RequestKey } from '@smoothie-control/contracts';
+import { failure } from './diagnostics';
+/** Keys are positive u32 pairs; zero belongs to no live operation. */
+export function valid_key(key: RequestKey): boolean {
+  return !!key && Number.isInteger(key.session_id) && key.session_id > 0 && key.session_id <= 0xffffffff && Number.isInteger(key.request_id) && key.request_id > 0 && key.request_id <= 0xffffffff;
+}
+/** Host authority is consulted for every admission and again for a queued mutation. */
+export function authorize(config: MachineConfig, request: MachineRequest, now_ms: number): Result<void> {
+  if (!valid_key(request.key) || !request.origin || !request.grant_ref || request.origin.session_id !== request.grant_ref.session_id || !request.grant_ref.token) return failure('permission_denied', 'Missing or mismatched host authorization context');
+  try {
+    const decision = config.authorization_port.authorize(request.grant_ref, request.origin, request.intent, now_ms);
+    if (!decision.ok) return failure(decision.error.code, 'Host authorization rejected request');
+    if (!decision.value.allowed) return failure('permission_denied', 'Host denied machine operation');
+    if (decision.value.expires_at !== undefined && (!Number.isSafeInteger(decision.value.expires_at) || decision.value.expires_at <= now_ms)) return failure('authorization_expired', 'Host authority expired');
+    return { ok:true,value:undefined };
+  } catch { return failure('permission_denied', 'Host authorization boundary failed'); }
+}
+
+/** Check peer-controlled lengths before retaining a host request or invoking authority. */
+export function validate_request(request: MachineRequest): Result<void> {
+  const intent = request.intent, origin = request.origin, grant = request.grant_ref;
+  if (!origin || !grant || !intent || !['core','plugin','platform'].includes(origin.service) || !Number.isInteger(origin.session_id) || origin.session_id <= 0 || origin.session_id > 0xffffffff || grant.session_id !== origin.session_id || typeof grant.token !== 'string' || grant.token.length < 1 || grant.token.length > 1024) return failure('permission_denied','Invalid bounded host identity');
+  if (origin.node_id !== undefined && (typeof origin.node_id !== 'string' || origin.node_id.length > 128) || origin.plugin_id !== undefined && (typeof origin.plugin_id !== 'string' || origin.plugin_id.length > 128) || origin.screen_instance_id !== undefined && (!Number.isInteger(origin.screen_instance_id) || origin.screen_instance_id <= 0 || origin.screen_instance_id > 0xffffffff)) return failure('malformed_request','Host origin exceeds bounds');
+  if (intent.kind === 'home' && (!Array.isArray(intent.axes) || intent.axes.length > 6 || intent.axes.some(axis=>typeof axis !== 'string' || axis.length > 64))) return failure('invalid_axis','Home axes exceed bounds');
+  if (intent.kind === 'jog' && (typeof intent.axis !== 'string' || intent.axis.length > 64)) return failure('invalid_axis','Jog axis exceeds bound');
+  if (intent.kind === 'set_output' && (typeof intent.output_id !== 'string' || intent.output_id.length > 64 || typeof intent.unit !== 'string' || intent.unit.length > 32)) return failure('malformed_request','Output identity exceeds bounds');
+  if (intent.kind === 'query' && (typeof intent.query_kind !== 'string' || intent.query_kind.length > 64) || intent.kind === 'console_command' && (typeof intent.text !== 'string' || intent.text.length > 127) || intent.kind === 'job_select' && (typeof intent.path !== 'string' || intent.path.length > 124)) return failure('malformed_request','Intent text exceeds bounds');
+  return {ok:true,value:undefined};
+}

@@ -1,0 +1,194 @@
+import { create_runtime, create_package_coordinator } from '@smoothie-control/core';
+import { create_machine_service } from '@smoothie-control/machine';
+import { create_plugin_service, bind_browser_engine, SerialPluginService } from '@smoothie-control/plugins';
+import type { InputEvent, JsonValue, MachineService, MachineSnapshot, RenderFrame, RequestKey, Result, ScError, ThemeTokens, Viewport } from '@smoothie-control/contracts';
+import { failure, success, boundary_error } from '../result';
+import { EventPump, type ServiceEvent } from './event_pump';
+import { SessionRegistry, key_id } from './session_registry';
+import { BrowserAuthorizationPolicy } from './authorization_policy';
+import { EffectRouter } from './effect_router';
+import type { BrowserApplicationConfig, BrowserApplication, ConnectionSelection, HostSnapshot, PackageSelection } from './types';
+import { load_package_theme } from '../content/package_theme';
+import { ActivationStore } from '../content/activation_store';
+import { SettingsRepository, DEFAULT_SETTINGS, type BrowserSettings } from '../storage/settings_repository';
+import { ConnectionProfiles } from '../storage/connection_profiles';
+import { DiagnosticRepository } from '../storage/diagnostic_repository';
+import { AssetCache } from '../render/asset_cache';
+import { TextMeasurement } from '../render/text_measurement';
+import { SceneRenderer } from '../render/scene_renderer';
+import { bind_scroll } from '../input/scroll_adapter';
+import { bind_focus } from '../input/focus_adapter';
+import { bind_pointer } from '../input/pointer_adapter';
+import { bind_keyboard } from '../input/keyboard_adapter';
+import { bind_composition } from '../input/composition_adapter';
+import { GamepadAdapter } from '../input/gamepad_adapter';
+import { TransportRegistry } from '../transport/transport_registry';
+import { AudioService } from '../platform/audio_service';
+import { DialogService } from '../platform/dialog_service';
+import { bind_visibility } from '../platform/visibility_service';
+/** Construct services without loading content, prompting permission or opening a machine. */
+export function create_browser_application(config:BrowserApplicationConfig):Result<BrowserApplication>{
+ const construction_cleanup:(()=>void)[]=[];
+ try{
+  if(!Number.isSafeInteger(config.now_ms())||config.now_ms()<0)return failure('invalid_clock','Browser clock must return safe monotonic milliseconds.',false);
+  const registry=new SessionRegistry(config.limits.max_pending_effects);construction_cleanup.push(()=>registry.dispose());
+  const authorization=new BrowserAuthorizationPolicy(()=>config.crypto.randomUUID());construction_cleanup.push(()=>authorization.revoke_all());
+  const diagnostics=new DiagnosticRepository(config.database,config.now_ms);construction_cleanup.push(()=>diagnostics.dispose());
+  const profiles=new ConnectionProfiles(config.database);const settings_repository=new SettingsRepository(config.database);const activations=new ActivationStore(config.repository);
+  let pump:EventPump|undefined;let router:EffectRouter|undefined;let renderer:SceneRenderer|undefined;let last_frame:RenderFrame|undefined;let machine:MachineService|undefined;let machine_snapshot:MachineSnapshot|undefined;
+  let recovery_promise:Promise<Result<void>>|undefined;const profile_jobs=new Set<Promise<unknown>>();
+  let phase:HostSnapshot['phase']='idle';let host_error:ScError|undefined;let pending_revision:string|undefined;let previous_revision:string|undefined;let selected_revision:string|undefined;let settings:BrowserSettings={...DEFAULT_SETTINGS};let saving=false;let prior_outcome_unknown=false;let current_theme=config.initial_theme;let package_theme:ThemeTokens|undefined;let selected_manifest:import('@smoothie-control/contracts').PackageManifest|undefined;
+  let allowed_intents:ConnectionSelection['allowed_intents']=[];let visible_revision:string|undefined;let release_visible_revision:(()=>void)|undefined;let release_revision:(()=>void)|undefined;let mount_cleanup:(()=>void)|undefined;let lifecycle_cleanup:(()=>void)|undefined;let gamepad:GamepadAdapter|undefined;let dispose_promise:Promise<Result<void>>|undefined;let selecting=false;let connection_changing=false;let theme_controller:AbortController|undefined;let theme_generation=0;let fatal_shutdown_timer:number|undefined;let pending_settings_writes=0;let settings_writes:Promise<Result<void>>=Promise.resolve(success(undefined));
+  const grant_revisions=new Map<number,number>();const grant_signatures=new Map<number,string>();const subscribers=new Set<(snapshot:HostSnapshot)=>void>();const host_operations=new Map<string,{resolve:(result:Result<JsonValue>)=>void;timer:number}>();
+  const is_closed=():boolean=>phase==='disposing'||phase==='disposed';
+  const snapshot=():HostSnapshot=>({phase,storage_mode:config.repository.storage_mode,runtime:runtime.get_snapshot(),...(machine_snapshot?{machine:machine_snapshot}:{}),...(pending_revision?{pending_revision}:{}),...(previous_revision?{previous_revision}:{}),...(selected_revision?{selected_revision}:{}),...(host_error?{error:host_error}:{}),diagnostics:diagnostics.snapshot(),capabilities:config.capabilities,settings:{...settings},saving,prior_outcome_unknown});
+  const notify=():void=>{if(!subscribers.size||config.document.hidden)return;const value=snapshot();for(const listener of subscribers){try{listener(value);}catch{}}};
+  const report=(service:string,operation:string,error:ScError,key?:RequestKey):void=>{diagnostics.record(service,operation,error,key);host_error=error;notify();};
+  const enqueue=(value:ServiceEvent,replace_key?:string):Result<void>=>{const result=pump?.enqueue(value,replace_key)??failure('not_initialized','Browser service pump is unavailable.',false);if(!result.ok&&pump&&!is_closed()&&fatal_shutdown_timer===undefined){host_error=result.error;phase='failed';notify();fatal_shutdown_timer=config.window.setTimeout(()=>{fatal_shutdown_timer=undefined;void dispose().catch(()=>undefined);},0);}return result;};
+  const assets=new AssetCache(config.repository,config.decode_image,config.object_urls,config.package_limits.max_decoded_pixels,()=>{const result=enqueue({service:'core',event:{kind:'measurements_changed',generation:++measurement_generation,now_ms:config.now_ms()}},'measurements');if(!result.ok)report('renderer','asset_metrics',result.error);},error=>report('renderer','asset_cleanup',error));construction_cleanup.push(()=>assets.dispose());
+  let measurement_generation=0;
+  const measurement=new TextMeasurement(config.document,current_theme,reference=>assets.metrics_for(reference),generation=>{const result=enqueue({service:'core',event:{kind:'measurements_changed',generation:++measurement_generation,now_ms:config.now_ms()}},'measurements');if(!result.ok)report('renderer','font_metrics',result.error);},1024,error=>report('renderer','measurement',error));construction_cleanup.push(()=>measurement.dispose());
+  const created=create_runtime({limits:config.limits,viewport:config.viewport,theme:current_theme,measurement_port:measurement,capabilities:{serial:config.capabilities.serial,worker:config.capabilities.worker,wasm:config.capabilities.wasm,audio:config.capabilities.audio,indexed_db:config.capabilities.indexed_db}});
+  if(!created.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return created;}const runtime=created.value;construction_cleanup.push(()=>runtime.dispose());
+  const coordinated=create_package_coordinator({limits:config.limits,available_capabilities:Object.entries(config.capabilities).filter(([,value])=>value===true).map(([name])=>name)});
+  if(!coordinated.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return coordinated;}const coordinator=coordinated.value;construction_cleanup.push(()=>coordinator.dispose());
+  const plugins_created=create_plugin_service(config.plugin_config);if(!plugins_created.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return plugins_created;}const plugins=plugins_created.value;construction_cleanup.push(()=>plugins.dispose());
+  const bound=bind_browser_engine(plugins,{worker_url:config.plugin_worker_url,now_ms:config.now_ms,enqueue:event=>{const accepted=enqueue({service:'plugin',event});if(!accepted.ok){report('plugin','worker_queue',accepted.error);if('session_id'in event)bound.ok&&bound.value.terminate(event.session_id);}},...(config.worker_factory?{worker_factory:config.worker_factory}:{})});
+  if(!bound.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return bound;}const plugin_engine=bound.value;construction_cleanup.push(()=>plugin_engine.dispose());
+  const audio=new AudioService(config.create_audio_context,config.repository);construction_cleanup.push(()=>{void audio.dispose().catch(()=>undefined);});
+  const dialogs=new DialogService(config.document,config.limits.max_dialogs);construction_cleanup.push(()=>dialogs.dispose());
+  const transport=new TransportRegistry(config.environment,{limits:config.transport_limits,now_ms:config.now_ms,emit:event=>{const result=enqueue({service:'machine',event});if(!result.ok)report('transport','event_queue',result.error,'key' in event?event.key:undefined);return result;}},()=>config.crypto.randomUUID());construction_cleanup.push(()=>{void transport.dispose().catch(()=>undefined);});
+  const complete_host=(key:RequestKey,result:Result<JsonValue>):void=>{const pending=host_operations.get(key_id(key));if(!pending)return;host_operations.delete(key_id(key));config.window.clearTimeout(pending.timer);pending.resolve(result);};
+  router=new EffectRouter({config,registry,authorization,transport,audio,dialogs,activations,enqueue,snapshot:()=>runtime.get_snapshot(),report,
+   render:effect=>{const revision=runtime.get_snapshot().package_revision;if(revision&&revision!==visible_revision){release_visible_revision?.();release_visible_revision=config.repository.pin(revision);visible_revision=revision;renderer?.set_package_revision(revision);}if(effect.frame.theme_tokens&&effect.frame.theme_tokens!==current_theme){current_theme=effect.frame.theme_tokens;measurement.set_theme(current_theme);}last_frame=effect.frame;const result=renderer?.render(effect.frame);if(result&&!result.ok)report('renderer','render',result.error);},
+   machine_changed:effect=>{machine_snapshot=effect.snapshot;notify();},
+   activated:async(revision,manifest,signal)=>{package_theme=await load_package_theme({repository:config.repository,revision,manifest,base:config.themes?.[settings.theme]??config.initial_theme,limits:config.limits,signal,report:error=>report('theme','package',error)});if(signal.aborted)return;selected_manifest=manifest;current_theme=package_theme;measurement.set_theme(current_theme);renderer?.set_theme(current_theme);const themed=enqueue({service:'core',event:{kind:'theme_changed',tokens:current_theme,now_ms:config.now_ms()}});if(!themed.ok)throw new Error('Theme delivery failed');release_revision?.();release_revision=config.repository.pin(revision);selected_revision=revision;pending_revision=undefined;previous_revision=undefined;phase='ready';authorization.revoke_all();settings={...settings,selected_revision:revision};void save_settings(settings).catch(error=>report('settings','selection',boundary_error(error,'Save selected revision')));notify();},
+   host_completed:complete_host,allowed_intents:()=>allowed_intents,
+   plugin_retired:session_id=>{grant_revisions.delete(session_id);grant_signatures.delete(session_id);},
+   plugin_capabilities:(session_id,permissions)=>{if(!(plugins instanceof SerialPluginService))return;if(!grant_revisions.has(session_id)){const context=plugins.set_context(session_id,{locale:config.window.navigator.language||'und',theme_id:current_theme.id,viewport:last_frame?.viewport??config.viewport});if(!context.ok)report('plugin','environment',context.error);}const host=Object.keys(config.plugin_config.capability_policy).filter(name=>config.plugin_config.capability_policy[name]);const operation_caps:Readonly<Record<string,readonly ConnectionSelection['allowed_intents'][number][]>>={'machine.connection':['connect','disconnect'],'machine.movement':['jog'],'machine.homing':['home'],'machine.output':['set_output'],'machine.job':['job_select','job_start','job_pause','job_resume','job_cancel','job_list','stop'],'machine.console':['console_command']};
+    const user=host.filter(name=>!name.startsWith('machine.')||name==='machine.observe'||(operation_caps[name]??[]).some(kind=>allowed_intents.includes(kind)));
+    const intent_cap:Readonly<Record<string,string>>={job_list:'job.list',job_select:'job.select',job_start:'job.start',job_pause:'job.pause',job_resume:'job.resume',job_cancel:'job.cancel',console_command:'console'};
+    const current_machine=machine_snapshot;const machine_caps=host.filter(name=>!name.startsWith('machine.')||name==='machine.observe'||current_machine?.connection_state==='connected'&&(operation_caps[name]??[]).some(kind=>current_machine.capabilities[intent_cap[kind]??kind]===true));const signature=JSON.stringify([permissions,host,user,machine_caps]);if(grant_signatures.get(session_id)===signature)return;grant_signatures.set(session_id,signature);const revision=(grant_revisions.get(session_id)??0)+1;grant_revisions.set(session_id,revision);
+    const result=plugins.set_grants(session_id,{declared:permissions,host,user,machine:machine_caps,active:true,revision});if(!result.ok)report('plugin','capability_update',result.error);}
+  });
+  const consume=(value:ServiceEvent):void=>{
+   if(!router)return;
+   if(value.service==='core'){const result=runtime.dispatch(value.event);if(!result.ok)router.dispatch_failed(value,result.error);else for(const effect of result.value)router.core(effect);}
+   else if(value.service==='plugin'){const result=plugins.dispatch(value.event);if(!result.ok)router.dispatch_failed(value,result.error);else for(const effect of result.value)router.plugin(effect);}
+   else if(value.service==='package'){const result=coordinator.dispatch(value.event);if(!result.ok)router.dispatch_failed(value,result.error);else for(const effect of result.value)router.package(effect);}
+   else if(machine){const result=machine.dispatch(value.event);if(!result.ok)router.dispatch_failed(value,result.error);else for(const effect of result.value)router.machine(effect);}
+   else if(value.event.kind==='request'){router.machine({kind:'request_completed',key:value.event.request.key,result:failure('not_connected','Choose a machine connection in host setup.'),delivery_state:'not_sent'});}
+   notify();
+  };
+  pump=new EventPump(callback=>{const timer=config.window.setTimeout(callback,0);return ()=>config.window.clearTimeout(timer);},consume,error=>report('pump','dispatch',error),config.limits.max_pending_effects,32);
+  const tick=():void=>{const now_ms=config.now_ms();for(const service of ['core','machine','plugin','package'] as const){const result=enqueue({service,event:{kind:'tick',now_ms}},'tick:'+service);if(!result.ok)report(service,'tick',result.error);}};
+  lifecycle_cleanup=bind_visibility({document:config.document,window:config.window,tick_ms:250,tick,changed:visible=>{renderer?.set_visible(visible);gamepad?.set_active(visible);if(visible)notify();},unloading:()=>{prior_outcome_unknown=machine_snapshot?.connection_state==='connected'||machine_snapshot?.connection_state==='connecting';if(prior_outcome_unknown)void config.database.settings.put({key:'prior-session.v1',version:1,value:'outcome_unknown'}).catch(()=>undefined);void dispose().catch(()=>undefined);}});
+  async function save_settings(value:BrowserSettings):Promise<Result<void>>{
+   if(pending_settings_writes>=32){const result=failure('settings_busy','Preference save queue is full. Retry the latest preference after storage becomes available.');if(!result.ok)report('settings','save',result.error);return result;}
+   pending_settings_writes++;saving=true;notify();const serialized={theme:value.theme,density:value.density,sound:value.sound,volume:value.volume,...(value.selected_revision?{selected_revision:value.selected_revision}:{})};
+   settings_writes=settings_writes.then(()=>settings_repository.write(serialized),()=>settings_repository.write(serialized));const result=await settings_writes;pending_settings_writes--;saving=pending_settings_writes>0;if(!result.ok)report('settings','save',result.error);notify();return result;
+  }
+  function dispatch_input(event:InputEvent):Result<void>{if(is_closed())return failure('disposed','Browser runtime is closed.',false);const result=enqueue({service:'core',event:{kind:'input',event,now_ms:config.now_ms()}},event.kind==='pointer_move'?`input:pointer:${event.id}`:undefined);if(!result.ok)report('input','dispatch',result.error);return result;}
+  function mount(surface:HTMLElement):Result<()=>void>{
+   if(is_closed())return failure('disposed','Browser application is closed.',false);
+   mount_cleanup?.();
+   const owned:(()=>void)[]=[];
+   let owned_renderer:SceneRenderer|undefined;
+   let owned_gamepad:GamepadAdapter|undefined;
+   let released=false;
+   const release=():void=>{
+    if(released)return;released=true;
+    for(const cleanup of owned.reverse()){try{cleanup();}catch(error){report('renderer','unmount',boundary_error(error,'Release browser surface resource'));}}
+    if(renderer===owned_renderer)renderer=undefined;
+    if(gamepad===owned_gamepad)gamepad=undefined;
+    if(mount_cleanup===release)mount_cleanup=undefined;
+   };
+   try{
+    const scene=config.document.createElement('div');scene.className='runtime-scene';surface.append(scene);owned.push(()=>scene.remove());
+    owned_renderer=new SceneRenderer(scene,assets,current_theme,error=>report('renderer','scene',error),config.limits.max_nodes,config.limits.max_draw_primitives);
+    const mounted_renderer=owned_renderer;renderer=mounted_renderer;owned.push(()=>mounted_renderer.dispose());
+    if(visible_revision)mounted_renderer.set_package_revision(visible_revision);
+    if(last_frame){const rendered=mounted_renderer.render(last_frame);if(!rendered.ok)report('renderer','mount_frame',rendered.error);}
+    owned.push(bind_focus({surface:scene,now_ms:config.now_ms,emit:dispatch_input}));
+    owned.push(bind_pointer({surface:scene,frame:()=>last_frame,now_ms:config.now_ms,emit:dispatch_input}));
+    owned.push(bind_scroll({surface:scene,frame:()=>last_frame,now_ms:config.now_ms,emit:dispatch_input}));
+    owned.push(bind_keyboard({surface:scene,frame:()=>last_frame,now_ms:config.now_ms,emit:dispatch_input}));
+    owned.push(bind_composition({surface:scene,now_ms:config.now_ms,emit:dispatch_input,report:error=>report('input','text',error),max_text_bytes:config.limits.max_string_bytes}));
+    owned_gamepad=new GamepadAdapter(config.window,()=>config.window.navigator.getGamepads?.()??[],config.now_ms,dispatch_input,()=>scene.contains(config.document.activeElement),error=>report('input','gamepad',error));
+    const mounted_gamepad=owned_gamepad;gamepad=mounted_gamepad;owned.push(()=>mounted_gamepad.dispose());mounted_gamepad.set_active(!config.document.hidden);
+    const resize=():void=>{
+     if(released)return;
+     const bounds=surface.getBoundingClientRect();
+     const viewport:Viewport={...config.viewport,width:Math.max(1,Math.floor(bounds.width)),height:Math.max(1,Math.floor(bounds.height)),scale:Math.min(4,Math.max(1,config.window.devicePixelRatio)),density:settings.density,orientation:bounds.width>=bounds.height?'landscape':'portrait'};
+     measurement.set_environment(viewport.scale,config.window.navigator.language||'und');const result=enqueue({service:'core',event:{kind:'viewport_changed',viewport,now_ms:config.now_ms()}},'viewport');if(!result.ok)report('renderer','resize',result.error);
+    };
+    const observer=config.create_resize_observer(resize);owned.push(()=>observer.disconnect());observer.observe(surface);
+    config.window.addEventListener('resize',resize);owned.push(()=>config.window.removeEventListener('resize',resize));resize();
+    mount_cleanup=release;return success(release);
+   }catch(error){release();return {ok:false,error:boundary_error(error,'Mount browser runtime surface')};}
+  }
+  async function select_package(selection:PackageSelection):Promise<Result<void>>{
+   if(selecting||is_closed()){if(selection.kind==='source')selection.source.dispose();return is_closed()?failure('disposed','Browser application is closed.',false):failure('package_busy','A package selection is already in progress.');}
+   selecting=true;phase='importing';host_error=undefined;notify();
+   try{const revision=selection.kind==='stored'?selection.revision:config.crypto.randomUUID();const result=await router!.select({revision,stored:selection.kind==='stored',...(selection.kind==='source'?{source:selection.source}:{})});if(!result.ok){if(!is_closed())phase=selected_revision?'ready':'failed';report('package','select',result.error);if(selection.kind==='source')selection.source.dispose();}return result;}
+   catch(error){if(selection.kind==='source')selection.source.dispose();const result={ok:false as const,error:boundary_error(error,'Select package')};if(!is_closed())phase=selected_revision?'ready':'failed';report('package','select',result.error);return result;}
+   finally{selecting=false;notify();}
+  }
+  async function host_machine(intent:{kind:'connect'|'disconnect'}):Promise<Result<JsonValue>>{
+   if(is_closed())return failure('disposed','Connection owner is closed.',false);const key=registry.allocate();if(!key.ok)return key;const result=new Promise<Result<JsonValue>>(resolve=>{const timer=config.window.setTimeout(()=>{host_operations.delete(key_id(key.value));router?.cancel('platform',key.value);resolve(failure('operation_timeout','Connection operation timed out; reconcile the connection before retrying.'));},config.transport_limits.connect_timeout_ms+1000);host_operations.set(key_id(key.value),{resolve,timer});});try{router!.machine_request('platform',key.value,intent);}catch(error){complete_host(key.value,{ok:false,error:boundary_error(error,'Admit connection request')});}return result;
+  }
+  async function request_connection(selection:ConnectionSelection):Promise<Result<JsonValue>>{
+   if(is_closed())return failure('disposed','Browser application is closed.',false);
+   if(connection_changing||machine_snapshot&& !['disconnected','error'].includes(machine_snapshot.connection_state))return failure('connection_busy','Disconnect the owned machine session before changing profiles.');
+   connection_changing=true;
+   try{if(machine){enqueue({service:'machine',event:{kind:'shutdown',now_ms:config.now_ms()}});pump!.drain_shutdown();await transport.close_owned();if(is_closed())return failure('disposed','Connection change retired during cleanup.',false);machine.dispose();}machine=undefined;machine_snapshot=undefined;authorization.revoke_all();allowed_intents=selection.allowed_intents.filter(kind=>!['connect','disconnect'].includes(kind));
+    const created_machine=create_machine_service({profile:selection.profile,limits:config.transport_limits,telemetry_policy:{stale_after_ms:5000,poll_interval_ms:1000},authorization_port:authorization});if(!created_machine.ok){report('machine','configuration',created_machine.error);return created_machine;}machine=created_machine.value;try{await config.database.settings.put({key:'prior-session.v1',version:1,value:'outcome_unknown'});}catch(error){report('storage','session_receipt',boundary_error(error,'Save prior-session uncertainty marker'));}if(is_closed())return failure('disposed','Connection change retired.',false);return await host_machine({kind:'connect'});
+   }catch(error){const result={ok:false as const,error:boundary_error(error,'Configure machine connection')};report('machine','connection',result.error);return result;}finally{connection_changing=false;notify();}
+  }
+  function recover_storage():Promise<Result<void>>{
+   if(recovery_promise)return recovery_promise;
+   recovery_promise=recover_storage_once().finally(()=>{recovery_promise=undefined;});return recovery_promise;
+  }
+  async function recover_storage_once():Promise<Result<void>>{
+   if(is_closed())return failure('disposed','Browser storage owner is closed.',false);
+   try{await config.database.open();if(is_closed())return failure('disposed','Browser storage owner retired.',false);const restored=await settings_repository.read();if(restored.ok){settings=restored.value;audio.configure(settings.sound,settings.volume);}else report('settings','restore',restored.error);
+    const prior=await config.database.settings.get('prior-session.v1');prior_outcome_unknown=prior?.value==='outcome_unknown';const restored_theme=config.themes?.[settings.theme];if(restored_theme){const applied=await update_settings(settings,restored_theme);if(!applied.ok)report('settings','restore_theme',applied.error);}
+    const recovered=await activations.recover();if(is_closed())return failure('disposed','Storage recovery retired.',false);if(!recovered.ok){phase=selected_revision?'ready':'failed';report('storage','recover',recovered.error);return recovered;}pending_revision=recovered.value.verified?recovered.value.current?.revision:undefined;previous_revision=recovered.value.previous_available?recovered.value.current?.previous_revision:undefined;if(recovered.value.current&&!recovered.value.verified)report('storage','recover',{code:'invalid_activation',message:recovered.value.previous_available?'Stored selection is incomplete. Select the previous revision explicitly.':'Stored selection is unavailable. Import the package again.',retryable:true});notify();return success(undefined);
+   }catch(error){const result={ok:false as const,error:boundary_error(error,'Open browser storage; close other tabs if an upgrade is blocked')};phase=selected_revision?'ready':'failed';report('storage','open',result.error);return result;}
+  }
+  function profile_operation<T>(operation:()=>Promise<Result<T>>):Promise<Result<T>>{
+   if(is_closed())return Promise.resolve(failure('disposed','Connection profile storage is closed.',false));
+   if(profile_jobs.size>=16)return Promise.resolve(failure('profile_busy','Too many pending connection-profile operations. Retry explicitly.'));
+   const pending=Promise.resolve().then(operation).catch(error=>{const translated=boundary_error(error,'Connection profile storage');report('storage','connection_profile',translated);return {ok:false as const,error:translated};}).finally(()=>profile_jobs.delete(pending));
+   profile_jobs.add(pending);return pending;
+  }
+  async function update_settings(value:BrowserSettings,theme?:ThemeTokens):Promise<Result<void>>{
+   if(is_closed())return failure('disposed','Browser application is closed.',false);
+   if(!Number.isFinite(value.density)||value.density<0.5||value.density>2||!Number.isFinite(value.volume)||value.volume<0||value.volume>1)return failure('invalid_settings','Density or sound volume is out of range.',false);
+   settings={theme:value.theme,density:value.density,sound:value.sound,volume:value.volume,...(settings.selected_revision?{selected_revision:settings.selected_revision}:{})};audio.configure(settings.sound,settings.volume);
+   if(theme){theme_controller?.abort();theme_controller=new AbortController();const signal=theme_controller.signal;const generation=++theme_generation;const resolved_theme=selected_revision&&selected_manifest?await load_package_theme({repository:config.repository,revision:selected_revision,manifest:selected_manifest,base:theme,limits:config.limits,signal,report:error=>report('theme','preference',error)}):theme;if(signal.aborted||generation!==theme_generation||is_closed())return failure('cancelled','Preference update was superseded.');current_theme=resolved_theme;measurement.set_theme(current_theme);renderer?.set_theme(current_theme);const result=enqueue({service:'core',event:{kind:'theme_changed',tokens:current_theme,now_ms:config.now_ms()}});if(!result.ok)return result;}
+   const viewport=last_frame?.viewport??config.viewport;const queued=enqueue({service:'core',event:{kind:'viewport_changed',viewport:{...viewport,density:settings.density},now_ms:config.now_ms()}},'viewport');if(!queued.ok)return queued;return save_settings(settings);
+  }
+  function dispose():Promise<Result<void>>{
+   if(dispose_promise)return dispose_promise;
+   dispose_promise=(async()=>{
+    phase='disposing';let cleanup_failed=false;
+    const release=(operation:string,cleanup:()=>void):void=>{try{cleanup();}catch(error){cleanup_failed=true;report('platform',operation,boundary_error(error,'Release '+operation));}};
+    theme_controller?.abort();theme_generation++;if(fatal_shutdown_timer!==undefined)config.window.clearTimeout(fatal_shutdown_timer);fatal_shutdown_timer=undefined;notify();
+    release('lifecycle',()=>lifecycle_cleanup?.());lifecycle_cleanup=undefined;release('surface',()=>mount_cleanup?.());mount_cleanup=undefined;
+    release('pending_events',()=>pump!.drain_shutdown());const now_ms=config.now_ms();
+    for(const service of ['core','plugin','machine','package'] as const){const result=enqueue({service,event:{kind:'shutdown',now_ms}});if(!result.ok){cleanup_failed=true;report(service,'shutdown',result.error);}}
+    release('shutdown_events',()=>pump!.drain_shutdown());release('authorization',()=>authorization.revoke_all());release('dialogs',()=>dialogs.dispose());
+    const cleanup=await Promise.allSettled([Promise.resolve().then(()=>router!.dispose()),Promise.resolve().then(()=>transport.dispose()),Promise.resolve().then(()=>audio.dispose()),settings_writes,recovery_promise??Promise.resolve(),...profile_jobs]);
+    if(cleanup.some(result=>result.status==='rejected'||result.status==='fulfilled'&&result.value&&typeof result.value==='object'&&'ok'in result.value&&!result.value.ok))cleanup_failed=true;
+    release('completion_events',()=>pump!.drain_shutdown());
+    for(const [id,pending]of host_operations){release('connection_timer',()=>config.window.clearTimeout(pending.timer));pending.resolve(failure('cancelled','Host operation retired during application shutdown.'));host_operations.delete(id);}
+    const resources:readonly [string,()=>void][]=[['plugin_engine',()=>plugin_engine.dispose()],['plugins',()=>plugins.dispose()],['machine',()=>machine?.dispose()],['package_coordinator',()=>coordinator.dispose()],['runtime',()=>runtime.dispose()],['event_pump',()=>pump!.dispose()],['request_registry',()=>registry.dispose()],['images',()=>assets.dispose()],['measurement',()=>measurement.dispose()],['revision_pin',()=>release_revision?.()],['visible_revision_pin',()=>release_visible_revision?.()],['package_repository',()=>config.repository.dispose()]];
+    for(const [operation,cleanup_resource]of resources)release(operation,cleanup_resource);
+    await diagnostics.dispose();release('database',()=>config.database.close());phase='disposed';notify();subscribers.clear();
+    return cleanup_failed?failure('cleanup_failed','Application resources retired; one cleanup operation reported failure.'):success(undefined);
+   })();return dispose_promise;
+  }
+  return success({mount,select_package,request_connection,list_connection_profiles:()=>profile_operation(()=>profiles.list()),save_connection_profile:profile=>profile_operation(()=>profiles.save(profile)),disconnect:()=>host_machine({kind:'disconnect'}),pick_serial_port:()=>transport.pick_serial_port(),dispatch_input,get_host_snapshot:snapshot,subscribe(listener){if(is_closed()){listener(snapshot());return ()=>undefined;}subscribers.add(listener);listener(snapshot());return ()=>subscribers.delete(listener);},update_settings,unlock_audio:()=>audio.unlock(),recover_storage,use_ephemeral_storage(){if(is_closed())return failure('disposed','Package storage is closed.',false);if(selected_revision||selecting)return failure('storage_busy','Choose temporary storage before selecting a package.');config.repository.use_ephemeral();notify();return success(undefined);},dispose});
+ }catch(error){for(const cleanup of construction_cleanup.reverse()){try{cleanup();}catch{}}return {ok:false,error:boundary_error(error,'Construct browser application')};}
+}

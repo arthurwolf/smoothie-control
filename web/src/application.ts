@@ -1,0 +1,36 @@
+import { create_browser_application, directory_source, type DirectoryHandle, type PackageSource, BrowserDatabase, PackageRepository, DEFAULT_PACKAGE_LIMITS, capability_inventory, type BrowserApplication, type BrowserTransportEnvironment, type SerialFacade } from '@smoothie-control/browser-platform';
+import { DEFAULT_LIMITS, type Result, type ThemeTokens } from '@smoothie-control/contracts';
+import { decode_theme } from '@smoothie-control/core';
+import material_dark from '../../themes/material-dark.yaml?raw';
+import light from '../../themes/light.yaml?raw';
+import cyberpunk from '../../themes/cyberpunk-dark.yaml?raw';
+import blueprint from '../../themes/blueprint-dark.yaml?raw';
+const theme_sources={light,'material-dark':material_dark,'cyberpunk-dark':cyberpunk,'blueprint-dark':blueprint};
+/** Theme assets are canonical token dictionaries, never authored product screens. */
+export function read_theme(name:keyof typeof theme_sources):Result<ThemeTokens>{return decode_theme(new TextEncoder().encode(theme_sources[name]),DEFAULT_LIMITS);}
+/** Concrete browser facades are created here; domain services receive no globals. */
+export function make_application():Result<BrowserApplication>{
+ const theme=read_theme('material-dark');if(!theme.ok)return theme;const themes:Record<string,ThemeTokens>={};for(const name of Object.keys(theme_sources) as (keyof typeof theme_sources)[]){const decoded=read_theme(name);if(!decoded.ok)return decoded;themes[name]=decoded.value;}
+ const browser_navigator=navigator as Navigator & {serial?:SerialFacade;showDirectoryPicker?:unknown};
+ const environment:BrowserTransportEnvironment={fetch:window.fetch.bind(window),create_websocket:url=>new WebSocket(url),origin:window.location.origin,secure_context:window.isSecureContext,serial:browser_navigator.serial};
+ const database=new BrowserDatabase('smoothie-control-v1',()=>window.dispatchEvent(new CustomEvent('smoothie-storage-blocked')));
+ const repository=new PackageRepository(database,DEFAULT_PACKAGE_LIMITS,window.crypto);
+ const now_ms=():number=>Math.max(0,Math.floor(window.performance.now()));
+ return create_browser_application({window,document,now_ms,crypto:window.crypto,environment,database,repository,limits:DEFAULT_LIMITS,package_limits:DEFAULT_PACKAGE_LIMITS,
+  transport_limits:{max_receive_bytes:65536,max_write_bytes:4096,max_queue_depth:32,connect_timeout_ms:15000,read_timeout_ms:15000,write_timeout_ms:15000,max_receive_work_per_turn:16384},
+  plugin_config:{limits:{max_module_bytes:524288,max_memory_pages:32,max_stack_bytes:32768,max_guest_calls:8,max_event_bytes:16384,max_queue_depth:32,max_handles:64,max_asset_bytes:1024,max_scene_nodes:256,execution_timeout_ms:1000},capability_policy:{scene:true,navigation:true,dialogs:true,state:true,sound:true,assets:true,'machine.observe':true,'machine.connection':false,'machine.movement':true,'machine.homing':true,'machine.output':true,'machine.job':true,'machine.console':true},engine_options:{allow_untrusted:true,hard_interrupt_available:true}},
+  plugin_worker_url:new URL('../../packages/plugins/src/browser/worker_entry.ts',import.meta.url),
+  // Static URL in Worker construction lets Vite discover and bundle the package-owned engine.
+  worker_factory:()=>new Worker(new URL('../../packages/plugins/src/browser/worker_entry.ts',import.meta.url),{type:'module',name:'smoothie-plugin'}),
+  themes,create_resize_observer:callback=>new ResizeObserver(callback),initial_theme:theme.value,viewport:{width:640,height:480,scale:window.devicePixelRatio,shape:'rect',safe_insets:{top:0,right:0,bottom:0,left:0},density:1,orientation:'landscape'},
+  capabilities:capability_inventory({window,environment,directory_picker_available:'showDirectoryPicker'in window,audio_available:'AudioContext'in window}),
+  create_audio_context:()=>new AudioContext(),decode_image:blob=>createImageBitmap(blob),object_urls:URL,
+ });
+}
+
+/** Start the native directory permission request directly from a shell gesture. */
+export async function choose_directory_source():Promise<Result<PackageSource>>{
+ const facade=window as Window & {showDirectoryPicker?:()=>Promise<DirectoryHandle>};
+ if(!facade.showDirectoryPicker)return {ok:false,error:{code:'directory_unavailable',message:'Use the package folder or individual file picker in this browser.',retryable:false}};
+ try{const pending=facade.showDirectoryPicker();const directory=await pending;return {ok:true,value:directory_source(directory,DEFAULT_PACKAGE_LIMITS)};}catch{return {ok:false,error:{code:'directory_permission',message:'Directory access was cancelled or denied. Choose a folder explicitly to retry.',retryable:true}};}
+}

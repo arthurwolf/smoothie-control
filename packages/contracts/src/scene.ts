@@ -1,0 +1,9 @@
+import type { AssetReference, DrawPrimitive, Insets, ListItem, NodeStyle, PrimitiveKind, ThemeTokens } from "./content.ts";
+import type { JsonValue } from "./common.ts";
+export interface Rect {readonly x:number;readonly y:number;readonly width:number;readonly height:number}
+export interface Viewport {readonly width:number;readonly height:number;readonly scale:number;readonly shape:"rect"|"round";readonly safe_insets:Insets;readonly density:number;readonly orientation:"portrait"|"landscape"}
+export interface RenderNode {readonly id:string;readonly kind:PrimitiveKind;readonly bounds:Rect;readonly clip:Rect;readonly style:NodeStyle;readonly text?:string;readonly value?:JsonValue;readonly asset?:AssetReference;readonly draw?:readonly DrawPrimitive[];readonly interaction:{readonly enabled:boolean;readonly focused:boolean;readonly pressed:boolean;readonly busy:boolean;readonly unknown:boolean;readonly disabled_reason?:string;readonly error_reason?:string};readonly a11y:{readonly label:string;readonly description?:string};readonly list_keys?:readonly string[];readonly list_items?:readonly ListItem[];readonly selected_key?:string;readonly min?:number;readonly max?:number;readonly step?:number;readonly max_length?:number;readonly placeholder?:string}
+export interface RenderFrame {readonly revision:number;readonly viewport:Viewport;readonly nodes:readonly RenderNode[];readonly dirty_regions:readonly Rect[];readonly focus_id?:string;readonly screen_instance_id?:number;readonly plugin_session_id?:number;readonly scene_revision?:number;readonly theme_tokens?:ThemeTokens}
+export interface TextMeasureRequest {readonly text:string;readonly text_role:string;readonly max_width:number;readonly theme_id:string;readonly generation:number}
+export interface TextMetrics {readonly width:number;readonly height:number;readonly baseline:number}
+export interface AssetMetrics {readonly width:number;readonly height:number}

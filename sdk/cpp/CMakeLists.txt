@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(smoothie_control_cpp_guest_sdk C CXX)
+add_subdirectory(../c sc-c)
+add_library(sc_cpp_guest INTERFACE)
+target_include_directories(sc_cpp_guest INTERFACE include)
+target_link_libraries(sc_cpp_guest INTERFACE sc_guest)
+target_compile_features(sc_cpp_guest INTERFACE cxx_std_17)
+target_compile_options(sc_cpp_guest INTERFACE -fno-exceptions -fno-rtti)

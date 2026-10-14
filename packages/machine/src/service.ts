@@ -1,0 +1,410 @@
+import type { DeliveryState, JsonValue, MachineConfig, MachineEffect, MachineEvent, MachineRequest, MachineService, RequestKey, Result, ScError } from '@smoothie-control/contracts';
+import { failure, machine_error } from './diagnostics';
+import { command_transport, service_limits, validate_config } from './config';
+import { machine_models, effective_capabilities } from './capabilities';
+import { ConnectionState } from './connection_state';
+import { CommandArbiter, type PendingOperation } from './command_arbiter';
+import { authorize, valid_key, validate_request } from './request_policy';
+import { write_receipt } from './delivery_state';
+import { PollingScheduler } from './polling_scheduler';
+import { TelemetryStore } from './telemetry_store';
+import { LineDecoder } from './protocol/line_decoder';
+import { ResponseAssembler } from './protocol/response_assembler';
+import { serialize } from './protocol/gcode_serializer';
+import { resolve_profile } from './protocol/profile_registry';
+import { board_path } from './board_paths';
+
+/** Correlation compares values, never object identities across platform callbacks. */
+function same_key(a: RequestKey | undefined, b: RequestKey): boolean { return a !== undefined && a.session_id === b.session_id && a.request_id === b.request_id; }
+/** Stable bounded terminal bookkeeping; active keys are checked separately. */
+function key_id(key: RequestKey): string { return `${key.session_id}:${key.request_id}`; }
+
+/** Portable synchronous state machine. Platform owns transports and executes returned effects FIFO. */
+class PortableMachineService implements MachineService {
+  private disposed = false;
+  private dispatching = false;
+  private now_ms = 0;
+  private connection = new ConnectionState();
+  private arbiter: CommandArbiter;
+  private telemetry: TelemetryStore;
+  private decoder: LineDecoder;
+  private polling = new PollingScheduler();
+  private terminal = new Set<string>();
+  private opening: MachineRequest | undefined;
+  private closing: MachineRequest | undefined;
+  private transition_started = 0;
+  private last_receive_at = 0;
+  private effects: MachineEffect[] = [];
+  private dirty = false;
+  private snapshot_emitted = false;
+
+  constructor(private readonly config: MachineConfig) {
+    this.arbiter = new CommandArbiter(config.limits.max_queue_depth);
+    this.telemetry = new TelemetryStore(config);
+    this.decoder = new LineDecoder(config.limits.max_receive_bytes,service_limits(config).max_line);
+  }
+
+  /** Commit only a successful detached turn; allocation and authority exceptions leave live state untouched. */
+  dispatch(event: MachineEvent): Result<readonly MachineEffect[]> {
+    if (this.dispatching) return failure('reentrant_dispatch','Machine dispatch cannot be reentered');
+    if (this.disposed) return failure('disposed','Machine service is disposed');
+    this.dispatching = true;
+    try {
+      const candidate = new PortableMachineService(this.config);
+      candidate.snapshot_emitted = this.snapshot_emitted; candidate.now_ms = this.now_ms; candidate.connection = this.connection.copy(); candidate.arbiter = this.arbiter.copy(); candidate.telemetry = this.telemetry.copy(); candidate.decoder = this.decoder.copy(); candidate.polling = this.polling.copy(); candidate.terminal = new Set(this.terminal); candidate.opening = this.opening ? structuredClone(this.opening) : undefined; candidate.closing = this.closing ? structuredClone(this.closing) : undefined; candidate.transition_started = this.transition_started; candidate.last_receive_at = this.last_receive_at;
+      const result = candidate.dispatch_impl(event);
+      if (result.ok) { this.snapshot_emitted = candidate.snapshot_emitted; this.now_ms = candidate.now_ms; this.connection = candidate.connection; this.arbiter = candidate.arbiter; this.telemetry = candidate.telemetry; this.decoder = candidate.decoder; this.polling = candidate.polling; this.terminal = candidate.terminal; this.opening = candidate.opening; this.closing = candidate.closing; this.transition_started = candidate.transition_started; this.last_receive_at = candidate.last_receive_at; }
+      return result;
+    } catch { return failure('resource_exhausted','Unable to commit bounded machine turn'); }
+    finally { this.dispatching = false; }
+  }
+
+  /** Validate time/key before state changes. All operation failures use terminal effects. */
+  private dispatch_impl(event: MachineEvent): Result<readonly MachineEffect[]> {
+    if (this.disposed) return failure('disposed','Machine service is disposed');
+    if (!Number.isSafeInteger(event.now_ms) || event.now_ms < this.now_ms) return failure('invalid_time','Events require nondecreasing safe monotonic milliseconds');
+    if ('key' in event && !valid_key(event.key)) return failure('invalid_request_key','Malformed async correlation key');
+    if (event.kind === 'request' && !valid_key(event.request.key)) return failure('invalid_request_key','Malformed host request key');
+    // Retired callbacks must not advance another owner's queue, decoder or clock.
+    if ((event.kind === 'transport_data' || event.kind === 'transport_response' || event.kind === 'transport_error') && !this.current_data_key(event.key)) return this.retired_callback(event.key);
+    if (event.kind === 'transport_opened' && (!same_key(this.connection.key,event.key) || !this.opening)) return this.retired_callback(event.key);
+    if (event.kind === 'transport_closed' && !same_key(this.connection.key,event.key)) return this.retired_callback(event.key);
+    if (event.kind === 'transport_write_completed' && !same_key(this.arbiter.active?.wire_key,event.key)) return this.retired_callback(event.key);
+    if (event.kind === 'transport_data' && event.bytes.length > this.config.limits.max_receive_bytes || event.kind === 'transport_response' && event.response.body.length > this.config.limits.max_receive_bytes) {
+      // Oversized data is a session failure, with explicit operation results, not a failed atomic dispatch.
+      this.effects = []; this.now_ms = event.now_ms;
+      this.fault(machine_error('receive_overflow','Adapter delivered an oversized receive body'));
+      return this.finish_dispatch();
+    }
+    this.effects = []; this.dirty = !this.snapshot_emitted; this.now_ms = event.now_ms;
+    switch (event.kind) {
+      case 'request': { const bounded = validate_request(event.request); if (!bounded.ok) this.complete(event.request,bounded,'not_sent'); else this.request(structuredClone(event.request)); break; }
+      case 'cancel_request': this.cancel(event.key); break;
+      case 'transport_opened':
+        if (!same_key(this.connection.key,event.key) || !this.opening) break;
+        this.telemetry.update({connection_state:'connected',machine_state:'unknown',session_id:this.connection.session_id}); this.dirty = true;
+        this.complete(this.opening,{ok:true,value:{connected:true,firmware_generation:this.config.profile.firmware_generation}},'not_sent');
+        this.opening = undefined; this.polling.reset(this.now_ms); break;
+      case 'transport_data':
+        if (this.current_data_key(event.key)) this.receive(event.bytes); break;
+      case 'transport_response':
+        if (!this.current_data_key(event.key)) break;
+        if (command_transport(this.config.profile).kind !== 'websocket') {
+          this.fault(machine_error('unsupported_transport','HTTP responses cannot acknowledge command-stream operations')); break;
+        }
+        if (event.response.status !== 0 && event.response.status !== 101 && event.response.status !== 200) {
+          this.fault(machine_error('command_rejected','WebSocket response metadata reports a failed channel')); break;
+        }
+        this.receive(event.response.body); break;
+      case 'transport_write_completed': this.receipt(event.key,event.accepted_bytes,event.delivery_state); break;
+      case 'transport_closed':
+        if (!same_key(this.connection.key,event.key)) break;
+        this.terminate_all(machine_error('not_connected','Transport closed; delivered command outcome may be unknown'));
+        this.telemetry.update({connection_state:'disconnected',machine_state:'unknown',job:this.telemetry.snapshot.job.progress ? {state:'unknown',progress:this.telemetry.snapshot.job.progress} : {state:'unknown'}});
+        this.telemetry.paused_by_service = false; this.telemetry.stale(this.now_ms,true); this.decoder.clear(); this.dirty = true;
+        if (this.closing) this.complete(this.closing,{ok:true,value:{disconnected:true}},'not_sent');
+        this.closing = undefined; this.connection.key = undefined; break;
+      case 'transport_error':
+        if (this.current_data_key(event.key)) this.transport_failure(event.key,event.delivery_state); break;
+      case 'tick': this.tick(); break;
+      case 'shutdown':
+        this.terminate_all(machine_error('canceled','Service shutdown retires pending work'));
+        if (this.closing) this.complete(this.closing,failure('canceled','Shutdown retired disconnect request'),'not_sent');
+        this.closing = undefined;
+        if (this.connection.key) this.effects.push({kind:'close_transport',key:this.connection.key});
+        this.telemetry.update({connection_state:'closing',machine_state:'unknown'}); this.telemetry.stale(this.now_ms,true); this.dirty = true;
+        break;
+    }
+    this.drain(); this.pump();
+    return this.finish_dispatch();
+  }
+
+  /** One bounded redacted diagnostic; no queue, parser, snapshot or clock advancement. */
+  private retired_callback(key: RequestKey): Result<readonly MachineEffect[]> {
+    const error: ScError = {...machine_error('stale_callback','Retired transport callback ignored'),details:{profile_id:this.config.profile.id,session_id:key.session_id,request_id:key.request_id,parser_stage:'retired_callback'}};
+    return {ok:true,value:[{kind:'diagnostic',error}]};
+  }
+
+  /** Disposal is local only. Dispatch shutdown and drain adapter effects before calling. */
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true; this.arbiter.queue.length = 0; this.arbiter.active = undefined;
+    this.connection.key = undefined; this.telemetry.stale(this.now_ms,true);
+    this.decoder.clear(); this.terminal.clear(); this.opening = undefined; this.closing = undefined; this.effects = []; this.telemetry.release_observations();
+  }
+
+  /** One coherent snapshot per dispatch, after all terminal results. */
+  private finish_dispatch(): Result<readonly MachineEffect[]> {
+    if (this.dirty) { this.snapshot_emitted = true; this.effects.push({kind:'snapshot_changed',snapshot:this.telemetry.export_snapshot()}); }
+    if (this.effects.length > service_limits(this.config).max_effects) return failure('resource_exhausted','Machine effect turn exceeds reserved capacity');
+    return {ok:true,value:this.effects};
+  }
+
+  /** Emit one terminal callback per admitted parent; polling has no invented host owner. */
+  private complete(request: MachineRequest, result: Result<JsonValue>, delivery: DeliveryState, meaning?: string): void {
+    const id = key_id(request.key); if (this.terminal.has(id)) return;
+    this.terminal.add(id);
+    if (this.terminal.size > this.config.limits.max_queue_depth * 16) { const oldest = this.terminal.values().next().value; if (oldest !== undefined) this.terminal.delete(oldest); }
+    this.effects.push(meaning === undefined ? {kind:'request_completed',key:request.key,result,delivery_state:delivery} : {kind:'request_completed',key:request.key,result,delivery_state:delivery,acknowledged_meaning:meaning});
+  }
+
+  /** Admission checks authority before either control or machine command effects. */
+  private request(request: MachineRequest): void {
+    if (this.terminal.has(key_id(request.key)) || same_key(this.connection.key,request.key) || same_key(this.opening?.key,request.key) || same_key(this.closing?.key,request.key) || [this.arbiter.active,...this.arbiter.queue].some(operation => same_key(operation?.parent?.key,request.key) || same_key(operation?.wire_key,request.key))) {
+      this.effects.push({kind:'diagnostic',error:machine_error('duplicate_request','Duplicate outstanding or terminal request key dropped')}); return;
+    }
+    const authority = authorize(this.config,request,this.now_ms);
+    if (!authority.ok) { this.complete(request,authority,'not_sent'); return; }
+    const intent = request.intent;
+    if (intent.kind === 'query' && (intent.query_kind === 'profile' || intent.query_kind === 'capabilities')) {
+      const models = machine_models(this.config.profile);
+      this.complete(request,{ok:true,value:{profile_id:this.config.profile.id,firmware_generation:this.config.profile.firmware_generation,firmware_version:this.config.profile.firmware_version ?? null,configured_capabilities:{...this.config.profile.capabilities},protocol_capabilities:{...effective_capabilities(this.config.profile)},axes:models.axes.map(axis=>({...axis})),outputs:models.outputs.map(output=>({...output})),authorization:'per_request_host_port',observed_restrictions:this.telemetry.snapshot.machine_state}},'not_sent'); return;
+    }
+    if (intent.kind === 'connect') {
+      if (this.telemetry.snapshot.connection_state !== 'disconnected' && this.telemetry.snapshot.connection_state !== 'error') { this.complete(request,failure('busy','Connection already active or transitioning'),'not_sent'); return; }
+      const profile = resolve_profile(this.config.profile); if (!profile.ok) { this.complete(request,profile,'not_sent'); return; }
+      if (this.connection.key) { this.complete(request,failure('busy','Wait for old transport closure before reconnect'),'not_sent'); return; }
+      // Reserve the parent before collision recovery allocates a channel identifier.
+      this.opening = request;
+      let key = this.connection.begin(); if (key && (same_key(key,request.key) || this.terminal.has(key_id(key)))) { key = this.allocate_wire_key(); this.connection.key = key; } if (!key) { this.opening = undefined; this.connection.key = undefined; this.complete(request,failure('resource_exhausted','Connection session identifiers exhausted'),'not_sent'); return; }
+      this.decoder.clear(); this.telemetry.paused_by_service = false; this.telemetry.update({job:{state:'unknown'}}); this.transition_started = this.now_ms;
+      this.telemetry.update({session_id:key.session_id,connection_state:'connecting',machine_state:'unknown'}); this.dirty = true;
+      this.effects.push({kind:'open_transport',key,config:command_transport(this.config.profile)}); return;
+    }
+    if (intent.kind === 'disconnect') {
+      if (this.closing) { this.complete(request,failure('busy','Disconnect already pending'),'not_sent'); return; }
+      this.terminate_all(machine_error('not_connected','Explicit disconnect retired pending operations'));
+      if (!this.connection.key) { this.complete(request,{ok:true,value:{disconnected:true}},'not_sent'); return; }
+      this.closing = request; this.transition_started = this.now_ms;
+      this.telemetry.update({connection_state:'closing',machine_state:'unknown'}); this.telemetry.stale(this.now_ms,true); this.dirty = true;
+      this.effects.push({kind:'close_transport',key:this.connection.key}); return;
+    }
+    if (this.telemetry.snapshot.connection_state !== 'connected') { this.complete(request,failure('not_connected','No live command channel'),'not_sent'); return; }
+    this.dirty = this.telemetry.stale(this.now_ms) || this.dirty; // stale Idle must not authorize a jog
+    if (intent.kind === 'refresh_status') {
+      const queries = this.query_kinds();
+      if (!queries.length) { this.complete(request,failure('unsupported_operation','No configured read-only telemetry queries'),'not_sent'); return; }
+      const commands = [];
+      for (const query_kind of queries.slice(0,service_limits(this.config).max_commands)) {
+        const encoded = serialize(this.config,{kind:'query',query_kind},this.telemetry.export_snapshot());
+        if (encoded.ok && commands.length+encoded.value.length <= service_limits(this.config).max_commands) commands.push(...encoded.value);
+      }
+      if (!commands.length) { this.complete(request,failure('out_of_range','No complete query fits the command budget'),'not_sent'); return; }
+      const operation = this.operation(request,commands);
+      if (!this.arbiter.enqueue(operation)) this.complete(request,failure('queue_full','Machine operation queue is full'),'not_sent');
+      return;
+    }
+    const encoded = serialize(this.config,intent,this.telemetry.export_snapshot());
+    if (!encoded.ok) { this.complete(request,encoded,'not_sent'); return; }
+    if (intent.kind === 'stop') {
+      if (this.config.profile.firmware_generation === 'v2' && this.arbiter.active) {
+        const active = this.arbiter.active; this.finish_operation(failure(active.wire_key?'outcome_unknown':'canceled','Operation preempted by evidenced V2 control-X halt'),active.delivery); this.decoder.clear();
+      }
+      if (this.arbiter.active) this.arbiter.active.preempted = true;
+      for (const operation of this.arbiter.queue.splice(0)) if (operation.parent) this.complete(operation.parent,failure('canceled','Unsent operation preempted by software stop'),'not_sent');
+    }
+    if (!this.arbiter.enqueue(this.operation(request,encoded.value),intent.kind === 'stop')) this.complete(request,failure('queue_full','Machine operation queue is full'),'not_sent');
+  }
+
+  /** Compound requests cover six telemetry classes plus two modal observation dependencies. */
+  private operation(parent: MachineRequest | undefined, commands: PendingOperation['commands']): PendingOperation {
+    return {parent,commands,index:0,enqueued_at:this.now_ms,wire_key:undefined,delivery:'not_sent',submitted_at:0,receipt_received:false,accepted_commands:0,cancelled:false,preempted:false,outcomes:{},response:new ResponseAssembler(commands[0]?.response_kind ?? '',service_limits(this.config).max_response,service_limits(this.config).max_entries)};
+  }
+
+  /** Revalidate authority and state immediately before every mutating handoff. */
+  private pump(): void {
+    if (this.telemetry.snapshot.connection_state !== 'connected' || this.decoder.buffered()) return;
+    const operation = this.arbiter.take(); if (!operation || operation.wire_key) return;
+    const command = operation.commands[operation.index];
+    if (!command) { this.finish_operation(failure('unsupported_operation','Empty operation rejected'),'not_sent'); return; }
+    if (command.mutating && operation.parent) {
+      const authority = authorize(this.config,operation.parent,this.now_ms);
+      if (!authority.ok) { this.finish_operation(authority,'not_sent'); return; }
+      this.dirty = this.telemetry.stale(this.now_ms) || this.dirty;
+      const validated = serialize(this.config,operation.parent.intent,this.telemetry.export_snapshot());
+      if (!validated.ok) { this.finish_operation(validated,'not_sent'); return; }
+    }
+    const wire_key = this.allocate_wire_key();
+    if (!wire_key) { this.finish_operation(failure('resource_exhausted','Wire request identifiers exhausted'),'not_sent'); return; }
+    operation.receipt_received = false; operation.wire_key = wire_key; operation.submitted_at = this.now_ms;
+    // As soon as bytes leave this service the absence of a receipt is uncertain delivery.
+    operation.delivery = 'outcome_unknown'; operation.response = new ResponseAssembler(command.response_kind,service_limits(this.config).max_response,service_limits(this.config).max_entries);
+    if (operation.parent) {
+      if (['home','jog','job_start','job_resume','job_cancel','stop','console_command'].includes(operation.parent.intent.kind)) { this.telemetry.invalidate_motion(); this.dirty = true; }
+      const state = {job_start:'starting',job_pause:'pause_requested',job_resume:'resume_requested',job_cancel:'cancelling'}[operation.parent.intent.kind as 'job_start'|'job_pause'|'job_resume'|'job_cancel'];
+      if (state) { this.telemetry.update({job:{...this.telemetry.snapshot.job,state}}); this.dirty = true; }
+    }
+    const bytes = new TextEncoder().encode(command.text);
+    this.effects.push({kind:command_transport(this.config.profile).kind === 'websocket'?'websocket_send':'write_bytes',key:wire_key,bytes});
+  }
+
+  /** No reserved host-key range is assumed; skip retained external keys within a fixed bound. */
+  private allocate_wire_key(): RequestKey | undefined {
+    for (let attempt=0;attempt<this.config.limits.max_queue_depth*18+8;attempt++) {
+      const key = this.connection.allocate(); if (!key) return undefined;
+      if (this.terminal.has(key_id(key)) || same_key(this.opening?.key,key) || same_key(this.closing?.key,key) || [this.arbiter.active,...this.arbiter.queue].some(op=>same_key(op?.parent?.key,key))) continue;
+      return key;
+    }
+    return undefined;
+  }
+
+  /** Only current session bytes belong to the current stream; stale callbacks are dropped. */
+  private current_data_key(key: RequestKey): boolean { return same_key(this.connection.key,key) || same_key(this.arbiter.active?.wire_key,key); }
+  /** The decoder copies callback bytes before returning control to the platform. */
+  private receive(bytes: Uint8Array): void {
+    if (this.telemetry.snapshot.connection_state !== 'connected') return;
+    const appended = this.decoder.append(bytes); if (!appended.ok) this.fault(appended.error); else if (bytes.length) this.last_receive_at = this.now_ms;
+  }
+  /** Fixed work budget; no next command is sent until every line from this turn is consumed. */
+  private drain(): void {
+    if (this.telemetry.snapshot.connection_state !== 'connected') return;
+    const decoded = this.decoder.drain(32,this.config.limits.max_receive_work_per_turn);
+    if (!decoded.ok) { this.fault(decoded.error); return; }
+    for (const line of decoded.value) {
+      const operation = this.arbiter.active; const command = operation?.wire_key ? operation.commands[operation.index] : undefined;
+      if (command?.response_kind !== 'job_list' && /^(?:start$|Welcome to Smoothie|Smoothie v)/.test(line)) { this.fault(machine_error('controller_restarted','Controller startup report retired command ownership')); return; }
+      const observed = command?.response_kind === 'job_list' ? false : this.telemetry.observe(line,command?.response_kind ?? '',this.now_ms); this.dirty ||= observed;
+      if (!operation?.wire_key || !command) continue; // unsolicited ok is not banked for another command
+      const generation = this.config.profile.firmware_generation; if (generation === 'unknown') continue;
+      const reply = operation.response.accept(line,generation,observed);
+      if (!reply.terminal) continue;
+      if (reply.result && !reply.result.ok && reply.result.error.code === 'receive_overflow') { this.fault(reply.result.error); return; }
+      if (reply.acknowledged) operation.delivery = 'acknowledged';
+      else if (reply.result?.ok) operation.delivery = 'acknowledged'; // documented matching shell observation, not a fabricated ok
+      if (operation.parent?.intent.kind === 'refresh_status') {
+        const result = reply.result;
+        operation.outcomes[command.response_kind] = result?.ok ? {ok:true,value:this.telemetry.query_result(command.response_kind)} : {ok:false,error:{code:result?.error.code ?? 'malformed_response',message:result?.error.message ?? 'Missing matched query result'}};
+        if (result?.ok) operation.accepted_commands++;
+        if (operation.preempted) { this.finish_operation(failure('canceled','Refresh tail preempted by software stop'),operation.delivery); continue; }
+        if (operation.index+1 < operation.commands.length && !operation.cancelled) { operation.index++; operation.wire_key = undefined; operation.delivery = 'not_sent'; continue; }
+        this.finish_operation({ok:true,value:this.refresh_result(operation)},operation.delivery,'Read-only field outcomes; no physical readiness claim'); continue;
+      }
+      if (!reply.result?.ok) {
+        const retire_console = operation.parent?.intent.kind === 'console_command';
+        this.finish_operation(reply.result ?? failure('malformed_response','Missing matched result'),operation.delivery);
+        if (retire_console) { this.fault(machine_error('console_channel_retired','Privileged console rejected; input-mode reconciliation and reconnect required')); return; }
+        continue;
+      }
+      operation.accepted_commands++;
+      if (operation.preempted && operation.index + 1 < operation.commands.length) { this.finish_operation(failure('canceled','Unsent compound tail preempted by software stop'),operation.delivery); continue; }
+      if (operation.index + 1 < operation.commands.length && !operation.cancelled) {
+        operation.index++; operation.wire_key = undefined; operation.delivery = 'not_sent'; continue;
+      }
+      if (operation.parent) {
+        const intent = operation.parent.intent;
+        if (intent.kind === 'job_select') { const path = board_path(intent.path); if (path.ok) this.telemetry.update({job:{state:'selected',path:path.value.absolute}}); this.telemetry.paused_by_service = false; this.dirty = true; }
+        if (intent.kind === 'job_pause') this.telemetry.paused_by_service = true;
+        if (intent.kind === 'job_start' || intent.kind === 'job_resume') this.telemetry.paused_by_service = false;
+        if (intent.kind === 'job_cancel' || intent.kind === 'console_command') { this.telemetry.update({job:{state:intent.kind === 'job_cancel' && this.config.profile.firmware_generation === 'v2' ? 'cancelling' : 'unknown'},machine_state:'unknown'}); this.dirty = true; }
+      }
+      const retire_console = operation.parent?.intent.kind === 'console_command';
+      const retire_stop = operation.parent?.intent.kind === 'stop';
+      const result = ['modal_state','status','position','temperature','endstops','homing','job_progress'].includes(command.response_kind) ? {ok:true as const,value:this.telemetry.query_result(command.response_kind)} : reply.result;
+      this.finish_operation(result,operation.delivery,command.meaning);
+      if (retire_stop) { this.fault(machine_error('stop_channel_retired','Software halt reported; old reply tail retired before explicit reconnect')); return; }
+      if (retire_console) { this.fault(machine_error('console_channel_retired','Privileged console completed; explicit input-mode reconciliation and reconnect required')); return; }
+    }
+  }
+
+  private refresh_result(operation: PendingOperation): JsonValue {
+    const kinds = ['status','position','temperature','endstops','homing','job_progress'];
+    const unsupported = kinds.filter(kind=>this.config.profile.capabilities[`query.${kind}`] !== true);
+    const skipped = kinds.filter(kind=>!unsupported.includes(kind) && !operation.commands.some(command=>command.response_kind === kind));
+    const failed = Object.values(operation.outcomes).some(result=>typeof result === 'object' && result !== null && !Array.isArray(result) && 'ok' in result && result.ok === false);
+    return {requested:operation.commands.map(command=>command.response_kind),fields:{...operation.outcomes},unsupported,skipped,observed_commands:operation.accepted_commands,partial:failed || unsupported.length > 0 || skipped.length > 0};
+  }
+
+  /** Partial writes fault the session; they are never resumed or automatically replayed. */
+  private receipt(key: RequestKey, accepted: number, delivery: DeliveryState): void {
+    const operation = this.arbiter.active; if (!operation || !same_key(operation.wire_key,key)) return;
+    const command = operation.commands[operation.index]; if (!command) return;
+    const receipt = write_receipt(command.text.length,accepted,delivery);
+    if (!receipt.ok) { this.fault(receipt.error); return; }
+    operation.receipt_received = true; operation.delivery = receipt.value;
+    if (receipt.value !== 'sent_unacknowledged') this.fault(machine_error(receipt.value === 'not_sent'?'transport_error':'outcome_unknown','Incomplete command write; session retired without replay'));
+  }
+
+  /** Cancellation after submission retires the parent once but retains the response owner. */
+  private cancel(key: RequestKey): void {
+    const index = this.arbiter.queue.findIndex(item => same_key(item.parent?.key,key));
+    if (index >= 0) { const operation = this.arbiter.queue.splice(index,1)[0]; if (operation?.parent) this.complete(operation.parent,failure('canceled','Queued operation cancelled before delivery'),'not_sent'); return; }
+    const active = this.arbiter.active;
+    if (active?.parent && same_key(active.parent.key,key) && !active.cancelled) {
+      active.cancelled = true;
+      this.complete(active.parent,failure(active.wire_key?'outcome_unknown':'canceled',active.wire_key?'Cancellation cannot reverse a submitted machine command':'Unsent command cancelled'),active.delivery);
+      if (!active.wire_key) this.arbiter.active = undefined;
+    }
+    // Cancel the caller's wait, not an already requested physical channel closure.
+    if (this.closing && same_key(this.closing.key,key)) {
+      this.complete(this.closing,failure('canceled','Disconnect wait cancelled; transport closure continues'),'not_sent');
+      this.closing = undefined;
+    }
+    if (this.opening && same_key(this.opening.key,key)) {
+      this.complete(this.opening,failure('canceled','Connection attempt cancelled'),'not_sent'); this.opening = undefined;
+      if (this.connection.key) this.effects.push({kind:'close_transport',key:this.connection.key});
+      this.telemetry.update({connection_state:'closing'}); this.transition_started = this.now_ms; this.dirty = true;
+    }
+  }
+
+  /** A partial compound result preserves count and truthful last delivery stage. */
+  private finish_operation(result: Result<JsonValue>, delivery: DeliveryState, meaning?: string): void {
+    const operation = this.arbiter.active; if (!operation) return;
+    if (!result.ok && operation.accepted_commands > 0) result = {ok:false,error:{...result.error,details:{accepted_commands:operation.accepted_commands,partial:true,fields:{...operation.outcomes}}}};
+    if (operation.parent && !operation.cancelled) this.complete(operation.parent,result,delivery,meaning);
+    this.arbiter.active = undefined;
+  }
+  /** No queued mutations survive any connection failure. */
+  private terminate_all(error: ScError): void {
+    const active = this.arbiter.active;
+    if (active) this.finish_operation({ok:false,error:active.wire_key && active.delivery !== 'not_sent'?machine_error('outcome_unknown','Connection retired after command submission'):error},active.wire_key?active.delivery:'not_sent');
+    for (const operation of this.arbiter.queue.splice(0)) if (operation.parent) this.complete(operation.parent,{ok:false,error},'not_sent');
+    if (this.opening) this.complete(this.opening,{ok:false,error},'not_sent'); this.opening = undefined;
+  }
+  /** Preserve an adapter's explicit no-delivery receipt without treating retryable as replay permission. */
+  private transport_failure(key: RequestKey, delivery: DeliveryState): void {
+    const active = this.arbiter.active;
+    if (same_key(active?.wire_key,key) && active) active.delivery = delivery === 'not_sent' ? 'not_sent' : 'outcome_unknown';
+    this.fault(machine_error('transport_error','Transport failed; controller outcome must be reconciled'));
+  }
+  /** Protocol ambiguity closes its exact channel, preserving remembered stale telemetry. */
+  private fault(error: ScError): void {
+    const active = this.arbiter.active;
+    const diagnostic: ScError = {...error,details:{...error.details,profile_id:this.config.profile.id,session_id:this.connection.session_id,request_id:active?.parent?.key.request_id ?? null,wire_request_id:active?.wire_key?.request_id ?? null,operation:active?.commands[active.index]?.response_kind ?? 'channel',parser_stage:active?.commands[active.index]?.response_kind ?? 'channel',pending_operations:this.arbiter.queue.length + (active ? 1 : 0),max_response_bytes:service_limits(this.config).max_response}};
+    this.terminate_all(error);
+    if (this.closing) this.complete(this.closing,{ok:false,error},'not_sent'); this.closing = undefined;
+    this.decoder.clear();
+    if (this.connection.key) this.effects.push({kind:'close_transport',key:this.connection.key});
+    this.telemetry.update({connection_state:'error',machine_state:'unknown',job:this.telemetry.snapshot.job.progress ? {state:'unknown',progress:this.telemetry.snapshot.job.progress} : {state:'unknown'}});
+    this.telemetry.paused_by_service = false; this.telemetry.stale(this.now_ms,true); this.dirty = true;
+    this.effects.push({kind:'diagnostic',error:diagnostic});
+  }
+  /** Polling is deliberately opt-in per read-only field, with no backlog and no retries. */
+  private query_kinds(): string[] { return ['status','position','temperature','endstops','homing','job_progress'].filter(kind => this.config.profile.capabilities[`query.${kind}`] === true); }
+  /** Deadlines include queue time; uncertainty faults ownership rather than advancing to another write. */
+  private tick(): void {
+    this.dirty = this.telemetry.stale(this.now_ms) || this.dirty;
+    if (this.decoder.buffered() && this.now_ms-this.last_receive_at >= this.config.limits.read_timeout_ms) { this.fault(machine_error('deadline_expired','Incomplete reply fragment deadline expired; ownership retired')); return; }
+    if (['connecting','closing'].includes(this.telemetry.snapshot.connection_state) && this.now_ms-this.transition_started >= this.config.limits.connect_timeout_ms) { this.fault(machine_error('deadline_expired','Connection transition deadline expired')); return; }
+    const active = this.arbiter.active;
+    if (active?.wire_key && !active.receipt_received && this.now_ms-active.submitted_at >= this.config.limits.write_timeout_ms) { this.fault(machine_error('deadline_expired','Write receipt deadline expired; delivery unknown, no replay')); return; }
+    if (active?.wire_key && this.now_ms-active.submitted_at >= this.config.limits.read_timeout_ms) { this.fault(machine_error('deadline_expired','Command response deadline expired; no replay')); return; }
+    for (let index=0;index<this.arbiter.queue.length;) {
+      const operation = this.arbiter.queue[index];
+      if (operation && this.now_ms-operation.enqueued_at >= this.config.limits.read_timeout_ms) { this.arbiter.queue.splice(index,1); if (operation.parent) this.complete(operation.parent,failure('deadline_expired','Queued request expired before delivery'),'not_sent'); } else index++;
+    }
+    if (this.telemetry.snapshot.connection_state !== 'connected' || this.arbiter.queue.length || this.arbiter.active) return;
+    const query_kind = this.polling.due(this.now_ms,(this.telemetry.snapshot.job.state === 'running' || /^(?:Run|Home|Jog|Hold)(?::|$)/.test(this.telemetry.snapshot.machine_state) ? this.config.telemetry_policy.running_poll_interval_ms : this.config.telemetry_policy.idle_poll_interval_ms) ?? this.config.telemetry_policy.poll_interval_ms,this.query_kinds());
+    if (!query_kind || this.arbiter.has_query(query_kind)) return;
+    const command = serialize(this.config,{kind:'query',query_kind},this.telemetry.export_snapshot());
+    if (command.ok) this.arbiter.enqueue(this.operation(undefined,command.value));
+  }
+}
+
+/** Factory validates configuration and pins a copy, keeping only the injected authority port by reference. */
+export function create_machine_service(config: MachineConfig): Result<MachineService> {
+  try {
+    const valid = validate_config(config); if (!valid.ok) return valid;
+    const pinned: MachineConfig = {...config,profile:structuredClone(config.profile),limits:{...config.limits},telemetry_policy:{...config.telemetry_policy}};
+    return {ok:true,value:new PortableMachineService(pinned)};
+  } catch { return failure('resource_exhausted','Unable to allocate bounded machine service'); }
+}

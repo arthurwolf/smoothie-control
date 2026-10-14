@@ -1,0 +1,42 @@
+#include "internal.h"
+/* Serialized SDK decoding; keep duplicate-key scratch out of the 32 KiB guest stack. */
+static sc_token key_stack[SC_MAX_DEPTH+1][256];
+typedef struct {sc_json source;uint32_t at,nodes;int valid;} reader;
+uint32_t sc_cstrlen(const char* p){uint32_t n=0;while(p[n])n++;return n;}
+void sc_copy(uint8_t* out,const uint8_t* in,uint32_t size){for(uint32_t n=0;n<size;n++)out[n]=in[n];}
+int sc_utf8(const uint8_t* s,uint32_t length){uint32_t at=0;while(at<length){uint32_t cp=s[at++];if(cp<128)continue;uint32_t count=cp>=0xc2&&cp<=0xdf?1:cp>=0xe0&&cp<=0xef?2:cp>=0xf0&&cp<=0xf4?3:0;if(!count||count>length-at)return 0;uint32_t min=count==1?128:count==2?2048:65536;cp&=count==1?31:count==2?15:7;for(uint32_t n=0;n<count;n++){uint32_t next=s[at++];if((next&192)!=128)return 0;cp=(cp<<6)|(next&63);}if(cp<min||cp>0x10ffff||(cp>=0xd800&&cp<=0xdfff))return 0;}return 1;}
+static void ws(reader* r){while(r->at<r->source.len){uint8_t c=r->source.data[r->at];if(c!=' '&&c!='\n'&&c!='\r'&&c!='\t')break;r->at++;}}
+static int take(reader* r,uint8_t c){ws(r);if(r->at<r->source.len&&r->source.data[r->at]==c){r->at++;return 1;}return 0;}
+static int hex(reader* r,uint32_t* cp){*cp=0;for(unsigned n=0;n<4;n++){if(r->at>=r->source.len)return 0;uint32_t c=r->source.data[r->at++];uint32_t v=c>='0'&&c<='9'?c-'0':c>='a'&&c<='f'?c-'a'+10:c>='A'&&c<='F'?c-'A'+10:16;if(v>15)return 0;*cp=(*cp<<4)|v;}return 1;}
+static int string(reader* r,sc_token* token){if(!take(r,'"'))return 0;token->start=r->at-1;token->kind='"';while(r->at<r->source.len){uint8_t c=r->source.data[r->at++];if(c=='"'){token->end=r->at;return 1;}if(c<32)return 0;if(c!='\\')continue;if(r->at>=r->source.len)return 0;c=r->source.data[r->at++];if(c=='u'){uint32_t cp;if(!hex(r,&cp))return 0;if(cp>=0xd800&&cp<=0xdbff){if(r->source.len-r->at<2||r->source.data[r->at++]!='\\'||r->source.data[r->at++]!='u')return 0;uint32_t low;if(!hex(r,&low)||low<0xdc00||low>0xdfff)return 0;}else if(cp>=0xdc00&&cp<=0xdfff)return 0;}else if(c!='"'&&c!='\\'&&c!='/'&&c!='b'&&c!='f'&&c!='n'&&c!='r'&&c!='t')return 0;}return 0;}
+/* Decode key scalar values so escaped duplicate keys cannot evade duplicate rejection. */
+static int scalar(sc_json s,uint32_t* at,uint32_t end,uint32_t* cp){if(*at>=end)return 0;uint32_t c=s.data[(*at)++];if(c!='\\'){if(c<128){*cp=c;return 1;}uint32_t count=c<224?1:c<240?2:3;*cp=c&(count==1?31:count==2?15:7);for(uint32_t n=0;n<count;n++)*cp=(*cp<<6)|(s.data[(*at)++]&63);return 1;}c=s.data[(*at)++];if(c=='u'){reader r={s,*at,0,1};if(!hex(&r,cp))return 0;if(*cp>=0xd800&&*cp<=0xdbff){r.at+=2;uint32_t low;if(!hex(&r,&low))return 0;*cp=0x10000+((*cp-0xd800)<<10)+(low-0xdc00);}*at=r.at;return 1;}*cp=c=='b'?8:c=='f'?12:c=='n'?10:c=='r'?13:c=='t'?9:c;return 1;}
+static int same_key(sc_json s,sc_token a,sc_token b){uint32_t x=a.start+1,y=b.start+1;while(x<a.end-1&&y<b.end-1){uint32_t ca,cb;if(!scalar(s,&x,a.end-1,&ca)||!scalar(s,&y,b.end-1,&cb)||ca!=cb)return 0;}return x==a.end-1&&y==b.end-1;}
+static int value(reader* r,uint32_t depth,sc_token* token){ws(r);if(depth>SC_MAX_DEPTH||++r->nodes>SC_MAX_JSON||r->at>=r->source.len)return 0;token->start=r->at;uint8_t c=r->source.data[r->at];token->kind=c;
+ if(c=='"')return string(r,token);
+ if(c=='{'||c=='['){r->at++;uint8_t close=c=='{'?'}':']';if(take(r,close)){token->end=r->at;return 1;}sc_token* keys=key_stack[depth];uint32_t count=0;for(;;){if(c=='{'){sc_token key;if(count>=256||!string(r,&key)||!take(r,':'))return 0;for(uint32_t n=0;n<count;n++)if(same_key(r->source,keys[n],key))return 0;keys[count++]=key;}sc_token child;if(!value(r,depth+1,&child))return 0;if(take(r,close)){token->end=r->at;return 1;}if(!take(r,','))return 0;}}
+ const char* literals[3]={"true","false","null"};for(unsigned n=0;n<3;n++){uint32_t len=sc_cstrlen(literals[n]);if(len>r->source.len-r->at)continue;uint32_t j=0;while(j<len&&r->source.data[r->at+j]==(uint8_t)literals[n][j])j++;if(j==len){r->at+=len;token->end=r->at;return 1;}}
+ uint32_t begin=r->at;if(c=='-')r->at++;if(r->at>=r->source.len)return 0;c=r->source.data[r->at];if(c=='0')r->at++;else{if(c<'1'||c>'9')return 0;while(r->at<r->source.len&&r->source.data[r->at]>='0'&&r->source.data[r->at]<='9')r->at++;}
+ if(r->at<r->source.len&&r->source.data[r->at]=='.'){r->at++;uint32_t before=r->at;while(r->at<r->source.len&&r->source.data[r->at]>='0'&&r->source.data[r->at]<='9')r->at++;if(before==r->at)return 0;}
+ if(r->at<r->source.len&&(r->source.data[r->at]=='e'||r->source.data[r->at]=='E')){r->at++;if(r->at<r->source.len&&(r->source.data[r->at]=='+'||r->source.data[r->at]=='-'))r->at++;uint32_t before=r->at;while(r->at<r->source.len&&r->source.data[r->at]>='0'&&r->source.data[r->at]<='9')r->at++;if(before==r->at)return 0;}
+ /* Locale-free bounded numeric admission. Keep 17 significant digits and an exponent;
+    JSON values remain encoded bytes, so no caller numeric value is reconstructed here. */
+ double significand=0;int exponent=0,digits=0,fraction=0,negative_exponent=0;uint32_t cursor=begin;
+ if(r->source.data[cursor]=='-')cursor++;
+ while(cursor<r->at&&r->source.data[cursor]!='e'&&r->source.data[cursor]!='E'){
+  uint8_t ch=r->source.data[cursor++];if(ch=='.'){fraction=1;continue;}if(fraction)exponent--;
+  if(!digits&&ch=='0')continue;if(digits<17){significand=significand*10+(ch-'0');digits++;}else exponent++;
+ }
+ if(cursor<r->at){cursor++;if(r->source.data[cursor]=='-'||r->source.data[cursor]=='+'){negative_exponent=r->source.data[cursor]=='-';cursor++;}int explicit_exponent=0;while(cursor<r->at){if(explicit_exponent<100000)explicit_exponent=explicit_exponent*10+r->source.data[cursor]-'0';cursor++;}exponent+=negative_exponent?-explicit_exponent:explicit_exponent;}
+ if(significand!=0){if(exponent>309)return 0;if(exponent>=0){while(exponent--)significand*=10;}else if(exponent>=-340){while(exponent++)significand/=10;}else significand=0;if(!(significand<=9007199254740991.0))return 0;}
+token->kind='0';token->end=r->at;return 1;
+}
+int32_t sc_validate_json(sc_json input){if(!input.data||!input.len||input.len>SC_MAX_JSON||!sc_utf8(input.data,input.len))return SC_INVALID;reader r={input,0,0,1};sc_token token;if(!value(&r,0,&token))return SC_INVALID;ws(&r);return r.at==input.len?0:SC_INVALID;}
+int sc_json_field(sc_json object,const char* name,sc_token* token){reader r={object,0,0,1};if(!take(&r,'{'))return 0;if(take(&r,'}'))return 0;sc_text expected={name,sc_cstrlen(name)};for(;;){sc_token key;if(!string(&r,&key)||!take(&r,':'))return 0;sc_token v;if(!value(&r,1,&v))return 0;if(sc_json_string_equals(object,key,expected)){*token=v;return 1;}if(take(&r,'}'))return 0;if(!take(&r,','))return 0;}}
+/* Expected SDK text is raw UTF-8, not an escaped JSON string. */
+static int raw_scalar(sc_json source,uint32_t* position,uint32_t* cp){if(*position>=source.len)return 0;uint32_t lead=source.data[(*position)++];if(lead<128){*cp=lead;return 1;}uint32_t count=lead<224?1:lead<240?2:3;if(count>source.len-*position)return 0;*cp=lead&(count==1?31:count==2?15:7);for(uint32_t n=0;n<count;n++)*cp=(*cp<<6)|(source.data[(*position)++]&63);return 1;}
+int sc_json_string_equals(sc_json s,sc_token t,sc_text expected){if(t.kind!='"'||!sc_utf8((const uint8_t*)expected.data,expected.len))return 0;uint32_t at=t.start+1,e=0;sc_json other={(const uint8_t*)expected.data,expected.len};while(at<t.end-1&&e<expected.len){uint32_t a,b;if(!scalar(s,&at,t.end-1,&a)||!raw_scalar(other,&e,&b)||a!=b)return 0;}return at==t.end-1&&e==expected.len;}
+int sc_json_u32(sc_json s,sc_token t,uint32_t* output){if(t.kind!='0'||t.end<=t.start)return 0;uint32_t n=0;for(uint32_t at=t.start;at<t.end;at++){uint32_t c=s.data[at];if(c<'0'||c>'9'||n>(UINT32_MAX-(c-'0'))/10)return 0;n=n*10+c-'0';}*output=n;return 1;}
+int sc_json_has_string(sc_json array,sc_text expected){reader r={array,0,0,1};if(!take(&r,'[')||take(&r,']'))return 0;for(;;){sc_token t;if(!value(&r,1,&t))return 0;if(sc_json_string_equals(array,t,expected))return 1;if(take(&r,']'))return 0;if(!take(&r,','))return 0;}}
+
+int sc_json_fields(sc_json object,const char* const* allowed,uint32_t count){reader r={object,0,0,1};if(!take(&r,'{'))return 0;if(take(&r,'}'))return count==0;uint32_t found=0;for(;;){sc_token key,item;if(!string(&r,&key)||!take(&r,':')||!value(&r,1,&item))return 0;int known=0;for(uint32_t n=0;n<count;n++)if(sc_json_string_equals(object,key,(sc_text){allowed[n],sc_cstrlen(allowed[n])})){known=1;break;}if(!known)return 0;found++;if(take(&r,'}'))return found==count;if(!take(&r,','))return 0;}}

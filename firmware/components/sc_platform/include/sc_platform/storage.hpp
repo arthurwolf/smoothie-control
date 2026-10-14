@@ -1,0 +1,62 @@
+#pragma once
+#include "board.hpp"
+#include "sd_select.hpp"
+#include <nvs.h>
+#include <sdmmc_cmd.h>
+#include <map>
+namespace smoothie_control::platform {
+enum class StorageState { absent, mounting, ready, read_only, failed, removed };
+struct FileInfo { std::string path, sha256; uint64_t bytes=0; std::vector<uint8_t> document; };
+struct Selection { uint64_t generation=0; std::string revision, manifest_digest; };
+class Settings {
+    nvs_handle_t ordinary_=0, secrets_=0;
+public:
+    ~Settings();
+    void shutdown();
+    Status initialize();
+    Status read(const std::string& key, std::vector<uint8_t>& bytes, bool secret=false);
+    Status write(const std::string& key, const std::vector<uint8_t>& bytes, bool secret=false);
+};
+class RevisionStore {
+    Board& board_;
+    const std::string mount_path_;
+    sdmmc_card_t* card_=nullptr;
+    std::unique_ptr<SdSelect> select_;
+    mutable std::atomic<StorageState> state_{StorageState::absent};
+    mutable std::atomic<uint64_t> mount_generation_{0};
+    std::map<std::string,size_t> pins_;
+    mutable std::mutex mutex_;
+    std::string active_revision_;
+    Status check_relative(const std::string&) const;
+    Status note(Status)const;
+    Status io_failure(const char*)const;
+    Status resolve(const std::string& revision,const std::string& path,std::string& physical) const;
+public:
+    static constexpr const char* root="/sdcard";
+    // Own the mount-point spelling for the lifetime of all open revisions.
+    // The firmware uses root; isolated filesystem qualification supplies its
+    // own absolute mount point without changing the process root or host data.
+    explicit RevisionStore(Board& b,std::string mount_path=root):board_(b),mount_path_(std::move(mount_path)){}
+    ~RevisionStore(){retain_until_detached([this]{return unmount();});}
+    Status mount();
+    Status unmount();
+    StorageState state() const {return state_.load();}
+    uint64_t identity() const {return mount_generation_.load();}
+    Status pin(const std::string& revision);
+    void release(const std::string& revision);
+    Status read(const std::string& revision,const std::string& path,size_t limit,std::vector<uint8_t>& out,const Operation* operation=nullptr);
+    Status inspect(const std::string& revision,const std::string& path,size_t limit,bool document,FileInfo& out,const Operation* operation=nullptr);
+    Status index(const std::string& revision,size_t max_files,std::vector<std::string>& paths);
+    Status begin_stage(const std::string& revision,uint64_t expected_bytes);
+    Status write_chunk(const std::string& revision,const std::string& path,uint64_t offset,
+                       const uint8_t* bytes,size_t count,bool last);
+    Status seal(const std::string& revision);
+    Status record_import(const std::string& revision,const std::string& source,const std::string& manifest_digest);
+    Status publication(const std::string& revision,const std::string& manifest_digest,Selection& out,Operation& operation);
+    Status recovery(std::vector<Selection>& out);
+    Status select_verified(const Selection& record);
+    std::string selected() const {std::lock_guard<std::mutex> lock(mutex_);return active_revision_;}
+    void removed();
+};
+std::string sha256_hex(const uint8_t* bytes,size_t count);
+}

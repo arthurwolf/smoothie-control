@@ -1,0 +1,3 @@
+import type {NodeDefinition,ScreenDefinition,Viewport} from "@smoothie-control/contracts";
+/** One winner only: greater priority, then first declaration. */
+export function select_root(screen:ScreenDefinition,v:Viewport):NodeDefinition{let root=screen.root,priority=-Infinity;for(const variant of screen.variants??[]){if(variant.min_width!==undefined&&v.width<variant.min_width||variant.max_width!==undefined&&v.width>variant.max_width||variant.min_height!==undefined&&v.height<variant.min_height||variant.max_height!==undefined&&v.height>variant.max_height||variant.shape!==undefined&&v.shape!==variant.shape||variant.density!==undefined&&v.density!==variant.density)continue;if((variant.priority??0)>priority){root=variant.root;priority=variant.priority??0;}}return root;}

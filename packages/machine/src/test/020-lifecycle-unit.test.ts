@@ -1,0 +1,108 @@
+import {describe,expect,it} from 'bun:test';
+import type {MachineEvent} from '@smoothie-control/contracts';
+import {create_machine_service} from '../service';
+import {config,harness,request,writes,completions} from './harness';
+
+describe('public service authority and correlation',()=>{
+  it('should reject host-denied requests without opening or writing',()=>{
+    const configuration=config();const h=harness({...configuration,authorization_port:{authorize:()=>({ok:true,value:{allowed:false}})}});
+    const effects=h.send(1,{kind:'connect'});expect(effects.some(effect=>effect.kind==='open_transport')).toBe(false);
+    expect(completions(effects)[0]?.result).toMatchObject({ok:false,error:{code:'permission_denied'}});
+  });
+  it('should avoid channel collision with its connect parent',()=>{
+    const h=harness(); const effects=h.send(1,{kind:'connect'});const open=effects.find(effect=>effect.kind==='open_transport');
+    expect(open?.key).not.toEqual({session_id:1,request_id:1});
+    if(!open||open.kind!=='open_transport')throw new Error('missing open');
+    expect(completions(h.dispatch({kind:'transport_opened',key:open.key,now_ms:1}))[0]?.key).toEqual({session_id:1,request_id:1});
+  });
+  it('should keep intent alone from authorizing a mutation',()=>{
+    const h=harness();h.open();const req=request(2,{kind:'console_command',text:'version'});
+    const effects=h.dispatch({kind:'request',request:{...req,grant_ref:{session_id:2,token:'mismatch'}},now_ms:1});
+    expect(writes(effects)).toEqual([]);expect(completions(effects)[0]?.delivery_state).toBe('not_sent');
+  });
+  it('should recheck revoked authority before handing off a queued mutation',()=>{
+    let allowed=true;const h=harness({...config(),authorization_port:{authorize:()=>({ok:true,value:{allowed}})}});const channel=h.open();
+    expect(writes(h.send(2,{kind:'query',query_kind:'temperature'}))).toEqual(['M105\n']);
+    expect(writes(h.send(3,{kind:'console_command',text:'version'}))).toEqual([]);allowed=false;
+    const effects=h.data(channel,'T:20 /0\nok\n');expect(writes(effects)).toEqual([]);
+    expect(completions(effects).find(effect=>effect.key.request_id===3)?.result).toMatchObject({ok:false,error:{code:'permission_denied'}});
+  });
+});
+describe('cancellation, uncertainty and retirement',()=>{
+  it('should retain response ownership after active cancellation',()=>{
+    const h=harness();const channel=h.open();h.send(2,{kind:'query',query_kind:'temperature'});h.send(3,{kind:'query',query_kind:'endstops'});
+    const cancelled=h.dispatch({kind:'cancel_request',key:request(2,{kind:'stop'}).key,now_ms:1});
+    expect(completions(cancelled)[0]?.delivery_state).toBe('outcome_unknown');expect(writes(cancelled)).toEqual([]);
+    const released=h.data(channel,'T:20 /0\nok\n');expect(writes(released)).toEqual(['M119\n']);
+    expect(completions(released).some(effect=>effect.key.request_id===2)).toBe(false);
+  });
+  it('should cancel queued work as not sent',()=>{
+    const h=harness();const channel=h.open();h.send(2,{kind:'query',query_kind:'temperature'});h.send(3,{kind:'console_command',text:'version'});
+    const effects=h.dispatch({kind:'cancel_request',key:request(3,{kind:'stop'}).key,now_ms:1});
+    expect(completions(effects)[0]?.delivery_state).toBe('not_sent');expect(writes(h.data(channel,'T:20 /0\nok\n'))).toEqual([]);
+  });
+  it('should not replay an uncertain mutation after reconnect',()=>{
+    const h=harness();const channel=h.open();h.send(2,{kind:'console_command',text:'version'});
+    const effects=h.dispatch({kind:'transport_closed',key:channel,now_ms:2});
+    expect(completions(effects)[0]?.delivery_state).toBe('outcome_unknown');
+    const reconnect=h.send(3,{kind:'connect'},3);expect(writes(reconnect)).toEqual([]);
+    const open=reconnect.find(effect=>effect.kind==='open_transport');if(!open||open.kind!=='open_transport')throw new Error('missing reconnect');
+    expect(writes(h.dispatch({kind:'transport_opened',key:open.key,now_ms:3}))).toEqual([]);
+  });
+  it.each(['v1','v2'] as const)('should retire rejected privileged console in %s',generation=>{
+    const h=harness(config(generation));const channel=h.open();h.send(2,{kind:'console_command',text:'version'});h.send(3,{kind:'query',query_kind:'temperature'});
+    const effects=h.data(channel,generation==='v1'?'error: bad argument\nok\n':'error:Invalid statement\n');
+    expect(effects.some(effect=>effect.kind==='close_transport')).toBe(true);expect(writes(effects)).toEqual([]);
+    expect(completions(effects).map(effect=>effect.key.request_id).sort()).toEqual([2,3]);
+  });
+  it('should drop all retired callbacks without advancing time or current ownership',()=>{
+    const h=harness();h.open();h.send(2,{kind:'query',query_kind:'temperature'});
+    const key={session_id:99,request_id:99};
+    const events:MachineEvent[]=[{kind:'transport_opened',key,now_ms:1000},{kind:'transport_closed',key,now_ms:1000},{kind:'transport_data',key,bytes:new TextEncoder().encode('ok\n'),now_ms:1000},{kind:'transport_write_completed',key,accepted_bytes:1,delivery_state:'acknowledged',now_ms:1000},{kind:'transport_response',key,response:{status:200,headers:{},body:new Uint8Array(),delivery_state:'acknowledged'},now_ms:1000},{kind:'transport_error',key,error:{code:'test',message:'test',retryable:false},delivery_state:'outcome_unknown',now_ms:1000}];
+    for(const event of events){const effects=h.dispatch(event);expect(effects).toHaveLength(1);expect(effects[0]?.kind).toBe('diagnostic');}
+    expect(h.service.dispatch({kind:'tick',now_ms:2}).ok).toBe(true);
+  });
+  it('should mark exact V2 halt telemetry as alarm',()=>{
+    const h=harness();const channel=h.open();const effects=h.data(channel,'Entering Alarm/Halt state\n');
+    expect(effects.find(effect=>effect.kind==='snapshot_changed')).toMatchObject({snapshot:{machine_state:'Alarm'}});
+  });
+  it('should retire malformed framing without writing queued work',()=>{
+    const h=harness();const channel=h.open();h.send(2,{kind:'query',query_kind:'temperature'});h.send(3,{kind:'console_command',text:'version'});
+    const effects=h.dispatch({kind:'transport_data',key:channel,bytes:new Uint8Array([255,10]),now_ms:2});
+    expect(writes(effects)).toEqual([]);expect(effects.some(effect=>effect.kind==='close_transport')).toBe(true);
+    expect(completions(effects)).toHaveLength(2);
+  });
+  it('should make disposal idempotent and reject later commands',()=>{
+    const h=harness();h.service.dispose();h.service.dispose();expect(h.service.dispatch({kind:'tick',now_ms:1})).toMatchObject({ok:false,error:{code:'disposed'}});
+  });
+});
+it('should reject effect capacity smaller than the terminal reservation',()=>{
+  const configuration=config();expect(create_machine_service({...configuration,limits:{...configuration.limits,max_effects:4}}).ok).toBe(false);
+});
+
+it('should preempt an active V2 command with one control-X halt and retire after its exact report',()=>{
+  const h=harness();const channel=h.open();h.send(2,{kind:'query',query_kind:'temperature'});
+  const effects=h.send(3,{kind:'stop'});expect(writes(effects)).toEqual(['\x18']);
+  expect(completions(effects)[0]).toMatchObject({key:{request_id:2},delivery_state:'outcome_unknown'});
+  const halted=h.data(channel,'ALARM: Abort during cycle\n');expect(halted.some(effect=>effect.kind==='close_transport')).toBe(true);
+  expect(completions(halted)[0]).toMatchObject({key:{request_id:3},result:{ok:true,value:{halt_reported:true,physical_stop_verified:false}}});
+});
+it('should retain submitted delivery until a firmware reply despite a full write receipt',()=>{
+  const h=harness();const channel=h.open();const effects=h.send(2,{kind:'query',query_kind:'temperature'});const wire=effects.find(effect=>effect.kind==='write_bytes');
+  if(!wire||wire.kind!=='write_bytes')throw new Error('missing write');
+  const receipt=h.dispatch({kind:'transport_write_completed',key:wire.key,accepted_bytes:wire.bytes.length,delivery_state:'acknowledged',now_ms:2});
+  expect(completions(receipt)).toHaveLength(0);
+  expect(completions(h.data(channel,'T:20 /0\nok\n',3))[0]?.delivery_state).toBe('acknowledged');
+});
+it('should retire on a current adapter error while preserving explicit no-delivery evidence',()=>{
+  const h=harness();h.open();const effects=h.send(2,{kind:'query',query_kind:'temperature'});const wire=effects.find(effect=>effect.kind==='write_bytes');if(!wire||wire.kind!=='write_bytes')throw new Error('missing write');
+  const failed=h.dispatch({kind:'transport_error',key:wire.key,error:{code:'adapter',message:'sensitive board text must not leak',retryable:true},delivery_state:'not_sent',now_ms:2});
+  expect(completions(failed)[0]?.delivery_state).toBe('not_sent');expect(writes(failed)).toEqual([]);
+  expect(JSON.stringify(failed)).not.toContain('sensitive board text');
+});
+it('should parse WebSocket response bytes only on the selected command channel',()=>{
+  const base=config();const h=harness({...base,profile:{...base.profile,transport:{kind:'websocket',url:'ws://controller.example/command'}}});const channel=h.open();
+  expect(writes(h.send(2,{kind:'query',query_kind:'temperature'}))).toEqual(['M105\n']);
+  const effects=h.dispatch({kind:'transport_response',key:channel,response:{status:101,headers:{},body:new TextEncoder().encode('T:20 /0\nok\n'),delivery_state:'sent_unacknowledged'},now_ms:2});
+  expect(completions(effects)[0]?.result.ok).toBe(true);
+});

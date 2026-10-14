@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoothie-control.invalid/schema/0.1/plugin-message.schema.json",
+  "type": "object",
+  "properties": {
+    "abi_version": {
+      "const": 1
+    },
+    "request_id": {
+      "const": 0
+    },
+    "operation": {
+      "enum": [
+        "scene.present",
+        "navigation.request",
+        "dialog.open",
+        "dialog.close",
+        "state.get",
+        "state.set",
+        "machine.request",
+        "sound.play",
+        "asset.read",
+        "lifecycle.finish"
+      ]
+    },
+    "payload": {
+      "$ref": "#/$defs/json"
+    }
+  },
+  "required": [
+    "abi_version",
+    "request_id",
+    "operation",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 256,
+  "$defs": {
+    "json": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "maxLength": 16384
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/json"
+          },
+          "maxItems": 4096
+        },
+        {
+          "type": "object",
+          "maxProperties": 256,
+          "additionalProperties": {
+            "$ref": "#/$defs/json"
+          }
+        }
+      ]
+    }
+  },
+  "$comment": "Guest submission envelope. request_id zero allocates a host ID. Typed payloads do not grant authority. Runtime enforces UTF-8 bytes, depth, finite safe numbers, normalized paths and intersected per-instance budgets; schema lengths count Unicode scalars.",
+  "oneOf": [
+    {
+      "properties": {
+        "operation": {
+          "const": "scene.present"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "screen": {
+              "$ref": "screen.schema.json"
+            }
+          },
+          "required": [
+            "screen"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "navigation.request"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "back"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "navigate"
+                    },
+                    "target": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    "mode": {
+                      "enum": [
+                        "push",
+                        "replace"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "target"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "dialog.open"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "dialog": {
+              "$ref": "screen.schema.json#/$defs/dialog"
+            }
+          },
+          "required": [
+            "dialog"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "dialog.close"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "dialog_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+            },
+            "result": {
+              "$ref": "#/$defs/json"
+            }
+          },
+          "required": [
+            "dialog_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "state.get"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "state.set"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+            },
+            "value": {
+              "$ref": "#/$defs/json"
+            }
+          },
+          "required": [
+            "key",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "machine.request"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "intent": {
+              "$ref": "screen.schema.json#/$defs/intent"
+            }
+          },
+          "required": [
+            "intent"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "sound.play"
+        },
+        "payload": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "asset": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                }
+              },
+              "required": [
+                "asset"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "tone": {
+                  "type": "object",
+                  "properties": {
+                    "frequency_hz": {
+                      "type": "number",
+                      "minimum": 20,
+                      "maximum": 20000
+                    },
+                    "duration_ms": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
+                    }
+                  },
+                  "required": [
+                    "frequency_hz",
+                    "duration_ms"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "tone"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "asset.read"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "length": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1024
+            },
+            "encoding": {
+              "enum": [
+                "bytes",
+                "utf8"
+              ]
+            }
+          },
+          "required": [
+            "path",
+            "offset",
+            "length",
+            "encoding"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "properties": {
+        "operation": {
+          "const": "lifecycle.finish"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "$ref": "#/$defs/json"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

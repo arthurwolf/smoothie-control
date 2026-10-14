@@ -1,0 +1,18 @@
+[package]
+name = "smoothie-plugin-qualification-guest"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+smoothie-control-plugin = { path = ".." }
+serde_json = { version = "=1.0.154", default-features = false, features = ["alloc"] }
+
+[profile.release]
+panic = "abort"
+lto = true
+opt-level = "s"
+codegen-units = 1

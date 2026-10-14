@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(smoothie_machine_verification LANGUAGES CXX)
+enable_testing()
+set(SC_MACHINE_BUILD_TESTS ON CACHE BOOL "Portable machine regression tests" FORCE)
+get_filename_component(SC_PROJECT_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_subdirectory("${SC_PROJECT_ROOT}/contracts/native" contracts)
+add_subdirectory("${SC_PROJECT_ROOT}/native/machine" machine)

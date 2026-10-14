@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# All commands execute inside the ni-build private remote source snapshot.
+set -euo pipefail
+[[ -n "${NI_BUILD_REMOTE_JOB:-}" ]] || { echo 'Remote whole-job execution required' >&2; exit 2; }
+root=$(pwd)
+if [[ ! -f contracts/fixtures/runtime-v0.1.jsonl || ! -f native/core/CMakeLists.txt ]]; then
+  echo 'Qualification must run from its isolated source root' >&2
+  exit 2
+fi
+mkdir qualification-output
+build=$(mktemp -d "$root/.core-qualification-build.XXXXXX")
+trap 'rm -rf -- "$build" "$root/node_modules"' EXIT
+status=0
+g++ --version
+flags=(-std=c++17 -g -O1 -Wall -Wextra -Wpedantic -Icontracts/native/include -Inative/core/include -Inative/core/src)
+if [[ "${SC_SANITIZE:-OFF}" == ON ]]; then
+  flags+=(-fsanitize=address,undefined -fno-omit-frame-pointer)
+fi
+# The VM admits GCC directly; CMake is an optional embedding tool, not a test prerequisite.
+g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/package_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/trace.cpp -o "$build/sc_core_conformance"
+cp "$build/sc_core_conformance" qualification-output/sc_core_conformance
+if qualification-output/sc_core_conformance "$root"; then
+  echo 'Native shared-runtime tests passed'
+else
+  status=$?
+fi
+/home/arthur/.bun/bin/bun --version
+# Link only this snapshot's canonical dependency; avoid root workspace installation.
+mkdir -p node_modules/@smoothie-control
+ln -s ../../packages/contracts node_modules/@smoothie-control/contracts
+if SC_NATIVE_TEST="$root/qualification-output/sc_core_conformance" /home/arthur/.bun/bin/bun test packages/core/src/test; then
+  echo 'TypeScript shared-runtime tests and cross-language trace passed'
+else
+  status=$?
+fi
+exit "$status"
