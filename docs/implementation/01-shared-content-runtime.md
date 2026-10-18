@@ -76,3 +76,27 @@ Remote attempt `d6ba3cc974a9446bbe2b0ddd1cbca98b` compiled all thirteen core tra
 The owned portable host implementation is exercised through public readers, dispatchers and package coordination. The passing bounded cases do not prove all possible inputs/event traces. Native compiler warnings remain visible; warning-free compilation is not claimed. CMake/ESP-IDF target integration, allocator exhaustion/peak heap/stack and real-time behavior require the firmware owner's target/device work. Browser FIFO scheduling, rendering metrics, persistent storage/crash durability, physical input/media/transports, plugin interpreter/SDK interoperability and machine safety remain their respective owners' integration work. No hardware, controller, simulator, deployment or Git mutation was used by this lane. Peer results in CHANGELOG are attributed handoff evidence, not independent whole-product verification.
 
 Final native API admission receipt `039a8c053c3b4ea2b1265361c1c67dcc` returned exit 0 with verified remote cleanup: GCC 15.2.0 checked all thirteen production translation units with C++17, `-fno-exceptions -fno-rtti -fsyntax-only` and warnings enabled. This checks embedded language restrictions on the host compiler; it is not an ESP32 target link or an allocation-exhaustion guarantee. Reproducible scripts are `native/core/qualification/{run.sh,check_types.sh,check_native.sh,run_remote.py,probe.py}`. No known owned host qualification item remains; the integration/device dependencies above remain explicit.
+
+## Component library in the shared runtime — 2026-10-15
+
+The component library (specified in `contracts/spec/components-v0.1.md`, gap dispositions in `contracts/spec/components-gaps-disposition.md`, controls and indicators in `contracts/spec/controls-and-indicators-v0.1.md`) adds no host code: both cores interpret a YAML registry, and hosts only measure text and paint. The user-facing description is in the manual pages `component-library`, `canvas`, `svg`, `expressions`, `timers-animation`, `layout-additions`, `theming-components` and `host-differences`. This section records where the behavior lives.
+
+| Area | TypeScript core (`packages/core/src`) | C++ core (`native/core/src`) |
+| --- | --- | --- |
+| Registry load and expander (`RuntimeConfig.registry`, `{{= expr}}`, count loops, per-item state, conditional emit, `expansion_report`) | `components/` | `components.cpp`, `template.cpp`, `generated_registry.cpp` (lazy per kind to save RAM) |
+| Expression language: ternary, `??`, member access, the closed function table, color functions in every scope, `time` root | `state/binding_parser.ts`, `state/binding_evaluator.ts`, `state/binding_functions.ts` | `bindings.cpp`, `binding_functions.cpp` |
+| Draw vocabulary lowered to the 12 output primitives, groups, repeat, SVG subset | `render/draw_eval.ts`, `render/draw_geometry.ts`, `render/path_data.ts`, `content/draw_decoder.ts`, `content/svg_parser.ts` | `draw_eval.cpp`, `draw_geometry.cpp`, `draw_decoder.cpp`, `svg_parser.cpp`, `draw.hpp` |
+| Layout: margin, `position`/insets, `overlay`, `z`, percent limits, `aspect_ratio`, bindable sizes, `wrap`, round chord layout | `layout/flex.ts`, `layout/overlay.ts`, `layout/round.ts`, `layout/measure.ts` | `layout.cpp` |
+| Text wrap fields and the measurement port (`wrap`, `max_lines`, `lines`, `line_height`) | `layout/measure.ts`, `render/scene_builder.ts` | `layout.cpp`, `runtime.cpp` |
+| Timers, `animate`, `next_deadline_ms`, action `if` and `{expr}` values, `session_defaults` | `content/actions.ts`, `runtime/` | `runtime.cpp`, `content_decode.cpp` |
+| Theme `components` and `ramps`, part styles | `render/theme_resolver.ts`, `render/part_style.ts` | `theme.cpp`, `part_style.cpp` |
+| Control schemes, key hints and scroll indicators | `render/decorations.ts`, `input/` | `decorations.cpp`, `input.cpp` |
+
+Behavior worth remembering when changing any of these:
+
+- The identifier `n` inside a `repeat` is the repeat count in both cores (`draw_eval.ts`, `draw_eval.cpp`), although the spec text calls it the item index. The manual follows the code.
+- `layout.wrap: true` is implemented by line packing in both cores, although spec section 10.14 still lists "no flex-wrap" as a limitation.
+- Theme `components` accept at most 32 parts per kind (`validate_components`, `theme.schema.json`); the registry allows 48 parts per kind (spec 10.10 says 48 for both).
+- Arc, ring and gradient angles are degrees. Results are snapped to 1/64 px on output only, and the native build uses `-ffp-contract=off`.
+- Shared qualification: `contracts/fixtures/runtime-v0.1.jsonl` (including the 25 `binding-w6-*` and `binding-fn-color-in-data-scope` cases), `contracts/fixtures/components/` (22 reference scenarios generated from the TypeScript core by `native/core/qualification/generate_component_fixtures.ts` and replayed natively with exact equality, pinned to the registry sha256), `contracts/fixtures/canvas-lab/` and the core tests `070` to `079`, `080` to `086` and `090` in `packages/core/src/test/`.
+- Not mirrored in the C++ core yet: the new machine snapshot fields and Wave 6 machine intents (`docs/implementation/05-machine-services.md`).

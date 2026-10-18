@@ -1,8 +1,32 @@
 # Smoothie Control
 
+## Try the printer panel demo
+
+A research-informed [30-screen 3D printer demo](demos/3d-printer/README.md) is included. With compiled web assets available, run `PORT=18474 bash web/scripts/serve-preview.sh`, open http://127.0.0.1:18474/ and choose **Printer demo** in the header. Use the top display selector to choose the 360 × 360 round ESP32 panel, its square equivalent, or desktop/portrait/wide formats through 4K. The four style buttons apply immediately. **Fit** scales the preview to the workspace; **100%** shows logical pixels with scrolling. Display and zoom are retained in the URL. **Setup** opens package, connection and appearance tools. The demo uses illustrative local state and sends no machine commands.
+
 Smoothie Control is a proposed configurable control-panel framework for CNC machines. Its first priority is Smoothieware. Future compatibility with Marlin, GRBL and other open-source firmware is secondary. All machine types are intended to be supported from the first release, with ready-made interfaces across the machine types rather than one example alone: 3D printers, laser cutters, CNC mills and routers, pick-and-place machines, lathes and other CNC equipment.
 
-The project currently contains hardware notes, a recovered voice transcript and this specification. There is no implemented firmware, browser runtime, plugin ABI or completed research corpus. The immediate task is comparative interface research and its local visual explorer. Product implementation must wait.
+The project now contains shared runtime contracts and source implementations, browser and firmware hosts, plugin and machine services, and an interactive browser demonstration. Implementation and qualification boundaries are recorded in `docs/implementation/`; browser execution does not establish physical-machine or embedded-display behavior. The requirements below preserve the original product direction and research provenance.
+
+## Selectable machine interfaces
+
+The [eleven interface packages](examples/interface-sets/README.md) add universal, 3D printer, CNC, plotter, laser, lathe, Marlin-inspired, Smoothieware GLCD-inspired, Prusa-inspired, compact universal and large universal layouts alongside the default demo. The browser **Interface** selector loads the bundled YAML; the ESP32 source provides an SD family chooser. Universal variants use advisory configuration discovery, including multiple machine roles together. [Implementation and installation notes](docs/implementation/interface-sets.md) describe selection, configuration hints and limits.
+
+The redesign now authors 1,867 screen files with shared dashboards, focused operator workflows and machine-conditioned page versions. Browser **Machine & peripherals** controls preview detected-role and peripheral combinations; simulation denies panel machine commands. See [adaptive-page authoring](docs/implementation/interface-redesign.md).
+
+This addition is **source-only and unqualified**: no compilation, tests, browser rendering or firmware flashing were performed for the interface-set request. Unsupported machine-specific routines are visibly unavailable. Existing machine authorization and configured limits still apply.
+
+## Create or improve a panel interface
+
+Open the [UI authoring manual](http://127.0.0.1:4328/) for the actual screen YAML, concepts, tutorials, the thirteen primitives, the 150-component library, actions, layouts, themes, plugin/machine boundaries and five complete downloadable examples. The illustrated Jekyll/Markdown source lives in [docs/ui-manual/](docs/ui-manual/README.md). Its dedicated `smoothie-control-manual.service` user service starts with the user session and serves the qualified static site on loopback port 4328. The printer demo uses 54 MIT-licensed Tabler monochrome icons across all thirty adaptive screens.
+
+## Component library
+
+The screen format has thirteen primitives (`container`, `text`, `button`, `icon`, `image`, `canvas`, `svg` and others) and a **YAML component library** of 150 ready-made kinds in seven categories (layout 18, display 25, input 35, navigation 10, data 10, machine 52, and a feedback category currently without entries). A library component is one file in `contracts/components/<category>/` that declares props, theme parts, events, state, accessibility and safety notes, plus one expansion template built from primitives. `bun run components:build` validates the registry and generates the JSON schema entries, the TypeScript and C++ registries and one manual page per component; `bun run components:check` fails when any generated file is stale and `bun run test:components` runs the registry tests. Both runtimes expand the same registry, so the behavior is shared and only text measurement and painting are host-specific.
+
+The component work also added a drawing vocabulary (paths, groups, repeat, gradients, rings, ellipses and an `svg` node), an expression language with a closed function table and a `time` root, timers and animation, margin, absolute and overlay layout, text wrapping, per-component theme overrides and color ramps, and control schemes with key hints. The specification is `contracts/spec/components-v0.1.md` with gap dispositions in `contracts/spec/components-gaps-disposition.md` and `contracts/spec/controls-and-indicators-v0.1.md`; the authoring guide is `contracts/components/README.md`. The manual covers it under "Component library guides" ([docs/ui-manual/pages/](docs/ui-manual/pages/)): overview, canvas drawing, svg, expressions, timers, layout additions, theming, machine components, authoring a component, and browser versus ESP32 differences.
+
+Status boundaries: the machine components use the Wave 6 requests (override, babystep, Z offset, tool and work offset) and richer snapshot fields. Corresponding native machine-parity source is now present; its separate qualification remains owned by the native parity task. Marlin and GRBL adapters are not provided (Smoothieware only). The ESP32 display behavior of the library has not been verified on the physical panel.
 
 ## Authoritative records and current authorization
 
@@ -76,3 +100,7 @@ After substantial evidence-backed coverage, write a comparative paper with metho
 
 Note: hardware used for prototyping: « Waveshare ESP32-S3 1.85 pouces IPS Round Display Development Board 360x360 TFT LCD Support WiFi Bluetooth pour HMI/LVGL GUI/Ardu37 », see the .md file with more details.
 
+
+### Live interface graph
+
+Use **Screen graph** beside the interface chooser to inspect the selected package, search its screens, pan/zoom the map and jump to a screen. The live screen is highlighted. Conditional routes and history-dependent Back actions are labelled; plugin-created screens cannot be inferred from YAML. Opening a screen runs its normal lifecycle actions. See [graph integration and limits](docs/implementation/interface-graph.md). This feature is source-reviewed only; compilation and runtime verification were not performed.

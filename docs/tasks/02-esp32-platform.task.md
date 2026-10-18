@@ -1,6 +1,6 @@
 # Task 02 — ESP32 platform, hardware adapters and firmware integration
 
-Status: source grant complete after the user removed the four-hour limit. A subsequent user goal authorized executable qualification: remote host compilation/tests are passing; ESP32-S3 target compilation and SDK emulation remain pending. Nothing has been flashed or connected to a machine. Historical source-only exclusions below apply to that grant, not the later validation goal. Exact evidence and remaining limits are in [the implementation handoff](../implementation/02-esp32-platform.md).
+Status: source grant and separately authorized software qualification complete; later circular-panel follow-ups are compiled, tested and flashed. Latest input correction passes167 sanitizer checks and13 SDK cases, with independent immutable-image digest verification. Hardware cached startup presents home at5.491seconds without SD. Physical navigation after the short-click correction and final text appearance remain unverified; documented touch address does not acknowledge. No machine connection or actuation is qualified. Historical source-only exclusions below apply to the original grant; authorized follow-ups are recorded at the end. Exact evidence and remaining limits are in [the implementation handoff](../implementation/02-esp32-platform.md).
 
 ## Assignment and source-only boundary
 
@@ -318,15 +318,15 @@ Later separately authorized validation will need native build/link checks, actua
 ## Separately authorized executable qualification — 2026-10-13
 
 - [x] Resolve all canonical native component aliases through executed fail-before/pass-after path checks.
-- [x] Compile and run production firmware host boundaries remotely with ASan/UBSan:1106 checks passed in receipt `c98df47087af45908a6bd08b81b30bd9` (including actual SDK URL parsing, importer finish/seal and network lifecycle); remote cleanup verified for that attempt.
+- [x] Compile and run production firmware host boundaries remotely with ASan/UBSan:1632 checks passed in one full-suite receipt `b91003de59a2415d83363c547eb5473f`, including transport/display ownership; remote cleanup verified. Subsequent present.cpp extraction passes60 focused checks in receipt `aea6c546f5c34513a5f9d28f2fa46349`; cleanup verified.
 - [x] Exercise real filesystem selection/publication recovery, imported identity admission, signed approvals, OTA route ownership, NVS codec policy, grants, profiles, input normalization, endpoint parsing, importer finish/seal and network lifecycle; test doubles and hardware limits are explicit in `firmware/tests/README.md`.
-- [x] Execute five runner/hash/restart-boundary Python tests; no network or compiler involved.
-- [ ] In progress: configure, compile and link the complete ESP32-S3 firmware with pinned ESP-IDF/LVGL/WAMR dependencies through the whole-job remote route.
-- [ ] Build and execute the SDK Unity app in ESP32-S3 QEMU, then add integration coverage justified by actual target failures.
+- [x] Execute seven tooling Python tests, including component aliases, runner/hash/restart boundaries and rejection of incomplete/duplicated emulator suites; no network or compiler involved.
+- [x] Complete ESP32-S3 compile/link and partition fit pass in receipt `17b6390ab55f4c92a7a736ecff90c2a7`; canonical core132 native/140 TypeScript tests pass in receipt `e8161df0434144358bc1aea0ed00da29`.
+- [x] Build and execute the SDK Unity app in ESP32-S3 QEMU: receipt `af76da78055f4eaf839e9c94ccfe76b1`, eight tests, zero failures; target allocation/executor, endpoint capabilities, mbedTLS approval and real headless LVGL drawing executed; cleanup verified. Whole-application and peripheral emulation remain separate.
 - [x] Qualify executor saturation/drain/restart and100 submit-versus-stop races:277 focused sanitizer checks passed in receipt `5e182669f3284f5e8ab5b1694deadd46`.
-- [ ] Qualify renderer/editor/dialog and remaining transport callbacks beyond network lifecycle, including actual SDK scheduling and display completion.
-- [ ] Verify dispatcher cleanup and remove exact task-owned scratch after final artifacts/results are reconciled; preserve unrelated jobs.
-- [ ] Reconcile final image size, coverage, peer dependencies and remaining purchased-board/physical OTA/SD/power-loss qualification. Physical flashing and machine actuation are not authorized by this validation goal.
+- [x] Qualify renderer/editor/dialog and transport callbacks, including display completion: full host receipt passes59 interaction,130 transport and60 display checks; eight-case SDK receipt executes real headless LVGL drawing and target cryptography. Explicit doubles and physical-device exclusions remain documented.
+- [x] Dispatcher cleanups verified; completed attempt/core-test intermediates and locked remote dependency cache removed. Final compiled application artifacts remain in marked scratch; no installation destination is authorized.
+- [x] Reconcile final image size (2764384 bytes,62% OTA-slot free), coverage and peer dependencies. No software dependency remains; purchased-board/physical OTA/SD/power-loss gates remain explicitly unverified and outside this validation goal.
 
 ## Appendix A — Focused documentation and implementation cautions
 
@@ -478,3 +478,29 @@ These are documented decisions for the assigned implementation agent, not a requ
 ## Appendix D — Verbatim original request
 
 ok now let's say this project got a "grant" of five different agents that can work on the project for free for the coming few hours, and we want them to do the most amount of work in that time (that means no wasting time compiling anything or testing anything, just write as much code as we can), cand we know we won't have the results of the "research" for a few days, so we want those 5 agents to work on things that we can do before we have the results of the research. this essentially means we can work on everything EXCEPT for the actual "files" that "define" the actual interface itself, like it's structure etc, but we can implement the framework, both the esp32 system and the web system, etc etc. now what I want you to do is break that work into 5 separate parts/tasks that can be worked on in parralel all of them. and then ofr each of those "parts", for each, create a docs/tasks/<nn>-<task-name>.task.md file that describes in extreme detail how to implement that task fully. please create these files, and then describe to me what you created.
+
+## Authorized follow-up — internal demo and physical panel (2026-10-14)
+
+The subsequent user request explicitly authorizes implementation, qualification and flashing of the original ESP32-S3-Touch-LCD-1.85, including reuse of the existing web demo when no SD card is inserted. This supersedes source-only verification restrictions for this follow-up.
+
+- [x] Embed all manifest-listed existing demo members and the web default theme without authoring replacement screens.
+- [x] Integrate read-only flash storage with canonical package recovery/adoption; try valid SD revisions first and internal demo last even when SD mounting fails.
+- [x] Select only manufacturer-evidenced LCD initialization identities and render alpha-mask icons with theme foreground tint.
+- [x] Preserve package integrity/reference validation while bounding retained native package state; full 85-member demo admission peaks at 2834084 requested C++ allocation bytes under remote sanitizers.
+- [x] Qualify no-SD storage, immutable boundaries and complete package admission; host receipt09a0ec55012b499eb77b9a2160373617 passes, with132 existing native conformance cases.
+- [x] Verify final physical startup after measured stack/internal-memory corrections, immutable-image readback and no-SD activation. Final target7cdc0c557a2d4fc880ae6ae5d2ad18b3: activation89.641seconds, home frame93.436seconds, no reset in180seconds. User confirms checking text; final pixels/input remain a distinct observation.
+
+Exact implementation files, hardware assumptions and qualification results are maintained in docs/implementation/02-esp32-platform.md. Machine enable and firmware-update admission remain disabled in the flashed profile.
+
+## Authorized follow-up — circular-panel usability (2026-10-14)
+
+- [x] Cache successful immutable-demo validation against exact executable/content identity; preserve full SD validation and fail closed on missing/corrupt receipts.
+- [x] Correct source-coordinate image scaling and decoded-descriptor ownership; retain themed alpha-mask PNG assets and antialiasing.
+- [x] Center measured button icon/text groups and use matching finer native font faces for measurement/drawing.
+- [x] Wire manufacturer-evidenced BOOT input onGPIO0 with debounced release gestures; preserve external GPIO conflict checks and teardown. RESET onEN is hardware reset, not a second programmable input.
+- [x] Qualify remotely, flash and independently verify immutable images. Host receipt7e57380ebce74d448fd60ffc06d3d14a; final full target receipt99d60596ede64aaf912a0c2f2843dc16 includes9 SDK tests and actual demo-icon pixels.
+- [x] Measure device startup: initial usability image54.133s uncached and4.418s cached; latest button-delay image60.007s uncached and5.548s cached, with one home presentation and no reset in its60-second cached recording.
+- [x] Reconcile checking-loop report: user subsequently confirms visible home icons; serial recording proves cached home at4.418s with no repeated recovery.
+- [ ] Confirm physical touch and BOOT/PWR navigation plus final text appearance. User confirms icons. Physical recording proves BOOT focus-next and PWR select to screen2, but with multi-second delay. Scheduler admission alone did not solve the user-reported failure. Device diagnostics measured154ms polling gaps; an80ms between-poll tap fails the regression. Timestamped GPIO edge capture with SDK queues now passes167 sanitizer checks and13 SDK cases, is flashed and independently digest-verified; post-fix physical response remains unverified. Touch0x15 does not acknowledge communication after documented reset and bounded100kHz retry; controller presence/revision remains unresolved. Back/chord and final physical text appearance remain unverified.
+
+The firmware is source written, compiled, tested and flashed for this authorized follow-up; physical usability is still incomplete. Authored demo/browser/theme/research files remain preserved. Exact file inventory and remaining observation dependencies are in docs/implementation/02-esp32-platform.md.

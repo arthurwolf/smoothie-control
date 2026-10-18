@@ -195,3 +195,93 @@ Firmware composition now supplies queue depth 16 and effect capacity 64, satisfy
 ### Changelog paragraph for Task 01 consolidation
 
 Added and executed machine-service regressions for both implementation languages: 77 TypeScript tests/316 assertions, 191 sanitized C++17 assertions, a fifteen-turn compiled cross-language comparison, strict TypeScript checking, warning/error and exception/RTTI-disabled native compilation, and the actual CMake/CTest target. Fixed cancellation of a pending disconnect caller in TypeScript and C++ without retracting transport closure or completing twice; separated firmware-reported native warning statements without weakening compiler diagnostics. Remote receipt cleanup is verified for the final runs. Physical transports, complete platform integration and hardware qualification remain explicitly unverified by this lane.
+
+## Wave 6 additions (2026-10-15): live controls and richer telemetry
+
+TypeScript and portable C++ now implement this section. Remote verification results are recorded in the parity qualification section below; this does not qualify physical transports or firmware integration. Everything below is Smoothieware-only because `resolve_profile` rejects every other family. Marlin (`M220`/`M221`/`M290`) and GRBL real-time override bytes (`0x90`-`0x9D`) are deliberately not mapped: there is no adapter to hold them (DEFERRED, see `contracts/spec/components-gaps-disposition.md`).
+
+### New intents
+
+| Intent | Capability (host-configured) | Encoded command | Guards |
+| --- | --- | --- | --- |
+| `set_override {target: feed, percent}` | `override` and `override.feed` | `M220 S<n>` (Robot.cpp:904) | Any connected state, also while a file runs. Percent rounded half up; default bounds 10..200, `profile.override_limits.<target>` may widen to 1..1000 (the controller clamps at 10..1000). |
+| `set_override {target: flow, percent}` | `override` and `override.flow` | `M221 S<n>` (Extruder.cpp:314) | As above. |
+| `set_override {target: speed, percent}` | `override` and `override.speed` | `M221 S<n>` (Laser.cpp:198, laser power scale only) | As above. Extruder and Laser both consume `M221`, so a profile claiming `override.speed` and `override.flow` together is rejected (`invalid_profile`). No spindle RPM override is evidenced. |
+| `set_babystep {axis, delta}` | `babystep` | `G43.2 <X|Y|Z><delta>` (Robot.cpp:575-592, incremental tool offset plus a move) | Configured X/Y/Z axis in mm, finite nonzero `abs(delta) <= 1` mm, current observed `Idle` and no active file. `babystep.during_job: true` additionally allows a remembered running/paused file only with fresh controller `Run`/`Hold` status (including substates), or fresh `Idle` with a service-paused file. Unknown, expired, Alarm and Door status never authorize this bypass. The value is read in the controller's current length mode, so the host asserts G21 by enabling the capability. |
+| `set_z_offset {value}` | `z_offset` (needs a Z axis) | `M206 Z<mm>` (Endstops.cpp:1149, home offset) | Finite, `abs(value) <= 50` mm, Idle and no active file. Takes effect at the next homing; not persistent without `M500`, which this service never sends. |
+| `set_tool {tool}` | `tool` | `T<n>` | Integer 0..255, Idle and no active file. |
+| `set_work_offset {index, zero_axes?}` | `work_offset` | `G54`..`G59` (index 1..6) or `G10 L20 P<index> X0 Y0 ...` when `zero_axes` lists one to three unique configured X/Y/Z axes (Robot.cpp:529,613) | Idle and no active file; motion and work-coordinate readings are invalidated like a jog. |
+
+All five are `mutating`, go through the same host authorization port, arbiter and `validate_request` bounds as the existing intents, and need their capability to be `true` in `profile.capabilities`. Plugins reach them through `machine.request`: `set_override`, `set_z_offset`, `set_tool` and `set_work_offset` need the `machine.output` grant, `set_babystep` needs `machine.movement`. Core actions `set_override`, `set_babystep`, `set_z_offset`, `set_tool` and `set_work_offset` build exactly these intents (`packages/core/src/content/actions.ts`).
+
+### New read-only query `job_time`
+
+Capability `query.job_time`, command `progress` (Player.cpp:362). Parsed line: `file: <name>, <n> % complete, elapsed time: hh:mm:ss[, est time: hh:mm:ss]`. Fills `job.elapsed_s`, `job.remaining_s` (the estimate is remaining time; absent before 10 s of play) and `job.percent`. `Not currently playing` or `File size is unknown` clears them. It is part of `refresh_status` and polling only when the host enables the capability; `refresh_result.unsupported/skipped` include all seven refresh query kinds, including `job_time`; command-budget omissions remain explicit.
+
+### Snapshot additions
+
+Every new field is optional and absent until observed; a stale observation becomes `validity: "stale"` (measurements) or `"unknown"`/`null` (enum labels). Core exposes the whole snapshot as the `machine.*` lookup root.
+
+| Path | Type | Source |
+| --- | --- | --- |
+| `machine.targets.<id>` | Measurement, celsius | M105 target of the same label as `temperatures.<id>` |
+| `machine.overrides.feed` | Measurement, percent | Status line `\|F:<current>,<requested>,<override>` last number (Kernel.cpp:240) |
+| `machine.overrides.speed`, `.flow` | Measurement, percent | Host observation only (not on the wire) |
+| `machine.spindle.speed` | Measurement, rpm | Status `\|S:` when no laser module is reported |
+| `machine.laser.power` | Measurement, percent | Status `\|L:` (Laser.cpp:316 returns 0..100) |
+| `machine.tool`, `machine.work_offset` | Measurement, unit `tool` / `wcs` (1..6) | Host observation only |
+| `machine.job.total`, `.percent` | Measurement byte / percent | M27 total; percent derives from `progress/total` while both are fresh, otherwise from `job_time` |
+| `machine.job.elapsed_s`, `.remaining_s`, `.layer`, `.layer_count` | Measurement | `job_time` (seconds) or host observation |
+| `machine.probe` | `triggered` `open` `unknown` | Host observation |
+| `machine.door` | `open` `closed` `unknown` | Host observation |
+| `machine.sd_present` | `true` `false` `null` | Host observation |
+| `machine.power` | `{state: on/off/unknown, voltage?, current?}` | Host observation (volt, ampere) |
+| `machine.network` | `{connected: bool/null, ssid?, ip?, rssi?}` | Host observation (rssi dBm) |
+| `machine.coolant`, `machine.light` | `on` `off` `unknown` | Host observation |
+| `machine.fans` | `[{id, percent, rpm?}]` | Host observation, at most 8 |
+
+### Host observation event
+
+Smoothie's wire protocol carries none of the door, SD, power, probe, wifi, coolant, light, fan, tool, layer or flow/speed override facts, so the platform that owns them reports them with `{kind: 'host_observation', now_ms, observation}`. Validation is closed and bounded: unknown keys, wrong enum values, `tool` outside 0..255, `work_offset` outside 1..6, ssid outside 1..32 printable ASCII, `ip` outside 2..45 hex/colon/dot characters, rssi outside -127..0, overrides outside 1..1000, laser power outside 0..100, seconds above 8 640 000, layers above 1 000 000, more than 8 or duplicate or badly named fans are refused with one `diagnostic` effect and no state change. Grouped values (`power`, `network`, `fans`) replace their whole group; scalar keys replace only themselves. The event is accepted in any connection state. Host facts age out after `telemetry_policy.stale_after_ms` like every other observation but are not expired by a transport loss, because the transport never produced them. A wire reading of the same key (for example the status-line feed override) takes the key over until the host writes it again.
+
+
+## Native parity inventory and qualification (2026-10-15)
+
+Scope: portable machine services and their machine-snapshot/intent consumers. TypeScript is a comparison baseline, with demonstrated defects corrected in both implementations. No physical connection, actuation, firmware build/flash, deployment or Git mutation is part of this qualification.
+
+### Complete intent and policy inventory
+
+| Intent set | Native behavior and policy |
+| --- | --- |
+| `connect`, `disconnect` | Explicit host authorization, fresh session/channel identity, bounded open/close deadlines; cancelling the caller never retracts an already issued close. No implicit reconnect. |
+| `refresh_status` | Compound enabled status/position/temperature/endstop/homing/file-progress/file-time reads; positional reads first observe `$G`. Bounded command budget reports unsupported/skipped fields and partial outcomes. |
+| `query` | Typed `modal_state`, `status`, `position`, `temperature`, `endstops`, `homing`, `job_progress`, `job_time`, `machine_config`; only configured and evidenced operations. Configuration is advisory, never new authority. |
+| `home`, `jog` | Explicit configured axes, units, uniqueness/bounds and fresh Idle/no active file; jog enforces finite nonzero delta, positive feed and configured position/feed limits. Explicit GRBL-mode homing dialect. |
+| `set_output` | Configured module/generation setter, output identity/unit/range and capability. Acknowledgment does not update measured output. |
+| `job_list`, `job_select`, `job_start`, `job_pause`, `job_resume`, `job_cancel` | Bounded listing/path grammar, explicit selection/start/pause/resume workflow; M25 feeder pause is distinct from physical stop and M600 suspension. Abort never implies heaters off or completion. |
+| `stop`, `console_command` | Reserved stop queue capacity; generation-specific evidenced software halt. Privileged bounded single console command rejects capture/restart/delimiters; terminal halt/console retires the channel. |
+| `set_override`, `set_babystep`, `set_z_offset`, `set_tool`, `set_work_offset` | Encodings and exact numeric/axis/capability guards in the Wave 6 table above. Empty `zero_axes` is distinguished from absent in native typed content and rejected rather than silently selecting a coordinate system. |
+
+All 20 intent variants use bounded host identity/grant checks. Mutations are authorized and serialized again immediately before send, after telemetry expiry, so queue residence cannot preserve old permission or old Idle state. Expired/rejected authority produces no command. Capabilities are the intersection of configured host permission and explicit protocol support, never inferred from configuration text. Profile validation covers generation/family, exact credential-free transport endpoints, explicit serial speed, unique bounded axes/outputs, module/unit compatibility, finite ordered axis/override limits, and resource/clock ceilings.
+
+### Complete snapshot and observation inventory
+
+Native snapshots carry session/connection/machine state, timestamp, capabilities, advisory interface profile, work/legacy/machine axes, outputs, temperatures/targets, homed/endstop flags, alarms, bounded SD listing entries/completeness and job state/path/progress/total/percent/elapsed/remaining/layer/layer-count. Optional richer fields carry feed/speed/flow overrides, spindle RPM, laser percentage, selected tool/work offset, probe, door, SD presence, power state/voltage/current, network connection/SSID/IP/signal, coolant, light and fans with percentage/optional RPM. Native core projection and typed-envelope budgets include these fields; missing observations remain absent and stale labels become unknown/null rather than retaining known truth.
+
+Host observations validate the complete object before applying any field. Closed keys, finite numeric/integer ranges, enum/string grammar and unique bounded fan identities match the TypeScript contract. Power/network/fan updates replace their groups; other keys merge individually. Disconnect expires controller facts but retains independently sourced host facts until their own age limit. Controller readings take ownership of matching keys; host timestamps do not refresh controller status. Running/modal races keep uncertain coordinates in `controller_length` with unknown validity. M27 totals must fit the shared safe-integer range; elapsed/estimated remaining time comes only from the evidenced Player progress response or explicit host observation.
+
+### Lifecycle, delivery and failure inventory
+
+Connection transitions cover disconnected → connecting → connected → closing/disconnected, error/channel retirement and explicit reconnect. File transitions retain unknown/idle/selected/starting/running/pause-requested/paused/resume-requested/suspended/cancelling/complete distinctions. A transport write receipt is not controller acknowledgment or physical execution. Submitted cancellation completes the caller with uncertain outcome but retains reply ownership until the response is drained; late replies cannot complete twice or satisfy a new command. Retired channel callbacks do not advance service time or modify current telemetry. Partial writes, timeouts and disconnect after submission retire the session; uncertain mutations never replay.
+
+Failure families remain explicit: malformed request/response and invalid time/key; invalid profile/generation/transport; missing capability/unsupported operation; permission denied/authorization expired; invalid axis/unit and out-of-range; busy/not connected; queue full/resource exhausted/deadline expired; canceled, transport error and outcome unknown. Controller-rejection and channel-retirement errors retain their protocol-specific codes. Host authorization errors preserve their code with bounded service wording. Compound results retain accepted-command counts, completed fields, partial status and truthful delivery stage.
+
+### Verification plan and recorded outcome
+
+The literal shared fixture `contracts/fixtures/machine-parity-v0.1.json` is replayed against both implementations by `packages/machine/src/test/shared_parity_trace.ts` and `native/machine/tests/parity_trace.cpp`. Comparison includes ordered commands/effects, full snapshots, completion values, delivery states, acknowledgment meaning and structured failures (code, retryability, source position and nested details); human error wording is intentionally excluded. The fixture covers 41 scenarios and 458 turns, all 20 intents and nine typed queries. Independent fixture assertions prevent two matching defects from counting as success. Existing protocol, lifecycle, error and fragmentation regressions remain part of verification.
+
+Whole-job ni-vm qualification passed on 2026-10-15. Receipt `6009f3f37b424ccfae88fc679a4b3095` ran TypeScript 7.0.2 strict checking, 103 Bun tests (434 assertions), strict C++17 `-Wall -Wextra -Werror -fno-exceptions -fno-rtti` compilation of the machine service and five production core consumer units, and AddressSanitizer/UndefinedBehaviorSanitizer execution. Native execution passed the existing 191 counted checks plus dedicated intent/telemetry regressions; the existing 15-turn comparison and all 41 shared scenarios / 458 turns matched. Receipt `bbee64dcf6d04f97bd1ae6fc848f7869` independently built through CMake and passed both CTest targets, including the shared fixture. GCC 15.2.0 and Bun 1.4.2 were used remotely; these are portable host checks, not an ESP32 firmware build.
+
+All snapshotted input hashes matched current source after both jobs completed. Returned ELF artifacts matched dispatcher checksums; both remote jobs reported verified cleanup. The shared-runner SHA-256 was `3f8266617355b28f27d4f494cbe30c33c1de05c67050bb91e5c17db9b93f23c6`. Earlier attempts exposed and corrected readonly configuration-response narrowing, an incomplete independent snapshot projection, native failed-read source retention and bounded-fallback error parity. Fixture expectations explicitly cover the latter error paths. No failure was waived.
+
+Limitations: no physical execution/stop proof, physical transports, embedded-platform integration or deployment is claimed. Non-Smoothieware families, unknown-generation mutations, unsupported module encodings and upload remain explicit exclusions. Babystep's enabled capability is the existing host assertion of controller G21 mode; the service does not silently change units. Acknowledged offset/tool/override commands do not fabricate observations or persistence.
