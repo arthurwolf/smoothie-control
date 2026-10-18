@@ -41,4 +41,58 @@ config SC_DISPLAY_LINES
     int "Partial RGB565 buffer lines (two DMA buffers)"
     range 8 60
     default 36
+config SC_USB_COMPOSITE
+    bool "Composite USB debug console and SD/default-content storage"
+    depends on IDF_TARGET_ESP32S3 && !ESP_CONSOLE_USB_SERIAL_JTAG && !ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG && !ESP_CONSOLE_USB_CDC
+    default y
+    help
+        Owns the shared native USB PHY with CDC ACM and two MSC LUNs.
+        Storage starts application-owned; host access needs an explicit command.
+config SC_DEBUG_USB
+    bool "Developer USB Serial/JTAG control, screenshots and trace retrieval"
+    depends on IDF_TARGET_ESP32S3 && !ESP_CONSOLE_USB_SERIAL_JTAG && !ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG && !ESP_CONSOLE_USB_CDC
+    default y if SC_USB_COMPOSITE
+    default n
+    help
+        Uses composite CDC when enabled, otherwise owns native USB Serial/JTAG. Use UART/no console. Local debug only;
+        input injection and trace recording require explicit runtime commands.
+config SC_DEBUG_TRACE
+    bool "Compile RAM timing trace support"
+    depends on SC_DEBUG_USB || SC_USB_COMPOSITE
+    default n
+config SC_PREFETCH_CACHE_BYTES
+    int "RAM budget for screens read ahead while idle (0 disables prefetching)"
+    range 0 4194304
+    default 524288
+    help
+        While a screen is visible and the device is idle, the screens it can open next are read, verified and kept
+        in PSRAM so opening one skips the storage read. Least recently used entries are evicted at this budget.
+config SC_PREFETCH_DEPTH
+    int "Prefetch depth (1 = screens the visible screen opens, 2 = and the screens those open)"
+    range 1 2
+    default 1
+config SC_PREFETCH_QUIET_MS
+    int "Idle time without input or screen change before prefetching starts"
+    range 50 5000
+    default 250
+config SC_PREFETCH_DECODE_AHEAD
+    bool "Also decode prefetched screens into the core's definition cache"
+    default y
+    help
+        Decoding blocks the scheduler for the duration of one screen, so it runs only while idle, one screen per turn.
+config SC_PREFETCH_DECODE_MAX_BYTES
+    int "Largest screen document decoded ahead of time"
+    range 4096 262144
+    default 131072
+config SC_DEFERRED_PACKAGE_VALIDATION
+    bool "Validate a recovered package in the background instead of before showing it"
+    default y
+    help
+        Boot recovery activates the newest stored package right after its manifest and inventory check; the
+        per-member decode and cross-reference validation then runs while the device is idle. A package that fails it
+        is refused at its next content read with the validation error. Disable to restore validation before activation.
+config SC_VALIDATION_QUIET_MS
+    int "Idle time without input or screen change between background validation steps"
+    range 100 10000
+    default 1000
 endmenu

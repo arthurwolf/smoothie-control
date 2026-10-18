@@ -63,6 +63,63 @@ class ValidationBoundaries(unittest.TestCase):
             module.download("test-only://must-not-be-fetched", archive, "0" * 64)
         self.assertEqual(archive.read_bytes(), b"abc")
 
+    def test_hardware_confirmation_changes_only_private_build_defaults(self):
+        spec = importlib.util.spec_from_file_location("target_job", TOOLS / "target_job.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        work = self.task / "private-build"
+        (work / "firmware").mkdir(parents=True)
+        original = work / "firmware/sdkconfig.defaults"
+        original.write_text("CONFIG_IDF_TARGET=\"esp32s3\"\n")
+        self.assertEqual(module.board_defaults(work, None), original)
+        configured = module.board_defaults(work, "waveshare-original-touch-185")
+        self.assertIn("CONFIG_SC_BOARD_WS_ORIGINAL_TOUCH=y", configured.read_text())
+        self.assertIn("CONFIG_SC_PROFILE_CONFIRMED=y", configured.read_text())
+        self.assertNotIn("PROFILE_CONFIRMED", original.read_text())
+        with self.assertRaises(ValueError):
+            module.board_defaults(work, "unsupported-test-only-board")
+
+    def test_flash_bundle_preserves_sdk_offsets_and_rejects_escaped_image(self):
+        spec = importlib.util.spec_from_file_location("target_job", TOOLS / "target_job.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        build = self.task / "build"
+        out = self.task / "bundle"
+        (build / "bootloader").mkdir(parents=True)
+        (build / "config").mkdir()
+        out.mkdir()
+        (build / "bootloader/bootloader.bin").write_bytes(b"test-only-boot")
+        (build / "app.bin").write_bytes(b"test-only-app")
+        manifest = {"flash_files": {"0x0": "bootloader/bootloader.bin", "0x20000": "app.bin"}}
+        (build / "flasher_args.json").write_text(json.dumps(manifest))
+        (build / "flash_args").write_text("test-only-sdk-arguments")
+        (build / "config/sdkconfig.json").write_text("{}")
+        module.export_flash_bundle(build, out)
+        self.assertEqual(json.loads((out / "flasher_args.json").read_text()), manifest)
+        self.assertEqual((out / "bootloader/bootloader.bin").read_bytes(), b"test-only-boot")
+        self.assertEqual((out / "app.bin").read_bytes(), b"test-only-app")
+        outside = self.task / "outside.bin"
+        outside.write_bytes(b"must-not-be-exported")
+        manifest["flash_files"] = {"0x0": "../outside.bin"}
+        (build / "flasher_args.json").write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "escapes"):
+            module.export_flash_bundle(build, out)
+        self.assertFalse((out / "outside.bin").exists())
+
+    def test_emulator_requires_every_case_not_a_green_subset(self):
+        spec = importlib.util.spec_from_file_location("target_job", TOOLS / "target_job.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        lines = ["test.cpp:1:" + name + ":PASS" for name in module.SDK_TEST_NAMES]
+        trailer = "\n8 Tests 0 Failures 0 Ignored\nSC_PLATFORM_UNITY_FINISHED\n"
+        module.validate_sdk_transcript("\n".join(lines) + trailer)
+        for transcript in ("\n".join(lines[:-1]) + trailer,
+                           "\n".join(lines + [lines[0]]) + trailer,
+                           "\n".join(lines) + trailer.replace("0 Ignored", "1 Ignored"),
+                           "\n".join(lines).replace(":PASS", ":FAIL", 1) + trailer):
+            with self.assertRaises(RuntimeError):
+                module.validate_sdk_transcript(transcript)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,7 @@
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
 static unsigned checks=0;
-#define CHECK(condition) do {++checks;if(!(condition)){std::cerr<<"FAIL "<<__func__<<":"<<__LINE__<<" " #condition "\n";std::exit(1);}}while(false)
+#define CHECK(condition) do {++checks;if(!(condition)){std::cerr<<"FAIL "<<__func__<<":"<<__LINE__<<" " #condition "\n";std::_Exit(1);}}while(false)
 namespace smoothie_control::platform {Status Board::shutdown(){return {};}}
 struct Fixture {
     Board board{[] {BoardProfile p;p.uart_tx=17;p.uart_rx=18;return p;}()};

@@ -1,5 +1,9 @@
 #pragma once
 #include "storage.hpp"
+#include "geometry.hpp"
+#include "palette.hpp"
+#include "text_layout.hpp"
+#include "entry_model.hpp"
 #include <lvgl.h>
 // Pinned LVGL9.2 exposes the owned decoder descriptor in this private header.
 #include <esp_lcd_panel_io.h>
@@ -18,6 +22,7 @@ class AssetCache {
         size_t cost = 0;
         uint64_t used = 0;
         bool opened = false;
+        void use_decoded_image();
         ~Entry() {
             lv_image_cache_drop(&source);
             lv_image_cache_drop(&image);
@@ -84,8 +89,23 @@ class Renderer final : public MeasurementPort {
     size_t keyboard_selection_ = 0;
     std::vector<std::string> keyboard_keys() const;
     void paint_keyboard(lv_layer_t *);
+    /// Paints the whole editor (entry screen) and returns true when one is open, so render.cpp can skip its legacy editor panel.
+    bool paint_editor(lv_layer_t *);
     bool keyboard_input(const InputEvent &, std::string &, size_t, bool, std::function<void()>);
     std::function<void(InputEvent)> editor_result_;
+    // Text entry screen (entry_model.hpp): present while an editor is open. The model owns the draft; the
+    // renderer only paints its layout and maps input events onto model steps.
+    std::optional<entry::Model> entry_;
+    ControlScheme entry_scheme_ = ControlScheme::none;
+    bool entry_touch_ = false;
+    lv_timer_t *reveal_timer_ = nullptr;
+    static int64_t entry_clock_ms();
+    entry::View entry_view() const;
+    void paint_entry(lv_layer_t *);
+    bool entry_input(const InputEvent &, const std::function<void()> &);
+    void arm_reveal_timer();
+    void drop_reveal_timer();
+    static void reveal_expired(lv_timer_t *);
     std::vector<std::pair<std::string, std::function<void()>>> recovery_choices_;
     bool recovery_visible_ = false;
     size_t recovery_selection_ = 0;
@@ -98,6 +118,13 @@ class Renderer final : public MeasurementPort {
     static void draw(lv_event_t *);
     void paint(lv_layer_t *);
     void paint_node(lv_layer_t *, const RenderNode &);
+    void paint_extended_draw(lv_layer_t *,const RenderNode &,const DrawPrimitive &,lv_color_t,lv_opa_t);
+    void paint_canvas_text(lv_layer_t *, const RenderNode &, const DrawPrimitive &, lv_color_t, lv_opa_t);
+    // Colours resolve against the theme of the frame on screen (palette.hpp); nothing else supplies a colour.
+    palette::Palette theme_palette() const {
+        return palette::Palette(frame_.theme_tokens ? &*frame_.theme_tokens : nullptr);
+    }
+    palette::Chrome chrome() const { return palette::chrome(theme_palette()); }
     const lv_font_t *font(const std::string &, const std::string &) const;
     int32_t line_spacing(const std::string &, const std::string &) const;
 
@@ -116,6 +143,7 @@ class Renderer final : public MeasurementPort {
             font_themes_.clear();
         font_themes_[tokens.id] = tokens;
     }
+    void complete_flush();
     void tick();
     Status show_dialog(DialogDefinition, std::function<void(std::string, JsonValue)>);
     bool dialog_input(const InputEvent &);
@@ -128,6 +156,11 @@ class Renderer final : public MeasurementPort {
         return {frame_.screen_instance_id, frame_.plugin_session_id};
     }
     bool content_input(const InputEvent &, std::function<void(InputEvent)>);
+    // Controls attached to this board; the entry screen derives grid or scan mode from them (touch = a touch panel is present).
+    void entry_controls(ControlScheme scheme, bool touch_present) {
+        entry_scheme_ = scheme;
+        entry_touch_ = touch_present;
+    }
     void cancel_editor();
     bool recovery_input(const InputEvent &);
     void cancel_dialog();

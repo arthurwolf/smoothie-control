@@ -17,6 +17,8 @@ struct BoardProfile {
     Presence touch = Presence::unknown, sd = Presence::unknown, audio = Presence::unknown;
     size_t flash_bytes = 0, psram_bytes = 0;
     int width = 360, height = 360;
+    int navigation_button = -1; // Readable BOOT button, never hardware RESET.
+    int select_button = -1; // Readable PWR key; does not own the power-control output.
     int lcd_clock = -1, lcd_cs = -1, backlight = -1;
     std::array<int,4> lcd_data{{-1,-1,-1,-1}};
     Pin lcd_reset, touch_reset, sd_cs;
@@ -27,6 +29,9 @@ struct BoardProfile {
     int uart_tx = -1, uart_rx = -1;
     std::vector<Reservation> pins;
     std::vector<int> external_control_pins; // Schematic-exposed, otherwise unassigned pins only.
+    // Physical control scheme the board itself provides (controls-and-indicators-v0.1 section 2); the engine draws
+    // key hints for it. Touch is separate: `none` means pointer only. Attached external controls may refine it.
+    ControlScheme controls = ControlScheme::none;
     bool complete = false;
 };
 BoardProfile selected_profile();

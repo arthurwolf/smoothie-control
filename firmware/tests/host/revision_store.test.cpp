@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <sys/resource.h>
 #include <csignal>
 using namespace smoothie_control;
@@ -67,4 +68,55 @@ static void filesystem_recovery_and_immutability(const fs::path& directory){
     fs::create_symlink(directory/"selection.1",directory/"revisions/second/link");CHECK(reopened.index("second",10,paths).code=="content_symlink_rejected");
     reopened.removed();CHECK(reopened.read("second","package.yaml",1024,read).code=="storage_unavailable");CHECK(reopened.unmount().ok());
 }
-int main(int argc,char** argv){if(argc!=2)return 64;host_time_us=0;fs::path directory=fs::absolute(argv[1]);CHECK(!fs::exists(directory));fs::create_directories(directory);filesystem_recovery_and_immutability(directory);fs::remove_all(directory);std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_revision_store\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+static std::string read_text(const fs::path& path){std::ifstream in(path,std::ios::binary);return std::string(std::istreambuf_iterator<char>(in),std::istreambuf_iterator<char>());}
+static Status write_text(RevisionStore& store,const std::string& name,const std::string& text){return store.write_root_file(name,reinterpret_cast<const uint8_t*>(text.data()),text.size());}
+static std::string root_text(RevisionStore& store,const std::string& name,Status& status,size_t limit=65536){std::vector<uint8_t> bytes;status=store.read_root_file(name,limit,bytes);return std::string(bytes.begin(),bytes.end());}
+// config.yaml lives at the SD root, outside every package revision.
+static void root_file_round_trip_and_isolation(const fs::path& directory){
+    BoardProfile profile;profile.sd=Presence::present;profile.sd_cs={7};Board board(profile);CHECK(board.initialize(true).ok());
+    RevisionStore store(board,directory.string());Status status;
+    root_text(store,"config.yaml",status);CHECK(status.code=="storage_unavailable");
+    CHECK(write_text(store,"config.yaml","x").code=="storage_unavailable");
+    CHECK(store.mount().ok());
+    root_text(store,"config.yaml",status);CHECK(status.code=="storage_path_missing");
+    const std::string first="display.brightness: 80\nwifi.ssid: \"Home\"\n";
+    CHECK(write_text(store,"config.yaml",first).ok());CHECK(root_text(store,"config.yaml",status)==first);CHECK(status.ok());
+    CHECK(!fs::exists(directory/"config.yaml.tmp"));CHECK(read_text(directory/"config.yaml")==first);
+    // Atomic replace with a shorter and then a longer document.
+    CHECK(write_text(store,"config.yaml","a: 1\n").ok());CHECK(root_text(store,"config.yaml",status)=="a: 1\n");
+    const std::string longer(5000,'k');CHECK(write_text(store,"config.yaml",longer).ok());CHECK(root_text(store,"config.yaml",status)==longer);
+    CHECK(write_text(store,"config.yaml","").ok());CHECK(root_text(store,"config.yaml",status).empty());CHECK(status.ok());
+    // Bounds: read limit, write size and the simple lowercase name rule.
+    CHECK(write_text(store,"config.yaml",longer).ok());root_text(store,"config.yaml",status,4999);CHECK(status.code=="resource_limit");
+    CHECK(write_text(store,"config.yaml",std::string(65537,'x')).code=="storage_path_invalid");CHECK(read_text(directory/"config.yaml")==longer);
+    for(const char* bad:{"","../escape","Config.yaml",".hidden","a/b","sp ace.yaml","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}){
+        CHECK(write_text(store,bad,"x").code=="storage_path_invalid");root_text(store,bad,status);CHECK(status.code=="storage_path_invalid");
+    }
+    CHECK(!fs::exists(directory.parent_path()/"escape"));
+    // An interrupted replace leaves the complete .tmp: it is used only while the main file is absent.
+    fs::remove(directory/"config.yaml");{std::ofstream tmp(directory/"config.yaml.tmp",std::ios::binary);tmp<<"from: tmp\n";}
+    CHECK(root_text(store,"config.yaml",status)=="from: tmp\n");CHECK(status.ok());
+    CHECK(write_text(store,"config.yaml","from: main\n").ok());CHECK(root_text(store,"config.yaml",status)=="from: main\n");CHECK(!fs::exists(directory/"config.yaml.tmp"));
+    {std::ofstream tmp(directory/"config.yaml.tmp",std::ios::binary);tmp<<"stale: tmp\n";}
+    CHECK(root_text(store,"config.yaml",status)=="from: main\n");fs::remove(directory/"config.yaml.tmp");
+    // The settings file is not a package member and never a recovery record.
+    const auto digest=stage(store,"cfgrev");CHECK(store.seal("cfgrev").ok());(void)digest;
+    std::vector<std::string> paths;CHECK(store.index("cfgrev",10,paths).ok());CHECK(paths==std::vector<std::string>{"package.yaml"});
+    std::vector<Selection> recovered;CHECK(store.recovery(recovered).code=="content_selection_missing");
+    Bytes member;CHECK(store.read("cfgrev","config.yaml",1024,member).code!="");
+    // A directory squatting on the name is reported, never replaced or read.
+    fs::remove(directory/"config.yaml");fs::create_directory(directory/"config.yaml");
+    root_text(store,"config.yaml",status);CHECK(status.code=="resource_limit");
+    CHECK(!write_text(store,"config.yaml","y").ok());CHECK(fs::is_directory(directory/"config.yaml"));
+    fs::remove(directory/"config.yaml.tmp");fs::remove(directory/"config.yaml");
+    CHECK(store.unmount().ok());CHECK(store.mount().ok()); // an I/O failure marks the volume failed until remounted
+    CHECK(write_text(store,"config.yaml","ok: 1\n").ok());
+    // A short POSIX write fails the call, keeps the previous document and leaves no temp file.
+    rlimit previous{};CHECK(getrlimit(RLIMIT_FSIZE,&previous)==0);auto old_signal=std::signal(SIGXFSZ,SIG_IGN);
+    rlimit bounded{10,previous.rlim_max};CHECK(setrlimit(RLIMIT_FSIZE,&bounded)==0);
+    const auto failure=write_text(store,"config.yaml",std::string(200,'z'));
+    CHECK(setrlimit(RLIMIT_FSIZE,&previous)==0);std::signal(SIGXFSZ,old_signal);
+    CHECK(!failure.ok());CHECK(read_text(directory/"config.yaml")=="ok: 1\n");CHECK(!fs::exists(directory/"config.yaml.tmp"));
+    CHECK(store.unmount().ok());
+}
+int main(int argc,char** argv){if(argc!=2)return 64;host_time_us=0;fs::path directory=fs::absolute(argv[1]);CHECK(!fs::exists(directory));fs::create_directories(directory);filesystem_recovery_and_immutability(directory);fs::remove_all(directory);fs::create_directories(directory);root_file_round_trip_and_isolation(directory);fs::remove_all(directory);std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_revision_store\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

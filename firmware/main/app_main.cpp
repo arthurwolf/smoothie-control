@@ -12,15 +12,21 @@ extern "C" void app_main(){
         for(;;)vTaskDelay(pdMS_TO_TICKS(1000));
     }
     try{
-        Application application;
+        // The composition root owns large diagnostics and service state. Keep
+        // that object off the finite main-task stack, alive through teardown.
+        auto application_owner=std::make_unique<Application>();
+        Application& application=*application_owner;
         try{
             const auto status=application.initialize();
             if(!status.ok())ESP_LOGE("sc_boot","%s: %s",status.code.c_str(),status.message.c_str());
+            if(status.ok()&&application.services_initialized())ESP_LOGI("sc_boot","Application services initialized");
             if(!application.services_initialized())application.shutdown();
+            bool first_turn=true;
             for(;;){
                 try{if(application.shutdown_requested()||AllocationBoundary::is_failed()){if(AllocationBoundary::is_failed())AllocationBoundary::failed();application.shutdown();}else application.turn();}
-                catch(const std::bad_alloc&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();if(exhausted)retain_faulted_owners();ESP_LOGE("sc_memory","resource_limit: scheduler allocation; retiring services");}
-                catch(const std::length_error&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();if(exhausted)retain_faulted_owners();ESP_LOGE("sc_memory","resource_limit: scheduler container bound; retiring services");}
+                catch(const std::bad_alloc&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();ESP_LOGE("sc_memory","resource_limit: scheduler allocation; retiring services");if(exhausted)retain_faulted_owners();}
+                catch(const std::length_error&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();ESP_LOGE("sc_memory","resource_limit: scheduler container bound; retiring services");if(exhausted)retain_faulted_owners();}
+                if(first_turn){first_turn=false;ESP_LOGI("sc_boot","First scheduler turn; main stack free minimum: %u bytes",unsigned(uxTaskGetStackHighWaterMark(nullptr)));}
                 vTaskDelay(pdMS_TO_TICKS(2));
             }
         }catch(const std::bad_alloc&){AllocationBoundary::failed();ESP_LOGE("sc_boot","resource_limit: startup allocation");}

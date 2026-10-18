@@ -18,6 +18,18 @@ Status Board::initialize(bool confirmed) {
     auto s = validate_profile(profile_, confirmed);
     if (!s.ok())
         return s;
+    if (profile_.id == "waveshare-original-touch-185") {
+        // Manufacturer demo drives GPIO7 (battery power control) high at start; left unclaimed the latch can open and the
+        // board powers off. Write the level before enabling the output so the pin never glitches low.
+        gpio_set_level(GPIO_NUM_7, 1);
+        gpio_config_t latch{};
+        latch.pin_bit_mask = 1ULL << 7;
+        latch.mode = GPIO_MODE_OUTPUT;
+        s = idf_status(gpio_config(&latch), "power hold GPIO7");
+        if (!s.ok())
+            return s;
+        gpio_set_level(GPIO_NUM_7, 1);
+    }
     uint32_t flash = 0;
     s = idf_status(esp_flash_get_size(nullptr, &flash), "flash size");
     if (!s.ok())

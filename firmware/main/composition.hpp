@@ -9,6 +9,13 @@
 #include <sc_platform/firmware_update.hpp>
 #include <sc_platform/update_trust.hpp>
 #include <sc_platform/download.hpp>
+#include <sc_platform/online.hpp>
+#include <sc_platform/settings_store.hpp>
+#include <sc_platform/background_content_work.hpp>
+#include <sc_platform/console_input_origins.hpp>
+#include <sc_platform/debug.hpp>
+#include <sc_platform/screen_change_trace.hpp>
+#include <sc_platform/theme_read_ledger.hpp>
 #include <smoothie_control/core.hpp>
 #include <smoothie_control/machine.hpp>
 #include <smoothie_control/plugins.hpp>
@@ -25,7 +32,7 @@ class Application {
     struct AssetReady {AssetReference reference;std::string digest;Bytes bytes;Status status;uint64_t frame_revision;};
     struct ImportFinished {RequestKey key;Result<PackageBegin> result;AdminSink sink;};
     struct RecoveryListReady {Status status;std::vector<Selection> records;};
-    struct RecoveryReady {RequestKey key;Selection record;Result<PackageManifest> manifest;Bytes bytes;};
+    struct RecoveryReady {RequestKey key;Selection record;Result<PackageManifest> manifest;Bytes bytes;bool cached=false;};
     struct ActivationReady {ActivationCompleted completed;Status status;ThemeTokens theme;};
     using Event=std::variant<EditorInput,CoreEvent,MachineEvent,PluginEvent,PackageEvent,PluginAssetReady,AssetReady,ImportFinished,AdminFinished,RecoveryListReady,RecoveryReady,ActivationReady>;
     using Effect=std::variant<CoreEffect,MachineEffect,PluginEffect,PackageEffect>;
@@ -38,6 +45,12 @@ class Application {
     Network network_;AssetCache assets_;Renderer renderer_;Power power_;Inputs inputs_;Audio audio_;FirmwareUpdate firmware_;
     std::unique_ptr<SignedFirmwareTrust> firmware_trust_;
     Authorization authorization_;HostConfiguration configuration_;bool configuration_valid_=false;
+    // config.yaml settings, Wi-Fi/network worker and the internet/live-data services (host_services.cpp).
+    SettingsStore host_settings_;Executor network_worker_;std::unique_ptr<OnlineServices> online_;
+    bool settings_available_=false,settings_dirty_=false,settings_publish_pending_=false,network_publish_pending_=true,live_publish_pending_=true;
+    std::atomic<bool> scan_after_start_{false};uint64_t wifi_apply_due_=0,settings_retry_at_=0,last_host_services_=0;
+    std::atomic<bool> settings_persisting_{false},wifi_job_busy_{false},settings_changed_externally_{false};
+    std::atomic<int> settings_persist_result_{0};
     BoundedQueue<Event> incoming_;std::deque<Event> events_;std::deque<Effect> effects_;size_t effect_payload_bytes_=0;
     struct StorageWork {std::shared_ptr<Operation> operation;std::function<void()> call,allocation_failure;};
     std::deque<StorageWork> pending_storage_;
@@ -76,7 +89,10 @@ class Application {
     bool stopping_=false,disposed_=false,hardware_ready_=false,services_ready_=false,recovery_readable_=false;
     uint32_t input_generation_=0;
     size_t frozen_remaining_=0;
-    uint64_t turns_=0,measure_generation_=0,last_tick_=0,cleanup_retry_at_=0;
+    uint64_t turns_=0,measure_generation_=0,last_tick_=0,last_core_tick_=0,cleanup_retry_at_=0;
+    uint64_t last_input_poll_=0,last_input_health_=0,max_input_poll_gap_=0;
+    uint64_t max_event_us_=0,max_effect_us_=0,max_lifetime_us_=0,max_input_us_=0,max_render_us_=0;
+    ControlScheme control_scheme_=ControlScheme::none;
     RuntimeSnapshot last_snapshot_;ThemeTokens base_theme_;std::string active_theme_id_;Viewport active_viewport_;
     std::optional<RenderFrame> pending_frame_;
     size_t pending_asset_count_=0;
@@ -107,6 +123,13 @@ class Application {
     }
     template<class E> void event(E data){enqueue(Event{std::move(data)});}
     void dispatch(Event);
+    void settings_boot(const std::string& nvs_ssid,const std::string& nvs_password);
+    void settings_write(const SettingWrite&);
+    void settings_apply(const std::string& key,bool boot=false);
+    bool publish_root(const char* root,JsonValue value,std::vector<SettingRejection> rejected={});
+    void host_services_turn(uint64_t now);
+    void persist_settings();
+    void apply_wifi();
     void dispatch_core(CoreEvent,bool from_editor=false,std::optional<U32> screen={},std::optional<U32> plugin={});
     void route(CoreEffect);void route(MachineEffect);void route(PluginEffect);void route(PackageEffect);
     void machine_request(Service,RequestKey,const MachineIntent&,std::optional<uint32_t> plugin_session={},const Origin* source_origin=nullptr);
@@ -122,6 +145,11 @@ class Application {
     void recover_next();
     void begin_recovery();
     void recovery_shell(const std::string&);
+    void interface_chooser(size_t index=0,const std::string& message="");
+    Status select_interface_owned(RequestKey,const std::string&,bool authorized,AdminSink,bool internal);
+    bool interface_chooser_visible_=false;
+    std::optional<std::string> interface_entry_screen_;
+    std::set<RequestKey> interface_selections_;
     void adoption_ready(ActivationReady);
     Result<ThemeTokens> package_theme(const std::string&,const PackageManifest&,const std::shared_ptr<Operation>&);
     void activated(const ActivationCompleted&);
@@ -132,6 +160,31 @@ class Application {
     void admit_storage();
     Status admin_work(RequestKey,std::string,AdminSink,std::function<Status(const std::shared_ptr<Operation>&)>);
     Status reserve_admin(RequestKey);
+    // ---- Idle-time content work (content_background.cpp) ----
+    // Prefetching of the screens the visible screen can open, background validation of a recovered package, the
+    // rule for which loaded documents are decoded as themes, and the per-screen-change latency trace.
+    ThemeReadLedger theme_reads_;
+    ReadDurations read_durations_;
+    ConsoleInputOrigins input_origins_;
+    ScreenChangeTrace screen_trace_{[](const char* stage,uint64_t duration_us,uint64_t request_id){debug_record(stage,duration_us,request_id);}};
+    std::unique_ptr<BackgroundContentWork> background_;
+    bool input_admitted_this_turn_=false;
+    std::string deferred_builtin_digest_;
+    Status start_background_content(const PackageConfig&);
+    void note_input_activity(bool admitted);
+    void run_background_work();
+    bool defer_recovered_validation(RequestKey,const Selection&,const Bytes& manifest_bytes);
+    ActivationPlan recovered_plan(const Selection&)const;
+    bool validation_pending(const std::string& revision)const;
+    void finish_deferred_validation(const ValidationConclusion&);
+    void remember_demo_validation(const Selection&);
+    bool reject_failed_revision_read(const ReadContent&);
+    bool serve_prefetched_read(const ReadContent&,const FileRecord&);
+    /** Tags the content reads among `effects` as caused by console input `input_request_id` (see screen_change_trace.hpp). */
+    void attribute_reads_to_input(const std::vector<CoreEffect>& effects, uint64_t input_request_id);
+    void note_read_requested(const ReadContent&);
+    void note_content_dispatched(const CoreEvent&,const Result<std::vector<CoreEffect>>&,uint64_t started_us);
+    JsonValue background_snapshot()const;
 public:
     Application();
     ~Application();
@@ -143,6 +196,7 @@ public:
     Status import_chunk(RequestKey,const ContentPath&,uint64_t,Bytes,bool last,AdminSink);
     Status finish_content_import(RequestKey,AdminSink);
     Status download_content(ContentDownload,AdminSink);
+    Status select_interface(RequestKey,const std::string& family,bool authorized,AdminSink);
     Status save_configuration(RequestKey,Bytes,bool authorized,AdminSink);
     Status provision_network(RequestKey,std::string ssid,std::string password,bool authorized,AdminSink);
     Status begin_firmware_import(RequestKey,FirmwareApproval,std::string provisioned_key,bool authorized,AdminSink);

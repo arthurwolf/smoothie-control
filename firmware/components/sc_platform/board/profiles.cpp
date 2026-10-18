@@ -10,14 +10,22 @@ BoardProfile selected_profile() {
     p.evidence = "https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.85#internal-hardware-connections";
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
     p.touch = p.sd = p.audio = Presence::present;
+    p.navigation_button=0; // Original schematic BOOT active-low GPIO0; RESET is EN.
+    p.select_button=6; // Manufacturer PWR_Key.h/PWR_Loop: active-low input; GPIO7 is separate.
+    // The board has no encoder or 4-way key: BOOT (next) and PWR (click) are the only onboard physical controls, so the
+    // scheme is two_button (both held = back); CST816 touch is independent of it.
+    p.controls=ControlScheme::two_button;
     p.lcd_clock=40; p.lcd_cs=21; p.lcd_data={{46,45,42,41}}; p.backlight=5;
     p.lcd_reset={1,PinDomain::expander,false};
     p.touch_reset={0,PinDomain::expander,false};
     p.sd_cs={2,PinDomain::expander,false};
     p.system_scl=10; p.system_sda=11;
-    // Manufacturer schematic U11: A0 strapped high through R50, A1/A2 ground.
+    // Manufacturer ESP-IDF demo main/EXIO/TCA9554PWR.h uses 0x20.
+    // Its shipped test firmware matches the attached original panel's project.
+    // The published schematic suggests 0x21 (A0/R50); that discrepancy is
+    // retained in the handoff, not silently treated as interchangeable wiring.
     // EXIO1/2/3 labels correspond to P0/P1/P2, not bit numbers 1/2/3.
-    p.expander_address=0x21;
+    p.expander_address=0x20;
     p.touch_sda=1; p.touch_scl=3; p.touch_irq=4; p.touch_address=0x15;
     p.sd_clock=14; p.sd_mosi=17; p.sd_miso=16;
     p.audio_data=47; p.audio_ws=38; p.audio_clock=48;

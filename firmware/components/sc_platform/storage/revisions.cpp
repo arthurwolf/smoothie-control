@@ -1,5 +1,9 @@
 #include "sc_platform/import_identity.hpp"
 #include "sc_platform/storage.hpp"
+#include "sc_platform/builtin_demo.hpp"
+#if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
+#include "sc_platform/usb_storage.hpp"
+#endif
 #include <cctype>
 #include <cerrno>
 #include <cstring>
@@ -50,6 +54,21 @@ Status durable_file(const std::string &path, const uint8_t *bytes, size_t size) 
     if (f.close() != 0)
         ok = false;
     return ok ? Status{} : storage_error("flush record");
+}
+bool protected_revision(const std::string& revision) {
+    return (!revision.empty() && revision==builtin_revision())
+#if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
+        || revision==usb_flash_revision
+#endif
+        ;
+}
+// Bundled interface packages live at <sd>/interfaces/<family> (user-visible SD layout);
+// every other revision is a host-imported package under <sd>/revisions/<name>.
+std::string revision_base(const std::string &mount, const std::string &revision) {
+    static const std::string prefix = "interface-";
+    if (revision.size() > prefix.size() && revision.compare(0, prefix.size(), prefix) == 0)
+        return mount + "/interfaces/" + revision.substr(prefix.size());
+    return mount + "/revisions/" + revision;
 }
 bool revision_name(const std::string &s) {
     if (s.empty() || s.size() > 64)
@@ -191,7 +210,13 @@ Status RevisionStore::mount() {
 }
 Status RevisionStore::unmount() {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (!pins_.empty())
+    if (usb_sd_owned_ || usb_flash_owned_)
+        return {"storage_busy","USB host owns storage; reclaim both volumes before unmount"};
+    if (std::any_of(pins_.begin(),pins_.end(),[](const auto& pin){return pin.first!=builtin_revision()
+#if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
+        && pin.first!=usb_flash_revision
+#endif
+        ;}))
         return Status::failure("storage_busy", "Live revision handles prevent unmount");
     if (card_) {
         auto s = idf_status(esp_vfs_fat_sdcard_unmount(mount_path_.c_str(), card_), "SD unmount");
@@ -243,7 +268,7 @@ Status RevisionStore::resolve(const std::string &revision, const std::string &pa
     auto s = check_relative(path);
     if (!s.ok())
         return s;
-    out = mount_path_ + "/revisions/" + revision + "/" + path;
+    out = revision_base(mount_path_, revision) + "/" + path;
     for (size_t i = mount_path_.size() + 1; i <= out.size(); ++i) {
         if (i < out.size() && out[i] != '/')
             continue;
@@ -262,8 +287,21 @@ Status RevisionStore::resolve(const std::string &revision, const std::string &pa
 }
 Status RevisionStore::pin(const std::string &revision) {
     std::lock_guard<std::mutex> lock(mutex_);
+    #if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
+    const bool flash_revision=revision==usb_flash_revision;
+    if ((flash_revision && usb_flash_owned_) || (revision!=builtin_revision() && !flash_revision && usb_sd_owned_))
+#else
+    if (revision!=builtin_revision() && usb_sd_owned_)
+#endif
+        return {"storage_busy","Volume is owned by USB host"};
     std::string path;
-    auto s = resolve(revision, "package.yaml", path);
+    #if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
+    std::vector<uint8_t> manifest;
+    auto s=revision==usb_flash_revision?usb_storage_flash_read("package.yaml",262144,manifest):
+        revision==builtin_revision() && builtin_file("package.yaml")?Status{}:resolve(revision,"package.yaml",path);
+#else
+    auto s = revision==builtin_revision() && builtin_file("package.yaml") ? Status{} : resolve(revision, "package.yaml", path);
+#endif
     if (!s.ok())
         return s;
     if (pins_.size() >= 32 && pins_.find(revision) == pins_.end())
@@ -288,6 +326,30 @@ Status RevisionStore::read(const std::string &revision, const std::string &path,
 Status RevisionStore::inspect(const std::string &revision, const std::string &path, size_t limit, bool document,
                               FileInfo &out, const Operation *operation) {
     std::lock_guard<std::mutex> lock(mutex_);
+#if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
+    if(revision==usb_flash_revision) {
+        auto valid=check_relative(path);if(!valid.ok())return valid;
+        if(operation&&(operation->cancelled()||operation->expired()))return {"cancelled","Flash package read retired"};
+        std::vector<uint8_t> bytes;auto result=usb_storage_flash_read(path,limit,bytes);
+        if(!result.ok())return result;
+        out={path,sha256_hex(bytes.data(),bytes.size()),bytes.size(),{}};
+        if(document)out.document=std::move(bytes);
+        return {};
+    }
+#endif
+    if(revision==builtin_revision() && !revision.empty()) {
+        auto valid=check_relative(path);
+        if(!valid.ok())return valid;
+        const auto* member=builtin_file(path.c_str());
+        if(!member)return {"storage_path_missing","Internal package member not found"};
+        if(member->bytes>limit)return {"resource_limit","Internal package member bound"};
+        if(operation&&(operation->cancelled()||operation->expired()))return {"cancelled","Internal package read retired"};
+
+        out={};out.path=path;out.bytes=member->bytes;out.sha256=sha256_hex(member->data,member->bytes);
+        if(out.sha256!=member->sha256)return {"content_digest_mismatch","Internal flash member integrity"};
+        if(document)out.document.assign(member->data,member->data+member->bytes);
+        return {};
+    }
     std::string physical;
     auto s = resolve(revision, path, physical);
     if (!s.ok())
@@ -353,12 +415,21 @@ Status RevisionStore::inspect(const std::string &revision, const std::string &pa
 }
 Status RevisionStore::index(const std::string &revision, size_t max_files, std::vector<std::string> &paths) {
     std::lock_guard<std::mutex> lock(mutex_);
+#if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
+    if(revision==usb_flash_revision)return usb_storage_flash_index(max_files,paths);
+#endif
+    if(revision==builtin_revision() && !revision.empty()) {
+        size_t count=0;const auto* files=builtin_files(count);
+        if(count>max_files)return {"resource_limit","Internal package inventory bound"};
+        paths.clear();for(size_t i=0;i<count;++i)paths.emplace_back(files[i].path);
+        return {};
+    }
     if (!revision_name(revision) || (state_ != StorageState::ready && state_ != StorageState::read_only))
         return Status::failure("storage_unavailable", "Index requires mounted revision");
     std::vector<std::string> pending{""};
     std::set<std::string> folded;
     paths.clear();
-    const auto base = mount_path_ + "/revisions/" + revision;
+    const auto base = revision_base(mount_path_, revision);
     while (!pending.empty()) {
         auto relative = std::move(pending.back());
         pending.pop_back();
@@ -419,6 +490,7 @@ Status RevisionStore::index(const std::string &revision, size_t max_files, std::
     return {};
 }
 Status RevisionStore::begin_stage(const std::string &revision, uint64_t expected) {
+    if(protected_revision(revision))return {"revision_immutable","Internal package cannot be staged"};
     std::lock_guard<std::mutex> lock(mutex_);
     if (state_ != StorageState::ready || !revision_name(revision))
         return Status::failure("storage_unavailable", "Stage requires writable mounted SD");
@@ -439,6 +511,7 @@ Status RevisionStore::begin_stage(const std::string &revision, uint64_t expected
 }
 Status RevisionStore::write_chunk(const std::string &revision, const std::string &path, uint64_t offset,
                                   const uint8_t *bytes, size_t n, bool last) {
+    if(protected_revision(revision))return {"revision_immutable","Internal package cannot be written"};
     std::lock_guard<std::mutex> lock(mutex_);
     if (state_ != StorageState::ready || !revision_name(revision) || revision == active_revision_ ||
         pins_.count(revision))
@@ -477,6 +550,7 @@ Status RevisionStore::write_chunk(const std::string &revision, const std::string
     return ok ? Status{} : io_failure("staging write");
 }
 Status RevisionStore::seal(const std::string &revision) {
+    if(protected_revision(revision))return {"revision_immutable","Internal package cannot be sealed"};
     std::lock_guard<std::mutex> lock(mutex_);
     if (!revision_name(revision) || state_ != StorageState::ready)
         return Status::failure("storage_unavailable", "Seal revision");
@@ -484,6 +558,7 @@ Status RevisionStore::seal(const std::string &revision) {
     return unlink(path.c_str()) == 0 ? Status{} : io_failure("seal revision");
 }
 Status RevisionStore::record_import(const std::string &revision, const std::string &source, const std::string &digest) {
+    if(protected_revision(revision))return {"revision_immutable","Internal package cannot be imported"};
     std::lock_guard<std::mutex> lock(mutex_);
     if (state_ != StorageState::ready || !revision_name(revision) || !valid_import_source_identity(source) ||
         digest.size() != 64)
@@ -552,6 +627,63 @@ static bool decode_selection(const std::string &data, Selection &out) {
     out = {generation, lines[2], lines[3]};
     return true;
 }
+static bool root_file_name(const std::string &name) {
+    if (name.empty() || name.size() > 32 || name[0] == '.')
+        return false;
+    return std::all_of(name.begin(), name.end(), [](char c) {
+        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_';
+    });
+}
+Status RevisionStore::read_root_file(const std::string &name, size_t limit, std::vector<uint8_t> &out) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!root_file_name(name))
+        return Status::failure("storage_path_invalid", "Root file name");
+    if (usb_sd_owned_)
+        return {"storage_busy", "Volume is owned by USB host"};
+    if (state_ != StorageState::ready)
+        return Status::failure("storage_unavailable", "SD not ready");
+    const auto base = mount_path_ + "/" + name;
+    for (const auto &path : {base, base + ".tmp"}) {
+        struct stat st{};
+        if (stat(path.c_str(), &st) != 0) {
+            if (errno == ENOENT)
+                continue;
+            return io_failure("root file stat");
+        }
+        if (!S_ISREG(st.st_mode) || st.st_size < 0 || uint64_t(st.st_size) > limit)
+            return Status::failure("resource_limit", "Root file bound/type");
+        OwnedFile f{fopen(path.c_str(), "rb")};
+        if (!f)
+            return io_failure("root file open");
+        out.assign(size_t(st.st_size), 0);
+        const bool complete = !st.st_size || fread(out.data(), 1, out.size(), f) == out.size();
+        f.close();
+        if (!complete)
+            return Status::failure("content_truncated", "Root file ended early");
+        return {};
+    }
+    return Status::failure("storage_path_missing", "Root file absent");
+}
+Status RevisionStore::write_root_file(const std::string &name, const uint8_t *bytes, size_t size) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!root_file_name(name) || size > 65536)
+        return Status::failure("storage_path_invalid", "Root file name or size");
+    if (usb_sd_owned_)
+        return {"storage_busy", "Volume is owned by USB host"};
+    if (state_ != StorageState::ready)
+        return Status::failure("storage_unavailable", "Root file write requires writable mounted SD");
+    const auto path = mount_path_ + "/" + name, pending = path + ".tmp";
+    auto s = durable_file(pending, bytes, size);
+    if (!s.ok()) {
+        unlink(pending.c_str());
+        return note(std::move(s));
+    }
+    // FAT rename cannot replace on every VFS version: retry after removing the
+    // old file. A crash in that gap leaves the complete .tmp for read_root_file.
+    if (rename(pending.c_str(), path.c_str()) != 0 && (unlink(path.c_str()) != 0 || rename(pending.c_str(), path.c_str()) != 0))
+        return io_failure("root file replace");
+    return {};
+}
 Status RevisionStore::recovery(std::vector<Selection> &out) {
     {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -585,6 +717,7 @@ Status RevisionStore::recovery(std::vector<Selection> &out) {
 }
 Status RevisionStore::publication(const std::string &revision, const std::string &digest, Selection &out,
                                   Operation &operation) {
+    if(protected_revision(revision))return {"revision_immutable","Internal fallback is not an SD publication"};
     if (digest.size() != 64 || !revision_name(revision))
         return Status::failure("publication_invalid", "Record fields");
     FileInfo manifest;
@@ -624,9 +757,35 @@ Status RevisionStore::publication(const std::string &revision, const std::string
 }
 Status RevisionStore::select_verified(const Selection &s) {
     std::lock_guard<std::mutex> lock(mutex_);
+#if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
+    if(s.revision==usb_flash_revision) {
+        std::vector<uint8_t> bytes;auto result=usb_storage_flash_read("package.yaml",262144,bytes);
+        if(!result.ok())return result;
+        if(s.generation!=0 || s.manifest_digest!=sha256_hex(bytes.data(),bytes.size()))return {"manifest_digest_mismatch","Flash selection must match mounted manifest"};
+        active_revision_=s.revision;return {};
+    }
+#endif
+    if(s.revision==builtin_revision() && !s.revision.empty()) {
+        const auto* manifest=builtin_file("package.yaml");
+        if(!manifest||s.generation!=0||s.manifest_digest!=manifest->sha256)
+            return {"manifest_digest_mismatch","Internal selection must match embedded manifest"};
+        active_revision_=s.revision;return {};
+    }
     if ((state_ != StorageState::ready && state_ != StorageState::read_only) || !revision_name(s.revision))
         return Status::failure("storage_unavailable", "Selection requires verified revision");
     active_revision_ = s.revision;
     return {};
+}
+std::optional<Selection> RevisionStore::internal_demo() const {
+#if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
+    std::vector<uint8_t> bytes;
+    if(usb_storage_flash_read("package.yaml",262144,bytes).ok())return Selection{0,usb_flash_revision,sha256_hex(bytes.data(),bytes.size())};
+#endif
+    return embedded_demo();
+}
+std::optional<Selection> RevisionStore::embedded_demo() const {
+    const auto* manifest=builtin_file("package.yaml");
+    if(!manifest)return {};
+    return Selection{0,builtin_revision(),manifest->sha256};
 }
 } // namespace smoothie_control::platform

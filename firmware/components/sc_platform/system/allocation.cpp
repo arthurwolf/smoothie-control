@@ -1,7 +1,18 @@
 #include "sc_platform/base.hpp"
+#ifdef ESP_PLATFORM
+#include <esp_log.h>
+#endif
 namespace smoothie_control::platform {
 std::atomic<bool> AllocationBoundary::failed_{false};
 std::atomic<void*> AllocationBoundary::internal_{nullptr},AllocationBoundary::external_{nullptr};
+void AllocationBoundary::notice(size_t bytes,uint32_t caps,const char* function)noexcept{
+    failed_.store(true);
+#ifdef ESP_PLATFORM
+    ESP_EARLY_LOGE("sc_memory","Allocation failed: %u bytes caps 0x%lx at %s",static_cast<unsigned>(bytes),static_cast<unsigned long>(caps),function);
+#else
+    (void)bytes;(void)caps;(void)function;
+#endif
+}
 bool AllocationBoundary::initialize()noexcept{
     if(failed_.load())return false;
     auto* internal=heap_caps_malloc(32768,MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);

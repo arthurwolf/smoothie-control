@@ -10,6 +10,8 @@ public:
     explicit Power(Board& board):board_(board){}
     ~Power(){retain_until_detached([this]{return shutdown();});}
     Status initialize(PowerPolicy);
+    // Live policy change from the settings store; same bounds as initialize. Scheduler turn only.
+    Status apply(PowerPolicy);
     // Wake gestures restore visibility and are consumed, never replayed later.
     bool input(const InputEvent&);
     void tick(uint64_t);

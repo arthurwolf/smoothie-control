@@ -1,7 +1,10 @@
 #include "sc_platform/renderer.hpp"
+#include "sc_platform/debug.hpp"
 #include <cmath>
 #include <driver/spi_master.h>
 #include <esp_lcd_st77916.h>
+#include <esp_log.h>
+#include "st77916_original.hpp"
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 namespace smoothie_control::platform {
@@ -24,7 +27,7 @@ Status Renderer::initialize(unsigned lines) {
     if (!first_ || !second_)
         return Status::failure("resource_limit", "Internal DMA partial buffers");
     esp_lcd_panel_io_spi_config_t config = ST77916_PANEL_IO_QSPI_CONFIG(p.lcd_cs, &Renderer::transferred, this);
-    config.pclk_hz = 40000000;
+    config.pclk_hz = p.id=="waveshare-original-touch-185" ? 3000000 : 40000000;
     config.trans_queue_depth = 1;
     auto s = idf_status(esp_lcd_new_panel_io_spi(static_cast<esp_lcd_spi_bus_handle_t>(SPI2_HOST), &config, &io_),
                         "LCD panel IO");
@@ -32,6 +35,24 @@ Status Renderer::initialize(unsigned lines) {
         return s;
     st77916_vendor_config_t vendor{};
     vendor.flags.use_qspi_interface = 1;
+    if(p.id=="waveshare-original-touch-185") {
+        uint8_t identity[4]{};
+        s=idf_status(esp_lcd_panel_io_rx_param(io_,(0x0bU<<24)|(0x04U<<8),identity,sizeof(identity)),"LCD read identity");
+        if(!s.ok())return s;
+        ESP_LOGI("sc_display","LCD identity: %02x %02x %02x %02x",identity[0],identity[1],identity[2],identity[3]);
+        if(identity[0]==0 && identity[1]==0x02 && identity[2]==0x7f && identity[3]==0x7f) {
+            vendor.init_cmds=original_02_commands;
+            vendor.init_cmds_size=sizeof(original_02_commands)/sizeof(original_02_commands[0]);
+        } else if(identity[0]==0 && identity[1]==0x7f && identity[2]==0x7f && identity[3]==0x7f) {
+            vendor.init_cmds=original_7f_commands;
+            vendor.init_cmds_size=sizeof(original_7f_commands)/sizeof(original_7f_commands[0]);
+        } else return {"display_panel_unknown","LCD identity has no manufacturer-evidenced initialization"};
+        s=idf_status(esp_lcd_panel_io_del(io_),"LCD identity IO release");
+        if(!s.ok())return s;
+        io_=nullptr;config.pclk_hz=40000000;
+        s=idf_status(esp_lcd_new_panel_io_spi(static_cast<esp_lcd_spi_bus_handle_t>(SPI2_HOST),&config,&io_),"LCD drawing IO");
+        if(!s.ok())return s;
+    }
     esp_lcd_panel_dev_config_t dev{};
     dev.reset_gpio_num = -1;
     dev.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB;
@@ -40,6 +61,8 @@ Status Renderer::initialize(unsigned lines) {
     s = idf_status(esp_lcd_new_panel_st77916(io_, &dev, &panel_), "ST77916 panel");
     if (!s.ok())
         return s;
+    s=idf_status(esp_lcd_panel_reset(panel_),"ST77916 software reset");
+    if(!s.ok())return s;
     s = idf_status(esp_lcd_panel_init(panel_), "ST77916 initialize");
     if (!s.ok())
         return s;
@@ -56,11 +79,16 @@ Status Renderer::initialize(unsigned lines) {
     // Poll completion while LVGL waits; ISR never mutates LVGL state.
     lv_display_set_flush_wait_cb(display_, [](lv_display_t *d) {
         auto *self = static_cast<Renderer *>(lv_display_get_user_data(d));
+        const auto started = now_ms();
+        bool reported = false;
         while (self->flush_pending_.load()) {
-            if (self->flushes_done_.exchange(0)) {
-                self->flush_pending_.store(false);
-                lv_display_flush_ready(d);
+            self->complete_flush();
+            if (!self->flush_pending_.load()) {
                 break;
+            }
+            if (!reported && now_ms() - started >= 1000) {
+                ESP_LOGE("sc_display", "LCD transfer completion missing after 1000 ms; retaining DMA buffer");
+                reported = true;
             }
             vTaskDelay(1);
         }
@@ -84,6 +112,7 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
     auto *self = static_cast<Renderer *>(lv_display_get_user_data(d));
     const size_t count = lv_area_get_width(area) * lv_area_get_height(area);
     if (count > self->buffer_bytes_ / 2) {
+        debug_fail_frame();
         self->diagnostics_.record("display_flush", {"resource_limit", "LVGL flush exceeds owned partial buffer"});
         lv_display_flush_ready(d);
         return;
@@ -92,64 +121,32 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
     // flush therefore queues one color transaction, never a partial multi-chunk
     // transfer whose early chunks could outlive a later queue failure.
     // LVGL owns host-endian RGB565; this adapter alone swaps to wire order.
+    debug_flush(area->x1,area->y1,area->x2,area->y2,pixels,lv_display_flush_is_last(d),self->frame_.revision);
     lv_draw_sw_rgb565_swap(pixels, count);
     self->flush_pending_.store(true);
     auto s = idf_status(esp_lcd_panel_draw_bitmap(self->panel_, area->x1, area->y1, area->x2 + 1, area->y2 + 1, pixels),
                         "LCD flush");
     if (!s.ok()) {
+        debug_fail_frame();
         self->diagnostics_.record("display_flush", s);
         self->flush_pending_.store(false);
         lv_display_flush_ready(d);
     }
 }
-Status Renderer::present(RenderFrame frame) {
-    if (!surface_)
-        return Status::failure("display_unavailable", "Renderer not initialized");
-    if (frame.nodes.size() > 1024)
-        return Status::failure("resource_limit", "Render node ceiling");
-    for (const auto &n : frame.nodes) {
-        for (double v :
-             {n.bounds.x, n.bounds.y, n.bounds.width, n.bounds.height, n.clip.x, n.clip.y, n.clip.width, n.clip.height})
-            if (!std::isfinite(v) || std::abs(v) > 32767)
-                return Status::failure("render_geometry_invalid", n.id);
-        if (n.draw.size() > 4096)
-            return Status::failure("resource_limit", "Canvas draw ceiling");
-    }
-    if (editor_ && (editor_->screen != frame.screen_instance_id || editor_->plugin != frame.plugin_session_id))
-        cancel_editor();
-    if (editor_) {
-        auto node = std::find_if(frame.nodes.begin(), frame.nodes.end(),
-                                 [&](const auto &n) { return n.id == editor_->node_id; });
-        if (node == frame.nodes.end() || !node->interaction.enabled ||
-            node->kind != (editor_->numeric ? PrimitiveKind::number_input : PrimitiveKind::text_input))
-            cancel_editor();
-    }
-    recovery_visible_ = false;
-    recovery_choices_.clear();
-    // The single UI owner calls present only between completed LVGL handler turns.
-    frame_assets_.clear();
-    for (const auto &n : frame.nodes)
-        if (n.asset)
-            if (auto asset = assets_.find(*n.asset))
-                frame_assets_.push_back(std::move(asset));
-    if (frame.theme_tokens)
-        theme_tokens(*frame.theme_tokens);
-    for (const auto &n : frame.nodes)
-        for (const auto &p : n.draw)
-            if (p.kind == DrawPrimitive::Kind::image)
-                if (auto asset = assets_.find({package_revision_, p.asset}))
-                    frame_assets_.push_back(std::move(asset));
-    frame_ = std::move(frame);
-    lv_obj_invalidate(surface_);
-    return {};
-}
-void Renderer::tick() {
+void Renderer::complete_flush() {
     if (!display_)
         return;
     if (flush_pending_.load() && flushes_done_.exchange(0)) {
         flush_pending_.store(false);
+        debug_complete();
         lv_display_flush_ready(display_);
     }
+}
+void Renderer::tick() {
+    if (!display_)
+        return;
+    complete_flush();
+    DebugSpan debug_draw("lvgl");
     lv_timer_handler();
 }
 Status Renderer::shutdown() {

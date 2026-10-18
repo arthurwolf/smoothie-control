@@ -13,7 +13,7 @@ Status RevisionStore::unmount(){return {};}
 Status Renderer::shutdown(){cancel_dialog();cancel_editor();return {};}
 Status Renderer::present(RenderFrame frame){static lv_obj_t surface;surface_=&surface;frame_=std::move(frame);recovery_visible_=false;return {};}
 const lv_font_t* Renderer::font(const std::string&,const std::string&)const{return &lv_font_montserrat_14;}
-Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest& request){return Result<TextMetrics>::success({double(request.text.size()*7),14,11});}
+Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest& request){return Result<TextMetrics>::success({double(request.text.size()*7),14,11,std::nullopt,std::nullopt});}
 Result<AssetMetrics> Renderer::measure_asset(const AssetReference&){return Result<AssetMetrics>::failure(sc_error("test_boundary","Asset measurement is outside this interaction fixture"));}
 }
 struct Fixture {Board board{{}};RevisionStore store{board};AssetCache assets{store,1024};Diagnostics diagnostics;Renderer renderer{board,assets,diagnostics};Fixture(){renderer.present({});}};
@@ -73,4 +73,82 @@ void native_editor_stages_focus_replace_and_commit(){
     CHECK(output[2].kind==InputEvent::Kind::activate);
     CHECK(f.renderer.content_input(event(InputEvent::Kind::activate),sink));CHECK(f.renderer.content_input(key("Escape"),sink));CHECK(output.size()==3);
 }
-int main(){modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();native_editor_stages_focus_replace_and_commit();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+// Text entry screen: both modes end in the same focus + text(replace) + activate commit and cancel stages nothing.
+struct EntryFixture {
+    Fixture f;std::vector<InputEvent> output;std::function<void(InputEvent)> sink=[this](InputEvent e){output.push_back(std::move(e));};
+    EntryFixture(ControlScheme scheme,bool touch,const std::string& initial="old",bool secret=false){
+        f.renderer.entry_controls(scheme,touch);
+        RenderFrame frame;frame.screen_instance_id=17;frame.plugin_session_id=4;frame.focus_id="field";
+        RenderNode node;node.id="field";node.kind=PrimitiveKind::text_input;node.bounds={0,0,100,50};node.clip=node.bounds;node.interaction.enabled=true;node.value=JsonValue(initial);node.max_length=8;node.secret=secret;node.charset="password";node.a11y.label="Wi-Fi password";
+        frame.nodes.push_back(node);f.renderer.present(frame);
+    }
+    bool send(InputEvent e){return f.renderer.content_input(std::move(e),sink);}
+};
+InputEvent toward(InputEvent::Direction direction){auto e=event(InputEvent::Kind::focus_move);e.direction=direction;return e;}
+void entry_scan_mode_types_through_two_levels_and_commits(){
+    for(auto scheme:{ControlScheme::encoder,ControlScheme::two_button}){
+        EntryFixture t(scheme,false);
+        CHECK(t.send(event(InputEvent::Kind::activate)));
+        CHECK(t.send(event(InputEvent::Kind::activate)));  // select group "abc"
+        CHECK(t.send(event(InputEvent::Kind::focus_next))); // a -> b
+        CHECK(t.send(event(InputEvent::Kind::activate)));  // select "b", back to groups
+        CHECK(t.send(event(InputEvent::Kind::focus_previous))); // wraps to Cancel
+        CHECK(t.send(event(InputEvent::Kind::focus_previous))); // Done
+        CHECK(t.output.empty());
+        CHECK(t.send(event(InputEvent::Kind::activate)));
+        CHECK(t.output.size()==3);
+        CHECK(t.output[0].kind==InputEvent::Kind::focus&&t.output[0].node_id=="field");
+        CHECK(t.output[1].kind==InputEvent::Kind::text&&t.output[1].text=="oldb"&&t.output[1].edit_mode==InputEvent::EditMode::replace);
+        CHECK(t.output[2].kind==InputEvent::Kind::activate);
+    }
+}
+void entry_scan_mode_cancel_stages_nothing(){
+    EntryFixture t(ControlScheme::encoder,false);
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.send(text("zz")));
+    CHECK(t.send(event(InputEvent::Kind::focus_previous))); // Cancel
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.output.empty());
+    CHECK(!t.send(key("Escape"))); // the editor is closed again
+}
+void entry_grid_mode_types_with_arrows_and_discards_on_back(){
+    EntryFixture t(ControlScheme::cross,false);
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.send(event(InputEvent::Kind::activate))); // first key of the grid is "1"
+    CHECK(t.send(toward(InputEvent::Direction::down))); // q
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.send(event(InputEvent::Kind::back)));
+    CHECK(t.output.empty());
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.send(toward(InputEvent::Direction::up)));   // wraps to the bottom row, Esc is under column 0
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.output.empty());
+    CHECK(!t.send(key("Escape")));
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.send(toward(InputEvent::Direction::down)));
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.send(key("Enter")));
+    CHECK(t.output.size()==3&&t.output[1].text=="old1q"&&t.output[1].edit_mode==InputEvent::EditMode::replace);
+}
+void entry_touch_and_buttons_switch_between_modes(){
+    EntryFixture t(ControlScheme::encoder,true);
+    CHECK(t.send(event(InputEvent::Kind::activate))); // opened by the wheel: scan mode
+    auto down=event(InputEvent::Kind::pointer_down);down.x=5;down.y=5;CHECK(t.send(down)); // touch: grid, draft kept
+    CHECK(t.send(event(InputEvent::Kind::activate)));  // grid select appends "1" (scan would open a group)
+    auto wheel=event(InputEvent::Kind::focus_next);wheel.source=InputEvent::Source::encoder;
+    CHECK(t.send(wheel)); // wheel after touch: back to scan
+    CHECK(t.send(key("Enter")));
+    CHECK(t.output.size()==3&&t.output[1].text=="old1");
+}
+void entry_secret_and_charset_limits_hold_in_both_modes(){
+    EntryFixture t(ControlScheme::cross,false,"abcdefg",true);
+    CHECK(t.send(event(InputEvent::Kind::activate)));
+    CHECK(t.send(text("h")));      // eighth scalar fits
+    CHECK(t.send(text("i")));      // the ninth is rejected
+    CHECK(t.send(text("\xed\xa0\x80"))); // malformed UTF-8 rejected
+    CHECK(t.send(key("Enter")));
+    CHECK(t.output.size()==3&&t.output[1].text=="abcdefgh");
+}
+int main(){modal_ownership_and_reentrant_completion();composition_unicode_replacement_and_cancel();numeric_dialog_rejects_incomplete_and_out_of_range();native_editor_stages_focus_replace_and_commit();entry_scan_mode_types_through_two_levels_and_commits();entry_scan_mode_cancel_stages_nothing();entry_grid_mode_types_with_arrows_and_discards_on_back();entry_touch_and_buttons_switch_between_modes();entry_secret_and_charset_limits_hold_in_both_modes();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_interactions\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

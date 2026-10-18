@@ -18,10 +18,70 @@ import sys
 import tarfile
 import urllib.request
 import zipfile
+import struct
+import zlib
+import re
 
 
 def event(step, **fields):
     print(json.dumps({"type": "progress", "step": step, **fields}), flush=True)
+
+
+SDK_TEST_NAMES = (
+    "terminal queue reservation survives normal saturation",
+    "accepted commit cannot become a cancelled transaction",
+    "real capability allocator owns and releases DMA queue storage",
+    "diagnostics bound recent records and redact credential identities",
+    "real FreeRTOS executor drains accepted work before shutdown",
+    "SDK endpoint validation follows compiled network capabilities",
+    "target mbedTLS authenticates approval and revokes changed fields",
+    "headless LVGL paints production color clipping and circle mask",
+    "headless LVGL preserves icon size and centers antialiased button text",
+    "narrow icon buttons preserve a readable single-line caption beside key hints",
+    "partial title repaint preserves every glyph across narrow damage regions",
+    "headless LVGL paints engine decorations with exact alpha and bounded partial repaint",
+    "headless LVGL breaks, clamps, ellipsizes and aligns authored text like its measurement",
+    "headless LVGL draws arcs as pies, closes polylines and anchors canvas text",
+    "headless LVGL colours components from the theme and paints no surface nobody authored",
+)
+
+
+def validate_sdk_transcript(text):
+    """A green subset is not an executed suite: require every linked case once."""
+    for name in SDK_TEST_NAMES:
+        if text.count(":" + name + ":PASS") != 1:
+            raise RuntimeError("SDK test missing, duplicated or failed: " + name)
+    summary = str(len(SDK_TEST_NAMES)) + " Tests 0 Failures 0 Ignored"
+    if summary not in text or "SC_PLATFORM_UNITY_FINISHED" not in text or ":FAIL" in text:
+        raise RuntimeError("SDK test aggregate or terminal marker is invalid")
+
+
+def write_render_preview(transcript, output):
+    rows = []
+    for line in transcript.splitlines():
+        if not line.startswith("SC_RENDER_ROW "):
+            continue
+        fields = line.split()
+        if int(fields[1]) != len(rows) or len(rows) >= 360:
+            raise ValueError("Invalid renderer preview row order")
+        row = bytearray()
+        for field in fields[2:]:
+            count, color = field.split(":")
+            count, color = int(count), int(color, 16)
+            if not 0 < count <= 360 or not 0 <= color <= 65535 or len(row) + count*3 > 1080:
+                raise ValueError("Invalid renderer preview pixel run")
+            rgb = bytes((((color >> 11) & 31)*255//31, ((color >> 5) & 63)*255//63, (color & 31)*255//31))
+            row.extend(rgb*count)
+        if len(row) != 1080:
+            raise ValueError("Incomplete renderer preview row")
+        rows.append(bytes(row))
+    if len(rows) != 360:
+        raise ValueError("Missing complete production-renderer preview")
+    def chunk(name, data):
+        return struct.pack(">I",len(data))+name+data+struct.pack(">I",zlib.crc32(name+data)&0xffffffff)
+    png = b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",360,360,8,2,0,0,0))
+    png += chunk(b"IDAT",zlib.compress(b"".join(b"\0"+row for row in rows)))+chunk(b"IEND",b"")
+    output.write_bytes(png)
 
 
 def download(url, path, expected=None):
@@ -44,24 +104,59 @@ def run(argv, env=None, cwd=None):
     subprocess.run(argv, env=env, cwd=cwd, check=True)
 
 
-def main():
-    import argparse
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--sdk-tests-only", action="store_true")
-    args = parser.parse_args()
-    identity = os.environ.get("NI_BUILD_REMOTE_JOB")
-    if not identity or Path("/etc/hostname").read_text().strip() != "ubuntu-vm":
-        raise SystemExit("Target compilation requires a ni-build remote job on ni-vm")
-    source = Path.cwd()
-    # Compiler outputs belong to this dispatcher job. Versioned dependencies
-    # are task-owned scratch, locked across attempts and removed at handoff.
-    job = source.parent
-    cache = Path("/data/smoothie-control-esp32-validation-deps-20261013")
-    cache.mkdir(exist_ok=True)
-    (cache / ".scratch-reaper").touch()
-    dependency_lock = (cache / "dependencies.lock").open("a")
-    fcntl.flock(dependency_lock, fcntl.LOCK_EX)
-    dependencies = cache / "dependencies"
+def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=False):
+    """Select hardware only after the caller confirms the purchased model.
+
+    Write a private build input; never mark the source checkout confirmed.
+    """
+    original = work / "firmware/sdkconfig.defaults"
+    if confirmed_profile is None and not debug_usb and not size_optimized:
+        return original
+    if confirmed_profile not in (None,"waveshare-original-touch-185"):
+        raise ValueError("No complete supported profile for confirmed board")
+    configured = work / "firmware/sdkconfig.confirmed.defaults"
+    configured.write_text(original.read_text() + "\n" + (
+        "CONFIG_SC_BOARD_UNCONFIGURED=n\n"
+        "CONFIG_SC_BOARD_WS_ORIGINAL_TOUCH=y\n"
+        "CONFIG_SC_PROFILE_CONFIRMED=y\n" if confirmed_profile else "") + ("\nCONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n\nCONFIG_ESP_CONSOLE_NONE=y\nCONFIG_ESP_CONSOLE_SECONDARY_NONE=y\nCONFIG_SC_DEBUG_USB=y\nCONFIG_SC_DEBUG_TRACE=y\n" if debug_usb else ""))
+    if size_optimized:
+        with configured.open("a") as defaults:
+            defaults.write("\nCONFIG_COMPILER_OPTIMIZATION_PERF=n\nCONFIG_COMPILER_OPTIMIZATION_SIZE=y\n")
+    return configured
+
+
+def export_flash_bundle(build, out):
+    """Retain exactly the SDK flash manifest and its addressed images.
+
+    Offsets/settings come from ESP-IDF, never a hand-maintained flash command.
+    Reject escaped inputs before copying anything out of the private build.
+    """
+    build = build.resolve(strict=True)
+    manifest = json.loads((build / "flasher_args.json").read_text())
+    files = manifest.get("flash_files")
+    if not isinstance(files, dict) or not files:
+        raise ValueError("SDK flash manifest has no images")
+    images = []
+    for offset, name in files.items():
+        if not isinstance(offset, str) or not isinstance(name, str):
+            raise ValueError("Invalid SDK flash image entry")
+        address = int(offset, 0)
+        relative = Path(name)
+        source = (build / relative).resolve(strict=True)
+        if address < 0 or relative.is_absolute() or ".." in relative.parts or not source.is_relative_to(build) or not source.is_file():
+            raise ValueError("SDK flash image escapes build directory")
+        images.append((relative, source))
+    for relative, source in images:
+        destination = out / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+    shutil.copy2(build / "flasher_args.json", out / "flasher_args.json")
+    shutil.copy2(build / "flash_args", out / "flash_args")
+    shutil.copy2(build / "config/sdkconfig.json", out / "sdkconfig.json")
+
+
+def prepare_sdk(dependencies):
+    """Shared pinned source preparation, called only while owning the cache lock."""
     dependencies.mkdir(exist_ok=True)
     archive = dependencies / "esp-idf-v5.5.2.zip"
     event("download_sdk", version="5.5.2")
@@ -79,7 +174,31 @@ def main():
     sdk_candidates = list(dependencies.glob("*/tools/idf.py"))
     if len(sdk_candidates) != 1:
         raise ValueError("Expected exactly one ESP-IDF source root")
-    sdk = sdk_candidates[0].parents[1]
+    return sdk_candidates[0].parents[1]
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--sdk-tests-only", action="store_true")
+    parser.add_argument("--debug-usb", action="store_true")
+    parser.add_argument("--size-optimized", action="store_true")
+    parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185",))
+    args = parser.parse_args()
+    identity = os.environ.get("NI_BUILD_REMOTE_JOB")
+    if not identity or Path("/etc/hostname").read_text().strip() != "ubuntu-vm":
+        raise SystemExit("Target compilation requires a ni-build remote job on ni-vm")
+    source = Path.cwd()
+    # Compiler outputs belong to this dispatcher job. Versioned dependencies
+    # are task-owned scratch, locked across attempts and removed at handoff.
+    job = source.parent
+    cache = Path("/data/smoothie-control-esp32-validation-deps-20261013")
+    cache.mkdir(exist_ok=True)
+    (cache / ".scratch-reaper").touch()
+    dependency_lock = (cache / "dependencies.lock").open("a")
+    fcntl.flock(dependency_lock, fcntl.LOCK_EX)
+    dependencies = cache / "dependencies"
+    sdk = prepare_sdk(dependencies)
     python_archive = dependencies / "cpython-3.12.15.tar.gz"
     download("https://github.com/astral-sh/python-build-standalone/releases/download/20261009/cpython-3.12.15%2B20261009-x86_64-unknown-linux-gnu-install_only.tar.gz", python_archive,
         "5864001bf969db329fadc2b654c4878c6027d170c6bd77e28f88666260bcaf63")
@@ -132,11 +251,16 @@ def main():
     if not args.sdk_tests_only:
         event("configure_and_build", target="esp32s3", sdk="5.5.2")
         build = job / "idf-build"
-        run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "WAMR_ROOT=" + str(wamr), "build"], env)
+        run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized)), "build"], env)
         for name in ("smoothie_control_panel.elf", "smoothie_control_panel.bin", "smoothie_control_panel.map", "project_description.json", "size.json"):
             artifact = build / name
             if artifact.exists():
                 shutil.copy2(artifact, out / name)
+        export_flash_bundle(build, out)
+        stack_usage = []
+        for stack_file in (build / "esp-idf/main").rglob("*.su"):
+            stack_usage.extend(stack_file.read_text().splitlines())
+        (out / "main-stack-usage.txt").write_text("\n".join(stack_usage) + "\n")
         event("target_build_complete", target="esp32s3", flashed=False)
     # Ubuntu's shared libslirp dependency is absent on the build host. Keep its
     # checksum-pinned package private to this task; never install system packages.
@@ -157,6 +281,9 @@ def main():
     test_build = job / "idf-test-build"
     test_project = work / "firmware/tests/idf"
     run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(test_project), "-B", str(test_build), "build"], env)
+    # Retain exact emulator symbols even if a real decoder case panics.
+    for suffix in ("elf","map"):
+        shutil.copy2(test_build/("smoothie_control_platform_tests."+suffix),out/("sdk-tests."+suffix))
     event("run_sdk_tests_in_qemu", target="esp32s3", hardware=False)
     process = subprocess.Popen([str(python), str(sdk / "tools/idf.py"), "-C", str(test_project), "-B", str(test_build), "qemu"],
         env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
@@ -172,10 +299,18 @@ def main():
     deadline.start()
     transcript = []
     finished = False
+    panic_lines = None
     try:
         for line in process.stdout:
             transcript.append(line)
             print(line, end="", flush=True)
+            if "Guru Meditation Error" in line:
+                panic_lines = 24
+            elif panic_lines is not None:
+                panic_lines -= 1
+                if panic_lines == 0:
+                    os.killpg(process.pid, signal.SIGTERM)
+                    break
             if "SC_PLATFORM_UNITY_FINISHED" in line:
                 finished = True
                 os.killpg(process.pid, signal.SIGTERM)
@@ -193,8 +328,17 @@ def main():
             process.wait()
     text = "".join(transcript)
     (out / "qemu-tests.log").write_text(text)
+    if "Guru Meditation Error" in text:
+        # Decode the Xtensa windowed return address from the exact failing ELF.
+        addresses = sorted({hex((int(value,16)&0x3fffffff)|0x40000000) for value in
+            re.findall(r"A0\s*:\s*(0x[0-9a-fA-F]+)",text)})
+        tool = shutil.which("xtensa-esp-elf-addr2line",path=env["PATH"]) or shutil.which("xtensa-esp32s3-elf-addr2line",path=env["PATH"])
+        if tool and addresses:
+            run([tool,"-pfiaC","-e",str(test_build/"smoothie_control_platform_tests.elf"),*addresses],env)
     if timed_out.is_set() or not finished or "0 Failures" not in text:
         raise RuntimeError("ESP32-S3 QEMU SDK tests did not finish with zero Unity failures")
+    validate_sdk_transcript(text)
+    write_render_preview(text,out/"render-preview.png")
     event("sdk_qemu_tests_complete", target="esp32s3", hardware=False)
 
 

@@ -41,6 +41,14 @@ Status Power::initialize(PowerPolicy policy) {
     last_input_ = now_ms();
     return brightness(policy.brightness_percent);
 }
+Status Power::apply(PowerPolicy policy) {
+    if (policy.brightness_percent > 100 || policy.dim_percent > policy.brightness_percent || policy.idle_dim_ms > 86400000)
+        return {"power_configuration_invalid", "Bounded power policy required"};
+    policy_ = policy;
+    if (!owned_)
+        return {"power_unavailable", "Backlight PWM not initialized"};
+    return dimmed_ ? Status{} : brightness(policy.brightness_percent);
+}
 bool Power::input(const InputEvent &input) {
     if (input.kind == InputEvent::Kind::joystick && input.x == 0 && input.y == 0)
         return false;

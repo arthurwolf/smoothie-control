@@ -23,8 +23,17 @@ def main():
     parser.add_argument("mode", choices=("host", "target", "qemu"))
     parser.add_argument("--task-dir", required=True, type=Path)
     parser.add_argument("--probe", action="store_true")
-    parser.add_argument("--suite", choices=("all", "executor", "interactions", "transport"), default="all")
+    parser.add_argument("--debug-usb", action="store_true")
+    parser.add_argument("--size-optimized", action="store_true")
+    parser.add_argument("--suite", choices=("all", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "latency", "debug"), default="all")
+    parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185",))
     args = parser.parse_args()
+    if args.debug_usb and args.mode != "target":
+        parser.error("Debug USB option applies only to target builds")
+    if args.size_optimized and args.mode != "target":
+        parser.error("Size optimization option applies only to target builds")
+    if args.confirmed_board_profile and args.mode != "target":
+        parser.error("Confirmed hardware profile applies only to target builds")
     task = args.task_dir.resolve(strict=True)
     if not any(task.is_relative_to(Path(root)) for root in ("/media/arthur/build", "/media/arthur/tmp")) or not (task / ".scratch-reaper").is_file():
         parser.error("Use an explicitly marked task-owned scratch directory")
@@ -87,13 +96,25 @@ def main():
     source = Path(__file__).resolve().parents[2]
     output = task / "outputs"
     output.mkdir()
-    includes = ["firmware/tests/host", "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/system/allocation.cpp", "firmware/components/sc_platform/system/executor.cpp", "contracts/native/include", "firmware/components/sc_platform/include", "firmware/components/sc_platform/update/content.cpp", "firmware/components/sc_platform/update/firmware.cpp", "firmware/components/sc_platform/update/trust.cpp", "firmware/components/sc_platform/storage/revisions.cpp", "firmware/components/sc_platform/storage/settings.cpp", "firmware/components/sc_platform/board/profiles.cpp", "firmware/components/sc_platform/input/inputs.cpp", "firmware/components/sc_platform/display/editor.cpp", "firmware/components/sc_platform/display/dialog.cpp", "firmware/components/sc_platform/transport/endpoint.cpp", "firmware/components/sc_platform/transport/network.cpp", "native/core/include", "native/core/src/content.cpp", "native/core/src/content_decode.cpp", "native/core/src/internal.hpp"] if args.mode == "host" else ["firmware", "contracts/native", "native/core", "native/machine", "native/plugins"]
+    includes = ["firmware/tests/host", "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/system/allocation.cpp", "firmware/components/sc_platform/system/executor.cpp", "contracts/native/include", "firmware/components/sc_platform/include", "firmware/components/sc_platform/update/content.cpp", "firmware/components/sc_platform/update/firmware.cpp", "firmware/components/sc_platform/update/trust.cpp", "firmware/components/sc_platform/storage/revisions.cpp", "firmware/components/sc_platform/storage/settings.cpp", "firmware/components/sc_platform/board/profiles.cpp", "firmware/components/sc_platform/input/inputs.cpp", "firmware/components/sc_platform/input/button_edges.cpp", "firmware/components/sc_platform/display/editor.cpp", "firmware/components/sc_platform/display/dialog.cpp", "firmware/components/sc_platform/display/entry_model.cpp", "firmware/components/sc_platform/transport/endpoint.cpp", "firmware/components/sc_platform/transport/network.cpp", "firmware/components/sc_platform/transport/online.cpp", "firmware/components/sc_platform/transport/http_get.cpp", "firmware/components/sc_platform/system/settings_store.cpp", "native/core/include", "native/core/src/content.cpp", "native/core/src/content_decode.cpp", "native/core/src/internal.hpp"] if args.mode == "host" else ["firmware", "contracts/native", "native/core/CMakeLists.txt", "native/core/include", "native/core/src", "native/machine", "native/plugins"]
+    includes.append("demos/3d-printer")
+    includes.append("themes")
+    if args.mode == "host" and args.suite == "debug":
+        includes.extend(["firmware/components/sc_platform/system/debug.cpp", "firmware/tools/debug_client.py"])
+    if args.mode=="host":
+        includes.extend(["native/core", "contracts/fixtures"])
+    includes.append("firmware/components/sc_platform/storage/builtin_demo.cpp")
+    includes.append("firmware/tools/embed_demo.py")
     if args.mode == "host":
         includes.append("firmware/components/sc_platform/transport/transport.cpp")
+        includes.append("firmware/components/sc_platform/display/panel.cpp")
+        includes.append("firmware/components/sc_platform/display/st77916_original.hpp")
+        includes.append("firmware/components/sc_platform/display/present.cpp")
+        includes.extend(["firmware/tools/target_job.py", "firmware/tools/prepare_host_sdk.py"])
     command = ["ni-build", "arm", "--root", str(source), "--out", str(output)]
     for include in includes:
         command += ["--include", include]
-    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "")]
+    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --debug-usb" if args.debug_usb else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "")]
     with (task / "dispatcher.jsonl").open("wb") as log:
         result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
     write(task / "result.json", {"exit_code": result.returncode, "mode": args.mode})

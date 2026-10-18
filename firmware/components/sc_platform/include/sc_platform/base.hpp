@@ -73,10 +73,11 @@ template<class T> class BoundedQueue {
     bool closed_ = false;
 public:
     explicit BoundedQueue(size_t capacity, size_t terminal_reserve = 8, size_t byte_limit=SIZE_MAX,
-                          std::function<size_t(const T&)> weight={})
+                          std::function<size_t(const T&)> weight={},
+                          uint32_t memory_caps=MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)
         :slots_(nullptr,SlotDelete{capacity}),capacity_(capacity),reserve_(std::min(capacity,terminal_reserve)),byte_limit_(byte_limit),weight_(std::move(weight)){
         if(!capacity||capacity>SIZE_MAX/sizeof(std::optional<T>))return;
-        auto* slots=static_cast<std::optional<T>*>(heap_caps_malloc(capacity*sizeof(std::optional<T>),MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT));
+        auto* slots=static_cast<std::optional<T>*>(heap_caps_malloc(capacity*sizeof(std::optional<T>),memory_caps));
         if(!slots)return;
         for(size_t i=0;i<capacity;++i)new(slots+i)std::optional<T>();
         slots_.reset(slots);
@@ -110,7 +111,7 @@ class AllocationBoundary {
     static std::atomic<bool> failed_;
     static std::atomic<void*> internal_,external_;
 public:
-    static void notice(size_t,uint32_t,const char*)noexcept{failed_.store(true);}
+    static void notice(size_t,uint32_t,const char*)noexcept;
     static bool initialize()noexcept;
     static void release()noexcept;
     static void failed()noexcept;

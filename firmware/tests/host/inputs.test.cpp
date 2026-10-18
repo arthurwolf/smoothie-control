@@ -6,8 +6,8 @@ using namespace smoothie_control;
 using namespace smoothie_control::platform;
 static unsigned checks=0;
 #define CHECK(condition) do {++checks;if(!(condition)){std::cerr<<"FAIL "<<__func__<<":"<<__LINE__<<" " #condition "\n";std::exit(1);}}while(false)
-namespace smoothie_control::platform {Status Board::initialize(bool){ready_=true;touch_bus_=reinterpret_cast<void*>(1);return {};}Status Board::shutdown(){ready_=false;touch_bus_=nullptr;return {};}}
-static BoardProfile fixture(){BoardProfile p;p.id="test-only-attachment";p.external_control_pins={6,7,12,13};p.touch=Presence::present;p.touch_irq=4;p.touch_address=0x15;return p;}
+namespace smoothie_control::platform {Status Board::set_pin(Pin,bool){return {};}Status Board::initialize(bool){ready_=true;touch_bus_=reinterpret_cast<void*>(1);return {};}Status Board::shutdown(){ready_=false;touch_bus_=nullptr;return {};}}
+static BoardProfile fixture(){BoardProfile p;p.id="test-only-attachment";p.external_control_pins={6,7,12,13};p.touch=Presence::present;p.touch_sda=1;p.touch_scl=3;p.touch_irq=4;p.touch_address=0x15;return p;}
 static void poll(Inputs& input,uint64_t at){host_time_us=at*1000;input.poll(at);}
 static void touch(unsigned fingers,unsigned x,unsigned y){input_double::touch={uint8_t(fingers),uint8_t(x>>8),uint8_t(x),uint8_t(y>>8),uint8_t(y)};}
 void touch_release_session_cancel_and_backpressure(){
@@ -39,4 +39,277 @@ void joystick_neutral_rearm_deadzone_and_adc2_gate(){
     input_double::analog[6]=4095;input_double::analog[7]=0;poll(input,150);CHECK(events.back().x==1&&events.back().y==-1);input_double::adc_error=ESP_FAIL;poll(input,200);CHECK(events.size()==2);input_double::adc_error=ESP_OK;input.set_session(2);poll(input,250);CHECK(events.size()==2);input_double::analog[6]=input_double::analog[7]=2048;poll(input,300);CHECK(events.size()==3);CHECK(input.shutdown().ok());
     JoystickConfig unavailable;unavailable.x_gpio=12;unavailable.y_gpio=13;CHECK(input.add_joystick(unavailable).code=="input_unavailable");
 }
-int main(){touch_release_session_cancel_and_backpressure();buttons_debounce_repeat_and_owner_fences();encoder_full_detents_and_impossible_transition();joystick_neutral_rearm_deadzone_and_adc2_gate();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_inputs\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+void onboard_navigation_tap_hold_and_session_fences(){
+    auto profile=fixture();profile.navigation_button=0;profile.pins.push_back({{0},"boot_strap_button","board","",false});
+    Board board(profile);CHECK(board.initialize(true).ok());std::vector<InputEvent> events;
+    Inputs input(board,[&](auto event){events.push_back(event);return true;});CHECK(input.initialize_onboard_navigation().ok());
+    ButtonConfig external;external.gpio=0;CHECK(input.add_button(external).code=="pin_conflict");
+    input.set_session(1);input_double::levels[0]=1;poll(input,0);
+    auto press=[&](uint64_t at){input_double::levels[0]=0;poll(input,at);poll(input,at+25);};
+    auto release=[&](uint64_t at){input_double::levels[0]=1;poll(input,at);poll(input,at+25);};
+    press(100);release(200);CHECK(events.back().kind==InputEvent::Kind::focus_next);
+    input.focus_changed(); // Core changes focus in response to the completed tap.
+    press(300);release(1100);CHECK(events.back().kind==InputEvent::Kind::activate);
+    press(1200);release(3000);CHECK(events.back().kind==InputEvent::Kind::back);
+    press(3100);input.set_session(2);poll(input,3200);const auto before=events.size();release(4000);
+    CHECK(events.size()==before+1);CHECK(events.back().kind==InputEvent::Kind::key);
+    press(4100);release(4200);CHECK(events.back().kind==InputEvent::Kind::focus_next);
+    input.focus_changed();const auto before_next=events.size();
+    press(4300);release(4400);CHECK(events.size()==before_next+3);CHECK(events.back().kind==InputEvent::Kind::focus_next);
+    press(4500);input.focus_changed();const auto held=events.size();release(5300);CHECK(events.size()==held+1);CHECK(events.back().kind==InputEvent::Kind::key);
+    press(5400);release(6200);CHECK(events.back().kind==InputEvent::Kind::activate);
+    CHECK(input.shutdown().ok());
+}
+void touch_initialization_protocol_and_failures(){
+    Board board(fixture());CHECK(board.initialize(true).ok());Inputs input(board,[](auto){return true;});
+    CHECK(input.initialize_touch().ok());CHECK(input_double::last_write[0]==0xfe);CHECK(input_double::last_write[1]==1);CHECK(input.shutdown().ok());
+    input_double::identity_error=ESP_FAIL;CHECK(!input.initialize_touch().ok());CHECK(input.shutdown().ok());input_double::identity_error=ESP_OK;
+    input_double::fail_fast=true;const auto reads=input_double::identity_reads;
+    CHECK(input.initialize_touch().ok());CHECK(input_double::speed==100000);CHECK(input_double::identity_reads==reads+2);
+    CHECK(input.shutdown().ok());input_double::fail_fast=false;
+    input_double::write_error=ESP_FAIL;CHECK(!input.initialize_touch().ok());CHECK(input.shutdown().ok());input_double::write_error=ESP_OK;
+}
+void onboard_power_key_navigation(){
+    auto profile=fixture();profile.navigation_button=0;profile.select_button=6;
+    profile.pins.push_back({{0},"boot_strap_button","board","",false});profile.pins.push_back({{6},"battery_key","board","",false});
+    Board board(profile);CHECK(board.initialize(true).ok());std::vector<InputEvent> events;Inputs input(board,[&](auto event){events.push_back(event);return true;});
+    CHECK(input.initialize_onboard_navigation().ok());ButtonConfig external;external.gpio=6;CHECK(input.add_button(external).code=="pin_conflict");
+    input_double::levels[0]=input_double::levels[6]=1;input.set_session(1);poll(input,0);
+    input_double::levels[6]=0;poll(input,100);poll(input,125);input_double::levels[6]=1;poll(input,200);poll(input,225);CHECK(events.back().kind==InputEvent::Kind::activate);
+    input_double::levels[6]=0;poll(input,300);poll(input,325);input_double::levels[6]=1;poll(input,2000);poll(input,2025);CHECK(events.back().kind==InputEvent::Kind::back);
+    CHECK(input.shutdown().ok());
+}
+void two_button_chord_is_back_and_single_taps_stay_next_and_click(){
+    auto profile=fixture();profile.navigation_button=0;profile.select_button=6;profile.controls=ControlScheme::two_button;
+    profile.pins.push_back({{0},"boot_strap_button","board","",false});profile.pins.push_back({{6},"battery_key","board","",false});
+    Board board(profile);CHECK(board.initialize(true).ok());std::vector<InputEvent> events;Inputs input(board,[&](auto event){events.push_back(event);return true;});
+    CHECK(input.initialize_onboard_navigation().ok());CHECK(input.derive_controls()==ControlScheme::two_button);input.controls(input.derive_controls());
+    auto actions=[&]{std::vector<InputEvent::Kind> out;for(const auto& e:events)if(e.kind!=InputEvent::Kind::key)out.push_back(e.kind);return out;};
+    input_double::levels[0]=input_double::levels[6]=1;input.set_session(1);poll(input,0);
+    // Chord: Next (BOOT) down, then Click (PWR) down while Next is held => exactly one back, on the second press.
+    input_double::levels[0]=0;poll(input,100);poll(input,125);CHECK(actions().empty());
+    input_double::levels[6]=0;poll(input,150);poll(input,175);CHECK(actions().size()==1&&actions()[0]==InputEvent::Kind::back);CHECK(events.back().source==InputEvent::Source::button);
+    // Both stay silent until every chord button is released: no focus_next, no activate, no second back, even after a long hold.
+    input_double::levels[0]=1;poll(input,300);poll(input,325);CHECK(actions().size()==1);
+    poll(input,2000);CHECK(actions().size()==1);
+    input_double::levels[6]=1;poll(input,2100);poll(input,2125);CHECK(actions().size()==1);
+    // The chord is over: single taps are the ordinary Next and Click again (action on release).
+    input_double::levels[0]=0;poll(input,2200);poll(input,2225);CHECK(actions().size()==1);input_double::levels[0]=1;poll(input,2300);poll(input,2325);
+    CHECK(actions().size()==2&&actions()[1]==InputEvent::Kind::focus_next);
+    input_double::levels[6]=0;poll(input,2400);poll(input,2425);input_double::levels[6]=1;poll(input,2500);poll(input,2525);
+    CHECK(actions().size()==3&&actions()[2]==InputEvent::Kind::activate);
+    // Same chord pressed in the other order (Click first) is one back as well; releasing in either order stays silent.
+    input_double::levels[6]=0;poll(input,3000);poll(input,3025);input_double::levels[0]=0;poll(input,3050);poll(input,3075);CHECK(actions().size()==4&&actions()[3]==InputEvent::Kind::back);
+    input_double::levels[6]=1;poll(input,3200);poll(input,3225);input_double::levels[0]=1;poll(input,3300);poll(input,3325);CHECK(actions().size()==4);
+    // A session change in the middle of a chord fences everything: nothing fires on release and the next tap works.
+    input_double::levels[0]=0;poll(input,4000);poll(input,4025);input_double::levels[6]=0;poll(input,4050);poll(input,4075);CHECK(actions().size()==5);
+    input.set_session(2);poll(input,4100);input_double::levels[0]=input_double::levels[6]=1;poll(input,4200);poll(input,4225);poll(input,4300);CHECK(actions().size()==5);
+    input_double::levels[0]=0;poll(input,5000);poll(input,5025);input_double::levels[0]=1;poll(input,5100);poll(input,5125);CHECK(actions().size()==6&&actions()[5]==InputEvent::Kind::focus_next);
+    // Without the scheme the two buttons never chord: both held keeps the legacy per-button gestures.
+    input.controls(ControlScheme::none);events.clear();
+    input_double::levels[0]=0;poll(input,6000);poll(input,6025);input_double::levels[6]=0;poll(input,6050);poll(input,6075);CHECK(actions().empty());
+    input_double::levels[0]=1;poll(input,6200);poll(input,6225);input_double::levels[6]=1;poll(input,6300);poll(input,6325);CHECK(actions().size()==2&&actions()[0]==InputEvent::Kind::focus_next&&actions()[1]==InputEvent::Kind::activate);
+    CHECK(input.shutdown().ok());
+}
+void derived_control_scheme_follows_attached_hardware(){
+    {Board board(fixture());CHECK(board.initialize(true).ok());Inputs input(board,[](auto){return true;});CHECK(input.derive_controls()==ControlScheme::none);CHECK(input.controls()==ControlScheme::none);}
+    {auto profile=fixture();profile.controls=ControlScheme::two_button; // declared, but no navigation buttons registered: no chord possible
+     Board board(profile);CHECK(board.initialize(true).ok());Inputs input(board,[](auto){return true;});CHECK(input.derive_controls()==ControlScheme::none);}
+    {Board board(fixture());CHECK(board.initialize(true).ok());Inputs input(board,[](auto){return true;});EncoderConfig focus;focus.a=12;focus.b=13;CHECK(input.add_encoder(focus).ok());CHECK(input.derive_controls()==ControlScheme::encoder);}
+    {Board board(fixture());CHECK(board.initialize(true).ok());Inputs input(board,[](auto){return true;});EncoderConfig adjust;adjust.a=12;adjust.b=13;adjust.adjust_mode=true;CHECK(input.add_encoder(adjust).ok());CHECK(input.derive_controls()==ControlScheme::none);} // adjust turns do not move focus
+    {Board board(fixture());CHECK(board.initialize(true).ok());Inputs input(board,[](auto){return true;});ButtonConfig up;up.gpio=12;up.action=InputEvent::Kind::focus_move;CHECK(input.add_button(up).ok());CHECK(input.derive_controls()==ControlScheme::cross);}
+    {Board board(fixture());CHECK(board.initialize(true).ok());Inputs input(board,[](auto){return true;});JoystickConfig joystick;joystick.x_gpio=6;joystick.y_gpio=7;CHECK(input.add_joystick(joystick).ok());CHECK(input.derive_controls()==ControlScheme::cross);}
+}
+void encoder_rotation_and_push_are_focus_and_activate_in_the_encoder_scheme(){
+    Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;Inputs input(board,[&](auto e){events.push_back(e);return true;});
+    EncoderConfig encoder;encoder.a=12;encoder.b=13;CHECK(input.add_encoder(encoder).ok());ButtonConfig push;push.gpio=6;push.action=InputEvent::Kind::activate;CHECK(input.add_button(push).ok());
+    input_double::levels[12]=input_double::levels[13]=0;input_double::levels[6]=1;
+    input.controls(input.derive_controls());CHECK(input.controls()==ControlScheme::encoder);input.set_session(1);
+    // One full clockwise detent (10 -> 11 -> 01 -> 00) is focus_next from the encoder; counter-clockwise is focus_previous.
+    auto detent=[&](bool clockwise,uint64_t at){const int cw[4][2]={{1,0},{1,1},{0,1},{0,0}};const int ccw[4][2]={{0,1},{1,1},{1,0},{0,0}};
+        for(int i=0;i<4;++i){input_double::levels[12]=(clockwise?cw:ccw)[i][0];input_double::levels[13]=(clockwise?cw:ccw)[i][1];poll(input,at+i);}};
+    poll(input,0);
+    detent(true,10);CHECK(events.size()==1&&events[0].kind==InputEvent::Kind::focus_next&&events[0].source==InputEvent::Source::encoder);
+    detent(false,20);CHECK(events.size()==2&&events[1].kind==InputEvent::Kind::focus_previous&&events[1].source==InputEvent::Source::encoder);
+    input_double::levels[6]=0;poll(input,100);poll(input,130);CHECK(events.back().kind==InputEvent::Kind::activate&&events.back().source==InputEvent::Source::button);
+    CHECK(input.shutdown().ok());
+}
+void directional_buttons_and_stick_are_focus_move_in_the_cross_scheme(){
+    Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;Inputs input(board,[&](auto e){events.push_back(e);return true;});
+    ButtonConfig left;left.gpio=12;left.action=InputEvent::Kind::focus_move;left.direction=InputEvent::Direction::left;left.repeat_ms=100;CHECK(input.add_button(left).ok());
+    input.controls(input.derive_controls());CHECK(input.controls()==ControlScheme::cross);input.set_session(1);
+    input_double::levels[12]=1;poll(input,0);input_double::levels[12]=0;poll(input,100);poll(input,125);
+    CHECK(!events.empty()&&events.back().kind==InputEvent::Kind::focus_move&&events.back().direction==InputEvent::Direction::left&&!events.back().repeat);
+    poll(input,501);CHECK(events.back().kind==InputEvent::Kind::focus_move&&events.back().direction==InputEvent::Direction::left&&events.back().repeat);
+    input_double::levels[12]=1;poll(input,600);poll(input,625);CHECK(input.shutdown().ok());
+    // Joystick: the dominant axis past 0.5 is one direction; a held stick repeats; neutral re-arms; a diagonal picks the larger axis.
+    events.clear();Board stick_board(fixture());CHECK(stick_board.initialize(true).ok());Inputs stick(stick_board,[&](auto e){events.push_back(e);return true;});
+    JoystickConfig joystick;joystick.x_gpio=6;joystick.y_gpio=7;CHECK(stick.add_joystick(joystick).ok());stick.controls(stick.derive_controls());CHECK(stick.controls()==ControlScheme::cross);stick.set_session(1);
+    input_double::analog[6]=input_double::analog[7]=2048;poll(stick,100);CHECK(events.empty()); // neutral first: arms, no event
+    input_double::analog[6]=4095;poll(stick,150);CHECK(events.size()==1&&events[0].kind==InputEvent::Kind::focus_move&&events[0].direction==InputEvent::Direction::right&&events[0].source==InputEvent::Source::joystick&&!events[0].repeat);
+    poll(stick,200);CHECK(events.size()==1); // inside the 350 ms repeat delay
+    poll(stick,520);CHECK(events.size()==2&&events[1].direction==InputEvent::Direction::right&&events[1].repeat);
+    input_double::analog[6]=2048;input_double::analog[7]=0;poll(stick,600);CHECK(events.size()==3&&events[2].direction==InputEvent::Direction::up&&!events[2].repeat);
+    input_double::analog[7]=4095;poll(stick,700);CHECK(events.size()==4&&events[3].direction==InputEvent::Direction::down&&!events[3].repeat);
+    input_double::analog[6]=0;input_double::analog[7]=3000;poll(stick,800);CHECK(events.size()==5&&events[4].direction==InputEvent::Direction::left); // x 1.0 beats y ~0.46
+    input_double::analog[6]=input_double::analog[7]=2048;poll(stick,900);CHECK(events.size()==5);
+    CHECK(stick.shutdown().ok());
+}
+void short_click_survives_slow_ui_poll() {
+    Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;
+    Inputs input(board,[&](auto e){events.push_back(e);return true;});
+    ButtonConfig config;config.gpio=12;config.navigation_gestures=true;
+    input_double::levels[12]=1;CHECK(input.add_button(config).ok());poll(input,1000);
+    // Real measured UI polling gap is154ms. Both edges of this80ms tap
+    // happen between polls; an ordinary level-only sampler loses the press.
+    host_time_us=1020*1000;input_double::edge(12,0);
+    host_time_us=1100*1000;input_double::edge(12,1);
+    poll(input,1154);
+    CHECK(std::count_if(events.begin(),events.end(),[](const auto& e){return e.kind==InputEvent::Kind::focus_next;})==1);
+    events.clear();
+    host_time_us=1200*1000;input_double::edge(12,0);
+    host_time_us=1205*1000;input_double::edge(12,1);
+    poll(input,1350);CHECK(events.empty()); // 5ms contact bounce is not a click.
+    host_time_us=1400*1000;input_double::edge(12,0);
+    host_time_us=1480*1000;input_double::edge(12,1);
+    host_time_us=1530*1000;input_double::edge(12,0);
+    host_time_us=1610*1000;input_double::edge(12,1);
+    poll(input,1700);
+    CHECK(std::count_if(events.begin(),events.end(),[](const auto& e){return e.kind==InputEvent::Kind::focus_next;})==2);
+    events.clear();
+    for(unsigned i=0;i<80;++i){host_time_us=(1800+i)*1000;input_double::edge(12,i%2);}
+    poll(input,2000);CHECK(events.empty()); // Lost edges fence gestures.
+    host_time_us=2100*1000;input_double::edge(12,0);
+    host_time_us=2180*1000;input_double::edge(12,1);
+    input.set_session(2);poll(input,2300);CHECK(events.empty());
+    host_time_us=2400*1000;input_double::edge(12,0);
+    host_time_us=2980*1000;input_double::edge(12,1);
+    poll(input,4000);
+    CHECK(events.back().kind==InputEvent::Kind::focus_next); //580ms physical hold, not1600ms dispatch delay.
+    CHECK(input.shutdown().ok());CHECK(input_double::handlers[12]==nullptr);
+}
+namespace {
+// One physical gesture as timestamped edges; levels follow the active-low wiring.
+struct TimedEdge {uint64_t at;int level;};
+struct ObservedEvent {InputEvent::Kind kind;bool pressed;uint64_t timestamp;
+    bool operator==(const ObservedEvent& other) const {return kind==other.kind&&pressed==other.pressed&&timestamp==other.timestamp;}};
+
+// Replays edges in time order while the UI loop polls every poll_period_ms,
+// the way a long core dispatch stretches the real polling gap.
+std::vector<ObservedEvent> replay_with_poll_period(const std::vector<TimedEdge>& edges,uint64_t poll_period_ms,uint64_t end_ms) {
+    Board board(fixture());CHECK(board.initialize(true).ok());std::vector<ObservedEvent> observed;
+    Inputs input(board,[&](auto e){observed.push_back({e.kind,e.pressed,e.timestamp});return true;});
+    ButtonConfig config;config.gpio=12;config.navigation_gestures=true;
+    input_double::levels[12]=1;CHECK(input.add_button(config).ok());poll(input,1000);
+    size_t next_edge=0;
+    for(uint64_t at=1000+poll_period_ms;at<=end_ms;at+=poll_period_ms) {
+        while(next_edge<edges.size()&&edges[next_edge].at<=at) {
+            host_time_us=edges[next_edge].at*1000;input_double::edge(12,edges[next_edge].level);++next_edge;
+        }
+        poll(input,at);
+    }
+    CHECK(next_edge==edges.size());
+    CHECK(input.shutdown().ok());
+    return observed;
+}
+}
+void gesture_classification_is_independent_of_poll_cadence() {
+    // tap (80 ms), contact bounce (5 ms), activate hold (700 ms), back hold (1600 ms).
+    const std::vector<TimedEdge> edges{
+        {1100,0},{1180,1},
+        {1400,0},{1405,1},
+        {1700,0},{2400,1},
+        {2800,0},{4400,1}};
+    const auto reference=replay_with_poll_period(edges,5,6000);
+    std::vector<InputEvent::Kind> gestures;
+    for(const auto& e:reference)if(e.kind!=InputEvent::Kind::key)gestures.push_back(e.kind);
+    CHECK((gestures==std::vector<InputEvent::Kind>{InputEvent::Kind::focus_next,InputEvent::Kind::activate,InputEvent::Kind::back}));
+    // The gesture is stamped with its release edge, not with the late poll that saw it.
+    for(const auto& e:reference) {
+        if(e.kind==InputEvent::Kind::focus_next)CHECK(e.timestamp==1180);
+        if(e.kind==InputEvent::Kind::activate)CHECK(e.timestamp==2400);
+        if(e.kind==InputEvent::Kind::back)CHECK(e.timestamp==4400);
+    }
+    for(const uint64_t period:{10u,50u,150u,400u,1000u})
+        CHECK(replay_with_poll_period(edges,period,6000)==reference);
+}
+void short_tap_inside_one_stalled_poll_is_not_lost() {
+    for(const uint64_t stall:{0u,10u,150u,400u}) {
+        const std::vector<TimedEdge> tap{{1100,0},{1180,1}};
+        const auto observed=replay_with_poll_period(tap,stall?stall:5,2500);
+        CHECK(std::count_if(observed.begin(),observed.end(),[](const auto& e){return e.kind==InputEvent::Kind::focus_next;})==1);
+    }
+}
+void button_held_at_boot_needs_a_release_before_it_navigates() {
+    Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;
+    Inputs input(board,[&](auto e){events.push_back(e);return true;});
+    ButtonConfig config;config.gpio=12;config.navigation_gestures=true;
+    input_double::levels[12]=0; // held while the firmware starts
+    CHECK(input.add_button(config).ok());poll(input,1000);poll(input,1100);
+    CHECK(events.empty());
+    host_time_us=1200*1000;input_double::edge(12,1);poll(input,1300);
+    CHECK(std::none_of(events.begin(),events.end(),[](const auto& e){return e.kind==InputEvent::Kind::focus_next||e.kind==InputEvent::Kind::activate||e.kind==InputEvent::Kind::back;}));
+    events.clear();
+    host_time_us=1400*1000;input_double::edge(12,0);host_time_us=1480*1000;input_double::edge(12,1);poll(input,1600);
+    CHECK(std::count_if(events.begin(),events.end(),[](const auto& e){return e.kind==InputEvent::Kind::focus_next;})==1);
+    CHECK(input.shutdown().ok());
+}
+void poll_reports_how_many_events_the_sink_accepted() {
+    Board board(fixture());CHECK(board.initialize(true).ok());bool accepting=true;unsigned delivered=0;
+    Inputs input(board,[&](auto){if(accepting)++delivered;return accepting;});
+    ButtonConfig config;config.gpio=12;
+    input_double::levels[12]=1;CHECK(input.add_button(config).ok());
+    host_time_us=1000*1000;CHECK(input.poll(1000)==0);
+    input_double::levels[12]=0;CHECK(input.poll(1001)==0); // still debouncing
+    host_time_us=1030*1000;const unsigned before=delivered;const unsigned admitted=input.poll(1030);
+    CHECK(admitted==delivered-before&&admitted==2); // key press + action
+    accepting=false;input_double::levels[12]=1;host_time_us=1100*1000;input.poll(1100);
+    host_time_us=1130*1000;CHECK(input.poll(1130)==0); // refused events are not admissions
+    CHECK(input.shutdown().ok());
+}
+void touch_read_failures_back_off_instead_of_blocking_every_turn() {
+    Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;
+    Inputs input(board,[&](auto e){events.push_back(e);return true;});CHECK(input.initialize_touch().ok());input.set_session(1);
+    touch(0,0,0);poll(input,10);poll(input,20);
+    input_double::touch_error=ESP_FAIL;const auto reads_before=input_double::touch_reads;
+    // The scheduler polls roughly every 10 ms; each failing read blocks up to its 10 ms I2C timeout.
+    for(uint64_t at=30;at<=2030;at+=10)poll(input,at);
+    CHECK(input_double::touch_reads-reads_before<=20); // 200 attempts without back-off
+    CHECK(input_double::touch_reads-reads_before>=3);  // still retried, never abandoned
+    input_double::touch_error=ESP_OK;touch(0,0,0);
+    const auto retried=input_double::touch_reads;
+    for(uint64_t at=2040;at<=2400;at+=10)poll(input,at);
+    CHECK(input_double::touch_reads>retried); // recovery is noticed within the maximum interval
+    poll(input,2410);poll(input,2420);
+    const auto steady=input_double::touch_reads;
+    poll(input,2430);poll(input,2440);CHECK(input_double::touch_reads==steady+2); // full 10 ms rate restored
+    CHECK(input.shutdown().ok());
+}
+void console_buttons_use_real_gestures_without_gpio_changes(){
+    auto profile=fixture();profile.navigation_button=0;profile.select_button=6;profile.controls=ControlScheme::two_button;
+    Board board(profile);std::vector<InputEvent> events;Inputs input(board,[&](auto event){events.push_back(event);return true;});
+    input.controls(ControlScheme::two_button);
+    input_double::levels[0]=input_double::levels[6]=1;
+    CHECK(!input.inject_button("other",true,0));
+    auto edge=[&](const char* name,bool down,uint64_t at){host_time_us=at*1000;CHECK(input.inject_button(name,down,at));};
+    edge("boot",true,100);poll(input,125);edge("boot",false,200);poll(input,225);
+    CHECK(events.back().kind==InputEvent::Kind::focus_next);CHECK(events.back().timestamp==200);
+    input.focus_changed();edge("pwr",true,300);poll(input,325);edge("pwr",false,400);poll(input,425);
+    CHECK(events.back().kind==InputEvent::Kind::activate);
+    edge("boot",true,500);poll(input,525);edge("boot",false,1200);poll(input,1225);
+    CHECK(events.back().kind==InputEvent::Kind::activate);
+    edge("pwr",true,1300);poll(input,1325);edge("pwr",false,3000);poll(input,3025);
+    CHECK(events.back().kind==InputEvent::Kind::back);
+    edge("boot",true,3100);poll(input,3125);edge("pwr",true,3150);poll(input,3175);
+    CHECK(events.back().kind==InputEvent::Kind::back);
+    const auto chord_count=events.size();edge("boot",false,3200);edge("pwr",false,3250);poll(input,3275);
+    CHECK(events.size()==chord_count+2); // key releases only, no single gestures
+    edge("boot",true,3300);poll(input,3325);const auto before_cancel=events.size();
+    input.cancel_injected_buttons();poll(input,4000);CHECK(events.size()==before_cancel);
+    edge("boot",false,4100);poll(input,4125);CHECK(events.size()==before_cancel);
+    edge("boot",true,4200);poll(input,4225);edge("boot",false,4300);poll(input,4325);
+    CHECK(events.back().kind==InputEvent::Kind::focus_next);
+    CHECK(input_double::levels[0]==1&&input_double::levels[6]==1);
+    CHECK(input.shutdown().ok());
+}
+int main(){console_buttons_use_real_gestures_without_gpio_changes();short_click_survives_slow_ui_poll();gesture_classification_is_independent_of_poll_cadence();short_tap_inside_one_stalled_poll_is_not_lost();button_held_at_boot_needs_a_release_before_it_navigates();poll_reports_how_many_events_the_sink_accepted();touch_read_failures_back_off_instead_of_blocking_every_turn();touch_initialization_protocol_and_failures();onboard_power_key_navigation();onboard_navigation_tap_hold_and_session_fences();touch_release_session_cancel_and_backpressure();buttons_debounce_repeat_and_owner_fences();encoder_full_detents_and_impossible_transition();joystick_neutral_rearm_deadzone_and_adc2_gate();two_button_chord_is_back_and_single_taps_stay_next_and_click();derived_control_scheme_follows_attached_hardware();encoder_rotation_and_push_are_focus_and_activate_in_the_encoder_scheme();directional_buttons_and_stick_are_focus_move_in_the_cross_scheme();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_inputs\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

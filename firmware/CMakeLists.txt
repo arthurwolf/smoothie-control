@@ -19,3 +19,12 @@ if(NOT DEFINED WAMR_ROOT OR NOT EXISTS "${WAMR_ROOT}/build-scripts/runtime_lib.c
 endif()
 idf_build_set_property(WAMR_ROOT "${WAMR_ROOT}")
 project(smoothie_control_panel)
+idf_component_get_property(lvgl_lib lvgl__lvgl COMPONENT_LIB)
+# LVGL 9.2.2 has no Kconfig entry for the memfs drive letter. Export the same
+# configuration to LVGL and its consumers so SD-backed font loading uses M:.
+target_compile_definitions(${lvgl_lib} PUBLIC LV_USE_FS_MEMFS=1 LV_FS_MEMFS_LETTER=77)
+
+# The portable core uses compact statement formatting, also accepted by its
+# host qualification. Keep this stylistic warning visible without making it
+# fatal in the ESP-IDF consumer; type/switch/return diagnostics remain errors.
+target_compile_options(__idf_sc_core PRIVATE -Wno-error=misleading-indentation)

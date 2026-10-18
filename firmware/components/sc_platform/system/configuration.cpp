@@ -300,7 +300,7 @@ Result<HostConfiguration> decode_host_configuration(const Bytes &bytes) {
             auto o = object(&item);
             if (!o)
                 return bad({"configuration_invalid", "button"});
-            s = keys(*o, {"gpio", "active_low", "action", "repeat_ms"});
+            s = keys(*o, {"gpio", "active_low", "action", "direction", "repeat_ms"});
             if (!s.ok())
                 return bad(s);
             ButtonConfig button;
@@ -322,8 +322,28 @@ Result<HostConfiguration> decode_host_configuration(const Bytes &bytes) {
                 button.action = InputEvent::Kind::focus_next;
             else if (action == "focus_previous")
                 button.action = InputEvent::Kind::focus_previous;
+            else if (action == "focus_move")
+                button.action = InputEvent::Kind::focus_move;
             else
                 return bad({"configuration_invalid", "button action"});
+            // Cross control scheme (controls-and-indicators-v0.1 section 2): a directional button names its direction.
+            std::string direction;
+            s = text(*o, "direction", direction, 8, button.action == InputEvent::Kind::focus_move);
+            if (!s.ok())
+                return bad(s);
+            if (button.action == InputEvent::Kind::focus_move) {
+                if (direction == "up")
+                    button.direction = InputEvent::Direction::up;
+                else if (direction == "down")
+                    button.direction = InputEvent::Direction::down;
+                else if (direction == "left")
+                    button.direction = InputEvent::Direction::left;
+                else if (direction == "right")
+                    button.direction = InputEvent::Direction::right;
+                else
+                    return bad({"configuration_invalid", "button direction"});
+            } else if (!direction.empty())
+                return bad({"configuration_invalid", "button direction"});
             int repeat = 0;
             s = integer(*o, "repeat_ms", repeat, 0, 10000);
             if (!s.ok() || (repeat && repeat < 80))

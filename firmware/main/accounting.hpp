@@ -70,7 +70,7 @@ inline size_t action(const Action &a) {
     return n;
 }
 inline size_t draw(const DrawPrimitive &d) {
-    return sum(sizeof(d) + text(d.color) + text(d.text) + text(d.text_role) + text(d.asset),
+    return sum(sizeof(d) + text(d.color) + text(d.text) + text(d.text_role) + text(d.asset) + text(d.anchor) + text(d.baseline) + text(d.from) + text(d.to) + text(d.direction),
                d.points.capacity() * sizeof(Point));
 }
 inline size_t node(const NodeDefinition &v, unsigned depth = 0) {
@@ -80,7 +80,7 @@ inline size_t node(const NodeDefinition &v, unsigned depth = 0) {
     // variable authored values and descendants are accounted individually.
     size_t n = sizeof(v) + text(v.id) + object(v.extensions);
     for (auto *s : {&v.text, &v.placeholder, &v.asset, &v.selected_key, &v.visible_when, &v.enabled_when, &v.a11y.label,
-                    &v.a11y.description, &v.a11y.disabled_reason, &v.style.foreground, &v.style.background,
+                    &v.a11y.description, &v.a11y.role, &v.a11y.disabled_reason, &v.style.foreground, &v.style.background,
                     &v.style.border_color, &v.style.text_role})
         if (*s)
             n = sum(n, text(**s));
@@ -98,8 +98,23 @@ inline size_t node(const NodeDefinition &v, unsigned depth = 0) {
         if (item.value)
             n = sum(n, json(*item.value));
     }
-    for (auto &d : v.draw)
-        n = sum(n, draw(d));
+    if (v.draw)
+        n = sum(n, json(*v.draw));
+    if (v.fit)
+        n = sum(n,text(*v.fit));
+    if (v.component) {
+        n = sum(n,sizeof(ComponentOrigin)+text(v.component->kind)+text(v.component->part));
+        if(v.component->variant)n=sum(n,text(*v.component->variant));
+        // Shared part tables are deliberately overcounted per retained node.
+        if(v.component->parts)for(const auto& entry:*v.component->parts) {
+            n=sum(n,128+text(entry.first));
+            for(const auto* value:{&entry.second.background,&entry.second.foreground,
+                                  &entry.second.border_color,&entry.second.text_role})
+                if(*value)n=sum(n,text(**value));
+            for(const auto* length:{&entry.second.border_width,&entry.second.radius})
+                if(*length)n=sum(n,text((*length)->token));
+        }
+    }
     for (auto &c : v.children)
         n = sum(n, node(c, depth + 1));
     return n;
@@ -131,6 +146,26 @@ inline size_t theme(const ThemeTokens &t) {
     for (auto *m : {&t.spacing, &t.radii, &t.borders, &t.sizing})
         for (auto &x : *m)
             n = sum(n, 96 + text(x.first));
+    for(const auto& ramp:t.ramps) {
+        n=sum(n,96+text(ramp.first)+ramp.second.capacity()*sizeof(std::string));
+        for(const auto& color:ramp.second)n=sum(n,text(color));
+    }
+    auto part_bytes=[](const PartStyle& part) {
+        size_t retained=sizeof(part);
+        for(const auto* value:{&part.background,&part.foreground,&part.border_color,&part.text_role})
+            if(*value)retained=sum(retained,text(**value));
+        for(const auto* length:{&part.border_width,&part.radius})
+            if(*length)retained=sum(retained,text((*length)->token));
+        return retained;
+    };
+    for(const auto& component:t.components) {
+        n=sum(n,96+text(component.first));
+        for(const auto& part:component.second) {
+            n=sum(n,96+text(part.first)+part_bytes(part.second));
+            for(const auto& variant:part.second.variants)
+                n=sum(n,96+text(variant.first)+part_bytes(variant.second));
+        }
+    }
     return n;
 }
 inline size_t manifest(const PackageManifest &m) {
@@ -149,9 +184,10 @@ inline size_t manifest(const PackageManifest &m) {
     return n;
 }
 inline size_t snapshot(const MachineSnapshot &s) {
-    size_t n = sizeof(s) + text(s.machine_state) + text(s.job.state);
+    size_t n = sizeof(s) + text(s.machine_state) + text(s.job.state) + text(s.interface_profile.status) + text(s.interface_profile.source) + text(s.interface_profile.hotend_output) + text(s.interface_profile.bed_output) + text(s.interface_profile.fan_output) + text(s.interface_profile.spindle_output) + text(s.interface_profile.hotend_unit) + text(s.interface_profile.bed_unit) + text(s.interface_profile.fan_unit) + text(s.interface_profile.spindle_unit);
     if (s.job.path)
         n = sum(n, text(*s.job.path));
+    if(s.job_listing){n=sum(n,sizeof(MachineJobListing));for(const auto& entry:s.job_listing->entries)n=sum(n,96+text(entry.path)+text(entry.kind));}
     for (auto *m : {&s.axes, &s.outputs, &s.temperatures, &s.machine_axes, &s.work_axes})
         for (auto &x : *m)
             n = sum(n, 160 + text(x.first) + text(x.second.unit));
@@ -172,6 +208,17 @@ inline size_t frame(const RenderFrame &f) {
         n = sum(n, 2048 + text(v.id));
         if (v.text)
             n = sum(n, text(*v.text));
+        // Every optional string the core copies into the render node is retained until the next frame:
+        // resolved style colours, the measured text layout (section 10.2), placeholder, selection, asset
+        // path, accessibility text and interaction reasons. Wrapped lines themselves are never stored.
+        for (const auto *optional : {&v.style.foreground, &v.style.background, &v.style.border_color, &v.style.text_role,
+                                     &v.text_wrap, &v.text_overflow, &v.text_align, &v.placeholder, &v.selected_key,
+                                     &v.a11y.label, &v.a11y.description, &v.a11y.disabled_reason, &v.a11y.role,
+                                     &v.interaction.disabled_reason, &v.interaction.error_reason})
+            if (*optional)
+                n = sum(n, text(**optional));
+        if (v.asset)
+            n = sum(n, text(v.asset->package_revision) + text(v.asset->path));
         if (v.value)
             n = sum(n, json(*v.value));
         for (auto &d : v.draw)

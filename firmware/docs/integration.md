@@ -20,6 +20,30 @@ Configuration saves are debounced600 ms, validated before admission, committed a
 
 Firmware defaults select unconfigured hardware; machine transports, firmware reception and firmware activation compile gates are off. The original-touch profile also needs independent purchased-SKU/wiring confirmation. Host authorization is separate from authored content and plugin permissions. Grants bind the exact live origin, intent and complete request key, expire after30 s and are revoked on screen/session/plugin retirement and shutdown. Task05 still applies final machine policy.
 
+## Idle-time content work (screen-change latency)
+
+Opening a screen used to cost a storage read, a full decode of the screen document, and a theme decode of the same bytes, and boot validated every member of the recovered package before showing anything. The device now does that work while nobody is using it. The policy lives in pure headers under `components/sc_platform/include/sc_platform/` that the host suite runs; `main/content_background.cpp` only connects them to `Application`.
+
+| Unit | Responsibility |
+|---|---|
+| `background_content_work.hpp` | Owns the single outstanding background storage read (prefetch or validation member). A user read, or input, cancels it. The storage worker only reads and compares digests, then posts a sequence-numbered report to a 4-slot mailbox that the scheduler drains; a report of a cancelled read is dropped. |
+| `content_prefetcher.hpp` | After 250 ms without input or screen change (`SC_PREFETCH_QUIET_MS`) and with the scheduler and storage queue idle, reads the screens the visible screen can open (depth 1; `SC_PREFETCH_DEPTH` 2 adds their targets), verifies each against the manifest and keeps it in a byte-budgeted LRU cache (`content_bytes_cache.hpp`, `SC_PREFETCH_CACHE_BYTES`, default 512 KiB in PSRAM, 0 disables). Missing targets are remembered and not retried. With `SC_PREFETCH_DECODE_AHEAD` it also decodes one cached screen per idle turn into the core definition cache (`ScreenPreparation::prepare_screen`), at most `SC_PREFETCH_DECODE_MAX_BYTES` (128 KiB) each. |
+| `deferred_package_validation.hpp` | Validates a recovered package one member per idle turn (`SC_VALIDATION_QUIET_MS` 1000 ms between steps, input aborts the step). Until it concludes, content reads of the revision proceed; once it fails, every content read of that revision fails with the coordinator's error code. |
+| `theme_read_ledger.hpp` | Records the content reads that a screen load requested; only those can be themes, so every other loaded document skips `decode_theme`. |
+| `screen_change_trace.hpp` | Debug marks `nav_storage_read`, `nav_activate`, `nav_present`, `nav_lcd` keyed by the navigate request id. |
+| `console_input_origins.hpp` | Pairs each console-injected platform input with its console request id so a screen change can name the input that caused it. |
+
+Linking a button press to the screen change it triggers: for a console `input`, the existing `input_admitted` record has the console request id as its value. When that input starts a content read, `nav_origin` is recorded as the read is requested, with duration = the navigation request id and value = the console request id. The `nav_*` stage records then carry that navigation request id as their value. An analyzer follows `input_admitted(value=N)` -> `nav_origin(value=N, duration=R)` -> `nav_*(value=R)`. A change not caused by a console input has no `nav_origin`. Only reads started directly by the dispatched input are attributed (not editor re-dispatches or later asynchronous effects).
+
+Rules that hold on the device:
+
+- A prefetched document is served only after its stored length and SHA-256 are compared with the manifest record again (no rehash: the bytes are immutable in RAM). A mismatch is a miss and the normal read path runs.
+- Boot still decodes the manifest, checks capabilities and compares the on-storage inventory with it. Deferred validation moves only the per-member decode and cross-reference checks (`references()`) out of boot. Digests are verified on every read either way, and imports are fully validated before publication. `SC_DEFERRED_PACKAGE_VALIDATION=n` restores validation before activation.
+- The built-in demo receipt (`demo_validated`) is written only after deferred validation passes, never before.
+- The prefetch cache is RAM only. SD may be absent or read-only, FAT writes cost time and wear, and a decode is cheaper than an SD round trip, so a temporary SD file was not added.
+- Limits: a screen decode (80-100 KB) and each validated member block the scheduler for their duration, once per idle turn; a transient storage error during deferred validation becomes a failed verdict for that revision until the next boot; screens that declare `theme:` end their `nav_*` trace at `nav_activate`.
+- Scene-lane hook: `BackgroundContentEnvironment::on_screen_prepared(path)` is called on the scheduler after each ahead-of-time decode; `Application::start_background_content` leaves it unset until a scene pre-builder exists.
+
 ## Resource ledger
 
 | Resource | Source admission/owner |
@@ -60,3 +84,9 @@ Native editor-generated focus/text/activate events use an internal typed, screen
 Host administration returns structured results. Late machine-outcome export copies before clearing its journal. Abort methods take both a distinct control request key and the original content/firmware transaction key; reuse of any live key is rejected before side effects. Request correlation belongs to the root tables; grants bind authority to the live origin and exact intent, rather than claiming AuthorizationPort accepts a request key.
 
 Content publication races cancellation through an atomic commit boundary. Before that boundary, cancellation and deadline expiry prevent durable selection changes. After it, a timeout/abort cannot manufacture cancellation; the publication result must settle. An uncertain readback remains explicitly unknown. A durable selection followed by failed runtime adoption is reported separately from an uncommitted import. Shutdown waits for publication custody and rejects unsent machine transport effects before joining workers. Driver deletion errors retain parent resources, and NVS/OTA/hash/trust owners explicitly close after worker retirement.
+
+### Remote button control over USB
+
+The debug console retains `input next`, `previous`, `activate`, `back`, directional, pointer, key and text commands. For the production button-gesture path use `enable 1`, `input button-down boot`, then `input button-up boot`; substitute `pwr` for the select button. Edges are scheduler-owned virtual levels with the same 25 ms debounce and hold classification as onboard navigation. Hold BOOT for 600–1499 ms to activate, either button for at least1500 ms for Back, or hold both together for the two-button Back chord. The two-button chord follows the configured control scheme. Neither electrical GPIO levels nor power-control outputs are modified. These commands prove UI/button interpretation, not the physical switch or electrical wiring.
+
+`firmware/tools/debug_client.py --port <console-device> button boot` sends a100 ms tap; `button pwr --hold-ms 1600` sends a Back hold; `button both` sends a chord. The helper enables admission, releases both virtual buttons, allows release debounce, and disables admission in a finally block. `enable 0`, console disconnect cleanup and session changes abandon unfinished virtual gestures without generating a release action. Raw edge callers must leave at least25 ms between down/up and allow release debounce before disabling injection. Screenshot transfer remains `snapshot` followed by generation-tagged `bmp` chunks encoded as base64; the existing client `screenshot --out` decodes them. Hardware custody must be explicitly acquired before opening the console. Qualification of these new routes is pending; earlier installed-image screenshots do not qualify this source delta.

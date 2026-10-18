@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Bounded POSIX USB Serial/JTAG debugging client; no reset, flash or retries."""
+import argparse
+import base64
+import fcntl
+import errno
+import json
+import os
+from pathlib import Path
+import secrets
+import select
+import struct
+import sys
+import termios
+import time
+
+
+def parse_reply(line, request_id):
+    prefix = f"SCDBG1 {request_id} ".encode()
+    if not line.startswith(prefix):
+        return None
+    reply = line[len(prefix):].decode('ascii').rstrip('\r\n')
+    if reply.startswith('ERR '):
+        raise RuntimeError(reply[4:])
+    if reply == 'OK':
+        return ''
+    if reply.startswith('OK '):
+        return reply[3:]
+    raise RuntimeError('invalid protocol response')
+
+
+def bitmap(width, height, pixels):
+    """RGB565 big-endian hex-decoded values to top-down 24-bit Windows BMP."""
+    if not 0 < width <= 1024 or not 0 < height <= 1024 or len(pixels) != width * height * 2:
+        raise ValueError('invalid raster size')
+    stride = (width * 3 + 3) & ~3
+    body = bytearray(stride * height)
+    for y in range(height):
+        for x in range(width):
+            offset = 2 * (y * width + x)
+            value = (pixels[offset] << 8) | pixels[offset + 1]
+            red, green, blue = (value >> 11) & 31, (value >> 5) & 63, value & 31
+            body[y * stride + x * 3:y * stride + x * 3 + 3] = bytes((
+                (blue << 3) | (blue >> 2), (green << 2) | (green >> 4), (red << 3) | (red >> 2)))
+    return (struct.pack('<2sIHHI', b'BM', 54 + len(body), 0, 0, 54)
+            + struct.pack('<IiiHHIIiiII', 40, width, -height, 1, 24, 0, len(body), 2835, 2835, 0, 0)
+            + body)
+
+
+class Client:
+    def __init__(self, port, timeout):
+        self.timeout = timeout
+        self.request_id = secrets.randbelow(2**31) + 1
+        self.pending = bytearray()
+        self.fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+        self.original = None
+        try:
+            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.ioctl(self.fd, termios.TIOCEXCL)
+            self.original = termios.tcgetattr(self.fd)
+            attrs = termios.tcgetattr(self.fd)
+            attrs[0] = attrs[1] = attrs[3] = 0
+            attrs[2] = termios.CS8 | termios.CREAD | termios.CLOCAL
+            attrs[4] = attrs[5] = termios.B115200
+            attrs[6][termios.VMIN] = attrs[6][termios.VTIME] = 0
+            termios.tcsetattr(self.fd, termios.TCSANOW, attrs)
+        except BaseException:
+            os.close(self.fd)
+            raise
+
+    def close(self):
+        try:
+            try:
+                if self.original is not None:
+                    termios.tcsetattr(self.fd, termios.TCSANOW, self.original)
+                fcntl.ioctl(self.fd, termios.TIOCNXCL)
+            except (OSError, termios.error) as error:
+                # A reset removes the terminal; preserve the original request failure.
+                if error.args[0] not in (errno.EIO, errno.ENODEV, errno.ENXIO):
+                    raise
+        finally:
+            os.close(self.fd)
+
+    def press_button(self, name, hold_ms=100):
+        """Bounded virtual tap/hold/chord; always cancel unfinished gestures on exit."""
+        if name not in ('boot', 'pwr', 'both') or not 25 <= hold_ms <= 5000:
+            raise ValueError('button must be boot, pwr or both; hold must be 25..5000 ms')
+        names = ('boot', 'pwr') if name == 'both' else (name,)
+        self.request('enable 1')
+        try:
+            for button in names:
+                self.request(f'input button-down {button}')
+            time.sleep(hold_ms / 1000)
+            for button in names:
+                self.request(f'input button-up {button}')
+            # Let release debounce complete before disabling admission.
+            time.sleep(0.05)
+        finally:
+            self.request('enable 0')
+
+    def request(self, command):
+        self.request_id += 1
+        if not isinstance(command, str) or any(ord(c) < 32 or ord(c) > 126 for c in command):
+            raise ValueError('command must contain printable ASCII only')
+        payload = f'{self.request_id} {command}'.encode('ascii')
+        if len(payload) > 256:
+            raise ValueError('command exceeds the 256-byte request payload')
+        message = b'\x02' + payload + b'\n'
+        deadline = time.monotonic() + self.timeout
+        sent = 0
+        while sent < len(message):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not select.select([], [self.fd], [], remaining)[1]:
+                raise TimeoutError('write timeout; input outcome may be unknown, do not retry automatically')
+            try:
+                sent += os.write(self.fd, message[sent:])
+            except BlockingIOError:
+                continue
+        while True:
+            while b'\n' in self.pending:
+                line, _, rest = self.pending.partition(b'\n')
+                self.pending = bytearray(rest)
+                reply = parse_reply(line, self.request_id)
+                if reply is not None:
+                    return reply
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 or not select.select([self.fd], [], [], remaining)[0]:
+                raise TimeoutError('reply timeout; input outcome may be unknown, do not retry automatically')
+            chunk = os.read(self.fd, 1024)
+            if not chunk:
+                raise ConnectionError('serial device disconnected')
+            self.pending.extend(chunk)
+            if len(self.pending) > 4096:
+                raise RuntimeError('oversized response; reconnect and query hello')
+
+
+def save_new(path, data):
+    # Never silently overwrite a prior capture. The caller owns the destination.
+    with path.open('xb') as stream:
+        stream.write(data)
+    print(json.dumps({'type': 'artifact', 'path': str(path.resolve()), 'bytes': len(data)}))
+
+
+def capture_bmp(client):
+    generation, width, height = map(int, client.request('snapshot').split())
+    if not 0 < width <= 1024 or not 0 < height <= 1024:
+        raise RuntimeError('invalid screenshot metadata')
+    size = 54 + ((width * 3 + 3) & ~3) * height
+    image = bytearray()
+    for offset in range(0, size, 384):
+        count = min(384, size - offset)
+        chunk = base64.b64decode(client.request(f'bmp {generation} {offset} {count}'), validate=True)
+        if len(chunk) != count:
+            raise RuntimeError('truncated BMP chunk')
+        image.extend(chunk)
+    if image[:2] != b'BM':
+        raise RuntimeError('invalid BMP header')
+    return image
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port', required=True)
+    parser.add_argument('--timeout', type=float, default=5)
+    sub = parser.add_subparsers(dest='operation', required=True)
+    command = sub.add_parser('command')
+    command.add_argument('tokens', nargs='+')
+    sequence = sub.add_parser('sequence', help='run quoted commands on one connection; stop on the first error')
+    sequence.add_argument('commands', nargs='+', help='each quoted argument is one complete command')
+    button = sub.add_parser('button', help='virtual BOOT/PWR tap, hold or both-button chord')
+    button.add_argument('name', choices=('boot', 'pwr', 'both'))
+    button.add_argument('--hold-ms', type=int, default=100)
+    shot = sub.add_parser('screenshot')
+    shot.add_argument('--out', required=True, type=Path)
+    log = sub.add_parser('log')
+    log.add_argument('--out', required=True, type=Path)
+    log.add_argument('--cursor', type=int, default=0)
+    args = parser.parse_args()
+    if not 0 < args.timeout <= 120:
+        parser.error('timeout must be within (0,120] seconds')
+    client = Client(args.port, args.timeout)
+    try:
+        hello = client.request('hello')
+        if not hello.startswith('1 '):
+            raise RuntimeError('unsupported protocol version')
+        if args.operation == 'command':
+            print(json.dumps({'type': 'result', 'response': client.request(' '.join(args.tokens))}))
+        elif args.operation == 'sequence':
+            for command in args.commands:
+                try:
+                    response = client.request(command)
+                except (OSError, ValueError, RuntimeError) as error:
+                    raise RuntimeError(f'sequence stopped at request {client.request_id} ({command}): {error}') from error
+                print(json.dumps({'type': 'result', 'request_id': client.request_id,
+                                  'command': command, 'response': response}), flush=True)
+        elif args.operation == 'button':
+            client.press_button(args.name, args.hold_ms)
+            print(json.dumps({'type': 'result', 'button': args.name, 'hold_ms': args.hold_ms,
+                              'input_enabled': False, 'status': 'released'}))
+        elif args.operation == 'screenshot':
+            save_new(args.out, capture_bmp(client))
+        else:
+            # Freeze before export: stable ring, finite download, no hidden loss.
+            client.request('trace 0')
+            cursor = args.cursor
+            if cursor < 0:
+                raise ValueError('cursor must be nonnegative')
+            records = []
+            for _ in range(258):
+                reply = client.request(f'log {cursor}')
+                if reply.startswith('lost '):
+                    records.append({'type': 'warning', 'lost_before': int(reply.split()[1])})
+                    cursor = int(reply.split()[1])
+                    continue
+                if reply.startswith('end '):
+                    records.append({'type': 'summary', 'next_cursor': int(reply.split()[1]), 'trace_enabled': False})
+                    break
+                seq, at, kind, duration, value = reply.split()
+                records.append({'type': 'event', 'sequence': int(seq), 'at_us': int(at),
+                                'event': kind, 'duration_us': int(duration), 'value': int(value)})
+                cursor = int(seq) + 1
+            else:
+                raise RuntimeError('log exceeded bounded ring')
+            save_new(args.out, ''.join(json.dumps(record) + '\n' for record in records).encode())
+    finally:
+        client.close()
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, RuntimeError) as error:
+        print(json.dumps({'type': 'error', 'message': str(error)}), file=sys.stderr)
+        sys.exit(1)

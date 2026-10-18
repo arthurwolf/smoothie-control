@@ -13,7 +13,8 @@ host compiler, not the Arm or ESP32 instruction set. The compiler banner and
 source manifest in the receipt identify the actual compiler/input.
 
 The small headers in `host/include` substitute only capability allocation,
-monotonic clock, task delay and ESP error naming. They deliberately do not
+monotonic clock, task delay and ESP error naming for the primitive suite. The
+additional suites use the explicit driver doubles described below. They do not
 simulate the ESP-IDF scheduler, peripheral drivers, PSRAM, DMA or electrical
 behavior. Tests execute the production queue/operation/diagnostic/allocation
 code, including real host threads and condition variables. They catch loss of
@@ -27,6 +28,27 @@ existing attempt. Its `--probe` mode is a boot/process-aware Ilium monitor.
 Compilation runs only on ni-vm through the installed dispatcher, with hashed
 source and returned artifacts. The runner's exit also requires dispatcher
 cleanup, separately from the test binary's exit.
+
+## Control schemes, hints and decorations
+
+`host/inputs.test.cpp` executes the production `Inputs` mapping of
+`contracts/spec/controls-and-indicators-v0.1.md` section 2 against GPIO/ADC
+doubles: encoder detents to `focus_next`/`focus_previous` (source encoder) with
+the push button as `activate`; the two-button chord (Next and Click held
+together send one `back` when the second goes down; neither single event is
+sent until both are released; a session change mid-chord fences it); directional
+buttons and the joystick as `focus_move` with repeat; and `derive_controls()`
+for each attached-hardware combination. It also replays identical timestamped button edges at polling periods from 5 ms to 1 s (gesture kinds and event timestamps must not change), checks held-at-boot arming, the admitted-event count returned by `poll()`, and touch-read back-off. `host/button_gesture.test.cpp` isolates the hold thresholds, `ButtonDebouncer` and the bounded `ButtonEdgeCapture` queue (order, edge times, overflow, teardown). `host/board_profiles.test.cpp` pins the
+profile scheme (original touch panel: `two_button`, others: `none`) and
+`host/display.test.cpp` pins the dirty-region repaint gate (only consecutive
+revisions of the same screen repaint the padded engine rectangles; anything else
+repaints the whole surface). The ESP-IDF case
+`headless LVGL paints engine decorations with exact alpha and bounded partial
+repaint` (run by `remote_validate.py qemu`) renders disabled `decoration` canvases
+with real LVGL: `#rrggbbaa` fills and strokes blend at their own alpha (not halved
+like a disabled control), a 180..360 degree ring paints only the upper half, and a
+partial repaint flushes a few thousand pixels yet is pixel-identical to a full one.
+Hardware behaviour of the buttons, hints and animation rate is not covered.
 
 ## Component discovery
 
@@ -64,10 +86,16 @@ OTA suites execute the production update state machine with a declared SDK flash
 Profile tests compile unconfigured, original-touch and B selection independently, preserving unknown B wiring. Admission uses the SDK GPIO validity mask and eight-bit expander limit. Input tests execute production touch/button/encoder/joystick normalization with explicit GPIO/I2C/ADC doubles and test-only attachment profiles, including session/neutral-release fences and failed teardown retries. They establish event logic, not electrical timing or real sensors. `tooling/test_validation_boundaries.py` uses `SC_VALIDATION_SCRATCH` pointing to an existing marked scratch folder and performs no compilation/network work.
 
 
-Endpoint tests compile the HTTP parser from the checksum-verified ESP-IDF5.5.2 dependency cache; prepare that cache through the target job before running the full host suite. They exercise production URI admission with no DNS or socket use, including bracketed IPv6 syntax, invalid ports/escapes and control bytes. Network lifecycle tests execute production station ownership with explicit synchronous SDK callback/error doubles; they do not establish real event-loop scheduling, radio or socket behavior.
+Endpoint tests compile the HTTP parser from the checksum-verified ESP-IDF5.5.2 dependency cache; the full/transport host runner restores that cache automatically under the shared target-job lock. They exercise production URI admission with no DNS or socket use, including bracketed IPv6 syntax, invalid ports/escapes and control bytes. Network lifecycle tests execute production station ownership with explicit synchronous SDK callback/error doubles; they do not establish real event-loop scheduling, radio or socket behavior.
 
 
 Executor host tests substitute FreeRTOS tasks with actual host threads and notifications/semaphores with mutexes and condition variables. They cover bounded saturation, cancellation and draining, startup allocation failures, restart refusal and concurrent submit/stop. They cannot establish real FreeRTOS priorities, multicore scheduling, stack usage or watchdog behavior; the SDK Unity app is the target execution gate.
 
 
 Use `remote_validate.py host --suite executor` for the focused executor gate. `remote_validate.py qemu` builds/runs only the SDK Unity app, independently of the complete application target. Its library dependencies and component cache live in marked task-owned remote scratch. IPv6 URI admission is available only when the target SDK enables IPv6; host IPv6 syntax checks do not imply that firmware configuration can connect IPv6. The Unity app checks that compiled capability explicitly.
+
+`--suite interactions` links the actual dialog/editor implementation. Presentation, font measurement and shutdown are explicit in-memory doubles. Its59 checks cover modal ownership/re-entry, UTF-8 composition/replacement, numeric validation and canonical input completion; they do not execute drawing or decoding. `display/dialog.cpp` was extracted without changing its behavior so these routes can be qualified independently of rendering.
+
+`--suite transport` links production transport, endpoint parsing, network ownership and executor against deterministic HTTP/WebSocket/UART doubles. It never opens a socket or device. `--suite display` links production panel lifecycle, frame admission, byte swapping and flush completion with explicit LVGL/LCD/board/asset doubles. These suites qualify callback, delivery and resource ownership logic, not SDK driver behavior or physical peripherals.
+
+The SDK app additionally contains a target-mbedTLS approval test using an independently signed, public-only test vector, and a headless LVGL pixel test. The latter links actual render/present/editor/dialog code and real LVGL software drawing; only display attachment/teardown and asset lookup are substituted. It checks RGB565 color, clipping, the round viewport mask and text measurement. No raster decoding or physical display claim follows. Receipt `af76da78055f4eaf839e9c94ccfe76b1` executes all eight named SDK cases with zero failures and verified remote cleanup. WHOLE_ARCHIVE retains the test translation units; the runner rejects missing/duplicated cases even if Unity exits successfully.

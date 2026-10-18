@@ -1,4 +1,5 @@
 #include "sc_platform/renderer.hpp"
+#include <algorithm>
 #include <cmath>
 namespace smoothie_control::platform {
 namespace {
@@ -38,13 +39,67 @@ std::vector<std::string> Renderer::keyboard_keys()const{
     for(char ch:alphabet)keys.push_back(std::string(1,ch));
     keys.insert(keys.end(),{"Space","Back","Page","Done"});return keys;
 }
+int64_t Renderer::entry_clock_ms(){return esp_timer_get_time()/1000;}
+entry::View Renderer::entry_view()const{
+    const auto& viewport=frame_.viewport;
+    return entry_->layout(int(viewport.width),int(viewport.height),viewport.shape==Viewport::Shape::round,entry_clock_ms(),composition_text_);
+}
+void Renderer::reveal_expired(lv_timer_t* timer){
+    auto* self=static_cast<Renderer*>(lv_timer_get_user_data(timer));
+    self->reveal_timer_=nullptr; // a one-shot timer deletes itself after this callback
+    self->invalidate();
+}
+void Renderer::drop_reveal_timer(){if(reveal_timer_){lv_timer_delete(reveal_timer_);reveal_timer_=nullptr;}}
+void Renderer::arm_reveal_timer(){
+    drop_reveal_timer();
+    reveal_timer_=lv_timer_create(&Renderer::reveal_expired,entry::reveal_ms+20,this);
+    if(reveal_timer_)lv_timer_set_repeat_count(reveal_timer_,1);
+}
+// The entry screen covers the whole viewport (the host round mask is applied afterwards), so the legacy editor
+// panel drawn before this call is never visible. Every rectangle comes from entry::Model::layout.
+void Renderer::paint_entry(lv_layer_t* layer){
+    const auto view=entry_view();const auto ink=chrome();
+    const int width=frame_.viewport.width>0?int(frame_.viewport.width):360,height=frame_.viewport.height>0?int(frame_.viewport.height):360;
+    auto bounds_of=[](const entry::Box& b){return lv_area_t{int32_t(b.x),int32_t(b.y),int32_t(b.x+b.w-1),int32_t(b.y+b.h-1)};};
+    auto fill=[&](const entry::Box& b,const palette::Rgba& color,const palette::Rgba* border,int radius){
+        auto area=bounds_of(b);lv_draw_rect_dsc_t box;lv_draw_rect_dsc_init(&box);
+        box.bg_color=lv_color_hex(color.packed());box.bg_opa=LV_OPA_COVER;box.radius=radius;
+        if(border){box.border_width=1;box.border_color=lv_color_hex(border->packed());}else box.border_width=0;
+        lv_draw_rect(layer,&box,&area);
+    };
+    auto write=[&](const entry::Box& b,const std::string& text,const palette::Rgba& color,lv_text_align_t align){
+        if(text.empty()||b.w<=0)return;
+        const lv_font_t* face=&lv_font_montserrat_14;
+        auto area=bounds_of(b);const int32_t pad=(b.h-face->line_height)/2;if(pad>0){area.y1+=pad;}
+        lv_draw_label_dsc_t label;lv_draw_label_dsc_init(&label);label.text=text.c_str();label.text_local=1;label.font=face;
+        label.color=lv_color_hex(color.packed());label.align=align;lv_draw_label(layer,&label,&area);
+    };
+    fill(entry::Box{0,0,width,height},ink.panel,nullptr,0);
+    write(view.title_box,view.title,ink.text,LV_TEXT_ALIGN_CENTER);
+    fill(view.draft_box,ink.key,&ink.panel_border,4);
+    auto inner=view.draft_box;inner.x+=6;inner.w=std::max(1,inner.w-12);
+    write(inner,view.draft,ink.key_text,LV_TEXT_ALIGN_LEFT);
+    write(view.counter_box,view.counter,ink.text,LV_TEXT_ALIGN_CENTER);
+    write(view.hint_box,view.hint,ink.text,LV_TEXT_ALIGN_CENTER);
+    for(const auto& cell:view.cells){
+        fill(cell.box,cell.selected?ink.selected_fill:ink.key,cell.selected?&ink.selected_border:nullptr,3);
+        write(cell.box,cell.label,cell.selected?ink.selected_text:ink.key_text,LV_TEXT_ALIGN_CENTER);
+    }
+}
+bool Renderer::paint_editor(lv_layer_t* layer){
+    if(!editor_||!entry_)return false;
+    paint_entry(layer);
+    return true;
+}
 void Renderer::paint_keyboard(lv_layer_t* layer){
-    const auto keys=keyboard_keys();const size_t columns=6;
+    if(editor_&&entry_){paint_entry(layer);return;}
+    const auto keys=keyboard_keys();const size_t columns=6;const auto ink=chrome();
     for(size_t i=0;i<keys.size();++i){
+        const bool selected=i==keyboard_selection_;
         lv_area_t bounds{int32_t(62+(i%columns)*39),int32_t(152+(i/columns)*20),int32_t(98+(i%columns)*39),int32_t(170+(i/columns)*20)};
-        lv_draw_rect_dsc_t box;lv_draw_rect_dsc_init(&box);box.bg_color=lv_color_hex(i==keyboard_selection_?0x3b5879:0x243447);box.bg_opa=LV_OPA_COVER;box.radius=2;
-        box.border_width=i==keyboard_selection_?1:0;box.border_color=lv_color_hex(0xffffff);lv_draw_rect(layer,&box,&bounds);
-        lv_draw_label_dsc_t label;lv_draw_label_dsc_init(&label);label.text=keys[i].c_str();label.text_local=1;label.font=&lv_font_montserrat_14;label.color=lv_color_hex(0xf1f5fa);lv_draw_label(layer,&label,&bounds);
+        lv_draw_rect_dsc_t box;lv_draw_rect_dsc_init(&box);box.bg_color=lv_color_hex((selected?ink.selected_fill:ink.key).packed());box.bg_opa=LV_OPA_COVER;box.radius=2;
+        box.border_width=selected?1:0;box.border_color=lv_color_hex(ink.selected_border.packed());lv_draw_rect(layer,&box,&bounds);
+        lv_draw_label_dsc_t label;lv_draw_label_dsc_init(&label);label.text=keys[i].c_str();label.text_local=1;label.font=&lv_font_montserrat_14;label.color=lv_color_hex((selected?ink.selected_text:ink.key_text).packed());lv_draw_label(layer,&label,&bounds);
     }
 }
 bool Renderer::keyboard_input(const InputEvent& incoming,std::string& draft,size_t limit,bool numeric,std::function<void()> accept){
@@ -100,13 +155,81 @@ bool Renderer::keyboard_input(const InputEvent& incoming,std::string& draft,size
     }
     invalidate();return true;
 }
-void Renderer::cancel_editor(){composing_=false;composition_text_.clear();editor_.reset();editor_result_={};keyboard_visible_=false;pressed_node_.reset();pressed_key_.reset();invalidate();}
+// Maps host input onto entry-model steps. Commit and cancel leave through `accept` / cancel_editor(); nothing is
+// staged for the core until Done (single commit semantics, as the legacy keyboard).
+bool Renderer::entry_input(const InputEvent& e,const std::function<void()>& accept){
+    auto& model=*entry_;const auto& config=model.config();const int64_t now=entry_clock_ms();
+    auto step=[&](entry::Op op,const std::string& text={},size_t index=0){entry::Step s;s.op=op;s.text=text;s.index=index;s.now_ms=now;model.apply(s);};
+    auto finish=[&]{
+        if(model.outcome()==entry::Outcome::committed){drop_reveal_timer();accept();return true;}
+        if(model.outcome()==entry::Outcome::cancelled){cancel_editor();return true;}
+        if(model.reveal_active(now))arm_reveal_timer();else drop_reveal_timer();
+        invalidate();return true;
+    };
+    using Kind=InputEvent::Kind;
+    if(e.kind==Kind::composition_start){composing_=true;composition_text_.clear();invalidate();return true;}
+    if(e.kind==Kind::composition_update){
+        if(composing_&&e.text.size()<=4096&&entry::valid_text(e.text,config.max_length,config.charset))composition_text_=e.text;
+        invalidate();return true;
+    }
+    if(e.kind==Kind::composition_end){
+        // End carries the final text; an empty end cancels the preedit. Updates never enter the draft.
+        if(composing_)step(e.edit_mode==InputEvent::EditMode::replace?entry::Op::replace:entry::Op::text,e.text);
+        composing_=false;composition_text_.clear();return finish();
+    }
+    if(composing_)return true; // Enter, touch Done and text cannot commit preedit.
+    // Touch plus wheel or buttons: the latest kind of input decides the mode; the draft is kept.
+    const bool hybrid=entry_touch_&&(entry_scheme_==ControlScheme::encoder||entry_scheme_==ControlScheme::two_button);
+    const bool from_buttons=e.source==InputEvent::Source::encoder||e.source==InputEvent::Source::button;
+    const bool is_step=e.kind==Kind::focus_next||e.kind==Kind::focus_previous||e.kind==Kind::adjust||e.kind==Kind::activate;
+    if(hybrid&&model.mode()==entry::Mode::grid&&from_buttons&&is_step){model.set_mode(entry::Mode::scan);invalidate();return true;}
+    if(hybrid&&model.mode()==entry::Mode::scan&&e.kind==Kind::pointer_down){model.set_mode(entry::Mode::grid);pressed_key_.reset();invalidate();return true;}
+    auto hit=[&]()->std::optional<size_t>{
+        const auto view=entry_view();
+        for(size_t i=0;i<view.cells.size();++i){const auto& b=view.cells[i].box;if(e.x>=b.x&&e.x<b.x+b.w&&e.y>=b.y&&e.y<b.y+b.h)return i;}
+        return std::nullopt;
+    };
+    const bool grid=model.mode()==entry::Mode::grid;
+    std::optional<entry::Op> op;size_t index=0;std::string text;
+    if(e.kind==Kind::focus_next)op=entry::Op::next;
+    else if(e.kind==Kind::focus_previous)op=entry::Op::previous;
+    else if(e.kind==Kind::adjust)op=e.delta<0?entry::Op::previous:entry::Op::next;
+    else if(e.kind==Kind::activate)op=entry::Op::select;
+    else if(e.kind==Kind::focus_move){
+        op=e.direction==InputEvent::Direction::up?entry::Op::up:e.direction==InputEvent::Direction::down?entry::Op::down:e.direction==InputEvent::Direction::left?entry::Op::left:entry::Op::right;
+    }else if(e.kind==Kind::text){op=e.edit_mode==InputEvent::EditMode::replace?entry::Op::replace:entry::Op::text;text=e.text;}
+    else if(e.kind==Kind::joystick){
+        // Edge-triggered on the dominant axis: one step per push, not per sample.
+        const bool vertical=std::abs(e.y)>=std::abs(e.x);const double axis=vertical?e.y:e.x;
+        const int direction=std::abs(axis)>0.5?(vertical?(axis<0?1:2):(axis<0?3:4)):0;
+        if(direction&&direction!=keyboard_joystick_direction_)op=direction==1?entry::Op::up:direction==2?entry::Op::down:direction==3?entry::Op::left:entry::Op::right;
+        keyboard_joystick_direction_=direction;
+    }else if(e.kind==Kind::key&&e.pressed){
+        const bool reverse=std::find(e.modifiers.begin(),e.modifiers.end(),"shift")!=e.modifiers.end();
+        if(e.key=="Tab")op=reverse?entry::Op::previous:entry::Op::next;
+        else if(e.key=="ArrowUp")op=entry::Op::up;
+        else if(e.key=="ArrowDown")op=entry::Op::down;
+        else if(e.key=="ArrowLeft")op=entry::Op::left;
+        else if(e.key=="ArrowRight")op=entry::Op::right;
+        else if(e.key=="Backspace")op=entry::Op::backspace;
+        else if(e.key=="Enter")op=entry::Op::done;
+    }else if(e.kind==Kind::pointer_down){if(grid)pressed_key_=hit();}
+    else if(e.kind==Kind::pointer_cancel)pressed_key_.reset();
+    else if(e.kind==Kind::pointer_up){
+        const auto key=hit();
+        if(grid&&key&&pressed_key_&&*key==*pressed_key_){op=entry::Op::pick;index=*key;}
+        pressed_key_.reset();
+    }
+    if(op)step(*op,text,index);
+    return finish();
+}
+void Renderer::cancel_editor(){drop_reveal_timer();entry_.reset();composing_=false;composition_text_.clear();editor_.reset();editor_result_={};keyboard_visible_=false;pressed_node_.reset();pressed_key_.reset();invalidate();}
 bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)> output){
     if(recovery_visible_)return recovery_input(e);
     if(editor_){
         if(e.kind==InputEvent::Kind::back||(e.kind==InputEvent::Kind::key&&e.pressed&&e.key=="Escape")){cancel_editor();return true;}
-        return keyboard_input(e,editor_->draft,editor_->max_length,editor_->numeric,[this]{
-            auto editor=std::move(*editor_);auto result=std::move(editor_result_);cancel_editor();
+        return entry_input(e,[this]{
+            auto editor=std::move(*editor_);editor.draft=entry_->draft();auto result=std::move(editor_result_);cancel_editor();
             if(!result)return;
             InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id=editor.node_id;result(focus);
             InputEvent text;text.kind=InputEvent::Kind::text;text.text=std::move(editor.draft);text.edit_mode=InputEvent::EditMode::replace;result(text);
@@ -143,7 +266,14 @@ bool Renderer::content_input(const InputEvent& e,std::function<void(InputEvent)>
         if(auto number=std::get_if<double>(&edit->value->data)){char value[48];snprintf(value,sizeof(value),"%.8g",*number);draft.draft=value;}}
     if(!valid_edit(draft.draft,draft.max_length,draft.numeric))return false;
     if(e.kind==InputEvent::Kind::pointer_up){InputEvent cancel;cancel.kind=InputEvent::Kind::pointer_cancel;cancel.id=e.id;output(cancel);}
-    editor_=std::move(draft);editor_result_=std::move(output);keyboard_visible_=true;keyboard_page_=0;keyboard_selection_=0;keyboard_joystick_direction_=0;invalidate();return true;
+    entry::Config config;
+    config.charset=entry::charset_from(edit->charset.value_or(std::string{}),draft.numeric);
+    config.secret=edit->secret;config.max_length=draft.max_length;config.initial=draft.draft;
+    config.title=edit->a11y.label.value_or(std::string{});
+    // Opened by touch the grid keyboard is the natural face; buttons and wheels scan (derive_mode decides, never configuration).
+    config.mode=entry::derive_mode(entry_scheme_,entry_touch_,e.kind==InputEvent::Kind::pointer_up);
+    editor_=std::move(draft);editor_result_=std::move(output);entry_.emplace(std::move(config));
+    keyboard_visible_=true;keyboard_page_=0;keyboard_selection_=0;keyboard_joystick_direction_=0;pressed_key_.reset();invalidate();return true;
 }
 bool Renderer::recovery_input(const InputEvent& e){
     if(!recovery_visible_)return false;

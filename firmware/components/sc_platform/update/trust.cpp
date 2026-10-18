@@ -1,5 +1,4 @@
 #include "sc_platform/update_trust.hpp"
-#include "sc_platform/storage.hpp"
 #include <mbedtls/pk.h>
 #include <cstring>
 namespace smoothie_control::platform {

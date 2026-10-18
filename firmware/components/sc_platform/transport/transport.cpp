@@ -285,8 +285,7 @@ void Transport::http(const HttpRequest &request) {
                                     DeliveryState::not_sent}});
             return;
         }
-        esp_http_client_set_method(client, method);
-        Status s;
+        Status s = idf_status(esp_http_client_set_method(client, method), "HTTP method");
         size_t header_bytes = 0;
         if (request.headers.size() > 32)
             s = Status::failure("resource_limit", "HTTP header count");

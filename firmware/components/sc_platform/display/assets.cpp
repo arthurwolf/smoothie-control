@@ -80,15 +80,12 @@ Status AssetCache::ingest(const AssetReference &reference, const std::string &ex
     if (lv_image_decoder_open(&entry->decoded, &entry->source, nullptr) != LV_RESULT_OK)
         return {"asset_decode_failed", "Raster decoder open"};
     entry->opened = true;
-    entry->image = entry->source;
     if (entry->decoded.decoded) {
         const auto *decoded = entry->decoded.decoded;
         if (decoded->data_size + entry->encoded.size() > entry->cost)
             return {"resource_limit", "Decoder exceeded admitted raster allocation"};
-        entry->image.header = decoded->header;
-        entry->image.data = decoded->data;
-        entry->image.data_size = decoded->data_size;
     }
+    entry->use_decoded_image();
     entry->used = ++sequence_;
     bytes_ += entry->cost;
     entries_[reference.package_revision + "\n" + reference.path] = entry;

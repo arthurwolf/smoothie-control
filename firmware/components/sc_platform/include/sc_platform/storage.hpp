@@ -18,6 +18,9 @@ public:
     Status write(const std::string& key, const std::vector<uint8_t>& bytes, bool secret=false);
 };
 class RevisionStore {
+    friend Status usb_storage_initialize(RevisionStore&);
+    friend Status usb_storage_claim(uint8_t,bool);
+    friend Status usb_storage_shutdown();
     Board& board_;
     const std::string mount_path_;
     sdmmc_card_t* card_=nullptr;
@@ -27,12 +30,13 @@ class RevisionStore {
     std::map<std::string,size_t> pins_;
     mutable std::mutex mutex_;
     std::string active_revision_;
+    bool usb_sd_owned_=false,usb_flash_owned_=false;
     Status check_relative(const std::string&) const;
     Status note(Status)const;
     Status io_failure(const char*)const;
     Status resolve(const std::string& revision,const std::string& path,std::string& physical) const;
 public:
-    static constexpr const char* root="/sdcard";
+    static constexpr const char* root="/sd";
     // Own the mount-point spelling for the lifetime of all open revisions.
     // The firmware uses root; isolated filesystem qualification supplies its
     // own absolute mount point without changing the process root or host data.
@@ -54,6 +58,14 @@ public:
     Status record_import(const std::string& revision,const std::string& source,const std::string& manifest_digest);
     Status publication(const std::string& revision,const std::string& manifest_digest,Selection& out,Operation& operation);
     Status recovery(std::vector<Selection>& out);
+    // Small single-file settings at the SD root, outside every package
+    // revision. The name is one simple lowercase file name. Write is atomic:
+    // temp file, flush, rename; an interrupted replace leaves name.tmp, which
+    // read_root_file falls back to when the main file is absent.
+    Status read_root_file(const std::string& name,size_t limit,std::vector<uint8_t>& out);
+    Status write_root_file(const std::string& name,const uint8_t* bytes,size_t size);
+    std::optional<Selection> internal_demo() const;
+    std::optional<Selection> embedded_demo() const;
     Status select_verified(const Selection& record);
     std::string selected() const {std::lock_guard<std::mutex> lock(mutex_);return active_revision_;}
     void removed();

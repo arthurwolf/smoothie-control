@@ -1,0 +1,43 @@
+#pragma once
+#include "sdkconfig.h"
+#include "smoothie_control/contracts.hpp"
+#include <functional>
+#include <string>
+#include <cstdint>
+#if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
+#include <esp_timer.h>
+#endif
+namespace smoothie_control::platform {
+#if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
+void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)>,std::function<bool(const std::string&,bool,bool)> buttons={});
+void debug_stop();
+/** Boot breadcrumb shown by the console `info` command; pointer must have static storage duration. */
+void debug_stage(const char*);
+void debug_poll();
+bool debug_maintenance_mode();
+// Read-only status providers for the `network` and `settings` console commands; both run on the scheduler turn.
+void debug_status_providers(std::function<std::string()> network_json,std::function<std::string()> settings_dump);
+void debug_flush(int,int,int,int,const uint8_t*,bool last,uint64_t revision=0);
+void debug_present();
+void debug_complete();
+void debug_fail_frame();
+void debug_record(const char*,uint64_t duration=0,uint64_t value=0);
+/** Console request id of the input being admitted right now (0 outside the sink call); lets the sink tag the event it queues. */
+uint64_t debug_input_request_id();
+struct DebugSpan {const char* name;int64_t at=esp_timer_get_time();explicit DebugSpan(const char* n):name(n){}~DebugSpan(){debug_record(name,esp_timer_get_time()-at);}};
+#else
+inline void debug_start(unsigned,unsigned,std::function<bool(InputEvent)>,std::function<bool(const std::string&,bool,bool)> = {}){ }
+inline void debug_stop(){}
+inline void debug_stage(const char*){}
+inline uint64_t debug_input_request_id(){return 0;}
+inline void debug_poll(){}
+inline bool debug_maintenance_mode(){return false;}
+inline void debug_status_providers(std::function<std::string()>,std::function<std::string()>){}
+inline void debug_flush(int,int,int,int,const uint8_t*,bool,uint64_t=0){}
+inline void debug_present(){}
+inline void debug_complete(){}
+inline void debug_fail_frame(){}
+inline void debug_record(const char*,uint64_t=0,uint64_t=0){}
+struct DebugSpan {explicit DebugSpan(const char*){}};
+#endif
+}
