@@ -13,6 +13,8 @@ import { ResponseAssembler } from './protocol/response_assembler';
 import { serialize } from './protocol/gcode_serializer';
 import { resolve_profile } from './protocol/profile_registry';
 import { board_path } from './board_paths';
+import { parse_interface_profile, unknown_interface_profile } from './interface_profile';
+import { flatten_observation } from './host_observation';
 
 /** Correlation compares values, never object identities across platform callbacks. */
 function same_key(a: RequestKey | undefined, b: RequestKey): boolean { return a !== undefined && a.session_id === b.session_id && a.request_id === b.request_id; }
@@ -84,7 +86,12 @@ class PortableMachineService implements MachineService {
         if (!same_key(this.connection.key,event.key) || !this.opening) break;
         this.telemetry.update({connection_state:'connected',machine_state:'unknown',session_id:this.connection.session_id}); this.dirty = true;
         this.complete(this.opening,{ok:true,value:{connected:true,firmware_generation:this.config.profile.firmware_generation}},'not_sent');
-        this.opening = undefined; this.polling.reset(this.now_ms); break;
+        this.opening = undefined; this.polling.reset(this.now_ms);
+        if (this.config.profile.capabilities['query.machine_config'] === true) {
+          const encoded = serialize(this.config,{kind:'query',query_kind:'machine_config'},this.telemetry.export_snapshot());
+          if (encoded.ok) this.arbiter.enqueue(this.operation(undefined,encoded.value));
+        }
+        break;
       case 'transport_data':
         if (this.current_data_key(event.key)) this.receive(event.bytes); break;
       case 'transport_response':
@@ -100,19 +107,24 @@ class PortableMachineService implements MachineService {
       case 'transport_closed':
         if (!same_key(this.connection.key,event.key)) break;
         this.terminate_all(machine_error('not_connected','Transport closed; delivered command outcome may be unknown'));
-        this.telemetry.update({connection_state:'disconnected',machine_state:'unknown',job:this.telemetry.snapshot.job.progress ? {state:'unknown',progress:this.telemetry.snapshot.job.progress} : {state:'unknown'}});
+        this.telemetry.update({job_listing:{entries:[],complete:false},interface_profile:unknown_interface_profile(),connection_state:'disconnected',machine_state:'unknown',job:this.telemetry.snapshot.job.progress ? {state:'unknown',progress:this.telemetry.snapshot.job.progress} : {state:'unknown'}});
         this.telemetry.paused_by_service = false; this.telemetry.stale(this.now_ms,true); this.decoder.clear(); this.dirty = true;
         if (this.closing) this.complete(this.closing,{ok:true,value:{disconnected:true}},'not_sent');
         this.closing = undefined; this.connection.key = undefined; break;
       case 'transport_error':
         if (this.current_data_key(event.key)) this.transport_failure(event.key,event.delivery_state); break;
+      case 'host_observation': {
+        const flat = flatten_observation(event.observation);
+        if (!flat.ok) { this.effects.push({kind:'diagnostic',error:flat.error}); break; }
+        this.telemetry.apply_host(flat.value,this.now_ms); this.dirty = true; break;
+      }
       case 'tick': this.tick(); break;
       case 'shutdown':
         this.terminate_all(machine_error('canceled','Service shutdown retires pending work'));
         if (this.closing) this.complete(this.closing,failure('canceled','Shutdown retired disconnect request'),'not_sent');
         this.closing = undefined;
         if (this.connection.key) this.effects.push({kind:'close_transport',key:this.connection.key});
-        this.telemetry.update({connection_state:'closing',machine_state:'unknown'}); this.telemetry.stale(this.now_ms,true); this.dirty = true;
+        this.telemetry.update({job_listing:{entries:[],complete:false},interface_profile:unknown_interface_profile(),connection_state:'closing',machine_state:'unknown'}); this.telemetry.stale(this.now_ms,true); this.dirty = true;
         break;
     }
     this.drain(); this.pump();
@@ -167,7 +179,7 @@ class PortableMachineService implements MachineService {
       // Reserve the parent before collision recovery allocates a channel identifier.
       this.opening = request;
       let key = this.connection.begin(); if (key && (same_key(key,request.key) || this.terminal.has(key_id(key)))) { key = this.allocate_wire_key(); this.connection.key = key; } if (!key) { this.opening = undefined; this.connection.key = undefined; this.complete(request,failure('resource_exhausted','Connection session identifiers exhausted'),'not_sent'); return; }
-      this.decoder.clear(); this.telemetry.paused_by_service = false; this.telemetry.update({job:{state:'unknown'}}); this.transition_started = this.now_ms;
+      this.decoder.clear(); this.telemetry.paused_by_service = false; this.telemetry.update({job_listing:{entries:[],complete:false},job:{state:'unknown'}}); this.transition_started = this.now_ms;
       this.telemetry.update({session_id:key.session_id,connection_state:'connecting',machine_state:'unknown'}); this.dirty = true;
       this.effects.push({kind:'open_transport',key,config:command_transport(this.config.profile)}); return;
     }
@@ -176,10 +188,11 @@ class PortableMachineService implements MachineService {
       this.terminate_all(machine_error('not_connected','Explicit disconnect retired pending operations'));
       if (!this.connection.key) { this.complete(request,{ok:true,value:{disconnected:true}},'not_sent'); return; }
       this.closing = request; this.transition_started = this.now_ms;
-      this.telemetry.update({connection_state:'closing',machine_state:'unknown'}); this.telemetry.stale(this.now_ms,true); this.dirty = true;
+      this.telemetry.update({job_listing:{entries:[],complete:false},interface_profile:unknown_interface_profile(),connection_state:'closing',machine_state:'unknown'}); this.telemetry.stale(this.now_ms,true); this.dirty = true;
       this.effects.push({kind:'close_transport',key:this.connection.key}); return;
     }
     if (this.telemetry.snapshot.connection_state !== 'connected') { this.complete(request,failure('not_connected','No live command channel'),'not_sent'); return; }
+    if (intent.kind === 'query' && intent.query_kind === 'machine_config' && this.arbiter.has_query('machine_config')) { this.complete(request,failure('busy','Configuration discovery already owns a response'),'not_sent'); return; }
     this.dirty = this.telemetry.stale(this.now_ms) || this.dirty; // stale Idle must not authorize a jog
     if (intent.kind === 'refresh_status') {
       const queries = this.query_kinds();
@@ -194,6 +207,7 @@ class PortableMachineService implements MachineService {
       if (!this.arbiter.enqueue(operation)) this.complete(request,failure('queue_full','Machine operation queue is full'),'not_sent');
       return;
     }
+    if (intent.kind === 'job_list') { this.telemetry.update({job_listing:{entries:[],complete:false}}); this.dirty = true; }
     const encoded = serialize(this.config,intent,this.telemetry.export_snapshot());
     if (!encoded.ok) { this.complete(request,encoded,'not_sent'); return; }
     if (intent.kind === 'stop') {
@@ -230,10 +244,12 @@ class PortableMachineService implements MachineService {
     // As soon as bytes leave this service the absence of a receipt is uncertain delivery.
     operation.delivery = 'outcome_unknown'; operation.response = new ResponseAssembler(command.response_kind,service_limits(this.config).max_response,service_limits(this.config).max_entries);
     if (operation.parent) {
-      if (['home','jog','job_start','job_resume','job_cancel','stop','console_command'].includes(operation.parent.intent.kind)) { this.telemetry.invalidate_motion(); this.dirty = true; }
+      if (['home','jog','job_start','job_resume','job_cancel','stop','console_command','set_babystep','set_work_offset'].includes(operation.parent.intent.kind)) { this.telemetry.invalidate_motion(); this.dirty = true; }
       const state = {job_start:'starting',job_pause:'pause_requested',job_resume:'resume_requested',job_cancel:'cancelling'}[operation.parent.intent.kind as 'job_start'|'job_pause'|'job_resume'|'job_cancel'];
       if (state) { this.telemetry.update({job:{...this.telemetry.snapshot.job,state}}); this.dirty = true; }
     }
+    if (command.response_kind === 'job_list') { this.telemetry.update({job_listing:{entries:[],complete:false}}); this.dirty = true; }
+    if (command.response_kind === 'machine_config') { this.telemetry.update({interface_profile:unknown_interface_profile('loading',command.text.includes('config.ini') ? '/sd/config.ini' : command.text.includes('config.txt') ? '/sd/config.txt' : '/sd/config')}); this.dirty = true; }
     const bytes = new TextEncoder().encode(command.text);
     this.effects.push({kind:command_transport(this.config.profile).kind === 'websocket'?'websocket_send':'write_bytes',key:wire_key,bytes});
   }
@@ -258,16 +274,27 @@ class PortableMachineService implements MachineService {
   /** Fixed work budget; no next command is sent until every line from this turn is consumed. */
   private drain(): void {
     if (this.telemetry.snapshot.connection_state !== 'connected') return;
-    const decoded = this.decoder.drain(32,this.config.limits.max_receive_work_per_turn);
+    const decoded = this.decoder.drain(32,this.config.limits.max_receive_work_per_turn,this.arbiter.active?.commands[this.arbiter.active.index]?.response_kind === 'machine_config');
     if (!decoded.ok) { this.fault(decoded.error); return; }
     for (const line of decoded.value) {
       const operation = this.arbiter.active; const command = operation?.wire_key ? operation.commands[operation.index] : undefined;
-      if (command?.response_kind !== 'job_list' && /^(?:start$|Welcome to Smoothie|Smoothie v)/.test(line)) { this.fault(machine_error('controller_restarted','Controller startup report retired command ownership')); return; }
-      const observed = command?.response_kind === 'job_list' ? false : this.telemetry.observe(line,command?.response_kind ?? '',this.now_ms); this.dirty ||= observed;
+      if (command?.response_kind !== 'job_list' && command?.response_kind !== 'machine_config' && /^(?:start$|Welcome to Smoothie|Smoothie v)/.test(line)) { this.fault(machine_error('controller_restarted','Controller startup report retired command ownership')); return; }
+      const observed = command?.response_kind === 'job_list' || command?.response_kind === 'machine_config' ? false : this.telemetry.observe(line,command?.response_kind ?? '',this.now_ms); this.dirty ||= observed;
       if (!operation?.wire_key || !command) continue; // unsolicited ok is not banked for another command
       const generation = this.config.profile.firmware_generation; if (generation === 'unknown') continue;
       const reply = operation.response.accept(line,generation,observed);
       if (!reply.terminal) continue;
+      if (command.response_kind === 'machine_config' && !reply.result?.ok && reply.result?.error.code === 'config_not_found' && command.text === 'cat /sd/config -d 0\n') {
+        if (this.config.limits.max_write_bytes < 'cat /sd/config.txt -d 0\n'.length) { this.finish_operation(failure('out_of_range','Configuration fallback exceeds write bound'),operation.delivery); continue; }
+        this.arbiter.active = {...operation,commands:[{...command,text:'cat /sd/config.txt -d 0\n'}],index:0,wire_key:undefined,delivery:'not_sent'}; continue;
+      }
+      if (command.response_kind === 'machine_config' && reply.result?.ok) {
+        const value = reply.result.value;
+        const text = typeof value === 'object' && value !== null && !Array.isArray(value) && 'config_text' in value && typeof value.config_text === 'string' ? value.config_text : '';
+        const profile = parse_interface_profile(text,this.config.profile,this.telemetry.snapshot.interface_profile?.source ?? '');
+        this.telemetry.update({interface_profile:profile}); this.dirty = true;
+        this.finish_operation(profile.status === 'error' ? failure('malformed_response','Configuration text could not be parsed completely') : {ok:true,value:{...profile}},'acknowledged',command.meaning); continue;
+      }
       if (reply.result && !reply.result.ok && reply.result.error.code === 'receive_overflow') { this.fault(reply.result.error); return; }
       if (reply.acknowledged) operation.delivery = 'acknowledged';
       else if (reply.result?.ok) operation.delivery = 'acknowledged'; // documented matching shell observation, not a fabricated ok
@@ -285,6 +312,7 @@ class PortableMachineService implements MachineService {
         if (retire_console) { this.fault(machine_error('console_channel_retired','Privileged console rejected; input-mode reconciliation and reconnect required')); return; }
         continue;
       }
+      if (command.response_kind === 'job_list') { this.telemetry.update({job_listing:operation.response.export_listing()}); this.dirty = true; }
       operation.accepted_commands++;
       if (operation.preempted && operation.index + 1 < operation.commands.length) { this.finish_operation(failure('canceled','Unsent compound tail preempted by software stop'),operation.delivery); continue; }
       if (operation.index + 1 < operation.commands.length && !operation.cancelled) {
@@ -299,7 +327,7 @@ class PortableMachineService implements MachineService {
       }
       const retire_console = operation.parent?.intent.kind === 'console_command';
       const retire_stop = operation.parent?.intent.kind === 'stop';
-      const result = ['modal_state','status','position','temperature','endstops','homing','job_progress'].includes(command.response_kind) ? {ok:true as const,value:this.telemetry.query_result(command.response_kind)} : reply.result;
+      const result = ['modal_state','status','position','temperature','endstops','homing','job_progress','job_time'].includes(command.response_kind) ? {ok:true as const,value:this.telemetry.query_result(command.response_kind)} : reply.result;
       this.finish_operation(result,operation.delivery,command.meaning);
       if (retire_stop) { this.fault(machine_error('stop_channel_retired','Software halt reported; old reply tail retired before explicit reconnect')); return; }
       if (retire_console) { this.fault(machine_error('console_channel_retired','Privileged console completed; explicit input-mode reconciliation and reconnect required')); return; }
@@ -307,7 +335,7 @@ class PortableMachineService implements MachineService {
   }
 
   private refresh_result(operation: PendingOperation): JsonValue {
-    const kinds = ['status','position','temperature','endstops','homing','job_progress'];
+    const kinds = ['status','position','temperature','endstops','homing','job_progress','job_time'];
     const unsupported = kinds.filter(kind=>this.config.profile.capabilities[`query.${kind}`] !== true);
     const skipped = kinds.filter(kind=>!unsupported.includes(kind) && !operation.commands.some(command=>command.response_kind === kind));
     const failed = Object.values(operation.outcomes).some(result=>typeof result === 'object' && result !== null && !Array.isArray(result) && 'ok' in result && result.ok === false);
@@ -349,6 +377,7 @@ class PortableMachineService implements MachineService {
   /** A partial compound result preserves count and truthful last delivery stage. */
   private finish_operation(result: Result<JsonValue>, delivery: DeliveryState, meaning?: string): void {
     const operation = this.arbiter.active; if (!operation) return;
+    if (!result.ok && operation.commands[operation.index]?.response_kind === 'machine_config') { this.telemetry.update({interface_profile:unknown_interface_profile('error',this.telemetry.snapshot.interface_profile?.source ?? '')}); this.dirty = true; }
     if (!result.ok && operation.accepted_commands > 0) result = {ok:false,error:{...result.error,details:{accepted_commands:operation.accepted_commands,partial:true,fields:{...operation.outcomes}}}};
     if (operation.parent && !operation.cancelled) this.complete(operation.parent,result,delivery,meaning);
     this.arbiter.active = undefined;
@@ -374,12 +403,12 @@ class PortableMachineService implements MachineService {
     if (this.closing) this.complete(this.closing,{ok:false,error},'not_sent'); this.closing = undefined;
     this.decoder.clear();
     if (this.connection.key) this.effects.push({kind:'close_transport',key:this.connection.key});
-    this.telemetry.update({connection_state:'error',machine_state:'unknown',job:this.telemetry.snapshot.job.progress ? {state:'unknown',progress:this.telemetry.snapshot.job.progress} : {state:'unknown'}});
+    this.telemetry.update({job_listing:{entries:[],complete:false},interface_profile:unknown_interface_profile(),connection_state:'error',machine_state:'unknown',job:this.telemetry.snapshot.job.progress ? {state:'unknown',progress:this.telemetry.snapshot.job.progress} : {state:'unknown'}});
     this.telemetry.paused_by_service = false; this.telemetry.stale(this.now_ms,true); this.dirty = true;
     this.effects.push({kind:'diagnostic',error:diagnostic});
   }
   /** Polling is deliberately opt-in per read-only field, with no backlog and no retries. */
-  private query_kinds(): string[] { return ['status','position','temperature','endstops','homing','job_progress'].filter(kind => this.config.profile.capabilities[`query.${kind}`] === true); }
+  private query_kinds(): string[] { return ['status','position','temperature','endstops','homing','job_progress','job_time'].filter(kind => this.config.profile.capabilities[`query.${kind}`] === true); }
   /** Deadlines include queue time; uncertainty faults ownership rather than advancing to another write. */
   private tick(): void {
     this.dirty = this.telemetry.stale(this.now_ms) || this.dirty;
@@ -387,7 +416,7 @@ class PortableMachineService implements MachineService {
     if (['connecting','closing'].includes(this.telemetry.snapshot.connection_state) && this.now_ms-this.transition_started >= this.config.limits.connect_timeout_ms) { this.fault(machine_error('deadline_expired','Connection transition deadline expired')); return; }
     const active = this.arbiter.active;
     if (active?.wire_key && !active.receipt_received && this.now_ms-active.submitted_at >= this.config.limits.write_timeout_ms) { this.fault(machine_error('deadline_expired','Write receipt deadline expired; delivery unknown, no replay')); return; }
-    if (active?.wire_key && this.now_ms-active.submitted_at >= this.config.limits.read_timeout_ms) { this.fault(machine_error('deadline_expired','Command response deadline expired; no replay')); return; }
+    if (active?.wire_key && this.now_ms-active.submitted_at >= (active.commands[active.index]?.response_kind === 'machine_config' ? Math.max(15000,this.config.limits.read_timeout_ms) : this.config.limits.read_timeout_ms)) { this.fault(machine_error('deadline_expired','Command response deadline expired; no replay')); return; }
     for (let index=0;index<this.arbiter.queue.length;) {
       const operation = this.arbiter.queue[index];
       if (operation && this.now_ms-operation.enqueued_at >= this.config.limits.read_timeout_ms) { this.arbiter.queue.splice(index,1); if (operation.parent) this.complete(operation.parent,failure('deadline_expired','Queued request expired before delivery'),'not_sent'); } else index++;

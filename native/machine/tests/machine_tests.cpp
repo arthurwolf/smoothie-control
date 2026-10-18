@@ -129,4 +129,6 @@ void trace(){
 }
 
 }
-int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();lifecycle();operations();disconnect_cancellation();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}
+void intent_parity_tests();
+void telemetry_parity_tests();
+int main(int argc,char** argv){try{if(argc==2&&std::string(argv[1])=="--trace"){trace();return 0;}protocol();lifecycle();operations();disconnect_cancellation();intent_parity_tests();telemetry_parity_tests();std::cout<<"{\"type\":\"summary\",\"suite\":\"machine-cpp17\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";return 0;}catch(const std::exception& e){std::cerr<<"machine regression failed: "<<e.what()<<"\n";return 1;}}

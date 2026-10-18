@@ -1,9 +1,11 @@
+import type {ComponentRegistry} from "./components.ts";
 import type {Bytes,DeliveryState,JsonValue,Origin,RequestKey,Result,ScError,Timed} from "./common.ts";
 import type {Action,AssetReference,DialogDefinition,ScreenDefinition,Tone} from "./content.ts";
 import type {InputEvent} from "./input.ts";
 import type {MachineIntent} from "./machine.ts";
 export interface PluginLimits {readonly max_module_bytes:number;readonly max_memory_pages:number;readonly max_stack_bytes:number;readonly max_guest_calls:number;readonly max_event_bytes:number;readonly max_queue_depth:number;readonly max_handles:number;readonly max_asset_bytes:number;readonly max_scene_nodes:number;readonly execution_timeout_ms:number}
-export interface PluginConfig {readonly limits:PluginLimits;readonly capability_policy:Readonly<Record<string,boolean>>;readonly engine_options:{readonly allow_untrusted:boolean;readonly hard_interrupt_available:boolean}}
+/** `registry`: component registry plugin scenes are validated against (defaults to the generated COMPONENT_REGISTRY). */
+export interface PluginConfig {readonly registry?:ComponentRegistry;readonly limits:PluginLimits;readonly capability_policy:Readonly<Record<string,boolean>>;readonly engine_options:{readonly allow_untrusted:boolean;readonly hard_interrupt_available:boolean}}
 export type PluginRequest = {readonly kind:"load";readonly declared_limits?:Readonly<Record<string,number>>;readonly plugin_id:string;readonly asset:AssetReference;readonly permissions:readonly string[];readonly manifest_digest?:string;readonly byte_length?:number;readonly package_id?:string;readonly trusted?:boolean;readonly delivery_mode?:"push"|"pull"} | {readonly kind:"start";readonly plugin_id:string;readonly entry:string;readonly payload?:JsonValue} | {readonly kind:"event";readonly session_id:number;readonly event:JsonValue|InputEvent;readonly scene_revision?:number} | {readonly kind:"stop"|"unload";readonly plugin_id:string} | {readonly kind:"host_response";readonly key:RequestKey;readonly result:Result<JsonValue>;readonly bytes?:Bytes;readonly integrity_verified?:boolean;readonly trusted?:boolean;readonly package_id?:string;readonly delivery_mode?:"push"|"pull";readonly delivery_state?:DeliveryState};
 /** Semantic operation payloads. Task 04 validates the closed JSON wire mapping. */
 export interface GuestPayloads {

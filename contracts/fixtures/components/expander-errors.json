@@ -1,0 +1,630 @@
+{
+ "format": 1,
+ "name": "expander-errors",
+ "description": "invalid library component usages fail with the same error",
+ "registry_sha256": "b143043abfed90fb825ec32a35a6682013d2420e8fac254079612f75141d29d3",
+ "cases": [
+  {
+   "name": "unknown-kind",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e1",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "g",
+       "kind": "gizmo"
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "Unknown primitive kind",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "unknown-prop",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e2",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "chip",
+       "text": "x",
+       "bogus": 1
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "unknown_field",
+    "message": "chip c: Unknown field bogus on chip",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "missing-required",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e3",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "chip"
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "chip c: chip.text is required",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "wrong-type",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e4",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "chip",
+       "text": 5
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "chip c: chip.text must be text",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "enum-outside",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e5",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "chip",
+       "text": "x",
+       "tone": "purple"
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "chip c: chip.tone must be one of accent, error, neutral, success, warning",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "bound-not-bindable",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e6",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "chip",
+       "text": "x",
+       "bindings": {
+        "tone": "screen.x"
+       }
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "chip c: chip.tone cannot be bound",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "set-and-bound",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e7",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "label",
+       "text": "x",
+       "bindings": {
+        "text": "screen.x"
+       }
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "label c: label.text is both set and bound",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "text-too-long",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e8",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "badge",
+       "value": "123456789"
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "badge c: badge.value is longer than 8 characters",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "duplicate-id",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e9",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "chip",
+       "text": "x"
+      },
+      {
+       "id": "c.label",
+       "kind": "text",
+       "text": "y"
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "Duplicate node id c.label",
+    "content_pointer": "/root/children/1"
+   }
+  },
+  {
+   "name": "authored-component",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e10",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "container",
+       "component": {
+        "kind": "chip",
+        "part": "root",
+        "parts": {}
+       }
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "unknown_field",
+    "message": "Unknown field component",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "slot-overflow",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e11",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "c",
+       "kind": "card",
+       "title": "t",
+       "children": [
+        {
+         "id": "m0",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m1",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m2",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m3",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m4",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m5",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m6",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m7",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m8",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m9",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m10",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m11",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m12",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m13",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m14",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m15",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m16",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m17",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m18",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m19",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m20",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m21",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m22",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m23",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m24",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m25",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m26",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m27",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m28",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m29",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m30",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m31",
+         "kind": "text",
+         "text": "x"
+        },
+        {
+         "id": "m32",
+         "kind": "text",
+         "text": "x"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "card c: children accepts at most 32 nodes",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "nested-pointer",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e12",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "wrap",
+       "kind": "container",
+       "children": [
+        {
+         "id": "c",
+         "kind": "label",
+         "text": "ok"
+        },
+        {
+         "id": "d",
+         "kind": "label"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "label d: label.text is required",
+    "content_pointer": "/root/children/0/children/1"
+   }
+  },
+  {
+   "name": "bad-draw-expression",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e13",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "cv",
+       "kind": "canvas",
+       "draw": [
+        {
+         "kind": "rect",
+         "x": "=1 +",
+         "y": 0,
+         "width": 1,
+         "height": 1
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_binding",
+    "message": "draw[0].x: Expected literal or permitted lookup",
+    "content_pointer": "/root/children/0"
+   }
+  },
+  {
+   "name": "bad-svg",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e14",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "s",
+       "kind": "svg",
+       "markup": "<svg viewBox=\"0 0 1 1\"><script>x</script></svg>"
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "svg markup line 1 column 32: Text is only allowed inside <text> (found in <script>)",
+    "content_pointer": "/root/children/0/markup"
+   }
+  },
+  {
+   "name": "inset-without-absolute",
+   "screen": {
+    "schema_version": "0.1",
+    "id": "e15",
+    "root": {
+     "id": "root",
+     "kind": "container",
+     "layout": {
+      "direction": "column",
+      "gap": 6,
+      "padding": 6
+     },
+     "children": [
+      {
+       "id": "b",
+       "kind": "container",
+       "layout": {
+        "top": 1
+       }
+      }
+     ]
+    }
+   },
+   "error": {
+    "code": "invalid_content",
+    "message": "Insets need position absolute or overlay",
+    "content_pointer": "/root/children/0"
+   }
+  }
+ ]
+}

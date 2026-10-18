@@ -1,0 +1,525 @@
+schema_version: "0.1"
+id: "motion"
+title: "Motion settings"
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children: [{kind: "icon", asset: "icons/route.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "route"}, id: "standard-13"}, {kind: "text", text: "Motion settings", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+          layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-12"
+        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+      layout: {direction: "column", gap: 3, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-11"
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Local settings; no firmware changes", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-14"}
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-16"}
+            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+          layout: {direction: "column", gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-15"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-18"}
+            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 58, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+          layout: {direction: "column", gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-17"
+        -
+          kind: "container"
+          children: [{kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move axes", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "standard-20"}]
+          layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-19"
+      layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+      style: {background: "surface", radius: 14}
+      id: "n4"
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Control how your printer moves", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-22"}
+        - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "standard-23"}
+        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-24"}
+      layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-21"
+  layout: {direction: "column", grow: 1, gap: 18, padding: 24, width: {percent: 100}, height: {percent: 100}}
+  style: {background: "background"}
+  id: "n1"
+variants:
+  -
+    priority: 10
+    min_width: 1100
+    min_height: 420
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+            - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 48, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+          layout: {direction: "column", width: 190, padding: 20, gap: 10, shrink: 0}
+          style: {background: "surface"}
+          id: "wide-11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/route.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "route"}, id: "wide-23"}, {kind: "text", text: "Motion settings", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-22"
+                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+              layout: {direction: "column", gap: 3, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-21"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Local settings; no firmware changes", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-24"}
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-26"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 58, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                  layout: {direction: "column", gap: 8, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-25"
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "wide-28"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 58, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+                  layout: {direction: "column", gap: 8, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-27"
+                -
+                  kind: "container"
+                  children: [{kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move axes", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-30"}]
+                  layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-29"
+              layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+              style: {background: "surface", radius: 14}
+              id: "n4"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Control how your printer moves", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
+                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-33"}
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
+              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-31"
+          layout: {direction: "column", grow: 1, gap: 18, padding: 24}
+          style: {background: "background"}
+          id: "wide-20"
+      layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 12
+    min_width: 1800
+    min_height: 420
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo printer", layout: {height: 44.8, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+            - {kind: "text", text: "Single extruder", layout: {height: 36.4, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 67.2, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "text", text: "Illustrative values", layout: {height: 33.6, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+          layout: {direction: "column", width: 266.0, padding: 28.0, gap: 14.0, shrink: 0}
+          style: {background: "surface"}
+          id: "wide-11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/route.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "route"}, id: "wide-23"}, {kind: "text", text: "Motion settings", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-22"
+                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+              layout: {direction: "column", gap: 4.2, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-21"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Local settings; no firmware changes", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-24"}
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-26"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 150, min: 1, max: 300, step: 1, layout: {height: 81.2, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                  layout: {direction: "column", gap: 11.2, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-25"
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-28"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "medium_metric", border_color: "border", border_width: 1.4, radius: 11.2}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 81.2, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+                  layout: {direction: "column", gap: 11.2, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-27"
+                -
+                  kind: "container"
+                  children: [{kind: "button", style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}, text: "Move axes", layout: {height: 84.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-30"}]
+                  layout: {direction: "row", wrap: true, gap: 16.8, height: 84.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-29"
+              layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
+              style: {background: "surface", radius: 19.6}
+              id: "n4"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Control how your printer moves", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
+                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-33"}
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
+              layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-31"
+          layout: {direction: "column", grow: 1, gap: 25.2, padding: 33.6}
+          style: {background: "background"}
+          id: "wide-20"
+      layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 15
+    min_width: 1800
+    min_height: 900
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo printer", layout: {height: 57.6, shrink: 0}, style: {text_role: "large_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+            - {kind: "text", text: "Single extruder", layout: {height: 46.8, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 86.4, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 86.4, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "text", text: "Illustrative values", layout: {height: 43.2, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+          layout: {direction: "column", width: 342.0, padding: 36.0, gap: 18.0, shrink: 0}
+          style: {background: "surface"}
+          id: "wide-11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/route.png", layout: {width: 46.8, height: 46.8, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "route"}, id: "wide-23"}, {kind: "text", text: "Motion settings", layout: {height: 68.4, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "large_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  layout: {direction: "row", align: "center", gap: 14.4, height: 68.4, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-22"
+                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 32.4, shrink: 0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+              layout: {direction: "column", gap: 5.4, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-21"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Local settings; no firmware changes", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-24"}
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-26"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 150, min: 1, max: 300, step: 1, layout: {height: 104.4, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                  layout: {direction: "column", gap: 14.4, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-25"
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 46.8, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "large_body"}, id: "wide-28"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "large_metric", border_color: "border", border_width: 1.8, radius: 14.4}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 104.4, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+                  layout: {direction: "column", gap: 14.4, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-27"
+                -
+                  kind: "container"
+                  children: [{kind: "button", style: {background: "raised", foreground: "foreground", text_role: "large_button", radius: 18.0}, text: "Move axes", layout: {height: 108.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-30"}]
+                  layout: {direction: "row", wrap: true, gap: 21.6, height: 108.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-29"
+              layout: {direction: "column", grow: 1, gap: 28.8, overflow: "scroll", padding: 36.0}
+              style: {background: "surface", radius: 25.2}
+              id: "n4"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Control how your printer moves", layout: {height: 64.8, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "large_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
+                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-33"}
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 79.2, shrink: 0, grow: 1, basis: 0.0, max_width: 252.0}, style: {background: "raised", foreground: "foreground", radius: 18.0, text_role: "large_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
+              layout: {direction: "row", height: 79.2, gap: 14.4, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-31"
+          layout: {direction: "column", grow: 1, gap: 32.4, padding: 43.2}
+          style: {background: "background"}
+          id: "wide-20"
+      layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 17
+    min_width: 3000
+    min_height: 1200
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo printer", layout: {height: 80.0, shrink: 0}, style: {text_role: "huge_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+            - {kind: "text", text: "Single extruder", layout: {height: 65.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+            - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+            - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+            - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+            - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 120.0, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+            - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 120.0, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+            - {kind: "text", text: "Illustrative values", layout: {height: 60.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+          layout: {direction: "column", width: 475.0, padding: 50.0, gap: 25.0, shrink: 0}
+          style: {background: "surface"}
+          id: "wide-11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/route.png", layout: {width: 65.0, height: 65.0, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "route"}, id: "wide-23"}, {kind: "text", text: "Motion settings", layout: {height: 95.0, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "huge_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+                  layout: {direction: "row", align: "center", gap: 20.0, height: 95.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-22"
+                - {kind: "text", text: "DEMO · No machine commands", layout: {height: 45.0, shrink: 0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+              layout: {direction: "column", gap: 7.5, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-21"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Local settings; no firmware changes", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-24"}
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-26"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 150, min: 1, max: 300, step: 1, layout: {height: 145.0, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+                  layout: {direction: "column", gap: 20.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-25"
+                -
+                  kind: "container"
+                  children:
+                    - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 65.0, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "huge_body"}, id: "wide-28"}
+                    - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "huge_metric", border_color: "border", border_width: 2.5, radius: 20.0}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 145.0, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+                  layout: {direction: "column", gap: 20.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-27"
+                -
+                  kind: "container"
+                  children: [{kind: "button", style: {background: "raised", foreground: "foreground", text_role: "huge_button", radius: 25.0}, text: "Move axes", layout: {height: 150.0, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "wide-30"}]
+                  layout: {direction: "row", wrap: true, gap: 30.0, height: 150.0, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "wide-29"
+              layout: {direction: "column", grow: 1, gap: 40.0, overflow: "scroll", padding: 50.0}
+              style: {background: "surface", radius: 35.0}
+              id: "n4"
+            -
+              kind: "container"
+              children:
+                - {kind: "text", text: "Control how your printer moves", layout: {height: 90.0, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "huge_caption", foreground: "muted", background: "transparent"}, id: "wide-32"}
+                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-33"}
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 110.0, shrink: 0, grow: 1, basis: 0.0, max_width: 350.0}, style: {background: "raised", foreground: "foreground", radius: 25.0, text_role: "huge_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-34"}
+              layout: {direction: "row", height: 110.0, gap: 20.0, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-31"
+          layout: {direction: "column", grow: 1, gap: 45.0, padding: 60.0}
+          style: {background: "background"}
+          id: "wide-20"
+      layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 20
+    max_width: 799
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/route.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "route"}, id: "compact-13"}, {kind: "text", text: "Motion settings", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Local settings; no firmware changes", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+            - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
+            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-17"}
+          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-19"}
+            -
+              kind: "container"
+              children:
+                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "compact-21"}
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
+              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-20"
+          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+          style: {background: "transparent"}
+          id: "compact-18"
+      layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 30
+    shape: "round"
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/route.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "route"}, id: "compact-13"}, {kind: "text", text: "Motion settings", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Local settings; no firmware changes", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+            - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
+            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Move axes", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-17"}
+          layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-19"}
+            -
+              kind: "container"
+              children:
+                - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "compact-21"}
+                - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-22"}
+              layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-20"
+          layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+          style: {background: "transparent"}
+          id: "compact-18"
+      layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"
+  -
+    priority: 40
+    max_height: 200
+    root:
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/route.png", layout: {width: 12, height: 12, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "route"}, id: "compact-13"}, {kind: "text", text: "Motion settings", layout: {height: 20, shrink: 0, grow: 1, basis: 0}, style: {text_role: "tiny_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 4, height: 20, shrink: 0}
+              style: {background: "transparent"}
+              id: "compact-12"
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 10, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 0, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-11"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Local settings; no firmware changes", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+            - {kind: "text", text: "Maximum feedrate (mm/s)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 150, min: 1, max: 300, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Maximum feedrate mm per second"}, id: "input-619d07add033d0e2"}
+            - {kind: "text", text: "Acceleration (mm/s²)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
+            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 1000, min: 100, max: 5000, step: 100, layout: {height: 36, shrink: 0}, a11y: {label: "Acceleration mm per second squared"}, id: "input-128a8c868debbde5"}
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "tiny_button", radius: 6}, text: "Move axes", layout: {height: 32, shrink: 0}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "compact-17"}
+          layout: {direction: "column", grow: 1, gap: 4, overflow: "scroll"}
+          style: {background: "transparent"}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "compact-19"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 28, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "tiny_button"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-20"}
+          layout: {direction: "row", height: 28, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-18"
+      layout: {direction: "column", grow: 1, gap: 4, padding: 4, width: {percent: 100}, height: {percent: 100}}
+      style: {background: "background"}
+      id: "n1"

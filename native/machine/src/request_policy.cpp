@@ -7,7 +7,9 @@ Result<void> validate_request(const MachineRequest& request){
  if(origin.session_id==0||request.grant_ref.session_id!=origin.session_id||request.grant_ref.token.empty()||request.grant_ref.token.size()>1024)return Result<void>::failure(error("permission_denied","Invalid bounded host identity"));
  if((origin.node_id&&origin.node_id->size()>128)||(origin.plugin_id&&origin.plugin_id->size()>128)||(origin.screen_instance_id&&*origin.screen_instance_id==0))return Result<void>::failure(error("malformed_request","Host origin exceeds bounds"));
  if(intent.kind==K::home){if(intent.axes.size()>6)return Result<void>::failure(error("invalid_axis","Home axes exceed bounds"));for(const auto& axis:intent.axes)if(axis.size()>64)return Result<void>::failure(error("invalid_axis","Home axis exceeds bound"));}
- if(intent.kind==K::jog&&intent.axis.size()>64)return Result<void>::failure(error("invalid_axis","Jog axis exceeds bound"));
+ if(intent.kind==K::set_override&&intent.target!="feed"&&intent.target!="speed"&&intent.target!="flow")return Result<void>::failure(error("malformed_request","Override target malformed"));
+ if(intent.kind==K::set_work_offset){if(intent.zero_axes.size()>3)return Result<void>::failure(error("malformed_request","Work offset axes exceed bounds"));for(const auto& axis:intent.zero_axes)if(axis.size()>64)return Result<void>::failure(error("malformed_request","Work offset axis exceeds bound"));}
+ if((intent.kind==K::jog||intent.kind==K::set_babystep)&&intent.axis.size()>64)return Result<void>::failure(error("invalid_axis","Jog axis exceeds bound"));
  if(intent.kind==K::set_output&&(intent.output_id.size()>64||intent.unit.size()>32))return Result<void>::failure(error("malformed_request","Output identity exceeds bounds"));
  if((intent.kind==K::query&&intent.query_kind.size()>64)||(intent.kind==K::console_command&&intent.text.size()>127)||(intent.kind==K::job_select&&intent.path.size()>124))return Result<void>::failure(error("malformed_request","Intent text exceeds bounds"));
  return Result<void>::success();

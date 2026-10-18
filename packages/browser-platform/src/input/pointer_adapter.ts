@@ -1,4 +1,5 @@
 import type { InputEvent, Result, RenderFrame } from '@smoothie-control/contracts';
+import { is_interactive } from '@smoothie-control/core';
 interface PointerState {readonly generation:string;readonly source:'pointer'|'touch';x:number;y:number;list_item?:{node_id:string;item_key:string};native_edit:boolean;down_x:number;down_y:number;node_id?:string;scrolling:boolean;}
 /** Gesture ownership is tied to a screen identity, never frame repaint revisions. */
 export function bind_pointer(input:{surface:HTMLElement;frame:()=>RenderFrame|undefined;now_ms:()=>number;emit:(event:InputEvent,replace_key?:string)=>Result<void>}):()=>void{
@@ -6,17 +7,19 @@ export function bind_pointer(input:{surface:HTMLElement;frame:()=>RenderFrame|un
  const identity=():string=>{const frame=input.frame();return `${frame?.screen_instance_id??0}:${frame?.plugin_session_id??0}`;};
  const coordinates=(event:PointerEvent):{x:number;y:number}=>{const bounds=surface.getBoundingClientRect();const frame=input.frame();return {x:(event.clientX-bounds.left)*(frame?.viewport.width??bounds.width)/Math.max(1,bounds.width),y:(event.clientY-bounds.top)*(frame?.viewport.height??bounds.height)/Math.max(1,bounds.height)};};
  const list_item=(target:Element|null):{node_id:string;item_key:string}|undefined=>{const option=target?.closest<HTMLElement>('[data-item-key]');const node=option?.closest<HTMLElement>('[data-node-id]');return option&&node&&surface.contains(node)&&option.dataset.itemKey!==undefined&&node.dataset.nodeId?{node_id:node.dataset.nodeId,item_key:option.dataset.itemKey}:undefined;};
+ // Canvas and interactive svg surfaces own touch drags (press/drag/release events), so those never become list scrolling.
+ const owns_drag=(node_id:string):boolean=>{const node=input.frame()?.nodes.find(candidate=>candidate.id===node_id);return node!==undefined&&(node.kind==='canvas'||node.kind==='svg')&&is_interactive(node);};
  const cancel=(id:number,state:PointerState):void=>{input.emit({kind:'pointer_cancel',id,x:state.x,y:state.y,source:state.source,timestamp:input.now_ms(),repeat:false});active.delete(id);try{if(surface.hasPointerCapture(id))surface.releasePointerCapture(id);}catch{}};
  const handle=(event:PointerEvent):void=>{
   const point=coordinates(event);const state=active.get(event.pointerId);
   if(event.type==='pointerdown'){
-   if(!input.frame()||active.size>=16)return;surface.focus({preventScroll:true});const source=event.pointerType==='touch'?'touch':'pointer';
+   if(!input.frame()||active.size>=16||event.pointerType==='mouse'&&event.button!==0)return;surface.focus({preventScroll:true});const source=event.pointerType==='touch'?'touch':'pointer';
    const accepted=input.emit({kind:'pointer_down',id:event.pointerId,...point,source,timestamp:input.now_ms(),repeat:false});if(!accepted.ok)return;
    active.set(event.pointerId,{generation:identity(),source,...point,native_edit:event.target instanceof HTMLInputElement,down_x:point.x,down_y:point.y,scrolling:false,node_id:event.target instanceof Element?event.target.closest<HTMLElement>('[data-node-id]')?.dataset.nodeId:undefined,list_item:list_item(event.target instanceof Element?event.target:null)});try{surface.setPointerCapture(event.pointerId);}catch{}if(!(event.target instanceof HTMLInputElement))event.preventDefault();return;
   }
   if(!state)return;const previous={x:state.x,y:state.y};state.x=point.x;state.y=point.y;
   if(state.generation!==identity()||event.type==='pointercancel'||event.type==='lostpointercapture'){cancel(event.pointerId,state);return;}
-  if(event.type==='pointermove'&&state.source==='touch'&&!state.native_edit&&state.node_id){
+  if(event.type==='pointermove'&&state.source==='touch'&&!state.native_edit&&state.node_id&&!owns_drag(state.node_id)){
    if(!state.scrolling&&Math.hypot(point.x-state.down_x,point.y-state.down_y)>8){state.scrolling=true;input.emit({kind:'pointer_cancel',id:event.pointerId,...point,source:'touch',timestamp:input.now_ms(),repeat:false});}
    if(state.scrolling){const accepted=input.emit({kind:'scroll',node_id:state.node_id,dx:previous.x-point.x,dy:previous.y-point.y,source:'touch',timestamp:input.now_ms(),repeat:false});if(!accepted.ok)cancel(event.pointerId,state);event.preventDefault();return;}
   }

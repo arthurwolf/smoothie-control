@@ -1,0 +1,974 @@
+{
+  "cases": [
+    {
+      "name": "baseline-equal-rapid",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "baseline",
+        "state_defaults": {
+          "count": 0
+        },
+        "on_change": [
+          {
+            "id": "count",
+            "watch": "machine.signal",
+            "initial": false,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "count",
+                "value": {
+                  "expr": "screen.count + 1"
+                }
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": []
+        }
+      },
+      "steps": [
+        {
+          "label": "one",
+          "machine": {
+            "signal": 1
+          }
+        },
+        {
+          "label": "equal",
+          "machine": {
+            "signal": 1,
+            "timestamp": 2
+          }
+        },
+        {
+          "label": "two",
+          "machine": {
+            "signal": 2
+          }
+        },
+        {
+          "label": "three",
+          "machine": {
+            "signal": 3
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "count": 0
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "one",
+          "screen": {
+            "count": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "equal",
+          "screen": {
+            "count": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "two",
+          "screen": {
+            "count": 2
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "three",
+          "screen": {
+            "count": 3
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "initial-and-nested",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "initial",
+        "state_defaults": {
+          "a": 0,
+          "b": 0
+        },
+        "on_change": [
+          {
+            "id": "seed",
+            "watch": "screen.a",
+            "initial": true,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "a",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "id": "copy",
+            "watch": "screen.a",
+            "initial": false,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "b",
+                "value": {
+                  "expr": "screen.a"
+                }
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": []
+        }
+      },
+      "steps": [],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "a": 1,
+            "b": 1
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "structural-equality",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "structural",
+        "state_defaults": {
+          "count": 0
+        },
+        "on_change": [
+          {
+            "id": "aggregate",
+            "watch": "machine.payload",
+            "initial": false,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "count",
+                "value": {
+                  "expr": "screen.count + 1"
+                }
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": []
+        }
+      },
+      "steps": [
+        {
+          "label": "object",
+          "machine": {
+            "payload": {
+              "a": 1,
+              "b": [
+                2
+              ]
+            }
+          }
+        },
+        {
+          "label": "reordered",
+          "machine": {
+            "payload": {
+              "b": [
+                2
+              ],
+              "a": 1
+            }
+          }
+        },
+        {
+          "label": "changed",
+          "machine": {
+            "payload": {
+              "a": 1,
+              "b": [
+                3
+              ]
+            }
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "count": 0
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "object",
+          "screen": {
+            "count": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "reordered",
+          "screen": {
+            "count": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "changed",
+          "screen": {
+            "count": 2
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "unknown-null",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "unknown",
+        "state_defaults": {
+          "count": 0
+        },
+        "on_change": [
+          {
+            "id": "count",
+            "watch": "machine.signal",
+            "initial": false,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "count",
+                "value": {
+                  "expr": "screen.count + 1"
+                }
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": []
+        }
+      },
+      "steps": [
+        {
+          "label": "other-unknown",
+          "machine": {}
+        },
+        {
+          "label": "null",
+          "machine": {
+            "signal": null
+          }
+        },
+        {
+          "label": "unknown-again",
+          "machine": {}
+        },
+        {
+          "label": "equal-unknown",
+          "machine": {
+            "other": 2
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "count": 0
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "other-unknown",
+          "screen": {
+            "count": 0
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "null",
+          "screen": {
+            "count": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "unknown-again",
+          "screen": {
+            "count": 2
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "equal-unknown",
+          "screen": {
+            "count": 2
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "disconnect-stale-reconnect",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "connection",
+        "state_defaults": {
+          "armed": true,
+          "changes": 0
+        },
+        "on_change": [
+          {
+            "id": "disarm",
+            "watch": "(machine.connected ?? false) && !(machine.stale ?? true)",
+            "initial": true,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "armed",
+                "value": false,
+                "if": "!((machine.connected ?? false) && !(machine.stale ?? true))"
+              }
+            ]
+          },
+          {
+            "id": "count",
+            "watch": "(machine.connected ?? false) && !(machine.stale ?? true)",
+            "initial": false,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "changes",
+                "value": {
+                  "expr": "screen.changes + 1"
+                }
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": []
+        }
+      },
+      "steps": [
+        {
+          "label": "connected",
+          "machine": {
+            "connected": true,
+            "stale": false
+          }
+        },
+        {
+          "label": "arm",
+          "screen_patch": {
+            "armed": true
+          }
+        },
+        {
+          "label": "stale",
+          "machine": {
+            "connected": true,
+            "stale": true
+          }
+        },
+        {
+          "label": "disconnect",
+          "machine": {
+            "connected": false,
+            "stale": true
+          }
+        },
+        {
+          "label": "reconnect",
+          "machine": {
+            "connected": true,
+            "stale": false
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "armed": false,
+            "changes": 0
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "connected",
+          "screen": {
+            "armed": false,
+            "changes": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "arm",
+          "screen": {
+            "armed": true,
+            "changes": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "stale",
+          "screen": {
+            "armed": false,
+            "changes": 2
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "disconnect",
+          "screen": {
+            "armed": false,
+            "changes": 2
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "reconnect",
+          "screen": {
+            "armed": false,
+            "changes": 3
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "alarm-latches",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "alarm",
+        "state_defaults": {
+          "latched": false
+        },
+        "on_change": [
+          {
+            "id": "alarm",
+            "watch": "machine.alarm ?? false",
+            "initial": true,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "latched",
+                "value": true,
+                "if": "machine.alarm ?? false"
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": []
+        }
+      },
+      "steps": [
+        {
+          "label": "alarm",
+          "machine": {
+            "alarm": true
+          }
+        },
+        {
+          "label": "clear-telemetry",
+          "machine": {
+            "alarm": false
+          }
+        },
+        {
+          "label": "ack",
+          "screen_patch": {
+            "latched": false
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "latched": false
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "alarm",
+          "screen": {
+            "latched": true
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "clear-telemetry",
+          "screen": {
+            "latched": true
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "ack",
+          "screen": {
+            "latched": false
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "cycle-quarantine",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "cycle",
+        "state_defaults": {
+          "flip": false
+        },
+        "on_change": [
+          {
+            "id": "flip",
+            "watch": "screen.flip",
+            "initial": true,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "flip",
+                "value": {
+                  "expr": "!screen.flip"
+                }
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": []
+        }
+      },
+      "steps": [
+        {
+          "label": "quarantined",
+          "screen_patch": {
+            "flip": true
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "flip": false
+          },
+          "diagnostics": [
+            "trigger_budget_exceeded"
+          ]
+        },
+        {
+          "label": "quarantined",
+          "screen": {
+            "flip": true
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "hidden-retire-remount",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "hidden",
+        "state_defaults": {
+          "show": true,
+          "count": 0
+        },
+        "on_change": [],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": [
+            {
+              "id": "child",
+              "kind": "text",
+              "text": "Owner",
+              "visible_when": "screen.show",
+              "on_change": [
+                {
+                  "id": "mounted",
+                  "watch": "machine.signal",
+                  "initial": true,
+                  "then": [
+                    {
+                      "kind": "set_state",
+                      "scope": "screen",
+                      "key": "count",
+                      "value": {
+                        "expr": "screen.count + 1"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "label": "hide",
+          "screen_patch": {
+            "show": false
+          }
+        },
+        {
+          "label": "while-hidden",
+          "machine": {
+            "signal": 1
+          }
+        },
+        {
+          "label": "remount",
+          "screen_patch": {
+            "show": true
+          }
+        },
+        {
+          "label": "equal-after-remount",
+          "machine": {
+            "signal": 1
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "show": true,
+            "count": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "hide",
+          "screen": {
+            "show": false,
+            "count": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "while-hidden",
+          "screen": {
+            "show": false,
+            "count": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "remount",
+          "screen": {
+            "show": true,
+            "count": 2
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "equal-after-remount",
+          "screen": {
+            "show": true,
+            "count": 2
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "ordered-live-actions",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "order",
+        "state_defaults": {
+          "source": 0,
+          "a": 0,
+          "b": 0
+        },
+        "on_change": [
+          {
+            "id": "first",
+            "watch": "screen.source",
+            "initial": false,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "a",
+                "value": {
+                  "expr": "screen.source"
+                }
+              }
+            ]
+          },
+          {
+            "id": "second",
+            "watch": "screen.source",
+            "initial": false,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "b",
+                "value": {
+                  "expr": "screen.a + 1"
+                }
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": []
+        }
+      },
+      "steps": [
+        {
+          "label": "change",
+          "screen_patch": {
+            "source": 4
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "source": 0,
+            "a": 0,
+            "b": 0
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "change",
+          "screen": {
+            "source": 4,
+            "a": 4,
+            "b": 5
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "parent-child-dependencies",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "paths",
+        "state_defaults": {
+          "obj": {
+            "a": 1
+          },
+          "count": 0
+        },
+        "on_change": [
+          {
+            "id": "child",
+            "watch": "screen.obj.a",
+            "initial": false,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "count",
+                "value": {
+                  "expr": "screen.count + 1"
+                }
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container",
+          "children": []
+        }
+      },
+      "steps": [
+        {
+          "label": "equal-parent",
+          "screen_patch": {
+            "obj": {
+              "a": 1,
+              "other": 2
+            }
+          }
+        },
+        {
+          "label": "changed-parent",
+          "screen_patch": {
+            "obj": {
+              "a": 3
+            }
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "obj": {
+              "a": 1
+            },
+            "count": 0
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "equal-parent",
+          "screen": {
+            "obj": {
+              "a": 1,
+              "other": 2
+            },
+            "count": 0
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "changed-parent",
+          "screen": {
+            "obj": {
+              "a": 3
+            },
+            "count": 1
+          },
+          "diagnostics": []
+        }
+      ]
+    },
+    {
+      "name": "session-nested-writes",
+      "screen": {
+        "schema_version": "0.1",
+        "id": "session",
+        "state_defaults": {
+          "copy": 0
+        },
+        "session_defaults": {
+          "total": 0
+        },
+        "on_change": [
+          {
+            "id": "increment",
+            "watch": "machine.signal",
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "session",
+                "key": "total",
+                "value": {
+                  "expr": "session.total + 1"
+                }
+              }
+            ]
+          },
+          {
+            "id": "copy",
+            "watch": "session.total",
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "screen",
+                "key": "copy",
+                "value": {
+                  "expr": "session.total"
+                }
+              }
+            ]
+          }
+        ],
+        "root": {
+          "id": "root",
+          "kind": "container"
+        }
+      },
+      "steps": [
+        {
+          "label": "one",
+          "machine": {
+            "signal": 1
+          }
+        },
+        {
+          "label": "two",
+          "machine": {
+            "signal": 2
+          }
+        }
+      ],
+      "expected": [
+        {
+          "label": "initialize",
+          "screen": {
+            "copy": 0
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "one",
+          "screen": {
+            "copy": 1
+          },
+          "diagnostics": []
+        },
+        {
+          "label": "two",
+          "screen": {
+            "copy": 2
+          },
+          "diagnostics": []
+        }
+      ]
+    }
+  ]
+}

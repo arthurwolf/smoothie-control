@@ -6,7 +6,29 @@
 #include <set>
 #include <sstream>
 #include <iomanip>
+#include <functional>
+#ifdef ESP_PLATFORM
+#include "sdkconfig.h"
+#if CONFIG_SC_DEBUG_TRACE
+#include <chrono>
+extern "C" void sc_runtime_profile_stage(const char*,std::uint64_t) __attribute__((weak));
+#endif
+#endif
 namespace smoothie_control::detail {
+// Debug targets expose the cost inside a non-preemptible core dispatch.
+// Production builds compile these marks away; no runtime contract is changed.
+struct DispatchProfile {
+#if defined(ESP_PLATFORM) && CONFIG_SC_DEBUG_TRACE
+ bool enabled;std::int64_t last=0;
+ static std::int64_t clock(){return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();}
+ explicit DispatchProfile(bool input):enabled(input&&sc_runtime_profile_stage){if(enabled)last=clock();}
+ void mark(const char* name){if(enabled){auto now=clock();sc_runtime_profile_stage(name,std::uint64_t(now-last));last=clock();}}
+ void mark(unsigned stage){static const char* names[]={"core_model","core_config","core_handle","core_triggers","core_render","core_commit"};mark(names[stage]);}
+#else
+ explicit DispatchProfile(bool){} void mark(unsigned){} void mark(const char*){}
+#endif
+};
+
 using Object=JsonValue::Object;using Array=JsonValue::Array;
 inline const Object* object(const JsonValue& v){return std::get_if<Object>(&v.data);}
 inline const Array* array(const JsonValue& v){return std::get_if<Array>(&v.data);}
@@ -26,8 +48,9 @@ Result<void> validate_limits(const Limits& limits);
 Result<void> validate_json(const JsonValue& value,const Limits& limits,std::size_t depth=0);
 struct YamlDocument {JsonValue value;std::map<std::string,SourceLocation> locations;};
 Result<YamlDocument> read_yaml_document(const Bytes&,const Limits&,const std::string& path);
-Result<ScreenDefinition> validate_screen(const JsonValue&,const Limits&);
-Result<std::vector<Action>> decode_actions(const JsonValue*,const Limits&);
+Result<ScreenDefinition> validate_screen(const JsonValue&,const Limits&,const ComponentRegistry* registry=nullptr);
+/** `depth` is the start_timer.then nesting level (components-v0.1 section 10.1 allows two). */
+Result<std::vector<Action>> decode_actions(const JsonValue*,const Limits&,std::size_t depth=0);
 Result<MachineIntent> decode_intent(const JsonValue&,const Limits&);
 Result<DialogDefinition> decode_dialog(const JsonValue&,const Limits&);
 std::string sha256(const Bytes&);
@@ -36,35 +59,97 @@ Result<void> preflight_action(const Action&,const Limits&);
 Result<void> preflight_theme(const ThemeTokens&,const Limits&);
 Result<void> preflight_machine(const MachineSnapshot&,const Limits&);
 JsonValue action_json(const Action&);
+JsonValue machine_intent_json(const MachineIntent&);
 JsonValue screen_json(const ScreenDefinition&);
 JsonValue theme_json(const ThemeTokens&);
 JsonValue machine_json(const MachineSnapshot&);
 Result<ThemeTokens> validate_theme(const JsonValue&,const Limits&);
 Result<void> validate_viewport(const Viewport&);
 struct BoundValue {bool known=false;JsonValue value;ScError reason;};
-struct BindingSnapshot {Object screen,session;JsonValue machine;std::map<std::string,bool> capabilities;};
-BoundValue evaluate_binding(const BindingExpression&,const BindingSnapshot&,const Limits&);
+struct BindingClock {double ms=0,s=0,frame=0;};
+/** `time` is absent when the host provides no clock: time.* is then unknown (components-v0.1 section 10). */
+struct BindingSnapshot {Object screen,session;JsonValue machine;std::map<std::string,bool> capabilities;std::optional<BindingClock> time;/** Host-owned roots replaced by HostRootChanged; null = every path Unknown. */JsonValue settings=JsonValue(),network=JsonValue(),live=JsonValue();};
+/** Extra evaluation inputs for drawing and event-time expressions (components-v0.1 section 2). Pointers are borrowed; theme_cache is filled lazily. */
+struct EvalContext {const ThemeTokens* theme=nullptr;const std::map<std::string,double>* locals=nullptr;const JsonValue* pointer=nullptr;const JsonValue* component=nullptr;mutable std::shared_ptr<JsonValue> theme_cache;};
+BoundValue evaluate_binding(const BindingExpression&,const BindingSnapshot&,const Limits&,const EvalContext& context=EvalContext());
+/** Returns zero for fallback root, otherwise one-based matching variant index. */
+std::size_t select_screen_variant(const ScreenDefinition&,const Viewport&,const BindingSnapshot&,const Limits&);
+struct FunctionSpec {int min=0,max=0;bool color=false;};
+/** Allocation-free constant string table. Function-local std::set/map statics would keep heap alive past a package's lifetime. */
+struct NameSet {const char* const* names=nullptr;std::size_t size=0;
+ std::size_t count(std::string_view s)const{for(std::size_t i=0;i<size;i++)if(s==names[i])return 1;return 0;}
+ const char* const* begin()const{return names;}const char* const* end()const{return names+size;}};
+template<std::size_t N>constexpr NameSet name_set(const char* const (&a)[N]){return {a,N};}
+const FunctionSpec* find_function(const std::string& name);
+struct FunctionOutcome {bool ok=false;JsonValue value;std::string code,message;};
+struct FunctionContext {const ThemeTokens* theme=nullptr;const Limits* limits=nullptr;};
+FunctionOutcome call_function(const std::string& name,const std::vector<JsonValue>& args,const FunctionContext& context);
+double sin_degrees(double);double cos_degrees(double);double atan2_degrees(double y,double x);std::optional<double> pow_integer(double base,double exponent);double floored_mod(double a,double b);
+struct Rgba {int r=0,g=0,b=0,a=255;};
+std::optional<Rgba> parse_hex(const std::string&);std::string format_hex(const Rgba&);
+std::optional<std::string> resolve_color_text(const std::string& text,const ThemeTokens* theme,int depth=0);
+Rgba mix_rgba(const Rgba& a,const Rgba& b,double t);
+std::optional<std::string> ramp_color(const std::vector<std::string>& stops,double t,const ThemeTokens* theme);
+std::optional<std::string> scalar_text_opt(const JsonValue&);
 std::set<std::string> dependencies(const BindingExpression&);
 struct BindingCache {
- struct Entry {BindingExpression expression;BoundValue value;bool dirty=true;std::set<std::string> dependency_paths;};
+ using DrawParse=Result<std::shared_ptr<const BindingExpression>>;
+ /** Draw-scope parse memo (bounded, pure, shared by clones). */
+ std::shared_ptr<std::map<std::string,DrawParse>> draw_parses=std::make_shared<std::map<std::string,DrawParse>>();
+ DrawParse parse_draw(const std::string& text,const Limits& limits);
+ struct Entry {BindingExpression expression;BoundValue value;bool dirty=true;std::set<std::string> dependency_paths;std::string text;};
  std::map<std::string,Entry> entries;
  void invalidate(const std::vector<std::string>& paths);
  BoundValue evaluate(const std::string& id,const std::string& expression,const BindingSnapshot&,const Limits&);
 };
 struct ScrollOffset {double x=0,y=0;};
 struct TextDraft {std::string committed,draft,composition;bool is_composing=false;std::optional<std::string> rejected;};
-struct InputState {std::optional<std::string> focus_id,pressed_id;struct Capture{I32 id;std::string node_id;U32 instance_id;std::uint64_t started_at=0;};std::optional<Capture> capture;int joystick_direction=0;bool joystick_pressed=false;struct RepeatGate{std::string signature;std::uint64_t started_at=0,last_at=0;};std::optional<RepeatGate> repeat_gate;};
+struct InputState {std::optional<std::string> focus_id,pressed_id;struct Surface{double start_x=0,start_y=0,last_x=0,last_y=0;bool moved=false;};struct Capture{I32 id;std::string node_id;U32 instance_id;std::uint64_t started_at=0;std::optional<Surface> surface;};std::optional<Capture> capture;int joystick_direction=0;bool joystick_pressed=false;struct RepeatGate{std::string signature;std::uint64_t started_at=0,last_at=0;};std::optional<RepeatGate> repeat_gate;};
+/** One armed timer of a screen instance (components-v0.1 section 10.1); `serial` identifies the arming so a re-armed key is not fired from a stale snapshot. */
+struct TimerEntry {std::string key;std::uint64_t due_ms=0,delay_ms=0,serial=0;bool repeat=false;std::vector<Action> then;};
+struct TriggerBaseline {std::vector<BoundValue> dependencies;BoundValue value;};
+struct ChangeTriggerState {std::map<std::string,TriggerBaseline> entries;bool quarantined=false;std::optional<std::size_t> selected_variant;};
+// Entries alias immutable authored nodes and retain their owning screen tree.
+using NodeDefinitions=std::map<std::string,std::shared_ptr<const NodeDefinition>>;
+struct SceneArtifacts;struct SceneRecord;
 struct ScreenSession {
- U32 id=0;ContentPath path;std::string package_revision;ScreenDefinition definition;ScreenLifecycle lifecycle=ScreenLifecycle::ready;Object state;std::uint64_t state_revision=0;
- BindingCache cache;InputState input;std::map<std::string,ScrollOffset> scroll;std::map<std::string,JsonValue> drafts;std::map<std::string,TextDraft> text_edits;std::map<std::string,NodeDefinition> definitions;std::optional<RenderFrame> frame;std::optional<U32> plugin_session_id;std::optional<std::uint64_t> scene_revision;std::map<ContentPath,ThemeTokens> theme_chain;
+ // The last completed scene is immutable. Transactions retain it without
+ // copying nodes; a replacement is frozen only after local focus correction.
+ ChangeTriggerState triggers;
+ std::map<std::string,TimerEntry> timers;
+ U32 id=0;ContentPath path;std::string package_revision;std::shared_ptr<const ScreenDefinition> definition=std::make_shared<const ScreenDefinition>();ScreenLifecycle lifecycle=ScreenLifecycle::ready;Object state;std::uint64_t state_revision=0;
+ BindingCache cache;InputState input;std::map<std::string,ScrollOffset> scroll;std::map<std::string,JsonValue> drafts;std::map<std::string,TextDraft> text_edits;std::shared_ptr<const NodeDefinitions> definitions=std::make_shared<const NodeDefinitions>();std::shared_ptr<const RenderFrame> frame;std::optional<std::uint64_t> animate_at;std::optional<U32> plugin_session_id;std::optional<std::uint64_t> scene_revision;std::map<ContentPath,ThemeTokens> theme_chain;std::shared_ptr<const ThemeTokens> resolved_theme;
+ /** Layout retained beside `frame` so a frame that changes only interaction state skips the layout pass (scene_cache.hpp). */
+ std::shared_ptr<const SceneArtifacts> scene;
 };
-struct SceneResult {RenderFrame frame;std::map<std::string,NodeDefinition> definitions;std::vector<ScError> diagnostics;};
-std::vector<Rect> dirty_regions(const std::optional<RenderFrame>&,const RenderFrame&,const Limits&);
-Result<SceneResult> build_scene(ScreenSession&,const RuntimeConfig&,const BindingSnapshot&,std::uint64_t revision,std::uint64_t generation,const std::set<std::string>& busy);
+Result<std::vector<ChangeTrigger>> decode_change_triggers(const JsonValue*,const Limits&);
+Result<void> validate_trigger_counts(const ScreenDefinition&);
+JsonValue change_triggers_json(const std::vector<ChangeTrigger>&);
+std::optional<ScError> settle_change_triggers(ScreenSession&,const RuntimeConfig&,const std::function<BindingSnapshot()>&,const std::function<Result<void>(Action::Scope,const std::string&,const JsonValue&)>&,const std::function<bool()>&);
+struct SceneResult {RenderFrame frame;NodeDefinitions definitions;std::vector<ScError> diagnostics;};
+bool same_theme_tokens(const ThemeTokens&,const ThemeTokens&);
+bool same_viewport(const Viewport&,const Viewport&);
+std::vector<Rect> dirty_regions(const RenderFrame*,const RenderFrame&,const Limits&);
+NodeDefinition copy_node_without_children(const NodeDefinition&);
+Result<SceneResult> build_scene(ScreenSession&,const RuntimeConfig&,const BindingSnapshot&,std::uint64_t revision,std::uint64_t generation,const std::set<std::string>& busy,const ThemeTokens* theme_override=nullptr,SceneRecord* record=nullptr);
 Rect intersect(const Rect&,const Rect&);Rect safe_rect(const Viewport&,bool outer=false);bool contains(const Rect&,double,double);
-std::vector<std::string> focus_order(const RenderFrame&,const std::map<std::string,NodeDefinition>&);
-struct RoutedInput {InputState state;std::optional<std::string> activate_id;bool back=false,submit=false;std::optional<std::pair<std::string,double>> adjust;std::optional<std::pair<std::string,InputEvent>> text;std::optional<std::pair<std::string,std::string>> select;struct Scroll{std::string node_id;double dx=0,dy=0;};std::optional<Scroll> scroll;};
-RoutedInput route_input(const InputEvent&,const InputState&,const RenderFrame&,const std::map<std::string,NodeDefinition>&,U32);
+std::vector<std::string> focus_order(const RenderFrame&,const NodeDefinitions&);
+std::vector<std::string> focus_order(const std::vector<RenderNode>&,const NodeDefinitions&);
+/** Wrapping focus traversal over the focus order (input/focus.ts move_focus). */
+std::optional<std::string> move_focus(const std::vector<std::string>& order,const std::optional<std::string>& current,int delta);
+/** Closest focus-order node in a direction (controls-and-indicators-v0.1 section 3); `focus` may be absent or unknown to the nodes. */
+std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,const std::vector<std::string>& order,const std::optional<std::string>& focus,InputEvent::Direction direction);
+/** Hidden-content sides of one laid out box (scroll container offsets and extents, or the window of a windowed list). */
+struct HiddenSides {bool top=false,bottom=false,left=false,right=false;};
+/** Key hints and scroll-more indicators appended after all content nodes; `hidden[i]` belongs to `nodes[i]` (controls-and-indicators-v0.1). */
+void apply_hint_gutter(std::vector<RenderNode>& nodes,ControlScheme controls);
+std::vector<RenderNode> build_decorations(const std::vector<RenderNode>& nodes,const std::vector<HiddenSides>& hidden,const NodeDefinitions& definitions,ControlScheme controls,double now_ms,const std::optional<std::string>& focus_id,const std::vector<std::string>* precomputed_order=nullptr);
+/** Animation rate a frame holding scroll-more indicators requests: min(20, limit); 0 without indicators. */
+inline constexpr double more_fps=20;
+/** Node-local pointer report for canvas and svg nodes (input/input_router.ts PointerRoute). */
+struct PointerRoute {enum class Phase{press,drag,release};std::string node_id;Phase phase=Phase::press;double x=0,y=0,u=0,v=0,dx=0,dy=0;bool pressed=false;double width=0,height=0;};
+struct RoutedInput {InputState state;std::optional<PointerRoute> pointer;std::optional<std::pair<std::string,double>> surface_adjust;std::optional<std::string> activate_id;bool back=false,submit=false;std::optional<std::pair<std::string,double>> adjust;std::optional<std::pair<std::string,InputEvent>> text;std::optional<std::pair<std::string,std::string>> select;struct Scroll{std::string node_id;double dx=0,dy=0;};std::optional<Scroll> scroll;};
+RoutedInput route_input(const InputEvent&,const InputState&,const RenderFrame&,const NodeDefinitions&,U32);
 Result<JsonValue> adjust_value(const NodeDefinition&,const JsonValue&,double);
 Result<double> commit_number(const std::string&,const NodeDefinition&);
 Result<TextDraft> edit_text(const TextDraft&,const std::string& kind,const std::string& text,std::size_t max_length,std::size_t max_bytes);

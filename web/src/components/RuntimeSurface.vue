@@ -1,8 +1,10 @@
-<template><div ref="surface" class="runtime-surface" aria-label="Content display"/></template>
+<template><div ref="surface" class="runtime-surface" :style="{width:`${display.width}px`,height:`${display.height}px`}" aria-label="Content display"/></template>
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
+import type { DisplayPreset } from '../display_presets';
 import { use_shell } from '../stores/shell';
+const props=defineProps<{display:DisplayPreset}>();
 const shell=use_shell();const surface=ref<HTMLElement>();let release:(()=>void)|undefined;
-onMounted(()=>{if(!surface.value||!shell.application)return;const mounted=shell.application.mount(surface.value);if(mounted.ok)release=mounted.value;else shell.error=mounted.error.message;});
-onBeforeUnmount(()=>release?.());
+function mount():void{release?.();release=undefined;if(!surface.value||!shell.application)return;const mounted=shell.application.mount(surface.value,props.display);if(mounted.ok)release=mounted.value;else shell.error=mounted.error.message;}
+onMounted(mount);watch(()=>props.display,mount,{flush:'post'});onBeforeUnmount(()=>release?.());
 </script>

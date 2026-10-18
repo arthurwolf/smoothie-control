@@ -9,6 +9,8 @@
 #include <optional>
 #include <memory>
 #include <functional>
+#include <array>
+#include <string_view>
 
 namespace smoothie_control {
 using U32 = std::uint32_t;
@@ -44,7 +46,11 @@ enum class DeliveryState {not_sent,partially_sent,sent_unacknowledged,acknowledg
 struct Origin {enum class Service {core,plugin,platform};Service service=Service::core;U32 session_id=0;std::optional<U32> screen_instance_id;std::optional<std::string> node_id,plugin_id;};
 struct HostGrantRef {U32 session_id=0;std::string token;};
 struct Limits {
- std::size_t max_document_bytes=262144,max_depth=32,max_nodes=1024,max_mapping_properties=256,max_sequence_items=4096,max_string_bytes=16384,max_binding_depth=32,max_binding_operations=2048,max_navigation_depth=32,max_theme_depth=32,max_pending_effects=256,max_package_files=4096,max_package_bytes=67108864,max_asset_bytes=8388608,max_actions_per_dispatch=64,max_dialogs=8,max_draw_primitives=4096,max_dirty_regions=64;
+ std::size_t max_document_bytes=262144,max_depth=32,max_nodes=1024,max_mapping_properties=256,max_sequence_items=4096,max_string_bytes=16384,max_binding_depth=32,max_binding_operations=2048,max_navigation_depth=32,max_theme_depth=32,max_pending_effects=256,max_package_files=4096,max_package_bytes=67108864,max_asset_bytes=8388608,max_actions_per_dispatch=64,max_dialogs=8,max_draw_primitives=4096,max_dirty_regions=64,
+  max_path_segments=512,max_repeat_count=512,max_group_depth=8,max_expanded_nodes=512,max_expansion_depth=4,max_svg_bytes=16384,max_draw_operations=262144,max_flattened_points=2048,
+  /** Upper bound of the animation clock in frames per second (components-v0.1 section 10.1); scroll-more indicators request min(20, this). */max_animation_fps=10,
+  /** Timers per screen instance (components-v0.1 section 10.1). */max_timers=8,
+  /** Upper bound of `max_lines` on a text node (section 10.2). */max_text_lines=16;
  std::uint64_t request_timeout_ms=30000;
 };
 using ContentPath=std::string;
@@ -54,12 +60,21 @@ struct PluginDeclaration {std::string id;ContentPath wasm_path;std::vector<std::
 struct PackageManifest {std::string schema_version="0.1",package_id,package_version;ContentPath entry_screen;std::vector<FileRecord> files;std::optional<ContentPath> theme;std::vector<std::string> required_capabilities;std::vector<PluginDeclaration> plugins;};
 struct Insets {double top=0,right=0,bottom=0,left=0;};
 struct Rect {double x=0,y=0,width=0,height=0;};
-struct Viewport {enum class Shape{rect,round};double width=0,height=0,scale=1;Shape shape=Shape::rect;Insets safe_insets;double density=1;enum class Orientation{portrait,landscape};Orientation orientation=Orientation::portrait;};
+struct Viewport {enum class Shape{rect,round};double width=0,height=0,scale=1;Shape shape=Shape::rect;Insets safe_insets;double density=1;enum class Orientation{portrait,landscape};Orientation orientation=Orientation::portrait;
+ /** Round displays flow content along exact circle chords by default; safe_square keeps the inscribed square (fractal floats are a browser-preview-only variant). */
+ enum class RoundLayout{chord,safe_square};RoundLayout round_layout=RoundLayout::chord;};
 struct Length {enum class Kind{automatic,fixed,percent};Kind kind=Kind::automatic;double value=0;static Length fixed(double v){return {Kind::fixed,v};}static Length percent(double v){return {Kind::percent,v};}};
-struct LayoutDefinition {enum class Direction{row,column};enum class Align{start,center,end,stretch};enum class Justify{start,center,end,space_between};Direction direction=Direction::column;Length width,height,basis;double grow=0,shrink=1,min_width=0,min_height=0;std::optional<double> max_width,max_height;Insets padding;double gap=0;Align align=Align::stretch;Justify justify=Justify::start;bool wrap=false;enum class Overflow{clip,scroll};Overflow overflow=Overflow::clip;bool outer_circle=false;std::optional<double> focus_order;};
+/** Absolute-position inset: pixels or percent of the parent (components-v0.1 section 7). */
+struct Inset {bool is_percent=false;double value=0;};
+struct LayoutDefinition {enum class Direction{row,column};enum class Align{start,center,end,stretch};enum class Justify{start,center,end,space_between};Direction direction=Direction::column;Length width,height,basis;double grow=0,shrink=1,min_width=0,min_height=0;bool shrink_explicit=false;std::optional<double> max_width,max_height;/** Percent-of-parent bounds (components-v0.1 section 10.3); the plain min/max fields stay 0/absent when a percent is authored. */std::optional<double> min_width_percent,max_width_percent,min_height_percent,max_height_percent;Insets padding,margin;std::optional<double> aspect_ratio;double gap=0;Align align=Align::stretch;Justify justify=Justify::start;bool wrap=false;enum class Overflow{clip,scroll};Overflow overflow=Overflow::clip;bool outer_circle=false;std::optional<double> focus_order;enum class Position{relative,absolute};Position position=Position::relative;std::optional<Inset> top,right,bottom,left;double z=0;bool overlay=false;};
+/** Pixel count or theme token name (components-v0.1 section 5). */
+struct PartLength {bool is_token=false;double value=0;std::string token;bool operator==(const PartLength& o)const{return is_token==o.is_token&&value==o.value&&token==o.token;}};
+struct PartStyle {std::optional<std::string> background,foreground,border_color,text_role;std::optional<PartLength> border_width,radius;std::optional<double> opacity;};
+struct ThemePartStyle : PartStyle {std::map<std::string,PartStyle> variants;};
 struct NodeStyle {std::optional<std::string> foreground,background,border_color,text_role;std::optional<double> border_width,radius,opacity;};
-struct A11y {std::optional<std::string> label,description,disabled_reason;};
-struct BindingExpression {enum class Kind{literal,lookup,unary,binary,format};Kind kind=Kind::literal;JsonValue value;std::vector<std::string> path;std::string operation;std::shared_ptr<const BindingExpression> left,right;std::optional<unsigned> precision;std::string unit,locale;};
+struct A11y {std::optional<std::string> label,description,disabled_reason,role;};
+/** ternary: left=condition, right=then, third=otherwise. call: operation=function name, args. ident: operation=name. */
+struct BindingExpression {enum class Kind{literal,lookup,unary,binary,format,ternary,call,ident,member};Kind kind=Kind::literal;JsonValue value;std::vector<std::string> path;std::string operation;std::shared_ptr<const BindingExpression> left,right,third;std::vector<std::shared_ptr<const BindingExpression>> args;std::optional<unsigned> precision;std::string unit,locale;};
 struct DialogChoice {std::string id,label;};
 struct DialogInput {enum class Kind{text,number};Kind kind=Kind::text;std::optional<std::size_t> max_length;std::optional<double> min,max;};
 struct DialogDefinition {std::string id,text;std::vector<DialogChoice> choices;bool cancelable=false;std::optional<DialogInput> input;};
@@ -68,43 +83,79 @@ struct TransportConfig {enum class Kind{serial,http,websocket};Kind kind=Kind::s
 struct TransportLimits {std::size_t max_receive_bytes=65536,max_write_bytes=65536,max_queue_depth=64,max_receive_work_per_turn=4096;std::uint64_t connect_timeout_ms=10000,read_timeout_ms=10000,write_timeout_ms=10000;std::optional<std::size_t> max_commands_per_request,max_response_bytes,max_listing_entries,max_telemetry_fields,max_effects,max_line_bytes,max_axes,max_outputs,max_errors;};
 struct TransportResponse {unsigned status=0;std::map<std::string,std::string> headers;Bytes body;DeliveryState delivery_state=DeliveryState::outcome_unknown;};
 struct MachineIntent {
- enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command};
- Kind kind=Kind::refresh_status;std::string query_kind,axis,output_id,unit,path,text;std::vector<std::string> axes;double delta=0,feed_rate=0,value=0;
+ enum class Kind{connect,disconnect,refresh_status,query,home,jog,set_output,job_list,job_select,job_start,job_pause,job_resume,job_cancel,stop,console_command,set_override,set_babystep,set_z_offset,set_tool,set_work_offset};
+ Kind kind=Kind::refresh_status;std::string query_kind,axis,output_id,unit,path,text;std::vector<std::string> axes,zero_axes;double delta=0,feed_rate=0,value=0,percent=0,tool=0,index=1;std::string target;bool zero_axes_present=false;
 };
 struct MachineRequest {RequestKey key;MachineIntent intent;Origin origin;HostGrantRef grant_ref;};
 struct Measurement {std::optional<double> value;std::string unit;std::uint64_t observed_at=0;enum class Validity{known,unknown,stale};Validity validity=Validity::unknown;};
-struct MachineJob {std::string state="unknown";std::optional<std::string> path;std::optional<Measurement> progress;};
+struct MachineJob {std::string state="unknown";std::optional<std::string> path;std::optional<Measurement> progress,total,percent,elapsed_s,remaining_s,layer,layer_count;};
 struct MachineAlarm {std::string code,message;};
-struct MachineSnapshot {U32 session_id=0;enum class ConnectionState{disconnected,connecting,connected,closing,error};ConnectionState connection_state=ConnectionState::disconnected;std::string machine_state="unknown";std::uint64_t timestamp=0;std::map<std::string,bool> capabilities;std::map<std::string,Measurement> axes,outputs,temperatures,machine_axes,work_axes;std::map<std::string,std::string> homed,endstops;MachineJob job;std::vector<MachineAlarm> alarms;};
+// Presentation discovery is independent from configured command authority.
+struct MachineInterfaceProfile {
+ std::string status="unknown",source;
+ bool printer=false,cnc=false,laser=false,plotter=false,lathe=false,extruder=false,heated_bed=false,spindle=false,probe=false,fan=false;
+ std::string hotend_output,bed_output,fan_output,spindle_output;
+ std::string hotend_unit,bed_unit,fan_unit,spindle_unit;
+};
+inline JsonValue interface_profile_json(const MachineInterfaceProfile& p){return JsonValue::Object{{"status",p.status},{"source",p.source},{"printer",p.printer},{"cnc",p.cnc},{"laser",p.laser},{"plotter",p.plotter},{"lathe",p.lathe},{"extruder",p.extruder},{"heated_bed",p.heated_bed},{"spindle",p.spindle},{"probe",p.probe},{"fan",p.fan},{"hotend_output",p.hotend_output},{"bed_output",p.bed_output},{"fan_output",p.fan_output},{"spindle_output",p.spindle_output},{"hotend_unit",p.hotend_unit},{"bed_unit",p.bed_unit},{"fan_unit",p.fan_unit},{"spindle_unit",p.spindle_unit}};}
+struct MachineOverrides {std::optional<Measurement> feed,speed,flow;};
+struct MachineSpindle {std::optional<Measurement> speed;};
+struct MachineLaser {std::optional<Measurement> power;};
+struct MachinePower {std::string state="unknown";std::optional<Measurement> voltage,current;};
+struct MachineNetwork {std::optional<bool> connected;std::optional<std::string> ssid,ip;std::optional<Measurement> rssi;};
+struct MachineFan {std::string id;Measurement percent;std::optional<Measurement> rpm;};
+struct MachineJobFile {std::string path,kind="unknown";bool selectable=false;};
+struct MachineJobListing {std::vector<MachineJobFile> entries;bool complete=false;};
+inline JsonValue job_listing_json(const MachineJobListing& listing){JsonValue::Array entries;for(const auto& entry:listing.entries)entries.emplace_back(JsonValue::Object{{"path",entry.path},{"kind",entry.kind},{"selectable",entry.selectable}});return JsonValue::Object{{"entries",std::move(entries)},{"complete",listing.complete}};}
+struct MachineSnapshot {U32 session_id=0;enum class ConnectionState{disconnected,connecting,connected,closing,error};ConnectionState connection_state=ConnectionState::disconnected;std::string machine_state="unknown";std::uint64_t timestamp=0;std::map<std::string,bool> capabilities;std::map<std::string,Measurement> axes,outputs,temperatures,machine_axes,work_axes;std::map<std::string,std::string> homed,endstops;MachineJob job;std::vector<MachineAlarm> alarms;MachineInterfaceProfile interface_profile;std::optional<MachineJobListing> job_listing=MachineJobListing{};
+ std::map<std::string,Measurement> targets;
+ std::optional<MachineOverrides> overrides;std::optional<MachineSpindle> spindle;std::optional<MachineLaser> laser;
+ std::optional<Measurement> tool,work_offset;std::optional<std::string> probe,door,coolant,light;
+ std::optional<std::optional<bool>> sd_present;std::optional<MachinePower> power;std::optional<MachineNetwork> network;std::optional<std::vector<MachineFan>> fans;
+};
 struct AxisLimits {std::optional<double> min,max,max_feed_rate;};
 struct OutputWrite {std::string on_code;std::optional<std::string> off_code;std::string parameter="S";};
 struct OutputMapping {std::string id;enum class Kind{spindle,heater,fan};Kind kind=Kind::spindle;std::string unit;double min=0,max=0;OutputWrite write;bool readable=false;};
-struct MachineProfile {std::string id,family="smoothieware";enum class Generation{v1,v2,unknown};Generation firmware_generation=Generation::unknown;std::optional<std::string> firmware_version;TransportConfig transport;std::map<std::string,bool> capabilities;std::map<std::string,std::string> axis_map,units;std::map<std::string,AxisLimits> axis_limits;std::vector<OutputMapping> output_map;};
+struct OverrideLimits {std::optional<double> min,max;};
+struct MachineProfile {std::string id,family="smoothieware";enum class Generation{v1,v2,unknown};Generation firmware_generation=Generation::unknown;std::optional<std::string> firmware_version;TransportConfig transport;std::map<std::string,bool> capabilities;std::map<std::string,std::string> axis_map,units;std::map<std::string,AxisLimits> axis_limits;std::vector<OutputMapping> output_map;std::map<std::string,OverrideLimits> override_limits;};
 struct AuthorizationDecision {bool allowed=false;std::optional<std::string> reason;std::optional<std::uint64_t> expires_at;};
 class AuthorizationPort {public:virtual ~AuthorizationPort()=default;virtual Result<AuthorizationDecision> authorize(const HostGrantRef&,const Origin&,const MachineIntent&,std::uint64_t)=0;};
 struct TelemetryPolicy {std::uint64_t stale_after_ms=3000,poll_interval_ms=1000;std::optional<std::uint64_t> idle_poll_interval_ms,running_poll_interval_ms;};
 struct MachineConfig {MachineProfile profile;TransportLimits limits;TelemetryPolicy telemetry_policy;AuthorizationPort* authorization_port=nullptr;};
 struct Action {
- enum class Kind{navigate,back,set_state,run_plugin,machine_request,play_sound,show_dialog,close_dialog};Kind kind=Kind::back;
+ enum class Kind{navigate,back,set_state,run_plugin,machine_request,play_sound,show_dialog,close_dialog,start_timer,cancel_timer,set_setting};Kind kind=Kind::back;
  ContentPath target;enum class NavigationMode{push,replace};NavigationMode mode=NavigationMode::push;enum class Scope{screen,session};Scope scope=Scope::screen;
  std::string key,plugin_id,entry,dialog_id;JsonValue value;std::optional<JsonValue> payload,result;std::optional<ContentPath> asset;std::optional<Tone> tone;MachineIntent intent;DialogDefinition dialog;
+ std::optional<std::string> value_expr;std::map<std::string,std::string> expressions; // set_state value_expr / machine_request intent expressions (event scope)
+ /** Event-time guard (`if`, components-v0.1 section 10.5): the action runs only when it evaluates to boolean true. */
+ std::optional<std::string> condition;
+ /** start_timer (key, delay_ms, repeat, then); cancel_timer uses key only (section 10.1). */
+ double delay_ms=0;bool repeat=false;std::vector<Action> then;
 };
-enum class PrimitiveKind {container,text,image,icon,button,value,progress,toggle,number_input,text_input,list,canvas};
+struct ChangeTrigger {std::string id,watch;bool initial=false;std::vector<Action> then;};
+enum class PrimitiveKind {container,text,image,icon,button,value,progress,toggle,number_input,text_input,list,canvas,svg};
 struct Point {double x=0,y=0;};
-struct DrawPrimitive {enum class Kind{rect,rounded_rect,line,polyline,circle,arc,text,image};Kind kind=Kind::rect;double x=0,y=0,width=0,height=0,radius=0,start_angle=0,end_angle=0;std::string color,text,text_role;ContentPath asset;std::vector<Point> points;};
+/** Evaluated output primitive (components-v0.1 section 3). Angles are degrees, 0 = +x, clockwise. Kinds after `image` were appended to keep older ordinals stable.
+ *  rect/rounded_rect: x y width height color [radius]. line/polyline: points color width [closed]. circle: x y radius color. arc: x y radius color start_angle end_angle.
+ *  ring: x y radius thickness color [start_angle end_angle when has_angles]. ellipse: x y rx ry color. triangle: points[3] color. gradient_rect: x y width height from to direction.
+ *  text: x y text color [text_role anchor baseline]. image: x y width height asset. Unused fields keep their defaults. */
+struct DrawPrimitive {enum class Kind{rect,rounded_rect,line,polyline,circle,arc,text,image,ring,ellipse,triangle,gradient_rect};Kind kind=Kind::rect;double x=0,y=0,width=0,height=0,radius=0,start_angle=0,end_angle=0,thickness=0,rx=0,ry=0;std::string color,text,text_role;ContentPath asset;std::vector<Point> points;bool closed=false,has_angles=false;std::string anchor,baseline,from,to,direction;};
 struct ListItem {std::string key,text;std::optional<JsonValue> value;};
-struct NodeDefinition {std::string id;PrimitiveKind kind=PrimitiveKind::container;LayoutDefinition layout;NodeStyle style;std::optional<std::string> visible_when,enabled_when;A11y a11y;std::map<std::string,std::string> bindings;std::map<std::string,std::vector<Action>> events;std::vector<NodeDefinition> children;std::optional<std::string> text,placeholder;std::optional<ContentPath> asset;std::optional<JsonValue> value;std::optional<double> min,max,step;std::optional<std::size_t> max_length;std::vector<ListItem> items;std::size_t window_start=0,window_size=32;std::optional<std::string> selected_key;std::vector<DrawPrimitive> draw;JsonValue::Object extensions;};
-struct ScreenVariant {int priority=0;std::optional<double> min_width,max_width,min_height,max_height,density;std::optional<Viewport::Shape> shape;NodeDefinition root;};
+/** Host-derived origin of a node generated from a library component; authored content cannot set it. */
+struct ComponentOrigin {std::string kind,part;std::optional<std::string> variant;std::shared_ptr<const std::map<std::string,PartStyle>> parts;};
+struct NodeDefinition {std::string id;PrimitiveKind kind=PrimitiveKind::container;LayoutDefinition layout;NodeStyle style;std::optional<std::string> visible_when,enabled_when;A11y a11y;std::map<std::string,std::string> bindings;std::map<std::string,std::vector<Action>> events;std::vector<ChangeTrigger> on_change;std::vector<NodeDefinition> children;std::optional<std::string> text,placeholder;std::optional<ContentPath> asset;std::optional<JsonValue> value;std::optional<double> min,max,step;std::optional<std::size_t> max_length;/** text_input only: masked draft and entry-screen key page (`text|ssid|password|hostname|number`). */std::optional<bool> secret;std::optional<std::string> charset;/** Text layout (section 10.2): wrap is normalized to none/word/char; absent keeps the legacy single measurement. */std::optional<std::string> text_wrap,overflow,text_align;std::optional<std::size_t> max_lines;/** `animate: {fps}` (section 10.1). */std::optional<double> animate_fps;std::vector<ListItem> items;std::size_t window_start=0,window_size=32;std::optional<std::string> selected_key;std::shared_ptr<const JsonValue> draw;std::optional<std::array<double,4>> view_box;std::optional<std::string> fit;std::shared_ptr<const ComponentOrigin> component;JsonValue::Object extensions;};
+struct ScreenVariant {int priority=0;std::optional<double> min_width,max_width,min_height,max_height,density;std::optional<Viewport::Shape> shape;NodeDefinition root;std::optional<std::string> when;};
 struct SourceLocation {std::string path;std::size_t byte_offset=0;U32 source_line=1,source_column=1;std::optional<std::size_t> end_byte_offset;std::optional<U32> end_line,end_column;};
-struct ScreenDefinition {std::string schema_version="0.1",id;NodeDefinition root;std::optional<std::string> title;std::optional<ContentPath> theme;std::vector<ScreenVariant> variants;std::optional<std::string> initial_focus;JsonValue::Object state_defaults;std::vector<Action> on_enter,on_leave;JsonValue::Object extensions;std::map<std::string,SourceLocation> source_locations;};
+struct ScreenDefinition {std::string schema_version="0.1",id;NodeDefinition root;std::optional<std::string> title;std::optional<ContentPath> theme;std::vector<ScreenVariant> variants;std::optional<std::string> initial_focus;JsonValue::Object state_defaults,session_defaults;std::optional<double> animate_fps;std::vector<Action> on_enter,on_leave;std::vector<ChangeTrigger> on_change;JsonValue::Object extensions;std::map<std::string,SourceLocation> source_locations;};
 struct TextToken {double size=16,weight=400,line_height=1.25;};
-struct ThemeTokens {std::string schema_version="0.1",id;std::optional<ContentPath> extends;std::map<std::string,std::string> colors;std::map<std::string,TextToken> text;std::map<std::string,double> spacing,radii,borders,sizing;struct Focus{std::string color;double width=2;}focus;struct States{double disabled_opacity=0.5;std::string busy_label="Busy",error_label="Error";}states;struct Sound{bool enabled=false;double volume=0.5;}sound;};
-struct InputEvent {enum class Kind{pointer_down,pointer_move,pointer_up,pointer_cancel,focus_next,focus_previous,activate,back,adjust,key,text,composition_start,composition_update,composition_end,joystick,focus,select_item,scroll};Kind kind=Kind::activate;enum class Source{touch,pointer,encoder,button,keyboard,joystick,platform};Source source=Source::platform;std::uint64_t timestamp=0;bool repeat=false;I32 id=0;double x=0,y=0,delta=0;std::string key,text;bool pressed=false;std::vector<std::string> modifiers;enum class EditMode{append,replace};EditMode edit_mode=EditMode::append;std::string node_id,item_key;double dx=0,dy=0;};
+struct ThemeTokens {std::string schema_version="0.1",id;std::optional<ContentPath> extends;std::map<std::string,std::string> colors;std::map<std::string,TextToken> text;std::map<std::string,double> spacing,radii,borders,sizing;struct Focus{std::string color;double width=2;}focus;struct States{double disabled_opacity=0.5;std::string busy_label="Busy",error_label="Error";}states;struct Sound{bool enabled=false;double volume=0.5;}sound;std::map<std::string,std::map<std::string,ThemePartStyle>> components;std::map<std::string,std::vector<std::string>> ramps;};
+struct InputEvent {enum class Kind{pointer_down,pointer_move,pointer_up,pointer_cancel,focus_next,focus_previous,activate,back,adjust,key,text,composition_start,composition_update,composition_end,joystick,focus,select_item,scroll,
+ /** Spatial focus move of the cross control scheme (controls-and-indicators-v0.1 section 3); appended last so existing numeric kinds stay stable. */focus_move};Kind kind=Kind::activate;enum class Source{touch,pointer,encoder,button,keyboard,joystick,platform};Source source=Source::platform;std::uint64_t timestamp=0;bool repeat=false;I32 id=0;double x=0,y=0,delta=0;std::string key,text;bool pressed=false;std::vector<std::string> modifiers;enum class EditMode{append,replace};EditMode edit_mode=EditMode::append;std::string node_id,item_key;double dx=0,dy=0;enum class Direction{up,down,left,right};/** Used by focus_move only. */Direction direction=Direction::up;};
 struct InteractionState {bool enabled=true,focused=false,pressed=false,busy=false,unknown=false;std::optional<std::string> disabled_reason,error_reason;};
-struct RenderNode {std::string id;PrimitiveKind kind=PrimitiveKind::container;Rect bounds,clip;NodeStyle style;std::optional<std::string> text;std::optional<JsonValue> value;std::optional<AssetReference> asset;std::vector<DrawPrimitive> draw;InteractionState interaction;A11y a11y;std::vector<std::string> list_keys;std::vector<ListItem> list_items;std::optional<std::string> selected_key,placeholder;std::optional<double> min,max,step;std::optional<std::size_t> max_length;};
+struct RenderNode {std::string id;PrimitiveKind kind=PrimitiveKind::container;Rect bounds,clip;NodeStyle style;std::optional<std::string> text;std::optional<JsonValue> value;std::optional<AssetReference> asset;std::vector<DrawPrimitive> draw;InteractionState interaction;A11y a11y;std::vector<std::string> list_keys;std::vector<ListItem> list_items;std::optional<std::string> selected_key,placeholder;std::optional<double> min,max,step;std::optional<std::size_t> max_length;/** text_input only: render the draft masked; charset selects the host entry-screen key page when authored. */bool secret=false;std::optional<std::string> charset;/** Text layout the platform measured (section 10.2); present only when authored. A renderer breaks, clamps, ellipsizes and aligns exactly like its measurement port. */std::optional<std::string> text_wrap,text_overflow,text_align;std::optional<std::size_t> text_max_lines;bool interactive=false;/** Engine-generated key hint or scroll indicator canvas (controls-and-indicators-v0.1 section 1). */bool decoration=false;/** Right gutter kept free of text/icon while a control scheme is active (controls-and-indicators-v0.1 section 2.1); 0 = none. */double content_inset_right=0;};
 struct RenderFrame {std::uint64_t revision=0;Viewport viewport;std::vector<RenderNode> nodes;std::vector<Rect> dirty_regions;std::optional<std::string> focus_id;std::optional<U32> screen_instance_id,plugin_session_id;std::optional<std::uint64_t> scene_revision;std::optional<ThemeTokens> theme_tokens;};
-struct TextMeasureRequest {std::string text,text_role;double max_width=0;std::string theme_id;std::uint64_t generation=0;};
-struct TextMetrics {double width=0,height=0,baseline=0;};
+struct TextMeasureRequest {std::string text,text_role;double max_width=0;std::string theme_id;std::uint64_t generation=0;/** none/word/char; absent for legacy (non-wrapping) text. */std::optional<std::string> wrap;std::optional<std::size_t> max_lines;};
+struct TextMetrics {double width=0,height=0,baseline=0;/** Optional: all lines the text needs at that width (before max_lines) and the line height. */std::optional<double> lines,line_height;};
 struct AssetMetrics {double width=0,height=0;};
 class MeasurementPort {public:virtual ~MeasurementPort()=default;virtual Result<TextMetrics> measure_text(const TextMeasureRequest&)=0;virtual Result<AssetMetrics> measure_asset(const AssetReference&)=0;};
 class ClockPort {public:virtual ~ClockPort()=default;virtual std::uint64_t now_ms() const=0;};
@@ -150,15 +201,29 @@ using PluginEffect=std::variant<ReadPluginAsset,ExecuteGuest,TerminateGuest,Scen
 struct MachineRequestEvent {MachineRequest request;};struct CancelRequest {RequestKey key;};struct TransportOpened {RequestKey key;};struct TransportData {RequestKey key;Bytes bytes;};
 struct TransportWriteCompleted {RequestKey key;std::size_t accepted_bytes=0;DeliveryState delivery_state=DeliveryState::outcome_unknown;};
 struct TransportResponseEvent {RequestKey key;TransportResponse response;};struct TransportClosed {RequestKey key;};struct TransportError {RequestKey key;ScError error;DeliveryState delivery_state=DeliveryState::outcome_unknown;};
-struct MachineEvent {std::uint64_t now_ms=0;std::variant<MachineRequestEvent,CancelRequest,TransportOpened,TransportData,TransportWriteCompleted,TransportResponseEvent,TransportClosed,TransportError,Tick,Shutdown> data;};
+// Host facts are validated atomically by the machine service; no transport ownership implied.
+struct HostObservation {JsonValue observation;};
+struct MachineEvent {std::uint64_t now_ms=0;std::variant<MachineRequestEvent,CancelRequest,HostObservation,TransportOpened,TransportData,TransportWriteCompleted,TransportResponseEvent,TransportClosed,TransportError,Tick,Shutdown> data;};
 struct OpenTransport {RequestKey key;TransportConfig config;};struct WriteBytes {RequestKey key;Bytes bytes;};struct WebsocketSend {RequestKey key;Bytes bytes;};
 struct HttpRequest {RequestKey key;std::string method,path;std::map<std::string,std::string> headers;Bytes body;};struct CloseTransport {RequestKey key;};
 struct MachineRequestCompleted {RequestKey key;Result<JsonValue> result;DeliveryState delivery_state=DeliveryState::outcome_unknown;std::optional<std::string> acknowledged_meaning;};struct SnapshotChanged {MachineSnapshot snapshot;};
 using MachineEffect=std::variant<OpenTransport,WriteBytes,HttpRequest,WebsocketSend,CloseTransport,MachineRequestCompleted,SnapshotChanged,Diagnostic>;
-struct RuntimeConfig {Limits limits;Viewport viewport;ThemeTokens theme;MeasurementPort* measurement_port=nullptr;std::map<std::string,bool> capabilities;U32 initial_session_id=1;};
+/** Library component registry (components-v0.1): the runtime JSON projection of one kind, parsed lazily by the core. A null registry means primitive kinds only. */
+class ComponentRegistry {public:virtual ~ComponentRegistry()=default;/** Empty view when the kind is not registered. The view must stay valid for the registry lifetime. */virtual std::string_view find_json(std::string_view kind) const=0;virtual std::size_t count() const=0;};
+/** Physical control scheme the hosts map to events (controls-and-indicators-v0.1 section 2); none = pointer only, no key hints. */
+enum class ControlScheme{none,encoder,cross,two_button};
+/**
+ * Memory budget of the native decoded-screen cache (native-only, behaviour preserving: it never changes what
+ * a dispatch returns, only how long a screen load takes; the TypeScript core has no equivalent).
+ * `max_source_bytes` charges each entry its document size, an estimate of the decoded size; either bound at 0 disables the cache.
+ */
+struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576;};
+/** Counters of the decoded-screen cache; `entries` and `source_bytes` are current occupancy, the rest are monotonic. */
+struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0;std::size_t entries=0,source_bytes=0;};
+struct RuntimeConfig {Limits limits;Viewport viewport;ThemeTokens theme;MeasurementPort* measurement_port=nullptr;std::map<std::string,bool> capabilities;U32 initial_session_id=1;const ComponentRegistry* registry=nullptr;ControlScheme controls=ControlScheme::none;DefinitionCacheLimits definition_cache;};
 struct CoreStart {std::string package_revision;ContentPath entry_screen;};struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};struct ContentFailed {RequestKey key;ScError error;};
 struct CoreNavigate {ContentPath target;Action::NavigationMode mode=Action::NavigationMode::push;std::optional<RequestKey> key;};
-struct CoreInput {InputEvent event;};struct ViewportChanged {Viewport viewport;};struct ThemeChanged {ThemeTokens tokens;};struct CoreMachineSnapshot {MachineSnapshot snapshot;};
+struct CoreInput {InputEvent event;};struct ViewportChanged {Viewport viewport;};struct ThemeChanged {ThemeTokens tokens;};struct ControlsChanged {ControlScheme scheme=ControlScheme::none;};struct CoreMachineSnapshot {MachineSnapshot snapshot;};
 struct CoreMachineCompleted {RequestKey key;Result<JsonValue> result;DeliveryState delivery_state=DeliveryState::outcome_unknown;};
 struct PluginScene {U32 session_id=0;ScreenDefinition screen;std::optional<RequestKey> key;std::optional<std::uint64_t> scene_revision;};struct PluginFinished {RequestKey key;Result<JsonValue> result;};
 struct CorePluginAction {RequestKey key;U32 plugin_session_id=0;Action action;};
@@ -166,21 +231,40 @@ struct CorePluginStateRequest {RequestKey key;U32 plugin_session_id=0;PluginStat
 struct PluginScopeRetired {U32 plugin_session_id=0;std::string reason;};struct SoundCompleted {RequestKey key;Result<JsonValue> result;};struct MeasurementsChanged {std::uint64_t generation=0;};
 struct DialogFailed {RequestKey key;std::string dialog_id;ScError error;};
 struct DialogResult {RequestKey key;std::string dialog_id;JsonValue result;};
-struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,ContentLoaded,ContentFailed,CoreInput,ViewportChanged,ThemeChanged,CoreMachineSnapshot,CoreMachineCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown> data;};
+/** Host-owned binding root replaced wholesale (`root` is `settings`, `network` or `live`); `rejected` lists writes the host refused, each reported as a `setting_rejected` diagnostic. */
+struct SettingRejection {std::string key,message;};struct HostRootChanged {std::string root;JsonValue value;std::vector<SettingRejection> rejected;};
+struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,ContentLoaded,ContentFailed,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged> data;};
 struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string package_revision;};struct Render {RenderFrame frame;};struct CorePluginRequest {RequestKey key;PluginRequest request;};
 struct SoundRequest {RequestKey key;std::optional<ContentPath> asset;std::optional<Tone> tone;std::string package_revision;};struct PlatformDialog {RequestKey key;DialogDefinition dialog;};
 struct Cancel {RequestKey key;};struct CorePluginInput {U32 plugin_session_id=0;std::uint64_t scene_revision=0;InputEvent event;};
-using CoreEffect=std::variant<ReadContent,Render,MachineRequestEffect,CorePluginRequest,SoundRequest,PlatformDialog,Cancel,RequestCompleted,CorePluginInput,Diagnostic>;
+/** Host effect of a `set_setting` action: persist `key` (dotted path) = `value`; the host replies with an authoritative `HostRootChanged`. */
+struct SettingWrite {std::string key;JsonValue value;};
+using CoreEffect=std::variant<ReadContent,Render,MachineRequestEffect,CorePluginRequest,SoundRequest,PlatformDialog,Cancel,RequestCompleted,CorePluginInput,Diagnostic,SettingWrite>;
 enum class ScreenLifecycle{created,loading,ready,visible,suspended,closing,disposed,failed};
-struct RuntimeSnapshot {U32 session_id=0;std::uint64_t revision=0;std::optional<std::string> package_revision,screen_id;std::optional<U32> screen_instance_id;std::size_t stack_depth=0;std::optional<std::string> focus_id;ScreenLifecycle lifecycle=ScreenLifecycle::created;bool shutdown=false;std::size_t pending_count=0;std::optional<ScError> last_error;};
-struct PackageConfig {Limits limits;std::vector<std::string> available_capabilities;};
+struct RuntimeSnapshot {U32 session_id=0;std::uint64_t revision=0;std::optional<std::string> package_revision,screen_id;std::optional<U32> screen_instance_id;std::size_t stack_depth=0;std::optional<std::string> focus_id;ScreenLifecycle lifecycle=ScreenLifecycle::created;bool shutdown=false;std::size_t pending_count=0;std::optional<ScError> last_error;/** Earliest runtime-clock millisecond at which a tick would change anything (next animation frame); absent when nothing is scheduled. */std::optional<std::uint64_t> next_deadline_ms;};
+struct PackageConfig {Limits limits;std::vector<std::string> available_capabilities;const ComponentRegistry* registry=nullptr;};
 struct ActivationPlan {std::string revision;std::optional<std::string> previous_revision;std::string package_id,package_version,manifest_digest;std::vector<FileRecord> files;};
 struct PackageBegin {RequestKey key;std::string revision;std::optional<std::string> previous_revision;Bytes manifest_bytes;};struct FileInspected {RequestKey key;ContentPath path;std::uint64_t byte_length=0;std::string sha256;std::optional<Bytes> document_bytes;};
 struct InspectionFailed {RequestKey key;ContentPath path;ScError error;};struct PublicationResult {RequestKey key;Result<void> result;};struct PackageAbort {RequestKey key;};struct PackageRecover {RequestKey key;std::string revision;Bytes manifest_bytes;bool publication_verified=false;};
 struct PackageEvent {std::uint64_t now_ms=0;std::variant<PackageBegin,FileInspected,InspectionFailed,PublicationResult,PackageAbort,PackageRecover,Tick,Shutdown> data;};
 struct InspectFile {RequestKey key;ContentPath path;std::size_t max_bytes=0;bool include_document_bytes=false;};struct Publish {RequestKey key;ActivationPlan plan;};struct ActivationCompleted {RequestKey key;Result<ActivationPlan> result;};
 using PackageEffect=std::variant<InspectFile,Publish,ActivationCompleted,Diagnostic>;
-class Runtime {public:virtual ~Runtime()=default;virtual Result<std::vector<CoreEffect>> dispatch(const CoreEvent&)=0;virtual RuntimeSnapshot get_snapshot() const=0;virtual void dispose()=0;};
+/**
+ * Native-only screen preparation (idle-time prefetch). None of these calls changes observable behaviour or the
+ * transactional model; they only warm or inspect the decoded-screen cache. Call them from the thread that
+ * dispatches, never while a dispatch runs. Defaults make a runtime without a cache behave as "nothing known".
+ */
+class ScreenPreparation {public:virtual ~ScreenPreparation()=default;
+ /** Literal navigate targets of the visible screen (static superset; see navigation_graph.hpp). Empty when no screen is visible. */
+ virtual std::vector<ContentPath> reachable_screens() const {return {};}
+ /** Same for a screen of the current package revision that is in the cache; empty when it is not cached. */
+ virtual std::vector<ContentPath> reachable_screens_of_cached(const ContentPath&) const {return {};}
+ /** True when `path` of the current package revision was decoded and is cached (any digest). */
+ virtual bool is_screen_cached(const ContentPath&) const {return false;}
+ /** Decodes `bytes` for `path` of the current package revision into the cache. Fails on invalid content; a disabled cache is a successful no-op. */
+ virtual Result<void> prepare_screen(const ContentPath&,const Bytes&) {return Result<void>::success();}
+ virtual DefinitionCacheStats definition_cache_stats() const {return {};}};
+class Runtime : public ScreenPreparation {public:virtual ~Runtime()=default;virtual Result<std::vector<CoreEffect>> dispatch(const CoreEvent&)=0;virtual RuntimeSnapshot get_snapshot() const=0;virtual void dispose()=0;};
 class PackageCoordinator {public:virtual ~PackageCoordinator()=default;virtual Result<std::vector<PackageEffect>> dispatch(const PackageEvent&)=0;virtual void dispose()=0;};
 class MachineService {public:virtual ~MachineService()=default;virtual Result<std::vector<MachineEffect>> dispatch(const MachineEvent&)=0;virtual void dispose()=0;};
 class PluginService {public:virtual ~PluginService()=default;virtual Result<std::vector<PluginEffect>> dispatch(const PluginEvent&)=0;virtual void dispose()=0;};

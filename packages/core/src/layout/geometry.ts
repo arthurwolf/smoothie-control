@@ -1,4 +1,4 @@
-import {failure,success,type Insets,type Rect,type Result,type Viewport} from "@smoothie-control/contracts";
+import {failure,success,type Insets,type NodeDefinition,type Rect,type Result,type Viewport} from "@smoothie-control/contracts";
 /** Quantize to portable logical 1/64 units. */
 export function snap(value:number):number{return Math.max(-16777216,Math.min(16777216,Math.floor(value*64+0.5)/64));}
 /** Rectangular clip intersection never produces negative extents. */
@@ -11,3 +11,6 @@ export function validate_viewport(v:Viewport):Result<Viewport>{if(![v.width,v.he
 export function safe_rect(viewport:Viewport,outer=false):Rect{const i=viewport.safe_insets;const inset={x:i.left,y:i.top,width:Math.max(0,viewport.width-i.left-i.right),height:Math.max(0,viewport.height-i.top-i.bottom)};if(viewport.shape!=="round"||outer)return inset;const side=Math.min(viewport.width,viewport.height)/Math.SQRT2;return intersect(inset,{x:(viewport.width-side)/2,y:(viewport.height-side)/2,width:side,height:side});}
 /** Normalize padding without introducing platform CSS behavior. */
 export function padding(value:number|Insets|undefined):Insets{return typeof value==="number"?{top:value,right:value,bottom:value,left:value}:value??{top:0,right:0,bottom:0,left:0};}
+
+/** components-v0.1 section 7: absolute and overlay nodes leave the flex flow. */
+export const is_absolute=(node:NodeDefinition):boolean=>node.layout?.position==="absolute"||node.layout?.overlay===true;

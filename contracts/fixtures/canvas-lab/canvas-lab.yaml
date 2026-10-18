@@ -1,0 +1,122 @@
+schema_version: "0.1"
+id: "canvas_lab"
+state_defaults:
+  px: 60
+  py: 40
+  level: 5
+root:
+  id: "root"
+  kind: "container"
+  layout: {direction: "column", padding: 12, gap: 10, overflow: "scroll"}
+  children:
+    - {id: "title", kind: "text", text: "Canvas laboratory - LOCAL DEMO", style: {text_role: "title"}, layout: {shrink: 0}}
+    - {id: "shapes_label", kind: "text", text: "Fill shapes: rect, rounded_rect, circle, ellipse, triangle, polygon, line, polyline, text", layout: {shrink: 0}}
+    - id: "shapes"
+      kind: "canvas"
+      a11y: {label: "Filled shapes"}
+      layout: {width: 340, height: 130, shrink: 0}
+      style: {background: "surface", radius: 6}
+      draw:
+        - {kind: "rect", x: 8, y: 8, width: 50, height: 30, color: "accent"}
+        - {kind: "rounded_rect", x: 66, y: 8, width: 50, height: 30, radius: 10, fill: "#ff8a3d"}
+        - {kind: "circle", x: 144, y: 24, radius: 16, fill: "#3dd6c6"}
+        - {kind: "ellipse", x: 196, y: 24, rx: 24, ry: 12, fill: "#c77dff"}
+        - {kind: "triangle", points: [{x: 236, y: 38}, {x: 262, y: 8}, {x: 288, y: 38}], fill: "#ffd166"}
+        - {kind: "polygon", points: [{x: 300, y: 8}, {x: 330, y: 14}, {x: 332, y: 36}, {x: 310, y: 42}, {x: 296, y: 28}], fill: "#ef476f"}
+        - {kind: "line", points: [{x: 8, y: 56}, {x: 100, y: 56}], width: 3, color: "current"}
+        - {kind: "polyline", points: [{x: 8, y: 80}, {x: 40, y: 64}, {x: 72, y: 90}, {x: 104, y: 66}], width: 3, color: "#3dd6c6"}
+        - {kind: "polyline", points: [{x: 120, y: 90}, {x: 150, y: 58}, {x: 180, y: 90}], width: 4, stroke: "#ff8a3d", join: "round", cap: "round"}
+        - {kind: "text", x: 8, y: 120, text: "start / alphabetic", color: "current"}
+        - {kind: "text", x: 270, y: 76, text: "middle", anchor: "middle", baseline: "middle", text_role: "title", color: "#ffd166"}
+        - {kind: "text", x: 332, y: 120, text: "end / bottom", anchor: "end", baseline: "bottom", color: "current"}
+        - {kind: "line", points: [{x: 270, y: 60}, {x: 270, y: 92}], width: 1, color: "#ffffff66"}
+    - {id: "arcs_label", kind: "text", text: "Arcs in degrees: pie, ring, negative sweep, full circle, stroked circle", layout: {shrink: 0}}
+    - id: "arcs"
+      kind: "canvas"
+      a11y: {label: "Arcs and rings"}
+      layout: {width: 340, height: 100, shrink: 0}
+      style: {background: "surface", radius: 6}
+      draw:
+        - {kind: "arc", x: 40, y: 50, radius: 34, start_angle: 0, end_angle: 270, fill: "accent"}
+        - {kind: "arc", x: 112, y: 50, radius: 34, start_angle: 90, end_angle: 0, fill: "#ef476f"}
+        - {kind: "ring", x: 184, y: 50, radius: 34, thickness: 10, start_angle: -90, end_angle: 150, fill: "#3dd6c6"}
+        - {kind: "ring", x: 256, y: 50, radius: 34, thickness: 6, fill: "#c77dff"}
+        - {kind: "circle", x: 312, y: 50, radius: 22, stroke: "#ffd166", stroke_width: 4}
+    - {id: "style_label", kind: "text", text: "Style: gradient_rect, opacity, dash, group transform and clip, repeat, if, expressions", layout: {shrink: 0}}
+    - id: "style"
+      kind: "canvas"
+      a11y: {label: "Styled drawing"}
+      layout: {width: 340, height: 150, shrink: 0}
+      style: {background: "surface", radius: 6}
+      draw:
+        - {kind: "gradient_rect", x: 8, y: 8, width: 100, height: 24, from: "#3dd6c6", to: "#c77dff", direction: "horizontal"}
+        - {kind: "gradient_rect", x: 116, y: 8, width: 24, height: 24, from: "#ffd166", to: "#ef476f", direction: "vertical"}
+        - {kind: "rect", x: 150, y: 8, width: 40, height: 24, fill: "#ff8a3d", opacity: 0.35}
+        - {kind: "rect", x: 170, y: 16, width: 40, height: 24, fill: "#3dd6c6", opacity: 0.5}
+        - {kind: "line", points: [{x: 8, y: 50}, {x: 160, y: 50}], width: 3, color: "#ffd166", dash: [8, 5]}
+        - {kind: "polyline", points: [{x: 8, y: 66}, {x: 70, y: 66}, {x: 70, y: 90}], width: 6, color: "#3dd6c6", cap: "square", join: "bevel"}
+        - kind: "group"
+          transform: {translate: [250, 40], rotate: 30, scale: 1.2}
+          draw:
+            - {kind: "rect", x: -20, y: -12, width: 40, height: 24, fill: "#ef476f"}
+            - {kind: "circle", x: 20, y: 12, radius: 5, fill: "#ffffff"}
+        - kind: "group"
+          clip: {x: 8, y: 100, width: 60, height: 40}
+          draw:
+            - {kind: "circle", x: 38, y: 120, radius: 36, fill: "#c77dff"}
+        - kind: "repeat"
+          count: 8
+          var: "i"
+          items:
+            - {kind: "rect", x: "=96 + i * 16", y: "=140 - i * 5", width: 10, height: "=i * 5 + 4", fill: "=mix_color('#3dd6c6', '#ef476f', i / 7)", if: "=i != 3"}
+        - {kind: "text", x: 8, y: 98, text: "gap at i = 3", color: "current"}
+        - {kind: "image", x: 290, y: 100, width: 40, height: 40, asset: "cube.png"}
+    - {id: "live_label", kind: "text", text: "Interactive canvas: press and drag to move the dot, the wheel or plus and minus adjust the bar", layout: {shrink: 0}}
+    - id: "live"
+      kind: "canvas"
+      a11y: {label: "Interactive pad"}
+      layout: {width: 340, height: 110, shrink: 0}
+      style: {background: "surface", radius: 6}
+      events:
+        press: [{kind: "set_state", scope: "screen", key: "px", value: {expr: "pointer.x"}}, {kind: "set_state", scope: "screen", key: "py", value: {expr: "pointer.y"}}]
+        drag: [{kind: "set_state", scope: "screen", key: "px", value: {expr: "pointer.x"}}, {kind: "set_state", scope: "screen", key: "py", value: {expr: "pointer.y"}}]
+        adjust: [{kind: "set_state", scope: "screen", key: "level", value: {expr: "clamp(screen.level + delta, 0, 10)"}}]
+      draw:
+        - {kind: "rect", x: 8, y: 98, width: "=max(0, w - 16) * screen.level / 10", height: 6, fill: "accent"}
+        - {kind: "line", points: [{x: 0, y: "=screen.py"}, {x: "=w", y: "=screen.py"}], width: 1, color: "#ffffff55"}
+        - {kind: "line", points: [{x: "=screen.px", y: 0}, {x: "=screen.px", y: 90}], width: 1, color: "#ffffff55"}
+        - {kind: "circle", x: "=screen.px", y: "=screen.py", radius: 9, fill: "#ef476f"}
+        - {kind: "text", x: 8, y: 16, text: "=concat('x ', fmt(screen.px, 0), '  y ', fmt(screen.py, 0), '  level ', fmt(screen.level, 0))", color: "current"}
+    - {id: "svg_label", kind: "text", text: "svg markup rendered as a canvas draw list (inert) and an interactive one", layout: {shrink: 0}}
+    - id: "picture"
+      kind: "svg"
+      a11y: {label: "Vector drawing"}
+      layout: {width: 160, height: 120, shrink: 0}
+      style: {background: "surface", radius: 6}
+      markup: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <rect x="6" y="6" width="88" height="88" rx="12" fill="#2d3a4f"/>
+          <circle cx="50" cy="50" r="30" fill="none" stroke="#3dd6c6" stroke-width="6"/>
+          <path d="M30 56 L46 70 L72 34" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="50,10 58,22 42,22" fill="#ef476f"/>
+        </svg>
+    - id: "tap"
+      kind: "svg"
+      a11y: {label: "Tap target"}
+      layout: {width: 160, height: 60, shrink: 0}
+      style: {background: "surface", radius: 6}
+      events:
+        activate: [{kind: "set_state", scope: "screen", key: "level", value: 0}]
+      markup: |
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60">
+          <rect x="4" y="4" width="152" height="52" rx="10" fill="#3d5a80"/>
+          <text x="80" y="36" text-anchor="middle" fill="#ffffff">Reset level</text>
+        </svg>
+    - {id: "lib_label", kind: "text", text: "Library components: badge, chip, progress_circular", layout: {shrink: 0}}
+    - id: "lib_row"
+      kind: "container"
+      layout: {direction: "row", gap: 12, align: "center", shrink: 0, height: 64}
+      children:
+        - {id: "lib_badge", kind: "badge", value: "3"}
+        - {id: "lib_chip", kind: "chip", text: "PLA"}
+        - {id: "lib_progress", kind: "progress_circular", value: 62, min: 0, max: 100, a11y: {label: "Print progress"}}

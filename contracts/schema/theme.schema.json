@@ -31,7 +31,8 @@
         "type": "string",
         "pattern": "^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$"
       },
-      "maxProperties": 256
+      "maxProperties": 256,
+      "description": "Required: background surface foreground accent error disabled. Optional tokens with defined fallbacks: surface_variant outline on_accent success warning info heat_cold heat_hot grid axis_x axis_y axis_z axis_e overlay scrim."
     },
     "text": {
       "type": "object",
@@ -166,6 +167,151 @@
         "type": "number",
         "minimum": 0,
         "maximum": 4096
+      }
+    },
+    "components": {
+      "type": "object",
+      "description": "components-v0.1 section 6: per-kind part overrides. Order of precedence: node style, theme.components.<kind>.<part> (with variants.<variant>), registry default, core colors.",
+      "maxProperties": 256,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "maxProperties": 32,
+        "propertyNames": {
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "background": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+            },
+            "foreground": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+            },
+            "border_color": {
+              "type": "string",
+              "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+            },
+            "border_width": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 4096
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                }
+              ]
+            },
+            "radius": {
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 4096
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                }
+              ]
+            },
+            "text_role": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$"
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "variants": {
+              "type": "object",
+              "maxProperties": 64,
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]{0,39}$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "background": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "foreground": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "border_color": {
+                    "type": "string",
+                    "pattern": "^(?:#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?|[a-z][a-z0-9_]{0,39})$"
+                  },
+                  "border_width": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 4096
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                      }
+                    ]
+                  },
+                  "radius": {
+                    "oneOf": [
+                      {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 4096
+                      },
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                      }
+                    ]
+                  },
+                  "text_role": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                  },
+                  "opacity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "ramps": {
+      "type": "object",
+      "description": "Named color ramps sampled by the ramp(name, t) expression function; literal hex stops only.",
+      "maxProperties": 32,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,39}$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 64,
+        "items": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?$"
+        }
       }
     }
   },

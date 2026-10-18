@@ -25,6 +25,11 @@ export function validate_config(config: MachineConfig): Result<void> {
     if (!/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/.test(output.id) || profile.units[output.id] !== output.unit || !dialect || !Number.isFinite(output.min) || !Number.isFinite(output.max) || output.min < 0 || output.min > output.max || output.max > dialect.ceiling) return failure('invalid_profile','Output needs an evidenced module mapping, compatible unit and bounded explicit range');
   }
   if (profile.output_map && new Set(profile.output_map.map(output=>output.write.on_code)).size !== profile.output_map.length) return failure('invalid_profile','Output commands overlap without an evidenced selector');
+  for (const [target,range] of Object.entries(profile.override_limits ?? {})) {
+    if (!['feed','speed','flow'].includes(target) || !range || typeof range !== 'object' || Array.isArray(range)) return failure('invalid_profile','Override limits name feed, speed or flow only');
+    const {min,max} = range as {min?:number;max?:number};
+    if (min !== undefined && (!Number.isFinite(min) || min < 1 || min > 1000) || max !== undefined && (!Number.isFinite(max) || max < 1 || max > 1000) || (min ?? 10) > (max ?? 200)) return failure('invalid_profile','Override limits must satisfy 1 <= min <= max <= 1000');
+  }
   if (profile.axis_limits && Object.keys(profile.axis_limits).length > resource.max_axes) return failure('invalid_profile','Axis limit map exceeds bound');
   for (const [id,range] of Object.entries(profile.axis_limits ?? {})) {
     if (!(id in profile.axis_map) || Object.values(range).some(value=>!Number.isFinite(value) || Math.abs(value) > 1e9) || range.min !== undefined && range.max !== undefined && range.min > range.max || range.max_feed_rate !== undefined && range.max_feed_rate <= 0) return failure('invalid_profile','Axis range requires a configured axis and ordered finite bounds');

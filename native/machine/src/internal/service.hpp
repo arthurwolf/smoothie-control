@@ -49,10 +49,14 @@ public:
  std::optional<std::string> due(std::uint64_t now,std::uint64_t interval,const std::vector<std::string>& queries);
  void reset(std::uint64_t now){last_poll_=now;cursor_=0;}
 };
+struct LabelField {JsonValue value;std::uint64_t observed_at=0;Validity validity=Validity::known;};
 class TelemetryStore {
  MachineConfig config_;
+ void set_extra(const std::string&,double,const std::string&,std::uint64_t);
  Measurement coordinate(double,const std::string&,const std::string&,bool,std::uint64_t) const;
 public:
+ std::map<std::string,Measurement> extras;std::map<std::string,LabelField> labels;std::set<std::string> host_keys;std::vector<std::string> fan_order;
+ Result<void> host_observation(const JsonValue&,std::uint64_t);
  std::map<std::string,Measurement> machine_axes,homed,endstops,temperature_targets;std::optional<Measurement> job_total;std::optional<std::string> length_mode;std::optional<std::uint64_t> length_mode_at;
  MachineSnapshot snapshot;std::optional<std::uint64_t> status_observed_at;bool paused_by_service=false;
  explicit TelemetryStore(const MachineConfig&);

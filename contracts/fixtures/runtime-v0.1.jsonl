@@ -100,3 +100,127 @@
 {"id":"theme-blueprint-dark","op":"theme","input":"themes/blueprint-dark.yaml","want":"blueprint-dark"}
 {"id":"sha256-empty","op":"sha256","input":"","want":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
 {"id":"sha256-abc","op":"sha256","input":"abc","want":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}
+{"id":"binding-fn-ternary-true","op":"binding","input":"true ? 1 : 2","want":1}
+{"id":"binding-fn-ternary-false","op":"binding","input":"false ? 1 : 2","want":2}
+{"id":"binding-fn-ternary-lookup","op":"binding","input":"screen.x > 2 ? 'big' : 'small'","want":"big"}
+{"id":"binding-fn-ternary-nested-then","op":"binding","input":"true ? false ? 1 : 2 : 3","want":2}
+{"id":"binding-fn-ternary-right-assoc","op":"binding","input":"1 > 2 ? 10 : 2 > 1 ? 20 : 30","want":20}
+{"id":"binding-fn-ternary-lazy-branch","op":"binding","input":"false ? screen.missing : 1","want":1}
+{"id":"binding-fn-ternary-after-comparison","op":"binding","input":"1 + 1 > 1 ? 'a' : 'b'","want":"a"}
+{"id":"binding-fn-min-variadic","op":"binding","input":"min(3, 1, 2)","want":1}
+{"id":"binding-fn-max-variadic","op":"binding","input":"max(3, 1, 2)","want":3}
+{"id":"binding-fn-clamp-high","op":"binding","input":"clamp(15, 0, 10)","want":10}
+{"id":"binding-fn-clamp-low","op":"binding","input":"clamp(-5, 0, 10)","want":0}
+{"id":"binding-fn-abs","op":"binding","input":"abs(-2.5)","want":2.5}
+{"id":"binding-fn-floor-negative","op":"binding","input":"floor(-1.5)","want":-2}
+{"id":"binding-fn-ceil-negative","op":"binding","input":"ceil(-1.5)","want":-1}
+{"id":"binding-fn-trunc-negative","op":"binding","input":"trunc(-1.5)","want":-1}
+{"id":"binding-fn-round-half-up","op":"binding","input":"round(2.5)","want":3}
+{"id":"binding-fn-round-half-up-negative","op":"binding","input":"round(-2.5)","want":-2}
+{"id":"binding-fn-round-negative-zero","op":"binding","input":"round(-0.4)","want":0}
+{"id":"binding-fn-sign-negative","op":"binding","input":"sign(-3)","want":-1}
+{"id":"binding-fn-sign-zero","op":"binding","input":"sign(0)","want":0}
+{"id":"binding-fn-sqrt","op":"binding","input":"sqrt(16)","want":4}
+{"id":"binding-fn-pow-integer","op":"binding","input":"pow(2, 10)","want":1024}
+{"id":"binding-fn-pow-negative-exponent","op":"binding","input":"pow(2, -2)","want":0.25}
+{"id":"binding-fn-mod-floored-negative-dividend","op":"binding","input":"mod(-7, 3)","want":2}
+{"id":"binding-fn-mod-floored-negative-divisor","op":"binding","input":"mod(7, -3)","want":-2}
+{"id":"binding-fn-mix","op":"binding","input":"mix(10, 20, 0.25)","want":12.5}
+{"id":"binding-fn-map","op":"binding","input":"map(5, 0, 10, 100, 200)","want":150}
+{"id":"binding-fn-sin-30","op":"binding","input":"round(sin(30) * 1000)","want":500}
+{"id":"binding-fn-cos-60","op":"binding","input":"round(cos(60) * 1000)","want":500}
+{"id":"binding-fn-sin-90","op":"binding","input":"round(sin(90) * 1000)","want":1000}
+{"id":"binding-fn-cos-180","op":"binding","input":"round(cos(180) * 1000)","want":-1000}
+{"id":"binding-fn-sin-negative-90","op":"binding","input":"round(sin(-90) * 1000)","want":-1000}
+{"id":"binding-fn-tan-45","op":"binding","input":"round(tan(45) * 1000)","want":1000}
+{"id":"binding-fn-atan2-diagonal","op":"binding","input":"round(atan2(1, 1))","want":45}
+{"id":"binding-fn-atan2-up","op":"binding","input":"round(atan2(1, 0))","want":90}
+{"id":"binding-fn-atan2-third-quadrant","op":"binding","input":"round(atan2(-1, -1))","want":-135}
+{"id":"binding-fn-atan2-origin","op":"binding","input":"atan2(0, 0)","want":0}
+{"id":"binding-fn-pi-scaled","op":"binding","input":"round(pi() * 1000)","want":3142}
+{"id":"binding-fn-len-text-code-points","op":"binding","input":"len('héllo')","want":5}
+{"id":"binding-fn-concat-mixed","op":"binding","input":"concat('a', 1, true)","want":"a1true"}
+{"id":"binding-fn-fmt-precision","op":"binding","input":"fmt(3.14159, 2)","want":"3.14"}
+{"id":"binding-fn-fmt-padded","op":"binding","input":"fmt(2, 3)","want":"2.000"}
+{"id":"binding-fn-fmt-boolean","op":"binding","input":"fmt(true)","want":"true"}
+{"id":"binding-fn-at-text","op":"binding","input":"at('abc', 1)","want":"b"}
+{"id":"binding-fn-neg-function","op":"binding","input":"-pow(2, 3)","want":-8}
+{"id":"binding-fn-unknown-ternary-unknown-condition-null","op":"binding","input":"null ? 1 : 2","error":"unknown"}
+{"id":"binding-fn-unknown-ternary-condition-not-boolean","op":"binding","input":"1 ? 2 : 3","error":"unknown"}
+{"id":"binding-fn-unknown-ternary-unknown-taken-branch","op":"binding","input":"true ? screen.missing : 1","error":"unknown"}
+{"id":"binding-fn-unknown-clamp-inverted-bounds","op":"binding","input":"clamp(5, 10, 0)","error":"unknown"}
+{"id":"binding-fn-unknown-sqrt-negative","op":"binding","input":"sqrt(-1)","error":"unknown"}
+{"id":"binding-fn-unknown-pow-zero-negative","op":"binding","input":"pow(0, -1)","error":"unknown"}
+{"id":"binding-fn-unknown-pow-fractional-exponent","op":"binding","input":"pow(2, 0.5)","error":"unknown"}
+{"id":"binding-fn-unknown-pow-exponent-over-64","op":"binding","input":"pow(2, 65)","error":"unknown"}
+{"id":"binding-fn-unknown-mod-zero","op":"binding","input":"mod(7, 0)","error":"unknown"}
+{"id":"binding-fn-unknown-map-equal-bounds","op":"binding","input":"map(5, 1, 1, 0, 1)","error":"unknown"}
+{"id":"binding-fn-unknown-tan-90","op":"binding","input":"tan(90)","error":"unknown"}
+{"id":"binding-fn-unknown-fmt-precision-over-6","op":"binding","input":"fmt(1, 7)","error":"unknown"}
+{"id":"binding-fn-unknown-at-out-of-range","op":"binding","input":"at('abc', 3)","error":"unknown"}
+{"id":"binding-fn-unknown-abs-text","op":"binding","input":"abs('x')","error":"unknown"}
+{"id":"binding-fn-color-in-data-scope","op":"binding","input":"color('#FF0000')","want":"#ff0000"}
+{"id":"binding-fn-reject-min-one-argument","op":"binding","input":"min(1)","error":"invalid_binding"}
+{"id":"binding-fn-reject-max-no-arguments","op":"binding","input":"max()","error":"invalid_binding"}
+{"id":"binding-fn-reject-clamp-two-arguments","op":"binding","input":"clamp(1, 2)","error":"invalid_binding"}
+{"id":"binding-fn-reject-draw-identifier-in-data-scope","op":"binding","input":"w","error":"invalid_binding"}
+{"id":"binding-fn-reject-draw-root-in-data-scope","op":"binding","input":"theme.colors.accent","error":"invalid_binding"}
+{"id":"binding-fn-reject-pointer-in-data-scope","op":"binding","input":"pointer.x","error":"invalid_binding"}
+{"id":"binding-w6-substr-basic","op":"binding","input":"substr('hello', 1, 3)","want":"ell"}
+{"id":"binding-w6-substr-unicode-scalar","op":"binding","input":"substr('héllo', 1, 2)","want":"él"}
+{"id":"binding-w6-substr-past-end","op":"binding","input":"substr('abc', 5)","want":""}
+{"id":"binding-w6-substr-no-length","op":"binding","input":"substr('abc', 1)","want":"bc"}
+{"id":"binding-w6-split-join","op":"binding","input":"join(split('a,b,c', ','), '-')","want":"a-b-c"}
+{"id":"binding-w6-split-member","op":"binding","input":"split('a,b,c', ',').1","want":"b"}
+{"id":"binding-w6-split-len","op":"binding","input":"len(split('a,b,c', ','))","want":3}
+{"id":"binding-w6-split-empty-fields","op":"binding","input":"len(split('a,,b', ','))","want":3}
+{"id":"binding-w6-split-empty-text","op":"binding","input":"len(split('', ','))","want":1}
+{"id":"binding-w6-join-default-separator","op":"binding","input":"join(split('a,b', ','))","want":"ab"}
+{"id":"binding-w6-contains-true","op":"binding","input":"contains('abc', 'b')","want":true}
+{"id":"binding-w6-contains-false","op":"binding","input":"contains('abc', 'z')","want":false}
+{"id":"binding-w6-lower-ascii","op":"binding","input":"lower('ABC')","want":"abc"}
+{"id":"binding-w6-upper-ascii-only","op":"binding","input":"upper('abcé')","want":"ABCé"}
+{"id":"binding-w6-coalesce-missing","op":"binding","input":"screen.missing ?? 5","want":5}
+{"id":"binding-w6-coalesce-chain","op":"binding","input":"screen.missing ?? screen.other ?? 7","want":7}
+{"id":"binding-w6-coalesce-present","op":"binding","input":"screen.x ?? 1","want":3}
+{"id":"binding-w6-coalesce-zero-is-known","op":"binding","input":"0 ?? 5","want":0}
+{"id":"binding-w6-coalesce-empty-text-is-known","op":"binding","input":"'' ?? 5","want":""}
+{"id":"binding-w6-coalesce-low-precedence","op":"binding","input":"screen.missing ?? screen.x + 1","want":4}
+{"id":"binding-w6-newline-escape","op":"binding","input":"'a\\nb'","want":"a\nb"}
+{"id":"binding-w6-newline-len","op":"binding","input":"len('a\\nb')","want":3}
+{"id":"binding-w6-split-empty-separator","op":"binding","input":"split('abc', '')","error":"unknown"}
+{"id":"binding-w6-substr-negative-start","op":"binding","input":"substr('abc', -1)","error":"unknown"}
+{"id":"binding-w6-sum-of-scalar","op":"binding","input":"sum(5)","error":"unknown"}
+{"id":"settings-decode-literal","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"display.brightness\",\"value\":80}]}}]}}","want":"s"}
+{"id":"settings-decode-null-literal","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi.password\",\"value\":null}]}}]}}","want":"s"}
+{"id":"settings-decode-value-expr","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi.ssid\",\"value_expr\":\"screen.draft_ssid\"}]}}]}}","want":"s"}
+{"id":"settings-decode-value-expr-object","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi.ssid\",\"value\":{\"expr\":\"screen.draft_ssid\"}}]}}]}}","want":"s"}
+{"id":"settings-decode-single-segment-key","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"volume\",\"value\":3}]}}]}}","want":"s"}
+{"id":"settings-decode-guarded","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi.enabled\",\"value\":true,\"if\":\"screen.ready\"}]}}]}}","want":"s"}
+{"id":"settings-reject-key-uppercase","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"Wifi.ssid\",\"value\":1}]}}]}}","error":"invalid"}
+{"id":"settings-reject-key-empty-segment","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi..ssid\",\"value\":1}]}}]}}","error":"invalid"}
+{"id":"settings-reject-key-leading-digit","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"1wifi.ssid\",\"value\":1}]}}]}}","error":"invalid"}
+{"id":"settings-reject-key-trailing-dot","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi.\",\"value\":1}]}}]}}","error":"invalid"}
+{"id":"settings-reject-key-hyphen","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi-x.ssid\",\"value\":1}]}}]}}","error":"invalid"}
+{"id":"settings-reject-key-empty","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"\",\"value\":1}]}}]}}","error":"invalid"}
+{"id":"settings-reject-key-missing","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"value\":1}]}}]}}","error":"invalid"}
+{"id":"settings-reject-key-too-many-segments","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"a.b.c.d.e.f.g.h.i\",\"value\":1}]}}]}}","error":"invalid"}
+{"id":"settings-reject-key-too-long","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"value\":1}]}}]}}","error":"invalid"}
+{"id":"settings-reject-no-value","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi.ssid\"}]}}]}}","error":"invalid"}
+{"id":"settings-reject-value-and-expr","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi.ssid\",\"value\":1,\"value_expr\":\"screen.x\"}]}}]}}","error":"invalid"}
+{"id":"settings-reject-unknown-field","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi.ssid\",\"value\":1,\"scope\":\"screen\"}]}}]}}","error":"invalid"}
+{"id":"settings-reject-value-expr-not-string","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"b\",\"kind\":\"button\",\"text\":\"Go\",\"events\":{\"activate\":[{\"kind\":\"set_setting\",\"key\":\"wifi.ssid\",\"value_expr\":5}]}}]}}","error":"invalid"}
+{"id":"settings-text-input-secret","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"text_input\",\"secret\":true,\"charset\":\"password\",\"max_length\":63}]}}","want":"s"}
+{"id":"settings-text-input-charset-text","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"text_input\",\"charset\":\"text\"}]}}","want":"s"}
+{"id":"settings-text-input-charset-ssid","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"text_input\",\"charset\":\"ssid\"}]}}","want":"s"}
+{"id":"settings-text-input-charset-password","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"text_input\",\"charset\":\"password\"}]}}","want":"s"}
+{"id":"settings-text-input-charset-hostname","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"text_input\",\"charset\":\"hostname\"}]}}","want":"s"}
+{"id":"settings-text-input-charset-number","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"text_input\",\"charset\":\"number\"}]}}","want":"s"}
+{"id":"settings-text-input-charset-unknown","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"text_input\",\"charset\":\"emoji\"}]}}","error":"invalid"}
+{"id":"settings-text-input-secret-not-boolean","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"text_input\",\"secret\":\"yes\"}]}}","error":"invalid"}
+{"id":"settings-secret-on-button","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"button\",\"text\":\"x\",\"secret\":true}]}}","error":"invalid"}
+{"id":"settings-charset-on-number-input","op":"screen","input":"{\"schema_version\":\"0.1\",\"id\":\"s\",\"root\":{\"id\":\"root\",\"kind\":\"container\",\"children\":[{\"id\":\"t\",\"kind\":\"number_input\",\"charset\":\"number\"}]}}","error":"invalid"}
+{"id":"settings-flow-optimistic-and-host-root","op":"settings_flow","input":"{\"screen\":\"{\\\"schema_version\\\":\\\"0.1\\\",\\\"id\\\":\\\"flow\\\",\\\"root\\\":{\\\"id\\\":\\\"root\\\",\\\"kind\\\":\\\"container\\\",\\\"children\\\":[{\\\"id\\\":\\\"brightness\\\",\\\"kind\\\":\\\"value\\\",\\\"bindings\\\":{\\\"value\\\":\\\"settings.display.brightness\\\"}},{\\\"id\\\":\\\"state\\\",\\\"kind\\\":\\\"value\\\",\\\"bindings\\\":{\\\"value\\\":\\\"network.state\\\"}},{\\\"id\\\":\\\"signal\\\",\\\"kind\\\":\\\"value\\\",\\\"bindings\\\":{\\\"value\\\":\\\"network.rssi\\\"}},{\\\"id\\\":\\\"online\\\",\\\"kind\\\":\\\"value\\\",\\\"bindings\\\":{\\\"value\\\":\\\"live.status\\\"}},{\\\"id\\\":\\\"b\\\",\\\"kind\\\":\\\"button\\\",\\\"text\\\":\\\"Go\\\",\\\"events\\\":{\\\"activate\\\":[{\\\"kind\\\":\\\"set_setting\\\",\\\"key\\\":\\\"display.brightness\\\",\\\"value\\\":80}]}}]},\\\"initial_focus\\\":\\\"b\\\"}\",\"steps\":[{\"host_root\":\"settings\",\"value\":{\"display\":{\"brightness\":40}}},{\"activate\":true},{\"host_root\":\"settings\",\"value\":{\"display\":{\"brightness\":50}},\"rejected\":[{\"key\":\"display.brightness\",\"message\":\"out of range 5..100\"}]},{\"host_root\":\"network\",\"value\":{\"state\":\"connected\",\"rssi\":-61}},{\"host_root\":\"live\",\"value\":{\"status\":\"ok\"}},{\"host_root\":\"network\",\"value\":{}},{\"host_root\":\"bogus\",\"value\":{}},{\"host_root\":\"settings\",\"value\":[1,2]}]}","want":[{"effects":[],"texts":{"root":null,"brightness":"40","state":"Unknown","signal":"Unknown","online":"Unknown","b":"Go"},"unknown":["state","signal","online"]},{"effects":[{"kind":"setting_write","key":"display.brightness","value":80}],"texts":{"root":null,"brightness":"80","state":"Unknown","signal":"Unknown","online":"Unknown","b":"Go"},"unknown":["state","signal","online"]},{"effects":[{"kind":"diagnostic","code":"setting_rejected","message":"display.brightness: out of range 5..100"}],"texts":{"root":null,"brightness":"50","state":"Unknown","signal":"Unknown","online":"Unknown","b":"Go"},"unknown":["state","signal","online"]},{"effects":[],"texts":{"root":null,"brightness":"50","state":"connected","signal":"-61","online":"Unknown","b":"Go"},"unknown":["online"]},{"effects":[],"texts":{"root":null,"brightness":"50","state":"connected","signal":"-61","online":"ok","b":"Go"},"unknown":[]},{"effects":[],"texts":{"root":null,"brightness":"50","state":"Unknown","signal":"Unknown","online":"ok","b":"Go"},"unknown":["state","signal"]},{"error":"invalid_content"},{"error":"invalid_content"}]}
+{"id":"settings-flow-value-expr-and-nested-write","op":"settings_flow","input":"{\"screen\":\"{\\\"schema_version\\\":\\\"0.1\\\",\\\"id\\\":\\\"flow\\\",\\\"root\\\":{\\\"id\\\":\\\"root\\\",\\\"kind\\\":\\\"container\\\",\\\"children\\\":[{\\\"id\\\":\\\"ssid\\\",\\\"kind\\\":\\\"value\\\",\\\"bindings\\\":{\\\"value\\\":\\\"settings.wifi.ssid\\\"}},{\\\"id\\\":\\\"count\\\",\\\"kind\\\":\\\"value\\\",\\\"bindings\\\":{\\\"value\\\":\\\"settings.display.brightness\\\"}},{\\\"id\\\":\\\"enabled\\\",\\\"kind\\\":\\\"value\\\",\\\"bindings\\\":{\\\"value\\\":\\\"settings.wifi.enabled\\\"}},{\\\"id\\\":\\\"b\\\",\\\"kind\\\":\\\"button\\\",\\\"text\\\":\\\"Go\\\",\\\"events\\\":{\\\"activate\\\":[{\\\"kind\\\":\\\"set_setting\\\",\\\"key\\\":\\\"display.brightness\\\",\\\"value_expr\\\":\\\"screen.count + 1\\\"},{\\\"kind\\\":\\\"set_setting\\\",\\\"key\\\":\\\"wifi.ssid\\\",\\\"value\\\":{\\\"expr\\\":\\\"screen.name\\\"}},{\\\"kind\\\":\\\"set_setting\\\",\\\"key\\\":\\\"wifi.enabled\\\",\\\"value\\\":true},{\\\"kind\\\":\\\"set_setting\\\",\\\"key\\\":\\\"wifi.password\\\",\\\"value_expr\\\":\\\"screen.missing\\\"},{\\\"kind\\\":\\\"set_setting\\\",\\\"key\\\":\\\"wifi.ssid\\\",\\\"value\\\":\\\"kept\\\",\\\"if\\\":\\\"screen.count > 100\\\"}]}}]},\\\"initial_focus\\\":\\\"b\\\",\\\"state_defaults\\\":{\\\"count\\\":4,\\\"name\\\":\\\"home\\\"}}\",\"steps\":[{\"activate\":true},{\"host_root\":\"settings\",\"value\":{\"wifi\":{\"ssid\":\"work\",\"enabled\":false},\"display\":{\"brightness\":7}}}]}","want":[{"effects":[{"kind":"setting_write","key":"display.brightness","value":5},{"kind":"setting_write","key":"wifi.ssid","value":"home"},{"kind":"setting_write","key":"wifi.enabled","value":true},{"kind":"diagnostic","code":"unknown_value","message":"Action skipped: Missing screen.missing"}],"texts":{"root":null,"ssid":"home","count":"5","enabled":"true","b":"Go"},"unknown":[]},{"effects":[],"texts":{"root":null,"ssid":"work","count":"7","enabled":"false","b":"Go"},"unknown":[]}]}
+{"id":"settings-flow-nested-binding-read","op":"settings_flow","input":"{\"screen\":\"{\\\"schema_version\\\":\\\"0.1\\\",\\\"id\\\":\\\"flow\\\",\\\"root\\\":{\\\"id\\\":\\\"root\\\",\\\"kind\\\":\\\"container\\\",\\\"children\\\":[{\\\"id\\\":\\\"x\\\",\\\"kind\\\":\\\"value\\\",\\\"bindings\\\":{\\\"value\\\":\\\"settings.a.b\\\"}}]}}\",\"steps\":[{\"host_root\":\"settings\",\"value\":{\"a\":{\"b\":1}}}]}","want":[{"effects":[],"texts":{"root":null,"x":"1"},"unknown":[]}]}
+{"id":"settings-flow-toggle-flips-every-activation","op":"settings_flow","input":"{\"screen\":\"{\\\"schema_version\\\":\\\"0.1\\\",\\\"id\\\":\\\"flow\\\",\\\"initial_focus\\\":\\\"t\\\",\\\"root\\\":{\\\"id\\\":\\\"root\\\",\\\"kind\\\":\\\"container\\\",\\\"children\\\":[{\\\"id\\\":\\\"t\\\",\\\"kind\\\":\\\"toggle\\\",\\\"text\\\":\\\"Wi-Fi\\\",\\\"bindings\\\":{\\\"value\\\":\\\"settings.wifi.enabled\\\"},\\\"events\\\":{\\\"change\\\":[{\\\"kind\\\":\\\"set_setting\\\",\\\"key\\\":\\\"wifi.enabled\\\",\\\"value_expr\\\":\\\"screen.draft_t\\\"}]}},{\\\"id\\\":\\\"shown\\\",\\\"kind\\\":\\\"value\\\",\\\"bindings\\\":{\\\"value\\\":\\\"settings.wifi.enabled\\\"}}]}}\",\"steps\":[{\"host_root\":\"settings\",\"value\":{\"wifi\":{\"enabled\":false}}},{\"activate\":true},{\"activate\":true},{\"activate\":true},{\"activate\":true}]}","want":[{"effects":[],"texts":{"root":null,"t":"Wi-Fi","shown":"false"},"unknown":[]},{"effects":[{"kind":"setting_write","key":"wifi.enabled","value":true}],"texts":{"root":null,"t":"Wi-Fi","shown":"true"},"unknown":[]},{"effects":[{"kind":"setting_write","key":"wifi.enabled","value":false}],"texts":{"root":null,"t":"Wi-Fi","shown":"false"},"unknown":[]},{"effects":[{"kind":"setting_write","key":"wifi.enabled","value":true}],"texts":{"root":null,"t":"Wi-Fi","shown":"true"},"unknown":[]},{"effects":[{"kind":"setting_write","key":"wifi.enabled","value":false}],"texts":{"root":null,"t":"Wi-Fi","shown":"false"},"unknown":[]}]}

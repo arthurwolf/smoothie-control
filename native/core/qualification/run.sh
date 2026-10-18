@@ -12,15 +12,21 @@ build=$(mktemp -d "$root/.core-qualification-build.XXXXXX")
 trap 'rm -rf -- "$build" "$root/node_modules"' EXIT
 status=0
 g++ --version
-flags=(-std=c++17 -g -O1 -Wall -Wextra -Wpedantic -Icontracts/native/include -Inative/core/include -Inative/core/src)
+flags=(-std=c++17 -g -O1 -Wall -Wextra -Wpedantic -ffp-contract=off -Icontracts/native/include -Inative/core/include -Inative/core/src)
 if [[ "${SC_SANITIZE:-OFF}" == ON ]]; then
   flags+=(-fsanitize=address,undefined -fno-omit-frame-pointer)
 fi
 # The VM admits GCC directly; CMake is an optional embedding tool, not a test prerequisite.
-g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/package_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/trace.cpp -o "$build/sc_core_conformance"
+g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/package_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp -o "$build/sc_core_conformance"
 cp "$build/sc_core_conformance" qualification-output/sc_core_conformance
 if qualification-output/sc_core_conformance "$root"; then
   echo 'Native shared-runtime tests passed'
+else
+  status=$?
+fi
+g++ "${flags[@]}" native/core/src/*.cpp native/core/qualification/latency_probe.cpp -o "$build/sc_latency_probe"
+if "$build/sc_latency_probe"; then
+  echo 'Native static idle ticks allocate zero times'
 else
   status=$?
 fi

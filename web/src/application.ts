@@ -1,11 +1,13 @@
 import { create_browser_application, directory_source, type DirectoryHandle, type PackageSource, BrowserDatabase, PackageRepository, DEFAULT_PACKAGE_LIMITS, capability_inventory, type BrowserApplication, type BrowserTransportEnvironment, type SerialFacade } from '@smoothie-control/browser-platform';
-import { DEFAULT_LIMITS, type Result, type ThemeTokens } from '@smoothie-control/contracts';
+import { COMPONENT_REGISTRY, DEFAULT_LIMITS, type Limits, type Result, type ThemeTokens } from '@smoothie-control/contracts';
 import { decode_theme } from '@smoothie-control/core';
 import material_dark from '../../themes/material-dark.yaml?raw';
 import light from '../../themes/light.yaml?raw';
 import cyberpunk from '../../themes/cyberpunk-dark.yaml?raw';
 import blueprint from '../../themes/blueprint-dark.yaml?raw';
 const theme_sources={light,'material-dark':material_dark,'cyberpunk-dark':cyberpunk,'blueprint-dark':blueprint};
+/** Browser engine limits: scroll-more indicators blip at 2 Hz and request min(20, max_animation_fps) fps (controls-and-indicators-v0.1 section 5), so the default of 10 is raised to 20. */
+export const BROWSER_LIMITS:Limits={...DEFAULT_LIMITS,max_animation_fps:20};
 /** Theme assets are canonical token dictionaries, never authored product screens. */
 export function read_theme(name:keyof typeof theme_sources):Result<ThemeTokens>{return decode_theme(new TextEncoder().encode(theme_sources[name]),DEFAULT_LIMITS);}
 /** Concrete browser facades are created here; domain services receive no globals. */
@@ -16,7 +18,7 @@ export function make_application():Result<BrowserApplication>{
  const database=new BrowserDatabase('smoothie-control-v1',()=>window.dispatchEvent(new CustomEvent('smoothie-storage-blocked')));
  const repository=new PackageRepository(database,DEFAULT_PACKAGE_LIMITS,window.crypto);
  const now_ms=():number=>Math.max(0,Math.floor(window.performance.now()));
- return create_browser_application({window,document,now_ms,crypto:window.crypto,environment,database,repository,limits:DEFAULT_LIMITS,package_limits:DEFAULT_PACKAGE_LIMITS,
+ return create_browser_application({window,document,now_ms,crypto:window.crypto,environment,database,repository,registry:COMPONENT_REGISTRY,limits:BROWSER_LIMITS,package_limits:DEFAULT_PACKAGE_LIMITS,
   transport_limits:{max_receive_bytes:65536,max_write_bytes:4096,max_queue_depth:32,connect_timeout_ms:15000,read_timeout_ms:15000,write_timeout_ms:15000,max_receive_work_per_turn:16384},
   plugin_config:{limits:{max_module_bytes:524288,max_memory_pages:32,max_stack_bytes:32768,max_guest_calls:8,max_event_bytes:16384,max_queue_depth:32,max_handles:64,max_asset_bytes:1024,max_scene_nodes:256,execution_timeout_ms:1000},capability_policy:{scene:true,navigation:true,dialogs:true,state:true,sound:true,assets:true,'machine.observe':true,'machine.connection':false,'machine.movement':true,'machine.homing':true,'machine.output':true,'machine.job':true,'machine.console':true},engine_options:{allow_untrusted:true,hard_interrupt_available:true}},
   plugin_worker_url:new URL('../../packages/plugins/src/browser/worker_entry.ts',import.meta.url),

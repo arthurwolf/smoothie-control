@@ -38,10 +38,17 @@ else
  printf '%s\n' 'Browser verification skipped because production build failed.' > browser-runtime.log
 fi
 cat browser-runtime.log
+demo_status=0
+if test "$build_status" -eq 0; then bun web/scripts/qualify-demo.ts > demo-runtime.log 2>&1 || demo_status=$?; else demo_status=125; fi
+cat demo-runtime.log
+design_status=0
+if test "$build_status" -eq 0; then bun web/scripts/qualify-design.ts > design-runtime.log 2>&1 || design_status=$?; else design_status=125; fi
+cat design-runtime.log
 mkdir "$source_root/qualification-output"
-cp browser-tests.log browser-types.log browser-test-types.log browser-tools-types.log browser-build.log browser-runtime.log bun.lock "$source_root/qualification-output/"
-for artifact in browser-desktop.png browser-narrow.png browser-failure.png browser-failure.html; do if test -f "$artifact"; then cp "$artifact" "$source_root/qualification-output/"; fi; done
+cp design-runtime.log demo-runtime.log browser-tests.log browser-types.log browser-test-types.log browser-tools-types.log browser-build.log browser-runtime.log bun.lock "$source_root/qualification-output/"
+for artifact in browser-desktop.png browser-narrow.png browser-failure.png browser-failure.html demo-1440.png demo-390.png demo-failure.html demo-failure.png demo-home-1440.png demo-home-390.png; do if test -f "$artifact"; then cp "$artifact" "$source_root/qualification-output/"; fi; done
+for artifact in design-*.png design-failure.html; do if test -f "$artifact"; then cp "$artifact" "$source_root/qualification-output/"; fi; done
 if test -d web/dist; then cp -R web/dist "$source_root/qualification-output/dist"; fi
-printf '{"tests_exit":%s,"types_exit":%s,"build_exit":%s,"browser_exit":%s,"test_types_exit":%s,"tools_types_exit":%s}\n' "$test_status" "$check_status" "$build_status" "$browser_status" "$test_types_status" "$tools_types_status" > "$source_root/qualification-output/result.json"
+printf '{"design_exit":%s,"demo_exit":%s,"tests_exit":%s,"types_exit":%s,"build_exit":%s,"browser_exit":%s,"test_types_exit":%s,"tools_types_exit":%s}\n' "$design_status" "$demo_status" "$test_status" "$check_status" "$build_status" "$browser_status" "$test_types_status" "$tools_types_status" > "$source_root/qualification-output/result.json"
 # Preserve diagnostic artifacts even if a qualification stage failed. The result
 # file, rather than this wrapper's transport status, is the qualification verdict.

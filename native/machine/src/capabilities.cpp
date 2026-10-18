@@ -7,6 +7,9 @@ std::map<std::string,bool> effective_capabilities(const MachineProfile& profile)
   result["home"]=result["home"]&&!profile.axis_map.empty()&&profile.capabilities.count("protocol.grbl_mode");
   bool linear=false;for(const auto& axis:profile.axis_map){auto unit=profile.units.find(axis.first);linear=linear||(unit!=profile.units.end()&&unit->second=="mm");}result["jog"]=result["jog"]&&linear;
   bool mapped=false;for(const auto& output:profile.output_map)mapped=mapped||output_dialect(profile,output).has_value();result["set_output"]=result["set_output"]&&mapped;
+  for(const auto* target:{"feed","speed","flow"}){const auto key=std::string("override.")+target;if(profile.capabilities.count(key))result[key]=result["override"]&&capability(profile,key);}
+  if(profile.capabilities.count("babystep.during_job"))result["babystep.during_job"]=result["babystep"]&&capability(profile,"babystep.during_job");
+  bool has_z=false;for(const auto& axis:profile.axis_map)has_z=has_z||axis.second=="Z";result["z_offset"]=result["z_offset"]&&has_z;
   auto mode=profile.capabilities.find("protocol.grbl_mode");if(profile.firmware_generation==MachineProfile::Generation::v2&&(mode==profile.capabilities.end()||mode->second))result["job.list"]=false;
  }return result;
 }

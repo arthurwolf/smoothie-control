@@ -47,6 +47,11 @@ Result<void> validate_config(const MachineConfig& config){
  for(const auto& output:p.output_map){const auto dialect=output_dialect(p,output);auto unit=p.units.find(output.id);
   if(!identity(output.id,64)||!((output.id[0]>='A'&&output.id[0]<='Z')||(output.id[0]>='a'&&output.id[0]<='z'))||!output_ids.insert(output.id).second||!output_codes.insert(output.write.on_code).second||unit==p.units.end()||unit->second!=output.unit||!dialect||!std::isfinite(output.min)||!std::isfinite(output.max)||output.min<0||output.min>output.max||output.max>dialect->ceiling)return Result<void>::failure(error("invalid_profile","Output mapping, unit or explicit range invalid"));
  }
+ for(const auto& limit:p.override_limits){
+  if(limit.first!="feed"&&limit.first!="speed"&&limit.first!="flow")return Result<void>::failure(error("invalid_profile","Override limits name feed, speed or flow only"));
+  const auto minimum=limit.second.min.value_or(10),maximum=limit.second.max.value_or(200);
+  if(!std::isfinite(minimum)||!std::isfinite(maximum)||minimum<1||maximum>1000||minimum>maximum)return Result<void>::failure(error("invalid_profile","Override limits must satisfy 1 <= min <= max <= 1000"));
+ }
  if(p.axis_limits.size()>resource.max_axes)return Result<void>::failure(error("invalid_profile","Axis limit map exceeds bound"));
  for(const auto& range:p.axis_limits){if(!p.axis_map.count(range.first))return Result<void>::failure(error("invalid_profile","Axis limit needs configured identity"));const std::optional<double> values[]={range.second.min,range.second.max,range.second.max_feed_rate};for(const auto& v:values)if(v&&(!std::isfinite(*v)||std::abs(*v)>1e9))return Result<void>::failure(error("invalid_profile","Axis range must be finite"));if((range.second.min&&range.second.max&&*range.second.min>*range.second.max)||(range.second.max_feed_rate&&*range.second.max_feed_rate<=0))return Result<void>::failure(error("invalid_profile","Axis range order or feed invalid"));}
  if(resource.max_line>l.max_receive_bytes||resource.max_effects<l.max_queue_depth+8||resource.max_fields<p.axis_map.size())return Result<void>::failure(error("invalid_profile","Insufficient reserved resource capacity"));

@@ -1,6 +1,7 @@
 import type { OperationSpec } from './profile_types';
 /** Registry is generation-pinned in profile files; capabilities additionally require host configuration. */
 export const supported_operations: readonly OperationSpec[] = Object.freeze([
+  {kind:'machine_config',capability:'query.machine_config',mutating:false,evidence:'SimpleShell::cat_command -d 0 / CommandShell::cat_cmd -d; Ctrl-Z EOF',meaning:'Advisory SD configuration hints; no capability discovery or physical identity proof'},
   {kind:'modal_state',capability:'query.modal_state',mutating:false,evidence:'SimpleShell $G / CommandShell grblDG_cmd',meaning:'Observed G20/G21 length mode; no mode mutation'},
   {kind:'status',capability:'query.status',mutating:false,evidence:'Robot::get_query_string; shell get status',meaning:'Parsed controller state observation'},
   {kind:'position',capability:'query.position',mutating:false,evidence:'Robot M114 default; work coordinates',meaning:'Parsed work-position observation'},
@@ -8,6 +9,7 @@ export const supported_operations: readonly OperationSpec[] = Object.freeze([
   {kind:'endstops',capability:'query.endstops',mutating:false,evidence:'Endstops M119',meaning:'Parsed endstop observation, not homing proof'},
   {kind:'homing',capability:'query.homing',mutating:false,evidence:'Endstops G28.6',meaning:'Explicit axis homing flags'},
   {kind:'job_progress',capability:'query.job_progress',mutating:false,evidence:'Player M27; progress_command -b',meaning:'Observed file byte position, not time remaining'},
+  {kind:'job_time',capability:'query.job_time',mutating:false,evidence:'Player progress_command (Player.cpp:362)',meaning:'Observed elapsed and estimated remaining seconds of the board-resident file'},
   {kind:'home',capability:'home',mutating:true,evidence:'Endstops G28.2 (GRBL home) or G28 (non-GRBL); $H excluded because it clears halt',meaning:'Controller accepted home command; no homed-state inference'},
   {kind:'jog',capability:'jog',mutating:true,evidence:'SimpleShell/CommandShell $J -r axis F; bounded noncontinuous relative delta',meaning:'Controller reply after handler; no independent physical position proof'},
   {kind:'set_output',capability:'set_output',mutating:true,evidence:'Configured Switch/Spindle/TemperatureControl command bindings',meaning:'Setter processed; measured output remains unchanged'},
@@ -18,5 +20,10 @@ export const supported_operations: readonly OperationSpec[] = Object.freeze([
   {kind:'job_resume',capability:'job.resume',mutating:true,evidence:'Player M24 after M25 only',meaning:'Paused feeder resumed; not M600 suspend recovery'},
   {kind:'job_cancel',capability:'job.cancel',mutating:true,evidence:'Player abort_command',meaning:'Board-resident file abort requested; heaters not guaranteed off'},
   {kind:'stop',capability:'stop',mutating:true,evidence:'Dispatcher M112/Kernel halt; ordered software command',meaning:'Best-effort software halt; no safety-rated or physical-stop claim'},
+  {kind:'set_override',capability:'override',mutating:true,evidence:'Robot M220 feed override (Robot.cpp:904); Extruder M221 flow (Extruder.cpp:314); Laser M221 power scale (Laser.cpp:198)',meaning:'Override percent accepted by the controller; the effective value is known only from later telemetry'},
+  {kind:'set_babystep',capability:'babystep',mutating:true,evidence:'Robot G43.2 incremental tool offset plus move, documented as the babystep mechanism (Robot.cpp:575-592)',meaning:'Offset step accepted; no physical position proof'},
+  {kind:'set_z_offset',capability:'z_offset',mutating:true,evidence:'Endstops M206 home offset (Endstops.cpp:1149); effective at next homing, not persisted without M500',meaning:'Home offset accepted; takes effect at the next homing cycle'},
+  {kind:'set_tool',capability:'tool',mutating:true,evidence:'ToolManager T<n> tool select',meaning:'Tool select accepted; no tool-presence proof'},
+  {kind:'set_work_offset',capability:'work_offset',mutating:true,evidence:'Robot G54-G59 select and G10 L20 P<n> zero (Robot.cpp:529,613)',meaning:'Work coordinate system command accepted; no position proof'},
   {kind:'console_command',capability:'console',mutating:true,evidence:'Serial console/shell single-line dispatcher',meaning:'Privileged command handler replied; command conservatively mutating'},
 ]);

@@ -1,6 +1,8 @@
 <template>
  <section class="tool-panel"><h2><IconFolder :size="20" aria-hidden="true"/>Package setup</h2>
   <p>Package files stay in this browser. Nothing connects to a machine on import.</p>
+  <Button :disabled="is_importing" @click="pick_demo">Load 3D printer demo</Button>
+  <p>The 30-screen demo uses local illustrative values and sends no machine commands.</p>
   <Button v-if="shell.snapshot?.capabilities.directory_picker" :disabled="is_importing" @click="pick_directory">Choose directory</Button>
   <label class="field">Package folder<input type="file" multiple webkitdirectory @change="pick_files"></label>
   <label class="field">Individual package files<input type="file" multiple @change="pick_files"></label>
@@ -19,7 +21,9 @@ import { IconFolder } from '@tabler/icons-vue';
 import { file_list_source, http_package_source, DEFAULT_PACKAGE_LIMITS } from '@smoothie-control/browser-platform';
 import { choose_directory_source } from '../application';
 import { use_shell } from '../stores/shell';
+import { printer_demo_source } from '../demo_package';
 const shell=use_shell();const package_url=ref('');const is_importing=computed(()=>shell.snapshot?.phase==='importing');
+async function pick_demo():Promise<void>{if(!shell.application)return;const source=printer_demo_source();if(!source.ok){shell.error=source.error.message;return;}await shell.perform(()=>shell.application!.select_package({kind:'source',source:source.value}),'Printer demo selected.');}
 async function pick_directory():Promise<void>{if(!shell.application)return;const source=await choose_directory_source();if(!source.ok){shell.error=source.error.message;return;}await shell.perform(()=>shell.application!.select_package({kind:'source',source:source.value}),'Package selected.');}
 function pick_files(event:Event):void{const input=event.target as HTMLInputElement;const files=Array.from(input.files??[]);input.value='';if(!files.length||!shell.application)return;const relative=files[0]?.webkitRelativePath??'';const prefix=relative.includes('/')?relative.slice(0,relative.indexOf('/')+1):'';const source=file_list_source(files,DEFAULT_PACKAGE_LIMITS,prefix);if(!source.ok){shell.error=source.error.message;return;}void shell.perform(()=>shell.application!.select_package({kind:'source',source:source.value}),'Package selected.').catch(()=>undefined);}
 function pick_url():void{if(!shell.application)return;try{const source=http_package_source({base:new URL(package_url.value),fetch:window.fetch.bind(window),origin:window.location.origin,max_ms:15000});if(!source.ok){shell.error=source.error.message;return;}void shell.perform(()=>shell.application!.select_package({kind:'source',source:source.value}),'Package selected.').catch(()=>undefined);}catch{shell.error='Enter an HTTP(S) directory URL ending in a slash.';}}

@@ -1,0 +1,34 @@
+import type { MachineInterfaceProfile, MachineProfile } from '@smoothie-control/contracts';
+
+/** Presentation hints only: never extend command grants or output mappings. */
+export function unknown_interface_profile(status: MachineInterfaceProfile['status'] = 'unknown', source = ''): MachineInterfaceProfile {
+  return {status,source,printer:false,cnc:false,laser:false,plotter:false,lathe:false,extruder:false,heated_bed:false,spindle:false,probe:false,fan:false,hotend_output:'',bed_output:'',fan_output:'',spindle_output:'',hotend_unit:'',bed_unit:'',fan_unit:'',spindle_unit:''};
+}
+/** Normalize the documented flat V1 and section/key V2 configuration syntax. Raw configuration is never exported. */
+export function parse_interface_profile(text: string, profile: MachineProfile, source: string): MachineInterfaceProfile {
+  const values = new Map<string,string>(); let section = ''; let malformed = false;
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/[;#].*$/, '').trim();
+    if (!line || line === 'you have 5 seconds to initiate the upload command on the host...') continue;
+    const heading = /^\[([a-zA-Z0-9_. -]+)\]$/.exec(line);
+    if (heading) { section = heading[1]!.trim().toLowerCase().replace(/ +/g,'_'); continue; }
+    const pair = /^([a-zA-Z0-9_.-]+)\s*(?:=\s*|\s+)(.*?)\s*$/.exec(line);
+    if (!pair?.[1] || !pair[2]) { malformed = true; continue; }
+    values.set(`${section ? `${section}.` : ''}${pair[1].toLowerCase()}`, pair[2].trim());
+  }
+  if (malformed) return unknown_interface_profile('error',source);
+  const enabled = (value: string | undefined): boolean => value !== undefined && /^(?:true|1|yes|on)$/i.test(value);
+  const active = (pattern: RegExp): boolean => [...values].some(([key,value])=>pattern.test(key) && enabled(value));
+  const extruder = active(/^extruder(?:\.[^.]+)?\.enable$/);
+  const laser = active(/^laser\.enable$/) || enabled(values.get('laser_module_enable'));
+  const spindle = active(/^spindle(?:\.[^.]+)?\.enable$/) || [...values].some(([key,value])=>/^switch\.[^.]+\.enable$/.test(key) && enabled(value) && /^M0?3(?:[ \t]|$)/i.test(values.get(key.replace(/enable$/,'input_on_command')) ?? ''));
+  const heated_bed = [...values].some(([key,value])=>/^temperature_control\.[^.]+\.enable$/.test(key) && enabled(value) && (/(?:bed|heated_bed)\.enable$/.test(key) || values.get(key.replace(/enable$/,'designator'))?.toUpperCase() === 'B'));
+  const fan = [...values].some(([key,value])=>/^switch\.[^.]+\.enable$/.test(key) && enabled(value) && (/\.(?:fan|fan[0-9]+)\.enable$/.test(key) || /^M106$/i.test(values.get(key.replace(/enable$/,'input_on_command')) ?? '')));
+  // The controller cannot distinguish a plotter or lathe from arbitrary CNC wiring.
+  // An optional author-declared UI hint supplies those identities without granting commands.
+  const type = (values.get('ui.machine_type') ?? values.get('machine_type') ?? '').toLowerCase().split(/[, +]+/);
+  const outputs = profile.output_map ?? [];
+  const output = (kind: string, code?: string): string => outputs.find(item=>item.kind === kind && (code === undefined || item.write.on_code === code))?.id ?? '';
+  const unit = (id: string): string => outputs.find(item=>item.id === id)?.unit ?? '';
+  return {...unknown_interface_profile(values.size ? 'ready' : 'unknown',source),extruder,printer:extruder || type.includes('printer'),laser:laser || type.includes('laser'),spindle,heated_bed,fan,probe:active(/^(?:zprobe|probe)\.enable$/),cnc:spindle || type.includes('cnc'),plotter:type.includes('plotter'),lathe:type.includes('lathe'),hotend_output:output('heater','M104'),bed_output:output('heater','M140'),fan_output:output('fan'),spindle_output:output('spindle'),hotend_unit:unit(output('heater','M104')),bed_unit:unit(output('heater','M140')),fan_unit:unit(output('fan')),spindle_unit:unit(output('spindle'))};
+}

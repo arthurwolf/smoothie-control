@@ -31,7 +31,7 @@ def main():
     project=Path(__file__).resolve().parents[4]
     snapshot=output/'source'
     snapshot.mkdir()
-    inputs=('contracts/native','packages/contracts','packages/machine','native/machine')
+    inputs=('contracts/native','contracts/fixtures','packages/contracts','packages/machine','native/machine','native/core')
     for relative in inputs:
         destination=snapshot/relative
         destination.parent.mkdir(parents=True,exist_ok=True)

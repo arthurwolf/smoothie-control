@@ -11,24 +11,27 @@ class ScreenBudget {
  bool json(const JsonValue& value,std::size_t depth=0){if(depth>limits_.max_depth||!charge(2))return false;if(auto s=std::get_if<std::string>(&value.data))return text(*s);if(auto a=array(value)){if(a->size()>limits_.max_sequence_items)return false;for(const auto& item:*a)if(!json(item,depth+1))return false;}else if(auto o=object(value)){if(o->size()>limits_.max_mapping_properties)return false;for(const auto& kv:*o)if(!text(kv.first)||!json(kv.second,depth+1))return false;}else if(!charge(14))return false;return true;}
  template<class E> bool enumeration(E value,std::size_t count){return std::size_t(value)<count;}
  bool mapping(const Object& value){if(value.size()>limits_.max_mapping_properties||!charge(2))return false;for(const auto& kv:value)if(!text(kv.first)||!json(kv.second,1))return false;return true;}
- bool action(const Action& a){if(!enumeration(a.kind,8)||!enumeration(a.mode,2)||!enumeration(a.scope,2)||!enumeration(a.intent.kind,15))return false;if(!charge(64)||!text(a.target)||!text(a.key)||!text(a.plugin_id)||!text(a.entry)||!text(a.dialog_id)||!text(a.asset)||!json(a.value)||a.payload&&!json(*a.payload)||a.result&&!json(*a.result))return false;
-  const auto& i=a.intent;if(!text(i.query_kind)||!text(i.axis)||!text(i.output_id)||!text(i.unit)||!text(i.path)||!text(i.text)||i.axes.size()>limits_.max_sequence_items)return false;for(const auto& axis:i.axes)if(!text(axis))return false;
-  const auto& d=a.dialog;if(!text(d.id)||!text(d.text)||d.choices.size()>limits_.max_sequence_items||d.input&&!enumeration(d.input->kind,2))return false;for(const auto& c:d.choices)if(!text(c.id)||!text(c.label))return false;return true;
+ bool action(const Action& a,std::size_t depth=0){if(!enumeration(a.kind,10)||!enumeration(a.mode,2)||!enumeration(a.scope,2)||!enumeration(a.intent.kind,20)||depth>3||!text(a.condition)||!text(a.value_expr)||!std::isfinite(a.delay_ms)||a.then.size()>limits_.max_actions_per_dispatch)return false;for(const auto& t:a.then)if(!action(t,depth+1))return false;if(!charge(64)||!text(a.target)||!text(a.key)||!text(a.plugin_id)||!text(a.entry)||!text(a.dialog_id)||!text(a.asset)||!json(a.value)||(a.payload&&!json(*a.payload))||(a.result&&!json(*a.result)))return false;
+  const auto& i=a.intent;if(!text(i.query_kind)||!text(i.axis)||!text(i.output_id)||!text(i.unit)||!text(i.path)||!text(i.text)||i.axes.size()>limits_.max_sequence_items||!text(i.target)||i.zero_axes.size()>limits_.max_sequence_items)return false;for(const auto& axis:i.axes)if(!text(axis))return false;for(const auto& axis:i.zero_axes)if(!text(axis))return false;
+  const auto& d=a.dialog;if(!text(d.id)||!text(d.text)||d.choices.size()>limits_.max_sequence_items||(d.input&&!enumeration(d.input->kind,2)))return false;for(const auto& c:d.choices)if(!text(c.id)||!text(c.label))return false;return true;
  }
  bool actions(const std::vector<Action>& list){if(list.size()>limits_.max_actions_per_dispatch)return false;for(const auto& a:list)if(!action(a))return false;return true;}
- bool node(const NodeDefinition& n,std::size_t depth){if(depth>limits_.max_depth||++nodes_>limits_.max_nodes||!enumeration(n.kind,12)||!charge(192))return false;
+ bool triggers(const std::vector<ChangeTrigger>& list){if(list.size()>32)return false;for(const auto& t:list)if(!text(t.id)||!text(t.watch)||t.then.size()>16||!actions(t.then))return false;return true;}
+ bool node(const NodeDefinition& n,std::size_t depth){if(depth>limits_.max_depth||++nodes_>limits_.max_nodes||!enumeration(n.kind,13)||!charge(192))return false;
   const auto& l=n.layout;if(!enumeration(l.direction,2)||!enumeration(l.width.kind,3)||!enumeration(l.height.kind,3)||!enumeration(l.basis.kind,3)||!enumeration(l.align,4)||!enumeration(l.justify,4)||!enumeration(l.overflow,2))return false;
-  if(!text(n.id)||!text(n.text)||!text(n.asset)||!text(n.placeholder)||!text(n.selected_key)||!text(n.visible_when)||!text(n.enabled_when)||!text(n.a11y.label)||!text(n.a11y.description)||!text(n.a11y.disabled_reason)||!text(n.style.foreground)||!text(n.style.background)||!text(n.style.border_color)||!text(n.style.text_role)||n.value&&!json(*n.value))return false;
-  if(n.bindings.size()>limits_.max_mapping_properties||n.events.size()>limits_.max_mapping_properties||n.children.size()>limits_.max_sequence_items||n.items.size()>limits_.max_sequence_items||n.draw.size()>limits_.max_draw_primitives)return false;
-  for(const auto& kv:n.bindings)if(!text(kv.first)||!text(kv.second))return false;for(const auto& kv:n.events)if(!text(kv.first)||!actions(kv.second))return false;
-  for(const auto& i:n.items)if(!text(i.key)||!text(i.text)||i.value&&!json(*i.value))return false;
-  for(const auto& d:n.draw){if(!enumeration(d.kind,8)||d.points.size()>limits_.max_sequence_items||!charge(d.points.size()*32+64)||!text(d.color)||!text(d.text)||!text(d.text_role)||!text(d.asset))return false;}
-  if(!mapping(n.extensions))return false;for(const auto& child:n.children)if(!node(child,depth+1))return false;return true;
+  if(!text(n.id)||!text(n.text)||!text(n.asset)||!text(n.placeholder)||!text(n.selected_key)||!text(n.visible_when)||!text(n.enabled_when)||!text(n.a11y.label)||!text(n.a11y.description)||!text(n.a11y.disabled_reason)||!text(n.a11y.role)||!text(n.fit)||!text(n.text_wrap)||!text(n.overflow)||!text(n.text_align)||!text(n.style.foreground)||!text(n.style.background)||!text(n.style.border_color)||!text(n.style.text_role)||(n.value&&!json(*n.value)))return false;
+  if(n.bindings.size()>limits_.max_mapping_properties||n.events.size()>limits_.max_mapping_properties||n.children.size()>limits_.max_sequence_items||n.items.size()>limits_.max_sequence_items||(n.draw&&(!json(*n.draw)||(array(*n.draw)&&array(*n.draw)->size()>limits_.max_draw_primitives))))return false;
+  for(const auto& kv:n.bindings)if(!text(kv.first)||!text(kv.second))return false;
+  for(const auto& kv:n.events)if(!text(kv.first)||!actions(kv.second))return false;
+  for(const auto& i:n.items)if(!text(i.key)||!text(i.text)||(i.value&&!json(*i.value)))return false;
+  if(!triggers(n.on_change)||!mapping(n.extensions))return false;
+  for(const auto& child:n.children)if(!node(child,depth+1))return false;
+  return true;
  }
 public:
  explicit ScreenBudget(const Limits& limits):limits_(limits),remaining_(limits.max_document_bytes){}
- Result<void> screen(const ScreenDefinition& s){bool valid=text(s.schema_version)&&text(s.id)&&text(s.title)&&text(s.theme)&&text(s.initial_focus)&&mapping(s.state_defaults)&&mapping(s.extensions)&&actions(s.on_enter)&&actions(s.on_leave)&&s.variants.size()<=limits_.max_sequence_items&&node(s.root,0);
-  if(valid)for(const auto& variant:s.variants)if(variant.shape&&!enumeration(*variant.shape,2)||!node(variant.root,0)){valid=false;break;}
+ Result<void> screen(const ScreenDefinition& s){bool valid=text(s.schema_version)&&text(s.id)&&text(s.title)&&text(s.theme)&&text(s.initial_focus)&&mapping(s.state_defaults)&&mapping(s.session_defaults)&&mapping(s.extensions)&&actions(s.on_enter)&&actions(s.on_leave)&&triggers(s.on_change)&&s.variants.size()<=limits_.max_sequence_items&&node(s.root,0);
+  if(valid)for(const auto& variant:s.variants)if(!text(variant.when)||(variant.shape&&!enumeration(*variant.shape,2))||!node(variant.root,0)){valid=false;break;}
   return valid?Result<void>::success():Result<void>::failure(error_.value_or(sc_error("limit_exceeded","Typed screen invalid enum, depth, count or byte limit")));
  }
  Result<void> one_action(const Action& value){return action(value)?Result<void>::success():Result<void>::failure(error_.value_or(sc_error("limit_exceeded","Typed action exceeds resource or enum limits")));}
@@ -56,10 +59,24 @@ Result<void> preflight_theme(const ThemeTokens& t,const Limits& limits){
 }
 Result<void> preflight_machine(const MachineSnapshot& s,const Limits& limits){
  EnvelopeBudget budget(limits);bool valid=budget.charge(512)&&std::size_t(s.connection_state)<5&&valid_time(s.timestamp)&&budget.text(s.machine_state)&&budget.text(s.job.state)&&(!s.job.path||budget.text(*s.job.path))&&(!s.job.progress||budget.measurement(*s.job.progress));
+ valid=valid&&budget.text(s.interface_profile.status)&&budget.text(s.interface_profile.source)&&budget.text(s.interface_profile.hotend_output)&&budget.text(s.interface_profile.bed_output)&&budget.text(s.interface_profile.fan_output)&&budget.text(s.interface_profile.spindle_output)&&budget.text(s.interface_profile.hotend_unit)&&budget.text(s.interface_profile.bed_unit)&&budget.text(s.interface_profile.fan_unit)&&budget.text(s.interface_profile.spindle_unit)&&budget.charge(160);
  valid=valid&&budget.map(s.capabilities,[&](bool){return budget.charge(8);});
- for(const auto* values:{&s.axes,&s.outputs,&s.temperatures,&s.machine_axes,&s.work_axes})valid=valid&&budget.map(*values,[&](const Measurement& value){return budget.measurement(value);});
+ for(const auto* values:{&s.axes,&s.outputs,&s.temperatures,&s.machine_axes,&s.work_axes,&s.targets})valid=valid&&budget.map(*values,[&](const Measurement& value){return budget.measurement(value);});
  for(const auto* values:{&s.homed,&s.endstops})valid=valid&&budget.map(*values,[&](const std::string& value){return budget.text(value);});
- if(s.alarms.size()>limits.max_sequence_items)return envelope_result(false);for(const auto& alarm:s.alarms)valid=valid&&budget.text(alarm.code)&&budget.text(alarm.message)&&budget.charge(32);
+ const auto measurement=[&](const std::optional<Measurement>& value){return !value||budget.measurement(*value);};
+ for(const auto* value:{&s.job.total,&s.job.percent,&s.job.elapsed_s,&s.job.remaining_s,&s.job.layer,&s.job.layer_count,&s.tool,&s.work_offset})valid=valid&&measurement(*value);
+ if(s.overrides)valid=valid&&budget.charge(32)&&measurement(s.overrides->feed)&&measurement(s.overrides->speed)&&measurement(s.overrides->flow);
+ if(s.spindle)valid=valid&&budget.charge(16)&&measurement(s.spindle->speed);
+ if(s.laser)valid=valid&&budget.charge(16)&&measurement(s.laser->power);
+ const auto label=[&](const std::optional<std::string>& value,const std::set<std::string>& allowed){return !value||(allowed.count(*value)&&budget.text(*value));};
+ valid=valid&&label(s.probe,{"triggered","open","unknown"})&&label(s.door,{"open","closed","unknown"})&&label(s.coolant,{"on","off","unknown"})&&label(s.light,{"on","off","unknown"});
+ if(s.sd_present)valid=valid&&budget.charge(8);
+ if(s.power)valid=valid&&budget.charge(32)&&label(s.power->state,{"on","off","unknown"})&&measurement(s.power->voltage)&&measurement(s.power->current);
+ if(s.network)valid=valid&&budget.charge(32)&&(!s.network->ssid||budget.text(*s.network->ssid))&&(!s.network->ip||budget.text(*s.network->ip))&&measurement(s.network->rssi);
+ if(s.fans){if(s.fans->size()>limits.max_sequence_items)return envelope_result(false);std::set<std::string> ids;for(const auto& fan:*s.fans)valid=valid&&ids.insert(fan.id).second&&budget.text(fan.id)&&budget.charge(32)&&budget.measurement(fan.percent)&&measurement(fan.rpm);}
+ if(s.job_listing){if(s.job_listing->entries.size()>limits.max_sequence_items)return envelope_result(false);valid=valid&&budget.charge(32);for(const auto& entry:s.job_listing->entries)valid=valid&&budget.text(entry.path)&&budget.text(entry.kind)&&budget.charge(32)&&(entry.kind=="directory"||entry.kind=="unknown");}
+ if(s.alarms.size()>limits.max_sequence_items)return envelope_result(false);
+ for(const auto& alarm:s.alarms)valid=valid&&budget.text(alarm.code)&&budget.text(alarm.message)&&budget.charge(32);
  return envelope_result(valid);
 }
 

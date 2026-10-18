@@ -1,10 +1,11 @@
-import type { JsonValue, Result, ScError } from '@smoothie-control/contracts';
+import type { JsonValue, MachineJobListing, Result, ScError } from '@smoothie-control/contracts';
 import { machine_error } from '../diagnostics';
 import { listing_result, parse_job_entry, type JobEntry } from '../jobs';
 export interface ReplyProgress { readonly terminal:boolean;readonly acknowledged:boolean;readonly result?:Result<JsonValue> }
 /** A matcher belongs to exactly one submitted command, never to the incoming transport key alone. */
 export class ResponseAssembler {
   private bytes = 0;
+  private config_lines: string[] = [];
   private listing = false;
   private listing_ended = false;
   private entries: JobEntry[] = [];
@@ -14,11 +15,18 @@ export class ResponseAssembler {
   private error: ScError | undefined;
   constructor(readonly kind: string, private readonly max_bytes = 65536, private readonly max_entries = 256) {}
   /** Copy retained state for transactional dispatch. */
-  copy(): ResponseAssembler { const next = new ResponseAssembler(this.kind,this.max_bytes,this.max_entries); next.bytes = this.bytes; next.listing = this.listing; next.listing_ended = this.listing_ended; next.entries = [...this.entries]; next.listing_complete = this.listing_complete; next.selected = this.selected; next.observed = this.observed; next.error = this.error; return next; }
+  copy(): ResponseAssembler { const next = new ResponseAssembler(this.kind,this.max_bytes,this.max_entries); next.bytes = this.bytes; next.config_lines = [...this.config_lines]; next.listing = this.listing; next.listing_ended = this.listing_ended; next.entries = [...this.entries]; next.listing_complete = this.listing_complete; next.selected = this.selected; next.observed = this.observed; next.error = this.error; return next; }
+  /** Expose parsed entries only after the owning job_list response succeeded. */
+  export_listing(): MachineJobListing { return {entries:this.entries.map(entry=>({...entry})),complete:this.listing_complete && this.listing_ended}; }
   /** Consume one bounded line; errors wait for ok unless ownership requires session retirement. */
   accept(line: string, generation: 'v1'|'v2', observation: boolean): ReplyProgress {
     this.bytes += new TextEncoder().encode(line).length + 1;
     if (this.bytes > this.max_bytes) return {terminal:true,acknowledged:false,result:{ok:false,error:machine_error('receive_overflow','Response exceeds configured bound')}};
+    if (this.kind === 'machine_config') {
+      if (line.startsWith('File not found: /sd/config')) return {terminal:true,acknowledged:false,result:{ok:false,error:machine_error('config_not_found','Machine SD configuration file not found')}};
+      if (line === '\x1a') return {terminal:true,acknowledged:false,result:{ok:true,value:{config_text:this.config_lines.join('\n')}}};
+      this.config_lines.push(line); return {terminal:false,acknowledged:false};
+    }
     this.observed ||= observation;
     if (this.kind === 'halt_v2') return line === 'ALARM: Abort during cycle' ? {terminal:true,acknowledged:true,result:{ok:true,value:{halt_reported:true,physical_stop_verified:false}}} : {terminal:false,acknowledged:false};
     if (this.kind === 'job_list') {
@@ -47,7 +55,7 @@ export class ResponseAssembler {
     if (this.error) return {terminal:true,acknowledged:ack,result:{ok:false,error:this.error}};
     if (this.kind === 'job_list') return {terminal:true,acknowledged:ack,result:{ok:true,value:listing_result(this.entries,this.listing_complete && this.listing_ended)}};
     if (this.kind === 'job_select' && !this.selected) return {terminal:true,acknowledged:ack,result:{ok:false,error:machine_error('malformed_response','Selection acknowledgment lacks File selected evidence')}};
-    if (['modal_state','status','position','temperature','endstops','homing','job_progress'].includes(this.kind) && !this.observed) return {terminal:true,acknowledged:ack,result:{ok:false,error:machine_error('malformed_response','Query acknowledged without a supported observation')}};
+    if (['modal_state','status','position','temperature','endstops','homing','job_progress','job_time'].includes(this.kind) && !this.observed) return {terminal:true,acknowledged:ack,result:{ok:false,error:machine_error('malformed_response','Query acknowledged without a supported observation')}};
     return {terminal:true,acknowledged:ack,result:{ok:true,value:{operation:this.kind,observed:this.observed}}};
   }
 }

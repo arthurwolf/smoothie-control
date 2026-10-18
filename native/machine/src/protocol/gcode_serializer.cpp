@@ -1,9 +1,11 @@
 #include "internal/service.hpp"
 #include <algorithm>
 #include <cmath>
+#include <regex>
 namespace smoothie_control::machine_detail {
 namespace {
-std::string operation_kind(const MachineIntent& intent){using K=MachineIntent::Kind;switch(intent.kind){case K::query:return intent.query_kind;case K::home:return "home";case K::jog:return "jog";case K::set_output:return "set_output";case K::job_list:return "job_list";case K::job_select:return "job_select";case K::job_start:return "job_start";case K::job_pause:return "job_pause";case K::job_resume:return "job_resume";case K::job_cancel:return "job_cancel";case K::stop:return "stop";case K::console_command:return "console_command";default:return "";}}
+std::string operation_kind(const MachineIntent& intent){using K=MachineIntent::Kind;switch(intent.kind){case K::query:return intent.query_kind;case K::home:return "home";case K::jog:return "jog";case K::set_output:return "set_output";case K::job_list:return "job_list";case K::job_select:return "job_select";case K::job_start:return "job_start";case K::job_pause:return "job_pause";case K::job_resume:return "job_resume";case K::job_cancel:return "job_cancel";case K::stop:return "stop";case K::set_override:return "set_override";case K::set_babystep:return "set_babystep";case K::set_z_offset:return "set_z_offset";case K::set_tool:return "set_tool";case K::set_work_offset:return "set_work_offset";case K::console_command:return "console_command";default:return "";}}
+bool idle_without_file(const MachineSnapshot& s){return s.machine_state=="Idle"&&s.timestamp!=0&&s.job.state!="running"&&s.job.state!="starting"&&s.job.state!="pause_requested"&&s.job.state!="resume_requested"&&s.job.state!="cancelling"&&s.job.state!="suspended"&&s.job.state!="paused";}
 Result<std::vector<WireCommand>> reject(const std::string& code,const std::string& message){return Result<std::vector<WireCommand>>::failure(error(code,message));}
 
 }
@@ -14,7 +16,7 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
  if(!capability(config.profile,spec->capability))return reject("missing_capability","Required configured capability: "+spec->capability);
  std::string text,response=kind;using K=MachineIntent::Kind;
  switch(intent.kind){
- case K::query:{const std::map<std::string,std::string> queries{{"modal_state","$G"},{"status","get status"},{"position","M114"},{"temperature","M105"},{"endstops","M119"},{"homing","G28.6"},{"job_progress","M27"}};auto it=queries.find(intent.query_kind);if(it==queries.end())return reject("unsupported_operation","Unknown typed query");text=it->second;break;}
+ case K::query:{const std::map<std::string,std::string> queries{{"machine_config",config.profile.firmware_generation==MachineProfile::Generation::v1?"cat /sd/config -d 0":"cat /sd/config.ini -d"},{"modal_state","$G"},{"status","get status"},{"position","M114"},{"temperature","M105"},{"endstops","M119"},{"homing","G28.6"},{"job_progress","M27"},{"job_time","progress"}};auto it=queries.find(intent.query_kind);if(it==queries.end())return reject("unsupported_operation","Unknown typed query");text=it->second;break;}
  case K::home:{
   if(snapshot.machine_state!="Idle"||(snapshot.job.state=="running"||snapshot.job.state=="starting"||snapshot.job.state=="pause_requested"||snapshot.job.state=="resume_requested"||snapshot.job.state=="cancelling"||snapshot.job.state=="suspended"||snapshot.job.state=="paused"))return reject("busy","Home requires current Idle state without active file");
   if(intent.axes.empty()||intent.axes.size()>6)return reject("invalid_axis","Home requires explicit unique axes");
@@ -57,6 +59,43 @@ Result<std::vector<WireCommand>> serialize(const MachineConfig& config,const Mac
  case K::job_resume:if(snapshot.job.state!="paused"||!snapshot.job.path)return reject("busy","Resume requires observed M25 pause of selected file");text="M24";break;
  case K::job_cancel:text="abort";response="abort";break;
  case K::stop:if(config.profile.firmware_generation==MachineProfile::Generation::v2)return Result<std::vector<WireCommand>>::success({WireCommand{std::string(1,char(24)),"halt_v2",spec->meaning,true}});text="M112";break;
+ case K::set_override:{
+  if(intent.target!="feed"&&intent.target!="speed"&&intent.target!="flow")return reject("malformed_request","Override target must be feed, speed or flow");
+  if(!capability(config.profile,"override."+intent.target))return reject("missing_capability","Required configured capability: override."+intent.target);
+  if(intent.target!="feed"&&capability(config.profile,intent.target=="flow"?"override.speed":"override.flow"))return reject("invalid_profile","M221 cannot serve both flow and speed overrides");
+  double minimum=10,maximum=200;auto bounds=config.profile.override_limits.find(intent.target);if(bounds!=config.profile.override_limits.end()){minimum=bounds->second.min.value_or(10);maximum=bounds->second.max.value_or(200);}
+  if(!std::isfinite(intent.percent)||intent.percent<minimum||intent.percent>maximum)return reject("out_of_range","Override outside configured percent range");
+  text=(intent.target=="feed"?"M220 S":"M221 S")+std::to_string(static_cast<int>(std::floor(intent.percent+0.5)));break;
+ }
+ case K::set_babystep:{
+  auto axis=config.profile.axis_map.find(intent.axis);if(axis==config.profile.axis_map.end()||axis->second.size()!=1||std::string("XYZ").find(axis->second)==std::string::npos)return reject("invalid_axis","Babystep requires configured X, Y or Z axis");
+  auto unit=config.profile.units.find(intent.axis);if(unit==config.profile.units.end()||unit->second!="mm")return reject("invalid_unit","Babystep requires millimetre axes");
+  // Remembered file state cannot authorize motion after controller status expires.
+  static const std::regex active_status("(?:Run|Hold)(?::[0-9]+)?"),idle_status("Idle(?::[0-9]+)?");
+  const bool during_job=capability(config.profile,"babystep.during_job")&&(snapshot.job.state=="running"||snapshot.job.state=="paused")&&(std::regex_match(snapshot.machine_state,active_status)||(snapshot.job.state=="paused"&&std::regex_match(snapshot.machine_state,idle_status)));
+  if(!during_job&&!idle_without_file(snapshot))return reject("busy","Babystep requires observed Idle without active file");
+  if(!std::isfinite(intent.delta)||intent.delta==0||std::abs(intent.delta)>1)return reject("out_of_range","Babystep requires finite nonzero delta within 1 mm");
+  auto number=format_decimal(intent.delta);if(!number.ok)return Result<std::vector<WireCommand>>::failure(number.error);if(number.value=="0"||number.value=="-0")return reject("out_of_range","Babystep below command precision");text="G43.2 "+axis->second+number.value;break;
+ }
+ case K::set_z_offset:{
+  bool has_z=false;for(const auto& axis:config.profile.axis_map)has_z=has_z||axis.second=="Z";if(!has_z)return reject("invalid_axis","Z offset requires configured Z axis");
+  if(!idle_without_file(snapshot))return reject("busy","Z offset requires observed Idle without active file");
+  if(!std::isfinite(intent.value)||std::abs(intent.value)>50)return reject("out_of_range","Z offset must be finite within 50 mm");
+  auto number=format_decimal(intent.value);if(!number.ok)return Result<std::vector<WireCommand>>::failure(number.error);text="M206 Z"+number.value;break;
+ }
+ case K::set_tool:{
+  if(!std::isfinite(intent.tool)||std::floor(intent.tool)!=intent.tool||intent.tool<0||intent.tool>255)return reject("out_of_range","Tool must be integer 0..255");
+  if(!idle_without_file(snapshot))return reject("busy","Tool select requires observed Idle without active file");
+  text="T"+std::to_string(static_cast<int>(intent.tool));break;
+ }
+ case K::set_work_offset:{
+  if(!std::isfinite(intent.index)||std::floor(intent.index)!=intent.index||intent.index<1||intent.index>6)return reject("out_of_range","Work offset must be integer 1..6");
+  if(!idle_without_file(snapshot))return reject("busy","Work offset requires observed Idle without active file");
+  if(!intent.zero_axes_present&&intent.zero_axes.empty()){text="G"+std::to_string(53+static_cast<int>(intent.index));break;}
+  if(intent.zero_axes.empty()||intent.zero_axes.size()>3)return reject("invalid_axis","Zeroing requires one to three unique axes");
+  std::set<std::string> unique;std::string letters;for(const auto& id:intent.zero_axes){auto axis=config.profile.axis_map.find(id);if(axis==config.profile.axis_map.end()||axis->second.size()!=1||std::string("XYZ").find(axis->second)==std::string::npos||!unique.insert(id).second)return reject("invalid_axis","Zeroing requires unique configured X, Y or Z axes");letters+=" "+axis->second+"0";}
+  text="G10 L20 P"+std::to_string(static_cast<int>(intent.index))+letters;break;
+ }
  case K::console_command:{
   if(intent.text.empty()||intent.text.size()>127)return reject("malformed_request","Console command length invalid");
   for(unsigned char c:intent.text)if(c<32||c>126||c==';'||c=='*'||c=='('||c==')')return reject("malformed_request","Console command contains forbidden delimiter");

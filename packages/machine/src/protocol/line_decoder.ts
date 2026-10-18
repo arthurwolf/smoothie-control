@@ -12,11 +12,18 @@ export class LineDecoder {
     return {ok:true,value:undefined};
   }
   /** Decoder runs only at complete lines, so multibyte characters may span arbitrary callbacks. */
-  drain(max_lines: number, max_bytes: number): Result<string[]> {
+  drain(max_lines: number, max_bytes: number, config_eof = false): Result<string[]> {
     const lines: string[] = []; let consumed = 0;
     while (consumed < this.pending.length && consumed < max_bytes && lines.length < max_lines) {
       const byte = this.pending[consumed++];
       if (this.carriage_return && byte !== 10) return failure('malformed_response','Bare CR inside protocol text');
+      if (byte === 26 && config_eof) {
+        try { if (this.line.length) lines.push(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(new Uint8Array(this.line))); }
+        catch { return failure('malformed_response','Invalid UTF-8 configuration text'); }
+        this.line = [];
+        if (lines.length >= max_lines) { consumed--; break; }
+        lines.push('\x1a'); continue;
+      }
       if (byte === 13) { this.carriage_return = true; continue; }
       if (byte === 10) {
         this.carriage_return = false;

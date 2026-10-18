@@ -29,11 +29,17 @@ fi
 if [[ "$suite" == all || "$suite" == native ]]; then
   g++ --version
   includes=(-Icontracts/native/include -Inative/machine/include -Inative/machine/src)
+  core_sources=(native/core/src/json_text.cpp native/core/src/content_encode.cpp native/core/src/typed_validation.cpp native/core/src/content.cpp native/core/src/content_decode.cpp)
+  # Compile the actual core consumer units under the embedded strict boundary too.
+  g++ -std=c++17 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -fsyntax-only "${includes[@]}" -Inative/core/include -Inative/core/src "${core_sources[@]}"
   # Exercise the embedded public boundary without requiring RTTI or exceptions.
   g++ -std=c++17 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -fsyntax-only "${includes[@]}" native/machine/src/*.cpp native/machine/src/protocol/*.cpp
-  g++ -std=c++17 -O1 -g -fno-rtti -fsanitize=address,undefined -fno-omit-frame-pointer "${includes[@]}" native/machine/src/*.cpp native/machine/src/protocol/*.cpp native/machine/tests/machine_tests.cpp -o "$build/machine-tests"
+  g++ -std=c++17 -O1 -g -fno-rtti -fsanitize=address,undefined -fno-omit-frame-pointer "${includes[@]}" native/machine/src/*.cpp native/machine/src/protocol/*.cpp native/machine/tests/machine_tests.cpp native/machine/tests/intent_parity.cpp native/machine/tests/telemetry_parity.cpp -o "$build/machine-tests"
   "$build/machine-tests"
   "$bun" packages/machine/src/test/compare_trace.ts "$build/machine-tests"
+  g++ -std=c++17 -O1 -g -fno-rtti -fsanitize=address,undefined -fno-omit-frame-pointer "${includes[@]}" -Inative/core/include -Inative/core/src native/machine/src/*.cpp native/machine/src/protocol/*.cpp "${core_sources[@]}" native/machine/tests/parity_trace.cpp -ffunction-sections -fdata-sections -Wl,--gc-sections -o "$build/parity-trace"
+  "$bun" packages/machine/src/test/shared_parity_trace.ts "$build/parity-trace"
+  cp "$build/parity-trace" qualification-output/parity-trace
   cp "$build/machine-tests" qualification-output/machine-tests
 fi
 if [[ "$suite" == cmake ]]; then

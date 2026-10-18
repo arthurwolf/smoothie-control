@@ -24,6 +24,11 @@ Result<std::vector<std::string>> LineDecoder::drain(std::size_t max_lines,std::s
  std::vector<std::string> lines;std::size_t consumed=0;
  while(consumed<pending_.size()&&consumed<max_bytes&&lines.size()<max_lines){auto byte=pending_[consumed++];
   if(carriage_return_&&byte!=10)return Result<std::vector<std::string>>::failure(error("malformed_response","Bare CR inside protocol text"));
+  if(byte==26&&file_transfer_){
+   if(!valid_utf8_text(line_))return Result<std::vector<std::string>>::failure(error("malformed_response","Invalid config UTF-8"));
+   if(!line_.empty()){lines.push_back(std::move(line_));line_.clear();if(lines.size()>=max_lines){--consumed;break;}}
+   lines.emplace_back(1,char(26));file_transfer_=false;continue;
+  }
   if(byte==13){carriage_return_=true;continue;}
   if(byte==10){carriage_return_=false;if(!valid_utf8_text(line_))return Result<std::vector<std::string>>::failure(error("malformed_response","Invalid UTF-8 protocol text"));lines.push_back(std::move(line_));line_.clear();continue;}
   if((byte<32&&byte!=9)||byte==127)return Result<std::vector<std::string>>::failure(error("malformed_response","Protocol control byte rejected"));

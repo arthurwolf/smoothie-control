@@ -1,5 +1,6 @@
 #include <smoothie_control/machine.hpp>
 #include "internal/service.hpp"
+#include "internal/interface_profile.hpp"
 #include <algorithm>
 #include <new>
 #include <type_traits>
@@ -29,7 +30,7 @@ Result<std::vector<MachineEffect>> PortableMachineService::dispatch(const Machin
 }
 Result<std::vector<MachineEffect>> PortableMachineService::dispatch_impl(const MachineEvent& event){
  bool key_valid=true;
- std::visit([&](const auto& data){using T=std::decay_t<decltype(data)>;if constexpr(std::is_same_v<T,MachineRequestEvent>)key_valid=valid_key(data.request.key);else if constexpr(!std::is_same_v<T,Tick>&&!std::is_same_v<T,Shutdown>)key_valid=valid_key(data.key);},event.data);
+ std::visit([&](const auto& data){using T=std::decay_t<decltype(data)>;if constexpr(std::is_same_v<T,MachineRequestEvent>)key_valid=valid_key(data.request.key);else if constexpr(!std::is_same_v<T,Tick>&&!std::is_same_v<T,Shutdown>&&!std::is_same_v<T,HostObservation>)key_valid=valid_key(data.key);},event.data);
  if(!key_valid)return Result<std::vector<MachineEffect>>::failure(error("invalid_request_key","Malformed correlation key"));
  // Stale callbacks cannot consume buffered input, advance time or submit another owner.
  bool stale_callback=false;
@@ -41,21 +42,22 @@ Result<std::vector<MachineEffect>> PortableMachineService::dispatch_impl(const M
  },event.data);
  if(stale_callback){
   auto reason=error("stale_callback","Retired transport callback ignored");reason.details["profile_id"]=config_.profile.id;reason.details["parser_stage"]="retired_callback";
-  std::visit([&](const auto& data){using T=std::decay_t<decltype(data)>;if constexpr(!std::is_same_v<T,MachineRequestEvent>&&!std::is_same_v<T,Tick>&&!std::is_same_v<T,Shutdown>){reason.details["session_id"]=double(data.key.session_id);reason.details["request_id"]=double(data.key.request_id);}},event.data);
+  std::visit([&](const auto& data){using T=std::decay_t<decltype(data)>;if constexpr(!std::is_same_v<T,MachineRequestEvent>&&!std::is_same_v<T,Tick>&&!std::is_same_v<T,Shutdown>&&!std::is_same_v<T,HostObservation>){reason.details["session_id"]=double(data.key.session_id);reason.details["request_id"]=double(data.key.request_id);}},event.data);
   return Result<std::vector<MachineEffect>>::success({Diagnostic{std::move(reason)}});
  }
  effects_.clear();dirty_=!snapshot_emitted_;now_=event.now_ms;
  std::visit([&](const auto& data){using T=std::decay_t<decltype(data)>;
   if constexpr(std::is_same_v<T,MachineRequestEvent>)request(data.request);
   else if constexpr(std::is_same_v<T,CancelRequest>)cancel(data.key);
-  else if constexpr(std::is_same_v<T,TransportOpened>){if(matches(connection_.key,data.key)&&opening_){telemetry_.snapshot.connection_state=Connection::connected;telemetry_.snapshot.machine_state="unknown";telemetry_.snapshot.session_id=connection_.session_id;dirty_=true;complete(*opening_,value({{"connected",true},{"firmware_generation",config_.profile.firmware_generation==MachineProfile::Generation::v1?"v1":"v2"}}),DeliveryState::not_sent);opening_.reset();polling_.reset(now_);}}
+  else if constexpr(std::is_same_v<T,TransportOpened>){if(matches(connection_.key,data.key)&&opening_){telemetry_.snapshot.connection_state=Connection::connected;telemetry_.snapshot.machine_state="unknown";telemetry_.snapshot.session_id=connection_.session_id;dirty_=true;complete(*opening_,value({{"connected",true},{"firmware_generation",config_.profile.firmware_generation==MachineProfile::Generation::v1?"v1":"v2"}}),DeliveryState::not_sent);opening_.reset();polling_.reset(now_);if(capability(config_.profile,"query.machine_config")){MachineIntent discovery;discovery.kind=MachineIntent::Kind::query;discovery.query_kind="machine_config";auto encoded=serialize(config_,discovery,telemetry_.export_snapshot());if(encoded.ok)arbiter_.enqueue(operation({},std::move(encoded.value)));}}}
   else if constexpr(std::is_same_v<T,TransportData>){if(current_data_key(data.key))receive(data.bytes);}
   else if constexpr(std::is_same_v<T,TransportResponseEvent>){if(current_data_key(data.key)){if(command_transport(config_.profile).kind!=TransportConfig::Kind::websocket)fault(error("unsupported_transport","HTTP responses cannot acknowledge command stream"));else if(data.response.status!=0&&data.response.status!=101&&data.response.status!=200)fault(error("command_rejected","WebSocket channel metadata failed"));else receive(data.response.body);}}
   else if constexpr(std::is_same_v<T,TransportWriteCompleted>)receipt(data);
-  else if constexpr(std::is_same_v<T,TransportClosed>){if(matches(connection_.key,data.key)){terminate_all(error("not_connected","Transport closed; delivered outcome may be unknown"));telemetry_.snapshot.connection_state=Connection::disconnected;telemetry_.snapshot.machine_state="unknown";telemetry_.snapshot.job.state="unknown";telemetry_.snapshot.job.path.reset();telemetry_.paused_by_service=false;telemetry_.stale(now_,true);decoder_.clear();dirty_=true;if(closing_)complete(*closing_,value({{"disconnected",true}}),DeliveryState::not_sent);closing_.reset();connection_.key.reset();}}
+  else if constexpr(std::is_same_v<T,TransportClosed>){if(matches(connection_.key,data.key)){terminate_all(error("not_connected","Transport closed; delivered outcome may be unknown"));telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.job_listing=MachineJobListing{};telemetry_.snapshot.connection_state=Connection::disconnected;telemetry_.snapshot.machine_state="unknown";telemetry_.snapshot.job.state="unknown";telemetry_.snapshot.job.path.reset();telemetry_.paused_by_service=false;telemetry_.stale(now_,true);decoder_.clear();dirty_=true;if(closing_)complete(*closing_,value({{"disconnected",true}}),DeliveryState::not_sent);closing_.reset();connection_.key.reset();}}
   else if constexpr(std::is_same_v<T,TransportError>){if(current_data_key(data.key)){if(arbiter_.active&&matches(arbiter_.active->wire_key,data.key))arbiter_.active->delivery=data.delivery_state==DeliveryState::not_sent?DeliveryState::not_sent:DeliveryState::outcome_unknown;fault(error("transport_error","Transport failed; outcome must be reconciled"));}}
+  else if constexpr(std::is_same_v<T,HostObservation>){auto observed=telemetry_.host_observation(data.observation,now_);if(observed.ok)dirty_=true;else effects_.emplace_back(Diagnostic{observed.error});}
   else if constexpr(std::is_same_v<T,Tick>)tick();
-  else if constexpr(std::is_same_v<T,Shutdown>){terminate_all(error("canceled","Service shutdown retires pending work"));if(closing_)complete(*closing_,failed("canceled","Shutdown retired disconnect"),DeliveryState::not_sent);closing_.reset();if(connection_.key)effects_.emplace_back(CloseTransport{*connection_.key});telemetry_.snapshot.connection_state=Connection::closing;telemetry_.snapshot.machine_state="unknown";telemetry_.stale(now_,true);dirty_=true;}
+  else if constexpr(std::is_same_v<T,Shutdown>){terminate_all(error("canceled","Service shutdown retires pending work"));if(closing_)complete(*closing_,failed("canceled","Shutdown retired disconnect"),DeliveryState::not_sent);closing_.reset();if(connection_.key)effects_.emplace_back(CloseTransport{*connection_.key});telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.job_listing=MachineJobListing{};telemetry_.snapshot.connection_state=Connection::closing;telemetry_.snapshot.machine_state="unknown";telemetry_.stale(now_,true);dirty_=true;}
  },event.data);
  drain();pump();if(dirty_){effects_.emplace_back(SnapshotChanged{telemetry_.export_snapshot()});snapshot_emitted_=true;}if(effects_.size()>service_limits(config_).max_effects)return Result<std::vector<MachineEffect>>::failure(error("resource_exhausted","Effect turn exceeds reserved capacity"));return Result<std::vector<MachineEffect>>::success(std::move(effects_));
 }
@@ -83,12 +85,12 @@ void PortableMachineService::request(const MachineRequest& request){
   if(connection_.key){complete(request,failed("busy","Wait for old channel closure before reconnect"),DeliveryState::not_sent);return;}
   opening_=request; // Parent reservation participates in channel collision recovery.
   auto key=connection_.begin();if(key&&(same_key(*key,request.key)||terminal(*key))){key=allocate_wire_key();connection_.key=key;}if(!key){opening_.reset();connection_.key.reset();complete(request,failed("resource_exhausted","Connection identifiers exhausted"),DeliveryState::not_sent);return;}
-  decoder_.clear();telemetry_.paused_by_service=false;telemetry_.snapshot.job=MachineJob{};transition_started_=now_;telemetry_.snapshot.session_id=key->session_id;telemetry_.snapshot.connection_state=Connection::connecting;telemetry_.snapshot.machine_state="unknown";dirty_=true;effects_.emplace_back(OpenTransport{*key,command_transport(config_.profile)});return;
+  decoder_.clear();telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.job_listing=MachineJobListing{};telemetry_.paused_by_service=false;telemetry_.snapshot.job=MachineJob{};transition_started_=now_;telemetry_.snapshot.session_id=key->session_id;telemetry_.snapshot.connection_state=Connection::connecting;telemetry_.snapshot.machine_state="unknown";dirty_=true;effects_.emplace_back(OpenTransport{*key,command_transport(config_.profile)});return;
  }
  if(intent.kind==K::disconnect){
   if(closing_){complete(request,failed("busy","Disconnect already pending"),DeliveryState::not_sent);return;}
   terminate_all(error("not_connected","Explicit disconnect retired operations"));if(!connection_.key){complete(request,value({{"disconnected",true}}),DeliveryState::not_sent);return;}
-  closing_=request;transition_started_=now_;telemetry_.snapshot.connection_state=Connection::closing;telemetry_.snapshot.machine_state="unknown";telemetry_.stale(now_,true);dirty_=true;effects_.emplace_back(CloseTransport{*connection_.key});return;
+  closing_=request;transition_started_=now_;telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.job_listing=MachineJobListing{};telemetry_.snapshot.connection_state=Connection::closing;telemetry_.snapshot.machine_state="unknown";telemetry_.stale(now_,true);dirty_=true;effects_.emplace_back(CloseTransport{*connection_.key});return;
  }
  if(telemetry_.snapshot.connection_state!=Connection::connected){complete(request,failed("not_connected","No live command channel"),DeliveryState::not_sent);return;}
  dirty_=telemetry_.stale(now_)||dirty_;
@@ -99,7 +101,9 @@ void PortableMachineService::request(const MachineRequest& request){
   if(!arbiter_.enqueue(operation(request,std::move(commands))))complete(request,failed("queue_full","Machine operation queue full"),DeliveryState::not_sent);
   return;
  }
+ if(intent.kind==K::query&&intent.query_kind=="machine_config"&&arbiter_.has_query("machine_config")){complete(request,failed("busy","Configuration read is already pending"),DeliveryState::not_sent);return;}
  auto encoded=serialize(config_,intent,telemetry_.export_snapshot());if(!encoded.ok){complete(request,Result<JsonValue>::failure(encoded.error),DeliveryState::not_sent);return;}
+ if(intent.kind==K::job_list){telemetry_.snapshot.job_listing=MachineJobListing{};dirty_=true;}
  if(intent.kind==K::stop){if(config_.profile.firmware_generation==MachineProfile::Generation::v2&&arbiter_.active){const auto delivery=arbiter_.active->delivery;const bool handed=arbiter_.active->wire_key.has_value();finish_operation(failed(handed?"outcome_unknown":"canceled","Operation preempted by evidenced V2 control-X halt"),delivery);decoder_.clear();}if(arbiter_.active)arbiter_.active->preempted=true;for(const auto& op:arbiter_.queue)if(op.parent)complete(*op.parent,failed("canceled","Unsent operation preempted by software stop"),DeliveryState::not_sent);
  arbiter_.queue.clear();}
  if(!arbiter_.enqueue(operation(request,std::move(encoded.value)),intent.kind==K::stop))complete(request,failed("queue_full","Machine operation queue full"),DeliveryState::not_sent);
@@ -112,7 +116,11 @@ void PortableMachineService::pump(){
  if(op->index>=op->commands.size()){finish_operation(failed("unsupported_operation","Empty operation rejected"),DeliveryState::not_sent);return;}const auto& command=op->commands[op->index];
  if(command.mutating&&op->parent){auto authority=authorize(config_,*op->parent,now_);if(!authority.ok){finish_operation(Result<JsonValue>::failure(authority.error),DeliveryState::not_sent);return;}dirty_=telemetry_.stale(now_)||dirty_;auto validated=serialize(config_,op->parent->intent,telemetry_.export_snapshot());if(!validated.ok){finish_operation(Result<JsonValue>::failure(validated.error),DeliveryState::not_sent);return;}}
  auto key=allocate_wire_key();if(!key){finish_operation(failed("resource_exhausted","Wire identifiers exhausted"),DeliveryState::not_sent);return;}
- op->receipt_received=false;op->wire_key=key;op->submitted_at=now_;op->delivery=DeliveryState::outcome_unknown;op->response=ResponseAssembler(command.response_kind,service_limits(config_).max_response,service_limits(config_).max_entries);if(op->parent){using K=MachineIntent::Kind;const auto kind=op->parent->intent.kind;if(kind==K::home||kind==K::jog||kind==K::job_start||kind==K::job_resume||kind==K::job_cancel||kind==K::stop||kind==K::console_command){telemetry_.invalidate_motion();dirty_=true;}const char* state=kind==K::job_start?"starting":kind==K::job_pause?"pause_requested":kind==K::job_resume?"resume_requested":kind==K::job_cancel?"cancelling":nullptr;if(state){telemetry_.snapshot.job.state=state;dirty_=true;}}Bytes bytes(command.text.begin(),command.text.end());
+ op->receipt_received=false;op->wire_key=key;op->submitted_at=now_;op->delivery=DeliveryState::outcome_unknown;op->response=ResponseAssembler(command.response_kind,service_limits(config_).max_response,service_limits(config_).max_entries);
+ decoder_.file_transfer(command.response_kind=="machine_config");
+ if(command.response_kind=="job_list"){telemetry_.snapshot.job_listing=MachineJobListing{};dirty_=true;}
+ if(command.response_kind=="machine_config"){telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.interface_profile.status="loading";telemetry_.snapshot.interface_profile.source=command.text.find("config.ini")!=std::string::npos?"/sd/config.ini":command.text.find("config.txt")!=std::string::npos?"/sd/config.txt":"/sd/config";dirty_=true;}
+ if(op->parent){using K=MachineIntent::Kind;const auto kind=op->parent->intent.kind;if(kind==K::home||kind==K::jog||kind==K::job_start||kind==K::job_resume||kind==K::job_cancel||kind==K::stop||kind==K::console_command||kind==K::set_babystep||kind==K::set_work_offset){telemetry_.invalidate_motion();dirty_=true;}const char* state=kind==K::job_start?"starting":kind==K::job_pause?"pause_requested":kind==K::job_resume?"resume_requested":kind==K::job_cancel?"cancelling":nullptr;if(state){telemetry_.snapshot.job.state=state;dirty_=true;}}Bytes bytes(command.text.begin(),command.text.end());
  if(command_transport(config_.profile).kind==TransportConfig::Kind::websocket)effects_.emplace_back(WebsocketSend{*key,std::move(bytes)});else effects_.emplace_back(WriteBytes{*key,std::move(bytes)});
 }
 std::optional<RequestKey> PortableMachineService::allocate_wire_key(){
@@ -128,10 +136,28 @@ void PortableMachineService::drain(){
  }
  for(const auto& line:decoded.value){
   auto* op=arbiter_.active?&*arbiter_.active:nullptr;const WireCommand* command=op&&op->wire_key&&op->index<op->commands.size()?&op->commands[op->index]:nullptr;
-  if((!command||command->response_kind!="job_list")&&(line=="start"||starts(line,"Welcome to Smoothie")||starts(line,"Smoothie v"))){fault(error("controller_restarted","Startup report retired command ownership"));return;}
-  const bool observed=command&&command->response_kind=="job_list"?false:telemetry_.observe(line,command?command->response_kind:"",now_);dirty_=dirty_||observed;if(!op||!op->wire_key||!command)continue;
+  if((!command||(command->response_kind!="job_list"&&command->response_kind!="machine_config"))&&(line=="start"||starts(line,"Welcome to Smoothie")||starts(line,"Smoothie v"))){fault(error("controller_restarted","Startup report retired command ownership"));return;}
+  const bool observed=command&&(command->response_kind=="job_list"||command->response_kind=="machine_config")?false:telemetry_.observe(line,command?command->response_kind:"",now_);dirty_=dirty_||observed;if(!op||!op->wire_key||!command)continue;
   auto reply=op->response.accept(line,config_.profile.firmware_generation,observed);if(!reply.terminal)continue;
   if(reply.result&&!reply.result->ok&&reply.result->error.code=="receive_overflow"){fault(reply.result->error);return;}
+  if(command->response_kind=="job_list"&&reply.result&&reply.result->ok){
+   MachineJobListing listing;listing.complete=op->response.listing_complete();
+   for(const auto& entry:op->response.listing_entries())listing.entries.push_back({entry.path,entry.kind,entry.selectable});
+   telemetry_.snapshot.job_listing=std::move(listing);dirty_=true;
+  }
+  if(command->response_kind=="machine_config"){
+   decoder_.file_transfer(false);
+   if(reply.result&&!reply.result->ok&&reply.result->error.code=="config_not_found"&&command->text=="cat /sd/config -d 0\n"){
+    if(config_.limits.max_write_bytes<std::string("cat /sd/config.txt -d 0\n").size()){finish_operation(failed("out_of_range","Configuration fallback exceeds write bound"),op->delivery);continue;}
+    op->commands[op->index].text="cat /sd/config.txt -d 0\n";op->wire_key.reset();op->delivery=DeliveryState::not_sent;continue;
+   }
+   if(reply.result&&reply.result->ok){
+    const auto* object=std::get_if<JsonValue::Object>(&reply.result->value.data);
+    if(object){auto found=object->find("config_text");if(found!=object->end())if(const auto* text=std::get_if<std::string>(&found->second.data))telemetry_.snapshot.interface_profile=parse_interface_profile(*text,config_.profile,command->text.find("config.ini")!=std::string::npos?"/sd/config.ini":command->text.find("config.txt")!=std::string::npos?"/sd/config.txt":"/sd/config");}
+    reply.result=telemetry_.snapshot.interface_profile.status=="error"?failed("malformed_response","Configuration contains malformed records"):Result<JsonValue>::success(interface_profile_json(telemetry_.snapshot.interface_profile));
+   }else{const auto source=telemetry_.snapshot.interface_profile.source;telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.interface_profile.status="error";telemetry_.snapshot.interface_profile.source=source;}
+   dirty_=true;
+  }
   if(reply.acknowledged||(reply.result&&reply.result->ok))op->delivery=DeliveryState::acknowledged;
   if(op->parent&&op->parent->intent.kind==MachineIntent::Kind::refresh_status){
    if(reply.result&&reply.result->ok){op->outcomes[command->response_kind]=JsonValue::Object{{"ok",true},{"value",telemetry_.query_result(command->response_kind)}};op->accepted_commands++;}
@@ -152,14 +178,14 @@ void PortableMachineService::drain(){
    if(intent.kind==K::job_start||intent.kind==K::job_resume)telemetry_.paused_by_service=false;
    if(intent.kind==K::job_cancel||intent.kind==K::console_command){telemetry_.snapshot.job=MachineJob{};if(intent.kind==K::job_cancel&&config_.profile.firmware_generation==MachineProfile::Generation::v2)telemetry_.snapshot.job.state="cancelling";telemetry_.snapshot.machine_state="unknown";dirty_=true;}
   }
-  const bool retire_stop=op->parent&&op->parent->intent.kind==MachineIntent::Kind::stop;const bool retire_console=op->parent&&op->parent->intent.kind==MachineIntent::Kind::console_command;auto result=std::move(*reply.result);if(command->response_kind=="modal_state"||command->response_kind=="status"||command->response_kind=="position"||command->response_kind=="temperature"||command->response_kind=="endstops"||command->response_kind=="homing"||command->response_kind=="job_progress")result=Result<JsonValue>::success(telemetry_.query_result(command->response_kind));
+  const bool retire_stop=op->parent&&op->parent->intent.kind==MachineIntent::Kind::stop;const bool retire_console=op->parent&&op->parent->intent.kind==MachineIntent::Kind::console_command;auto result=std::move(*reply.result);if(command->response_kind=="modal_state"||command->response_kind=="status"||command->response_kind=="position"||command->response_kind=="temperature"||command->response_kind=="endstops"||command->response_kind=="homing"||command->response_kind=="job_progress"||command->response_kind=="job_time")result=Result<JsonValue>::success(telemetry_.query_result(command->response_kind));
   auto meaning=command->meaning;const auto delivery=op->delivery;finish_operation(std::move(result),delivery,std::move(meaning));if(retire_stop){fault(error("stop_channel_retired","Software halt reported; old reply tail retired before reconnect"));return;}if(retire_console){fault(error("console_channel_retired","Privileged console completed; input-mode reconciliation and reconnect required"));return;}
  }
 }
 JsonValue PortableMachineService::refresh_result(const PendingOperation& op)const{
  JsonValue::Array requested,unsupported,skipped;bool partial=false;
  for(const auto& command:op.commands)requested.emplace_back(command.response_kind);
- for(const auto& kind:{"status","position","temperature","endstops","homing","job_progress"}){if(!capability(config_.profile,std::string("query.")+kind)){unsupported.emplace_back(kind);partial=true;continue;}bool included=false;for(const auto& command:op.commands)included=included||command.response_kind==kind;if(!included){skipped.emplace_back(kind);partial=true;}}
+ for(const auto& kind:{"status","position","temperature","endstops","homing","job_progress","job_time"}){if(!capability(config_.profile,std::string("query.")+kind)){unsupported.emplace_back(kind);partial=true;continue;}bool included=false;for(const auto& command:op.commands)included=included||command.response_kind==kind;if(!included){skipped.emplace_back(kind);partial=true;}}
  for(const auto& field:op.outcomes){const auto* object=std::get_if<JsonValue::Object>(&field.second.data);if(!object)continue;auto found=object->find("ok");if(found!=object->end()){const auto* ok=std::get_if<bool>(&found->second.data);if(ok&&!*ok)partial=true;}}
  return JsonValue::Object{{"requested",std::move(requested)},{"fields",op.outcomes},{"unsupported",std::move(unsupported)},{"skipped",std::move(skipped)},{"observed_commands",double(op.accepted_commands)},{"partial",partial}};
 }
@@ -173,11 +199,11 @@ void PortableMachineService::cancel(const RequestKey& key){
  auto* active=arbiter_.active?&*arbiter_.active:nullptr;if(active&&active->parent&&same_key(active->parent->key,key)&&!active->cancelled){active->cancelled=true;complete(*active->parent,failed(active->wire_key?"outcome_unknown":"canceled",active->wire_key?"Cancellation cannot reverse submitted machine command":"Unsent operation cancelled"),active->delivery);if(!active->wire_key)arbiter_.active.reset();}
  // Cancelling the parent cannot retract a channel close already handed to the platform.
  if(closing_&&same_key(closing_->key,key)){complete(*closing_,failed("canceled","Disconnect wait cancelled; transport closure continues"),DeliveryState::not_sent);closing_.reset();}
- if(opening_&&same_key(opening_->key,key)){complete(*opening_,failed("canceled","Connection attempt cancelled"),DeliveryState::not_sent);opening_.reset();if(connection_.key)effects_.emplace_back(CloseTransport{*connection_.key});telemetry_.snapshot.connection_state=Connection::closing;transition_started_=now_;dirty_=true;}
+ if(opening_&&same_key(opening_->key,key)){complete(*opening_,failed("canceled","Connection attempt cancelled"),DeliveryState::not_sent);opening_.reset();if(connection_.key)effects_.emplace_back(CloseTransport{*connection_.key});telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.job_listing=MachineJobListing{};telemetry_.snapshot.connection_state=Connection::closing;transition_started_=now_;dirty_=true;}
 }
 void PortableMachineService::finish_operation(Result<JsonValue> result,DeliveryState delivery,std::optional<std::string> meaning){
  if(!arbiter_.active)return;
- auto& op=*arbiter_.active;if(!result.ok&&op.accepted_commands>0){result.error.details["accepted_commands"]=double(op.accepted_commands);result.error.details["partial"]=true;result.error.details["fields"]=op.outcomes;}
+ auto& op=*arbiter_.active;if(!result.ok&&op.index<op.commands.size()&&op.commands[op.index].response_kind=="machine_config"){telemetry_.snapshot.interface_profile.status="error";dirty_=true;}if(!result.ok&&op.accepted_commands>0){result.error.details["accepted_commands"]=double(op.accepted_commands);result.error.details["partial"]=true;result.error.details["fields"]=op.outcomes;}
  if(op.parent&&!op.cancelled)complete(*op.parent,std::move(result),delivery,std::move(meaning));
  arbiter_.active.reset();
 }
@@ -194,13 +220,13 @@ void PortableMachineService::terminate_all(const ScError& reason){
 void PortableMachineService::fault(const ScError& reason){
  auto diagnostic=reason;const auto* active=arbiter_.active?&*arbiter_.active:nullptr;
  diagnostic.details["profile_id"]=config_.profile.id;diagnostic.details["session_id"]=double(connection_.session_id);diagnostic.details["request_id"]=active&&active->parent?JsonValue(double(active->parent->key.request_id)):JsonValue(nullptr);diagnostic.details["wire_request_id"]=active&&active->wire_key?JsonValue(double(active->wire_key->request_id)):JsonValue(nullptr);diagnostic.details["operation"]=active&&active->index<active->commands.size()?active->commands[active->index].response_kind:"channel";diagnostic.details["parser_stage"]=active&&active->index<active->commands.size()?active->commands[active->index].response_kind:"channel";diagnostic.details["pending_operations"]=double(arbiter_.queue.size()+(active?1:0));diagnostic.details["max_response_bytes"]=double(service_limits(config_).max_response);
- terminate_all(reason);if(closing_)complete(*closing_,Result<JsonValue>::failure(reason),DeliveryState::not_sent);closing_.reset();decoder_.clear();if(connection_.key)effects_.emplace_back(CloseTransport{*connection_.key});telemetry_.snapshot.connection_state=Connection::error;telemetry_.snapshot.machine_state="unknown";telemetry_.snapshot.job.state="unknown";telemetry_.snapshot.job.path.reset();telemetry_.paused_by_service=false;telemetry_.stale(now_,true);dirty_=true;effects_.emplace_back(Diagnostic{std::move(diagnostic)});
+ terminate_all(reason);if(closing_)complete(*closing_,Result<JsonValue>::failure(reason),DeliveryState::not_sent);closing_.reset();decoder_.clear();if(connection_.key)effects_.emplace_back(CloseTransport{*connection_.key});telemetry_.snapshot.interface_profile=MachineInterfaceProfile{};telemetry_.snapshot.job_listing=MachineJobListing{};telemetry_.snapshot.connection_state=Connection::error;telemetry_.snapshot.machine_state="unknown";telemetry_.snapshot.job.state="unknown";telemetry_.snapshot.job.path.reset();telemetry_.paused_by_service=false;telemetry_.stale(now_,true);dirty_=true;effects_.emplace_back(Diagnostic{std::move(diagnostic)});
 }
-std::vector<std::string> PortableMachineService::query_kinds()const{std::vector<std::string> queries;for(const auto& query:{"status","position","temperature","endstops","homing","job_progress"})if(capability(config_.profile,std::string("query.")+query))queries.emplace_back(query);return queries;}
+std::vector<std::string> PortableMachineService::query_kinds()const{std::vector<std::string> queries;for(const auto& query:{"status","position","temperature","endstops","homing","job_progress","job_time"})if(capability(config_.profile,std::string("query.")+query))queries.emplace_back(query);return queries;}
 void PortableMachineService::tick(){
  dirty_=telemetry_.stale(now_)||dirty_;if(decoder_.buffered()&&now_-last_receive_at_>=config_.limits.read_timeout_ms){fault(error("deadline_expired","Incomplete reply fragment deadline expired"));return;}if((telemetry_.snapshot.connection_state==Connection::connecting||telemetry_.snapshot.connection_state==Connection::closing)&&now_-transition_started_>=config_.limits.connect_timeout_ms){fault(error("deadline_expired","Connection transition deadline expired"));return;}
  if(arbiter_.active&&arbiter_.active->wire_key&&!arbiter_.active->receipt_received&&now_-arbiter_.active->submitted_at>=config_.limits.write_timeout_ms){fault(error("deadline_expired","Write receipt deadline expired; unknown delivery, no replay"));return;}
- if(arbiter_.active&&arbiter_.active->wire_key&&now_-arbiter_.active->submitted_at>=config_.limits.read_timeout_ms){fault(error("deadline_expired","Response deadline expired; no replay"));
+ if(arbiter_.active&&arbiter_.active->wire_key&&now_-arbiter_.active->submitted_at>=(arbiter_.active->commands[arbiter_.active->index].response_kind=="machine_config"?std::max<std::uint64_t>(15000,config_.limits.read_timeout_ms):config_.limits.read_timeout_ms)){fault(error("deadline_expired","Response deadline expired; no replay"));
  return;
  }
  for(auto it=arbiter_.queue.begin();it!=arbiter_.queue.end();){if(now_-it->enqueued_at>=config_.limits.read_timeout_ms){if(it->parent)complete(*it->parent,failed("deadline_expired","Queued request expired before delivery"),DeliveryState::not_sent);it=arbiter_.queue.erase(it);}else ++it;}

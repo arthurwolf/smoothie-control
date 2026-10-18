@@ -18,6 +18,8 @@ export interface EffectRouterPorts {
  readonly render:(effect:Extract<CoreEffect,{kind:'render'}>)=>void;readonly machine_changed:(effect:Extract<MachineEffect,{kind:'snapshot_changed'}>)=>void;readonly activated:(revision:string,manifest:PackageManifest,signal:AbortSignal)=>Promise<void>;
  readonly host_completed:(key:RequestKey,result:Result<JsonValue>)=>void;readonly allowed_intents:()=>readonly MachineIntent['kind'][];
  readonly plugin_retired:(session_id:number)=>void;
+ /** Host handler for the `set_setting` effect; the browser preview simulates config.yaml persistence here. */
+ readonly setting_write?:(key:string,value:JsonValue)=>void;
  readonly plugin_capabilities:(session_id:number,permissions:readonly string[])=>void;
 }
 /** All effects are routed synchronously in order; async results reenter the pump. */
@@ -33,7 +35,7 @@ export class EffectRouter {
  private release_controller(service:ServiceKind,key:RequestKey):void{this.controllers.delete(service+':'+key_id(key));}
  core(effect:CoreEffect):void{
   try{this.core_effect(effect);}catch(error){
-   const translated=boundary_error(error,'Route core '+effect.kind);this.ports.report('platform',effect.kind,translated,'key'in effect?effect.key:undefined);
+   const translated=boundary_error(error,'Route core '+effect.kind);this.ports.report('platform',effect.kind,translated,'key'in effect&&effect.kind!=='setting_write'?effect.key:undefined);
    if(effect.kind==='read_content')this.enqueue({service:'core',event:{kind:'content_failed',key:effect.key,error:translated,now_ms:this.now()}});
    else if(effect.kind==='machine_request'){this.cancel('core',effect.key);this.enqueue({service:'core',event:{kind:'machine_completed',key:effect.key,result:{ok:false,error:translated},delivery_state:'not_sent',now_ms:this.now()}});}
    else if(effect.kind==='plugin_request'){this.cancel('core',effect.key);this.enqueue({service:'core',event:{kind:'plugin_finished',key:effect.key,result:{ok:false,error:translated},now_ms:this.now()}});}
@@ -67,6 +69,7 @@ export class EffectRouter {
    case 'sound_request':this.sound('core',effect.key,effect.request.asset?{package_revision:effect.request.package_revision,path:effect.request.asset}:undefined,effect.request.tone);return;
    case 'platform_dialog':{const plugin_dialog=this.plugin_dialogs.get(effect.dialog.id);if(plugin_dialog){const attached=p.registry.attach('plugin',plugin_dialog.key,'core',effect.key,plugin_dialog.session_id);if(!attached.ok){this.plugin_response(plugin_dialog.key,attached);this.enqueue({service:'core',event:{kind:'dialog_failed',key:effect.key,dialog_id:effect.dialog.id,error:attached.error,now_ms:this.now()}});return;}}const controller=this.controller('core',effect.key);const abort=():void=>p.dialogs.cancel(effect.key);controller.signal.addEventListener('abort',abort,{once:true});this.task('dialog',effect.key,async()=>{try{const result=await p.dialogs.show(effect.key,effect.dialog);if(this.closed||controller.signal.aborted)return;this.enqueue({service:'core',event:result.ok?{kind:'dialog_result',key:effect.key,dialog_id:effect.dialog.id,result:result.value,now_ms:this.now()}:{kind:'dialog_failed',key:effect.key,dialog_id:effect.dialog.id,error:result.error,now_ms:this.now()}});}finally{controller.signal.removeEventListener('abort',abort);this.release_controller('core',effect.key);}},error=>{this.enqueue({service:'core',event:{kind:'dialog_failed',key:effect.key,dialog_id:effect.dialog.id,error,now_ms:this.now()}});});return;}
    case 'cancel':this.cancel('core',effect.key);return;
+   case 'setting_write':{if(p.setting_write)p.setting_write(effect.key,effect.value);else p.report('platform','setting_write',{code:'unsupported',message:'This host does not persist settings; the value is kept for this session only.',retryable:false});return;}
    case 'request_completed':{this.controllers.get('core:'+key_id(effect.key))?.abort();this.release_controller('core',effect.key);const route=p.registry.settle('core',effect.key);if(this.deferred_dialog_actions.delete(key_id(effect.key))){if(!effect.result.ok&&route?.service_kind==='plugin'){for(const [id,dialog]of this.plugin_dialogs)if(key_id(dialog.action_key)===key_id(effect.key))this.plugin_dialogs.delete(id);this.plugin_response(route.origin_key,effect.result);}return;}if(route?.service_kind==='plugin'){for(const [id,dialog]of this.plugin_dialogs)if(key_id(dialog.key)===key_id(route.origin_key))this.plugin_dialogs.delete(id);this.plugin_response(route.origin_key,effect.result);}return;}
    case 'plugin_input':{if(!this.plugin_sessions.has(effect.plugin_session_id))return;const key=p.registry.allocate();if(!key.ok){p.report('plugin','input',key.error);return;}this.enqueue({service:'plugin',event:{kind:'request',key:key.value,request:{kind:'event',session_id:effect.plugin_session_id,event:effect.event,scene_revision:effect.scene_revision},now_ms:this.now()}});return;}
   }
@@ -126,7 +129,7 @@ export class EffectRouter {
   else if(service==='plugin'){const owner=plugin_session_id===undefined?undefined:this.plugin_sessions.get(plugin_session_id);if(!owner){this.plugin_response(key,failure('retired_session','Plugin owner retired.',false),'not_sent');return;}origin={service:'plugin',session_id:plugin_session_id??key.session_id,plugin_id:owner.plugin_id};}
   else origin={service:'platform',session_id:key.session_id};
   const child=p.registry.route(service,key,'machine',plugin_session_id);if(!child.ok){if(service==='platform')p.host_completed(key,child);else if(service==='plugin')this.plugin_response(key,child,'not_sent');else this.enqueue({service:'core',event:{kind:'machine_completed',key,result:child,delivery_state:'not_sent',now_ms:this.now()}});return;}
-  const kinds=service==='platform'?['connect','disconnect'] as const:p.allowed_intents();const grant=p.authorization.mint(origin,kinds,this.now()+30000);
+  const kinds:readonly MachineIntent['kind'][]=service==='platform'?(intent.kind==='query'&&intent.query_kind==='machine_config'?['query']:['connect','disconnect']):p.allowed_intents();const grant=p.authorization.mint(origin,kinds,this.now()+30000);
   if(!grant.ok){this.machine({kind:'request_completed',key:child.value,result:grant,delivery_state:'not_sent'});return;}
   const grant_ref=grant.value;p.registry.own('machine',child.value,()=>p.authorization.revoke(grant_ref));
   this.enqueue({service:'machine',event:{kind:'request',request:{key:child.value,intent,origin,grant_ref},now_ms:this.now()}});

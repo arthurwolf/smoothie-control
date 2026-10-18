@@ -1,0 +1,39 @@
+schema_version: "0.1"
+id: disarming
+state_defaults: {armed: false, simulated_ready: true}
+initial_focus: arm
+on_change:
+  - id: disarm_when_unavailable
+    watch: "screen.simulated_ready && (machine.connection_state ?? 'disconnected') == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'"
+    initial: true
+    then:
+      - kind: set_state
+        scope: screen
+        key: armed
+        value: false
+        if: "!(screen.simulated_ready && (machine.connection_state ?? 'disconnected') == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known')"
+root:
+  id: root
+  kind: container
+  layout: {direction: column, gap: 8}
+  children:
+    - id: status
+      kind: value
+      bindings: {value: screen.armed}
+    - id: arm
+      kind: button
+      text: "Arm local confirmation"
+      enabled_when: "screen.simulated_ready && (machine.connection_state ?? 'disconnected') == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'"
+      events:
+        activate:
+          - kind: set_state
+            scope: screen
+            key: armed
+            value: true
+            if: "screen.simulated_ready && (machine.connection_state ?? 'disconnected') == 'connected' && (machine.axes.X.validity ?? 'unknown') == 'known'"
+    - id: remove_prerequisite
+      kind: button
+      text: "Remove local prerequisite"
+      events:
+        activate:
+          - {kind: set_state, scope: screen, key: simulated_ready, value: false}

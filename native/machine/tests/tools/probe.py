@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 import sys
 root=Path(sys.argv[1])
+if not (root/'progress.json').exists():
+    print(json.dumps(dict(job_id=root.name,status='not-started-yet',percent=0,message='Preparing immutable machine parity verification snapshot')))
+    sys.exit(0)
 record=json.loads((root/'progress.json').read_text())
 if record['status']=='running':
     owner=json.loads((root/'owner.json').read_text())

@@ -11,6 +11,10 @@ export function effective_capabilities(profile: MachineProfile): Readonly<Record
     result.jog = result.jog === true && Object.keys(profile.axis_map).some(id=>profile.units[id] === 'mm');
     result.set_output = result.set_output === true && (profile.output_map ?? []).some(output=>output_dialect(profile,output) !== undefined);
     if (profile.firmware_generation === 'v2' && profile.capabilities['protocol.grbl_mode'] !== false) result['job.list'] = false;
+    // Sub-capabilities exist only when the host declared them, and never without their parent operation.
+    for (const key of ['override.feed','override.speed','override.flow']) if (key in profile.capabilities) result[key] = result.override === true && profile.capabilities[key] === true;
+    if ('babystep.during_job' in profile.capabilities) result['babystep.during_job'] = result.babystep === true && profile.capabilities['babystep.during_job'] === true;
+    result.z_offset = result.z_offset === true && Object.values(profile.axis_map).includes('Z');
   }
   return Object.freeze(result);
 }

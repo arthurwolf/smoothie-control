@@ -20,8 +20,8 @@ try {
  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
  const page = await context.newPage(); active_page = page; page.on('pageerror', error => failures.push(error.message));
  const requests: string[] = []; page.on('request', request => requests.push(request.url()));
- await page.goto('http://127.0.0.1:18473/'); await page.getByRole('heading', { name: 'Package setup' }).waitFor();
- check(await page.getByText('Select an interface package', { exact: true }).isVisible(), 'Empty package state missing');
+ await page.goto('http://127.0.0.1:18473/'); await page.getByRole('button',{name:'Setup',exact:true}).click(); await page.getByRole('heading', { name: 'Package setup' }).waitFor();
+ check(await page.getByText('Your panel, any display.', { exact: true }).isVisible(), 'Empty package state missing');
  check(await page.getByText('Disconnected', { exact: true }).isVisible(), 'Browser connected without permission');
  check(!(await page.locator('body').innerText()).includes('Invalid PrimeUI License'), 'Selected UI dependency requires an unavailable license');
  await page.getByLabel('Theme', { exact: true }).selectOption('blueprint-dark');
@@ -55,8 +55,8 @@ try {
  await page.waitForFunction(() => document.documentElement.scrollWidth <= 390);
  check(await page.getByText('Synthetic browser qualification', { exact: true }).isVisible(), 'Narrow viewport lost selected content');
  await page.screenshot({ path: 'browser-narrow.png', fullPage: true });
- await page.reload(); await page.getByRole('button', { name: 'Select stored package', exact: true }).waitFor();
- check(await page.getByText('Select an interface package', { exact: true }).isVisible(), 'Reload silently started stored content');
+ await page.reload(); await page.getByRole('button',{name:'Setup',exact:true}).click(); await page.getByRole('button', { name: 'Select stored package', exact: true }).waitFor();
+ check(await page.getByText('Your panel, any display.', { exact: true }).isVisible(), 'Reload silently started stored content');
  await page.getByRole('button', { name: 'Select stored package', exact: true }).click();
  await page.getByText('Synthetic browser qualification', { exact: true }).waitFor(); checks++;
  check(requests.every(url => url.startsWith('http://127.0.0.1:18473/')), 'Application made an unsolicited external request');

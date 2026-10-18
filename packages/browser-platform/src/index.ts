@@ -15,3 +15,12 @@ export type { SerialFacade, SerialPortFacade, BrowserTransportEnvironment } from
 export { capability_inventory } from './platform/capability_inventory';
 export type { CapabilityInventory } from './platform/capability_inventory';
 export { parse_connection_profile } from './storage/connection_profiles';
+export { ControlsInput, SCHEME_BUTTONS, BUTTON_SHORTCUTS, button_for_key, event_for_button, is_active_scheme } from './input/control_scheme';
+export type { ControlButton, ActiveControlScheme, ControlOrigin, ControlsInputConfig } from './input/control_scheme';
+
+export type { InterfaceGraph, InterfaceGraphNode, InterfaceGraphEdge } from './composition/interface_graph';
+
+export { HostPreview, NETWORK_OVERRIDES, SETTINGS_REGISTRY, PREVIEW_NETWORKS } from './composition/host_preview';
+export type { HostPreviewState, HostPreviewPorts, NetworkOverride, LiveSource, SettingRejection } from './composition/host_preview';
+export { MACHINE_PREVIEW_FLAGS, EMPTY_PREVIEW_FLAGS } from './composition/machine_preview';
+export type { MachinePreview, MachinePreviewFlags, MachinePreviewFlag } from './composition/machine_preview';

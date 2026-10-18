@@ -9,7 +9,8 @@ export function required_capability(request: GuestRequest): string {
   if (request.operation !== 'machine.request') return FAMILY[request.operation];
   const intent = request.payload.intent as { [key: string]: Json } | undefined;
   switch (intent?.kind) {
-    case 'jog': return 'machine.movement'; case 'home': return 'machine.homing';
+    case 'jog': case 'set_babystep': return 'machine.movement'; case 'home': return 'machine.homing';
+    case 'set_override': case 'set_z_offset': case 'set_tool': case 'set_work_offset': return 'machine.output';
     case 'set_output': return 'machine.output'; case 'console_command': return 'machine.console';
     case 'job_select': case 'job_start': case 'job_pause': case 'job_resume': case 'job_cancel': case 'stop': return 'machine.job';
     case 'connect': case 'disconnect': return 'machine.connection'; default: return 'machine.observe';

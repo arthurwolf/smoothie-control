@@ -6,6 +6,14 @@ import { format_decimal } from './numeric_fields';
 import { resolve_profile } from './profile_registry';
 import type { WireCommand } from './profile_types';
 
+const ACTIVE_JOB_STATES = ['running','starting','pause_requested','resume_requested','cancelling','suspended','paused'];
+/** Observed Idle with no file workflow in progress; stale or unknown states fail closed. */
+function idle_without_file(snapshot: MachineSnapshot): boolean { return snapshot.machine_state === 'Idle' && snapshot.timestamp !== 0 && !ACTIVE_JOB_STATES.includes(snapshot.job.state); }
+/** Defaults 10..200 percent; hosts may widen up to the controller clamp of 1000 via `override_limits`. */
+export function override_bounds(config: MachineConfig, target: 'feed'|'speed'|'flow'): {min:number;max:number} {
+  const limit = config.profile.override_limits?.[target];
+  return {min:limit?.min ?? 10,max:limit?.max ?? 200};
+}
 /** Resolve a typed operation before admission; no user value becomes command grammar. */
 export function serialize(config: MachineConfig, intent: MachineIntent, snapshot: MachineSnapshot): Result<readonly WireCommand[]> {
   const resolved = resolve_profile(config.profile);
@@ -18,7 +26,7 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
   let response_kind: string = query;
   switch (intent.kind) {
     case 'query': {
-      const queries: Readonly<Record<string,string>> = {modal_state:'$G',status:'get status',position:'M114',temperature:'M105',endstops:'M119',homing:'G28.6',job_progress:'M27'};
+      const queries: Readonly<Record<string,string>> = {machine_config:config.profile.firmware_generation === 'v1' ? 'cat /sd/config -d 0' : 'cat /sd/config.ini -d',modal_state:'$G',status:'get status',position:'M114',temperature:'M105',endstops:'M119',homing:'G28.6',job_progress:'M27',job_time:'progress'};
       const command = queries[intent.query_kind];
       if (!command) return failure('unsupported_operation', 'Unknown typed query');
       text = command; break;
@@ -78,6 +86,49 @@ export function serialize(config: MachineConfig, intent: MachineIntent, snapshot
     case 'stop':
       if (config.profile.firmware_generation === 'v2') return {ok:true,value:[{text:'\x18',response_kind:'halt_v2',mutating:true,meaning:spec.meaning}]};
       text = 'M112'; break;
+    case 'set_override': {
+      const target = intent.target;
+      if (target !== 'feed' && target !== 'speed' && target !== 'flow') return failure('malformed_request','Override target must be feed, speed or flow');
+      if (config.profile.capabilities[`override.${target}`] !== true) return failure('missing_capability',`Required configured capability: override.${target}`);
+      // Extruder and Laser both consume M221; one profile may claim it for only one meaning.
+      if (target !== 'feed' && config.profile.capabilities[`override.${target === 'flow' ? 'speed' : 'flow'}`] === true) return failure('invalid_profile','M221 cannot serve both flow and speed overrides');
+      const bounds = override_bounds(config, target);
+      if (!Number.isFinite(intent.percent) || intent.percent < bounds.min || intent.percent > bounds.max) return failure('out_of_range',`Override percent outside ${bounds.min}..${bounds.max}`);
+      text = `${target === 'feed' ? 'M220' : 'M221'} S${Math.floor(intent.percent+0.5)}`; break;
+    }
+    case 'set_babystep': {
+      const letter = config.profile.axis_map[intent.axis];
+      if (!letter || !/^[XYZ]$/.test(letter)) return failure('invalid_axis','Babystep supports configured X, Y or Z axes');
+      if (config.profile.units[intent.axis] !== 'mm') return failure('invalid_unit','Babystep requires configured millimetre axes');
+      // Remembered file state cannot authorize motion after controller status expires.
+      const status = snapshot.machine_state;
+      const during_job = config.profile.capabilities['babystep.during_job'] === true && ['running','paused'].includes(snapshot.job.state) && (/^(?:Run|Hold)(?::[0-9]+)?(?![\s\S])/.test(status) || (snapshot.job.state === 'paused' && /^Idle(?::[0-9]+)?(?![\s\S])/.test(status)));
+      if (!during_job && !idle_without_file(snapshot)) return failure('busy','Babystep requires a current observed Idle state without an active file');
+      if (!Number.isFinite(intent.delta) || intent.delta === 0 || Math.abs(intent.delta) > 1) return failure('out_of_range','Babystep requires a finite nonzero delta of at most 1 mm');
+      const delta = format_decimal(intent.delta); if (!delta.ok) return delta;
+      if (delta.value === '0' || delta.value === '-0') return failure('out_of_range','Babystep is below command precision');
+      text = `G43.2 ${letter}${delta.value}`; break;
+    }
+    case 'set_z_offset': {
+      if (!Object.values(config.profile.axis_map).includes('Z')) return failure('invalid_axis','Z offset requires a configured Z axis');
+      if (!idle_without_file(snapshot)) return failure('busy','Z offset requires a current observed Idle state without an active file');
+      if (!Number.isFinite(intent.value) || Math.abs(intent.value) > 50) return failure('out_of_range','Z offset must be finite and within 50 mm');
+      const value = format_decimal(intent.value); if (!value.ok) return value;
+      text = `M206 Z${value.value}`; break;
+    }
+    case 'set_tool':
+      if (!Number.isInteger(intent.tool) || intent.tool < 0 || intent.tool > 255) return failure('out_of_range','Tool must be an integer 0..255');
+      if (!idle_without_file(snapshot)) return failure('busy','Tool select requires a current observed Idle state without an active file');
+      text = `T${intent.tool}`; break;
+    case 'set_work_offset': {
+      if (!Number.isInteger(intent.index) || intent.index < 1 || intent.index > 6) return failure('out_of_range','Work offset index must be an integer 1..6 (G54..G59)');
+      if (!idle_without_file(snapshot)) return failure('busy','Work offset requires a current observed Idle state without an active file');
+      if (intent.zero_axes === undefined) { text = `G${53+intent.index}`; break; }
+      if (!intent.zero_axes.length || intent.zero_axes.length > 3 || new Set(intent.zero_axes).size !== intent.zero_axes.length) return failure('invalid_axis','Zeroing requires one to three unique configured axes');
+      const letters: string[] = [];
+      for (const axis of intent.zero_axes) { const letter = config.profile.axis_map[axis]; if (!letter || !/^[XYZ]$/.test(letter)) return failure('invalid_axis','Zeroing supports configured X, Y or Z axes'); letters.push(`${letter}0`); }
+      text = `G10 L20 P${intent.index} ${letters.join(' ')}`; break;
+    }
     case 'console_command':
       if (!intent.text || !/^[\x20-\x7e]+$/.test(intent.text) || /[;*()]/.test(intent.text) || /^[GM]/.test(intent.text) && /[GM]/.test(intent.text.slice(2)) || /^N[0-9]/.test(intent.text) || /^(?:M28|M29)(?:[ \t]|$)|^(?:ed|load|reset|dfu|flash)(?:[ \t]|$)/i.test(intent.text)) return failure('malformed_request', 'Console accepts one bounded printable command without delimiters/comments');
       text = intent.text; break;

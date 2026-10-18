@@ -2,7 +2,7 @@ import type { RenderNode } from '@smoothie-control/contracts';
 export interface NodeResource {
  readonly kind:RenderNode['kind'];readonly element:HTMLElement;
  generation:number;draw_generation:number;release_draw_assets:()=>void;
- asset_key?:string;image?:HTMLImageElement;release_assets:()=>void;
+ asset_key?:string;image?:HTMLElement;release_assets:()=>void;
 }
 /** Stable ID/kind reconciliation releases replaced resources before detaching elements. */
 export class NodeReconciler {
@@ -29,7 +29,7 @@ export class NodeReconciler {
   }
  }
  private create(node:RenderNode):NodeResource{
-  const tag=node.kind==='button'||node.kind==='toggle'?'button':node.kind==='text_input'||node.kind==='number_input'?'input':node.kind==='canvas'?'canvas':node.kind==='image'||node.kind==='icon'?'img':'div';
+  const tag=node.kind==='button'||node.kind==='toggle'?'button':node.kind==='text_input'||node.kind==='number_input'?'input':node.kind==='canvas'||node.kind==='svg'?'canvas':node.kind==='image'?'img':'div';
   const element=this.document.createElement(tag);element.dataset.nodeId=node.id;
   if(tag==='button')(element as HTMLButtonElement).type='button';
   if(tag==='input')(element as HTMLInputElement).type=node.kind==='number_input'?'number':'text';

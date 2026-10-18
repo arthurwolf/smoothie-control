@@ -1,6 +1,6 @@
 import {failure,success,type CoreEvent,type Limits,type Result} from "@smoothie-control/contracts";
 import {is_scalar_text,utf8_size} from "../content/limits.ts";
-const INPUT_KINDS=new Set(["pointer_down","pointer_move","pointer_up","pointer_cancel","focus_next","focus_previous","focus","select_item","scroll","activate","back","adjust","key","text","composition_start","composition_update","composition_end","joystick"]);
+const INPUT_KINDS=new Set(["pointer_down","pointer_move","pointer_up","pointer_cancel","focus_next","focus_previous","focus_move","focus","select_item","scroll","activate","back","adjust","key","text","composition_start","composition_update","composition_end","joystick"]);
 const SOURCES=new Set(["touch","pointer","encoder","button","keyboard","joystick","platform"]);
 /** Validate event envelope before transactional copying or adapter invocation. */
 export function validate_event_time(event:CoreEvent,previous:number,limits:Limits):Result<void>{
@@ -12,6 +12,7 @@ export function validate_event_time(event:CoreEvent,previous:number,limits:Limit
   if("x" in e&&(!Number.isFinite(e.x)||!Number.isFinite(e.y)||Math.abs(e.x)>16777216||Math.abs(e.y)>16777216)||"delta" in e&&(!Number.isFinite(e.delta)||Math.abs(e.delta)>16777216)||"dx" in e&&(!Number.isFinite(e.dx)||!Number.isFinite(e.dy)||Math.abs(e.dx)>16777216||Math.abs(e.dy)>16777216))return failure("invalid_content","Invalid input coordinates or adjustment");
   if("id" in e&&(!Number.isInteger(e.id)||e.id<-2147483648||e.id>2147483647)||"text" in e&&!text(e.text)||"node_id" in e&&(!e.node_id||!text(e.node_id))||"item_key" in e&&(!e.item_key||!text(e.item_key)))return failure("invalid_content","Invalid input identifier or text");
   if("edit_mode" in e&&e.edit_mode!==undefined&&e.edit_mode!=="append"&&e.edit_mode!=="replace")return failure("invalid_content","Unknown text edit mode");
+  if(e.kind==="focus_move"&&!["up","down","left","right"].includes(e.direction))return failure("invalid_content","Unknown focus direction");
   if(e.kind==="key"&&(!text(e.key)||e.modifiers.length>8||e.modifiers.some(m=>!["shift","control","alt","meta"].includes(m))))return failure("invalid_content","Invalid keyboard event");
  }
  return success(undefined);

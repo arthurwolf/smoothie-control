@@ -1,0 +1,93 @@
+import {chromium} from 'playwright-core';
+import {resolve,sep} from 'node:path';
+import {decode_manifest,decode_screen} from '@smoothie-control/core';
+import {DEFAULT_LIMITS,type NodeDefinition} from '@smoothie-control/contracts';
+import {DISPLAY_PRESETS} from '../src/display_presets';
+if(!process.env.NI_BUILD_REMOTE_JOB)throw new Error('Use the remote whole-job runner.');
+const root=resolve('web/dist');
+const server=Bun.serve({hostname:'127.0.0.1',port:18475,async fetch(request){const pathname=decodeURIComponent(new URL(request.url).pathname);const path=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!path.startsWith(root+sep))return new Response('Forbidden',{status:403});const file=Bun.file(path);return await file.exists()?new Response(file):new Response('Missing',{status:404});}});
+const browser=await chromium.launch({executablePath:'/snap/bin/chromium',headless:true,env:{...process.env,HOME:'/home/arthur'},args:['--disable-dev-shm-usage']});
+let page:import('playwright-core').Page|undefined;let checks=0;const errors:string[]=[];
+try{
+ const context=await browser.newContext({viewport:{width:1600,height:1100}});page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
+ const view=page;
+ const surface=view.locator('.runtime-surface');
+ const title=async(value:string):Promise<void>=>{await view.waitForFunction(expected=>document.querySelector('.runtime-surface [data-node-id=n2]')?.textContent===expected,value);};
+ const click=async(label:string):Promise<void>=>{await surface.scrollIntoViewIfNeeded();const button=surface.getByRole('button',{name:label,exact:true}).last();await button.waitFor();for(let attempt=0;attempt<8;attempt++){if(await button.evaluate(element=>{const r=element.getBoundingClientRect();return element.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})){await button.click();return;}const content=await surface.locator('[data-node-id=n4]').boundingBox();const target=await button.boundingBox();if(!content||!target)throw new Error('Missing control geometry '+label);const old=target.y;const id=await button.getAttribute('data-node-id');await view.mouse.move(content.x+content.width/2,content.y+content.height/2);await view.mouse.wheel(0,target.y+target.height/2-content.y-content.height/2);await view.waitForFunction(({id,old})=>document.querySelector('.runtime-surface [data-node-id="'+id+'"]')?.getBoundingClientRect().y!==old,{id,old});}throw new Error('Control cannot be reached '+label);};
+ const decoded=decode_manifest(new Uint8Array(await Bun.file('demos/3d-printer/package.yaml').arrayBuffer()),DEFAULT_LIMITS);if(!decoded.ok)throw new Error(decoded.error.message);
+ const graph=new Map<string,{title:string;edges:{label:string;target:string}[]}>();
+ for(const file of decoded.value.files.filter(file=>file.path.endsWith('.yaml'))){const screen=decode_screen(new Uint8Array(await Bun.file('demos/3d-printer/'+file.path).arrayBuffer()),DEFAULT_LIMITS);if(!screen.ok)throw new Error(screen.error.message);const edges:{label:string;target:string}[]=[];function visit(n:NodeDefinition):void{for(const action of n.events?.activate??[])if(action.kind==='navigate')edges.push({label:n.a11y?.label??n.text!,target:action.target});for(const child of n.children??[])visit(child);}visit(screen.value.root);graph.set(file.path,{title:screen.value.title!,edges});}
+ const routes=new Map<string,string[]>([['home.yaml',[]]]);for(const [path,route] of routes)for(const edge of graph.get(path)!.edges)if(!routes.has(edge.target))routes.set(edge.target,[...route,edge.label]);
+ await page.goto('http://127.0.0.1:18475/');await page.getByRole('button',{name:'Printer demo',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.runtime-surface [data-node-id=n2]')?.textContent==='Printer status');
+ for(const theme of ['Light','Material','Cyberpunk','Blueprint']){
+  await page.getByRole('button',{name:theme,exact:true}).click();
+  await page.waitForFunction(label=>[...document.querySelectorAll('.theme-switch button')].some(button=>button.textContent===label&&button.getAttribute('aria-pressed')==='true'),theme);
+  // All screen families are exercised in each theme at native round/square,
+  // desktop, wide-console and very-short geometries.
+  for(const preset of DISPLAY_PRESETS){
+   await page.getByLabel('Display size',{exact:true}).selectOption(preset.id);
+   await page.waitForFunction(({width,height,shape})=>{const scene=document.querySelector<HTMLElement>('.runtime-scene');return scene?.style.width===width+'px'&&scene.style.height===height+'px'&&scene.dataset.shape===shape;},preset);
+   const geometry=await page.locator('.runtime-scene').evaluate(scene=>{
+    const r=scene.getBoundingClientRect();const title=scene.querySelector<HTMLElement>('[data-node-id=n2]');const buttons=[...scene.querySelectorAll<HTMLButtonElement>('button')];
+    return {width:r.width,height:r.height,title:title?.textContent,buttons:buttons.length,clip:getComputedStyle(scene).clipPath};
+   });
+   for(const label of ['Print','Prepare','Tune','Settings']){const control=surface.getByRole('button',{name:label,exact:true}).last();if(!await control.evaluate(element=>{const r=element.getBoundingClientRect();return element.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}))throw new Error('Home control clipped '+preset.id+' '+label);}
+   if(geometry.title!=='Printer status'||geometry.buttons<4)throw new Error('Missing home content '+preset.id);
+   if(preset.shape==='round'&&!geometry.clip.startsWith('circle('))throw new Error('Round preview is not clipped');
+   if(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth))throw new Error('Host overflow '+preset.id);
+   checks++;console.log(JSON.stringify({type:'progress',theme,preset:preset.id,checks}));
+   if(['esp-round','esp-square','720p','1080p','wide','144p','vga'].includes(preset.id))await page.screenshot({path:`design-${theme.toLowerCase()}-${preset.id}.png`,fullPage:true});
+   if(['esp-round','esp-square','720p','wide','144p'].includes(preset.id)){
+    for(const [path,route] of routes){
+     if(await surface.locator('[data-node-id=n2]').textContent()!=='Printer status'){await click('Home');await title('Printer status');}
+     let current='home.yaml';for(const label of route){const edge=graph.get(current)!.edges.find(item=>item.label===label)!;await click(label);await title(graph.get(edge.target)!.title);current=edge.target;}
+     await title(graph.get(path)!.title);checks++;
+     if(['prepare.yaml','temperature.yaml','printing.yaml','file-details.yaml'].includes(path)&&['esp-round','720p'].includes(preset.id))await page.screenshot({path:`design-${theme.toLowerCase()}-${preset.id}-${path.slice(0,-5)}.png`,fullPage:true});
+    }
+    await click('Home');await title('Printer status');
+   }
+  }
+ }
+ await page.setViewportSize({width:390,height:844});await page.getByLabel('Display size',{exact:true}).selectOption('esp-round');
+ await page.waitForFunction(()=>document.querySelector<HTMLElement>('.runtime-scene')?.style.width==='360px');
+ if(await page.evaluate(()=>document.documentElement.scrollWidth>390))throw new Error('Narrow host overflow');checks++;
+ await page.screenshot({path:'design-narrow-round.png',fullPage:true});
+ // A preview resize is presentation, not a new content session. Exercise both
+ // committed values and an unfinished edit across remounts with real input.
+ await view.setViewportSize({width:1600,height:1100});
+ await view.getByLabel('Display size',{exact:true}).selectOption('720p');
+ await click('Prepare');await title('Prepare');await click('Temperature');await title('Temperature');
+ const nozzle=surface.getByRole('spinbutton',{name:'Nozzle target °C',exact:true});
+ await nozzle.fill('217');await nozzle.press('Enter');
+ await view.getByLabel('Display size',{exact:true}).selectOption('esp-round');
+ await view.waitForFunction(()=>document.querySelector<HTMLElement>('.runtime-scene')?.style.width==='360px');
+ if(await nozzle.inputValue()!=='217')throw new Error('Committed edit lost after changing display');checks++;
+ await nozzle.fill('219');
+ await view.getByLabel('Display size',{exact:true}).selectOption('esp-square');
+ await view.waitForFunction(()=>document.querySelector('.runtime-scene')?.getAttribute('data-shape')==='rect');
+ if(await nozzle.inputValue()!=='219')throw new Error('Draft edit lost after changing display');checks++;
+ await nozzle.press('Enter');await click('Home');await title('Printer status');
+ await click('Prepare');await title('Prepare');await click('Preheat material');await title('Preheat');await click('PLA · 200 / 60 °C');await click('Home');await title('Printer status');
+ await view.getByLabel('Display size',{exact:true}).selectOption('1080p');
+ await surface.getByText('200 °C target',{exact:true}).waitFor();checks++;
+ await view.setViewportSize({width:390,height:844});
+ await view.waitForFunction(()=>{const scene=document.querySelector<HTMLElement>('.runtime-scene');return scene?.style.width==='1920px'&&scene.getBoundingClientRect().width<390;});
+ if(await view.evaluate(()=>document.documentElement.scrollWidth>390))throw new Error('Resizing changed the logical display or overflowed the host');checks++;
+ await view.getByRole('button',{name:'100%',exact:true}).click();
+ await view.waitForFunction(()=>document.querySelector('.runtime-scene')?.getBoundingClientRect().width===1920);
+ const stage=view.getByRole('region',{name:'Display preview',exact:true});
+ if(!await stage.evaluate(element=>{element.scrollLeft=element.scrollWidth;return element.scrollLeft>0&&element.scrollWidth>element.clientWidth;}))throw new Error('Actual-size preview cannot scroll horizontally');
+ if(await view.evaluate(()=>document.documentElement.scrollWidth>390))throw new Error('Actual-size preview overflowed the page');checks++;
+ const permalink=new URL(view.url());if(permalink.searchParams.get('display')!=='1080p'||permalink.searchParams.get('zoom')!=='actual')throw new Error('Preview permalink missing display or zoom');
+ await view.reload();
+ if(await view.getByLabel('Display size',{exact:true}).inputValue()!=='1080p'||await view.getByRole('button',{name:'100%',exact:true}).getAttribute('aria-pressed')!=='true')throw new Error('Preview permalink did not restore');checks++;
+ await view.getByRole('button',{name:'Fit',exact:true}).click();
+ await view.getByRole('button',{name:'Printer demo',exact:true}).click();await title('Printer status');
+ await view.getByLabel('Display size',{exact:true}).selectOption('esp-round');
+ await view.waitForFunction(()=>document.querySelector<HTMLElement>('.runtime-scene')?.style.width==='360px');
+ await click('Prepare');await title('Prepare');checks++;
+ await view.screenshot({path:'design-narrow-interaction.png',fullPage:true});
+ if(errors.length)throw new Error(errors.join('; '));
+ console.log(JSON.stringify({type:'summary',checks,result:'passed',themes:4,presets:DISPLAY_PRESETS.length}));await context.close();
+}catch(error){if(page&&!page.isClosed()){await Bun.write('design-failure.html',await page.content());await page.screenshot({path:'design-failure.png',fullPage:true});}throw error;}finally{await browser.close();await server.stop(true);}

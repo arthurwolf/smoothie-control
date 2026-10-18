@@ -1,0 +1,314 @@
+#include "scene_cache.hpp"
+
+#include <algorithm>
+
+namespace smoothie_control::detail {
+namespace {
+
+// ---- Time dependence --------------------------------------------------------------------------
+
+bool is_identifier_char(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'; }
+
+/**
+ * True when `text` may read the `time` binding root: the word appears as a whole identifier that is
+ * not the tail of a path (`screen.time`). Deliberately lexical and conservative: a false positive
+ * only costs a full rebuild, a false negative would freeze a clock.
+ */
+bool names_time_root(const std::string& text) {
+    for (std::size_t at = text.find("time"); at != std::string::npos; at = text.find("time", at + 1)) {
+        const bool starts_identifier = at == 0 || !(is_identifier_char(text[at - 1]) || text[at - 1] == '.');
+        const bool ends_identifier = at + 4 >= text.size() || !is_identifier_char(text[at + 4]);
+        if (starts_identifier && ends_identifier) return true;
+    }
+    return false;
+}
+
+bool json_names_time(const JsonValue& value) {
+    if (const auto* text = std::get_if<std::string>(&value.data)) return names_time_root(*text);
+    if (const auto* items = std::get_if<JsonValue::Array>(&value.data)) return std::any_of(items->begin(), items->end(), json_names_time);
+    if (const auto* fields = std::get_if<JsonValue::Object>(&value.data)) {
+        return std::any_of(fields->begin(), fields->end(), [](const auto& field) { return json_names_time(field.second); });
+    }
+    return false;
+}
+
+/** Looks at every authored string a layout pass evaluates as an expression. */
+bool node_names_time(const NodeDefinition& node) {
+    if (node.visible_when && names_time_root(*node.visible_when)) return true;
+    if (node.enabled_when && names_time_root(*node.enabled_when)) return true;
+    for (const auto& binding : node.bindings) {
+        if (names_time_root(binding.second)) return true;
+    }
+    if (node.draw && json_names_time(*node.draw)) return true;
+    return std::any_of(node.children.begin(), node.children.end(), node_names_time);
+}
+
+bool definition_names_time(const ScreenDefinition& definition) {
+    if (node_names_time(definition.root)) return true;
+    for (const auto& variant : definition.variants) {
+        if (variant.when && names_time_root(*variant.when)) return true;
+        if (node_names_time(variant.root)) return true;
+    }
+    return false;
+}
+
+// ---- Input comparison -------------------------------------------------------------------------
+
+bool same_theme(const std::shared_ptr<const ThemeTokens>& kept, const std::shared_ptr<const ThemeTokens>& current) {
+    if (!kept || !current) return false;
+    return kept == current || same_theme_tokens(*kept, *current);
+}
+
+bool is_zero(const ScrollOffset& offset) { return offset.x == 0 && offset.y == 0; }
+
+/** `kept` holds the non-zero offsets only; `current` is the session's map, which also holds zeros. */
+bool same_scroll(const std::map<std::string, ScrollOffset>& kept, const std::map<std::string, ScrollOffset>& current) {
+    std::size_t non_zero = 0;
+    for (const auto& entry : current) {
+        if (is_zero(entry.second)) continue;
+        ++non_zero;
+        const auto match = kept.find(entry.first);
+        if (match == kept.end() || match->second.x != entry.second.x || match->second.y != entry.second.y) return false;
+    }
+    return non_zero == kept.size();
+}
+
+bool same_text_draft(const TextDraft& a, const TextDraft& b) {
+    return a.committed == b.committed && a.draft == b.draft && a.composition == b.composition && a.is_composing == b.is_composing && a.rejected == b.rejected;
+}
+
+bool same_text_edits(const std::map<std::string, TextDraft>& a, const std::map<std::string, TextDraft>& b) {
+    if (a.size() != b.size()) return false;
+    for (auto left = a.begin(), right = b.begin(); left != a.end(); ++left, ++right) {
+        if (left->first != right->first || !same_text_draft(left->second, right->second)) return false;
+    }
+    return true;
+}
+
+// ---- Scene production -------------------------------------------------------------------------
+
+/** The retained scene of `screen` when it still describes the screen's current frame. */
+const SceneArtifacts* retained_scene(const ScreenSession& screen) {
+    const SceneArtifacts* kept = screen.scene.get();
+    if (!kept || !screen.frame || kept->frame != screen.frame || kept->definitions != screen.definitions) return nullptr;
+    return kept;
+}
+
+/** The full layout pass, plus everything needed to re-stamp its result later. */
+Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& environment) {
+    const BindingSnapshot snapshot = environment.snapshot();
+    SceneRecord record;
+    auto built = build_scene(screen, environment.config, snapshot, environment.revision, environment.generation, environment.busy,
+                             screen.resolved_theme.get(), &record);
+    if (!built.ok) return Result<ProducedScene>::failure(built.error);
+
+    ProducedScene scene;
+    scene.frame = std::move(built.value.frame);
+    scene.definitions = std::make_shared<const NodeDefinitions>(std::move(built.value.definitions));
+    scene.diagnostics = std::move(built.value.diagnostics);
+
+    auto geometry = std::make_shared<SceneGeometry>();
+    geometry->content_count = record.content_count;
+    geometry->hidden = std::move(record.hidden);
+    geometry->draw_sites = std::move(record.draw_sites);
+    geometry->focus_order = focus_order(scene.frame, *scene.definitions);
+    geometry->diagnostics = scene.diagnostics;
+
+    scene.artifacts = std::make_shared<SceneArtifacts>();
+    scene.artifacts->inputs = std::make_shared<const SceneInputs>(SceneInputs::capture(screen, environment));
+    scene.artifacts->geometry = std::move(geometry);
+    scene.artifacts->draw_stamps = std::move(record.draw_stamps);
+    scene.artifacts->definitions = scene.definitions;
+    return Result<ProducedScene>::success(std::move(scene));
+}
+
+/**
+ * Re-stamps the retained scene for the current interaction state. Returns nullopt when the cheap
+ * path cannot guarantee a result identical to a full build (the caller then runs the full pass).
+ */
+std::optional<ProducedScene> restamp_scene(ScreenSession& screen, const SceneEnvironment& environment, const SceneArtifacts& kept) {
+    const SceneGeometry& geometry = *kept.geometry;
+    const RenderFrame& previous = *kept.frame;
+
+    ProducedScene scene;
+    RenderFrame& frame = scene.frame;
+    frame.revision = environment.revision;
+    frame.viewport = environment.config.viewport;
+    frame.theme_tokens = *screen.resolved_theme;
+    frame.screen_instance_id = screen.id;
+    frame.plugin_session_id = screen.plugin_session_id;
+    frame.focus_id = screen.input.focus_id;
+    frame.nodes.reserve(previous.nodes.size());
+    frame.nodes.assign(previous.nodes.begin(), previous.nodes.begin() + std::ptrdiff_t(geometry.content_count));
+
+    // Stamp the interaction flags; remember which nodes changed so damage is computed only for them.
+    std::vector<std::size_t> touched;
+    for (std::size_t index = 0; index < geometry.content_count; ++index) {
+        InteractionState& flags = frame.nodes[index].interaction;
+        const std::string& id = frame.nodes[index].id;
+        const bool focused = screen.input.focus_id == id;
+        const bool pressed = screen.input.pressed_id == id;
+        const bool busy = environment.busy.count(id) > 0;
+        if (flags.focused == focused && flags.pressed == pressed && flags.busy == busy) continue;
+        flags.focused = focused;
+        flags.pressed = pressed;
+        flags.busy = busy;
+        touched.push_back(index);
+    }
+
+    // Drawings that read their node's flags are evaluated again, but only when those flags changed
+    // since the drawing was last evaluated (which can differ from the node's retained flags).
+    std::vector<DrawStamp> draw_stamps = kept.draw_stamps;
+    std::optional<BindingSnapshot> snapshot;
+    std::uint64_t redrawn = 0;
+    for (std::size_t site = 0; site < geometry.draw_sites.size(); ++site) {
+        RenderNode& node = frame.nodes[geometry.draw_sites[site].index];
+        const DrawStamp stamp{node.interaction.focused, node.interaction.pressed, node.interaction.busy};
+        if (stamp == draw_stamps[site]) continue;
+        // Stored diagnostics may include this drawing's: only a full pass can reproduce their order and cap.
+        if (!geometry.diagnostics.empty()) return std::nullopt;
+        const auto authored = screen.definitions->find(node.id);
+        if (authored == screen.definitions->end()) return std::nullopt;
+        if (!snapshot) snapshot = environment.snapshot();
+        InteractionState flags = node.interaction;
+        flags.unknown = geometry.draw_sites[site].base_unknown;
+        auto drawn = evaluate_node_draw(*authored->second, node.bounds, *node.style.foreground, flags, *screen.resolved_theme, *snapshot, screen,
+                                        environment.config.limits);
+        if (!drawn.diagnostics.empty()) return std::nullopt;
+        node.draw = std::move(drawn.primitives);
+        node.interaction.unknown = geometry.draw_sites[site].base_unknown || drawn.unknown;
+        draw_stamps[site] = stamp;
+        touched.push_back(geometry.draw_sites[site].index);
+        ++redrawn;
+    }
+    std::sort(touched.begin(), touched.end());
+    touched.erase(std::unique(touched.begin(), touched.end()), touched.end());
+
+    // The decoration layer (key hints, scroll-more blips) follows focus and the clock: always rebuilt.
+    for (auto& decoration : build_decorations(frame.nodes, geometry.hidden, *screen.definitions, environment.config.controls, environment.now_ms,
+                                              screen.input.focus_id, &geometry.focus_order)) {
+        frame.nodes.push_back(std::move(decoration));
+    }
+    frame.dirty_regions = restamp_dirty_regions(previous, frame, geometry.content_count, touched, environment.config.limits);
+
+    scene.definitions = kept.definitions;
+    scene.diagnostics = geometry.diagnostics;
+    scene.artifacts = std::make_shared<SceneArtifacts>();
+    scene.artifacts->inputs = kept.inputs;
+    scene.artifacts->geometry = kept.geometry;
+    scene.artifacts->draw_stamps = std::move(draw_stamps);
+    scene.artifacts->definitions = kept.definitions;
+
+    ++scene_statistics.restamps;
+    scene_statistics.draw_reevaluations += redrawn;
+    return scene;
+}
+
+}  // namespace
+
+// ---- SceneInputs ------------------------------------------------------------------------------
+
+SceneInputs SceneInputs::capture(const ScreenSession& screen, const SceneEnvironment& environment) {
+    SceneInputs inputs;
+    inputs.definition = screen.definition;
+    inputs.screen_id = screen.id;
+    inputs.plugin_session_id = screen.plugin_session_id;
+    inputs.scene_revision = screen.scene_revision;
+    inputs.package_revision = screen.package_revision;
+    inputs.viewport = environment.config.viewport;
+    inputs.controls = environment.config.controls;
+    inputs.theme = screen.resolved_theme;
+    inputs.generation = environment.generation;
+    inputs.state_revision = screen.state_revision;
+    inputs.session_epoch = environment.session_epoch;
+    inputs.session_revision = environment.session_revision;
+    inputs.machine_revision = environment.machine_revision;
+    inputs.host_revision = environment.host_revision;
+    inputs.time_dependent = definition_names_time(*screen.definition);
+    for (const auto& entry : screen.scroll) {
+        if (!is_zero(entry.second)) inputs.scroll.emplace(entry.first, entry.second);
+    }
+    inputs.drafts = screen.drafts;
+    inputs.text_edits = screen.text_edits;
+    return inputs;
+}
+
+const char* SceneInputs::difference(const ScreenSession& screen, const SceneEnvironment& environment) const {
+    if (time_dependent) return "time-bound content";
+    if (definition != screen.definition) return "screen definition";
+    if (screen_id != screen.id) return "screen instance";
+    if (plugin_session_id != screen.plugin_session_id || scene_revision != screen.scene_revision) return "plugin scene";
+    if (package_revision != screen.package_revision) return "package revision";
+    if (!same_viewport(viewport, environment.config.viewport)) return "viewport";
+    if (controls != environment.config.controls) return "control scheme";
+    if (!same_theme(theme, screen.resolved_theme)) return "theme";
+    if (generation != environment.generation) return "text measurements";
+    if (state_revision != screen.state_revision) return "screen state";
+    if (session_epoch != environment.session_epoch || session_revision != environment.session_revision) return "session state";
+    if (machine_revision != environment.machine_revision) return "machine snapshot";
+    if (host_revision != environment.host_revision) return "host data";
+    if (!same_scroll(scroll, screen.scroll)) return "scroll offsets";
+    if (drafts != screen.drafts) return "drafts";
+    if (!same_text_edits(text_edits, screen.text_edits)) return "text edits";
+    return nullptr;
+}
+
+// ---- Production and commit --------------------------------------------------------------------
+
+DrawEvalResult evaluate_node_draw(const NodeDefinition& node, const Rect& bounds, const std::string& foreground, const InteractionState& flags,
+                                  const ThemeTokens& theme, const BindingSnapshot& snapshot, ScreenSession& screen, const Limits& limits) {
+    JsonValue component_state(Object{{"focused", flags.focused}, {"pressed", flags.pressed}, {"enabled", flags.enabled}, {"busy", flags.busy}, {"unknown", flags.unknown}});
+    DrawEnv env;
+    env.limits = &limits;
+    env.theme = &theme;
+    env.snapshot = &snapshot;
+    env.width = bounds.width;
+    env.height = bounds.height;
+    env.view_box = node.view_box;
+    env.fit = node.fit ? parse_fit(*node.fit) : FitMode::meet;
+    env.foreground = foreground;
+    env.component = node.component.get();
+    env.component_state = &component_state;
+    env.node_id = node.id;
+    env.parse = [&screen, &limits](const std::string& text) { return screen.cache.parse_draw(text, limits); };
+    return evaluate_draw(*node.draw, env);
+}
+
+Result<ProducedScene> produce_scene(ScreenSession& screen, const SceneEnvironment& environment, Invalidation level) {
+    if (scene_cache_enabled) {
+        if (const SceneArtifacts* kept = retained_scene(screen)) {
+            // Both levels compare by value: a scene-level change (back navigation, a state write that
+            // changed nothing the layout reads) may still leave the retained scene valid.
+            if (kept->inputs->difference(screen, environment) == nullptr) {
+                if (auto restamped = restamp_scene(screen, environment, *kept)) return Result<ProducedScene>::success(std::move(*restamped));
+                ++scene_statistics.fallbacks;
+            } else if (level == Invalidation::interaction) {
+                ++scene_statistics.interaction_misses;
+            }
+        }
+    }
+    return build_full(screen, environment);
+}
+
+void commit_scene(ScreenSession& screen, ProducedScene& scene) {
+    RenderFrame& frame = scene.frame;
+    frame.scene_revision = screen.scene_revision;
+    screen.definitions = scene.definitions;
+    // A focus target that is no longer reachable is dropped here, after damage was computed against
+    // the previous frame, exactly like a freshly built frame.
+    const auto& order = scene.artifacts->geometry->focus_order;
+    if (screen.input.focus_id && std::find(order.begin(), order.end(), *screen.input.focus_id) == order.end()) {
+        screen.input.focus_id.reset();
+        frame.focus_id.reset();
+        for (auto& node : frame.nodes) node.interaction.focused = false;
+    }
+    screen.frame = std::make_shared<const RenderFrame>(std::move(frame));
+    if (scene_cache_enabled) {
+        scene.artifacts->frame = screen.frame;
+        screen.scene = scene.artifacts;
+    } else {
+        screen.scene.reset();
+    }
+}
+
+}  // namespace smoothie_control::detail

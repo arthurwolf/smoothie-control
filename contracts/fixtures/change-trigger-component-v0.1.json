@@ -1,0 +1,145 @@
+{
+  "registry": {
+    "trigger_probe": {
+      "kind": "trigger_probe",
+      "state": {
+        "armed": {
+          "scope": "screen",
+          "default": true
+        },
+        "count": {
+          "scope": "screen",
+          "default": 0
+        }
+      },
+      "expand": {
+        "kind": "value",
+        "part": "root",
+        "bindings": {
+          "value": "{{state.count}}"
+        },
+        "on_change": [
+          {
+            "id": "{{id}}.alarm",
+            "watch": "{{state.armed}}",
+            "initial": true,
+            "then": [
+              {
+                "kind": "set_state",
+                "scope": "{{state.count.scope}}",
+                "key": "{{state.count.key}}",
+                "value": {
+                  "expr": "{{state.count}} + 1"
+                },
+                "if": "{{state.armed}} == true"
+              },
+              {
+                "kind": "set_state",
+                "scope": "{{state.armed.scope}}",
+                "key": "{{state.armed.key}}",
+                "value": false,
+                "if": "{{state.armed}} == true"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "screen": {
+    "schema_version": "0.1",
+    "id": "component-triggers",
+    "state_defaults": {
+      "flag": true,
+      "author_seen": false
+    },
+    "root": {
+      "id": "root",
+      "kind": "container",
+      "on_change": [
+        {
+          "id": "authored",
+          "watch": "screen.flag",
+          "initial": true,
+          "then": [
+            {
+              "kind": "set_state",
+              "scope": "screen",
+              "key": "author_seen",
+              "value": true,
+              "if": "screen.flag"
+            }
+          ]
+        }
+      ],
+      "children": [
+        {
+          "id": "a",
+          "kind": "trigger_probe"
+        },
+        {
+          "id": "b",
+          "kind": "trigger_probe"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "triggers": [
+      {
+        "owner": "root",
+        "id": "authored",
+        "watch": "screen.flag",
+        "actions": [
+          {
+            "key": "author_seen",
+            "condition": "screen.flag",
+            "value_expr": null
+          }
+        ]
+      },
+      {
+        "owner": "a",
+        "id": "a.alarm",
+        "watch": "screen.a.armed",
+        "actions": [
+          {
+            "key": "a.count",
+            "condition": "screen.a.armed == true",
+            "value_expr": "screen.a.count + 1"
+          },
+          {
+            "key": "a.armed",
+            "condition": "screen.a.armed == true",
+            "value_expr": null
+          }
+        ]
+      },
+      {
+        "owner": "b",
+        "id": "b.alarm",
+        "watch": "screen.b.armed",
+        "actions": [
+          {
+            "key": "b.count",
+            "condition": "screen.b.armed == true",
+            "value_expr": "screen.b.count + 1"
+          },
+          {
+            "key": "b.armed",
+            "condition": "screen.b.armed == true",
+            "value_expr": null
+          }
+        ]
+      }
+    ],
+    "screen": {
+      "a.armed": false,
+      "a.count": 1,
+      "b.armed": false,
+      "b.count": 1,
+      "flag": true,
+      "author_seen": true
+    }
+  }
+}

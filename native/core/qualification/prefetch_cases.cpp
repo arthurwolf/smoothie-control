@@ -1,0 +1,381 @@
+// Qualification of the idle-time preparation surface of the core:
+//   * navigation_graph.hpp  - which screens a screen can reach, and package reference validation
+//   * definition_cache.hpp  - decode-once memo of screens
+//   * ScreenPreparation     - how the firmware primes the memo before the user navigates
+//
+// These behaviours are native-only. The TypeScript core has no decode cache (it
+// is a host-side reference where a decode is not on the interaction path), so
+// there is no parity trace; the observable behaviour of both cores is the same,
+// which the "cache does not change behaviour" case pins down.
+#include "definition_cache.hpp"
+#include "internal.hpp"
+#include "navigation_graph.hpp"
+#include <algorithm>
+#include <fstream>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <stdexcept>
+
+using namespace smoothie_control;
+using namespace smoothie_control::detail;
+
+namespace {
+
+void check(bool condition, const std::string &message) {
+    if (!condition)
+        throw std::runtime_error(message);
+}
+
+Bytes encode(const std::string &text) { return {text.begin(), text.end()}; }
+
+template <class T> T require(Result<T> value) {
+    if (!value.ok)
+        throw std::runtime_error(value.error.code + ": " + value.error.message);
+    return std::move(value.value);
+}
+
+template <class E, class V> const E *find_effect(const V &effects) {
+    for (const auto &effect : effects)
+        if (auto found = std::get_if<E>(&effect))
+            return found;
+    return nullptr;
+}
+
+std::string file_text(const std::string &path) {
+    std::ifstream input(path);
+    check(bool(input), "Missing fixture " + path);
+    return {std::istreambuf_iterator<char>(input), {}};
+}
+
+struct FixedWidthPort final : MeasurementPort {
+    Result<TextMetrics> measure_text(const TextMeasureRequest &request) override {
+        return Result<TextMetrics>::success({double(request.text.size() * 8), 16, 12});
+    }
+    Result<AssetMetrics> measure_asset(const AssetReference &) override { return Result<AssetMetrics>::success({32, 32}); }
+};
+
+// ---------------------------------------------------------------- screens
+
+/** One button that navigates to `target` when activated. */
+std::string screen_with_button_to(const std::string &id, const std::string &target) {
+    return R"({"schema_version":"0.1","id":")" + id + R"(","root":{"id":"root","kind":"container","children":[)" +
+           R"({"id":"go","kind":"button","text":"Go","events":{"activate":[{"kind":"navigate","target":")" + target +
+           R"("}]}}]}})";
+}
+
+/** A screen exercising every action source the walker must cover. */
+const std::string kRichScreen =
+    R"({"schema_version":"0.1","id":"rich",)"
+    R"("on_enter":[{"kind":"navigate","target":"entered.yaml","mode":"replace"}],)"
+    R"("on_leave":[{"kind":"set_state","scope":"screen","key":"left","value":true}],)"
+    R"("root":{"id":"root","kind":"container","children":[)"
+    R"({"id":"a","kind":"button","text":"A","events":{"activate":[{"kind":"navigate","target":"a.yaml"}]}},)"
+    R"({"id":"dup","kind":"button","text":"Dup","events":{"activate":[{"kind":"navigate","target":"a.yaml"}]}},)"
+    R"({"id":"timer","kind":"button","text":"T","events":{"activate":[)"
+    R"({"kind":"start_timer","key":"later","delay_ms":100,"then":[{"kind":"navigate","target":"timed.yaml"}]}]}},)"
+    R"({"id":"back","kind":"button","text":"Back","events":{"activate":[{"kind":"back"}]}}]}})";
+
+// ---------------------------------------------------------------- navigation graph
+
+void reachable_targets_cover_every_action_source() {
+    auto rich = require(decode_screen(encode(kRichScreen), Limits{}, "rich.yaml", nullptr));
+    auto targets = reachable_targets(rich);
+    // Order is part of the contract: lifecycle actions are walked after the tree.
+    std::vector<ContentPath> expected{"a.yaml", "timed.yaml", "entered.yaml"};
+    check(targets == expected, "Reachable targets differ from expected order/content");
+}
+
+void reachable_targets_of_a_leaf_screen_is_empty() {
+    auto leaf = require(decode_screen(encode(R"({"schema_version":"0.1","id":"leaf","root":{"id":"root","kind":"container"}})"),
+                                      Limits{}, "leaf.yaml", nullptr));
+    check(reachable_targets(leaf).empty(), "Leaf screen reported targets");
+}
+
+void walker_visits_nested_actions_after_their_parent() {
+    auto rich = require(decode_screen(encode(kRichScreen), Limits{}, "rich.yaml", nullptr));
+    std::vector<Action::Kind> kinds;
+    ScreenVisitor visitor;
+    visitor.on_action = [&](const Action &action) { kinds.push_back(action.kind); };
+    walk_screen(rich, visitor);
+    auto timer = std::find(kinds.begin(), kinds.end(), Action::Kind::start_timer);
+    check(timer != kinds.end() && std::next(timer) != kinds.end() && *std::next(timer) == Action::Kind::navigate,
+          "Timer then-action not visited right after its parent");
+}
+
+// ---------------------------------------------------------------- package validation
+
+/** Drives a PackageCoordinator over an in-memory package of screen documents. */
+class PackageHarness {
+  public:
+    PackageHarness(const std::vector<std::pair<std::string, std::string>> &screens, const std::string &entry) {
+        std::string files;
+        for (const auto &screen : screens) {
+            Bytes bytes = encode(screen.second);
+            documents_[screen.first] = bytes;
+            files += std::string(files.empty() ? "" : ",") + R"({"path":")" + screen.first + R"(","byte_length":)" +
+                     std::to_string(bytes.size()) + R"(,"sha256":")" + sha256(bytes) + R"(","media_type":"application/yaml"})";
+        }
+        manifest_ = encode(R"({"schema_version":"0.1","package_id":"walk","package_version":"1","entry_screen":")" + entry +
+                           R"(","files":[)" + files + "]}");
+        PackageConfig config;
+        coordinator_ = require(create_package_coordinator(config));
+    }
+
+    /** Result of validating every listed document; success means the coordinator reached the publish step. */
+    Result<void> validate() {
+        auto effects = require(coordinator_->dispatch(PackageEvent{++now_, PackageBegin{key_, "revision-1", {}, manifest_}}));
+        Result<void> outcome = Result<void>::failure(sc_error("no_decision", "Coordinator reached neither publish nor completion"));
+        for (const auto &effect : effects) {
+            const auto *inspect = std::get_if<InspectFile>(&effect);
+            if (!inspect)
+                continue;
+            const Bytes &bytes = documents_.at(inspect->path);
+            auto replies = require(coordinator_->dispatch(
+                PackageEvent{++now_, FileInspected{key_, inspect->path, bytes.size(), sha256(bytes), bytes}}));
+            for (const auto &reply : replies) {
+                if (std::get_if<Publish>(&reply))
+                    outcome = Result<void>::success();
+                else if (const auto *completed = std::get_if<ActivationCompleted>(&reply))
+                    outcome = completed->result.ok ? Result<void>::success() : Result<void>::failure(completed->result.error);
+            }
+        }
+        return outcome;
+    }
+
+  private:
+    std::unique_ptr<PackageCoordinator> coordinator_;
+    std::map<std::string, Bytes> documents_;
+    Bytes manifest_;
+    RequestKey key_{1, 1};
+    std::uint64_t now_ = 0;
+};
+
+/** A screen whose only reference to `target` is a navigate action inside a start_timer `then` list. */
+std::string screen_with_timer_to(const std::string &id, const std::string &target) {
+    return R"({"schema_version":"0.1","id":")" + id + R"(","root":{"id":"root","kind":"container","children":[)" +
+           R"({"id":"go","kind":"button","text":"Go","events":{"activate":[{"kind":"start_timer","key":"later","delay_ms":100,)" +
+           R"("then":[{"kind":"navigate","target":")" + target + R"("}]}]}}]}})";
+}
+
+void package_rejects_missing_target_named_only_inside_a_timer() {
+    PackageHarness package({{"home.yaml", screen_with_button_to("home", "next.yaml")},
+                            {"next.yaml", screen_with_timer_to("next", "ghost.yaml")}},
+                           "home.yaml");
+    auto outcome = package.validate();
+    check(!outcome.ok && outcome.error.code == "missing_file", "Unlisted timer-nested navigation target accepted");
+}
+
+void package_accepts_timer_nested_target_that_is_listed() {
+    PackageHarness package({{"home.yaml", screen_with_button_to("home", "next.yaml")},
+                            {"next.yaml", screen_with_timer_to("next", "home.yaml")}},
+                           "home.yaml");
+    auto outcome = package.validate();
+    check(outcome.ok, "Listed timer-nested navigation target rejected");
+}
+
+} // namespace
+
+// ---------------------------------------------------------------- definition cache
+
+namespace {
+
+DefinitionKey key_for(const std::string &revision, const std::string &path, const std::string &digest) {
+    return DefinitionKey{revision, path, digest};
+}
+
+std::shared_ptr<const ScreenDefinition> decoded_leaf(const std::string &id) {
+    auto text = R"({"schema_version":"0.1","id":")" + id + R"(","root":{"id":"root","kind":"container"}})";
+    return std::make_shared<const ScreenDefinition>(require(decode_screen(encode(text), Limits{}, id + ".yaml", nullptr)));
+}
+
+void cache_reuses_equal_bytes_and_decodes_changed_bytes_again() {
+    DefinitionCache cache;
+    Bytes first = encode(screen_with_button_to("one", "two.yaml"));
+    bool reused = true;
+    auto decoded = require(load_screen(&cache, "r1", "one.yaml", first, Limits{}, nullptr, &reused));
+    check(!reused, "First decode reported reuse");
+    auto again = require(load_screen(&cache, "r1", "one.yaml", first, Limits{}, nullptr, &reused));
+    check(reused && again == decoded, "Equal bytes were decoded again");
+    Bytes changed = encode(screen_with_button_to("one", "three.yaml"));
+    auto other = require(load_screen(&cache, "r1", "one.yaml", changed, Limits{}, nullptr, &reused));
+    check(!reused && other != decoded, "Changed bytes returned a stale definition");
+    check(reachable_targets(*other) == std::vector<ContentPath>{"three.yaml"}, "Changed bytes kept the old target");
+    auto stats = cache.stats();
+    check(stats.hits == 1 && stats.misses == 2 && stats.inserts == 2 && stats.entries == 2, "Unexpected cache counters");
+}
+
+void cache_without_a_cache_always_decodes() {
+    Bytes bytes = encode(screen_with_button_to("one", "two.yaml"));
+    bool reused = true;
+    auto first = require(load_screen(nullptr, "r1", "one.yaml", bytes, Limits{}, nullptr, &reused));
+    auto second = require(load_screen(nullptr, "r1", "one.yaml", bytes, Limits{}, nullptr, &reused));
+    check(!reused && first != second, "Null cache shared definitions");
+}
+
+void cache_evicts_least_recently_used_by_entry_count() {
+    DefinitionCache cache(DefinitionCacheLimits{2, 1 << 20});
+    cache.insert(key_for("r", "a.yaml", "1"), decoded_leaf("a"), 10);
+    cache.insert(key_for("r", "b.yaml", "2"), decoded_leaf("b"), 10);
+    check(cache.find(key_for("r", "a.yaml", "1")) != nullptr, "a.yaml missing before eviction");
+    cache.insert(key_for("r", "c.yaml", "3"), decoded_leaf("c"), 10);
+    check(cache.contains(key_for("r", "a.yaml", "1")), "Recently used entry was evicted");
+    check(!cache.contains(key_for("r", "b.yaml", "2")), "Least recently used entry survived");
+    check(cache.stats().evictions == 1 && cache.stats().entries == 2, "Eviction counters wrong");
+}
+
+void cache_honours_the_source_byte_budget() {
+    DefinitionCache cache(DefinitionCacheLimits{8, 100});
+    cache.insert(key_for("r", "big.yaml", "x"), decoded_leaf("big"), 101);
+    check(cache.stats().entries == 0, "Oversized document was stored");
+    cache.insert(key_for("r", "a.yaml", "1"), decoded_leaf("a"), 60);
+    cache.insert(key_for("r", "b.yaml", "2"), decoded_leaf("b"), 60);
+    check(cache.stats().entries == 1 && cache.stats().source_bytes == 60, "Byte budget not enforced");
+    check(cache.contains(key_for("r", "b.yaml", "2")), "Newest entry lost to the budget");
+}
+
+void disabled_cache_stores_nothing() {
+    DefinitionCache cache(DefinitionCacheLimits{0, 0});
+    cache.insert(key_for("r", "a.yaml", "1"), decoded_leaf("a"), 10);
+    check(cache.stats().entries == 0 && cache.stats().inserts == 0, "Disabled cache stored an entry");
+}
+
+void retaining_a_revision_drops_the_others() {
+    DefinitionCache cache;
+    cache.insert(key_for("old", "a.yaml", "1"), decoded_leaf("a"), 10);
+    cache.insert(key_for("new", "a.yaml", "1"), decoded_leaf("a"), 10);
+    cache.retain_revision("new");
+    check(!cache.contains(key_for("old", "a.yaml", "1")) && cache.contains(key_for("new", "a.yaml", "1")),
+          "retain_revision kept the wrong entries");
+    check(cache.peek("old", "a.yaml") == nullptr && cache.peek("new", "a.yaml") != nullptr, "peek ignores revision");
+}
+
+// ---------------------------------------------------------------- runtime preparation
+
+/** A runtime plus the helpers every case needs. */
+class RuntimeHarness {
+  public:
+    explicit RuntimeHarness(const std::string &root, DefinitionCacheLimits cache_limits = {}) {
+        RuntimeConfig config;
+        config.measurement_port = &port_;
+        config.viewport.width = 320;
+        config.viewport.height = 240;
+        config.theme = require(decode_theme(encode(file_text(root + "/themes/light.yaml")), config.limits));
+        config.definition_cache = cache_limits;
+        runtime = require(create_runtime(config));
+    }
+
+    template <class E> std::vector<CoreEffect> send(E event) {
+        return require(runtime->dispatch(CoreEvent{++now_, std::move(event)}));
+    }
+
+    /** Starts at, or navigates to, `path` and completes the read with `document`. */
+    std::vector<CoreEffect> load(const std::string &document, const std::string &path) {
+        auto effects = runtime->get_snapshot().stack_depth ? send(CoreNavigate{path, Action::NavigationMode::replace})
+                                                            : send(CoreStart{"revision-1", path});
+        const ReadContent *read = find_effect<ReadContent>(effects);
+        check(read != nullptr, "Navigation produced no content read");
+        return send(ContentLoaded{read->key, read->path, encode(document)});
+    }
+
+    std::unique_ptr<Runtime> runtime;
+
+  private:
+    FixedWidthPort port_;
+    std::uint64_t now_ = 0;
+};
+
+void screen_loaded_twice_with_equal_bytes_is_decoded_once(const std::string &root) {
+    RuntimeHarness harness(root);
+    const std::string document = screen_with_button_to("one", "two.yaml");
+    harness.load(document, "one.yaml");
+    harness.load(R"({"schema_version":"0.1","id":"two","root":{"id":"root","kind":"container"}})", "two.yaml");
+    harness.load(document, "one.yaml");
+    auto stats = harness.runtime->definition_cache_stats();
+    check(stats.hits == 1, "Second load of equal bytes did not hit the cache");
+    check(stats.misses == 2 && stats.inserts == 2, "Unexpected miss or insert count");
+}
+
+void prepared_screen_is_a_cache_hit_when_the_user_navigates(const std::string &root) {
+    RuntimeHarness harness(root);
+    harness.load(screen_with_button_to("home", "next.yaml"), "home.yaml");
+    check(harness.runtime->reachable_screens() == std::vector<ContentPath>{"next.yaml"}, "Visible screen reachability wrong");
+    check(!harness.runtime->is_screen_cached("next.yaml"), "Unprepared screen reported cached");
+    const std::string next = screen_with_button_to("next", "home.yaml");
+    check(harness.runtime->prepare_screen("next.yaml", encode(next)).ok, "Valid screen could not be prepared");
+    check(harness.runtime->is_screen_cached("next.yaml"), "Prepared screen not cached");
+    check(harness.runtime->reachable_screens_of_cached("next.yaml") == std::vector<ContentPath>{"home.yaml"},
+          "Second-level reachability from the cache wrong");
+    auto before = harness.runtime->definition_cache_stats();
+    harness.load(next, "next.yaml");
+    auto after = harness.runtime->definition_cache_stats();
+    check(after.hits == before.hits + 1 && after.misses == before.misses, "Navigation did not reuse the prepared decode");
+}
+
+void preparing_invalid_bytes_fails_and_caches_nothing(const std::string &root) {
+    RuntimeHarness harness(root);
+    harness.load(screen_with_button_to("home", "next.yaml"), "home.yaml");
+    auto prepared = harness.runtime->prepare_screen("next.yaml", encode("schema_version: wrong"));
+    check(!prepared.ok, "Invalid bytes were prepared");
+    check(!harness.runtime->is_screen_cached("next.yaml"), "Invalid bytes were cached");
+}
+
+void preparing_before_a_package_is_active_fails(const std::string &root) {
+    RuntimeHarness harness(root);
+    auto prepared = harness.runtime->prepare_screen("next.yaml", encode(screen_with_button_to("n", "x.yaml")));
+    check(!prepared.ok, "Prepared a screen without an active package revision");
+}
+
+void cache_does_not_change_observable_behaviour(const std::string &root) {
+    const std::string home = screen_with_button_to("home", "next.yaml");
+    const std::string next = R"({"schema_version":"0.1","id":"next","root":{"id":"root","kind":"container"}})";
+    auto rendered_ids = [&](DefinitionCacheLimits limits, bool prepare) {
+        RuntimeHarness harness(root, limits);
+        harness.load(home, "home.yaml");
+        if (prepare)
+            harness.runtime->prepare_screen("next.yaml", encode(next));
+        auto effects = harness.load(next, "next.yaml");
+        const Render *render = find_effect<Render>(effects);
+        check(render != nullptr, "No render after navigation");
+        std::vector<std::string> ids;
+        for (const auto &node : render->frame.nodes)
+            ids.push_back(node.id);
+        return std::make_pair(ids, harness.runtime->get_snapshot().screen_id);
+    };
+    auto cached = rendered_ids(DefinitionCacheLimits{}, true);
+    auto uncached = rendered_ids(DefinitionCacheLimits{0, 0}, false);
+    check(cached == uncached, "Decode cache changed the rendered result");
+}
+
+} // namespace
+
+int run_prefetch_cases(const std::string &root) {
+    std::size_t passed = 0, failed = 0;
+    auto test = [&](const char *name, const std::function<void()> &body) {
+        try {
+            body();
+            ++passed;
+        } catch (const std::exception &error) {
+            ++failed;
+            std::cerr << "FAIL native prefetch " << name << ": " << error.what() << "\n";
+        }
+    };
+    test("reachable targets cover every action source", reachable_targets_cover_every_action_source);
+    test("leaf screen has no reachable targets", reachable_targets_of_a_leaf_screen_is_empty);
+    test("walker visits nested actions after their parent", walker_visits_nested_actions_after_their_parent);
+    test("package rejects missing timer-nested target", package_rejects_missing_target_named_only_inside_a_timer);
+    test("package accepts listed timer-nested target", package_accepts_timer_nested_target_that_is_listed);
+    test("cache reuses equal bytes and re-decodes changed bytes", cache_reuses_equal_bytes_and_decodes_changed_bytes_again);
+    test("null cache always decodes", cache_without_a_cache_always_decodes);
+    test("cache evicts least recently used", cache_evicts_least_recently_used_by_entry_count);
+    test("cache honours source byte budget", cache_honours_the_source_byte_budget);
+    test("disabled cache stores nothing", disabled_cache_stores_nothing);
+    test("retain_revision drops other revisions", retaining_a_revision_drops_the_others);
+    test("equal bytes decode once across loads", [&] { screen_loaded_twice_with_equal_bytes_is_decoded_once(root); });
+    test("prepared screen hits on navigation", [&] { prepared_screen_is_a_cache_hit_when_the_user_navigates(root); });
+    test("invalid bytes are not prepared", [&] { preparing_invalid_bytes_fails_and_caches_nothing(root); });
+    test("prepare without package fails", [&] { preparing_before_a_package_is_active_fails(root); });
+    test("cache does not change behaviour", [&] { cache_does_not_change_observable_behaviour(root); });
+    std::cout << "Native prefetch/definition cache cases: " << passed << " passed, " << failed << " failed\n";
+    return int(failed);
+}

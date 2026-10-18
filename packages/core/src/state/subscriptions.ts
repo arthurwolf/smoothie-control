@@ -1,6 +1,6 @@
 import type {BindingExpression} from "@smoothie-control/contracts";
 /** Static lookup dependencies; arbitrary dynamic property expansion is impossible. */
-export function dependencies(expression:BindingExpression):readonly string[]{const out=new Set<string>();const walk=(e:BindingExpression):void=>{if(e.kind==="lookup")out.add(e.path.join("."));else if(e.kind==="binary"){walk(e.left);walk(e.right);}else if(e.kind==="unary")walk(e.operand);else if(e.kind==="format")walk(e.value);};walk(expression);return [...out];}
+export function dependencies(expression:BindingExpression):readonly string[]{const out=new Set<string>();const walk=(e:BindingExpression):void=>{if(e.kind==="lookup"){if(e.path[0]!=="theme"&&e.path[0]!=="pointer"&&e.path[0]!=="component")out.add(e.path.join("."));}else if(e.kind==="ternary"){walk(e.condition);walk(e.then);walk(e.otherwise);}else if(e.kind==="call"){for(const a of e.args)walk(a);}else if(e.kind==="binary"){walk(e.left);walk(e.right);}else if(e.kind==="unary")walk(e.operand);else if(e.kind==="member")walk(e.object);else if(e.kind==="format")walk(e.value);};walk(expression);return [...out];}
 /** Per-screen subscription index, bounded by normalized node/binding budgets. */
 export class Subscriptions {
  private readonly by_path=new Map<string,Set<string>>();

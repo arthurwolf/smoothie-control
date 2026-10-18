@@ -124,7 +124,7 @@ export class SerialPluginService implements PluginService {
         const key = { session_id: instance.session_id, request_id: id };
         if (instance.pending.size >= instance.limits.pending_requests) {this.count('rejected_admissions'); this.reply(instance,id,failure('resource_exhausted','Pending request limit'),effects); return; }
         const policy = request.operation === 'scene.present' && instance.scene_candidate !== undefined ? failure<void>('invalid_state','Scene adoption already pending') : authorize(request, instance.grants);
-        const routed = policy.ok ? route_operation(request, key, instance, instance.limits) : policy;
+        const routed = policy.ok ? route_operation(request, key, instance, instance.limits, this.config.registry) : policy;
         if (!routed.ok) {this.count('rejected_admissions'); this.reply(instance,id,routed,effects); return; }
         const encoded=encode_json(request as unknown as Json,instance.limits);if(!encoded.ok||encoded.value.length>instance.limits.queue_bytes-instance.pending_bytes-instance.staged_bytes-instance.event_bytes){this.reply(instance,id,failure('resource_exhausted','Pending payload byte limit'),effects);return;}
         if(request.operation==='dialog.close'&&[...instance.pending.values()].some(p=>p.request.operation==='dialog.close'&&p.request.payload.dialog_id===request.payload.dialog_id)){this.reply(instance,id,failure('invalid_state','Dialog closure already pending'),effects);return;}
