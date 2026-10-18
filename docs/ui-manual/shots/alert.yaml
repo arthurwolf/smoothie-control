@@ -1,0 +1,103 @@
+kind: alert
+shots:
+  - id: tones_light
+    title: The four tones side by side
+    caption: Accent informs, success confirms, warning asks for attention and error reports a failure; each tone colors the edge, icon and text of the alert.
+    theme: light
+    viewport: {width: 420, height: 380}
+    content:
+      - id: tone_info
+        kind: alert
+        tone: accent
+        text: Firmware 1.1.6 is available.
+      - id: tone_ok
+        kind: alert
+        tone: success
+        text: Probe finished without errors.
+      - id: tone_warn
+        kind: alert
+        tone: warning
+        text: Filament is running low.
+      - id: tone_err
+        kind: alert
+        tone: error
+        text: Heater 1 did not reach its target.
+  - id: variants_cyberpunk
+    title: Filled, tonal and outlined variants
+    caption: Filled uses a solid tone block, tonal is a raised box with a tone edge, and outlined is transparent with a tone border.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 300}
+    content:
+      - id: variant_filled
+        kind: alert
+        variant: filled
+        tone: warning
+        text: Filled uses the solid warning color.
+      - id: variant_tonal
+        kind: alert
+        variant: tonal
+        tone: warning
+        text: Tonal is the default look.
+      - id: variant_outlined
+        kind: alert
+        variant: outlined
+        tone: warning
+        text: Outlined keeps the surface clear.
+  - id: closable_action_material
+    title: Closable error with a title and action
+    caption: The Details action and the close control are both focusable; closing the alert hides it until its dismissed state is reset.
+    theme: material-dark
+    viewport: {width: 420, height: 240}
+    content:
+      - id: spindle_alert
+        kind: alert
+        tone: error
+        variant: tonal
+        size: medium
+        title: Spindle locked
+        text: The spindle stopped because the door was opened during the job.
+        action_text: Details
+        closable: true
+        a11y: {label: Spindle locked alert}
+  - id: small_round_blueprint
+    title: Small alert on a round panel
+    caption: On a round panel use the small size with a short title-less message, so the action sits beside the text inside the circle.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_alert
+        kind: alert
+        tone: success
+        variant: tonal
+        size: small
+        text: Homing done.
+        action_text: Next
+  - id: panel_context_portrait
+    title: Alert on a machine status panel
+    caption: The warning sits above the status rows it explains, so the operator reads the cause before the numbers.
+    theme: light
+    viewport: {width: 300, height: 480}
+    content:
+      - id: panel_title
+        kind: label
+        text: Status
+      - id: panel_low_filament
+        kind: alert
+        tone: warning
+        variant: tonal
+        title: Low filament
+        text: About 20 minutes of PLA remain on the spool.
+        action_text: Details
+        closable: true
+        a11y: {label: Low filament alert}
+      - id: panel_bed_temp
+        kind: key_value
+        label: Bed
+        value: "60 C"
+      - id: panel_nozzle_temp
+        kind: key_value
+        label: Nozzle
+        value: "215 C"
+      - id: panel_resume
+        kind: button
+        text: Resume

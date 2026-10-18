@@ -1,0 +1,325 @@
+kind: z_control
+title: Z control
+category: machine
+summary: A vertical Z jog column with large Up and Down buttons around the live height, a step selector, a lowest allowed height and a confirmed Home.
+description: >-
+  A Z control is the vertical column that printer and CNC panels give the Z axis: a large Up button on top, the live
+  height in the middle, a large Down button underneath, a row of step buttons and a Home button. Z is the axis where
+  a wrong move does the most damage, a nozzle or a tool driven into the bed or the work, so the control is more careful
+  than a plain axis_control: Down is refused when the move would end below min_z (and while the height is unknown), steps
+  larger than confirm_above need the same button pressed twice, and the default feed rate is slow. The step is a number
+  stored under step_key, so a step_selector elsewhere can share it; the step row can be
+  turned on with show_steps. Home is two presses (Home, then Confirm home). The height is read from machine.axes.z.value unless you bind
+  value, and every request names the axis in the axis prop. The buttons are offered only while the machine is connected
+  and Idle.
+keywords: [z axis, up down, height, vertical, lift, lower, raise, z jog, z home, bed distance]
+actuates: true
+safety: >-
+  Up and Down move the machine by the current step at feed_rate. Down is inactive while the height is unknown or when
+  the move would end below min_z, set min_z to the lowest height that is safe for your machine. Steps above max_step
+  are never sent and steps above confirm_above need two presses of the same button, the first only arms it; changing the
+  step disarms it. Home needs two presses because homing drives the axis into its endstop; Cancel disarms it. Nothing
+  is sent unless the machine is connected and Idle and the control is not disabled. The machine service applies its own
+  limits and may refuse a request; the height shown is the real position reported by the machine.
+props:
+  axis:
+    type: string
+    default: z
+    max_length: 8
+    doc: Identifier of the vertical axis in the machine profile; every jog and home request names it. The default Smoothieware profile uses z, but a profile may name its axes differently, so check the axis map.
+  value:
+    type: number
+    bindable: true
+    doc: Height of the axis in the unit of the machine. Leave it out to read machine.axes.z.value; bind it for another axis id.
+  step_key:
+    type: state_key
+    doc: State key that holds the current step as a number. Give the same key to a step_selector and to other jog widgets so they follow one step; the default key is generated from the id.
+  initial_step:
+    type: number
+    default: 1
+    min: 0.001
+    doc: Step used before the operator picks one, in the unit of the machine. Keep it conservative.
+  steps:
+    type: list<number>
+    default: [0.1, 1, 10]
+    max_items: 5
+    doc: Steps offered by the step row when show_steps is on.
+  show_steps:
+    type: boolean
+    default: false
+    doc: Whether the step row is shown in the column. Leave it off when a step_selector elsewhere shares the step_key, which saves 48 px of height on a 240 px panel.
+  max_step:
+    type: number
+    default: 50
+    min: 0.001
+    doc: Largest step the buttons accept. When the current step is larger the Up and Down buttons are inactive.
+  confirm_above:
+    type: number
+    default: 5
+    min: 0
+    doc: Steps larger than this need the same button pressed twice. Set it to the largest step that is safe to run unconfirmed.
+  min_z:
+    type: number
+    default: -1000
+    doc: Lowest height the Down button may reach. A Down move that would end below it, and every Down while the height is unknown, is refused. The default means no limit, so set it for your machine.
+  feed_rate:
+    type: number
+    default: 300
+    min: 1
+    max: 100000
+    doc: Feed rate of the jog in millimetres per minute. The default is slow because Z moves into material. The machine service also enforces its maximum feed rate.
+  decimals:
+    type: integer
+    default: 2
+    min: 0
+    max: 4
+    doc: Digits printed after the decimal point in the height.
+  show_home:
+    type: boolean
+    default: true
+    doc: Whether the Home row is shown. Turn it off when homing is offered elsewhere.
+  unit:
+    type: enum
+    default: mm
+    doc: Unit symbol printed after the height. It is a label only.
+    values:
+      mm:
+        doc: Millimetres. The default.
+        suffix: "mm"
+      inch:
+        doc: Inches, for imperial machines.
+        suffix: "in"
+      none:
+        doc: No unit symbol.
+        suffix: ""
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether every button is inactive, for example while a job runs.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the Confirm look and of the Confirm home button.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid surface card.
+    tonal:
+      doc: Raised card that stands out from a plain surface. The default.
+    outlined:
+      doc: Transparent card with a thin border.
+    text:
+      doc: No card; the column sits directly on the page.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 36 px buttons for dense panels.
+      px: 36
+      role: tiny_button
+    medium:
+      doc: 44 px buttons; the default comfortable touch size.
+      px: 44
+      role: button
+events:
+  press:
+    doc: Raised on every press of Up or Down, also on the press that only arms a large step. Attach your own actions, for example a click sound. It does not mean the machine moved.
+  home:
+    doc: Raised after Confirm home was pressed and the home request was sent.
+state:
+  step:
+    scope: screen
+    default: "{{initial_step}}"
+    key: "{{step_key|auto}}"
+    doc: The current step as a number. A step_selector with the same key writes it.
+  armed:
+    scope: screen
+    default: 0
+    doc: The signed step that the next press of Down (negative) or Up (positive) will confirm, or 0 when nothing is armed.
+  home_armed:
+    scope: screen
+    default: false
+    doc: True after Home was pressed once, until Confirm home or Cancel.
+parts:
+  root:
+    doc: The card that holds the whole column.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  up:
+    doc: The large button that raises Z by the current step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  readout:
+    doc: The row with the axis name, the height and the unit.
+  name:
+    doc: The axis name Z.
+    defaults: {foreground: muted, text_role: label}
+  value:
+    doc: The height digits, or two dashes while unknown.
+    defaults: {foreground: foreground, text_role: title}
+  unit:
+    doc: The unit symbol after the height.
+    defaults: {foreground: muted, text_role: caption}
+  down:
+    doc: The large button that lowers Z by the current step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  steps:
+    doc: The embedded step selector.
+  home_row:
+    doc: The row with the Home buttons.
+  home:
+    doc: The Home button; the first press arms homing.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  home_confirm:
+    doc: The Confirm home button, shown after Home was pressed; it sends the home request.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
+  home_cancel:
+    doc: The Cancel button, shown after Home was pressed; it disarms homing.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+panels:
+  round: Use size medium in the safe square; the column is as wide as its area, so keep it between 140 and 200 px wide on a 466 px round panel.
+  small: Use size small, or size medium with show_steps off and a shared step_selector beside it, so the column and an axis_pad fit one 320x240 panel; with the step row on, use size small.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, align: stretch, shrink: 0}
+  a11y: {role: group}
+  children:
+    - kind: button
+      part: up
+      text: "Z+"
+      a11y: {label: "Raise Z by one step"}
+      layout: {height: "{{size_px}}"}
+      enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+      bindings:
+        text: "{{state.armed}} == {{state.step}} ? concat('Confirm Z+', fmt({{state.step}})) : concat('Z+', fmt({{state.step}}))"
+      events:
+        activate:
+          - kind: machine_request
+            if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == {{state.step}}"
+            intent:
+              kind: jog
+              axis: "{{axis}}"
+              delta: {expr: "{{state.step}}"}
+              feed_rate: {expr: "{{feed_rate}}"}
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != {{state.step}}) ? {{state.step}} : 0"}}
+          - {emit: press}
+    - kind: container
+      part: readout
+      layout: {direction: row, align: end, justify: center, gap: 6}
+      children:
+        - kind: text
+          part: name
+          text: "Z"
+        - kind: text
+          part: value
+          text: "--"
+          bindings:
+            text: "fmt({{value}} ?? machine.axes.z.value, {{decimals}}) ?? '--'"
+        - kind: text
+          part: unit
+          if: "{{unit_suffix}} != ''"
+          text: "{{unit_suffix}}"
+    - kind: button
+      part: down
+      text: "Z-"
+      a11y: {label: "Lower Z by one step"}
+      layout: {height: "{{size_px}}"}
+      enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999) - {{state.step}} >= {{min_z}}"
+      bindings:
+        text: "{{state.armed}} == -{{state.step}} ? concat('Confirm Z-', fmt({{state.step}})) : concat('Z-', fmt({{state.step}}))"
+      events:
+        activate:
+          - kind: machine_request
+            if: "{{state.step}} <= {{confirm_above}} || {{state.armed}} == -{{state.step}}"
+            intent:
+              kind: jog
+              axis: "{{axis}}"
+              delta: {expr: "-{{state.step}}"}
+              feed_rate: {expr: "{{feed_rate}}"}
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != -{{state.step}}) ? -{{state.step}} : 0"}}
+          - {emit: press}
+    - kind: step_selector
+      part: steps
+      if: "{{show_steps}} == true"
+      steps: "{{steps}}"
+      initial: "{{initial_step}}"
+      step_key: "{{state.step.key}}"
+      size: "{{size}}"
+      a11y: {label: Jog step}
+    - kind: container
+      part: home_row
+      if: "{{show_home}} == true"
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: home
+          text: Home Z
+          a11y: {label: Home Z}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          bindings:
+            visible: "{{state.home_armed}} == false"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: true}
+        - kind: button
+          part: home_confirm
+          text: Confirm home
+          a11y: {label: Confirm homing Z}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          bindings:
+            visible: "{{state.home_armed}} == true"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: false}
+              - {kind: machine_request, intent: {kind: home, axes: ["{{axis}}"]}}
+              - {emit: home}
+        - kind: button
+          part: home_cancel
+          text: Cancel
+          a11y: {label: Cancel homing}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          bindings:
+            visible: "{{state.home_armed}} == true"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: false}
+example:
+  caption: The default Z column, and a compact column with a shared step key, a 0.5 mm confirmation limit, a floor at minus 2 mm and a slow feed.
+  minimal:
+    id: z_col
+    kind: z_control
+    a11y: {label: Z axis control}
+  complete:
+    id: z_col_safe
+    kind: z_control
+    axis: z
+    step_key: z_step_shared
+    initial_step: 0.1
+    steps: [0.05, 0.1, 0.5, 1]
+    show_steps: true
+    max_step: 10
+    confirm_above: 0.5
+    min_z: -2
+    feed_rate: 120
+    decimals: 3
+    show_home: true
+    unit: mm
+    variant: outlined
+    size: small
+    tone: warning
+    a11y: {label: Z axis control with a floor}
+    events:
+      press:
+        - {kind: set_state, scope: session, key: z_col_pressed, value: true}

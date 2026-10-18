@@ -1,0 +1,45 @@
+kind: rating_display
+shots:
+  - id: three_sizes
+    title: The three sizes with a number and count
+    caption: Small stars sit beside a caption, medium is the default for a row of labels, and large stars are for a headline score; the number and the count follow the stars.
+    theme: light
+    viewport: {width: 420, height: 260}
+    container: {direction: column, padding: 12, gap: 14}
+    content:
+      - {id: rd_small, kind: rating_display, value: 3.5, size: small, show_value: true, count: "(42)", a11y: {label: Small grade}}
+      - {id: rd_medium, kind: rating_display, value: 3.5, size: medium, show_value: true, count: "(128)", a11y: {label: Medium grade}}
+      - {id: rd_large, kind: rating_display, value: 3.5, size: large, show_value: true, count: "(128)", a11y: {label: Large grade}}
+  - id: ten_stars_tones
+    title: Ten stars in three tones
+    caption: Ten stars show a finer score; the tone colours the filled part, and the fractional fill of the seventh star shows a score of 7.5.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 230}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: rd_accent, kind: rating_display, value: 7.5, stars: 10, size: small, tone: accent, a11y: {label: Accent score}}
+      - {id: rd_success, kind: rating_display, value: 7.5, stars: 10, size: small, tone: success, show_value: true, a11y: {label: Success score}}
+      - {id: rd_error, kind: rating_display, value: 2.0, stars: 10, size: small, tone: error, show_value: true, count: "(9)", a11y: {label: Error score}}
+  - id: round_calibration
+    title: Calibration grade on a round panel
+    caption: A medium row with its number fits the middle of a round panel, where about 190 px of width is free.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, padding: 0, gap: 6}
+    content:
+      - {id: rd_round, kind: rating_display, value: 4.0, size: medium, show_value: true, tone: accent, a11y: {label: Calibration grade}}
+  - id: portrait_file_panel
+    title: File rating beside its details on a portrait screen
+    caption: A large rating display heads a file panel with its details and a neighbouring rating control, so the stored score and the editable score can be compared at a glance.
+    theme: material-dark
+    viewport: {width: 320, height: 500}
+    container: {direction: column, padding: 10, gap: 10}
+    content:
+      - kind: panel
+        id: file_panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - {id: file_heading, kind: label, text: Stored file rating, role: label, layout: {shrink: 0}}
+          - {id: file_score, kind: rating_display, value: 4.5, size: large, show_value: true, count: "(128)", tone: warning, a11y: {label: File rating}}
+          - {id: file_name, kind: key_value, label: File, value: bracket_v2.gcode, mono: true, a11y: {label: File}}
+          - {id: file_user_score, kind: rating, label: Your score, size: small, max: 5, allow_half: true, initial: 4, tone: warning, a11y: {label: Your score}}

@@ -1,0 +1,110 @@
+kind: tool_selector
+shots:
+  - id: two_tools_idle
+    title: Two tools with nothing chosen
+    caption: The row shows two tool buttons and no confirmation row, because nothing waits for a Change tap yet.
+    theme: light
+    viewport: {width: 360, height: 150, shape: rect}
+    content:
+      - id: dual_head
+        kind: tool_selector
+        label: Toolhead
+        items:
+          - {key: t0, text: T0, value: T0}
+          - {key: t1, text: T1, value: T1}
+  - id: three_tools_cyberpunk
+    title: Three tools on the cyberpunk theme
+    caption: The label above the row names the group, and each tool is a plain button until one is chosen and confirmed with Change.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 170, shape: rect}
+    content:
+      - id: head_choice
+        kind: tool_selector
+        label: Toolhead
+        items:
+          - {key: t0, text: Left, value: T0}
+          - {key: t1, text: Right, value: T1}
+          - {key: t2, text: Laser, value: T2}
+        events:
+          tool_change_sent:
+            - {kind: set_state, scope: session, key: tool_change_requested, value: true}
+  - id: loaded_tool_small
+    title: Four tools with the loaded tool marked
+    caption: The bar under the active tool shows what is loaded now, here Right, and a disabled tool is greyed out.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 150, shape: rect}
+    state_defaults:
+      active_tool: t1
+    content:
+      - id: four_tools
+        kind: tool_selector
+        label: Head
+        size: small
+        active: t1
+        items:
+          - {key: t0, text: Left, value: T0}
+          - {key: t1, text: Right, value: T1}
+          - {key: t2, text: Laser, value: T2}
+          - {key: t3, text: Probe, value: T3, enabled: false}
+  - id: panel_with_tool_number
+    title: Tool numbers in a tool changer panel
+    caption: In number mode each button sends a tool change request for its number, and it sits in a portrait panel above the job status.
+    theme: material-dark
+    viewport: {width: 300, height: 260, shape: rect}
+    content:
+      - id: panel_title
+        kind: text
+        text: Tool changer
+        wrap: none
+        layout: {shrink: 0}
+      - id: changer_tools
+        kind: tool_selector
+        label: Slot
+        mode: number
+        size: small
+        active: t2
+        items:
+          - {key: t0, text: S1, value: 0}
+          - {key: t1, text: S2, value: 1}
+          - {key: t2, text: S3, value: 2}
+      - id: job_status
+        kind: text
+        text: Idle, no job running
+        wrap: none
+        layout: {shrink: 0}
+  - id: round_small
+    title: Small selector on a round display
+    caption: On a round display use the small size with at most four tools, kept inside the safe square.
+    theme: light
+    viewport: {width: 360, height: 360, shape: round}
+    content:
+      - id: round_tools
+        kind: tool_selector
+        label: Tool
+        size: small
+        items:
+          - {key: t0, text: T0, value: T0}
+          - {key: t1, text: T1, value: T1}
+          - {key: t2, text: T2, value: T2}
+          - {key: t3, text: T3, value: T3}
+  - id: change_confirm_panel
+    title: Choosing a tool and the Change confirmation
+    caption: After one tap on Right the Change to Right and Cancel buttons appear; nothing is sent until Change is tapped. The heading and values beside it stay in view.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - {id: panel_heading, kind: heading, text: Toolhead}
+      - id: head_values
+        kind: key_value
+        label: Loaded
+        value: Left
+      - id: head_selector
+        kind: tool_selector
+        label: Select tool
+        active: t0
+        items:
+          - {key: t0, text: Left, value: T0}
+          - {key: t1, text: Right, value: T1}
+      - {id: start_button, kind: button, text: "Start job", events: {activate: []}}
+    after:
+      - {tap: head_selector.tool.1}

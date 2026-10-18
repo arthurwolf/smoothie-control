@@ -1,0 +1,182 @@
+kind: print_status
+title: Print status
+category: machine
+summary: A summary card of the running job with state, file, progress bar, layer and time left.
+description: >-
+  A print status is the summary card of a 3D print or any long job: the job state (running, paused, idle), the file
+  name, a progress bar with the percentage, the current layer against the total and the time left. It is the compact
+  combination of a job progress, a layer progress and a time remaining for panels that have room for one card only.
+  The bar comes from percent when you bind it, otherwise from the machine's percentage (machine.job.percent) or, as a last resort, from its bytes done and total_bytes; layer,
+  layers and remaining default to what the machine reports (machine.job.layer, layer_count and remaining_s, present
+  when the host or the progress query supplies them), you can bind them to your own values, and the footer shows
+  only what is known. Unknown values show dashes, never zero. The widget only reads. Use the single
+  widgets when you want to place the parts separately.
+keywords: [print, status, job, summary, progress, layer, time, file, card, 3d printer]
+props:
+  label:
+    type: text
+    default: Print
+    max_length: 20
+    doc: Title shown at the left of the header. Also the accessible name of the card.
+  percent:
+    type: number
+    bindable: true
+    doc: Completed share of the job from 0 to 100. When it is not bound, the machine's percentage (machine.job.percent) is used, then its bytes done over total_bytes.
+  total_bytes:
+    type: number
+    bindable: true
+    doc: Size of the running file in bytes. Needed to turn the machine's bytes done (machine.job.progress.value) into a percentage when percent is not bound.
+  job_state:
+    type: string
+    bindable: true
+    doc: Job state text. When it is not bound the card reads machine.job.state and shows idle if the machine reports nothing.
+  file:
+    type: string
+    bindable: true
+    doc: File name or path. When it is not bound the card reads machine.job.path. Leave both empty to hide the line.
+  layer:
+    type: number
+    bindable: true
+    doc: The layer being printed, counting from 1. While it is not bound the machine's layer (machine.job.layer) is used. With neither the layer text is hidden.
+  layers:
+    type: number
+    bindable: true
+    doc: Total number of layers of the print. While it is not bound the machine's layer count (machine.job.layer_count) is used. With neither the layer is shown alone.
+  remaining:
+    type: number
+    bindable: true
+    doc: Time left in seconds. While it is not bound the machine's remaining time (machine.job.remaining_s) is used. With neither the time is hidden.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the bar while the job runs.
+    values: [accent, info, success]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: A 8 px bar and caption text for dense panels.
+      px: 8
+      role: caption
+    medium:
+      doc: A 14 px bar and label text. The default.
+      px: 14
+      role: label
+parts:
+  root:
+    doc: The column that holds the header, the file line, the bar and the footer.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  header:
+    doc: The row with the title, the state and the percentage.
+  title:
+    doc: The card title.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  job_state:
+    doc: The job state text.
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+  percent:
+    doc: The percentage text, or two dashes while it is not known.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  file:
+    doc: The file name line; it is hidden while there is no file.
+    defaults: {foreground: muted, text_role: caption}
+  bar:
+    doc: The canvas that draws the bar.
+  track:
+    doc: The empty bar behind the fill.
+    defaults: {foreground: border}
+  fill:
+    doc: The filled part of the bar while the job runs.
+    defaults: {foreground: "{{tone}}"}
+  fill_paused:
+    doc: The filled part of the bar while the job is paused.
+    defaults: {foreground: warning}
+  fill_done:
+    doc: The filled part of the bar at 100 percent.
+    defaults: {foreground: success}
+  footer:
+    doc: The row with the layer and the time left.
+  layer_text:
+    doc: The layer text, for example Layer 12 / 140; it is hidden while layer is not given.
+    defaults: {foreground: muted, text_role: caption}
+  time_text:
+    doc: The time left, for example 1:05:09 left; it is hidden while remaining is not given.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: progressbar
+  label_from: label
+panels:
+  round: Use size small and leave out the file; the header and the bar fit the safe square.
+  small: Use size small; the footer keeps the layer and the time on one row.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 4, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, gap: 6}
+      children:
+        - kind: text
+          part: title
+          text: "{{label}}"
+        - kind: text
+          part: job_state
+          text: idle
+          layout: {grow: 1, basis: 0}
+          bindings:
+            text: "({{job_state}}) ?? (machine.job.state ?? 'idle')"
+        - kind: text
+          part: percent
+          text: "--"
+          bindings:
+            text: "(({{percent}}) ?? machine.job.percent.value ?? ((({{total_bytes}}) ?? 0) > 0 ? clamp((machine.job.progress.value ?? 0) * 100 / {{total_bytes}}, 0, 100) : null)) == null ? '--' : concat(fmt(clamp(({{percent}}) ?? machine.job.percent.value ?? ((machine.job.progress.value ?? 0) * 100 / ({{total_bytes}} ?? 1)), 0, 100), 0), '%')"
+    - kind: text
+      part: file
+      text: ""
+      bindings:
+        text: "({{file}}) ?? (machine.job.path ?? '')"
+        visible: "(({{file}}) ?? (machine.job.path ?? '')) != ''"
+    - kind: canvas
+      part: bar
+      a11y: {label: Print progress}
+      layout: {height: "{{size_px}}", shrink: 0}
+      draw:
+        - {kind: rounded_rect, x: 0, y: 0, width: "=w", height: "=h", radius: "=h / 2", color: "part:track"}
+        - {kind: rounded_rect, if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) != 'paused') && (({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) < 100", x: 0, y: 0, width: "=max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) / 100, 0, 1))", height: "=h", radius: "=h / 2", color: "part:fill"}
+        - {kind: rounded_rect, if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) == 'paused') && (({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) < 100", x: 0, y: 0, width: "=max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) / 100, 0, 1))", height: "=h", radius: "=h / 2", color: "part:fill_paused"}
+        - {kind: rounded_rect, if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) >= 100", x: 0, y: 0, width: "=w", height: "=h", radius: "=h / 2", color: "part:fill_done"}
+    - kind: container
+      part: footer
+      layout: {direction: row, align: center, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: layer_text
+          text: ""
+          bindings:
+            text: "(((({{layer}}) ?? machine.job.layer.value ?? null)) == null || ((({{layer}}) ?? machine.job.layer.value ?? null)) < 1) ? '' : ((((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) > 0 ? concat('Layer ', fmt((({{layer}}) ?? machine.job.layer.value), 0), ' / ', fmt((({{layers}}) ?? machine.job.layer_count.value), 0)) : concat('Layer ', fmt((({{layer}}) ?? machine.job.layer.value), 0)))"
+            visible: "((({{layer}}) ?? machine.job.layer.value ?? null)) != null"
+        - kind: text
+          part: time_text
+          text: ""
+          bindings:
+            text: "(((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ? '' : concat(floor(max((({{remaining}}) ?? machine.job.remaining_s.value), 0) / 3600), ':', floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value), 0), 3600) / 60) < 10 ? '0' : '', floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value), 0), 3600) / 60), ':', floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value), 0), 60)) < 10 ? '0' : '', floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value), 0), 60)), ' left')"
+            visible: "((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) != null"
+example:
+  caption: A print card that reads the machine and waits for a file size, and a small card with a percentage, layer and time left from session values.
+  minimal:
+    id: print
+    kind: print_status
+  complete:
+    id: benchy
+    kind: print_status
+    label: Benchy
+    size: small
+    tone: info
+    bindings:
+      percent: "session.print_percent ?? 42"
+      job_state: "session.print_state ?? 'running'"
+      file: "session.print_file ?? 'gcode/benchy.gcode'"
+      layer: "session.layer ?? 12"
+      layers: "session.layers ?? 140"
+      remaining: "session.time_left ?? 3909"

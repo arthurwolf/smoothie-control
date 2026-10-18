@@ -1,0 +1,32 @@
+kind: endstop_status
+shots:
+  - id: lamp_states
+    title: The three lamp states
+    caption: A filled red lamp is a triggered switch, an empty green lamp is an open switch, and a hollow grey ring means the machine did not report that switch.
+    theme: light
+    viewport: {width: 380, height: 200, shape: rect}
+    content:
+      - {id: lamps, kind: endstop_status, x_min: triggered, x_max: open, y_min: open, y_max: unknown, z_min: open, z_max: triggered, a11y: {label: Endstop states}}
+  - id: min_only_cyber
+    title: Small panel with min switches only
+    caption: The small size fits beside other readouts, and show_max false keeps the second row empty for a machine that has only min switches.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 150, shape: rect}
+    content:
+      - {id: lamps_small, kind: endstop_status, size: small, show_max: false, label: Limits, x_min: open, y_min: triggered, z_min: open, a11y: {label: Min limits}}
+  - id: round_blueprint
+    title: Round display with a bound switch
+    caption: On a round panel the grid keeps its place, and a switch with no bound value still reads the machine report for the other axes.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 260, shape: round}
+    content:
+      - {id: lamps_round, kind: endstop_status, label: Endstops, x_min: triggered, x_max: open, y_min: open, y_max: open, z_min: unknown, z_max: unknown, a11y: {label: Round endstops}}
+  - id: panel_material
+    title: Next to homing controls on a portrait panel
+    caption: In a control column the endstop readout sits above the homing button, so the operator sees which switch is triggered before homing.
+    theme: material-dark
+    viewport: {width: 300, height: 360, shape: rect}
+    content:
+      - {id: heading, kind: text, text: Machine limits, layout: {shrink: 0}, wrap: none}
+      - {id: panel_endstops, kind: endstop_status, label: Switches, x_min: open, x_max: open, y_min: triggered, y_max: open, z_min: open, z_max: open, a11y: {label: Panel endstops}}
+      - {id: home_all, kind: button, text: Home all, layout: {shrink: 0}, a11y: {label: Home all axes}}

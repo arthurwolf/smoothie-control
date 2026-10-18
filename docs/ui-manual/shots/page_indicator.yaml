@@ -1,0 +1,82 @@
+kind: page_indicator
+shots:
+  - id: sizes
+    title: The three dot sizes
+    caption: Small dots suit crowded small panels, medium is the default, and large is for desktop sizes. Each row pairs a label with five pages, the third one current.
+    theme: light
+    viewport: {width: 300, height: 150}
+    container: {padding: 14, gap: 14, justify: center}
+    content:
+      - id: sz_row_small
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: sz_lbl_small, kind: label, text: "small", a11y: {label: Small size name}}
+          - {id: pi_small, kind: page_indicator, size: small, count: 5, current: 2, a11y: {label: "Page 3 of 5, small size"}}
+      - id: sz_row_medium
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: sz_lbl_medium, kind: label, text: "medium (default)", a11y: {label: Medium size name}}
+          - {id: pi_medium, kind: page_indicator, size: medium, count: 5, current: 2, a11y: {label: "Page 3 of 5, medium size"}}
+      - id: sz_row_large
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: sz_lbl_large, kind: label, text: "large", a11y: {label: Large size name}}
+          - {id: pi_large, kind: page_indicator, size: large, count: 5, current: 2, a11y: {label: "Page 3 of 5, large size"}}
+  - id: pills_vertical
+    title: Pills in a vertical column
+    caption: The pills variant draws the current page as a longer pill, which reads at a distance. Vertical orientation stacks the markers beside a tall area; plain dots are shown for comparison.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 190, shape: rect}
+    container: {direction: row, justify: center, align: center, padding: 12, gap: 24}
+    content:
+      - id: pv_pills_col
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        children:
+          - {id: pv_lbl_pills, kind: label, text: "pills", a11y: {label: Pills caption}}
+          - {id: pi_pills, kind: page_indicator, variant: pills, orientation: vertical, size: large, count: 5, current: 2, a11y: {label: "Page 3 of 5, pills"}}
+      - id: pv_dots_col
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        children:
+          - {id: pv_lbl_dots, kind: label, text: "dots", a11y: {label: Dots caption}}
+          - {id: pi_dots, kind: page_indicator, variant: dots, orientation: vertical, size: large, count: 5, current: 2, a11y: {label: "Page 3 of 5, dots"}}
+  - id: round_small
+    title: Small indicator on a round panel
+    caption: On a round display the small dots stay centred inside the safe square, under the content, well away from the bottom rim.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 20, gap: 12, justify: center, align: center}
+    content:
+      - {id: rd_label, kind: label, text: "Step 4 of 5", a11y: {label: Round step label}}
+      - {id: rd_dots, kind: page_indicator, size: small, count: 5, current: 3, a11y: {label: Page 4 of 5}}
+  - id: wizard_panel
+    title: Setup steps in a panel
+    caption: The indicator is bound to the step_index state key, so it follows the step number, with a heading and a label beside it. A wizard can move the step by changing that key.
+    theme: blueprint-dark
+    viewport: {width: 390, height: 640, shape: rect}
+    state_defaults:
+      step_index: 1
+    content:
+      - {id: wz_heading, kind: heading, text: Level the bed, a11y: {label: Setup heading}}
+      - id: wz_panel
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: medium
+        children:
+          - {id: wz_text, kind: label, text: "Turn the front-left screw until the paper drags lightly.", a11y: {label: Step instruction}}
+          - {id: wz_dots, kind: page_indicator, size: medium, count: 4, bindings: {current: "screen.step_index ?? 1"}, a11y: {label: Step 2 of 4}}

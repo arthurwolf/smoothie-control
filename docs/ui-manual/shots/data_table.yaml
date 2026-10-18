@@ -1,0 +1,135 @@
+kind: data_table
+shots:
+  - id: plain_selectable
+    title: Plain table with a selected row
+    caption: A plain table lays its rows straight on the screen; the highlighted row is the one stored under the selection key, here Gear.
+    theme: light
+    viewport: {width: 420, height: 280, shape: rect}
+    content:
+      - id: files
+        kind: data_table
+        variant: plain
+        size: medium
+        window: medium
+        caption: Files on SD
+        columns:
+          - {text: Name, grow: 2}
+          - {text: Size, align: end}
+        rows: [benchy, gear, cube, bracket]
+        cells: [benchy.gcode, "1.2 MB", gear.gcode, "480 kB", cube.gcode, "80 kB", bracket.gcode, "212 kB"]
+        select_key: file_pick
+        initial: gear
+        a11y: {label: Files on SD}
+    state_defaults:
+      file_pick: gear
+  - id: filled_sorted_jobs
+    title: Filled, striped and sorted by duration
+    caption: The filled variant draws a tinted header; the header arrow shows the column the rows are sorted by, here Time in descending order.
+    theme: cyberpunk-dark
+    viewport: {width: 480, height: 320, shape: rect}
+    content:
+      - id: jobs
+        kind: data_table
+        variant: filled
+        size: medium
+        window: medium
+        striped: true
+        columns:
+          - {text: Job, grow: 2}
+          - {text: Time, align: end}
+          - {text: State, align: center}
+        rows: [Benchy, Gear, Bracket, Lid, Spacer]
+        cells:
+          - Benchy
+          - "1h 20m"
+          - Done
+          - Gear
+          - "45m"
+          - Done
+          - Bracket
+          - "2h 5m"
+          - Failed
+          - Lid
+          - "30m"
+          - Done
+          - Spacer
+          - "12m"
+          - Done
+        select_key: job_pick
+        sortable: true
+        sort_key: job_sort
+        sort_by: -2
+        a11y: {label: Recent jobs}
+    state_defaults:
+      job_sort: -2
+      job_pick: Bracket
+  - id: small_history_panel
+    title: Small outlined table under a heading
+    caption: The small size keeps rows compact on a 360 by 240 panel; a heading above and a button below show how the outlined table sits among neighbours, with the failed job selected.
+    theme: material-dark
+    viewport: {width: 360, height: 240, shape: rect}
+    container: {direction: column, padding: 10, gap: 8}
+    content:
+      - {id: history_title, kind: text, text: Job history, wrap: none, layout: {shrink: 0}}
+      - id: history
+        kind: data_table
+        variant: outlined
+        size: small
+        window: small
+        columns:
+          - {text: Job, grow: 2}
+          - {text: Result, align: center}
+        rows: [h1, h2, h3]
+        cells: [Benchy, OK, Gear, OK, Bracket, Failed]
+        select_key: history_pick
+        a11y: {label: Job history}
+      - {id: clear_history_btn, kind: button, text: Clear history}
+    state_defaults:
+      history_pick: h3
+  - id: round_three_columns
+    title: Round panel with three short columns
+    caption: On a round panel the rim cuts the outer cells, so the table keeps to three columns with short texts in the middle band.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: tools
+        kind: data_table
+        variant: plain
+        size: small
+        window: small
+        columns:
+          - {text: Tool, grow: 2}
+          - {text: Off, align: end}
+          - {text: Use, align: end}
+        rows: [T0, T1, T2]
+        cells: [Probe, "0.0", "yes", Laser, "2.1", "no", Mill, "0.4", "yes"]
+        select_key: tool_pick
+        a11y: {label: Tool offsets}
+    state_defaults:
+      tool_pick: T1
+  - id: in_panel_portrait
+    title: In a portrait settings panel
+    caption: The table sits in a realistic panel between a heading and a button; the medium size reads comfortably on a tall screen.
+    theme: light
+    viewport: {width: 390, height: 600, shape: rect}
+    container: {direction: column, padding: 16, gap: 12}
+    content:
+      - {id: panel_title, kind: text, text: Recent files, wrap: none, layout: {shrink: 0}}
+      - id: panel_files
+        kind: data_table
+        variant: outlined
+        size: medium
+        window: large
+        striped: true
+        caption: Last uploads
+        columns:
+          - {text: Name, grow: 2}
+          - {text: Size, align: end}
+          - {text: Date, align: end}
+        rows: [a, b, c, d, e]
+        cells: [benchy.gcode, "1.2 MB", "10-14", gear.gcode, "480 kB", "10-15", cube.gcode, "80 kB", "10-15", bracket.gcode, "212 kB", "10-16", lid.gcode, "96 kB", "10-16"]
+        select_key: upload_pick
+        a11y: {label: Last uploads}
+      - {id: refresh_btn, kind: button, text: Refresh list}
+    state_defaults:
+      upload_pick: c

@@ -1,0 +1,115 @@
+kind: machine_state_badge
+title: Machine state badge
+category: machine
+summary: A colored pill with the machine state word, such as Idle, Run, Hold or Alarm.
+description: >-
+  A machine state badge is the state pill at the top of every machine panel: it shows the word the machine reports,
+  such as Idle, Run, Hold:0, Jog, Home, Door:1, Check or Alarm, on a color that says at a glance whether the machine
+  is waiting, working, paused or in trouble. Idle is green, Run, Jog and Home are the accent color, Hold and Door
+  are amber, Alarm is red, and any other word, including Unknown while the machine reports nothing, is grey. By
+  default the badge reads machine.machine_state, so it needs no binding on a connected panel; bind machine_state to
+  show another source. The badge only reads and starts nothing. Show the alarm message and an unlock button with
+  your own text and button for a full-width alarm.
+keywords: [state, status, badge, pill, idle, run, hold, alarm, machine, grbl, smoothie]
+props:
+  machine_state:
+    type: string
+    bindable: true
+    doc: The state word to show. When it is not bound the badge reads machine.machine_state, and shows Unknown while the machine reports nothing.
+  label:
+    type: text
+    default: Machine state
+    max_length: 24
+    doc: Accessible name of the badge. It is not drawn.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Caption text in a small pill for dense panels.
+      px: 22
+      role: caption
+    medium:
+      doc: Label text in a larger pill. The default.
+      px: 28
+      role: label
+parts:
+  root:
+    doc: The row that holds the pill.
+    defaults: {background: transparent}
+  idle:
+    doc: The pill while the machine is idle.
+    defaults: {foreground: on_accent, background: success, radius: control, text_role: "{{size_role}}"}
+  run:
+    doc: The pill while the machine is running, jogging or homing.
+    defaults: {foreground: on_accent, background: accent, radius: control, text_role: "{{size_role}}"}
+  hold:
+    doc: The pill while the machine is on hold or a door is open.
+    defaults: {foreground: on_accent, background: warning, radius: control, text_role: "{{size_role}}"}
+  alarm:
+    doc: The pill while the machine is in alarm.
+    defaults: {foreground: on_accent, background: error, radius: control, text_role: "{{size_role}}"}
+  other:
+    doc: The pill for any other state word, including Unknown.
+    defaults: {foreground: foreground, background: raised, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: status
+  label_from: label
+panels:
+  round: Use size small near the top of the circle; the state word is short.
+  small: Use size small; the pill grows with the word.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, shrink: 0}
+  children:
+    - kind: text
+      part: idle
+      text: Idle
+      wrap: none
+      layout: {min_height: "{{size_px}}", shrink: 0}
+      bindings:
+        text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
+        visible: "at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'I'"
+    - kind: text
+      part: run
+      text: Run
+      wrap: none
+      layout: {min_height: "{{size_px}}", shrink: 0}
+      bindings:
+        text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
+        visible: "at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'R' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'J' || (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') == 'm')"
+    - kind: text
+      part: hold
+      text: Hold
+      wrap: none
+      layout: {min_height: "{{size_px}}", shrink: 0}
+      bindings:
+        text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
+        visible: "(at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') != 'm') || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'D'"
+    - kind: text
+      part: alarm
+      text: Alarm
+      wrap: none
+      layout: {min_height: "{{size_px}}", shrink: 0}
+      bindings:
+        text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
+        visible: "at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'A'"
+    - kind: text
+      part: other
+      text: Unknown
+      wrap: none
+      layout: {min_height: "{{size_px}}", shrink: 0}
+      bindings:
+        text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
+        visible: "!(at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'I' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'R' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'J' || (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') == 'm') || (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') != 'm') || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'D' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'A')"
+example:
+  caption: A badge that reads the machine state, and a small badge showing a state word from a session value.
+  minimal:
+    id: state
+    kind: machine_state_badge
+  complete:
+    id: run_state
+    kind: machine_state_badge
+    size: small
+    bindings:
+      machine_state: "session.machine_word ?? 'Hold:0'"

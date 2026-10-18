@@ -1,0 +1,246 @@
+kind: tree_view
+title: Tree view
+category: navigation
+summary: A collapsible outline of up to 20 rows, up to three levels deep, such as a folder tree or a settings hierarchy.
+description: >-
+  A tree view shows a hierarchy as an indented list in which branches can be opened and closed: folders on the SD
+  card, the groups and values of a configuration, the axes and their settings. The rows are given as one flat list in
+  display order; each row says how deep it sits (depth 0, 1 or 2), which row is its parent and, at depth 2, which row
+  is its top-level ancestor. A row with branch true shows a triangle and opens or closes its children when tapped, a
+  leaf row selects itself: its key is stored in a state key and the select event fires. Whether a branch is open is
+  kept in one number in a state key, with one bit per row (see open_key), so other nodes can open a branch with a
+  set_state action or read it. A parent row must be listed before its children, and parent and root count rows from 0. Use
+  accordion for a few sections with free content, breadcrumbs for a path, and a list for a flat choice.
+keywords: [outline, folder tree, file tree, hierarchy, nested list, expandable list, explorer, config tree]
+props:
+  nodes:
+    type: list<node>
+    required: true
+    max_items: 20
+    doc: The rows, top to bottom, parents before their children. See the node fields for depth, parent, root and branch.
+  select_key:
+    type: state_key
+    doc: State key that stores the key of the leaf that was tapped last. Name it to read the choice from other nodes; the default is generated from the id.
+  open_key:
+    type: state_key
+    doc: State key that stores which branches are open, as one number with one bit per row (the row at position 0 is worth 1, position 1 is worth 2, position 2 is worth 4, and so on, added together; 0 means everything closed). Name it to open or close branches from other nodes; the default is generated from the id.
+  initial:
+    type: enum
+    default: collapsed
+    doc: Which branches are open before any is tapped. It also covers a named open_key that has no value yet.
+    values:
+      collapsed:
+        doc: All branches are closed. The default.
+        mask: 0
+      expanded:
+        doc: All branches are open.
+        mask: 1048575
+  tone:
+    type: enum
+    default: accent
+    doc: Color token of the highlight behind the selected leaf and of the open-branch triangle.
+    values:
+      accent:
+        doc: The accent color. The default.
+        color: accent
+      success:
+        doc: The success color.
+        color: success
+      warning:
+        doc: The warning color.
+        color: warning
+types:
+  node:
+    key:
+      type: string
+      required: true
+      max_length: 24
+      doc: Identifier of the row. A tapped leaf stores it in select_key.
+    text:
+      type: text
+      required: true
+      max_length: 40
+      doc: The label of the row.
+    depth:
+      type: integer
+      default: 0
+      min: 0
+      max: 2
+      doc: Indent level of the row, 0 for a top-level row up to 2.
+    parent:
+      type: integer
+      default: 0
+      min: 0
+      max: 19
+      doc: Position of the parent row in the list, counting from 0. Required for depth 1 and 2.
+    root:
+      type: integer
+      default: 0
+      min: 0
+      max: 19
+      doc: Position of the top-level ancestor row, counting from 0. Required for depth 2 only, where it keeps the row hidden while the top-level branch is closed.
+    branch:
+      type: boolean
+      default: false
+      doc: Whether the row has children. A branch toggles open and closed; any other row is a leaf and selects itself.
+    icon:
+      type: icon
+      doc: Optional icon asset shown in the row.
+    enabled:
+      type: boolean
+      default: true
+      doc: Set false to grey the row out.
+variants:
+  default: plain
+  values:
+    plain:
+      doc: Rows directly on the surface behind. The default.
+    lines:
+      doc: A thin line under every row.
+    filled:
+      doc: Branch rows sit on a raised band.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px rows with the tiny button text; for crowded small panels.
+      px: 32
+      role: tiny_button
+    medium:
+      doc: 40 px rows; the default touch size.
+      px: 40
+      role: button
+    large:
+      doc: 48 px rows for desktop sizes and gloved use.
+      px: 48
+      role: button
+events:
+  toggle:
+    doc: Raised after a branch row was tapped and its open state was flipped. Read the new state from open_key.
+  select:
+    doc: Raised after a leaf row was tapped and its key stored. Read the key from select_key and act on it, for example open the file.
+state:
+  open:
+    scope: screen
+    key: "{{open_key|auto}}"
+    default: "{{initial_mask}}"
+    doc: The open branches as one number with one bit per row position. When you name open_key yourself the screen owns the default.
+  selected:
+    scope: screen
+    key: "{{select_key|auto}}"
+    doc: Key of the leaf tapped last. Unset until the first tap.
+parts:
+  root:
+    doc: The column that holds all rows.
+  row:
+    doc: One row; it is hidden while a parent branch is closed.
+    variants:
+      lines: {border_width: 0}
+  highlight:
+    doc: The faint band behind the selected leaf.
+    defaults: {background: "{{tone_color}}", opacity: 0.18}
+  indent_1:
+    doc: The 16 px spacer of rows at depth 1 and 2.
+  indent_2:
+    doc: The extra 16 px spacer of rows at depth 2.
+  branch:
+    doc: The button of a branch row, with a triangle that points down while it is open.
+    defaults: {foreground: foreground, background: transparent, text_role: "{{size_role}}", radius: none}
+    variants:
+      filled: {background: raised}
+  leaf:
+    doc: The button of a leaf row.
+    defaults: {foreground: foreground, background: transparent, text_role: "{{size_role}}", radius: none}
+  divider:
+    doc: The thin line under a row in the lines variant.
+    defaults: {background: border}
+a11y:
+  role: tree
+  label_required: true
+  keyboard: Up and Down move between the visible rows; Enter or Select opens or closes a branch, or selects a leaf.
+panels:
+  round: Use at most two levels and 12 rows; the indent costs 16 px per level of the narrow band near the rim.
+  small: Use size small and short labels of at most 20 characters.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: stretch, gap: 0, width: {percent: 100}}
+  children:
+    - kind: container
+      part: row
+      for: {each: nodes, as: node}
+      layout: {direction: row, align: stretch, height: "{{size_px}}", shrink: 0}
+      bindings:
+        visible: "{{node.depth}} == 0 || ({{node.depth}} == 1 && mod(floor({{state.open}} / pow(2, {{node.parent}})), 2) == 1) || ({{node.depth}} == 2 && mod(floor({{state.open}} / pow(2, {{node.parent}})), 2) == 1 && mod(floor({{state.open}} / pow(2, {{node.root}})), 2) == 1)"
+      children:
+        - kind: container
+          part: highlight
+          if: "{{node.branch}} != true"
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          bindings:
+            visible: "(({{state.selected}}) ?? '') == {{node.key}}"
+        - kind: container
+          part: indent_1
+          if: "{{node.depth}} >= 1"
+          layout: {width: 16, shrink: 0}
+        - kind: container
+          part: indent_2
+          if: "{{node.depth}} == 2"
+          layout: {width: 16, shrink: 0}
+        - kind: button
+          part: branch
+          if: "{{node.branch}} == true"
+          text: "{{node.text}}"
+          asset: "{{node.icon}}"
+          enabled_when: "({{node.enabled}}) ?? true"
+          layout: {grow: 1, basis: 0, min_width: 0}
+          bindings:
+            text: "concat(mod(floor({{state.open}} / pow(2, {{node.index}})), 2) == 1 ? '\u25be  ' : '\u25b8  ', {{node.text}})"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: {expr: "mod(floor({{state.open}} / pow(2, {{node.index}})), 2) == 1 ? {{state.open}} - pow(2, {{node.index}}) : {{state.open}} + pow(2, {{node.index}})"}}
+              - {emit: toggle}
+        - kind: button
+          part: leaf
+          if: "{{node.branch}} != true"
+          text: "{{node.text}}"
+          asset: "{{node.icon}}"
+          enabled_when: "({{node.enabled}}) ?? true"
+          layout: {grow: 1, basis: 0, min_width: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{node.key}}"}
+              - {emit: select}
+        - kind: container
+          part: divider
+          if: "{{variant}} == 'lines'"
+          layout: {position: absolute, left: 0, right: 0, bottom: 0, height: 1}
+example:
+  caption: A minimal outline with one folder and a file, and an SD card tree of three levels with two open folders and the lines style.
+  minimal:
+    id: files
+    kind: tree_view
+    nodes:
+      - {key: gcode, text: gcode, branch: true}
+      - {key: benchy, text: benchy.gcode, depth: 1, parent: 0}
+    a11y: {label: Files}
+  complete:
+    id: sd_tree
+    kind: tree_view
+    variant: lines
+    size: small
+    initial: expanded
+    select_key: sd_tree_file
+    nodes:
+      - {key: gcode, text: gcode, branch: true}
+      - {key: toys, text: toys, depth: 1, parent: 0, branch: true}
+      - {key: benchy, text: benchy.gcode, depth: 2, parent: 1, root: 0}
+      - {key: cube, text: cube.gcode, depth: 2, parent: 1, root: 0}
+      - {key: parts, text: parts.gcode, depth: 1, parent: 0}
+      - {key: config, text: config.txt}
+    events:
+      toggle:
+        - {kind: set_state, scope: session, key: sd_tree_toggled, value: true}
+      select:
+        - {kind: set_state, scope: session, key: sd_tree_picked, value: true}
+    a11y: {label: SD card}

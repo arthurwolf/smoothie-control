@@ -1,0 +1,50 @@
+kind: stepper
+shots:
+  - id: horizontal_filled
+    title: Four steps in a row, filled
+    caption: The default horizontal stepper draws done steps as solid circles with a check, the current step as a ring with its number, and the upcoming steps as outlines.
+    theme: light
+    viewport: {width: 420, height: 130, shape: rect}
+    container: {padding: 14, gap: 10}
+    content:
+      - {id: hz_stepper, kind: stepper, labels: [Heat, Home, Probe, Print], initial: 1, a11y: {label: Print progress}}
+  - id: vertical_tonal_dark
+    title: Six steps stacked on the cyberpunk theme
+    caption: The vertical orientation stacks the steps with their names on the right; the tonal variant gives done steps outlined circles with an accent check, which reads calmer on dark themes.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 260, shape: rect}
+    container: {padding: 14, gap: 10}
+    content:
+      - {id: vt_stepper, kind: stepper, orientation: vertical, variant: tonal, size: medium, labels: [Preheat, Level bed, Load filament, Purge, Print, Cool down], initial: 3, a11y: {label: Job steps}}
+  - id: failed_small_blueprint
+    title: Failed step in the small size
+    caption: The current step is shown in the error colour with an exclamation mark when failed is on, and the small size keeps the micro numbers readable on a dense panel.
+    theme: blueprint-dark
+    viewport: {width: 340, height: 120, shape: rect}
+    container: {padding: 12, gap: 8}
+    content:
+      - {id: fl_stepper, kind: stepper, size: small, labels: [Home, Level, Probe], initial: 1, failed: true, locked: true, a11y: {label: Setup steps}}
+  - id: round_large
+    title: Three large steps on a round display
+    caption: On a round panel the large circles and their names stay inside the safe square, and locked stops taps from moving the step, so only the job itself advances it.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, gap: 12, padding: 24}
+    content:
+      - {id: rd_stepper, kind: stepper, size: large, labels: [Heat, Print, Done], initial: 1, locked: true, show_labels: true, a11y: {label: Print stages}}
+  - id: panel_context
+    title: Print stages above a stepper input in a panel
+    caption: The stepper sits under a heading in a tonal panel and shows the stage the job is in, with a stepper input beneath it to set the layer count that the stage uses. Use this pattern for a progress strip that names the current stage.
+    theme: light
+    viewport: {width: 390, height: 360, shape: rect}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: ctx_heading, kind: heading, text: Print stages, a11y: {label: Stages heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: ctx_stages, kind: stepper, size: medium, labels: [Heat, Home, Print, Cool], initial: 2, select_key: stage_now, a11y: {label: Print stages}}
+          - {id: ctx_layers, kind: stepper_input, label: Layers, bind: layer_count, initial: 12, min: 1, max: 99, step: 1, a11y: {label: Layer count}}

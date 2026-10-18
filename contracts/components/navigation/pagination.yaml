@@ -1,0 +1,190 @@
+kind: pagination
+title: Pagination
+category: navigation
+summary: Previous and next buttons with page numbers, for stepping through a long list in pages.
+description: >-
+  Pagination moves through a long list that is shown a page at a time, for example the files on an SD card or the
+  entries of a job history. The numbered variant shows previous and next buttons around a window of up to five page
+  numbers that follows the current page, with the current number highlighted; the compact variant shows only the
+  buttons around the text "3 / 12", which fits a narrow or round panel. Tapping a button stores the new page number
+  (counting from 1) in a state key and raises the change event, where you load the entries of that page. The number of
+  pages is bindable, so it can follow a count that changes at run time. The buttons for the first and last page are
+  greyed out at the ends. Use a stepper_input for a free numeric value and a carousel for pictures.
+keywords: [pager, pages, page numbers, next previous, list paging, file list, page navigation]
+props:
+  pages:
+    type: integer
+    bindable: true
+    default: 1
+    min: 1
+    max: 999
+    doc: Total number of pages. Bindable to a state value or an expression, for example the number of files divided by the page size, rounded up.
+  select_key:
+    type: state_key
+    doc: State key that stores the current page number, counting from 1. Name it to read the page from other nodes or to jump to a page with a set_state action; the default is generated from the id.
+  initial:
+    type: integer
+    default: 1
+    min: 1
+    max: 999
+    doc: Page that is current before any button is pressed. It also covers a named select_key that has no value yet.
+  prev_text:
+    type: text
+    default: "\u2039"
+    max_length: 8
+    doc: Label of the previous button. The default is a left pointing angle bracket; a word such as Prev fits only on wide panels.
+  next_text:
+    type: text
+    default: "\u203a"
+    max_length: 8
+    doc: Label of the next button. The default is a right pointing angle bracket.
+  positions:
+    type: list<number>
+    max_items: 5
+    default: [0, 1, 2, 3, 4]
+    doc: Internal list of the five page number positions of the numbered variant. Leave it at its default.
+variants:
+  default: numbered
+  values:
+    numbered:
+      doc: Previous and next buttons around up to five page numbers. The default; needs about 280 px of width.
+    compact:
+      doc: Previous and next buttons around the text "page / pages". Use it on 320 px and round panels.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high buttons with the tiny button text; for crowded small panels.
+      px: 32
+      role: tiny_button
+    medium:
+      doc: 40 px high buttons; the default touch size.
+      px: 40
+      role: button
+    large:
+      doc: 48 px high buttons for desktop sizes and gloved use.
+      px: 48
+      role: button
+events:
+  change:
+    doc: Raised after a button changed the current page and the number was stored. Read the new page from select_key and load its entries.
+state:
+  page:
+    scope: screen
+    key: "{{select_key|auto}}"
+    default: "{{initial}}"
+    doc: The current page number, counting from 1. The key is seeded with initial, also when you name select_key yourself; a value in your screen's state_defaults wins.
+parts:
+  root:
+    doc: The row that holds the buttons and the page text.
+  prev:
+    doc: The button that goes one page back; it is greyed out on the first page.
+    defaults: {foreground: foreground, background: surface_variant, text_role: "{{size_role}}", radius: control}
+  next:
+    doc: The button that goes one page forward; it is greyed out on the last page.
+    defaults: {foreground: foreground, background: surface_variant, text_role: "{{size_role}}", radius: control}
+  page:
+    doc: The button of a page number that is not current.
+    defaults: {foreground: muted, background: transparent, text_role: "{{size_role}}", radius: control}
+  page_current:
+    doc: The button of the current page number.
+    defaults: {foreground: on_accent, background: accent, text_role: "{{size_role}}", radius: control}
+  slot:
+    doc: The cell of one page number position; it holds the two button states of that position.
+  window:
+    doc: The row that holds the page number buttons of the numbered variant.
+  summary:
+    doc: The text "page / pages" of the compact variant.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+a11y:
+  role: navigation
+  label_required: true
+  keyboard: Left and Right move between the buttons; Enter or Select goes to the focused page.
+panels:
+  round: Use the compact variant, which is about 170 px wide, inside the safe square.
+  small: Use the compact variant, or the numbered variant at size small with at most three digits per page number.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, justify: center, gap: 4, width: {percent: 100}, height: "{{size_px}}", shrink: 0}
+  children:
+    - kind: button
+      part: prev
+      text: "{{prev_text}}"
+      a11y: {label: Previous page}
+      layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      bindings:
+        enabled: "{{state.page}} > 1"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.page.scope}}", key: "{{state.page.key}}", value: {expr: "max({{state.page}} - 1, 1)"}}
+          - {emit: change}
+    - kind: text
+      part: summary
+      if: "{{variant}} == 'compact'"
+      text: "-"
+      bindings:
+        text: "concat(fmt({{state.page}}), ' / ', fmt({{pages}}))"
+    - kind: container
+      part: window
+      if: "{{variant}} == 'numbered'"
+      layout: {direction: row, align: center, gap: 4, shrink: 0}
+      children:
+        - kind: container
+          part: slot
+          for: {each: positions, as: slot}
+          layout: {direction: row, align: center, shrink: 0}
+          bindings:
+            visible: "(clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) <= {{pages}}"
+          children:
+            - kind: button
+              part: page
+              text: "-"
+              layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+              bindings:
+                text: "fmt((clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}))"
+                visible: "(clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) <= {{pages}} && (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) != {{state.page}}"
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.page.scope}}", key: "{{state.page.key}}", value: {expr: "(clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}})"}}
+                  - {emit: change}
+            - kind: button
+              part: page_current
+              text: "-"
+              layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+              bindings:
+                text: "fmt((clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}))"
+                visible: "(clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) <= {{pages}} && (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) == {{state.page}}"
+              events:
+                activate:
+                  - {emit: change}
+    - kind: button
+      part: next
+      text: "{{next_text}}"
+      a11y: {label: Next page}
+      layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      bindings:
+        enabled: "{{state.page}} < {{pages}}"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.page.scope}}", key: "{{state.page.key}}", value: {expr: "min({{state.page}} + 1, {{pages}})"}}
+          - {emit: change}
+example:
+  caption: A minimal numbered pager of seven pages, and a compact pager that follows a bound page count and starts on the third page.
+  minimal:
+    id: pager
+    kind: pagination
+    pages: 7
+    a11y: {label: File pages}
+  complete:
+    id: file_pages
+    kind: pagination
+    variant: compact
+    size: medium
+    pages: 12
+    initial: 3
+    select_key: file_page
+    events:
+      change:
+        - {kind: set_state, scope: session, key: file_page_changed, value: true}
+    a11y: {label: Pages of files}

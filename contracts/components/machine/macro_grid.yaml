@@ -1,0 +1,420 @@
+kind: macro_grid
+title: Macro grid
+category: machine
+summary: A paged grid of user macro buttons; a tap sends the macro's G-code line or starts its plugin, and a macro marked confirm needs a second tap.
+description: >-
+  A macro grid is the page of favourite buttons of a machine panel: home all, probe, park, cool down, start a
+  plugin. You list the macros as items. Each one has a key, a short text and, optionally, an icon, a color
+  (accent, success, warning or error), a confirm flag and what it does. With a value, a tap sends that one G-code
+  line as a console command. With a plugin and an entry, a tap starts that plugin. With neither, a tap only records
+  the key of the pressed macro in last_key and raises the pressed event, so your own actions decide what happens. A
+  macro with confirm true never runs at the first tap: the first tap arms it, the tile turns amber and reads Run?,
+  and only a second tap on the same tile runs it. Tapping another macro, Cancel or a page button disarms it, and an
+  armed tile disarms itself after arm_timeout_ms. You
+  choose the number of columns (one to six) and rows (one to four) by name, for example columns three and rows two.
+  When there are more macros than columns times rows, the grid pages: a Next button appears only when a next page
+  exists, and Previous only after the first page. The panel cannot type text, so every command is authored in the
+  screen. Use a button group for a short choice and a console log for read-only queries.
+keywords: [macro, shortcuts, buttons, grid, favourites, user buttons, pad, launcher, quick actions, gcode]
+actuates: true
+safety: >-
+  Every macro sends the single G-code line you authored in its value, or starts the plugin you named, at the tap that
+  runs it. The panel does not check that the machine is idle, homed or safe for that line, and it cannot undo a
+  started move or heat-up. Mark every macro that moves the machine, heats it, switches a spindle or laser or discards
+  work with confirm true: the first tap then only arms it and the tile shows Run? in amber. The armed state is
+  held on the panel for arm_timeout_ms (8 seconds by default; 0 holds it until the next tap), so look at the tile
+  before the second tap; tapping any other macro, Cancel or a page button disarms it, and so does the timeout, which
+  runs nothing and raises no event. Never use confirm as the only protection of a dangerous action; put the checks in your
+  G-code or macro file, and keep the host's authorization port and the controller's own limits in charge of whether
+  a request is sent. A macro with enabled false cannot be touched.
+props:
+  label:
+    type: text
+    default: Macros
+    max_length: 20
+    doc: Title shown above the grid. Also the accessible name of the group.
+  show_title:
+    type: boolean
+    default: true
+    doc: Whether the title is drawn. Turn it off on small panels where the grid is the whole screen; the accessible name stays.
+  items:
+    type: list<macro>
+    required: true
+    max_items: 48
+    doc: The macros, in reading order, left to right and top to bottom. Each item needs key and text. Keys must be unique. Give value for a G-code line, or plugin for a plugin start, or neither for an author action.
+  columns:
+    type: enum
+    default: three
+    doc: Number of tiles per row, written as a word. Tiles share the width equally, so six columns on a 320 px panel give tiles of about 50 px; use short texts or icons there.
+    values:
+      one: {doc: "One column; every macro is a full-width tile.", n: 1, pct: 100}
+      two: {doc: "Two columns.", n: 2, pct: 50}
+      three: {doc: "Three columns. The default.", n: 3, pct: 33.333}
+      four: {doc: "Four columns.", n: 4, pct: 25}
+      five: {doc: "Five columns.", n: 5, pct: 20}
+      six: {doc: "Six columns; for icons and very short texts.", n: 6, pct: 16.666}
+  rows:
+    type: enum
+    default: two
+    doc: Number of tile rows on one page, written as a word. A page holds columns times rows macros; more macros make more pages. Every row is 56 px high.
+    values:
+      one: {doc: "One row, 56 px high.", n: 1, height: 56}
+      two: {doc: "Two rows, 112 px high. The default.", n: 2, height: 112}
+      three: {doc: "Three rows, 168 px high.", n: 3, height: 168}
+      four: {doc: "Four rows, 224 px high; needs a tall panel.", n: 4, height: 224}
+  arm_timeout_ms:
+    type: integer
+    default: 8000
+    min: 0
+    max: 600000
+    doc: Milliseconds an armed macro waits for its second tap before the tile disarms itself without running anything. 0 keeps it armed until another tap. The timer runs on the panel clock and uses one timer slot of the screen under the key "<id>.arm".
+  last_key:
+    type: state_key
+    doc: State key that receives the key of the macro that was run last. Read it in the actions of the pressed event to tell which macro was pressed. The default key is generated from the id.
+types:
+  macro:
+    key:
+      type: string
+      required: true
+      max_length: 24
+      doc: Identifier of the macro, unique in the list. A run stores it in last_key.
+    text:
+      type: text
+      required: true
+      max_length: 16
+      doc: Label of the tile. Keep it short, because a tile draws its label on one line and neither wraps nor shortens it.
+    icon:
+      type: icon
+      doc: Optional icon asset drawn above the label, for example icons/home.png.
+    color:
+      type: enum
+      default: neutral
+      values: [neutral, accent, success, warning, error]
+      doc: Tone of the tile. neutral is the plain raised look, accent is the theme highlight, success is green, warning is amber and error is red. Use warning or error for macros that move or heat the machine.
+    confirm:
+      type: boolean
+      default: false
+      doc: True when the macro must be armed with a first tap and run with a second tap on the same tile. Set it for every macro that moves, heats or discards.
+    value:
+      type: string
+      max_length: 120
+      doc: The one G-code line sent as a console command when the macro runs, for example G28 or M104 S0. Leave it out for a plugin macro or an author action.
+    plugin:
+      type: string
+      max_length: 64
+      doc: Identifier of the plugin to start when the macro runs. Used only when value is not given.
+    entry:
+      type: string
+      default: main
+      max_length: 64
+      doc: Entry point of the plugin to start. Used with plugin; main when left out.
+    enabled:
+      type: boolean
+      default: true
+      doc: Set false to grey the tile out and make it untouchable.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid tiles; a colored tile is filled with its tone and has light text. The default.
+    outlined:
+      doc: Tiles with a 2 px outline in their tone and plain text, for panels where many solid tiles are too heavy.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Tiny button text and 16 px icons for crowded small panels.
+      px: 16
+      role: tiny_button
+      sub: micro
+    medium:
+      doc: Button text and 22 px icons. The default.
+      px: 22
+      role: button
+      sub: caption
+    large:
+      doc: Large text and 28 px icons for panels that have room.
+      px: 28
+      role: title
+      sub: label
+events:
+  pressed:
+    doc: Raised after a macro was run, whether it sent a G-code line, started a plugin or has neither. The key of the macro is already in last_key when your actions run.
+  armed:
+    doc: Raised when a macro with confirm was armed by its first tap. It does not run anything; use it to play a warning sound.
+state:
+  page:
+    scope: screen
+    default: 0
+    doc: Zero-based number of the page that is shown.
+  armed:
+    scope: screen
+    default: ""
+    doc: Key of the macro that waits for its second tap, or an empty text when none is armed.
+  last:
+    scope: screen
+    default: ""
+    key: "{{last_key|auto}}"
+    doc: Key of the macro that was run last.
+parts:
+  root:
+    doc: The column that holds the title, the grid and the page row.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  title:
+    doc: The title above the grid.
+    defaults: {foreground: foreground, text_role: label}
+  grid:
+    doc: The wrapping area that holds the tiles of the shown page.
+    defaults: {background: transparent}
+  cell:
+    doc: One tile slot; it holds the drawing of the tile and the touch layers.
+    defaults: {background: transparent}
+  tile:
+    doc: The canvas that draws one tile. It receives no touches.
+  tap_arm:
+    doc: The touch layer of a macro with confirm while it is not armed; a tap arms the macro.
+  tap_console:
+    doc: The touch layer of a macro that sends a G-code line.
+  tap_plugin:
+    doc: The touch layer of a macro that starts a plugin.
+  tap_event:
+    doc: The touch layer of a macro that only raises the pressed event.
+  tone_neutral:
+    doc: The color of a neutral tile; the outline color of a neutral tile in the outlined variant.
+    defaults: {foreground: raised}
+    variants:
+      outlined: {foreground: border}
+  tone_accent:
+    doc: The color of an accent tile, and the outline of one in the outlined variant.
+    defaults: {foreground: accent}
+  tone_success:
+    doc: The color of a success tile, and the outline of one in the outlined variant.
+    defaults: {foreground: success}
+  tone_warning:
+    doc: The color of a warning tile, and the outline of one in the outlined variant.
+    defaults: {foreground: warning}
+  tone_error:
+    doc: The color of an error tile, and the outline of one in the outlined variant.
+    defaults: {foreground: error}
+  label:
+    doc: The text and icon color on a neutral tile, and on every tile in the outlined variant.
+    defaults: {foreground: foreground}
+  label_on:
+    doc: The text color on a colored solid tile and on an armed tile.
+    defaults: {foreground: on_accent}
+  armed:
+    doc: The amber fill of an armed tile and the corner flag that marks a macro as needing confirmation.
+    defaults: {foreground: warning}
+  focus:
+    doc: The ring that shows while a tile is focused with the encoder or the keyboard.
+    defaults: {foreground: focus}
+  press:
+    doc: The veil that darkens a tile while it is pressed.
+    defaults: {foreground: foreground}
+  veil:
+    doc: The veil that greys out a disabled tile.
+    defaults: {foreground: surface}
+  footer:
+    doc: The row with the Cancel and page buttons; it is empty while there is only one page and nothing is armed.
+    defaults: {background: transparent}
+  cancel:
+    doc: The button that disarms an armed macro.
+    defaults: {foreground: foreground, background: raised, text_role: button}
+  prev:
+    doc: The button to the previous page; it shows after the first page.
+    defaults: {foreground: foreground, background: raised, text_role: button}
+  next:
+    doc: The button to the next page; it exists only when a next page has macros.
+    defaults: {foreground: foreground, background: raised, text_role: button}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab moves between the tiles; Enter or the encoder press on a tile runs it, or arms it when it needs confirmation, and Enter on the same tile again runs it. Cancel and the page buttons are reached the same way.
+panels:
+  round: Use columns three, rows two and size small inside the safe square; avoid six columns.
+  small: Use columns three or four with rows one or two; put the macros that matter most on the first page.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: text
+      part: title
+      if: "{{show_title}} == true"
+      text: "{{label}}"
+    - kind: container
+      part: grid
+      layout: {direction: row, wrap: true, align: start, height: "{{rows_height}}", shrink: 0}
+      children:
+        - kind: container
+          part: cell
+          for: {each: items, as: m}
+          layout: {basis: {percent: "{{columns_pct}}"}, height: 56, grow: 0, shrink: 0}
+          bindings:
+            visible: "floor({{m.index}} / ({{columns_n}} * {{rows_n}})) == {{state.page}}"
+          children:
+            - kind: canvas
+              part: tile
+              enabled_when: "false"
+              layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+              draw:
+                - {kind: rounded_rect, when: "{{variant}} == 'filled' && !({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error')", x: 3, y: 3, width: "=max(0, w - 6)", height: "=max(0, h - 6)", radius: 8, color: "part:tone_neutral"}
+                - {kind: rounded_rect, when: "{{variant}} == 'filled' && {{m.color}} == 'accent'", x: 3, y: 3, width: "=max(0, w - 6)", height: "=max(0, h - 6)", radius: 8, color: "part:tone_accent"}
+                - {kind: rounded_rect, when: "{{variant}} == 'filled' && {{m.color}} == 'success'", x: 3, y: 3, width: "=max(0, w - 6)", height: "=max(0, h - 6)", radius: 8, color: "part:tone_success"}
+                - {kind: rounded_rect, when: "{{variant}} == 'filled' && {{m.color}} == 'warning'", x: 3, y: 3, width: "=max(0, w - 6)", height: "=max(0, h - 6)", radius: 8, color: "part:tone_warning"}
+                - {kind: rounded_rect, when: "{{variant}} == 'filled' && {{m.color}} == 'error'", x: 3, y: 3, width: "=max(0, w - 6)", height: "=max(0, h - 6)", radius: 8, color: "part:tone_error"}
+                - {kind: rounded_rect, when: "{{variant}} == 'outlined' && !({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error')", x: 4, y: 4, width: "=max(0, w - 8)", height: "=max(0, h - 8)", radius: 7, fill: none, stroke: "part:tone_neutral", stroke_width: 2}
+                - {kind: rounded_rect, when: "{{variant}} == 'outlined' && {{m.color}} == 'accent'", x: 4, y: 4, width: "=max(0, w - 8)", height: "=max(0, h - 8)", radius: 7, fill: none, stroke: "part:tone_accent", stroke_width: 2}
+                - {kind: rounded_rect, when: "{{variant}} == 'outlined' && {{m.color}} == 'success'", x: 4, y: 4, width: "=max(0, w - 8)", height: "=max(0, h - 8)", radius: 7, fill: none, stroke: "part:tone_success", stroke_width: 2}
+                - {kind: rounded_rect, when: "{{variant}} == 'outlined' && {{m.color}} == 'warning'", x: 4, y: 4, width: "=max(0, w - 8)", height: "=max(0, h - 8)", radius: 7, fill: none, stroke: "part:tone_warning", stroke_width: 2}
+                - {kind: rounded_rect, when: "{{variant}} == 'outlined' && {{m.color}} == 'error'", x: 4, y: 4, width: "=max(0, w - 8)", height: "=max(0, h - 8)", radius: 7, fill: none, stroke: "part:tone_error", stroke_width: 2}
+                - {kind: rounded_rect, when: "{{m.confirm}} == true", if: "={{state.armed}} == {{m.key}}", x: 3, y: 3, width: "=max(0, w - 6)", height: "=max(0, h - 6)", radius: 8, color: "part:armed"}
+                - {kind: triangle, when: "{{m.confirm}} == true", if: "={{state.armed}} != {{m.key}}", points: [{x: "=w - 19", y: 3}, {x: "=w - 3", y: 3}, {x: "=w - 3", y: 19}], color: "part:armed"}
+                - {kind: image, when: "{{m.icon}} != unset", if: "={{state.armed}} != {{m.key}}", x: "=(w - {{size_px}}) / 2", y: 7, width: "{{size_px}}", height: "{{size_px}}", asset: "{{m.icon}}"}
+                - {kind: text, when: "{{m.icon}} == unset && !({{variant}} == 'filled' && ({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error'))", if: "={{state.armed}} != {{m.key}}", x: "=w / 2", y: "=h / 2", text: "{{m.text}}", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:label"}
+                - {kind: text, when: "{{m.icon}} == unset && {{variant}} == 'filled' && ({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error')", if: "={{state.armed}} != {{m.key}}", x: "=w / 2", y: "=h / 2", text: "{{m.text}}", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:label_on"}
+                - {kind: text, when: "{{m.icon}} != unset && !({{variant}} == 'filled' && ({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error'))", if: "={{state.armed}} != {{m.key}}", x: "=w / 2", y: "=h - 7", text: "{{m.text}}", text_role: "{{size_sub}}", anchor: middle, baseline: bottom, color: "part:label"}
+                - {kind: text, when: "{{m.icon}} != unset && {{variant}} == 'filled' && ({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error')", if: "={{state.armed}} != {{m.key}}", x: "=w / 2", y: "=h - 7", text: "{{m.text}}", text_role: "{{size_sub}}", anchor: middle, baseline: bottom, color: "part:label_on"}
+                - {kind: text, when: "{{m.confirm}} == true", if: "={{state.armed}} == {{m.key}}", x: "=w / 2", y: "=h * 0.36", text: "{{m.text}}", text_role: "{{size_sub}}", anchor: middle, baseline: middle, color: "part:label_on"}
+                - {kind: text, when: "{{m.confirm}} == true", if: "={{state.armed}} == {{m.key}}", x: "=w / 2", y: "=h * 0.68", text: "Run?", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:label_on"}
+            - kind: canvas
+              part: tap_arm
+              if: "{{m.confirm}} == true"
+              a11y: {label: "{{m.text}}, tap twice to run", role: button}
+              enabled_when: "(({{m.enabled}}) ?? true)"
+              layout: {position: absolute, left: 3, right: 3, top: 3, bottom: 3}
+              bindings:
+                visible: "{{state.armed}} != {{m.key}}"
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: "{{m.key}}"}
+                  - {kind: start_timer, key: "{{id}}.arm", delay_ms: "{{= max(1, arm_timeout_ms)}}", if: "{{arm_timeout_ms}} > 0", then: [{kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}]}
+                  - {emit: armed}
+              draw:
+                - {kind: rounded_rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", radius: 8, fill: none, stroke: "part:focus", stroke_width: 2}
+                - {kind: rounded_rect, if: "=component.pressed", x: 0, y: 0, width: "=w", height: "=h", radius: 8, color: "part:press", opacity: 0.2}
+                - {kind: rounded_rect, if: "=!component.enabled", x: 0, y: 0, width: "=w", height: "=h", radius: 8, color: "part:veil", opacity: 0.6}
+            - kind: canvas
+              part: tap_console
+              if: "{{m.value}} != unset"
+              a11y: {label: "{{m.text}}", role: button}
+              enabled_when: "(({{m.enabled}}) ?? true)"
+              layout: {position: absolute, left: 3, right: 3, top: 3, bottom: 3}
+              bindings:
+                visible: "(!({{m.confirm}} ?? false)) || ({{state.armed}} == {{m.key}})"
+              events:
+                activate:
+                  - {kind: machine_request, intent: {kind: console_command, text: "{{m.value}}"}}
+                  - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+                  - {kind: set_state, scope: "{{state.last.scope}}", key: "{{state.last.key}}", value: "{{m.key}}"}
+                  - {emit: pressed}
+              draw:
+                - {kind: rounded_rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", radius: 8, fill: none, stroke: "part:focus", stroke_width: 2}
+                - {kind: rounded_rect, if: "=component.pressed", x: 0, y: 0, width: "=w", height: "=h", radius: 8, color: "part:press", opacity: 0.2}
+                - {kind: rounded_rect, if: "=!component.enabled", x: 0, y: 0, width: "=w", height: "=h", radius: 8, color: "part:veil", opacity: 0.6}
+            - kind: canvas
+              part: tap_plugin
+              if: "{{m.value}} == unset && {{m.plugin}} != unset"
+              a11y: {label: "{{m.text}}", role: button}
+              enabled_when: "(({{m.enabled}}) ?? true)"
+              layout: {position: absolute, left: 3, right: 3, top: 3, bottom: 3}
+              bindings:
+                visible: "(!({{m.confirm}} ?? false)) || ({{state.armed}} == {{m.key}})"
+              events:
+                activate:
+                  - {kind: run_plugin, plugin_id: "{{m.plugin}}", entry: "{{m.entry}}"}
+                  - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+                  - {kind: set_state, scope: "{{state.last.scope}}", key: "{{state.last.key}}", value: "{{m.key}}"}
+                  - {emit: pressed}
+              draw:
+                - {kind: rounded_rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", radius: 8, fill: none, stroke: "part:focus", stroke_width: 2}
+                - {kind: rounded_rect, if: "=component.pressed", x: 0, y: 0, width: "=w", height: "=h", radius: 8, color: "part:press", opacity: 0.2}
+                - {kind: rounded_rect, if: "=!component.enabled", x: 0, y: 0, width: "=w", height: "=h", radius: 8, color: "part:veil", opacity: 0.6}
+            - kind: canvas
+              part: tap_event
+              if: "{{m.value}} == unset && {{m.plugin}} == unset"
+              a11y: {label: "{{m.text}}", role: button}
+              enabled_when: "(({{m.enabled}}) ?? true)"
+              layout: {position: absolute, left: 3, right: 3, top: 3, bottom: 3}
+              bindings:
+                visible: "(!({{m.confirm}} ?? false)) || ({{state.armed}} == {{m.key}})"
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+                  - {kind: set_state, scope: "{{state.last.scope}}", key: "{{state.last.key}}", value: "{{m.key}}"}
+                  - {emit: pressed}
+              draw:
+                - {kind: rounded_rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", radius: 8, fill: none, stroke: "part:focus", stroke_width: 2}
+                - {kind: rounded_rect, if: "=component.pressed", x: 0, y: 0, width: "=w", height: "=h", radius: 8, color: "part:press", opacity: 0.2}
+                - {kind: rounded_rect, if: "=!component.enabled", x: 0, y: 0, width: "=w", height: "=h", radius: 8, color: "part:veil", opacity: 0.6}
+    - kind: container
+      part: footer
+      layout: {direction: row, gap: 6, shrink: 0}
+      children:
+        - kind: button
+          part: cancel
+          text: Cancel
+          a11y: {label: Cancel the armed macro}
+          layout: {min_height: 44, shrink: 0}
+          bindings:
+            visible: "{{state.armed}} != ''"
+          events:
+            activate:
+              - {kind: cancel_timer, key: "{{id}}.arm"}
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+        - kind: button
+          part: prev
+          text: Previous page
+          a11y: {label: Previous page}
+          layout: {grow: 1, basis: 0, min_height: 44}
+          bindings:
+            text: "concat('< Page ', fmt({{state.page}}))"
+            visible: "{{state.page}} > 0"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.page.scope}}", key: "{{state.page.key}}", value: {expr: "{{state.page}} - 1"}}
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+        - kind: button
+          part: next
+          text: Next page
+          a11y: {label: Next page}
+          layout: {grow: 1, basis: 0, min_height: 44}
+          bindings:
+            text: "concat('Page ', fmt({{state.page}} + 2), ' >')"
+            visible: "{{= len(items)}} > ({{state.page}} + 1) * ({{columns_n}} * {{rows_n}})"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.page.scope}}", key: "{{state.page.key}}", value: {expr: "{{state.page}} + 1"}}
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+example:
+  caption: A two-macro grid with the default three columns, and a small four-column grid with colors, an icon, confirmation, a plugin and an author action.
+  minimal:
+    id: macros
+    kind: macro_grid
+    items:
+      - {key: home, text: Home, value: G28}
+      - {key: probe, text: Probe, value: G30}
+  complete:
+    id: shop_macros
+    kind: macro_grid
+    label: Shop macros
+    columns: four
+    rows: two
+    size: small
+    last_key: macro_last
+    items:
+      - {key: home, text: Home, value: G28, color: accent, icon: icons/home.png}
+      - {key: probe, text: Probe Z, value: G30, color: success}
+      - {key: park, text: Park, value: G0 X0 Y0, color: warning, confirm: true}
+      - {key: cool, text: Cool, value: M104 S0}
+      - {key: off, text: Motors off, value: M84, color: error, confirm: true}
+      - {key: level, text: Level, plugin: bed_level, entry: start, color: accent}
+      - {key: note, text: Note, enabled: false, value: M117 Hello}
+      - {key: mark, text: Mark}
+      - {key: light, text: Light, value: M106 S255}
+      - {key: fan, text: Fan off, value: M107}
+    events:
+      pressed:
+        - {kind: set_state, scope: session, key: macro_pressed, value: true}
+      armed:
+        - {kind: set_state, scope: session, key: macro_armed, value: true}

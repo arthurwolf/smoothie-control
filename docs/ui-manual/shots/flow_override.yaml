@@ -1,0 +1,50 @@
+kind: flow_override
+shots:
+  - id: default_tonal
+    title: Default tonal card at 115 percent
+    caption: The default card shows the flow percentage with minus, reset and plus buttons, and the tick mark marks the 100 percent reference.
+    theme: light
+    viewport: {width: 420, height: 200}
+    state_defaults:
+      flow_value: 115
+    content:
+      - {id: flow_default, kind: flow_override, value_key: flow_value, initial: 100, label: Flow, a11y: {label: Print flow override}}
+  - id: small_outlined
+    title: Small outlined card on the cyberpunk theme
+    caption: The small size uses a 28 px bar and 36 px buttons for dense panels, and the success tone colors the filled part and the thumb.
+    theme: cyberpunk-dark
+    viewport: {width: 380, height: 180}
+    state_defaults:
+      flow_value: 85
+    content:
+      - {id: flow_small, kind: flow_override, value_key: flow_value, initial: 100, variant: outlined, size: small, tone: success, min: 50, max: 150, label: Flow, a11y: {label: Small flow override}}
+  - id: bar_only_text
+    title: Bar only, with a warning tone
+    caption: The text variant has no card and no buttons, so the bar is changed by touch or the encoder alone; the warning tone shows an overdriven flow.
+    theme: material-dark
+    viewport: {width: 420, height: 160}
+    state_defaults:
+      flow_value: 128
+    content:
+      - {id: flow_bar, kind: flow_override, value_key: flow_value, initial: 100, variant: text, show_buttons: false, tone: warning, send: false, label: Flow, a11y: {label: Flow bar only}}
+  - id: round_disabled
+    title: Disabled on a round display
+    caption: While disabled the widget ignores touch, the encoder and the buttons, which suits a moment when no job is running.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 360, shape: round}
+    state_defaults:
+      flow_value: 100
+    content:
+      - {id: flow_round, kind: flow_override, value_key: flow_value, initial: 100, variant: filled, size: small, disabled: true, label: Flow, a11y: {label: Disabled flow override}}
+  - id: panel_portrait
+    title: Beside a readout in a portrait panel
+    caption: A label bound to the same state key repeats the requested value, so a neighbour can show the number the operator set.
+    theme: light
+    viewport: {width: 320, height: 420}
+    state_defaults:
+      flow_value: 96
+    content:
+      - {id: flow_head, kind: heading, text: Print, level: h2}
+      - {id: flow_div, kind: divider}
+      - {id: flow_panel, kind: flow_override, value_key: flow_value, initial: 100, label: Flow, a11y: {label: Panel flow override}}
+      - {id: flow_readout, kind: label, bindings: {text: "concat('Requested ', number(screen.flow_value, 0))"}}

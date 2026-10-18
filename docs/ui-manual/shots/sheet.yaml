@@ -1,0 +1,36 @@
+kind: sheet
+shots:
+  - id: confirm_light
+    title: A confirmation sheet with two actions
+    caption: The sheet floats over the dimmed screen with a title, one line of text and a Cancel and an OK button in its action row.
+    theme: light
+    viewport: {width: 420, height: 320}
+    content:
+      - {id: profile_sheet, kind: sheet, title: Save profile, open: true, size: medium, variant: filled, children: [{id: profile_text, kind: label, text: Overwrite the profile Heavy cut with the current feed limits?}], actions: [{id: profile_cancel, kind: button, text: Cancel, a11y: {label: Cancel save}}, {id: profile_ok, kind: button, text: OK, a11y: {label: Confirm save}}]}
+  - id: opened_from_panel
+    title: Opened from a button on a live panel
+    caption: The Probe settings button sets the sheet open key; after the tap the sheet rises over the dimmed panel with its tonal surface and a title row close control.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 360}
+    content:
+      - {id: probe_status, kind: label, text: Z offset 0.12 mm}
+      - {id: probe_button, kind: button, text: Probe settings, layout: {height: 48}, a11y: {label: Open probe settings}, events: {activate: [{kind: set_state, scope: screen, key: probe_open, value: true}]}}
+      - {id: probe_sheet, kind: sheet, title: Probe, open_key: probe_open, size: medium, variant: tonal, children: [{id: probe_speed, kind: label, text: Speed 3 mm/s}, {id: probe_retries, kind: label, text: Retries 2}], actions: [{id: probe_done, kind: button, text: Done, a11y: {label: Close probe settings}}]}
+    after:
+      - {tap: probe_button}
+      - {wait_ms: 300}
+  - id: round_small_outlined
+    title: Small outlined sheet on a round panel
+    caption: On a round display the small sheet stays inside the circle, and the title row keeps its close control on the curve.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: round_sheet, kind: sheet, title: Homed, open: true, size: small, variant: outlined, children: [{id: homed_text, kind: label, text: All axes are at zero.}], actions: [{id: homed_ok, kind: button, text: OK, a11y: {label: Dismiss homed message}}]}
+  - id: forced_choice_portrait
+    title: Forced choice with the scrim tap turned off
+    caption: With dismiss on scrim off, a tap on the dimmed area does nothing, so the operator must pick Cancel or Stop from the action row.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 520}
+    content:
+      - {id: job_state, kind: label, text: Job running, layout: {shrink: 0}}
+      - {id: stop_sheet, kind: sheet, title: Stop the job?, open: true, size: large, variant: tonal, dismiss_on_scrim: false, children: [{id: stop_text, kind: label, text: Stopping now leaves the tool in the material at layer 42.}], actions: [{id: stop_cancel, kind: button, text: Keep running, a11y: {label: Keep the job running}}, {id: stop_go, kind: button, text: Stop, a11y: {label: Stop the job}}]}

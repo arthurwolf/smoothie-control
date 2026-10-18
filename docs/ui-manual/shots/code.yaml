@@ -1,0 +1,58 @@
+kind: code
+shots:
+  - id: inline_in_line
+    title: Inline snippets inside a line of text
+    caption: The inline variant is a short snippet with a tight background that sits within a sentence, such as a file name or a setting key. Two examples sit inside labels here.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    container: {padding: 16, gap: 10, justify: center}
+    content:
+      - {id: inl_line_a, kind: label, text: "Copy the file config.yaml to the card", a11y: {label: First line}}
+      - {id: inl_code_a, kind: code, variant: inline, text: "config.yaml", a11y: {label: Inline file name}}
+      - {id: inl_line_b, kind: label, text: "Then set the value of the key", a11y: {label: Second line}}
+      - {id: inl_code_b, kind: code, variant: inline, tone: accent, size: medium, text: "bed_temp_max = 110", a11y: {label: Inline setting}}
+  - id: block_scroll
+    title: A long G-code line in a block on the cyberpunk theme
+    caption: The block variant is full width with padding. A line longer than the viewport scrolls sideways instead of wrapping, so the start of the command stays visible.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 160, shape: rect}
+    container: {padding: 12, gap: 8, justify: center}
+    content:
+      - {id: blk_code, kind: code, variant: block, tone: accent, text: "G1 X120.500 Y84.250 Z0.300 E4.812 F3000 ; perimeter segment of the outer wall", a11y: {label: G-code block}}
+  - id: tones_sizes
+    title: Tones and both sizes on the material theme
+    caption: The text tone sets the snippet colour, from neutral foreground through muted to the status colours. The small size is for dense panels.
+    theme: material-dark
+    viewport: {width: 420, height: 380, shape: rect}
+    container: {padding: 14, gap: 8, justify: center}
+    content:
+      - {id: tn_fg, kind: code, variant: block, tone: foreground, text: "M104 S210", a11y: {label: Foreground snippet}}
+      - {id: tn_muted, kind: code, variant: block, tone: muted, text: "M140 S60", a11y: {label: Muted snippet}}
+      - {id: tn_accent, kind: code, variant: block, tone: accent, text: "G28 X Y", a11y: {label: Accent snippet}}
+      - {id: tn_success, kind: code, variant: inline, tone: success, size: small, text: "M400 done", a11y: {label: Success snippet}}
+      - {id: tn_warning, kind: code, variant: inline, tone: warning, size: small, text: "M600 pause", a11y: {label: Warning snippet}}
+      - {id: tn_error, kind: code, variant: inline, tone: error, size: medium, text: "M112 emergency stop", a11y: {label: Error snippet}}
+  - id: round_inline
+    title: Inline snippet on a round display
+    caption: On a round display the inline snippet is centred in the chord, so a short command stays inside the circle rather than running off the edge.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 24, gap: 10, justify: center, align: center}
+    content:
+      - {id: rnd_label, kind: label, text: "Next command", a11y: {label: Next command label}}
+      - {id: rnd_code, kind: code, variant: inline, tone: accent, text: "G28 Z", a11y: {label: Home Z command}}
+  - id: panel_context
+    title: Live G-code line in a job panel
+    caption: A bound block shows the G-code line the machine is executing, inside a tonal panel under a heading on a phone-width portrait screen.
+    theme: light
+    viewport: {width: 390, height: 300, shape: rect}
+    content:
+      - {id: ctx_heading, kind: heading, text: "Executing", a11y: {label: Executing heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: ctx_live, kind: code, variant: block, tone: accent, bindings: {text: "session.gcode_line ?? 'G1 X10 Y10 F3000'"}, a11y: {label: Live G-code line}}
+          - {id: ctx_note, kind: label, text: "Line 1042 of 5310", a11y: {label: Line position}}

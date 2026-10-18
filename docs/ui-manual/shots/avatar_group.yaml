@@ -1,0 +1,55 @@
+kind: avatar_group
+shots:
+  - id: overflow_count
+    title: A +N badge for the members that do not fit
+    caption: Four members are drawn and the badge counts the other eight of the twelve connected clients, because count holds the full total.
+    theme: light
+    viewport: {width: 420, height: 160}
+    content:
+      - id: clients
+        kind: avatar_group
+        label: Connected clients
+        max: 4
+        count: 12
+        items:
+          - {name: Arthur Wolf, initials: AW}
+          - {name: Mia Roth, initials: MR}
+          - {name: Lee Chen, initials: LC}
+          - {name: Sam Ortiz, initials: SO}
+        a11y: {label: Connected clients}
+  - id: sizes_overlap
+    title: Sizes and overlap amounts
+    caption: The small, medium and large groups use the same members; the overlap changes how much of each earlier disc is covered.
+    theme: material-dark
+    viewport: {width: 420, height: 240}
+    content:
+      - {id: g_small, kind: avatar_group, label: Small group, size: small, overlap: light, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}], a11y: {label: Small group}}
+      - {id: g_medium, kind: avatar_group, label: Medium group, size: medium, overlap: normal, tone: success, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}], a11y: {label: Medium group}}
+      - {id: g_large, kind: avatar_group, label: Large group, size: large, overlap: tight, tone: warning, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}], a11y: {label: Large group}}
+  - id: rounded_dark
+    title: Rounded squares on the cyberpunk theme
+    caption: The rounded shape uses squares with soft corners, shown here with initials; use it for pictures, which are not cut to a circle.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 160}
+    content:
+      - {id: rs_group, kind: avatar_group, label: Machines, shape: rounded, tone: accent, max: 4, items: [{name: Spindle, initials: SP}, {name: Tool changer, initials: TC}, {name: Coolant pump, initials: CP}, {name: Probe, initials: PR}], a11y: {label: Machines}}
+  - id: round_panel
+    title: Three operators on a round panel
+    caption: On a round panel the group is kept small and centred, so every disc stays inside the safe square.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 260, shape: round}
+    container: {align: center, justify: center}
+    content:
+      - {id: round_ops, kind: avatar_group, label: Operators, size: large, max: 3, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}], a11y: {label: Operators}}
+  - id: panel_context
+    title: Operators in a status panel
+    caption: The group sits in a panel header beside a label and a short key value line, as it would on a shared operator panel.
+    theme: light
+    viewport: {width: 300, height: 220}
+    content:
+      - kind: panel
+        id: ops_panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - {id: ops_label, kind: label, text: Operators on this panel, a11y: {label: Section}}
+          - {id: ops_group, kind: avatar_group, label: Operators on this panel, max: 4, count: 6, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}, {name: Sam Ortiz, initials: SO}], a11y: {label: Operators on this panel}}

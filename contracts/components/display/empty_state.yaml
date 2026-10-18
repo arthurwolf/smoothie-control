@@ -1,0 +1,132 @@
+kind: empty_state
+title: Empty state
+category: display
+summary: A centered message for a screen or list with nothing to show, with an optional icon and one action.
+description: >-
+  An empty state explains why an area has no content and what the operator can do about it: "No jobs on the SD
+  card", "No probe points yet", "Connection lost". It stacks an optional icon, a title, a longer explanation and a
+  single action button in a centered column. It fills the available area and centers its content, so it replaces the
+  list it stands for through visible_when. The action raises an event for your own actions, for example to open a
+  file picker or to retry a connection. The title wraps over up to two lines and the description over up to four, ending in an ellipsis when still too long, so short sentences read best. Use an alert for a problem that sits beside other content.
+keywords: [no data, zero state, blank slate, nothing here, placeholder message, no results]
+props:
+  title:
+    type: text
+    bindable: true
+    required: true
+    max_length: 60
+    doc: Short statement of what is missing, such as No jobs found. Bind it to adapt the statement to a filter.
+  description:
+    type: text
+    bindable: true
+    max_length: 60
+    doc: One short line that explains the cause or the next step. It wraps over up to four lines; keep it to a sentence on small panels.
+  icon:
+    type: icon
+    doc: Icon asset drawn above the title, for example icons/file.png.
+  action_text:
+    type: text
+    max_length: 24
+    doc: Label of the single action button, such as Refresh. Leave it out for a state without action.
+  tone:
+    type: enum
+    default: neutral
+    doc: Color family of the icon and the title.
+    values:
+      neutral:
+        doc: Muted icon and foreground title. The default.
+        color: muted
+      accent:
+        doc: The theme accent.
+        color: accent
+      warning:
+        doc: Something needs attention before content can appear.
+        color: warning
+      error:
+        doc: Something failed.
+        color: error
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px icon with the title in the label role; for narrow lists.
+      px: 32
+      role: label
+    medium:
+      doc: 56 px icon with the title in the section role. The default.
+      px: 56
+      role: section
+events:
+  action:
+    doc: Raised when the operator taps the action button.
+parts:
+  root:
+    doc: The centered column that holds the icon, the texts and the action.
+  icon:
+    doc: The large icon above the title.
+    defaults: {foreground: "{{tone_color}}"}
+  title:
+    doc: The statement of what is missing.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  description:
+    doc: The explanation under the title.
+    defaults: {foreground: muted, text_role: body}
+  action:
+    doc: The action button.
+    defaults: {background: accent, foreground: on_accent, radius: control, text_role: button}
+a11y:
+  role: group
+panels:
+  round: The content is centered inside the safe square; keep the title under about 20 characters and the description to one short line.
+  small: Use size small and leave out the description; the action button keeps a 44 px touch height.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: center, justify: center, gap: 8, grow: 1, padding: 12}
+  children:
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+    - kind: text
+      part: title
+      text: "{{title}}"
+      wrap: word
+      max_lines: 2
+      overflow: ellipsis
+      text_align: center
+    - kind: text
+      part: description
+      if: "{{description}} != unset"
+      text: "{{description}}"
+      wrap: word
+      max_lines: 4
+      overflow: ellipsis
+      text_align: center
+    - kind: button
+      part: action
+      if: "{{action_text}} != unset"
+      text: "{{action_text}}"
+      layout: {min_height: 44, shrink: 0, padding: {top: 0, right: 16, bottom: 0, left: 16}}
+      events:
+        activate:
+          - {emit: action}
+example:
+  caption: A plain empty message, and a full empty state with an icon, an explanation and a retry action.
+  minimal:
+    id: no_jobs
+    kind: empty_state
+    title: No jobs found
+  complete:
+    id: no_card
+    kind: empty_state
+    title: No SD card
+    description: Insert a card, then refresh.
+    icon: icons/file.png
+    tone: warning
+    size: medium
+    action_text: Refresh
+    events:
+      action:
+        - {kind: set_state, scope: session, key: refresh_requested, value: true}

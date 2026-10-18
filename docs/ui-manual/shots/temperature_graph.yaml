@@ -1,0 +1,44 @@
+kind: temperature_graph
+shots:
+  - id: three_sizes_light
+    title: The three sizes of a hotend history
+    caption: Small is a 96 px strip, medium is the default 144 px plot and large is a 220 px plot with thicker curves. All three read the same history, which rises to the 210 degree target and then holds.
+    theme: light
+    viewport: {width: 420, height: 540, shape: rect}
+    state_defaults:
+      hotend_hist: [24, 29, 36, 48, 66, 91, 120, 151, 180, 201, 208, 206, 211, 209, 210, 208, 212, 210, 209, 210]
+    content:
+      - {id: tg_small, kind: temperature_graph, series_key: hotend_hist, size: small, min: 0, max: 300, a11y: {label: Small hotend history}}
+      - {id: tg_medium, kind: temperature_graph, series_key: hotend_hist, size: medium, min: 0, max: 300, a11y: {label: Medium hotend history}}
+      - {id: tg_large, kind: temperature_graph, series_key: hotend_hist, size: large, min: 0, max: 300, fill: true, a11y: {label: Large hotend history}}
+  - id: bed_target_limit_cyber
+    title: Bed history with a target curve and a limit line
+    caption: The green measured curve settles onto the dashed target near 60 degrees, while the red limit line at 110 marks the highest the bed may reach. The area under the curve is tinted.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 300, shape: rect}
+    state_defaults:
+      bed_hist: [22, 28, 36, 44, 51, 57, 60, 62, 61, 60, 60, 59, 60, 61, 60, 60, 60, 59, 60, 60]
+      bed_target: [60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60]
+    content:
+      - {id: bed_graph, kind: temperature_graph, series_key: bed_hist, target_series_key: bed_target, min: 0, max: 120, limit: 110, fill: true, tone: success, variant: tonal, size: medium, a11y: {label: Bed temperature history with target}}
+  - id: round_bed_outlined_material
+    title: Bed history on a round panel without the latest reading
+    caption: On a round panel the plot sits in the widest chord and the latest reading is turned off so no text is cut by the rim. The outlined frame keeps the plot readable on the dark material theme.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    state_defaults:
+      round_bed_hist: [22, 28, 36, 44, 51, 57, 60, 62, 61, 60, 60, 59, 60, 61, 60, 60, 60, 59, 60, 60]
+    content:
+      - {id: round_bed_graph, kind: temperature_graph, series_key: round_bed_hist, min: 0, max: 120, size: medium, variant: outlined, show_latest: false, tone: success, a11y: {label: Round panel bed history}}
+  - id: panel_context_portrait_blueprint
+    title: Hotend reading and history on a portrait panel
+    caption: The temperature view shows the live reading and target in large digits, and the small graph below it shows the same hotend history as a strip. Both sit in one column on a 260 by 420 portrait screen.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 420, shape: rect}
+    container: {padding: 12, gap: 8, justify: center}
+    state_defaults:
+      panel_hotend_hist: [24, 29, 36, 48, 66, 91, 120, 151, 180, 201, 208, 206, 211, 209, 210, 208, 212, 210, 209, 210]
+    content:
+      - {id: panel_hotend_now, kind: temperature_view, label: Hotend, value: 209, target: 210, size: medium, a11y: {label: Hotend temperature}}
+      - {id: panel_hotend_graph, kind: temperature_graph, series_key: panel_hotend_hist, size: small, min: 0, max: 300, samples: 20, a11y: {label: Hotend history}}
+      - {id: panel_hotend_caption, kind: text, text: "Last 20 readings", wrap: none, layout: {shrink: 0}}

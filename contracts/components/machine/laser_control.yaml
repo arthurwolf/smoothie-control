@@ -1,0 +1,383 @@
+kind: laser_control
+title: Laser control
+category: machine
+summary: A laser panel with a power setpoint, constant or dynamic mode, frame and air assist controls, an interlock indicator and an optional guarded test fire.
+description: >-
+  A laser control is the laser block of an engraver or cutter panel, in the spirit of LightBurn and Candle. The operator
+  sets the power as a percentage with a slider, picks the power mode (constant keeps the power steady, dynamic follows
+  the speed of the head), starts a frame run that traces the outline of the job without firing, and switches air assist.
+  A lamp row shows whether the safety interlock reports safe. None of these controls fires the laser: the power
+  setpoint is only stored under a state key and used by the optional test fire, and the job carries its own power
+  values. The mode, frame and air buttons raise events so that you decide what they do on your machine, for example
+  send the mode command your firmware uses, run a frame macro or switch a relay output. The test fire is off by default; turn it on and a guarded
+  hold-to-fire pad appears that needs arming and a closed interlock, and fires only while a finger holds it. Use a
+  laser test fire for a stand-alone pad and a spindle control for a spindle.
+keywords: [laser, power, engraver, cutter, frame, air assist, dynamic, constant, interlock, lightburn, candle]
+actuates: true
+safety: >-
+  The panel never fires the laser by itself. The power slider, the mode cells, Frame and Air assist only change stored
+  state and raise events; the author decides which requests they trigger. The test fire is off unless test_fire is
+  true. With test_fire on, the pad is locked until Arm is pressed and interlock_ok is true, fires only while a finger
+  rests on it, sends zero on every release, cancel and locked touch, never requests more than test_max percent
+  (default 5) and clears the arming after each use. The default of interlock_ok is false, so an unwired panel stays
+  locked. The interlock indicator is advisory, not a safety function: the controller's own interlock and a physical
+  door or key switch stay in charge. Keyboard and encoder input never fire the laser. Wear eye protection for the
+  wavelength of your laser.
+props:
+  label:
+    type: text
+    default: Laser
+    max_length: 20
+    doc: Title shown at the top of the panel. Also the accessible name of the group.
+  output_id:
+    type: string
+    default: laser
+    max_length: 40
+    doc: Identifier of the laser output in the machine profile; only the test fire sends to it. It is a fixed name from the profile, not a live value.
+  unit:
+    type: string
+    default: percent
+    max_length: 8
+    doc: Unit sent with the test power, as defined by the output in the machine profile.
+  initial:
+    type: number
+    default: 0
+    min: 0
+    max: 100
+    doc: Power setpoint before the operator moves the slider, as a percentage of full power. It starts at zero.
+  step:
+    type: number
+    default: 5
+    min: 1
+    max: 25
+    doc: Granularity of the power slider, and the change per encoder detent or arrow key press.
+  power_key:
+    type: state_key
+    doc: State key that stores the power setpoint as a number from 0 to 100. Name it so a job screen can read it; the default key is generated from the id.
+  mode_key:
+    type: state_key
+    doc: State key that stores the power mode, the text constant or dynamic. Name it to read the mode from your own actions; the default key is generated from the id.
+  modes:
+    type: list<string>
+    default: [constant, dynamic]
+    max_items: 3
+    doc: The power modes offered as buttons, in order. The chosen word is stored under mode_key, so name the modes the way your actions expect them. Use one entry to hide the choice.
+  initial_mode:
+    type: string
+    default: constant
+    max_length: 16
+    doc: Power mode shown as current before the operator picks one. It should be one of the entries of modes.
+  interlock_ok:
+    type: boolean
+    bindable: true
+    default: false
+    doc: Whether the safety interlock reports safe, for example an enclosure door closed. Bind it to a machine value. The default is false, which shows the interlock as open and keeps the test fire locked.
+  test_fire:
+    type: boolean
+    default: false
+    doc: Whether the guarded test fire pad is part of the panel. Leave it off for a panel that must never fire; see laser_test_fire for a stand-alone pad.
+  test_max:
+    type: number
+    default: 5
+    min: 0
+    max: 100
+    doc: Highest power in percent the test fire pad may request, whatever the power setpoint says.
+  show_frame:
+    type: boolean
+    default: true
+    doc: Whether the Frame button is shown.
+  show_air:
+    type: boolean
+    default: true
+    doc: Whether the Air assist button is shown.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px controls for dense panels.
+      px: 40
+      slider: 28
+      grip: 8
+      line: 4
+      role: tiny_button
+    medium:
+      doc: 52 px controls; comfortable for a finger. The default.
+      px: 52
+      slider: 40
+      grip: 11
+      line: 6
+      role: button
+events:
+  power_changed:
+    doc: Raised after the operator changed the power setpoint. Nothing was sent to the machine; read the value from power_key.
+  mode_changed:
+    doc: Raised after the operator picked a power mode. Read the chosen word from mode_key. Attach your own actions, for example a console command that selects the mode on the controller.
+  frame_requested:
+    doc: Raised when the operator pressed Frame. Attach your own actions that start the frame run of your job; the panel itself sends nothing.
+  air_changed:
+    doc: Raised after the operator switched air assist. Read the new value from the air state; attach your own actions that switch the air output.
+  fire_started:
+    doc: Raised when a finger touched the test fire pad, also while it is locked; only exists when test_fire is on.
+  fire_ended:
+    doc: Raised when the touch on the test fire pad ended or was cancelled and zero was sent; only exists when test_fire is on.
+state:
+  power:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{power_key|auto}}"
+    doc: The power setpoint in percent. Set it from your own actions to preselect a power; it is never sent by itself.
+  mode:
+    scope: screen
+    default: "{{initial_mode}}"
+    key: "{{mode_key|auto}}"
+    doc: The power mode as the word of the chosen button, constant or dynamic by default.
+  air:
+    scope: screen
+    default: false
+    doc: True while air assist is switched on in the panel. It records the operator's choice; your actions switch the real output.
+  armed:
+    scope: screen
+    default: false
+    doc: True while the test fire pad is armed. It never starts true and is cleared by each use.
+  firing:
+    scope: screen
+    default: false
+    doc: True from a touch on an unlocked test fire pad until the touch ends.
+parts:
+  root:
+    doc: The column that holds all sections of the panel.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  header:
+    doc: The row with the title and the interlock indicator.
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  interlock_ok:
+    doc: The indicator shown while the interlock reports safe.
+    defaults: {foreground: success, text_role: caption}
+  interlock_open:
+    doc: The indicator shown while the interlock reports open or unknown.
+    defaults: {foreground: error, text_role: caption}
+  power_text:
+    doc: The power setpoint printed above the slider.
+    defaults: {foreground: foreground, text_role: section}
+  slider:
+    doc: The canvas that receives touch and encoder input for the power setpoint.
+  track:
+    doc: The full-length line behind the grip.
+    defaults: {foreground: border}
+  fill:
+    doc: The part of the track between the start and the grip.
+    defaults: {foreground: warning}
+  grip:
+    doc: The round handle at the power setpoint.
+    defaults: {foreground: warning}
+  focus:
+    doc: The ring around the grip while the slider is focused.
+    defaults: {foreground: focus}
+  modes:
+    doc: The row that holds the mode cells.
+    defaults: {background: raised, radius: control}
+  cell:
+    doc: One mode cell; it holds the marker and the button.
+  marker:
+    doc: The bar under the button of the current mode. It floats over the cell, so it never shifts the button.
+    defaults: {background: warning, radius: none}
+  mode:
+    doc: The button of one power mode. Its text is the mode word.
+    defaults: {foreground: foreground, background: transparent, text_role: "{{size_role}}"}
+  tools:
+    doc: The row with the Frame and Air assist buttons.
+  frame:
+    doc: The Frame button; it only raises frame_requested.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  air:
+    doc: The Air assist button; its text says whether air assist is on or off.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  arm:
+    doc: The Arm and Disarm button of the test fire; its text follows the arming.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  pad:
+    doc: The canvas of the test fire pad.
+  pad_locked:
+    doc: The test fire pad while it is locked.
+    defaults: {foreground: disabled}
+  pad_ready:
+    doc: The test fire pad while it is armed and the interlock reports safe.
+    defaults: {foreground: warning}
+  pad_firing:
+    doc: The test fire pad while a finger holds it and power is requested.
+    defaults: {foreground: error}
+  pad_text:
+    doc: The words on the test fire pad.
+    defaults: {foreground: on_accent, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab moves between the controls; the power slider follows Left and Right or the encoder. The test fire pad needs a sustained touch and never fires from the keyboard.
+panels:
+  round: Use size small inside the safe square and leave out Frame or Air assist if the rows get too wide; keep test fire off on round panels unless there is room.
+  small: Use size small. Turn show_frame and show_air off if the panel is narrower than 300 px.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: title
+          text: "{{label}}"
+        - kind: text
+          part: interlock_ok
+          text: Interlock closed
+          bindings:
+            visible: "{{interlock_ok}}"
+        - kind: text
+          part: interlock_open
+          text: Interlock open
+          bindings:
+            visible: "!({{interlock_ok}})"
+    - kind: text
+      part: power_text
+      text: "Power 0%"
+      bindings:
+        text: "concat('Power ', fmt({{state.power}}, 0), '%')"
+    - kind: canvas
+      part: slider
+      a11y: {label: Laser power}
+      layout: {height: "{{size_slider}}", shrink: 0}
+      events:
+        press:
+          - {kind: set_state, scope: "{{state.power.scope}}", key: "{{state.power.key}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * 100 / {{step}}) * {{step}}, 0, 100)"}}
+        drag:
+          - {kind: set_state, scope: "{{state.power.scope}}", key: "{{state.power.key}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * 100 / {{step}}) * {{step}}, 0, 100)"}}
+        release:
+          - {kind: set_state, scope: "{{state.power.scope}}", key: "{{state.power.key}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * 100 / {{step}}) * {{step}}, 0, 100)"}}
+          - {emit: power_changed}
+        adjust:
+          - {kind: set_state, scope: "{{state.power.scope}}", key: "{{state.power.key}}", value: {expr: "clamp({{state.power}} + delta * {{step}}, 0, 100)"}}
+          - {emit: power_changed}
+      draw:
+        - {kind: line, points: [{x: "{{size_grip}}", y: "=h / 2"}, {x: "=w - {{size_grip}}", y: "=h / 2"}], width: "{{size_line}}", cap: round, color: "part:track"}
+        - {kind: line, points: [{x: "{{size_grip}}", y: "=h / 2"}, {x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.power}} / 100, 0, 1)", y: "=h / 2"}], width: "{{size_line}}", cap: round, color: "part:fill"}
+        - {kind: circle, x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.power}} / 100, 0, 1)", y: "=h / 2", radius: "{{size_grip}}", color: "part:grip"}
+        - {kind: ring, if: "=component.focused", x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.power}} / 100, 0, 1)", y: "=h / 2", radius: "={{size_grip}} + 3", thickness: 2, color: "part:focus"}
+    - kind: container
+      part: modes
+      layout: {direction: row, align: stretch, height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: container
+          part: cell
+          for: {each: modes, as: m}
+          layout: {direction: column, grow: 1, basis: 0, align: stretch}
+          children:
+            - kind: container
+              part: marker
+              layout: {position: absolute, left: 4, right: 4, bottom: 2, height: 3}
+              bindings:
+                visible: "{{state.mode}} == {{m}}"
+            - kind: button
+              part: mode
+              text: "{{m}}"
+              layout: {grow: 1}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.mode.scope}}", key: "{{state.mode.key}}", value: "{{m}}"}
+                  - {emit: mode_changed}
+    - kind: container
+      part: tools
+      if: "{{show_frame}} == true || {{show_air}} == true"
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: frame
+          if: "{{show_frame}} == true"
+          text: Frame
+          a11y: {label: Frame the job outline without firing}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          events:
+            activate:
+              - {emit: frame_requested}
+        - kind: button
+          part: air
+          if: "{{show_air}} == true"
+          text: Air off
+          a11y: {label: Air assist}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          bindings:
+            text: "{{state.air}} ? 'Air on' : 'Air off'"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.air.scope}}", key: "{{state.air.key}}", value: {expr: "!{{state.air}}"}}
+              - {emit: air_changed}
+    - kind: button
+      part: arm
+      if: "{{test_fire}} == true"
+      text: Arm test fire
+      a11y: {label: Arm or disarm the test fire pad}
+      layout: {min_height: "{{size_px}}", shrink: 0}
+      bindings:
+        text: "{{state.armed}} ? 'Disarm test fire' : 'Arm test fire'"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "!{{state.armed}}"}}
+    - kind: canvas
+      part: pad
+      if: "{{test_fire}} == true"
+      a11y: {label: Hold to fire the test pulse}
+      layout: {height: 72, shrink: 0}
+      events:
+        press:
+          - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "({{state.armed}} && {{interlock_ok}}) ? min(clamp({{state.power}}, 0, {{test_max}}), {{test_max}}) : 0"}, unit: "{{unit}}"}}
+          - {kind: set_state, scope: "{{state.firing.scope}}", key: "{{state.firing.key}}", value: {expr: "{{state.armed}} && {{interlock_ok}}"}}
+          - {emit: fire_started}
+        release:
+          - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: 0, unit: "{{unit}}"}}
+          - {kind: set_state, scope: "{{state.firing.scope}}", key: "{{state.firing.key}}", value: false}
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: false}
+          - {emit: fire_ended}
+      draw:
+        - {kind: rounded_rect, if: "={{state.firing}}", x: 0, y: 0, width: "=w", height: "=h", radius: 6, color: "part:pad_firing"}
+        - {kind: rounded_rect, if: "=!{{state.firing}} && {{state.armed}} && {{interlock_ok}}", x: 0, y: 0, width: "=w", height: "=h", radius: 6, color: "part:pad_ready"}
+        - {kind: rounded_rect, if: "=!{{state.firing}} && !({{state.armed}} && {{interlock_ok}})", x: 0, y: 0, width: "=w", height: "=h", radius: 6, color: "part:pad_locked"}
+        - {kind: text, if: "={{state.firing}}", x: "=w / 2", y: "=h / 2", text: FIRING, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
+        - {kind: text, if: "=!{{state.firing}} && {{state.armed}} && {{interlock_ok}}", x: "=w / 2", y: "=h / 2", text: HOLD TO FIRE, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
+        - {kind: text, if: "=!{{state.armed}}", x: "=w / 2", y: "=h / 2", text: ARM FIRST, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
+        - {kind: text, if: "={{state.armed}} && !({{interlock_ok}})", x: "=w / 2", y: "=h / 2", text: INTERLOCK OPEN, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
+example:
+  caption: A plain laser panel that cannot fire, and a small panel with an interlock bound to a session flag, dynamic mode, air assist and a guarded test fire.
+  minimal:
+    id: laser
+    kind: laser_control
+  complete:
+    id: engraver
+    kind: laser_control
+    label: Engraver laser
+    output_id: laser
+    initial: 20
+    step: 5
+    power_key: engraver_power
+    mode_key: engraver_mode
+    modes: [constant, dynamic]
+    initial_mode: dynamic
+    test_fire: true
+    test_max: 3
+    size: small
+    bindings:
+      interlock_ok: "session.door_closed ?? false"
+    events:
+      power_changed:
+        - {kind: set_state, scope: session, key: power_touched, value: true}
+      mode_changed:
+        - {kind: set_state, scope: session, key: mode_changed, value: true}
+      frame_requested:
+        - {kind: set_state, scope: session, key: frame_asked, value: true}
+      air_changed:
+        - {kind: set_state, scope: session, key: air_toggled, value: true}
+      fire_started:
+        - {kind: set_state, scope: session, key: fire_touched, value: true}
+      fire_ended:
+        - {kind: set_state, scope: session, key: fire_released, value: true}

@@ -1,0 +1,54 @@
+kind: progress_steps
+shots:
+  - id: horizontal_filled
+    title: Four phases with the third one current
+    caption: Done steps are solid circles with a check mark, the current step has a ring and its number, and steps not reached yet are outlined. The names sit under the circles.
+    theme: light
+    viewport: {width: 420, height: 130}
+    content:
+      - {id: ps_phases, kind: progress_steps, variant: filled, size: medium, labels: [Heat, Home, Print, Cool], current: 2, a11y: {label: "Job phases: Heat, Home, Print, Cool"}}
+  - id: tonal_all_done
+    title: Tonal style with every step done
+    caption: The tonal variant outlines done steps with a faint tint, which is calmer on dark themes. Setting current to the step count marks every step as done.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 130}
+    content:
+      - {id: ps_tonal, kind: progress_steps, variant: tonal, labels: [Heat, Home, Print, Cool], current: 4, a11y: {label: "Job phases, all done"}}
+  - id: vertical_failed
+    title: Failed probe step beside a status line
+    caption: The vertical orientation stacks six steps with names on the right. Heat and Home are done, and the Probe step shows an exclamation mark because failed is on.
+    theme: material-dark
+    viewport: {width: 300, height: 250}
+    content:
+      - {id: ps_title, kind: text, text: "Job phases", wrap: none, layout: {shrink: 0}}
+      - {id: ps_vertical, kind: progress_steps, orientation: vertical, size: medium, labels: [Heat, Home, Probe, Print, Inspect, Cool], current: 2, failed: true, layout: {shrink: 0, min_height: 170}, a11y: {label: "Job phases with a failed probe"}}
+      - {id: ps_note, kind: text, text: "Probe failed: retry needed", wrap: none, layout: {shrink: 0}}
+  - id: round_compact
+    title: Numbered steps on a round panel
+    caption: Without names the numbered line stays inside the safe square of a round panel. Four steps with the second one current show the phase by its number alone.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 24, justify: center}
+    content:
+      - {id: ps_round, kind: progress_steps, variant: tonal, size: small, steps: 4, show_labels: false, current: 1, a11y: {label: Four job phases}}
+  - id: panel_advance_tap
+    title: Steps driven by a button
+    caption: The current prop is bound to a session value. Tapping Next phase writes 3 into that value, so the Print step becomes done and Cool takes the ring.
+    theme: light
+    viewport: {width: 420, height: 260}
+    state_defaults: {session: {phase: 2}}
+    content:
+      - {id: ps_adv_title, kind: text, text: Print job, wrap: none, layout: {shrink: 0}}
+      - {id: ps_adv_steps, kind: progress_steps, labels: [Heat, Home, Print, Cool], bindings: {current: "session.phase ?? 0"}, layout: {shrink: 0, min_height: 70}, a11y: {label: Job phases}}
+      - {id: ps_adv_progress, kind: job_progress, label: Printing, percent: 64, job_state: running, file: gcode/bracket.gcode, a11y: {label: Print progress}}
+      - {id: ps_adv_next, kind: button, text: Next phase, events: {activate: [{kind: set_state, scope: session, key: phase, value: 3}]}, a11y: {label: Next phase}}
+    after:
+      - {tap: ps_adv_next}
+  - id: panel_card_large
+    title: Large steps in a card with values
+    caption: Large steps sit in a card under a heading, above a value row and a switch. The tonal style keeps the done steps quiet next to the control row.
+    theme: material-dark
+    viewport: {width: 460, height: 300}
+    content:
+      - {id: ps_card, kind: card, children: [{id: ps_card_head, kind: text, text: Probe routine, wrap: none, layout: {shrink: 0}}, {id: ps_card_steps, kind: progress_steps, variant: tonal, size: large, labels: [Home, Probe, Mesh, Save], current: 1, layout: {shrink: 0, min_height: 80}, a11y: {label: Probe routine phases}}, {id: ps_card_sw, kind: switch, label: Save mesh when done}]}
+      - {id: ps_card_btns, kind: button, text: Abort, layout: {shrink: 0}}

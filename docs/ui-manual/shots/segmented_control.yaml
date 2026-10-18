@@ -1,0 +1,81 @@
+kind: segmented_control
+shots:
+  - id: outlined_light
+    title: Outlined default with three segments
+    caption: The default outlined frame sits side by side; the Normal segment is selected because it is the initial key.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - id: quality_seg
+        kind: segmented_control
+        label: Print quality
+        bind: quality_choice
+        initial: normal
+        items:
+          - {key: draft, text: Draft}
+          - {key: normal, text: Normal}
+          - {key: fine, text: Fine}
+        a11y: {label: Print quality}
+  - id: variants_material
+    title: Filled, tonal and text variants
+    caption: The three frames differ only in how they frame the segments; the selected pill keeps the same tint in each.
+    theme: material-dark
+    viewport: {width: 420, height: 320, shape: rect}
+    content:
+      - {id: filled_seg, kind: segmented_control, label: Filled, variant: filled, initial: fine, items: [{key: draft, text: Draft}, {key: normal, text: Normal}, {key: fine, text: Fine}], a11y: {label: Filled segments}}
+      - {id: tonal_seg, kind: segmented_control, label: Tonal, variant: tonal, tone: neutral, initial: normal, items: [{key: draft, text: Draft}, {key: normal, text: Normal}, {key: fine, text: Fine}], a11y: {label: Tonal segments}}
+      - {id: text_seg, kind: segmented_control, label: Text, variant: text, tone: success, initial: draft, items: [{key: draft, text: Draft}, {key: normal, text: Normal}, {key: fine, text: Fine}], a11y: {label: Text segments}}
+  - id: vertical_disabled_dark
+    title: Vertical stack with a greyed segment
+    caption: Vertical segments share the height equally, and a segment with enabled false stays visible but ignores taps.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 360, shape: rect}
+    content:
+      - id: mode_seg
+        kind: segmented_control
+        label: Coordinate mode
+        orientation: vertical
+        tone: warning
+        size: large
+        initial: absolute
+        items:
+          - {key: absolute, text: Absolute}
+          - {key: relative, text: Relative}
+          - {key: machine, text: Machine, enabled: false}
+        a11y: {label: Coordinate mode}
+  - id: round_small
+    title: Small segments on a round panel
+    caption: A small control keeps its segments inside the safe square of a round panel and shows the selected pill in the accent tint.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 240, shape: round}
+    content:
+      - {id: round_speed, kind: segmented_control, label: Speed, size: small, variant: outlined, initial: normal, items: [{key: slow, text: Slow}, {key: normal, text: Normal}, {key: fast, text: Fast}], a11y: {label: Speed segments}}
+  - id: panel_context_portrait
+    title: Segments in a portrait panel
+    caption: The segmented control chooses the jog step inside a machine panel, next to a section that reports the current choice.
+    theme: light
+    viewport: {width: 360, height: 520, shape: rect}
+    state_defaults:
+      jog_step_choice: medium
+    content:
+      - id: jog_panel
+        kind: panel
+        children:
+          - {id: jog_heading, kind: heading, text: Jog step}
+          - id: jog_step_seg
+            kind: segmented_control
+            label: Jog step
+            bind: jog_step_choice
+            initial: medium
+            tone: accent
+            items:
+              - {key: small, text: "0.1"}
+              - {key: medium, text: "1"}
+              - {key: large, text: "10"}
+            a11y: {label: Jog step segments}
+          - id: jog_note_section
+            kind: section
+            title: Current step
+            subtitle: 1 mm per press
+            children:
+              - {id: jog_note, kind: label, text: Press an arrow to move 1 mm}

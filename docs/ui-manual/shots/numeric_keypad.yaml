@@ -1,0 +1,36 @@
+kind: numeric_keypad
+shots:
+  - id: variants
+    title: The three key variants side by side
+    caption: Filled keys are raised, tonal keys sit on the surface with a thin border, and outlined keys are transparent. Each pad is the default small size and types into its own state key.
+    theme: light
+    viewport: {width: 900, height: 320, shape: rect}
+    container: {direction: row, justify: center, align: start, padding: 16, gap: 24}
+    content:
+      - {id: kv_filled, kind: numeric_keypad, label: Filled pad, variant: filled, max_digits: 4, bind: kv_filled_value, a11y: {label: Filled keypad}}
+      - {id: kv_tonal, kind: numeric_keypad, label: Tonal pad, variant: tonal, max_digits: 4, bind: kv_tonal_value, a11y: {label: Tonal keypad}}
+      - {id: kv_outlined, kind: numeric_keypad, label: Outlined pad, variant: outlined, max_digits: 4, bind: kv_outlined_value, a11y: {label: Outlined keypad}}
+  - id: feed_rate_dark
+    title: Feed rate with a decimal point and sign
+    caption: This medium success pad types one decimal place and a sign key, clamps the result between minus 500 and 3000 when Set is tapped, and shows the unit after the number.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 460, shape: rect}
+    content:
+      - {id: feed_pad, kind: numeric_keypad, label: Feed rate, variant: tonal, tone: success, size: medium, decimals: 1, allow_negative: true, max_digits: 5, min: -500, max: 3000, unit: " mm/min", ok_label: Set, bind: feed_value, initial: 120.5, a11y: {label: Feed rate keypad}}
+  - id: round_small
+    title: Compact pad on a round panel
+    caption: The small pad is about 220 pixels wide, so it fits inside the chord of a 300 pixel round display with the display line still readable.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 4, gap: 4, justify: center, align: center}
+    content:
+      - {id: round_pad, kind: numeric_keypad, label: Count, variant: outlined, size: small, max_digits: 3, ok_label: Set, bind: round_count, a11y: {label: Round count keypad}}
+  - id: offset_panel
+    title: Z offset entry in a settings panel
+    caption: A signed two-decimal pad sits under a heading and a short instruction, the way a probe offset screen would show it on a phone-width panel.
+    theme: blueprint-dark
+    viewport: {width: 390, height: 640, shape: rect}
+    content:
+      - {id: off_heading, kind: heading, text: Probe offset, a11y: {label: Probe offset heading}}
+      - {id: off_hint, kind: label, text: "Enter the Z offset in millimetres, then tap Set.", a11y: {label: Offset instruction}}
+      - {id: off_pad, kind: numeric_keypad, label: Z offset, variant: filled, tone: warning, size: small, decimals: 2, allow_negative: true, max_digits: 2, min: -5, max: 5, unit: " mm", ok_label: Set, bind: z_offset, initial: 0.25, a11y: {label: Z offset keypad}}

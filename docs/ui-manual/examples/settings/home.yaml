@@ -1,0 +1,46 @@
+schema_version: "0.1"
+id: settings_home
+title: Settings example
+root:
+  id: page
+  kind: container
+  layout: {direction: column, padding: 12, gap: 8}
+  children:
+    - {id: title, kind: text, text: Settings example, style: {text_role: title, foreground: accent}}
+    - id: brightness_label
+      kind: text
+      text: Brightness (%)
+    - id: brightness
+      kind: number_input
+      min: 5
+      max: 100
+      step: 5
+      layout: {height: 44, shrink: 0}
+      bindings: {value: 'settings.display.brightness ?? 80'}
+      a11y: {label: Brightness percent}
+      events:
+        change:
+          - {kind: set_setting, key: display.brightness, value_expr: screen.draft_brightness}
+    - id: sound
+      kind: button
+      text: Sound
+      layout: {height: 44, shrink: 0}
+      bindings: {text: '(settings.sound.enabled ?? true) ? "Sound: on" : "Sound: off"'}
+      a11y: {label: Sound on or off}
+      events:
+        activate:
+          - {kind: set_setting, key: sound.enabled, value_expr: '!(settings.sound.enabled ?? true)'}
+    - id: wifi
+      kind: button
+      text: Wi-Fi
+      layout: {height: 44, shrink: 0}
+      events:
+        activate:
+          - {kind: navigate, target: wifi.yaml}
+    - id: no_sd
+      kind: text
+      text: No SD card. Changes last until restart.
+      visible_when: '(settings.available ?? true) == false'
+    - id: note
+      kind: text
+      text: Saved by the host in config.yaml. No Save button.

@@ -1,0 +1,59 @@
+kind: clock
+shots:
+  - id: sizes
+    title: Small, medium and large clocks
+    caption: Small is section-sized for a panel corner, medium is the metric default, and large is title-sized for an idle screen. Each shows the same time and date line.
+    theme: light
+    viewport: {width: 420, height: 320, shape: rect}
+    container: {padding: 16, gap: 12, justify: center}
+    content:
+      - {id: sz_small, kind: clock, size: small, label: Small clock, time: "14:35", date: "2026-10-14", a11y: {label: Small clock}}
+      - {id: sz_medium, kind: clock, size: medium, label: Medium clock, time: "14:35:08", date: "2026-10-14", a11y: {label: Medium clock}}
+      - {id: sz_large, kind: clock, size: large, label: Large clock, time: "09:12", date: "2026-10-14", a11y: {label: Large clock}}
+  - id: idle_cyberpunk
+    title: Idle screen clock on the cyberpunk theme
+    caption: A large clock with a date line sits above a status chip on a compact idle screen. The time and date are fixed example values, so the picture stays the same.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 170, shape: rect}
+    container: {padding: 12, gap: 8, justify: center, align: center}
+    content:
+      - {id: idle_clock, kind: clock, size: large, label: Shop clock, time: "14:35", date: "2026-10-14", a11y: {label: Shop clock}}
+      - {id: idle_chip, kind: chip, text: "Machine idle", tone: accent, variant: tonal, size: small, a11y: {label: Idle chip}}
+  - id: elapsed_mode
+    title: Elapsed time counted from a start value
+    caption: In elapsed mode the clock counts H:MM:SS from the since value on the panel clock. Here it sits in a job panel under a heading, starting at zero on the material theme.
+    theme: material-dark
+    viewport: {width: 320, height: 150, shape: rect}
+    container: {padding: 10, gap: 6}
+    content:
+      - {id: el_heading, kind: heading, text: "Job elapsed", a11y: {label: Job elapsed heading}}
+      - id: el_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: el_clock, kind: clock, mode: elapsed, size: large, label: Job elapsed time, since: 0, date: "", a11y: {label: Job elapsed time}}
+  - id: round_corner
+    title: Clock on a round display
+    caption: On a round display the clock stays centred in the chord, and the date line sits under the time inside the same circle.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 24, gap: 6, justify: center, align: center}
+    content:
+      - {id: rnd_clock, kind: clock, size: medium, label: Round clock, time: "21:07", date: "2026-10-14", a11y: {label: Round clock}}
+  - id: panel_context
+    title: Job clock beside a heading in a panel
+    caption: A small clock sits in a tonal job panel under a heading on a phone-width portrait screen, so the time is readable next to the print status.
+    theme: light
+    viewport: {width: 390, height: 360, shape: rect}
+    content:
+      - {id: ctx_heading, kind: heading, text: "Print timing", a11y: {label: Print timing heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: ctx_clock, kind: clock, size: small, label: Current time, time: "14:35", date: "2026-10-14", a11y: {label: Current time}}
+          - {id: ctx_chip, kind: chip, text: "Printing layer 42", tone: accent, variant: tonal, size: small, a11y: {label: Layer chip}}

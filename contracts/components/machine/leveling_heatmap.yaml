@@ -1,0 +1,223 @@
+kind: leveling_heatmap
+title: Leveling heatmap
+category: machine
+summary: A grid of the probed bed heights colored from low to high, with a legend, a tap-to-select point and the value of the selected point.
+description: >-
+  A leveling heatmap shows the result of bed probing the way the mesh view of a printer interface does: a grid with one
+  square per probe point, colored by how far the measured height deviates from flat, a legend, and a readout of the
+  point you tap. The heights are a flat list of numbers kept in state under mesh_key, row by row starting at the origin
+  row (row_order says whether the first row is the bottom or the top of the picture); your actions or a plugin write it
+  after a probing run, because the machine status carries no mesh. A value of zero is drawn in the success color, the
+  most negative values in the accent color and the most positive in the error color, reaching their full color at plus
+  or minus range. Tapping a point selects it and shows its row, column and height; turning an encoder moves the
+  selection point by point. Selection is a number in state under selected_key and raises select. While the list is
+  shorter than columns times rows the missing points are left empty, and with no list at all the grid says No mesh.
+  The line under the grid shows the lowest and highest probed height, taken from the list unless you bind low and high. The widget only displays, it moves nothing.
+keywords: [mesh, bed leveling, heatmap, probe, bed mesh, height map, ubl, abl, levelling, topography, warp]
+props:
+  mesh_key:
+    type: state_key
+    doc: State key that holds the probed heights as a flat list of numbers, row by row starting at the origin row. Name it so your actions and plugins can write it; the default key is generated from the id.
+  selected_key:
+    type: state_key
+    doc: State key that holds the number of the selected point (row times columns plus column, counted from zero) or -1 for none. Name it to link a detail view; the default key is generated from the id.
+  columns:
+    type: integer
+    default: 5
+    min: 2
+    max: 11
+    doc: Number of probe points along the first axis, the points in one row of the list.
+  rows:
+    type: integer
+    default: 5
+    min: 2
+    max: 11
+    doc: Number of probe points along the second axis, the number of rows of the list.
+  range:
+    type: number
+    default: 0.3
+    min: 0.001
+    doc: Height deviation that gets the full color, in the unit of the machine. A point at plus or minus this value is drawn in the extreme color and anything beyond it is clamped to it.
+  row_order:
+    type: enum
+    default: bottom_up
+    doc: Which side of the picture the first row of the list is drawn on.
+    values:
+      bottom_up:
+        doc: The first row is the bottom of the picture, as seen from the front of the machine. The default.
+        flip: 1
+      top_down:
+        doc: The first row is the top of the picture, like a table that is read from the top.
+        flip: 0
+  low:
+    type: number
+    bindable: true
+    doc: Lowest probed height, printed under the grid with high. Leave it out and the widget takes the minimum of the mesh list itself; bind it to show another value.
+  high:
+    type: number
+    bindable: true
+    doc: Highest probed height, printed under the grid with low. Leave it out and the widget takes the maximum of the mesh list itself.
+  decimals:
+    type: integer
+    default: 2
+    min: 0
+    max: 4
+    doc: Digits printed after the decimal point in the readouts.
+  show_legend:
+    type: boolean
+    default: true
+    doc: Whether the color legend with the plus and minus range is shown at the right.
+  show_values:
+    type: boolean
+    default: false
+    doc: Whether each point prints its height in its square. Use it only for small meshes on large sizes, the digits are tiny.
+  unit:
+    type: enum
+    default: mm
+    doc: Unit symbol printed after the heights. It is a label only; the widget never converts numbers.
+    values:
+      mm:
+        doc: Millimetres. The default.
+        suffix: "mm"
+      inch:
+        doc: Inches, for imperial machines.
+        suffix: "in"
+      none:
+        doc: No unit symbol.
+        suffix: ""
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether the grid ignores touch and encoder input, so the selection stays as it is.
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Grid on a solid surface card.
+    tonal:
+      doc: Grid on a raised card that stands out from a plain surface. The default.
+    outlined:
+      doc: Grid inside a thin border on a transparent background.
+    text:
+      doc: Grid alone with no card behind it.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 144 px wide and 120 px high; fits beside a jog pad on a 320x240 panel.
+      px: 120
+      width: 144
+    medium:
+      doc: 216 px wide and 180 px high; the default.
+      px: 180
+      width: 216
+    large:
+      doc: 312 px wide and 260 px high, for round panels and dedicated pages.
+      px: 260
+      width: 312
+events:
+  select:
+    doc: Raised when a point is selected by touch or by the encoder. The selected number is already stored under selected_key, so an action can read it, for example to show the point in another widget.
+state:
+  mesh:
+    scope: screen
+    key: "{{mesh_key|auto}}"
+    doc: The probed heights as a flat list, row by row. Write it from your own actions or a plugin.
+  sel:
+    scope: screen
+    default: -1
+    key: "{{selected_key|auto}}"
+    doc: The number of the selected point, or -1 for none.
+parts:
+  root:
+    doc: The canvas that draws the card, the grid, the legend and the readouts.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  cell_text:
+    doc: The height printed in a point when show_values is on.
+    defaults: {foreground: foreground}
+  selected:
+    doc: The frame around the selected point.
+    defaults: {foreground: foreground}
+  legend_text:
+    doc: The plus and minus range labels of the legend.
+    defaults: {foreground: muted}
+  readout:
+    doc: The line under the grid with the selected point or the hint to tap.
+    defaults: {foreground: foreground}
+  empty_text:
+    doc: The message shown while there is no mesh.
+    defaults: {foreground: muted}
+  focus:
+    doc: The frame around the grid while it has keyboard or encoder focus.
+    defaults: {foreground: focus}
+a11y:
+  role: img
+  label_required: true
+  keyboard: Tab or the encoder focuses the grid; turning the encoder moves the selected point by one.
+panels:
+  round: Use size medium; the grid is wider than tall, so its corners are cut by the rim on a round panel. Turn show_legend off and keep the mesh at 5 by 5 or smaller.
+  small: Use size small beside an axis_pad, with show_legend off, or size medium alone.
+expand:
+  kind: canvas
+  part: root
+  view_box: [0, 0, 120, 100]
+  fit: meet
+  a11y: {role: img}
+  layout: {width: "{{size_width}}", height: "{{size_px}}", shrink: 0}
+  events:
+    press:
+      - {kind: set_state, scope: "{{state.sel.scope}}", key: "{{state.sel.key}}", value: {expr: "{{disabled}} == true ? {{state.sel}} : ((pointer.u * 120 >= 4 && pointer.u * 120 < 88 && pointer.v * 100 >= 6 && pointer.v * 100 < 90 && ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor((pointer.v * 100 - 6) / (84 / {{rows}}))) : floor((pointer.v * 100 - 6) / (84 / {{rows}}))) * {{columns}} + floor((pointer.u * 120 - 4) / (84 / {{columns}})) < len({{state.mesh}} ?? '')) ? ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor((pointer.v * 100 - 6) / (84 / {{rows}}))) : floor((pointer.v * 100 - 6) / (84 / {{rows}}))) * {{columns}} + floor((pointer.u * 120 - 4) / (84 / {{columns}})) : -1)"}}
+      - {emit: select}
+    adjust:
+      - {kind: set_state, scope: "{{state.sel.scope}}", key: "{{state.sel.key}}", value: {expr: "({{disabled}} == true || len({{state.mesh}} ?? '') < 1) ? {{state.sel}} : clamp({{state.sel}} + clamp(delta, -3, 3), 0, min(len({{state.mesh}} ?? ''), {{columns}} * {{rows}}) - 1)"}}
+      - {emit: select}
+  draw:
+    - kind: repeat
+      count: "=min(len({{state.mesh}} ?? ''), {{columns}} * {{rows}})"
+      var: i
+      items:
+        - {kind: rounded_rect, x: "=(4 + mod(i, {{columns}}) * (84 / {{columns}})) + 0.4", y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor(i / {{columns}})) : floor(i / {{columns}})) * (84 / {{rows}})) + 0.4", width: "=max(0, (84 / {{columns}}) - 0.8)", height: "=max(0, (84 / {{rows}}) - 0.8)", radius: 1, color: "=(clamp((at({{state.mesh}}, i) / {{range}} + 1) / 2, 0, 1)) < 0.5 ? mix_color(token('accent'), token('success'), 2 * (clamp((at({{state.mesh}}, i) / {{range}} + 1) / 2, 0, 1))) : mix_color(token('success'), token('error'), 2 * ((clamp((at({{state.mesh}}, i) / {{range}} + 1) / 2, 0, 1)) - 0.5))"}
+        - {kind: text, when: "{{show_values}} == true", x: "=(4 + mod(i, {{columns}}) * (84 / {{columns}})) + (84 / {{columns}}) / 2", y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor(i / {{columns}})) : floor(i / {{columns}})) * (84 / {{rows}})) + (84 / {{rows}}) / 2", text: "=fmt(at({{state.mesh}}, i), 2)", text_role: micro, anchor: middle, baseline: middle, color: "part:cell_text"}
+    - {kind: text, if: "=len({{state.mesh}} ?? '') < 1", x: 46, y: 48, text: No mesh, text_role: caption, anchor: middle, baseline: middle, color: "part:empty_text"}
+    - {kind: line, if: "={{state.sel}} >= 0 && {{state.sel}} < len({{state.mesh}} ?? '')", points: [{x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}}))", y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))"}, {x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}})) + (84 / {{columns}})", y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))"}, {x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}})) + (84 / {{columns}})", y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}})) + (84 / {{rows}})"}, {x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}}))", y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}})) + (84 / {{rows}})"}, {x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}}))", y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))"}], width: 1.6, color: "part:selected"}
+    - {kind: line, if: "=component.focused", points: [{x: 2, y: 3}, {x: 90, y: 3}, {x: 90, y: 92}, {x: 2, y: 92}, {x: 2, y: 3}], width: 1.2, color: "part:focus"}
+    - kind: repeat
+      when: "{{show_legend}} == true"
+      count: 8
+      var: k
+      items:
+        - {kind: rounded_rect, x: 96, y: "=6 + k * 10.5", width: 8, height: 10.5, radius: 0, color: "=k < 4 ? mix_color(token('accent'), token('success'), k / 3) : mix_color(token('success'), token('error'), (k - 4) / 3)"}
+    - {kind: text, when: "{{show_legend}} == true", x: 106, y: 9, text: "=concat('+', fmt({{range}}, 2))", text_role: micro, anchor: start, baseline: middle, color: "part:legend_text"}
+    - {kind: text, when: "{{show_legend}} == true", x: 106, y: 90, text: "=concat('-', fmt({{range}}, 2))", text_role: micro, anchor: start, baseline: middle, color: "part:legend_text"}
+    - {kind: text, if: "=len(({{state.mesh}}) ?? '') > 0 || (({{low}}) != null && ({{high}}) != null)", x: 46, y: 97, text: "=concat('min ', fmt(({{low}}) ?? min_of({{state.mesh}}), {{decimals}}), '  max ', fmt(({{high}}) ?? max_of({{state.mesh}}), {{decimals}}))", text_role: micro, anchor: middle, baseline: middle, color: "part:legend_text"}
+    - {kind: text, x: 46, y: 93, text: "={{state.sel}} < 0 ? 'Tap a point' : concat('Row ', fmt(floor({{state.sel}} / {{columns}}) + 1, 0), ' column ', fmt(mod({{state.sel}}, {{columns}}) + 1, 0), ': ', (at({{state.mesh}}, {{state.sel}})) > 0 ? '+' : '', fmt(at({{state.mesh}}, {{state.sel}}), {{decimals}}), {{unit_suffix}})", text_role: micro, anchor: middle, baseline: middle, color: "part:readout"}
+example:
+  caption: The default 5 by 5 mesh view, and a 7 by 5 mesh with a named key, a narrow 0.15 range, values in the squares and the first row at the top.
+  minimal:
+    id: mesh
+    kind: leveling_heatmap
+    a11y: {label: Bed leveling mesh}
+  complete:
+    id: mesh_wide
+    kind: leveling_heatmap
+    mesh_key: bed_mesh
+    selected_key: bed_mesh_selected
+    columns: 7
+    rows: 5
+    range: 0.15
+    row_order: top_down
+    decimals: 3
+    show_legend: true
+    show_values: false
+    unit: mm
+    variant: tonal
+    size: medium
+    a11y: {label: Bed leveling mesh of seven by five points}
+    events:
+      select:
+        - {kind: set_state, scope: session, key: mesh_point_picked, value: true}

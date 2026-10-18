@@ -1,0 +1,142 @@
+kind: heading
+title: Heading
+category: display
+summary: A screen or section heading with four levels, an optional icon, a live subtitle and an optional rule.
+description: >-
+  A heading names the content below it. Four levels map to the theme text roles from large to small, so a
+  settings page can have a page heading, group headings and small caption headings without choosing fonts. The
+  heading can carry an icon, a subtitle that follows live data, and a thin rule underneath, and it can be aligned
+  to the start, the center or the end, which matters on round panels where a centered heading follows the shape
+  of the screen. A title longer than the line wraps over up to two lines and a subtitle over up to three, ending in an ellipsis if still too long. The accessible role is heading, so assistive layers announce it as a structure element. For a
+  titled group with collapsible content use a section; for a plain line of text use a label.
+keywords: [title, header, h1, h2, caption heading, page title, headline]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 80
+    doc: The heading text. Bind it to show a live title such as the name of the current job.
+  subtitle:
+    type: text
+    bindable: true
+    max_length: 120
+    doc: Secondary line under the heading, in muted color. Bind it to show a live detail.
+  icon:
+    type: icon
+    doc: Icon asset shown before the heading text, for example icons/printer.png.
+  level:
+    type: enum
+    default: h2
+    doc: Importance of the heading; it selects the text role and the icon size.
+    values:
+      h1:
+        doc: Page heading in the title role with a 28 px icon.
+        role: title
+        icon: 28
+      h2:
+        doc: Group heading in the section role with a 22 px icon. The default.
+        role: section
+        icon: 22
+      h3:
+        doc: Subgroup heading in the label role with an 18 px icon.
+        role: label
+        icon: 18
+      h4:
+        doc: Small caps-like heading in the caption role with a 14 px icon.
+        role: caption
+        icon: 14
+  align:
+    type: enum
+    default: start
+    doc: Horizontal placement of the heading block.
+    values:
+      start:
+        doc: Aligned to the start edge. The default.
+      center:
+        doc: Centered; use it on round panels.
+      end:
+        doc: Aligned to the end edge.
+  tone:
+    type: enum
+    default: foreground
+    doc: Theme color token used for the heading text and the icon.
+    values: [foreground, muted, accent, success, warning, error]
+  rule:
+    type: boolean
+    default: false
+    doc: Whether a thin rule is drawn under the heading and subtitle.
+parts:
+  root:
+    doc: The column that holds the heading row, the subtitle and the rule.
+  row:
+    doc: The row that holds the icon and the text.
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: "{{tone}}"}
+  text:
+    doc: The heading text.
+    defaults: {foreground: "{{tone}}", text_role: "{{level_role}}"}
+  subtitle:
+    doc: The secondary line.
+    defaults: {foreground: muted, text_role: caption}
+  rule:
+    doc: The thin line under the heading.
+    defaults: {background: border}
+a11y:
+  role: heading
+  label_required: false
+panels:
+  round: Use align center and keep the text under about 16 characters at level h1 so it stays inside the circle.
+  small: Use level h3 or h4 for group headings; h1 takes a large share of a 240 px high screen.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: "{{align}}", gap: 2, shrink: 0}
+  children:
+    - kind: container
+      part: row
+      layout: {direction: row, align: center, gap: 8, shrink: 0}
+      children:
+        - kind: icon
+          part: icon
+          if: "{{icon}} != unset"
+          asset: "{{icon}}"
+          layout: {width: "{{level_icon}}", height: "{{level_icon}}", shrink: 0}
+        - kind: text
+          part: text
+          text: "{{text}}"
+          wrap: word
+          max_lines: 2
+          overflow: ellipsis
+          text_align: "{{align}}"
+          layout: {shrink: 1, min_width: 0}
+    - kind: text
+      part: subtitle
+      if: "{{subtitle}} != unset"
+      text: "{{subtitle}}"
+      wrap: word
+      max_lines: 3
+      overflow: ellipsis
+      text_align: "{{align}}"
+    - kind: container
+      part: rule
+      if: "{{rule}} == true"
+      layout: {height: 1, shrink: 0, width: {percent: 100}}
+example:
+  caption: A plain group heading, and a centered page heading with an icon, a live subtitle and a rule.
+  minimal:
+    id: head
+    kind: heading
+    text: Motion
+  complete:
+    id: page_head
+    kind: heading
+    level: h1
+    align: center
+    icon: icons/printer.png
+    tone: accent
+    rule: true
+    text: Print
+    bindings:
+      subtitle: 'session.job_name ?? "No job"'

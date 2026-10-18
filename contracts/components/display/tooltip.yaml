@@ -1,0 +1,306 @@
+kind: tooltip
+title: Tooltip
+category: display
+summary: A short hint bubble that appears at the top, bottom, start or end edge of the region it wraps, with an optional arrow and automatic hiding.
+description: >-
+  A tooltip wraps one region of a screen (the children) and shows a small hint bubble at one of its four edges, for
+  example "Probes the bed surface" next to a status label. There is no pointer hover on a small panel, so the bubble
+  is shown by a state flag: with trigger tap, a tap on the wrapped region toggles it and, when duration_ms is above 0,
+  it hides itself after that time through a timer; with trigger none the region keeps its own touch handling and you
+  open the tooltip yourself by setting its open_key to true. The bubble is drawn inside the wrapper, because on this
+  layout engine an overlay is placed against the whole screen and cannot attach to a target, and a child never
+  paints outside its parent. So the wrapper must be as wide as the bubble: set min_width for a narrow target, and use
+  clearance to reserve a strip at the edge so the bubble sits beside the content instead of covering its edge (0 draws it over the
+  content and cuts it off at the edge of the wrapped region, so it only shows completely over content that is at least as tall as the bubble). The tap trigger puts an invisible
+  button over the whole region, so wrap only content that does not take touches itself, such as labels, icons or status
+  readouts; for a button use trigger none. A tooltip started from your own action is not hidden by a timer, because the
+  language has no on-show hook: start a timer with start_timer yourself, or close it with a second tap. Each tooltip
+  with duration_ms uses one of the eight timer keys a screen may have; the key is the id of the tooltip followed by .hide.
+keywords: [hint, help, bubble, v-tooltip, tip, balloon, callout, explanation]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 80
+    doc: The hint shown in the bubble. Keep it to one short sentence; it wraps to at most three lines.
+  open:
+    type: boolean
+    default: false
+    doc: Whether the bubble starts visible. Later changes go through open_key.
+  open_key:
+    type: state_key
+    doc: State key that stores the open flag. Name it so your own actions can show or hide the bubble with a set_state action; the default key is generated from the id.
+  trigger:
+    type: enum
+    default: tap
+    doc: What opens and closes the bubble on its own.
+    values:
+      tap:
+        doc: A tap on the wrapped region toggles the bubble, and a visible bubble hides itself after duration_ms. The wrapped content must not take touches itself. The default.
+      none:
+        doc: Nothing toggles it; the wrapped content keeps its touches and you change open_key from your own actions.
+  placement:
+    type: enum
+    default: top
+    doc: The edge of the wrapped region where the bubble is drawn.
+    values:
+      top:
+        doc: Along the top edge, centered; the arrow points down. The default.
+        direction: column
+        justify: start
+        arrow_path: "M1 2h10L6 9z"
+        arrow_first: false
+        pad_top: 1
+        pad_right: 0
+        pad_bottom: 0
+        pad_left: 0
+      bottom:
+        doc: Along the bottom edge, centered; the arrow points up.
+        direction: column
+        justify: end
+        arrow_path: "M1 10h10L6 3z"
+        arrow_first: true
+        pad_top: 0
+        pad_right: 0
+        pad_bottom: 1
+        pad_left: 0
+      start:
+        doc: Along the left edge, centered vertically; the arrow points right.
+        direction: row
+        justify: start
+        arrow_path: "M2 1v10l7-5z"
+        arrow_first: false
+        pad_top: 0
+        pad_right: 0
+        pad_bottom: 0
+        pad_left: 1
+      end:
+        doc: Along the right edge, centered vertically; the arrow points left.
+        direction: row
+        justify: end
+        arrow_path: "M10 1v10L3 6z"
+        arrow_first: true
+        pad_top: 0
+        pad_right: 1
+        pad_bottom: 0
+        pad_left: 0
+  arrow:
+    type: boolean
+    default: true
+    doc: Whether a small triangle points from the bubble toward the content.
+  clearance:
+    type: integer
+    default: 0
+    min: 0
+    max: 120
+    doc: Pixels reserved at the placement edge of the wrapper, in which the bubble is drawn. With 0 the bubble is drawn over the content and cut off at the edge of the wrapped region; a bubble of one line with an arrow needs about 36 px at top and bottom and about 120 px at start and end.
+  min_width:
+    type: integer
+    default: 0
+    min: 0
+    max: 600
+    doc: Smallest width of the wrapper in pixels. The bubble is clipped to the wrapper, so make it at least as wide as the bubble when the content is narrow.
+  max_width:
+    type: integer
+    default: 200
+    min: 60
+    max: 400
+    doc: Widest the bubble may grow before its text wraps, in pixels.
+  duration_ms:
+    type: integer
+    default: 2500
+    min: 0
+    max: 60000
+    doc: How long a bubble opened by a tap stays visible, in milliseconds. 0 keeps it until the next tap or until your actions close it.
+  tone:
+    type: enum
+    default: neutral
+    doc: Color family of the bubble.
+    values:
+      neutral:
+        doc: Foreground color on a raised surface, for ordinary hints. The default.
+        color: foreground
+      accent:
+        doc: The theme accent.
+        color: accent
+      success:
+        doc: A hint that confirms something.
+        color: success
+      warning:
+        doc: A hint about something that needs care.
+        color: warning
+      error:
+        doc: A hint about a failure.
+        color: error
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid raised surface for neutral hints and a solid tone color for the others. The default.
+    outlined:
+      doc: Transparent bubble with a tone-colored border; best over busy content.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Caption text with 6 px padding and a 24 px high bubble at least; for dense panels.
+      px: 24
+      pad: 6
+      role: caption
+    medium:
+      doc: Label text with 8 px padding and a 32 px high bubble at least. The default.
+      px: 32
+      pad: 8
+      role: label
+events:
+  show:
+    doc: Raised when a tap opens the bubble. It is not raised when your own action sets open_key.
+  hide:
+    doc: Raised when a tap closes the bubble. It is not raised when duration_ms ends the bubble (a timer cannot raise an event) or when your own action sets open_key to false.
+state:
+  open:
+    scope: screen
+    default: "{{open}}"
+    key: "{{open_key|auto}}"
+    doc: True while the bubble is shown. Set it to true to show the bubble and to false to hide it.
+slots:
+  children:
+    doc: The region the tooltip explains. With trigger tap it must not contain controls that take touches.
+    max_items: 12
+parts:
+  root:
+    doc: The column that holds the wrapped region and the bubble. It has no look of its own.
+    defaults: {background: transparent}
+  target:
+    doc: The area that holds the children and the clearance strip reserved for the bubble. It has no look of its own.
+    defaults: {background: transparent}
+  holder:
+    doc: The invisible frame over the whole wrapper that places the bubble and the arrow at the chosen edge. It has no look and takes no touches.
+    defaults: {background: transparent}
+  bubble:
+    doc: The rounded surface that carries the hint.
+    defaults: {background: raised, border_width: 0, radius: control}
+    variants:
+      filled: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: "{{tone_color}}", border_width: thin}
+  text:
+    doc: The hint inside the bubble.
+    defaults: {foreground: "{{tone_color}}", text_role: "{{size_role}}"}
+  arrow:
+    doc: The small triangle between the bubble and the content.
+    defaults: {foreground: raised}
+    variants:
+      filled: {foreground: raised}
+      outlined: {foreground: "{{tone_color}}"}
+  arrow_lead:
+    doc: The same triangle when it is drawn before the bubble (placement bottom and end). Styled like arrow.
+    defaults: {foreground: raised}
+    variants:
+      filled: {foreground: raised}
+      outlined: {foreground: "{{tone_color}}"}
+  hit:
+    doc: The invisible button over the whole wrapper that takes the tap when trigger is tap.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: group
+  keyboard: With trigger tap the wrapped region is focusable as one button; Enter, Select or an encoder click toggles the bubble and Back closes it.
+panels:
+  round: Wrap a region near the middle of the circle and use placement top or bottom with a short text; the bubble is clipped to the wrapper, which is clipped to the safe circle.
+  small: Use size small and a text under 30 characters; reserve about 30 px of clearance so the bubble is not cut off.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: stretch, min_width: "{{min_width}}", shrink: 0}
+  children:
+    - kind: container
+      part: target
+      layout:
+        direction: column
+        align: stretch
+        padding: {top: "{{= clearance * placement_pad_top}}", right: "{{= clearance * placement_pad_right}}", bottom: "{{= clearance * placement_pad_bottom}}", left: "{{= clearance * placement_pad_left}}"}
+      children:
+        - slot: children
+    - kind: button
+      part: hit
+      if: "{{trigger}} == 'tap'"
+      text: ""
+      a11y: {label: Show hint, role: button}
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      events:
+        activate:
+          - kind: start_timer
+            key: "{{id}}.hide"
+            delay_ms: "{{= max(1, duration_ms)}}"
+            if: "{{duration_ms}} > 0 && {{state.open}} != true"
+            then:
+              - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+          - {kind: cancel_timer, key: "{{id}}.hide", if: "{{state.open}} == true"}
+          - {emit: show, if: "{{state.open}} != true"}
+          - {emit: hide, if: "{{state.open}} == true"}
+          - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: {expr: "{{state.open}} != true"}}
+    - kind: container
+      part: holder
+      bindings: {visible: "({{state.open}}) ?? false"}
+      layout:
+        position: absolute
+        left: 0
+        right: 0
+        top: 0
+        bottom: 0
+        z: 20
+        direction: "{{placement_direction}}"
+        justify: "{{placement_justify}}"
+        align: center
+      children:
+        - kind: canvas
+          part: arrow_lead
+          if: "{{arrow}} == true && {{placement_arrow_first}} == true"
+          view_box: [0, 0, 12, 12]
+          fit: meet
+          layout: {width: 12, height: 12, shrink: 0}
+          draw:
+            - {kind: path, d: "{{placement_arrow_path}}", color: "part:arrow_lead"}
+        - kind: container
+          part: bubble
+          layout: {direction: column, align: stretch, padding: "{{size_pad}}", min_height: "{{size_px}}", max_width: "{{max_width}}", shrink: 1, min_width: 0}
+          children:
+            - kind: text
+              part: text
+              text: "{{text}}"
+              wrap: word
+              max_lines: 3
+              overflow: ellipsis
+        - kind: canvas
+          part: arrow
+          if: "{{arrow}} == true && {{placement_arrow_first}} == false"
+          view_box: [0, 0, 12, 12]
+          fit: meet
+          layout: {width: 12, height: 12, shrink: 0}
+          draw:
+            - {kind: path, d: "{{placement_arrow_path}}", color: "part:arrow"}
+example:
+  caption: A plain tooltip over a status label that opens on a tap, and an open warning tooltip at the bottom of a wide row with a reserved strip and no arrow.
+  minimal:
+    id: bed_hint
+    kind: tooltip
+    text: Heated bed temperature
+    clearance: 36
+    children:
+      - {id: bed_hint_label, kind: label, text: Bed 60 C}
+  complete:
+    id: probe_hint
+    kind: tooltip
+    text: Probe a grid of 9 points before the first print
+    placement: bottom
+    tone: warning
+    variant: outlined
+    size: small
+    arrow: false
+    open: true
+    clearance: 36
+    min_width: 200
+    duration_ms: 4000
+    open_key: probe_hint_open
+    children:
+      - {id: probe_hint_label, kind: label, text: Mesh leveling}

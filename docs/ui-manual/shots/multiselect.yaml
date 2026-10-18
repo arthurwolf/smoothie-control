@@ -1,0 +1,68 @@
+kind: multiselect
+shots:
+  - id: count_and_chips
+    title: Count summary beside chip summary
+    caption: The left field shows how many options are ticked, while the right field lists each ticked option as a chip.
+    theme: light
+    viewport: {width: 420, height: 300}
+    content:
+      - {id: ms_count, kind: multiselect, label: Layers, items: [{key: outline, text: Outline}, {key: infill, text: Infill}, {key: support, text: Support}], initial: 5, summary: count}
+      - {id: ms_chips, kind: multiselect, label: Layers chips, items: [{key: outline, text: Outline}, {key: infill, text: Infill}, {key: support, text: Support}], initial: 3, summary: chips, spacing: compact}
+  - id: outlined_limit_dark
+    title: Limit of three with the list open
+    caption: The option list stays open while ticks are added, and the Support option is greyed out and cannot be ticked.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 420}
+    content:
+      - id: home_axes_dark
+        kind: multiselect
+        label: Axes to home
+        variant: outlined
+        tone: success
+        size: medium
+        placeholder: Pick axes
+        max_selected: 3
+        initial: 3
+        open: true
+        items:
+          - {key: x, text: X}
+          - {key: y, text: Y}
+          - {key: z, text: Z}
+          - {key: a, text: A, enabled: false}
+  - id: invalid_empty_material
+    title: Required selection left empty
+    caption: With invalid on, the field gets an error ring and the placeholder asks for a choice; the plain variant drops the field frame.
+    theme: material-dark
+    viewport: {width: 420, height: 180}
+    content:
+      - {id: ms_required, kind: multiselect, label: Tools allowed, variant: filled, placeholder: Choose at least one tool, invalid: true, items: [{key: laser, text: Laser}, {key: spindle, text: Spindle}, {key: probe, text: Probe}]}
+      - {id: ms_plain, kind: multiselect, label: Plain, variant: plain, size: small, placeholder: Nothing chosen, items: [{key: a, text: Alpha}, {key: b, text: Beta}]}
+  - id: portrait_small
+    title: Compact field in a tall narrow panel
+    caption: On a narrow tall panel the small compact field keeps the layers list readable with the heading naming the field.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 360}
+    container: {padding: 14, gap: 12}
+    content:
+      - {id: ms_portrait_heading, kind: heading, text: Preview}
+      - {id: ms_portrait, kind: multiselect, label: Layers, show_label: false, size: small, spacing: compact, summary: chips, items: [{key: outline, text: Outline}, {key: infill, text: Infill}, {key: support, text: Support}, {key: skirt, text: Skirt}], initial: 6}
+  - id: round_count
+    title: Count field on a round display
+    caption: On a round panel the centered list is capped to the safe circle; the field shows only a count to stay inside it.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, gap: 10, padding: 20}
+    content:
+      - {id: ms_round, kind: multiselect, label: Modes, size: medium, summary: count, placement: center, initial: 1, items: [{key: manual, text: Manual}, {key: auto, text: Auto}, {key: eco, text: Eco}]}
+  - id: panel_context
+    title: Home axes choice in a control panel
+    caption: The multiselect picks which axes to home, and the button below it is the action that homes the ticked axes for the ticked axes.
+    theme: light
+    viewport: {width: 420, height: 230}
+    content:
+      - id: homing_panel
+        kind: panel
+        children:
+          - {id: homing_heading, kind: heading, text: Homing}
+          - {id: homing_axes, kind: multiselect, label: Axes to home, size: medium, summary: count, initial: 3, items: [{key: x, text: X}, {key: y, text: Y}, {key: z, text: Z}]}
+          - {id: homing_run, kind: button, text: Home selected axes}

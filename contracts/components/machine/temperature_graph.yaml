@@ -1,0 +1,215 @@
+kind: temperature_graph
+title: Temperature graph
+category: machine
+summary: A line chart of the recent temperature history, with an optional target line, a limit line, a grid and the latest reading.
+description: >-
+  A temperature graph shows how a heater followed its target over the last samples, the way the temperature page of a
+  printer interface does: the measured curve, a second curve for the target, a light grid, the range labels on the left
+  and the latest reading in the corner. The graph only draws two lists of numbers kept in state, oldest first: the
+  readings under series_key and, optionally, the targets under target_series_key. The machine status carries the
+  current reading but no history, so your actions or a plugin append one sample per refresh to those lists (for
+  example from machine.temperatures.T.value); the component never writes them. The newest sample is always at the right
+  edge and at most samples points are drawn, so the time axis keeps its scale as the list grows. The range is fixed by
+  min and max because a stable scale makes small changes visible; values outside it are clamped to the edge. With
+  fewer than two samples the plot shows only its grid.
+keywords: [temperature, chart, history, plot, hotend, bed, trend, graph, time series, curve]
+props:
+  series_key:
+    type: state_key
+    doc: State key that holds the list of measured temperatures, oldest first. Name it so your actions and plugins can append to it; the default key is generated from the id.
+  target_series_key:
+    type: state_key
+    doc: State key that holds the list of target temperatures, oldest first, one per reading. Name it to draw the target curve; while the list has fewer than two entries no target curve is drawn.
+  min:
+    type: number
+    default: 0
+    doc: Temperature drawn at the bottom edge of the plot.
+  max:
+    type: number
+    default: 300
+    doc: Temperature drawn at the top edge of the plot. It must differ from min; use about 120 for a bed and 300 for a hotend.
+  samples:
+    type: integer
+    default: 60
+    min: 10
+    max: 120
+    doc: Number of newest samples the plot spans. Older samples are not drawn. With one sample per second 60 shows the last minute.
+  limit:
+    type: number
+    doc: Temperature drawn as a horizontal warning line, for example the maximum your heater may reach. Leave it out for no limit line.
+  grid:
+    type: boolean
+    default: true
+    doc: Whether five light horizontal grid lines are drawn behind the curves.
+  fill:
+    type: boolean
+    default: false
+    doc: Whether the area under the measured curve is tinted.
+  show_latest:
+    type: boolean
+    default: true
+    doc: Whether the newest reading is printed in the top right corner of the plot.
+  unit:
+    type: enum
+    default: celsius
+    doc: Unit symbol printed after the latest reading. It is a label only; the graph never converts numbers.
+    values:
+      celsius:
+        doc: Degrees Celsius. The default.
+        suffix: "°C"
+      fahrenheit:
+        doc: Degrees Fahrenheit.
+        suffix: "°F"
+      none:
+        doc: No unit symbol.
+        suffix: ""
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the measured curve.
+    values: [accent, success, warning, error]
+variants:
+  default: text
+  values:
+    filled:
+      doc: Plot on a solid surface card.
+    tonal:
+      doc: Plot on a raised card that stands out from a plain surface.
+    outlined:
+      doc: Plot inside a thin border on a transparent background.
+    text:
+      doc: Plot alone with no card behind it. The default.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 96 px high; fits beside a reading on a 320x240 panel.
+      px: 96
+      width: 2
+    medium:
+      doc: 144 px high; the default.
+      px: 144
+      width: 2
+    large:
+      doc: 220 px high with thicker curves, for a dedicated page.
+      px: 220
+      width: 3
+state:
+  series:
+    scope: screen
+    key: "{{series_key|auto}}"
+    doc: The list of measured temperatures, oldest first. Write it from your own actions or a plugin.
+  targets:
+    scope: screen
+    key: "{{target_series_key|auto}}"
+    doc: The list of target temperatures, oldest first. Write it from your own actions or a plugin; leave it empty for no target curve.
+parts:
+  root:
+    doc: The canvas that draws the card, the grid, the curves and the labels.
+    defaults: {background: transparent, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {border_width: thin}
+  grid_line:
+    doc: The light horizontal grid lines.
+    defaults: {foreground: border}
+  axis_text:
+    doc: The range labels at the left edge.
+    defaults: {foreground: muted}
+  area:
+    doc: The tint under the measured curve.
+    defaults: {foreground: "{{tone}}"}
+  line:
+    doc: The measured curve.
+    defaults: {foreground: "{{tone}}"}
+  target_line:
+    doc: The target curve.
+    defaults: {foreground: warning}
+  limit_line:
+    doc: The horizontal warning line at the limit.
+    defaults: {foreground: error}
+  dot:
+    doc: The dot on the newest sample.
+    defaults: {foreground: "{{tone}}"}
+  latest_text:
+    doc: The newest reading in the top right corner.
+    defaults: {foreground: foreground}
+a11y:
+  role: img
+  label_required: true
+panels:
+  round: Use size medium with the chart in the widest chord of the circle; the corners of the plot are cut by the rim, so keep the range labels and the latest reading off round panels with show_latest off if they are clipped.
+  small: Use size small beside a heater card, or size medium alone; 60 samples are plenty at 320 px.
+expand:
+  kind: canvas
+  part: root
+  layout: {width: {percent: 100}, height: "{{size_px}}", shrink: 0}
+  draw:
+    - kind: repeat
+      when: "{{grid}} == true"
+      count: 5
+      var: i
+      items:
+        - {kind: line, points: [{x: 34, y: "=8 + (h - 22) * i / 4"}, {x: "=w - 6", y: "=8 + (h - 22) * i / 4"}], width: 1, color: "part:grid_line", opacity: 0.7}
+    - {kind: text, x: 30, y: 8, text: "=fmt({{max}}, 0)", text_role: micro, anchor: end, baseline: middle, color: "part:axis_text"}
+    - {kind: text, x: 30, y: "=h - 14", text: "=fmt({{min}}, 0)", text_role: micro, anchor: end, baseline: middle, color: "part:axis_text"}
+    - {kind: line, when: "{{limit}} != unset", points: [{x: 34, y: "=(h - 14) - (h - 22) * clamp(({{limit}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"}, {x: "=w - 6", y: "=(h - 14) - (h - 22) * clamp(({{limit}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"}], width: 1, color: "part:limit_line", opacity: 0.8}
+    - kind: repeat
+      count: "=clamp(min(len({{state.targets}} ?? ''), {{samples}}) - 1, 0, 119)"
+      var: i
+      items:
+        - kind: line
+          points:
+            - {x: "=(w - 6) - (w - 40) * (min(len({{state.targets}}), {{samples}}) - 1 - i) / ({{samples}} - 1)", y: "=(h - 14) - (h - 22) * clamp((at({{state.targets}}, max(len({{state.targets}}) - {{samples}}, 0) + i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+            - {x: "=(w - 6) - (w - 40) * (min(len({{state.targets}}), {{samples}}) - 2 - i) / ({{samples}} - 1)", y: "=(h - 14) - (h - 22) * clamp((at({{state.targets}}, max(len({{state.targets}}) - {{samples}}, 0) + i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+          width: 1
+          color: "part:target_line"
+    - kind: repeat
+      when: "{{fill}} == true"
+      count: "=clamp(min(len({{state.series}} ?? ''), {{samples}}) - 1, 0, 119)"
+      var: i
+      items:
+        - kind: polygon
+          points:
+            - {x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 1 - i) / ({{samples}} - 1)", y: "=h - 14"}
+            - {x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 1 - i) / ({{samples}} - 1)", y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, max(len({{state.series}}) - {{samples}}, 0) + i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+            - {x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 2 - i) / ({{samples}} - 1)", y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, max(len({{state.series}}) - {{samples}}, 0) + i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+            - {x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 2 - i) / ({{samples}} - 1)", y: "=h - 14"}
+          color: "part:area"
+          opacity: 0.18
+    - kind: repeat
+      count: "=clamp(min(len({{state.series}} ?? ''), {{samples}}) - 1, 0, 119)"
+      var: i
+      items:
+        - kind: line
+          points:
+            - {x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 1 - i) / ({{samples}} - 1)", y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, max(len({{state.series}}) - {{samples}}, 0) + i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+            - {x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 2 - i) / ({{samples}} - 1)", y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, max(len({{state.series}}) - {{samples}}, 0) + i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+          width: "{{size_width}}"
+          cap: round
+          color: "part:line"
+    - {kind: circle, if: "=len({{state.series}} ?? '') >= 2", x: "=w - 6", y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, len({{state.series}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)", radius: 3, color: "part:dot"}
+    - {kind: text, when: "{{show_latest}} == true", if: "=len({{state.series}} ?? '') >= 1", x: "=w - 8", y: 20, text: "=concat(fmt(at({{state.series}}, len({{state.series}}) - 1), 0), {{unit_suffix}})", text_role: caption, anchor: end, baseline: middle, color: "part:latest_text"}
+example:
+  caption: A hotend graph with the default range, and a large filled bed graph with a target curve, a limit line and a 90 sample window.
+  minimal:
+    id: hotend_graph
+    kind: temperature_graph
+    a11y: {label: Hotend temperature history}
+  complete:
+    id: bed_graph
+    kind: temperature_graph
+    series_key: bed_history
+    target_series_key: bed_target_history
+    min: 0
+    max: 120
+    samples: 90
+    limit: 110
+    fill: true
+    grid: true
+    unit: celsius
+    tone: success
+    variant: tonal
+    size: large
+    a11y: {label: Bed temperature history}

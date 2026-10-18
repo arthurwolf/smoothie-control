@@ -1,0 +1,53 @@
+kind: stack
+shots:
+  - id: row_gaps
+    title: Three rows of labels at each gap size
+    caption: The gap sets the space between neighbours, from none where children touch to large for a wide spacing; the three rows show none, small and large.
+    theme: light
+    viewport: {width: 420, height: 230, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: gap_none, kind: stack, direction: row, gap: none, children: [{id: n1, kind: label, text: "None A"}, {id: n2, kind: label, text: "None B"}, {id: n3, kind: label, text: "None C"}]}
+      - {id: gap_small, kind: stack, direction: row, gap: small, children: [{id: s1, kind: label, text: "Small A"}, {id: s2, kind: label, text: "Small B"}, {id: s3, kind: label, text: "Small C"}]}
+      - {id: gap_large, kind: stack, direction: row, gap: large, children: [{id: l1, kind: label, text: "Large A"}, {id: l2, kind: label, text: "Large B"}, {id: l3, kind: label, text: "Large C"}]}
+  - id: justify_and_align
+    title: Space between, centered and stretched buttons
+    caption: Space_between pushes the first and last button to the edges, align stretch makes the column buttons fill the width, and the footer row is centered; button outlines show each child's extent.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 210, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: spread_row, kind: stack, direction: row, justify: space_between, align: center, gap: small, children: [{id: sp_a, kind: button, text: "Left"}, {id: sp_b, kind: button, text: "Middle"}, {id: sp_c, kind: button, text: "Right"}]}
+      - {id: stretch_col, kind: stack, direction: column, align: stretch, gap: small, children: [{id: st_a, kind: button, text: "Full width A"}, {id: st_b, kind: button, text: "Full width B"}]}
+      - {id: center_row, kind: stack, direction: row, justify: center, gap: medium, children: [{id: ce_a, kind: button, text: "OK"}, {id: ce_b, kind: button, text: "Cancel"}]}
+  - id: wrap_narrow
+    title: Wrapping chips on a narrow row
+    caption: With wrap on, children that do not fit the row move to the next line instead of being cut off; the same row without wrap would run past the panel edge.
+    theme: material-dark
+    viewport: {width: 240, height: 200, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: chip_wrap, kind: stack, direction: row, wrap: true, gap: small, children: [{id: w1, kind: label, text: "Home"}, {id: w2, kind: label, text: "Probe"}, {id: w3, kind: label, text: "Jog"}, {id: w4, kind: label, text: "Spindle"}, {id: w5, kind: label, text: "Macros"}]}
+  - id: round_panel
+    title: Centered stack on a round panel
+    caption: On a round panel a centered column keeps the heading and the reading inside the safe circle.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: round_stack, kind: stack, direction: column, align: center, justify: center, gap: small, children: [{id: round_head, kind: heading, text: Probe}, {id: round_value, kind: label, text: "Z 0.120 mm"}]}
+  - id: stat_panel_context
+    title: Two readouts placed in a row on a machine panel
+    caption: The stack puts the two readouts side by side with a medium gap; the heading above it stays outside the row.
+    theme: material-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: panel_heading, kind: heading, text: Machine status, a11y: {label: Machine status heading}}
+      - id: readout_row
+        kind: stack
+        direction: row
+        gap: medium
+        grow: 1
+        children:
+          - {id: r_temp, kind: stat, caption: Hotend, value: 214, unit: "C", trend: neutral, a11y: {label: Hotend temperature}}
+          - {id: r_feed, kind: stat, caption: Feed, value: 100, unit: "%", decimals: 0, trend: neutral, a11y: {label: Feed rate}}

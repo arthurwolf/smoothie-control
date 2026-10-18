@@ -1,0 +1,56 @@
+kind: z_control
+shots:
+  - id: default_light
+    title: Default Z column at 12.5 mm
+    caption: Up and Down sit above and below the live height, and Home sits at the bottom. Down stays active because the height is known and the default floor is open.
+    theme: light
+    viewport: {width: 240, height: 320}
+    content:
+      - {id: z_default, kind: z_control, value: 12.5, a11y: {label: Z axis control}}
+  - id: steps_cyberpunk_floor
+    title: Step row with a floor and a confirmation limit
+    caption: The step row lists the four steps. Steps above 0.5 mm need two presses, and Down is refused below the minus 2 mm floor.
+    theme: cyberpunk-dark
+    viewport: {width: 220, height: 400}
+    content:
+      - id: z_floor
+        kind: z_control
+        axis: z
+        value: -1.2
+        show_steps: true
+        steps: [0.05, 0.1, 0.5, 1]
+        initial_step: 0.1
+        max_step: 10
+        confirm_above: 0.5
+        min_z: -2
+        feed_rate: 120
+        decimals: 3
+        variant: outlined
+        size: small
+        tone: warning
+        a11y: {label: Z axis control with a floor}
+  - id: round_small_material
+    title: Compact column on a round display
+    caption: Without the Home row, the small Z column fits inside a round display and keeps the height readable at its center.
+    theme: material-dark
+    viewport: {width: 340, height: 340, shape: round}
+    content:
+      - {id: z_round, kind: z_control, value: 5, show_home: false, size: small, variant: text, a11y: {label: Z axis on round panel}}
+  - id: panel_context_blueprint
+    title: Beside a step selector and the XY map
+    caption: In a panel, the Z column shares its step key with a step selector and sits next to the XY map. Its unit line shows the height in millimetres.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 560}
+    content:
+      - id: motion_panel
+        kind: panel
+        children:
+          - {id: motion_heading, kind: heading, text: Motion}
+          - id: motion_row
+            kind: container
+            layout: {direction: row, gap: 12}
+            children:
+              - {id: motion_z, kind: z_control, value: 0.75, step_key: motion_step, initial_step: 0.1, steps: [0.1, 1, 10], show_steps: false, confirm_above: 5, min_z: -1, size: medium, variant: tonal, a11y: {label: Z axis in motion panel}}
+              - {id: motion_xy, kind: xy_pad, size: small, head_x: 60, head_y: 40, a11y: {label: Move head in motion panel}}
+          - {id: motion_step_pick, kind: step_selector, step_key: motion_step, a11y: {label: Jog step}}
+          - {id: motion_status, kind: label, text: "Z is 0.75 mm above the bed", role: caption, tone: muted}

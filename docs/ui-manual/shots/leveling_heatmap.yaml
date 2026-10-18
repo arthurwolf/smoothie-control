@@ -1,0 +1,69 @@
+kind: leveling_heatmap
+shots:
+  - id: default_mesh_light
+    title: The default five by five mesh
+    caption: Each square is one probe point. Zero takes the success color, the lowest points take the accent color and the highest take the error color, reaching full color at plus or minus 0.3 mm; the legend on the right gives that range.
+    theme: light
+    viewport: {width: 420, height: 300}
+    state_defaults:
+      bed_mesh: [0.12, 0.08, 0.02, -0.03, -0.07, 0.10, 0.05, 0.00, -0.04, -0.09, 0.07, 0.03, -0.01, -0.06, -0.11, 0.04, 0.01, -0.02, -0.08, -0.13, 0.02, -0.01, -0.05, -0.10, -0.15]
+    content:
+      - {id: bed_default, kind: leveling_heatmap, mesh_key: bed_mesh, a11y: {label: "Bed leveling mesh, five by five"}}
+  - id: wide_outlined_cyberpunk
+    title: Seven by five with values and a selected point
+    caption: The narrow 0.15 range makes small errors stand out, the first row is drawn at the top, and the selected point has a frame with its height printed in the readout.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 330}
+    state_defaults:
+      wide_mesh: [0.06, 0.04, 0.01, -0.02, -0.05, -0.08, -0.10, 0.05, 0.03, 0.00, -0.03, -0.06, -0.09, -0.11, 0.07, 0.04, 0.02, -0.01, -0.04, -0.07, -0.09, 0.09, 0.06, 0.02, -0.02, -0.05, -0.08, -0.12, 0.08, 0.05, 0.02, 0.00, -0.03, -0.06, -0.10]
+      wide_selected: 17
+    content:
+      - id: bed_wide
+        kind: leveling_heatmap
+        mesh_key: wide_mesh
+        selected_key: wide_selected
+        columns: 7
+        rows: 5
+        range: 0.15
+        row_order: top_down
+        decimals: 3
+        show_values: true
+        variant: outlined
+        a11y: {label: "Bed leveling mesh, seven by five"}
+  - id: small_grid_blueprint
+    title: Four by four on the small size without a legend
+    caption: The small size fits beside a jog pad on a compact panel, and turning the legend off gives the grid the whole width.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 260}
+    state_defaults:
+      small_mesh: [0.05, 0.02, -0.02, -0.05, 0.03, 0.00, -0.03, -0.06, 0.04, 0.01, -0.01, -0.04, 0.06, 0.03, 0.00, -0.02]
+    content:
+      - {id: bed_small, kind: leveling_heatmap, mesh_key: small_mesh, columns: 4, rows: 4, size: small, show_legend: false, unit: mm, variant: filled, a11y: {label: "Bed leveling mesh, four by four"}}
+      - {id: mesh_label, kind: label, text: "Probe points, millimetres", role: caption, tone: muted}
+  - id: round_large_material
+    title: Large mesh on a round panel
+    caption: On a round panel the large size gives the grid room, and the legend is off so the squares stay inside the circle.
+    theme: material-dark
+    viewport: {width: 360, height: 360, shape: round}
+    container: {padding: 40, gap: 10, direction: column}
+    state_defaults:
+      round_mesh: [0.09, 0.05, 0.01, -0.03, -0.08, 0.06, 0.02, -0.01, -0.05, -0.10, 0.04, 0.00, -0.02, -0.06, -0.12, 0.03, -0.01, -0.04, -0.08, -0.14, 0.01, -0.02, -0.07, -0.11, -0.16]
+    content:
+      - {id: bed_round, kind: leveling_heatmap, mesh_key: round_mesh, size: large, show_legend: false, decimals: 2, variant: text, a11y: {label: "Bed leveling mesh on the round panel"}}
+  - id: panel_context_light
+    title: Beside the probing status
+    caption: In a tonal panel the mesh sits under a probe status light, so the operator sees that probing finished and the bed map together.
+    theme: light
+    viewport: {width: 390, height: 470}
+    state_defaults:
+      panel_mesh: [0.10, 0.06, 0.01, -0.04, -0.09, 0.08, 0.03, -0.01, -0.06, -0.10, 0.05, 0.01, -0.03, -0.07, -0.12, 0.02, -0.02, -0.05, -0.09, -0.13, 0.00, -0.03, -0.08, -0.11, -0.15]
+    content:
+      - id: leveling_panel
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        children:
+          - {id: leveling_heading, kind: heading, text: Bed leveling, a11y: {label: Bed leveling heading}}
+          - {id: leveling_led, kind: status_led, on: true, label: Probing finished, tone: success, a11y: {label: Probing finished}}
+          - {id: panel_mesh, kind: leveling_heatmap, mesh_key: panel_mesh, size: medium, unit: mm, a11y: {label: "Bed leveling mesh"}}

@@ -1,0 +1,56 @@
+kind: laser_test_fire
+shots:
+  - id: locked_light
+    title: Test pad locked without an interlock
+    caption: With no interlock bound the pad stays locked, so a touch on it sends zero power rather than the test power, and the operator sees the lock before anything can fire.
+    theme: light
+    viewport: {width: 300, height: 260, shape: rect}
+    content:
+      - {id: pad_locked, kind: laser_test_fire, label: Dot test, initial: 1, a11y: {label: Locked test fire pad}}
+  - id: low_dot_cyber
+    title: Low dot test with a power cap
+    caption: The test power starts at 2 percent and the plus button stops at 8 percent; the pad stays locked until the interlock reports safe, and rearm is off for this long alignment session.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 280, shape: rect}
+    content:
+      - {id: pad_alignment, kind: laser_test_fire, label: Alignment, output_id: laser, unit: percent, initial: 2, max_power: 8, step: 0.5, rearm: false, power_key: alignment_power, bindings: {interlock_ok: "session.door_closed ?? false"}, a11y: {label: Alignment test fire pad}}
+  - id: small_round_blueprint
+    title: Small pad alone in a round panel
+    caption: Place the small pad alone in the middle of a round panel; it stays at least 72 px high so a thumb can hold it.
+    theme: blueprint-dark
+    viewport: {width: 220, height: 220, shape: round}
+    container: {direction: column, align: center, justify: center, padding: 0, gap: 0}
+    content:
+      - {id: pad_round, kind: laser_test_fire, label: Dot, size: small, initial: 1, a11y: {label: Round test fire pad}}
+  - id: panel_context_material
+    title: Test pad in a laser setup panel
+    caption: The pad keeps its power under a named key, so a laser control placed with the same key would read and change the same test power.
+    theme: material-dark
+    viewport: {width: 320, height: 440, shape: rect}
+    content:
+      - {id: panel_title, kind: text, text: Laser setup, layout: {shrink: 0}, wrap: none}
+      - {id: setup_power, kind: laser_test_fire, label: Dot test, size: medium, initial: 2, max_power: 8, step: 0.5, rearm: true, power_key: setup_laser_power, a11y: {label: Setup test fire pad}}
+      - {id: setup_note, kind: text, text: "Power set on this panel", layout: {shrink: 0}, wrap: none}
+    after:
+      - {focus: setup_power}
+  - id: card_alignment_cyber
+    title: Test pad in a card with a toolbar and switches
+    caption: The pad sits in a card under a heading, a safety switch and a status label; the power rises by one step per tap on plus and stops at the cap.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 520, shape: rect}
+    content:
+      - {id: card_title, kind: text, text: Laser alignment, layout: {shrink: 0}, wrap: none}
+      - {id: card_door, kind: switch, label: Enclosure door closed, value: true}
+      - {id: card_pad, kind: laser_test_fire, label: Dot test, initial: 2, max_power: 6, step: 1, power_key: card_power, bindings: {interlock_ok: "true"}, a11y: {label: Card test fire pad}}
+      - {id: card_status, kind: text, text: "Eye protection on before arming", layout: {shrink: 0}, wrap: none}
+    after:
+      - {tap: card_pad.plus}
+  - id: portrait_blueprint
+    title: Small pad in a narrow portrait panel
+    caption: In a narrow panel the small pad shares the column with a switch and a note, and keeps its full width and 72 px height.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 420, shape: rect}
+    content:
+      - {id: port_title, kind: text, text: Focus check, layout: {shrink: 0}, wrap: none}
+      - {id: port_pad, kind: laser_test_fire, label: Dot, size: small, initial: 1, max_power: 3, rearm: true, a11y: {label: Portrait test fire pad}}
+      - {id: port_sw, kind: switch, label: Air assist, value: true}

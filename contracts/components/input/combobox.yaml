@@ -1,0 +1,365 @@
+kind: combobox
+title: Combobox
+category: input
+summary: A field that holds free text and offers a list of suggestions to fill it with one tap.
+description: >-
+  A combobox is a select that also accepts a value of the operator's own. The field shows the current text; tapping it
+  opens a panel with a text entry on top and a scrolling list of suggestions below. Picking a suggestion copies its
+  text into the field and closes the panel; typing in the entry and pressing Enter copies the typed text instead.
+  Use it for values that usually come from a short list but may be anything, such as a file name, a preset name or a
+  hostname. The text lives in a state key; bind value instead when the truth lives elsewhere. The suggestions are not
+  narrowed while the operator types, because the entry hands its text to the state only when Enter is pressed, so the list cannot filter on half-typed text even though contains() exists; keep the list short. Use a
+  select when the value must come from the list and a search_input for free text without suggestions.
+keywords: [autocomplete, suggestions, editable select, v-combobox, v-autocomplete, free text, typeahead]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the field. It is drawn above the field when show_label is on, shown as the title of the panel and used as the accessible name.
+  items:
+    type: list<item>
+    required: true
+    max_items: 10
+    doc: The suggestions, in order. Each item needs key and text; the text is what is copied into the field. enabled false greys a suggestion out. Keys must be unique.
+  placeholder:
+    type: string
+    default: Type or pick
+    max_length: 40
+    doc: Hint shown in the field while it is empty.
+  entry_hint:
+    type: string
+    default: Type a value
+    max_length: 40
+    doc: Hint shown in the entry of the open panel while nothing is typed.
+  max_length:
+    type: integer
+    default: 40
+    min: 1
+    max: 120
+    doc: Longest text, in characters, that the entry accepts.
+  bind:
+    type: state_key
+    doc: State key that stores the text of the field. Name it to read the text from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: string
+    default: ""
+    max_length: 120
+    doc: Text of the field before the operator changes anything. Leave it empty to start with the placeholder.
+  value:
+    type: string
+    bindable: true
+    max_length: 120
+    doc: Controlled text. When it is set or bound the field shows this text instead of its own state, and picks raise change without changing what is shown, so update your source from the change event.
+  open:
+    type: boolean
+    default: false
+    doc: Whether the panel starts open. Later changes go through open_key.
+  open_key:
+    type: state_key
+    doc: State key that stores the open flag. Name it so a button elsewhere can open the list with a set_state action.
+  placement:
+    type: enum
+    default: center
+    doc: Where the panel appears on the screen. It cannot attach to the control itself, so it is centered or pinned to an edge of the safe area.
+    values:
+      center:
+        doc: The list sits in the middle of the screen. The default; best on round panels.
+        justify: center
+      top:
+        doc: The list is pinned to the top edge, under the status area.
+        justify: start
+      bottom:
+        doc: The list is pinned to the bottom edge, like a sheet; easy to reach with a thumb.
+        justify: end
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the label is drawn above the field. Turn it off when a heading already names the field.
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the caret and the entry underline.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary controls.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming choice.
+        color: success
+      warning:
+        doc: A choice that needs care.
+        color: warning
+      error:
+        doc: A risky choice.
+        color: error
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the control shows its text but cannot be opened. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the control is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Raised surface without a border. The default.
+    outlined:
+      doc: Transparent with a thin border.
+    plain:
+      doc: Transparent without a border; only the text and the caret are visible.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high rows and field; for dense panels. Smaller than the usual touch target.
+      px: 32
+      role: label
+    medium:
+      doc: 44 px high rows and field; a comfortable touch target. The default.
+      px: 44
+      role: body
+    large:
+      doc: 56 px high rows and field; for primary choices on wide or round panels.
+      px: 56
+      role: title
+events:
+  change:
+    doc: Raised after the text was set, by picking a suggestion or by pressing Enter in the entry. Read the new text from the bind key.
+  open:
+    doc: Raised when the panel opens.
+  close:
+    doc: Raised when the panel closes, whether a text was set or the operator dismissed it.
+state:
+  text:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The current text of the field, either typed or taken from a suggestion. Set it from your own actions to change the text.
+  open:
+    scope: screen
+    default: "{{open}}"
+    key: "{{open_key|auto}}"
+    doc: True while the option list is shown. Set it to true to open the list and to false to close it.
+  draft:
+    scope: screen
+    default: ""
+    key: "draft_{{id}}.entry"
+    doc: Mirror of the entry text that the runtime writes when the operator presses Enter in the entry. Do not set it; read the text from the bind key instead.
+parts:
+  root:
+    doc: The column that holds the label, the field and the (invisible until opened) panel. It has no look of its own.
+    defaults: {background: transparent}
+  field:
+    doc: The box that shows the current choice and the caret. Its look changes with the variant.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: border, border_width: thin}
+      plain: {background: transparent, border_width: 0}
+  label:
+    doc: The name of the field above it.
+    defaults: {foreground: muted, text_role: label}
+  value_text:
+    doc: The current text of the field.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  placeholder:
+    doc: The hint shown while the field is empty.
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+  caret:
+    doc: The downward triangle at the end of the field.
+    defaults: {foreground: muted, text_role: body}
+  trigger:
+    doc: The transparent button over the field that opens the option list.
+    defaults: {background: transparent, foreground: foreground}
+  entry:
+    doc: The text entry at the top of the open panel. Press Enter to use the typed text.
+    defaults: {background: raised, foreground: foreground, border_color: border, border_width: thin, radius: control, text_role: body}
+  popup:
+    doc: The full-screen overlay that holds the scrim and the panel. It has no look of its own.
+    defaults: {background: transparent}
+  scrim:
+    doc: The dimmed area behind the panel; a tap on it closes the list.
+    defaults: {background: "#00000099"}
+  panel:
+    doc: The surface that holds the title, the entry and the suggestions.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  popup_title:
+    doc: The title at the top of the panel.
+    defaults: {foreground: muted, text_role: label}
+  list:
+    doc: The scrolling area that holds the suggestions.
+    defaults: {background: transparent}
+  content:
+    doc: The column inside the scrolling area that holds all suggestion rows at their natural height.
+    defaults: {background: transparent}
+  row:
+    doc: The row of one suggestion. It has no look of its own; the text sits on it.
+    defaults: {background: transparent}
+  row_text:
+    doc: The text of one suggestion.
+    defaults: {foreground: foreground, text_role: body}
+  hit:
+    doc: The transparent button over one suggestion row that takes the tap and the focus.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: combobox
+  label_from: label
+  keyboard: The trigger, the entry and every suggestion are focusable. Enter on the trigger opens the panel, Enter in the entry uses the typed text, Enter on a suggestion uses it; Back closes the panel.
+panels:
+  round: Use placement center; the entry and the suggestions share the width of the panel, which is capped to 80 percent of the screen.
+  small: Use size small or medium and at most six suggestions; typing needs the keyboard of the host, so pair it with a keyboard component on touch-only panels.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: 4, align: stretch, shrink: 0}
+  children:
+    - kind: text
+      part: label
+      if: "{{show_label}} == true"
+      text: "{{label}}"
+      layout: {shrink: 0}
+    - kind: container
+      part: field
+      layout: {direction: row, align: center, gap: 8, padding: 10, min_height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: text
+          part: value_text
+          text: ""
+          layout: {grow: 1, shrink: 1}
+          bindings:
+            text: "(({{value}}) ?? ({{state.text}}) ?? {{initial}}) ?? ''"
+            visible: "((({{value}}) ?? ({{state.text}}) ?? {{initial}}) ?? '') != ''"
+        - kind: text
+          part: placeholder
+          text: "{{placeholder}}"
+          layout: {grow: 1, shrink: 1}
+          bindings:
+            visible: "((({{value}}) ?? ({{state.text}}) ?? {{initial}}) ?? '') == ''"
+        - kind: text
+          part: caret
+          text: "▾"
+          layout: {shrink: 0}
+        - kind: button
+          part: trigger
+          if: "{{readonly}} == false"
+          text: ""
+          a11y: {label: "{{label}}", role: combobox}
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: true}
+              - {emit: open}
+    - kind: container
+      part: popup
+      bindings: {visible: "({{state.open}}) ?? false"}
+      layout:
+        position: absolute
+        overlay: true
+        left: 0
+        right: 0
+        top: 0
+        bottom: 0
+        z: 50
+        direction: column
+        justify: "{{placement_justify}}"
+        align: center
+      children:
+        - kind: button
+          part: scrim
+          text: ""
+          a11y: {label: Close}
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+              - {emit: close}
+        - kind: container
+          part: panel
+          layout: {direction: column, width: {percent: 80}, max_width: 360, padding: 8, gap: 4, align: stretch, shrink: 1, min_height: 0}
+          children:
+            - kind: text
+              part: popup_title
+              text: "{{label}}"
+              layout: {shrink: 0}
+            - kind: text_input
+              part: entry
+              placeholder: "{{entry_hint}}"
+              max_length: "{{max_length}}"
+              layout: {min_height: "{{size_px}}", shrink: 0}
+              events:
+                change:
+                  - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "{{state.draft}}"}}
+                  - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+                  - {emit: change}
+                  - {emit: close}
+                submit:
+                  - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "{{state.draft}}"}}
+                  - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+                  - {emit: change}
+                  - {emit: close}
+            - kind: container
+              part: list
+              layout: {direction: column, align: stretch, overflow: scroll, shrink: 1, min_height: 0}
+              children:
+                - kind: container
+                  part: content
+                  layout: {direction: column, gap: 2, align: stretch, shrink: 0}
+                  children:
+                    - kind: container
+                      part: row
+                      for: {each: items, as: opt}
+                      layout: {direction: row, align: center, gap: 8, padding: 10, min_height: "{{size_px}}", shrink: 0}
+                      children:
+                        - kind: text
+                          part: row_text
+                          text: "{{opt.text}}"
+                          layout: {grow: 1, shrink: 1}
+                        - kind: button
+                          part: hit
+                          text: ""
+                          a11y: {label: "{{opt.text}}", role: button}
+                          enabled_when: "(({{opt.enabled}}) ?? true)"
+                          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+                          events:
+                            activate:
+                            - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: "{{opt.text}}"}
+                            - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+                            - {emit: change}
+                            - {emit: close}
+example:
+  caption: A plain combobox with two suggestions, and a large outlined success combobox for a file name with a start text, a state key and a pinned panel.
+  minimal:
+    id: preset_name
+    kind: combobox
+    label: Preset
+    items:
+      - {key: draft, text: Draft}
+      - {key: fine, text: Fine}
+  complete:
+    id: file_name
+    kind: combobox
+    label: File name
+    variant: outlined
+    tone: success
+    size: large
+    placement: top
+    placeholder: Choose a file
+    entry_hint: Or type a name
+    max_length: 32
+    bind: file_name_text
+    initial: part_01.gcode
+    items:
+      - {key: f1, text: part_01.gcode}
+      - {key: f2, text: part_02.gcode}
+      - {key: f3, text: bracket.gcode, enabled: false}
+    events:
+      change:
+        - {kind: set_state, scope: session, key: file_changed, value: true}

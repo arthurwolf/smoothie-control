@@ -1,0 +1,71 @@
+kind: splitter
+shots:
+  - id: horizontal_sizes
+    title: Small and medium horizontal splitters
+    caption: The medium splitter has a thicker track and grip that a finger can drag, and the small one fits a dense panel; both start where their initial value puts them.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    container: {direction: column, padding: 12, gap: 16}
+    content:
+      - {id: split_small, kind: splitter, size: small, initial: 0.3, step: 0.05, a11y: {label: Small horizontal split}}
+      - {id: split_medium, kind: splitter, size: medium, initial: 0.5, step: 0.1, a11y: {label: Medium horizontal split}}
+  - id: bound_pane
+    title: Splitter that resizes the panes it sits between
+    caption: Turn the encoder once to move the grip four steps to the right; the stored position is named pane_split_position so a neighbouring pane could bind to it.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 200, shape: rect}
+    state_defaults:
+      pane_split_position: 0.3
+    container: {direction: column, padding: 12, gap: 12}
+    after:
+      - {focus: pane_split}
+      - {adjust: 4}
+    content:
+      - {id: pane_caption, kind: label, text: "Pane split: drag the grip or turn the encoder", layout: {shrink: 0}}
+      - {id: pane_split, kind: splitter, initial: 0.3, step: 0.05, split_key: pane_split_position, tone: accent, a11y: {label: Pane size}}
+  - id: vertical_between_panes
+    title: Vertical splitter between two panes
+    caption: A vertical splitter divides a row into a Jog pane and a Macros pane, with its track running top to bottom and the grip moving left and right with the encoder.
+    theme: material-dark
+    viewport: {width: 420, height: 180, shape: rect}
+    container: {direction: row, padding: 12, gap: 8}
+    content:
+      - id: left_pane
+        kind: panel
+        direction: column
+        gap: medium
+        padding: medium
+        layout: {grow: 1}
+        children:
+          - {id: left_title, kind: heading, text: "Jog pane", layout: {shrink: 0}}
+          - {id: left_axis, kind: label, text: "X 120.0  Y 45.5", layout: {shrink: 0}}
+          - {id: left_step, kind: label, text: "Step 1 mm", layout: {shrink: 0}}
+      - {id: vsplit, kind: splitter, orientation: vertical, size: medium, initial: 0.5, step: 0.05, tone: success, layout: {height: 140, shrink: 0}, a11y: {label: Pane divider}}
+      - id: right_pane
+        kind: panel
+        direction: column
+        gap: medium
+        padding: medium
+        layout: {grow: 1}
+        children:
+          - {id: right_title, kind: heading, text: "Macros pane", layout: {shrink: 0}}
+          - {id: right_m1, kind: label, text: "Probe Z", layout: {shrink: 0}}
+          - {id: right_m2, kind: label, text: "Park head", layout: {shrink: 0}}
+  - id: round_middle
+    title: Horizontal splitter near the middle of a round panel
+    caption: On a round panel the splitter sits near the middle of the circle, where the chord is longest, and keeps the medium thick size.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    container: {direction: column, padding: 12, gap: 14, justify: center}
+    content:
+      - {id: round_split, kind: splitter, size: medium, initial: 0.4, step: 0.1, tone: accent, a11y: {label: Round panel split}}
+  - id: small_portrait
+    title: Small splitter with coarse steps on a portrait panel
+    caption: On a narrow portrait panel the small splitter uses a step of 0.1, so the encoder reaches both ends in ten detents.
+    theme: cyberpunk-dark
+    viewport: {width: 180, height: 300, shape: rect}
+    container: {direction: column, padding: 10, gap: 12}
+    content:
+      - {id: portrait_heading, kind: heading, text: Feed, a11y: {label: Feed heading}}
+      - {id: feed_split, kind: splitter, size: small, initial: 0.7, step: 0.1, tone: success, a11y: {label: Feed override split}}
+      - {id: feed_note, kind: label, text: "70 percent", layout: {shrink: 0}}

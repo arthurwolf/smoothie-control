@@ -1,0 +1,142 @@
+# Component lab, screen 1 of 2: the layout and structure components of the library, composed into one working screen.
+# Screen 2 (layout-display-2.yaml) composes the display components. Open the overlays with the buttons at the end.
+schema_version: "0.1"
+id: layout_lab
+initial_focus: lab_rail.destination.0
+root:
+  id: root
+  kind: container
+  layout: {direction: column}
+  children:
+    - id: lab_bar
+      kind: app_bar
+      title: Layout lab
+      variant: tonal
+      size: small
+      a11y: {label: Layout lab bar}
+    - id: lab_status
+      kind: status_bar
+      text: Ready
+      size: small
+      a11y: {label: Lab status}
+      start:
+        - {id: lab_status_usb, kind: label, text: USB, role: caption}
+      end:
+        - {id: lab_status_sd, kind: label, text: SD, role: caption}
+    - id: lab_body
+      kind: panel
+      direction: row
+      padding: none
+      gap: small
+      children:
+        - id: lab_rail
+          kind: navigation_rail
+          size: small
+          select_key: lab_rail_current
+          initial: home
+          a11y: {label: Lab navigation}
+          items:
+            - {key: home, text: Home}
+            - {key: jog, text: Jog}
+            - {key: files, text: Files}
+        - id: lab_scroll
+          kind: scroll_area
+          gap: small
+          padding: 4
+          a11y: {label: Lab content}
+          children:
+            - id: lab_section
+              kind: section
+              title: Section
+              collapsible: true
+              gap: small
+              children:
+                - id: lab_fieldset
+                  kind: fieldset
+                  legend: Fieldset
+                  help: Group of related values
+                  gap: small
+                  children:
+                    - {id: lab_fieldset_a, kind: label, text: X max 220 mm}
+                    - {id: lab_fieldset_b, kind: label, text: Y max 220 mm}
+            - id: lab_tools
+              kind: toolbar
+              size: small
+              a11y: {label: Lab tools}
+              children:
+                - {id: lab_tool_a, kind: button, text: Home}
+                - {id: lab_tool_b, kind: button, text: Jog}
+            - id: lab_stack
+              kind: stack
+              direction: row
+              gap: small
+              align: center
+              children:
+                - {id: lab_stack_a, kind: label, text: Left}
+                - {id: lab_stack_space, kind: spacer}
+                - {id: lab_stack_b, kind: label, text: Right}
+            - id: lab_split
+              kind: splitter
+              split_key: lab_split_position
+              a11y: {label: Lab split}
+            - id: lab_split_value
+              kind: label
+              role: caption
+              bindings:
+                text: "fmt(screen.lab_split_position ?? 0.5, 2)"
+            - id: lab_open_drawer
+              kind: button
+              text: Drawer
+              events:
+                activate:
+                  - {kind: set_state, scope: screen, key: lab_drawer_open, value: true}
+            - id: lab_open_sheet
+              kind: button
+              text: Sheet
+              events:
+                activate:
+                  - {kind: set_state, scope: screen, key: lab_sheet_open, value: true}
+            - id: lab_open_bottom
+              kind: button
+              text: Bottom sheet
+              events:
+                activate:
+                  - {kind: set_state, scope: screen, key: lab_bottom_open, value: true}
+    - id: lab_footer
+      kind: footer
+      text: Layout kinds
+      a11y: {label: Lab footer}
+    - id: lab_nav
+      kind: bottom_nav
+      size: small
+      select_key: lab_nav_current
+      initial: home
+      a11y: {label: Lab tabs}
+      items:
+        - {key: home, text: Home}
+        - {key: jog, text: Jog}
+    - id: lab_drawer
+      kind: drawer
+      open: false
+      open_key: lab_drawer_open
+      title: Drawer
+      size: small
+      children:
+        - {id: lab_drawer_line, kind: label, text: Drawer content}
+    - id: lab_sheet
+      kind: sheet
+      open: false
+      open_key: lab_sheet_open
+      title: Sheet
+      size: small
+      children:
+        - {id: lab_sheet_line, kind: label, text: Sheet content}
+    - id: lab_bottom
+      kind: bottom_sheet
+      open: false
+      open_key: lab_bottom_open
+      title: Bottom sheet
+      size: small
+      closable: true
+      children:
+        - {id: lab_bottom_line, kind: label, text: Bottom sheet content}

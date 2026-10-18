@@ -1,0 +1,34 @@
+kind: job_progress
+shots:
+  - id: running_default
+    title: A running job with its file name
+    caption: The bar fills to the percentage and the state and file name appear under it. The accent tone colors the fill while the job runs.
+    theme: light
+    viewport: {width: 420, height: 130}
+    content:
+      - {id: jp_running, kind: job_progress, label: Printing, percent: 42, job_state: running, file: gcode/benchy.gcode, a11y: {label: Print progress}}
+  - id: tones_small
+    title: Small bars in three tones
+    caption: The small size uses an 8 px bar with caption text for dense panels. The info, success and accent tones color the fill.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 260}
+    content:
+      - {id: jp_info, kind: job_progress, label: Laser, size: small, tone: info, percent: 64, job_state: running, file: jobs/badge.nc, a11y: {label: Laser progress}}
+      - {id: jp_success, kind: job_progress, label: Mill, size: small, tone: success, percent: 100, job_state: idle, file: jobs/plate.nc, a11y: {label: Mill progress}}
+      - {id: jp_accent, kind: job_progress, label: Engraver, size: small, percent: 18, job_state: running, show_file: false, a11y: {label: Engraver progress}}
+  - id: round_compact
+    title: Compact bar on a round panel
+    caption: On a round panel the file line is hidden and the small bar stays in a narrow column inside the safe square.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: jp_round, kind: job_progress, label: Job, size: small, show_file: false, percent: 73, job_state: running, a11y: {label: Job progress}}
+  - id: panel_paused_context
+    title: Paused job in a control panel
+    caption: A paused job turns the bar to the warning color, and it sits above the jog cluster so the operator sees the state before moving the head.
+    theme: material-dark
+    viewport: {width: 420, height: 320}
+    content:
+      - {id: jp_panel_title, kind: text, text: Job control, wrap: none, layout: {shrink: 0}}
+      - {id: jp_panel_paused, kind: job_progress, label: Job, percent: 55, job_state: paused, file: gcode/bracket.gcode, a11y: {label: Paused job}}
+      - {id: jp_panel_jog, kind: jog_cluster, size: small, steps: [0.1, 1, 10], initial_step: 1, confirm_above: 10, disabled: true, min_z: -20, a11y: {label: Jog cluster while paused}}

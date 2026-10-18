@@ -1,0 +1,74 @@
+kind: emergency_stop
+shots:
+  - id: idle_large_filled
+    title: Idle large stop button
+    caption: The default large filled disc is red with the word STOP, sized so that it is easy to hit with a gloved finger on a panel with room.
+    theme: light
+    viewport: {width: 420, height: 300}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: estop_idle, kind: emergency_stop, label: STOP, a11y: {label: Emergency stop}}
+  - id: latched_outlined_medium
+    title: Latched outlined stop with reset
+    caption: After the button is latched it prints STOPPED with a thick rim, and the reset button appears under it; the reset clears the latch but does not resume the machine.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 320}
+    state_defaults:
+      cell_latch: true
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: estop_cell, kind: emergency_stop, variant: outlined, size: medium, latched_key: cell_latch, reset_label: Reset cell, a11y: {label: Cell emergency stop}}
+  - id: round_idle_large
+    title: Large stop on a round display
+    caption: On a round panel the large disc keeps its word centered in the circle, with no other control competing for the same space.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: estop_round, kind: emergency_stop, label: STOP, size: large, a11y: {label: Emergency stop}}
+  - id: panel_context_latched
+    title: Latched stop in a control panel
+    caption: On a tall panel the latched stop sits above the spindle readout with its own reset button, and its latch is stored under the panel_latch key that other controls on the screen can read.
+    theme: material-dark
+    viewport: {width: 320, height: 520}
+    state_defaults:
+      panel_latch: true
+    container: {padding: 12, gap: 12}
+    content:
+      - {id: panel_heading, kind: label, text: Machine controls}
+      - {id: panel_estop, kind: emergency_stop, size: medium, latched_key: panel_latch, reset_label: Reset panel, a11y: {label: Panel emergency stop}}
+      - {id: spindle_row, kind: label, text: Spindle 0 rpm, a11y: {label: Spindle speed}}
+  - id: tap_to_latch_in_card
+    title: Tapping the stop inside a job card
+    caption: The card holds the job progress, a pause button and the stop; after the tap the stop latches to STOPPED and its reset button appears, while the neighbours stay as they were.
+    theme: light
+    viewport: {width: 420, height: 560}
+    container: {padding: 12, gap: 10}
+    content:
+      - id: job_card
+        kind: card
+        title: Job running
+        subtitle: benchy.gcode
+        variant: outlined
+        padding: medium
+        children:
+          - {id: job_bar, kind: job_progress, label: Printing, percent: 42, job_state: running, a11y: {label: Print progress}}
+          - {id: job_pause, kind: button, text: Pause}
+          - {id: job_estop, kind: emergency_stop, size: medium, latched_key: job_latch, reset_label: Reset job, a11y: {label: Job emergency stop}}
+    after:
+      - {tap: job_estop}
+  - id: toolbar_unlatched_options
+    title: Stop beside switches and a toolbar row
+    caption: A medium outlined stop with a custom label sits under a row of buttons and a switch, with the reset hidden because the reset lives on a service screen.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 440}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: tool_heading, kind: label, text: Cell controls}
+      - id: tool_row
+        kind: container
+        layout: {direction: row, gap: 8, shrink: 0}
+        children:
+          - {id: tool_home, kind: button, text: Home}
+          - {id: tool_probe, kind: button, text: Probe}
+      - {id: tool_coolant, kind: switch, label: Coolant}
+      - {id: tool_estop, kind: emergency_stop, variant: outlined, size: medium, label: E-STOP, show_reset: false, a11y: {label: Cell emergency stop}}

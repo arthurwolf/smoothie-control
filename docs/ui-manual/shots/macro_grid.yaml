@@ -1,0 +1,112 @@
+kind: macro_grid
+shots:
+  - id: columns_colors
+    title: Three columns with tones
+    caption: Each tile is one macro; the tone colors the tile, and warning or error marks macros that move or heat the machine.
+    theme: light
+    viewport: {width: 420, height: 260}
+    content:
+      - id: macros_home
+        kind: macro_grid
+        label: Machine macros
+        columns: three
+        rows: two
+        items:
+          - {key: home, text: Home, value: G28, color: accent}
+          - {key: probe, text: Probe, value: G30, color: success}
+          - {key: park, text: Park, value: "G0 X0 Y0", color: warning, confirm: true}
+          - {key: cool, text: Cool, value: M104 S0}
+          - {key: motors_off, text: Motors off, value: M84, color: error, confirm: true}
+          - {key: light, text: Light, value: M106 S255}
+  - id: armed_confirm
+    title: A confirm macro armed by its first tap
+    caption: After one tap the amber Park tile waits for a second tap on the same tile; the Cancel key in the footer disarms it.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 300}
+    content:
+      - id: macros_armed
+        kind: macro_grid
+        label: Motion
+        columns: two
+        rows: two
+        variant: outlined
+        items:
+          - {key: park, text: Park, value: "G0 X0 Y0", color: warning, confirm: true}
+          - {key: home, text: Home, value: G28, color: accent}
+          - {key: motors_off, text: Motors off, value: M84, color: error, confirm: true}
+          - {key: level, text: Level, value: G29, color: success}
+    after:
+      - {tap: macros_armed}
+  - id: round_small
+    title: Small tiles on a round panel
+    caption: On a round panel three small columns stay inside the circle, with the title hidden because the grid is the whole screen.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: macros_round
+        kind: macro_grid
+        label: Quick macros
+        show_title: false
+        columns: three
+        rows: two
+        size: small
+        items:
+          - {key: home, text: Home, value: G28, color: accent}
+          - {key: probe, text: Probe, value: G30, color: success}
+          - {key: fan, text: Fan off, value: M107}
+          - {key: light, text: Light, value: M106 S255}
+          - {key: cool, text: Cool, value: M104 S0, color: warning}
+          - {key: note, text: Note, value: M117 Hi, enabled: false}
+  - id: portrait_panel
+    title: Two-column page in a tall control panel
+    caption: Two columns and four rows fit a narrow tall panel; the Next key appears because the list holds more macros than one page.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 420}
+    content:
+      - id: side_panel
+        kind: panel
+        children:
+          - {id: side_heading, kind: heading, text: Shop}
+          - id: side_macros
+            kind: macro_grid
+            label: Shop macros
+            columns: two
+            rows: four
+            items:
+              - {key: home, text: Home, value: G28, color: accent}
+              - {key: probe, text: Probe, value: G30, color: success}
+              - {key: park, text: Park, value: "G0 X0 Y0", color: warning, confirm: true}
+              - {key: cool, text: Cool, value: M104 S0}
+              - {key: fan, text: Fan off, value: M107}
+              - {key: light, text: Light, value: M106 S255}
+              - {key: mark, text: Mark}
+              - {key: note, text: Note, value: M117 Hi, enabled: false}
+              - {key: level, text: Level, plugin: bed_level, entry: start, color: accent}
+          - {id: side_status, kind: label, text: "Last run: Home", role: caption, tone: muted}
+  - id: panel_context
+    title: Beside a status label in a panel
+    caption: The grid sits in a panel with a status line under it, so the operator sees which macro ran last.
+    theme: light
+    viewport: {width: 420, height: 380}
+    content:
+      - id: macro_panel
+        kind: panel
+        children:
+          - id: macro_panel_grid
+            kind: macro_grid
+            label: Macros
+            columns: three
+            rows: two
+            size: medium
+            last_key: macro_last_run
+            events:
+              pressed:
+                - {kind: set_state, scope: session, key: macro_pressed, value: true}
+            items:
+              - {key: home, text: Home, value: G28, color: accent}
+              - {key: probe, text: Probe, value: G30, color: success}
+              - {key: park, text: Park, value: "G0 X0 Y0", color: warning, confirm: true}
+              - {key: cool, text: Cool, value: M104 S0}
+              - {key: motors_off, text: Motors off, value: M84, color: error, confirm: true}
+              - {key: light, text: Light, value: M106 S255}
+          - {id: macro_status, kind: label, text: "Last run: Park", role: caption, tone: muted}

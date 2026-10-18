@@ -1,0 +1,209 @@
+kind: alert
+title: Alert
+category: display
+summary: An inline message box with a tone, an optional title, an icon, an action and a close control.
+description: >-
+  An alert reports a condition that stays on the page next to the content it concerns: "Door open - spindle
+  locked", "Low filament", "Firmware update available". It is a tinted box with an icon, an optional bold title,
+  the message and optionally one text action and a close control. Closing it hides it until the dismissed state
+  is reset. It occupies space in the layout. The accessible role is alert, so assistive layers announce it as soon
+  as it appears. Use a snackbar for a transient result that floats and a banner for a full-width strip.
+keywords: [warning box, notice, callout, message, inline error, info box, admonition]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 200
+    doc: The message. Bind it to show a live condition such as the last machine error.
+  title:
+    type: text
+    bindable: true
+    max_length: 60
+    doc: Optional bold first line above the message.
+  icon:
+    type: icon
+    doc: Optional icon asset before the message, for example icons/alert-triangle.png.
+  action_text:
+    type: text
+    max_length: 16
+    doc: Label of the single text action under the message, such as Details. Leave it out for none.
+  closable:
+    type: boolean
+    default: false
+    doc: When true the alert shows a close control that hides it and raises the close event.
+  dismiss_key:
+    type: state_key
+    doc: State key that holds the dismissed flag. Give it a name to reset it from another screen or action; the default is generated from the id.
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the alert.
+    values:
+      neutral:
+        doc: Foreground color on a raised surface.
+        color: foreground
+      accent:
+        doc: The theme accent, for information. The default.
+        color: accent
+      success:
+        doc: The operation worked.
+        color: success
+      warning:
+        doc: Something needs attention.
+        color: warning
+      error:
+        doc: Something failed or is blocked.
+        color: error
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid tone color with contrasting text.
+    tonal:
+      doc: Raised surface with a tone-colored border at the start edge. The default.
+    outlined:
+      doc: Transparent with a tone-colored border.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Compact box with caption sized message.
+      px: 36
+      gap: 6
+      pad: 8
+      icon: 16
+      role: caption
+    medium:
+      doc: Standard box with the message in the label role. The default.
+      px: 48
+      gap: 8
+      pad: 12
+      icon: 24
+      role: label
+events:
+  action:
+    doc: Raised when the operator taps the text action. The alert stays visible.
+  close:
+    doc: Raised when the operator taps the close control, after the alert has been hidden.
+state:
+  dismissed:
+    scope: screen
+    default: false
+    key: "{{dismiss_key|auto}}"
+    doc: True after the operator closed the alert. The alert hides itself while it is true.
+parts:
+  root:
+    doc: The box that holds the icon, the texts and the controls.
+    defaults: {background: raised, radius: control, border_color: "{{tone_color}}", border_width: thin}
+    variants:
+      filled: {background: "{{tone_color}}", border_width: 0}
+      tonal: {background: raised, border_color: "{{tone_color}}", border_width: thin}
+      outlined: {background: transparent, border_color: "{{tone_color}}", border_width: thin}
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: "{{tone_color}}"}
+    variants:
+      filled: {foreground: on_accent}
+  body:
+    doc: The column that holds the title, the message and the action.
+  title:
+    doc: The bold first line.
+    defaults: {foreground: "{{tone_color}}", text_role: section}
+    variants:
+      filled: {foreground: on_accent}
+  message:
+    doc: The message text.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+  action:
+    doc: The text action button.
+    defaults: {foreground: "{{tone_color}}", background: transparent, text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+  close:
+    doc: The close button showing a multiplication sign.
+    defaults: {foreground: "{{tone_color}}", background: transparent, text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+a11y:
+  role: alert
+  keyboard: The action and the close control are focusable and activate with Enter or Select; the message itself is skipped by focus.
+panels:
+  round: Keep the alert inside the safe square and the message under about 40 characters per line; use size small near the top or bottom of the circle.
+  small: Use size small with a title-less message; the action button then sits beside the text instead of under it.
+expand:
+  kind: container
+  part: root
+  bindings: {visible: "!{{state.dismissed}}"}
+  layout:
+    direction: row
+    align: start
+    gap: "{{size_gap}}"
+    min_height: "{{size_px}}"
+    padding: "{{size_pad}}"
+  children:
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: "{{size_icon}}", height: "{{size_icon}}", shrink: 0}
+    - kind: container
+      part: body
+      layout: {direction: column, gap: 2, grow: 1, basis: 0}
+      children:
+        - kind: text
+          part: title
+          if: "{{title}} != unset"
+          text: "{{title}}"
+          wrap: word
+          max_lines: 2
+          overflow: ellipsis
+        - kind: text
+          part: message
+          text: "{{text}}"
+          wrap: word
+          max_lines: 6
+          overflow: ellipsis
+        - kind: button
+          part: action
+          if: "{{action_text}} != unset"
+          text: "{{action_text}}"
+          layout: {shrink: 0}
+          events:
+            activate:
+              - {emit: action}
+    - kind: button
+      part: close
+      if: "{{closable}} == true"
+      text: "×"
+      a11y: {label: Dismiss}
+      layout: {shrink: 0}
+      events:
+        activate:
+          - {emit: close}
+          - {kind: set_state, scope: "{{state.dismissed.scope}}", key: "{{state.dismissed.key}}", value: true}
+example:
+  caption: A plain information alert, and a closable warning with a title, an icon and a Details action.
+  minimal:
+    id: info_alert
+    kind: alert
+    text: Firmware 1.1.6 is available.
+  complete:
+    id: door_alert
+    kind: alert
+    tone: warning
+    variant: tonal
+    size: medium
+    title: Door open
+    icon: icons/alert-triangle.png
+    action_text: Details
+    closable: true
+    bindings:
+      text: 'session.door_message ?? "Close the door to unlock the spindle."'
+    events:
+      action:
+        - {kind: set_state, scope: session, key: door_details, value: true}
+      close:
+        - {kind: set_state, scope: session, key: door_alert_closed, value: true}

@@ -1,0 +1,139 @@
+kind: speed_dial
+shots:
+  - id: closed_job_light
+    title: Closed dial in the bottom right corner
+    caption: The closed dial shows only its main button in the bottom right corner, and the job list above it stays fully usable.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - {id: job_heading, kind: text, text: Job queue, wrap: none, layout: {shrink: 0}}
+      - {id: job_note, kind: text, text: Three files are waiting, layout: {shrink: 0}}
+      - id: add_dial
+        kind: speed_dial
+        label: Add
+        icon: icons/tools.png
+        items:
+          - {key: point, text: Probe point, icon: icons/focus-2.png}
+          - {key: note, text: Note, icon: icons/file.png}
+          - {key: macro, text: Macro, icon: icons/player-play.png}
+  - id: open_up_cyber
+    title: Open dial with labels fanning upward
+    caption: With direction up the actions stack above the main button, the last action sits next to it, and each small button has its label printed beside it.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 420, shape: rect}
+    content:
+      - {id: up_heading, kind: text, text: Quick actions, wrap: none, layout: {shrink: 0}}
+      - id: up_dial
+        kind: speed_dial
+        label: Add
+        icon: icons/tools.png
+        open: true
+        direction: up
+        corner: bottom_end
+        items:
+          - {key: point, text: Probe point, icon: icons/focus-2.png}
+          - {key: note, text: Note, icon: icons/file.png}
+          - {key: tool, text: Tool change, icon: icons/tools.png}
+          - {key: home, text: Home all, icon: icons/home.png}
+  - id: job_row_material
+    title: Row of job actions to the right of the main button
+    caption: A speed dial opened in the start corner with direction end shows a row of icons without labels, and a disabled action is greyed out.
+    theme: material-dark
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - {id: row_status, kind: text, text: Connected to the controller, wrap: none, layout: {shrink: 0}}
+      - id: job_dial
+        kind: speed_dial
+        label: Job
+        icon: icons/player-play.png
+        variant: tonal
+        tone: success
+        size: large
+        corner: bottom_start
+        direction: end
+        show_labels: false
+        open: true
+        items:
+          - {key: start, text: Start, icon: icons/player-play.png}
+          - {key: pause, text: Pause, icon: icons/player-pause.png}
+          - {key: stop, text: Stop, icon: icons/player-stop.png, enabled: false}
+  - id: round_bottom_blueprint
+    title: Closed dial at the bottom center of a round panel
+    caption: On a round panel the dial sits at the bottom center, where its main button stays inside the safe circle; it is closed here.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: round_title, kind: text, text: Probe, wrap: none, layout: {shrink: 0}}
+      - id: round_dial
+        kind: speed_dial
+        label: Add
+        icon: icons/tools.png
+        corner: bottom_center
+        direction: up
+        size: small
+        items:
+          - {key: point, text: Point, icon: icons/focus-2.png}
+          - {key: note, text: Note, icon: icons/file.png}
+          - {key: macro, text: Macro, icon: icons/player-play.png}
+  - id: job_card_tap_open
+    title: Dial floating over a job card, opened by a tap
+    caption: The dial floats in the corner over a card with a heading, progress, a toggle and buttons; after the tap on the main button the actions unfold above it while the card stays visible.
+    theme: light
+    viewport: {width: 420, height: 460, shape: rect}
+    content:
+      - {id: card_heading, kind: text, text: Surface probing, wrap: none, layout: {shrink: 0}}
+      - id: probe_card
+        kind: card
+        title: Probe run
+        subtitle: bed_grid.nc
+        variant: outlined
+        padding: medium
+        layout: {shrink: 0}
+        children:
+          - {id: probe_bar, kind: job_progress, label: Probing, percent: 55, job_state: running, a11y: {label: Probe progress}}
+          - {id: probe_auto, kind: switch, label: Retract between points, value: true}
+          - {id: probe_pause, kind: button, text: Pause}
+      - id: tap_dial
+        kind: speed_dial
+        label: Add
+        icon: icons/tools.png
+        direction: up
+        corner: bottom_end
+        bind: tap_pick
+        items:
+          - {key: point, text: Probe point, icon: icons/focus-2.png}
+          - {key: note, text: Note, icon: icons/file.png}
+          - {key: macro, text: Macro, icon: icons/player-play.png}
+    after:
+      - {tap: tap_dial}
+  - id: pick_action_blueprint
+    title: Picking an action next to a toolbar
+    caption: A small dial in the top right sits beside a toolbar and switch; the tap on the main button opens it downward with labels, and the tool actions appear under the card heading area.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 380, shape: rect}
+    content:
+      - {id: tb_heading, kind: text, text: Tool setup, wrap: none, layout: {shrink: 0}}
+      - id: tb_card
+        kind: card
+        title: Spindle
+        variant: filled
+        padding: medium
+        layout: {shrink: 0}
+        children:
+          - {id: tb_light, kind: switch, label: Work light}
+          - {id: tb_reset, kind: button, text: Reset}
+      - id: pick_dial
+        kind: speed_dial
+        label: Tools
+        icon: icons/tools.png
+        direction: down
+        corner: top_end
+        size: small
+        variant: tonal
+        tone: warning
+        bind: pick_choice
+        items:
+          - {key: change, text: Tool change, icon: icons/tools.png}
+          - {key: home, text: Home all, icon: icons/home.png}
+    after:
+      - {tap: pick_dial}

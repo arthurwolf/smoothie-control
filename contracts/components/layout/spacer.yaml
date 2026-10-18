@@ -1,0 +1,56 @@
+kind: spacer
+title: Spacer
+category: layout
+summary: Invisible empty space that either has a fixed length or soaks up the free room between neighbors.
+description: >-
+  A spacer pushes things apart. With only grow it takes whatever room is left in its row or column, which sends the
+  following sibling to the far end, the usual way to put a button at the right of a toolbar. With a length it
+  reserves exactly that much room, which is how you add one-off space between two blocks. A spacer draws nothing
+  and cannot be focused or tapped, so it never gets in the way of a touch.
+keywords: [gap, flex, push, filler, margin, whitespace, space between]
+props:
+  length:
+    type: length
+    default: auto
+    doc: Fixed size along the parent axis, as pixels or a percent object. auto lets grow decide.
+  grow:
+    type: integer
+    default: 1
+    min: 0
+    max: 8
+    doc: Share of the free space the spacer takes. 0 together with a length makes a fixed gap.
+  min_length:
+    type: integer
+    default: 0
+    min: 0
+    max: 400
+    doc: Smallest size in pixels, so a growing spacer never collapses to nothing on a crowded line.
+parts:
+  root:
+    doc: The invisible box.
+    defaults: {background: transparent, border_width: 0}
+a11y:
+  role: none
+panels:
+  round: Inside a row near the rim use a fixed length so the content stays inside the safe circle.
+  small: A growing spacer is cheaper than nested containers; use it in app bars and footers.
+expand:
+  kind: container
+  part: root
+  layout:
+    basis: "{{length}}"
+    grow: "{{grow}}"
+    shrink: 1
+    min_width: "{{min_length}}"
+    min_height: "{{min_length}}"
+example:
+  caption: A growing spacer that pushes a button right, and a fixed 24 px gap.
+  minimal:
+    id: fill
+    kind: spacer
+  complete:
+    id: gap24
+    kind: spacer
+    length: 24
+    grow: 0
+    min_length: 8

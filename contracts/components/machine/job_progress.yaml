@@ -1,0 +1,154 @@
+kind: job_progress
+title: Job progress
+category: machine
+summary: A progress bar with the percentage, the job state and the file name of the running job.
+description: >-
+  A job progress bar shows how far the file that the machine is running has come. The bar and the percentage come from
+  percent when you bind it, otherwise from the percentage the machine reports (machine.job.percent), and as a last
+  resort from the bytes the machine has consumed so far divided by total_bytes. When the machine reports neither a
+  percentage nor a file size, give total_bytes from your file list or set percent yourself; without any of them the
+  bar stays empty and the text reads two dashes, never zero. Under the bar are the job
+  state (running, paused, idle) and the file path from the machine; the bar turns to the warning color while the job is
+  paused and to the success color at 100 percent. The widget only reads. Use a print status for the temperature and layer
+  summary of a 3D print and a time remaining for the countdown.
+keywords: [job, progress, percent, file, bar, running, paused, print, cnc, sd, status]
+props:
+  label:
+    type: text
+    default: Job
+    max_length: 20
+    doc: Title shown at the left of the header. Also the accessible name of the bar.
+  percent:
+    type: number
+    bindable: true
+    doc: Completed share of the job from 0 to 100. Bind it when the host knows it better than the machine does. When it is not bound, the machine's own percentage (machine.job.percent) is used, and while the machine reports none the bar is computed from its bytes done and total_bytes.
+  total_bytes:
+    type: number
+    bindable: true
+    doc: Size of the running file in bytes. Needed to turn the machine's bytes done (machine.job.progress.value) into a percentage when percent is not bound.
+  job_state:
+    type: string
+    bindable: true
+    doc: Job state text shown under the bar. When it is not bound the panel reads machine.job.state and shows idle if the machine reports nothing.
+  file:
+    type: string
+    bindable: true
+    doc: File name or path shown under the bar. When it is not bound the panel reads machine.job.path. Leave both empty to hide it.
+  show_file:
+    type: boolean
+    default: true
+    doc: Whether the file line is shown. Turn it off on narrow or round panels.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the bar while the job runs.
+    values: [accent, info, success]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: A 8 px bar and caption text for dense panels.
+      px: 8
+      role: caption
+    medium:
+      doc: A 14 px bar and label text. The default.
+      px: 14
+      role: label
+parts:
+  root:
+    doc: The column that holds the header, the bar and the footer.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  header:
+    doc: The row with the title and the percentage.
+  title:
+    doc: The title text.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  percent:
+    doc: The percentage text, or two dashes while it is not known.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  bar:
+    doc: The canvas that draws the bar.
+  track:
+    doc: The empty bar behind the fill.
+    defaults: {foreground: border}
+  fill:
+    doc: The filled part of the bar while the job runs.
+    defaults: {foreground: "{{tone}}"}
+  fill_paused:
+    doc: The filled part of the bar while the job is paused.
+    defaults: {foreground: warning}
+  fill_done:
+    doc: The filled part of the bar at 100 percent.
+    defaults: {foreground: success}
+  footer:
+    doc: The row with the state and the file name.
+  state:
+    doc: The job state text.
+    defaults: {foreground: muted, text_role: caption}
+  file:
+    doc: The file name text.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: progressbar
+  label_from: label
+panels:
+  round: Use size small, show_file false and a narrow column inside the safe square.
+  small: Use size small; the state stays under the bar and the file line can be dropped.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 4, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: title
+          text: "{{label}}"
+        - kind: text
+          part: percent
+          text: "--"
+          bindings:
+            text: "(({{percent}}) ?? machine.job.percent.value ?? ((({{total_bytes}}) ?? 0) > 0 ? clamp((machine.job.progress.value ?? 0) * 100 / {{total_bytes}}, 0, 100) : null)) == null ? '--' : concat(fmt(clamp(({{percent}}) ?? machine.job.percent.value ?? ((machine.job.progress.value ?? 0) * 100 / ({{total_bytes}} ?? 1)), 0, 100), 0), '%')"
+    - kind: canvas
+      part: bar
+      a11y: {label: Job progress}
+      layout: {height: "{{size_px}}", shrink: 0}
+      draw:
+        - {kind: rounded_rect, x: 0, y: 0, width: "=w", height: "=h", radius: "=h / 2", color: "part:track"}
+        - {kind: rounded_rect, if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) != 'paused') && (({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) < 100", x: 0, y: 0, width: "=max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) / 100, 0, 1))", height: "=h", radius: "=h / 2", color: "part:fill"}
+        - {kind: rounded_rect, if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) == 'paused') && (({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) < 100", x: 0, y: 0, width: "=max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) / 100, 0, 1))", height: "=h", radius: "=h / 2", color: "part:fill_paused"}
+        - {kind: rounded_rect, if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) >= 100", x: 0, y: 0, width: "=w", height: "=h", radius: "=h / 2", color: "part:fill_done"}
+    - kind: container
+      part: footer
+      layout: {direction: row, align: center, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: state
+          text: idle
+          bindings:
+            text: "({{job_state}}) ?? (machine.job.state ?? 'idle')"
+        - kind: text
+          part: file
+          text: ""
+          layout: {shrink: 1}
+          bindings:
+            text: "({{file}}) ?? (machine.job.path ?? '')"
+            visible: "{{show_file}} == true"
+example:
+  caption: A progress bar that reads the machine and waits for a file size, and a small bar driven by a session percentage and file name.
+  minimal:
+    id: job
+    kind: job_progress
+  complete:
+    id: print_job
+    kind: job_progress
+    label: Printing
+    size: small
+    tone: info
+    total_bytes: 2000000
+    bindings:
+      percent: "session.job_percent ?? 42"
+      job_state: "session.job_state ?? 'running'"
+      file: "session.job_file ?? 'gcode/benchy.gcode'"

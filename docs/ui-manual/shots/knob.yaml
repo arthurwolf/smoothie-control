@@ -1,0 +1,78 @@
+kind: knob
+shots:
+  - id: sizes_light
+    title: The three knob sizes
+    caption: Small is for dense panels, medium is the default finger-sized dial, and large is the main control of a screen; each one shows its value under the dial.
+    theme: light
+    viewport: {width: 420, height: 210, shape: rect}
+    content:
+      - {id: k_small, kind: knob, label: Feed, size: small, initial: 40, unit: "%", a11y: {label: Small knob}}
+      - {id: k_medium, kind: knob, label: Spindle, size: medium, initial: 60, unit: "%", a11y: {label: Medium knob}}
+      - {id: k_large, kind: knob, label: Power, size: large, initial: 75, unit: "%", a11y: {label: Large knob}}
+  - id: variants_material
+    title: Filled, tonal and outlined dials with ticks
+    caption: The tonal variant draws a thicker arc that reads from further away, and the outlined variant draws a hollow dial; ticks mark five equal steps around the sweep.
+    theme: material-dark
+    viewport: {width: 420, height: 230, shape: rect}
+    content:
+      - {id: v_filled, kind: knob, label: Filled, variant: filled, initial: 30, ticks: 5, unit: "%", a11y: {label: Filled knob}}
+      - {id: v_tonal, kind: knob, label: Tonal, variant: tonal, tone: success, initial: 55, ticks: 5, unit: "%", a11y: {label: Tonal knob}}
+      - {id: v_outlined, kind: knob, label: Outlined, variant: outlined, tone: warning, initial: 80, ticks: 5, unit: "%", a11y: {label: Outlined knob}}
+  - id: round_blueprint
+    title: A medium dial in a round panel
+    caption: On a round panel the medium knob sits in the centre with a short label, because the text line near the bottom of the circle is narrow.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 260, shape: round}
+    container: {direction: column, align: center, justify: center, padding: 0, gap: 0}
+    content:
+      - {id: round_speed, kind: knob, label: Speed, size: medium, initial: 50, min: 0, max: 100, step: 5, unit: "%", a11y: {label: Round speed knob}}
+  - id: panel_context_cyber
+    title: Spindle control beside its readouts on a portrait panel
+    caption: The knob takes the accent color under the panel title, and its bound value is read by the text line below, so the operator sees the setting and its unit together.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 380, shape: rect}
+    state_defaults:
+      spindle_pct: 100
+    content:
+      - {id: panel_title, kind: text, text: Spindle, layout: {shrink: 0}, wrap: none}
+      - {id: spindle_knob, kind: knob, label: Spindle, size: large, tone: accent, min: 50, max: 150, step: 5, initial: 100, ticks: 5, unit: "%", bind: spindle_pct, decimals: 0, a11y: {label: Spindle override}}
+      - {id: spindle_readout, kind: text, text: "Override set", layout: {shrink: 0}, wrap: none}
+    after:
+      - {focus: spindle_knob}
+      - {adjust: 2}
+  - id: laser_card_material
+    title: Laser power knob in a card with a switch and buttons
+    caption: Inside a card, the tonal warning knob sets laser power, a switch arms the laser, and the action buttons set preset values. Tapping the 80 % button turns the dial to 80.
+    theme: material-dark
+    viewport: {width: 460, height: 400, shape: rect}
+    state_defaults:
+      laser_power: 40
+    content:
+      - id: laser_card
+        kind: card
+        title: Laser
+        subtitle: Power and arming
+        variant: outlined
+        padding: medium
+        children:
+          - {id: laser_armed, kind: switch, label: Armed}
+          - {id: laser_knob, kind: knob, label: Power, size: medium, variant: tonal, tone: warning, min: 0, max: 100, step: 5, initial: 40, ticks: 4, unit: "%", bind: laser_power, a11y: {label: Laser power}}
+        actions:
+          - {id: laser_low, kind: button, text: "20 %", events: {activate: [{kind: set_state, scope: session, key: laser_power, value: 20}]}}
+          - {id: laser_high, kind: button, text: "80 %", events: {activate: [{kind: set_state, scope: session, key: laser_power, value: 80}]}}
+    after:
+      - {tap: laser_high}
+  - id: toolbar_outlined_light
+    title: Two outlined dials under a heading and progress steps
+    caption: Two small outlined knobs share a row with decimals and units, below a heading and a step indicator, so each tuning value is read at a glance.
+    theme: light
+    viewport: {width: 440, height: 300, shape: rect}
+    content:
+      - {id: tune_heading, kind: label, text: Tuning, layout: {shrink: 0}}
+      - {id: tune_steps, kind: progress_steps, variant: filled, size: medium, labels: [Heat, Tune, Run], current: 1, a11y: {label: "Phases: Heat, Tune, Run"}, layout: {shrink: 0}}
+      - id: tune_row
+        kind: container
+        layout: {direction: row, gap: 12, shrink: 0}
+        children:
+          - {id: tune_gain, kind: knob, label: Gain, size: small, variant: outlined, min: 0, max: 2, step: 0.1, initial: 1, decimals: 1, unit: " x", a11y: {label: Gain}}
+          - {id: tune_offset, kind: knob, label: Offset, size: small, variant: outlined, tone: success, min: -5, max: 5, step: 0.5, initial: 1.5, decimals: 1, unit: " mm", a11y: {label: Offset}}

@@ -1,0 +1,121 @@
+kind: fieldset
+title: Fieldset
+category: layout
+summary: A bordered group of related form controls with a legend, a help line, an error line and a disabled state.
+description: >-
+  A fieldset groups the controls that belong to one decision, such as the three numbers of a probe offset or the
+  radio buttons of a unit choice. It draws an outlined box with the legend above the controls, an optional help text
+  under them, and an error text in the error color when validation fails. Setting disabled greys the legend and turns
+  the controls inside it off in one place. The error and disabled props can be bound so that validation logic in a
+  plugin or a binding expression drives them. Use a section for a plain titled group without a box.
+keywords: [form group, legend, validation, field group, group box, inputs]
+props:
+  legend:
+    type: text
+    required: true
+    max_length: 60
+    doc: Caption of the group. It is also the accessible name, so it is fixed when the screen is decoded.
+  help:
+    type: text
+    bindable: true
+    max_length: 160
+    doc: Explanatory line under the controls, in muted color. Bind it to show a live hint.
+  error_text:
+    type: text
+    bindable: true
+    max_length: 160
+    doc: Validation message under the controls, in the error color. While it is set the border also turns to the error color.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the legend is dimmed and the controls inside stop reacting to touch and the encoder.
+  gap:
+    type: enum
+    default: medium
+    doc: Space between the controls in the group.
+    values:
+      small:
+        doc: Tight spacing for small panels.
+        px: 4
+      medium:
+        doc: Default spacing.
+        px: 8
+      large:
+        doc: Roomy spacing for desktop sizes.
+        px: 12
+slots:
+  children:
+    doc: The controls of the group, placed between the legend and the help text.
+    max_items: 16
+variants:
+  default: outlined
+  values:
+    outlined:
+      doc: Transparent with a thin border. The default.
+    filled:
+      doc: Solid surface color without border.
+    plain:
+      doc: No surface and no border; only the legend and the spacing remain.
+parts:
+  root:
+    doc: The box that holds the legend, the controls and the messages.
+    defaults: {background: transparent, border_color: border, border_width: thin, radius: control}
+    variants:
+      outlined: {background: transparent, border_width: thin}
+      filled: {background: surface, border_width: 0}
+      plain: {background: transparent, border_width: 0}
+  legend:
+    doc: The caption text.
+    defaults: {foreground: foreground, text_role: label}
+  help:
+    doc: The explanatory line.
+    defaults: {foreground: muted, text_role: caption}
+  error:
+    doc: The validation message.
+    defaults: {foreground: error, text_role: caption}
+a11y:
+  role: group
+  label_from: legend
+panels:
+  round: Keep the group narrow enough to sit inside the safe circle and put the help text on a single short line.
+  small: Use gap small and leave out the help text when the legend already explains the group.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: "{{gap_px}}", padding: 8, align: stretch}
+  children:
+    - kind: text
+      part: legend
+      text: "{{legend}}"
+    - slot: children
+    - kind: text
+      part: help
+      if: "{{help}} != unset"
+      text: "{{help}}"
+    - kind: text
+      part: error
+      if: "{{error_text}} != unset"
+      text: "{{error_text}}"
+example:
+  caption: A plain group with two labels, and a disabled group with help text and a live validation message.
+  minimal:
+    id: offsets
+    kind: fieldset
+    legend: Probe offset
+    children:
+      - {id: offsets_x, kind: label, text: X 0.0 mm}
+  complete:
+    id: limits
+    kind: fieldset
+    legend: Travel limits
+    variant: filled
+    gap: small
+    help: Soft limits stop motion before the end stops.
+    bindings:
+      error_text: 'session.limit_error ?? ""'
+      disabled: "session.limits_locked ?? false"
+    children:
+      - {id: limits_x, kind: label, text: X max 220 mm}
+      - {id: limits_y, kind: label, text: Y max 220 mm}

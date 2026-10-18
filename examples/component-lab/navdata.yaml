@@ -1,0 +1,222 @@
+# Component lab, screen 1 of 2: the navigation components of the library (tabs, accordion, stepper, breadcrumbs, pagination, carousel,
+# timeline, tree view, wizard, page indicator) composed into one working screen. The page indicator follows the carousel.
+# Screen 2 (navdata-2.yaml) composes the data components.
+schema_version: "0.1"
+id: navigation_lab
+initial_focus: printer_tabs.tab.0
+state_defaults:
+  quick_start_slide: 1
+root:
+  id: root
+  kind: container
+  layout: {direction: column}
+  children:
+    - id: navigation_lab_bar
+      kind: app_bar
+      title: Navigation lab
+      variant: tonal
+      size: small
+      a11y: {label: Navigation lab bar}
+    - id: navigation_lab_scroll
+      kind: scroll_area
+      gap: small
+      padding: 4
+      a11y: {label: Navigation lab content}
+      children:
+        - {id: lab_tabs_title, kind: label, text: Tabs, role: caption}
+        - id: printer_tabs
+          kind: tabs
+          variant: filled
+          size: medium
+          select_key: printer_tab
+          initial: temps
+          distribution: fill
+          items:
+            - {key: status, text: Status}
+            - {key: temps, text: Temps}
+            - {key: motion, text: Motion}
+          events:
+            select:
+              - {kind: set_state, scope: session, key: last_tab_change, value: true}
+          a11y: {label: Printer views}
+          panel_1:
+            - {id: printer_tabs_status, kind: label, text: Idle}
+          panel_2:
+            - id: printer_tabs_temps
+              kind: label
+              text: "Hotend 215 °C"
+          panel_3:
+            - {id: printer_tabs_motion, kind: label, text: X 120 Y 80}
+        - {id: lab_accordion_title, kind: label, text: Accordion, role: caption}
+        - id: settings_groups
+          kind: accordion
+          variant: outlined
+          size: medium
+          multiple: true
+          initial: none
+          select_key: settings_open
+          items:
+            - {key: motion, text: Motion}
+            - {key: heat, text: Heating}
+            - {key: net, text: Network, enabled: false}
+          events:
+            toggle:
+              - {kind: set_state, scope: session, key: settings_toggled, value: true}
+          a11y: {label: Settings groups}
+          panel_1:
+            - id: settings_groups_motion
+              kind: label
+              text: "Speed 120 mm/s"
+          panel_2:
+            - {id: settings_groups_heat, kind: label, text: Bed 60 C}
+          panel_3:
+            - {id: settings_groups_net, kind: label, text: Ethernet}
+        - {id: lab_stepper_title, kind: label, text: Stepper, role: caption}
+        - id: job_setup
+          kind: stepper
+          variant: tonal
+          size: medium
+          labels: [Heat, Home, Probe, Print]
+          select_key: job_setup_step
+          initial: 1
+          failed: false
+          locked: false
+          show_numbers: true
+          show_labels: true
+          orientation: horizontal
+          events:
+            select:
+              - {kind: set_state, scope: session, key: setup_step_changed, value: true}
+          a11y:
+            label: "Job setup: Heat, Home, Probe, Print"
+        - {id: lab_breadcrumbs_title, kind: label, text: Breadcrumbs, role: caption}
+        - id: file_path
+          kind: breadcrumbs
+          variant: pill
+          size: medium
+          separator: slash
+          select_key: file_path_level
+          items:
+            - SD
+            - Projects
+            - Benchy
+            - ""
+            - ""
+            - ""
+          events:
+            select:
+              - {kind: set_state, scope: session, key: file_path_changed, value: true}
+          a11y: {label: Folder path}
+        - {id: lab_pagination_title, kind: label, text: Pagination, role: caption}
+        - id: file_pages
+          kind: pagination
+          variant: compact
+          size: medium
+          pages: 12
+          initial: 3
+          select_key: file_page
+          events:
+            change:
+              - {kind: set_state, scope: session, key: file_page_changed, value: true}
+          a11y: {label: Pages of files}
+        - id: lab_carousel_title
+          kind: label
+          text: "Carousel (page indicator follows it)"
+          role: caption
+        - id: quick_start
+          kind: carousel
+          variant: framed
+          size: medium
+          count: 4
+          loop: true
+          initial: 1
+          select_key: quick_start_slide
+          events:
+            change:
+              - {kind: set_state, scope: session, key: quick_start_changed, value: true}
+          a11y: {label: Quick start cards}
+          slide_1:
+            - {id: quick_start_a, kind: label, text: Level the bed}
+          slide_2:
+            - {id: quick_start_b, kind: label, text: Heat the nozzle}
+          slide_3:
+            - {id: quick_start_c, kind: label, text: Load the filament}
+          slide_4:
+            - {id: quick_start_d, kind: label, text: Start the print}
+        - {id: lab_timeline_title, kind: label, text: Timeline, role: caption}
+        - id: job_timeline
+          kind: timeline
+          variant: cards
+          size: medium
+          current: 2
+          selectable: true
+          select_key: job_timeline_pick
+          items:
+            - key: "10:02"
+              text: Heat bed
+              value: "60 C reached"
+            - key: "10:09"
+              text: Home axes
+            - key: "10:11"
+              text: Printing
+              value: Layer 12 of 240
+            - key: "12:40"
+              text: Cool down
+          events:
+            select:
+              - {kind: set_state, scope: session, key: job_timeline_picked, value: true}
+          a11y: {label: Print job timeline}
+        - {id: lab_tree_view_title, kind: label, text: Tree view, role: caption}
+        - id: sd_tree
+          kind: tree_view
+          variant: lines
+          size: small
+          initial: expanded
+          select_key: sd_tree_file
+          nodes:
+            - {key: gcode, text: gcode, branch: true}
+            - {key: toys, text: toys, depth: 1, parent: 0, branch: true}
+            - {key: benchy, text: benchy.gcode, depth: 2, parent: 1, root: 0}
+            - {key: cube, text: cube.gcode, depth: 2, parent: 1, root: 0}
+            - {key: parts, text: parts.gcode, depth: 1, parent: 0}
+            - {key: config, text: config.txt}
+          events:
+            toggle:
+              - {kind: set_state, scope: session, key: sd_tree_toggled, value: true}
+            select:
+              - {kind: set_state, scope: session, key: sd_tree_picked, value: true}
+          a11y: {label: SD card}
+        - {id: lab_wizard_title, kind: label, text: Wizard, role: caption}
+        - id: job_wizard
+          kind: wizard
+          variant: tonal
+          size: medium
+          labels: [Heat, Home, Probe, Print]
+          select_key: job_wizard_step
+          initial: 0
+          back_text: Back
+          next_text: Next
+          finish_text: Start
+          events:
+            next:
+              - {kind: set_state, scope: session, key: wizard_last, value: next}
+            finish:
+              - {kind: set_state, scope: session, key: wizard_last, value: finish}
+          a11y: {label: Job setup assistant}
+          step_1:
+            - {id: job_wizard_s1, kind: label, text: Heat the bed and hotend}
+          step_2:
+            - {id: job_wizard_s2, kind: label, text: Home all axes}
+          step_3:
+            - {id: job_wizard_s3, kind: label, text: Probe the bed}
+          step_4:
+            - {id: job_wizard_s4, kind: label, text: Ready to print}
+        - {id: lab_page_indicator_title, kind: label, text: Page indicator, role: caption}
+        - id: side_dots
+          kind: page_indicator
+          variant: pills
+          size: medium
+          orientation: vertical
+          count: 4
+          a11y: {label: Page 4 of 7}
+          bindings: {current: screen.quick_start_slide}

@@ -1,0 +1,126 @@
+kind: door_status
+title: Door status
+category: machine
+summary: A lamp and word that show whether the enclosure door or lid is closed, open or locked.
+description: >-
+  A door status shows the state of the enclosure door of a laser, mill or printer panel: a green lamp with the word
+  Closed, a red lamp with the word Open when the door is open (or amber when open_is_alarm is off), and a green lamp
+  with Locked while an interlock holds the door shut. A hollow ring and the word Unknown mean the machine reports
+  nothing, which must never be read as closed. Door defaults to the door state in the machine snapshot (machine.door, reported by the host
+  platform); bind it to your own door input or interlock state, which is also the only way to show Locked. The widget only reads and never stops anything by itself; a
+  door that opens during a job must be handled by the controller's own interlock. Use a laser test fire for interlock-guarded
+  firing.
+keywords: [door, lid, enclosure, interlock, cover, guard, safety, status, laser]
+props:
+  label:
+    type: text
+    default: Door
+    max_length: 20
+    doc: Name shown next to the lamp. Also the accessible name of the indicator.
+  door:
+    type: string
+    bindable: true
+    doc: State of the door, one of closed, open or locked. While it is not bound the machine's door state (machine.door, open or closed) is used; with neither the lamp is a hollow ring and the word reads Unknown.
+  open_is_alarm:
+    type: boolean
+    default: true
+    doc: Whether an open door is shown in the error color. Turn it off for doors that are allowed to be open, which then show the warning color.
+  note:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 40
+    doc: Optional second line, for example the name of the interlock. Leave it empty to hide it.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: A 14 px lamp and caption text for dense panels.
+      px: 14
+      role: caption
+    medium:
+      doc: An 18 px lamp and label text. The default.
+      px: 18
+      role: label
+parts:
+  root:
+    doc: The column that holds the indicator row and the detail line.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  row:
+    doc: The row with the lamp, the name and the status text.
+  lamp:
+    doc: The canvas that draws the lamp.
+  lamp_ok:
+    doc: The filled lamp when everything is fine.
+    defaults: {foreground: success}
+  lamp_warn:
+    doc: The filled lamp when attention is needed.
+    defaults: {foreground: warning}
+  lamp_bad:
+    doc: The filled lamp when something is wrong.
+    defaults: {foreground: error}
+  lamp_unknown:
+    doc: The hollow ring when the state is not known, so a missing report is never shown as fine.
+    defaults: {foreground: muted}
+  title:
+    doc: The name of the indicator.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  status:
+    doc: The status text next to the name.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  detail:
+    doc: The second line with the extra detail; it is hidden while it is empty.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: status
+  label_from: label
+panels:
+  round: Use size small; the lamp and text stay on one row inside the safe square.
+  small: Use size small and drop the detail line when the title is long.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 4, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: row
+      layout: {direction: row, align: center, gap: 8}
+      children:
+        - kind: canvas
+          part: lamp
+          a11y: {label: Indicator lamp}
+          layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+          draw:
+            - {kind: circle, if: "=((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) == 'ok'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_ok"}
+            - {kind: circle, if: "=((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) == 'warn'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_warn"}
+            - {kind: circle, if: "=((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) == 'bad'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_bad"}
+            - {kind: ring, if: "=((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) != 'ok' && ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) != 'warn' && ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) != 'bad'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", thickness: 2, color: "part:lamp_unknown"}
+        - kind: text
+          part: title
+          text: "{{label}}"
+          layout: {grow: 1, basis: 0}
+        - kind: text
+          part: status
+          text: "--"
+          bindings:
+            text: "(((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' ? 'Closed' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? 'Open' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'Locked' : 'Unknown'))"
+    - kind: text
+      part: detail
+      text: ""
+      bindings:
+        text: "({{note}}) ?? ''"
+        visible: "(({{note}}) ?? '') != ''"
+example:
+  caption: A door indicator with no data, and a small one bound to a session value with an interlock note.
+  minimal:
+    id: door
+    kind: door_status
+  complete:
+    id: lid
+    kind: door_status
+    label: Lid
+    open_is_alarm: false
+    note: Laser interlock
+    size: small
+    bindings:
+      door: "session.door ?? 'closed'"

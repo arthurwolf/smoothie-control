@@ -1,0 +1,40 @@
+kind: breadcrumbs
+shots:
+  - id: plain_chevron
+    title: Two-level trail in the plain style
+    caption: The last segment is the current place in strong text with no link, and the earlier segment is an accent link back up.
+    theme: light
+    viewport: {width: 360, height: 150, shape: rect}
+    content:
+      - {id: crumbs_plain, kind: breadcrumbs, size: large, items: [Files, Benchy], a11y: {label: Location}}
+      - {id: plain_title, kind: label, text: Benchy.gcode}
+      - {id: plain_meta, kind: label, text: "42 minutes, 3.1 m of filament"}
+  - id: pill_slash_deep
+    title: Deep file path in the pill style
+    caption: Six levels with the slash separator show a long folder path; the pill style makes each link an obvious touch target, and the empty entries stay hidden.
+    theme: cyberpunk-dark
+    viewport: {width: 560, height: 140, shape: rect}
+    state_defaults:
+      file_path_trail: [SD, Projects, Benchy, Profiles, "", ""]
+    content:
+      - {id: crumbs_pill, kind: breadcrumbs, variant: pill, separator: slash, size: medium, items: [SD, Projects, Benchy, Profiles, "", ""], trail_key: file_path_trail, select_key: file_path_level, a11y: {label: Folder path}}
+  - id: small_dot_portrait
+    title: Small dot separator on a portrait panel
+    caption: Small crumbs with the quiet dot separator fit a narrow portrait panel, and the trail sits above the list it describes.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 320, shape: rect}
+    content:
+      - id: portrait_column
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch}
+        children:
+          - {id: portrait_crumbs, kind: breadcrumbs, size: small, separator: dot, items: [Setup, Motion, Axes], a11y: {label: Location}}
+          - {id: portrait_list_item, kind: label, text: X steps per mm 80}
+          - {id: portrait_list_item_b, kind: label, text: Y steps per mm 80}
+  - id: large_round_trail
+    title: Large trail on a round panel
+    caption: On a round panel the trail keeps to three short segments inside the safe square, using the large size for gloved taps.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: round_crumbs, kind: breadcrumbs, size: large, items: [Settings, Network, Wi-Fi], a11y: {label: Location}}

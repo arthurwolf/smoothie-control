@@ -1,0 +1,210 @@
+kind: switch
+title: Switch
+category: input
+summary: A sliding on and off switch with a label, for settings that take effect at once.
+description: >-
+  A switch is the touch-panel version of a wall switch: a track with a round thumb that sits at the left when off and
+  at the right when on. Use it for a setting that applies the moment it is flipped, such as "Fan on", "Show
+  millimeters" or "Sound". Tapping anywhere on the row flips the switch, which is easier on a small panel than
+  hitting the thumb. The state lives in a state key so other nodes can read it; bind value instead when the truth
+  lives elsewhere, for example in a machine reading, and update that source from the change event. Use a checkbox in
+  a form that is submitted later, and a toggle_button for a mode in a toolbar.
+keywords: [toggle, on off, setting, boolean, preference, slider switch]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: The text beside the switch. It is also the accessible name, so write it as a complete setting, for example "Cooling fan".
+  value:
+    type: boolean
+    bindable: true
+    doc: Controlled state. When it is set or bound the switch shows this value instead of its own state, and taps raise change without changing what is shown, so update your source from the change event. Leave it out for a self-contained switch.
+  initial:
+    type: boolean
+    default: false
+    doc: State before the operator taps anything, when value is not set.
+  bind:
+    type: state_key
+    doc: State key that stores the on/off state as a boolean. Name it to read the state from other nodes or to set it from actions; the default key is generated from the id.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the track while the switch is on.
+    values:
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: Something is enabled and healthy.
+        color: success
+      warning:
+        doc: A setting that needs care while on.
+        color: warning
+      error:
+        doc: A setting that is risky while on.
+        color: error
+  spacing:
+    type: enum
+    default: comfortable
+    doc: Space between the switch and its label.
+    values:
+      compact:
+        doc: Tight spacing for dense lists.
+        gap: 8
+      comfortable:
+        doc: Standard spacing. The default.
+        gap: 12
+      spacious:
+        doc: Roomy spacing for glove use.
+        gap: 16
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the switch shows its state but ignores input and cannot be focused. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the switch is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid tone-colored track while on and a raised track while off. The default.
+    outlined:
+      doc: Tone-colored track while on and a bordered transparent track while off.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px row with a 36 by 20 px track; for dense forms.
+      px: 32
+      track_w: 36
+      track_h: 20
+      thumb: 14
+    medium:
+      doc: 44 px row with a 48 by 26 px track; a comfortable touch target. The default.
+      px: 44
+      track_w: 48
+      track_h: 26
+      thumb: 20
+    large:
+      doc: 56 px row with a 64 by 34 px track; for primary settings on wide or round panels.
+      px: 56
+      track_w: 64
+      track_h: 34
+      thumb: 26
+events:
+  change:
+    doc: Raised after the operator flipped the switch by tap, key or encoder click. Read the new state from the bind key. Not raised while the switch is disabled or read-only.
+state:
+  on:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: True while the switch is on. Set it from your own actions to flip the switch.
+parts:
+  root:
+    doc: The row that holds the track and the label. It has no look of its own.
+    defaults: {background: transparent}
+  track:
+    doc: The rounded track in its off look.
+    defaults: {background: raised, border_color: border, border_width: thin, radius: 999}
+    variants:
+      filled: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: border, border_width: strong}
+  track_on:
+    doc: The tone-colored track layer that covers the track while the switch is on.
+    defaults: {background: "{{tone_color}}", border_width: 0, radius: 999}
+  lane:
+    doc: The invisible strip that holds the thumb at the left end of the track while the switch is off.
+    defaults: {background: transparent}
+  lane_on:
+    doc: The invisible strip that holds the thumb at the right end of the track while the switch is on.
+    defaults: {background: transparent}
+  thumb:
+    doc: The round knob that moves between the two ends. It is raised while off.
+    defaults: {background: foreground, radius: 999}
+  thumb_on:
+    doc: The round knob while the switch is on; it contrasts with the tone-colored track.
+    defaults: {background: on_accent, radius: 999}
+  label:
+    doc: The setting text.
+    defaults: {foreground: foreground, text_role: body}
+  hit:
+    doc: The transparent button over the whole row that takes the tap and the focus.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: switch
+  label_from: label
+  keyboard: Focusable. Enter, Select or an encoder click flips the state.
+panels:
+  round: Keep switches in a single column inside the safe square; a short label leaves room for the track near the curved rim.
+  small: Use size small for long settings lists; the whole row is the touch target, not only the track.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, gap: "{{spacing_gap}}", min_height: "{{size_px}}", shrink: 0}
+  children:
+    - kind: container
+      part: track
+      layout: {width: "{{size_track_w}}", height: "{{size_track_h}}", shrink: 0}
+      children:
+        - kind: container
+          part: track_on
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          bindings:
+            visible: "(({{value}}) ?? ({{state.on}}) ?? {{initial}}) == true"
+        - kind: container
+          part: lane
+          layout: {position: absolute, left: 3, right: 3, top: 0, bottom: 0, direction: row, justify: start, align: center}
+          bindings:
+            visible: "(({{value}}) ?? ({{state.on}}) ?? {{initial}}) != true"
+          children:
+            - kind: container
+              part: thumb
+              layout: {width: "{{size_thumb}}", height: "{{size_thumb}}", shrink: 0}
+        - kind: container
+          part: lane_on
+          layout: {position: absolute, left: 3, right: 3, top: 0, bottom: 0, direction: row, justify: end, align: center}
+          bindings:
+            visible: "(({{value}}) ?? ({{state.on}}) ?? {{initial}}) == true"
+          children:
+            - kind: container
+              part: thumb_on
+              layout: {width: "{{size_thumb}}", height: "{{size_thumb}}", shrink: 0}
+    - kind: text
+      part: label
+      text: "{{label}}"
+      layout: {grow: 1, shrink: 1}
+    - kind: button
+      part: hit
+      if: "{{readonly}} == false"
+      text: ""
+      a11y: {label: "{{label}}", role: switch}
+      enabled_when: "!({{disabled}})"
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.on.scope}}", key: "{{state.on.key}}", value: {expr: "(({{value}}) ?? ({{state.on}}) ?? {{initial}}) != true"}}
+          - {emit: change}
+example:
+  caption: A plain switch, and a large outlined success switch that starts on and stores its state under a key the screen can read.
+  minimal:
+    id: fan
+    kind: switch
+    label: Cooling fan
+  complete:
+    id: sound_switch
+    kind: switch
+    label: Button sounds
+    variant: outlined
+    tone: success
+    size: large
+    spacing: spacious
+    bind: sound_enabled
+    initial: true
+    events:
+      change:
+        - {kind: set_state, scope: session, key: sound_changed, value: true}

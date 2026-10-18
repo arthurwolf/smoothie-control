@@ -1,0 +1,51 @@
+kind: axis_control
+shots:
+  - id: default_x
+    title: One axis with the default step
+    caption: The X control shows its position, a minus and a plus button for the current step, and a Home row; the position reads two dashes until the machine reports a value.
+    theme: light
+    viewport: {width: 320, height: 240}
+    content:
+      - {id: x_default, kind: axis_control, axis: x, label: X, value: 12.5, a11y: {label: X axis control}}
+  - id: steps_shared
+    title: Confirm a large step on the cyberpunk theme
+    caption: The shared step is 50, above the confirm limit of 10, so the plus button reads +50 and its first press only arms it; the second press reads Confirm +50 and moves the axis.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 300}
+    state_defaults:
+      jog_step: 50
+    content:
+      - {id: y_confirm, kind: axis_control, axis: y, label: Y, value: -4.2, step_key: jog_step, tone: warning, confirm_above: 10, a11y: {label: Y axis control}}
+      - {id: step_pick, kind: step_selector, steps: [0.1, 1, 10, 50], initial: 50, step_key: jog_step, a11y: {label: Jog step}}
+  - id: sizes_variants
+    title: Variants and sizes
+    caption: Small buttons suit dense panels; the outlined and text variants drop the raised card when the control sits on a busy page.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 300}
+    content:
+      - {id: z_small, kind: axis_control, axis: z, label: Z, value: 3.00, variant: filled, size: small, decimals: 3, a11y: {label: Z axis small}}
+      - {id: a_outlined, kind: axis_control, axis: a, label: A, value: 90, variant: outlined, unit: degree, steps: [1, 5, 15], initial_step: 1, a11y: {label: A axis outlined}}
+  - id: tone_text
+    title: Text variant on the Material theme
+    caption: The text variant has no card, and the tone colours the armed Confirm look and the Confirm home button.
+    theme: material-dark
+    viewport: {width: 320, height: 260}
+    content:
+      - {id: x_text, kind: axis_control, axis: x, label: X, value: 0.5, variant: text, tone: success, a11y: {label: X axis text variant}}
+  - id: panel_context
+    title: Three axis controls in a machine panel
+    caption: Three controls stacked in a panel, with a shared step selector and a position readout, as on a mill with a shared jog step.
+    theme: light
+    viewport: {width: 360, height: 620, shape: rect}
+    container: {direction: column, padding: 10, gap: 8}
+    state_defaults:
+      mill_step: 1
+    content:
+      - kind: panel
+        id: mill_panel
+        layout: {direction: column, gap: 8, padding: 8}
+        children:
+          - {id: mill_steps, kind: step_selector, steps: [0.1, 1, 10], initial: 1, step_key: mill_step, a11y: {label: Jog step}}
+          - {id: mill_x, kind: axis_control, axis: x, label: X, value: 120.00, step_key: mill_step, show_home: true, a11y: {label: X axis control}}
+          - {id: mill_y, kind: axis_control, axis: y, label: Y, value: 45.10, step_key: mill_step, show_home: true, a11y: {label: Y axis control}}
+          - {id: mill_z, kind: axis_control, axis: z, label: Z, value: -2.40, step_key: mill_step, show_home: false, a11y: {label: Z axis control}}

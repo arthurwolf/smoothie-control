@@ -1,0 +1,223 @@
+kind: timeline_chart
+title: Timeline chart
+category: data
+summary: Colored time spans on one to four lanes against a fixed time axis, such as machine states or job phases, from a literal list or a live state list.
+description: >-
+  A timeline chart shows when things happened and how long they lasted: idle, heating, printing and error spans of a
+  machine over the last hour, the tool in use per layer, the phases of a job. Spans are given as a flat list of numbers
+  in groups of four: lane (zero-based), start, end and tone (0 to 5), repeated for every span; up to 24 spans are
+  drawn. The list is a literal in segments or lives under a state key (segments_key), so your actions and plugins can
+  append spans at run time. The time axis is fixed by t_start and t_end, spans outside it are clamped, and a span is
+  at least two pixels wide so short events stay visible. Lane names, grid lines with axis numbers and a marker for
+  the current time (now) are optional. The six tones are theme colors you can restyle through the tone parts; their
+  meaning is up to you, for example 0 idle, 1 working, 2 warning, 3 error. For a trend of one reading use a
+  line_chart, for a share of a total a pie_chart.
+keywords: [gantt, timeline, schedule, machine states, history, spans, lanes, events, duration]
+props:
+  segments:
+    type: list<number>
+    max_items: 96
+    doc: "Flat list of spans in groups of four: lane, start, end, tone. Lane counts from zero, start and end are on the time axis, tone is 0 to 5. They seed the state key once; later changes come from writing the state key (segments_key)."
+  segments_key:
+    type: state_key
+    doc: State key that holds the flat list of spans. Name it to write the spans from your own actions or plugins; the screen then owns the first value (put it into state_defaults) and segments is ignored. The default key is generated from the id and seeded from segments.
+  lane_labels:
+    type: list<string>
+    max_items: 4
+    doc: One short name per lane, top to bottom, printed at the left edge. Leave it out for no name column. The names seed the names state key once.
+  labels_key:
+    type: state_key
+    doc: State key that holds the list of lane names, for names that change at run time. Leave it out to use fixed names from lane_labels.
+  lanes:
+    type: enum
+    default: one
+    doc: Number of lanes, that is rows of spans. It also fixes the height of the chart at 28 px per lane plus the axis.
+    values:
+      one:
+        doc: One lane; the chart is 46 px high with the axis. The default.
+        n: 1
+        height: 46
+      two:
+        doc: Two lanes; 74 px high with the axis.
+        n: 2
+        height: 74
+      three:
+        doc: Three lanes; 102 px high with the axis.
+        n: 3
+        height: 102
+      four:
+        doc: Four lanes; 130 px high with the axis.
+        n: 4
+        height: 130
+  t_start:
+    type: number
+    default: 0
+    doc: Time (or any quantity) at the left edge of the plot.
+  t_end:
+    type: number
+    default: 60
+    doc: Time at the right edge of the plot. It must differ from t_start.
+  now:
+    type: number
+    doc: Time where a marker line is drawn, such as the current time. Bindable. Leave it out for no marker.
+  ticks:
+    type: integer
+    default: 4
+    min: 1
+    max: 12
+    doc: Number of intervals the axis is divided into; grid lines and axis numbers sit at their borders.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 3
+    doc: Digits printed after the decimal point in the axis numbers.
+  label_width:
+    type: integer
+    default: 48
+    min: 16
+    max: 120
+    doc: Width in pixels reserved at the left for the lane names. It only applies when lane names are given.
+  radius:
+    type: integer
+    default: 3
+    min: 0
+    max: 12
+    doc: Corner radius of the spans in pixels.
+  show_grid:
+    type: boolean
+    default: true
+    doc: Whether faint vertical lines mark the axis divisions.
+  show_axis:
+    type: boolean
+    default: true
+    doc: Whether the axis numbers are printed under the lanes. It reserves 16 px of height.
+  empty_text:
+    type: text
+    default: No events
+    max_length: 24
+    doc: Text shown in the middle of the plot while the list holds no spans.
+variants:
+  default: solid
+  values:
+    solid:
+      doc: Spans in the full color. The default.
+      opacity: 1
+    soft:
+      doc: Spans at 60 percent opacity so the grid shows through; calmer on dark themes.
+      opacity: 0.6
+state:
+  segments:
+    scope: screen
+    key: "{{segments_key|auto}}"
+    default: "{{segments}}"
+    doc: The flat list of spans in groups of four (lane, start, end, tone). Write it from your own actions or a plugin; replace the whole list to update the chart.
+  names:
+    scope: screen
+    key: "{{labels_key|auto}}"
+    default: "{{lane_labels}}"
+    doc: The list of lane names. Write it only when the names change at run time.
+parts:
+  root:
+    doc: The canvas that draws the lanes, the grid, the spans, the marker and the texts.
+  lane:
+    doc: The faint background band of every lane.
+    defaults: {foreground: surface_variant}
+  grid:
+    doc: The vertical grid lines at the axis divisions.
+    defaults: {foreground: border}
+  axis_text:
+    doc: The axis numbers under the lanes.
+    defaults: {foreground: muted}
+  lane_label:
+    doc: The name of a lane at the left edge.
+    defaults: {foreground: foreground}
+  tone_0:
+    doc: Spans with tone 0, by convention the quiet state such as idle.
+    defaults: {foreground: outline}
+  tone_1:
+    doc: Spans with tone 1, by convention the main working state.
+    defaults: {foreground: accent}
+  tone_2:
+    doc: Spans with tone 2, by convention success or completion.
+    defaults: {foreground: success}
+  tone_3:
+    doc: Spans with tone 3, by convention a warning or waiting state.
+    defaults: {foreground: warning}
+  tone_4:
+    doc: Spans with tone 4, by convention an error or alarm.
+    defaults: {foreground: error}
+  tone_5:
+    doc: Spans with tone 5, by convention information or a secondary state.
+    defaults: {foreground: info}
+  now:
+    doc: The marker line at the current time.
+    defaults: {foreground: foreground}
+  empty:
+    doc: The placeholder text shown while there are no spans.
+    defaults: {foreground: muted}
+a11y:
+  role: img
+  label_required: true
+panels:
+  round: Use one or two lanes across the middle band without lane names; the rim cuts the ends of the outer lanes.
+  small: Use up to three lanes with names of at most six characters and four axis divisions.
+expand:
+  kind: canvas
+  part: root
+  layout: {width: {percent: 100}, height: "{{lanes_height}}", shrink: 0}
+  draw:
+    - kind: repeat
+      count: "={{lanes_n}}"
+      var: j
+      items:
+        - {kind: rect, x: "=(len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)", y: "=j * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 1", width: "=max(0, (w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0))", height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 2)", color: "part:lane"}
+    - kind: repeat
+      when: "{{show_grid}} == true"
+      count: "={{ticks}} + 1"
+      var: j
+      items:
+        - {kind: line, points: [{x: "=(len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * j / {{ticks}}", y: 0}, {x: "=(len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * j / {{ticks}}", y: "=h - ({{show_axis}} ? 16 : 0)"}], width: 1, color: "part:grid", opacity: 0.6}
+    - kind: repeat
+      when: "{{show_axis}} == true"
+      count: "={{ticks}} + 1"
+      var: j
+      items:
+        - {kind: text, x: "=clamp((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * j / {{ticks}}, 14, w - 14)", y: "=h - 1", text: "=fmt(({{t_start}}) + (({{t_end}}) - ({{t_start}})) * j / {{ticks}}, {{decimals}})", text_role: micro, anchor: middle, baseline: bottom, color: "part:axis_text"}
+    - kind: repeat
+      count: "=clamp(floor(len(({{state.segments}}) ?? '') / 4), 0, 24)"
+      var: i
+      items:
+        - {kind: rounded_rect, if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 0", x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))", y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4", width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))", height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)", radius: "{{radius}}", fill: "part:tone_0", opacity: "{{variant_opacity}}"}
+        - {kind: rounded_rect, if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 1", x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))", y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4", width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))", height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)", radius: "{{radius}}", fill: "part:tone_1", opacity: "{{variant_opacity}}"}
+        - {kind: rounded_rect, if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 2", x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))", y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4", width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))", height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)", radius: "{{radius}}", fill: "part:tone_2", opacity: "{{variant_opacity}}"}
+        - {kind: rounded_rect, if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 3", x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))", y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4", width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))", height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)", radius: "{{radius}}", fill: "part:tone_3", opacity: "{{variant_opacity}}"}
+        - {kind: rounded_rect, if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 4", x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))", y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4", width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))", height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)", radius: "{{radius}}", fill: "part:tone_4", opacity: "{{variant_opacity}}"}
+        - {kind: rounded_rect, if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 5", x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))", y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4", width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))", height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)", radius: "{{radius}}", fill: "part:tone_5", opacity: "{{variant_opacity}}"}
+    - {kind: line, when: "{{now}} != unset", if: "={{now}} >= {{t_start}} && {{now}} <= {{t_end}}", points: [{x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp(({{now}} - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))", y: 0}, {x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp(({{now}} - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))", y: "=h - ({{show_axis}} ? 16 : 0)"}], width: 2, color: "part:now"}
+    - kind: repeat
+      count: "=min({{lanes_n}}, len(({{state.names}}) ?? ''))"
+      var: j
+      items:
+        - {kind: text, x: 2, y: "=j * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) / 2", text: "=at(({{state.names}}) ?? '', j) ?? ''", text_role: micro, anchor: start, baseline: middle, color: "part:lane_label"}
+    - {kind: text, if: "=len(({{state.segments}}) ?? '') < 4", x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + (w - 4)) / 2", y: "=(h - ({{show_axis}} ? 16 : 0)) / 2", text: "{{empty_text}}", text_role: label, anchor: middle, baseline: middle, color: "part:empty"}
+example:
+  caption: A minimal one-lane timeline of machine states, and a two-lane job timeline with lane names, a current-time marker and soft spans.
+  minimal:
+    id: states
+    kind: timeline_chart
+    segments: [0, 0, 10, 0, 0, 10, 40, 1, 0, 40, 55, 3]
+    t_end: 60
+    a11y: {label: Machine states over the last minute}
+  complete:
+    id: job_timeline
+    kind: timeline_chart
+    variant: soft
+    lanes: two
+    lane_labels: [State, Tool]
+    segments: [0, 0, 8, 0, 0, 8, 30, 1, 0, 30, 36, 3, 0, 36, 60, 2, 1, 8, 24, 1, 1, 24, 52, 5]
+    t_start: 0
+    t_end: 60
+    now: 42
+    ticks: 6
+    a11y: {label: "Machine state and tool use over the last minute"}

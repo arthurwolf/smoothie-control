@@ -1,0 +1,140 @@
+kind: footer
+title: Footer
+category: layout
+summary: A bar at the bottom of a screen for a status text, a hint, and one or two actions.
+description: >-
+  A footer closes a screen: it shows a short status or hint on the left, optional content in the middle, and
+  actions such as Cancel and Save on the right. It takes its own height at the end of a column and never scrolls
+  with the content above it. The text can be bound to live data, for example the result of the last command. Use a
+  bottom_nav for navigation between top-level screens and a status_bar for the strip at the top.
+keywords: [bottom bar, action bar, button bar, status line, hint, save cancel]
+props:
+  text:
+    type: text
+    bindable: true
+    max_length: 80
+    doc: Status or hint text at the start of the footer. Bind it to show a live message.
+  icon:
+    type: icon
+    doc: Icon asset shown before the text, for example icons/info-circle.png.
+  tone:
+    type: enum
+    default: muted
+    doc: Theme color token used for the text and the icon.
+    values: [muted, foreground, accent, success, warning, error]
+  divider:
+    type: boolean
+    default: true
+    doc: Whether a thin line separates the footer from the content above it.
+slots:
+  children:
+    doc: Optional content in the middle of the footer, for example a progress bar or a few chips.
+    max_items: 4
+  actions:
+    doc: Action buttons at the end of the footer, usually one or two.
+    max_items: 3
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid surface color. The default.
+    tonal:
+      doc: Raised surface color.
+    text:
+      doc: No surface.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 36 px band for small panels.
+      px: 36
+      gap: 6
+      pad: 6
+    medium:
+      doc: 48 px band with comfortable touch targets. The default.
+      px: 48
+      gap: 8
+      pad: 10
+parts:
+  root:
+    doc: The bar that holds the text, the middle content and the actions.
+    defaults: {background: surface, border_width: 0, radius: none}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      text: {background: transparent}
+  rule:
+    doc: The thin line on the top edge of the footer.
+    defaults: {background: border}
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: "{{tone}}"}
+  text:
+    doc: The status text.
+    defaults: {foreground: "{{tone}}", text_role: caption}
+  middle:
+    doc: The group that holds the children slot.
+  actions:
+    doc: The group of trailing buttons.
+a11y:
+  role: region
+  label_required: true
+panels:
+  round: A footer at the bottom of a circle is narrow; use at most one action and a text under about 14 characters.
+  small: Use size small with an icon and a short text, or with a single action.
+expand:
+  kind: container
+  part: root
+  layout:
+    direction: row
+    align: center
+    gap: "{{size_gap}}"
+    padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}
+    min_height: "{{size_px}}"
+    shrink: 0
+  children:
+    - kind: container
+      part: rule
+      if: "{{divider}} == true"
+      layout: {position: absolute, left: 0, right: 0, top: 0, height: 1}
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: 18, height: 18, shrink: 0}
+    - kind: text
+      part: text
+      if: "{{text}} != unset"
+      text: "{{text}}"
+      layout: {grow: 1, basis: 0}
+    - kind: container
+      part: middle
+      if: "{{slots.children.count}} > 0"
+      layout: {direction: row, align: center, gap: "{{size_gap}}", grow: 1, basis: 0}
+      children:
+        - slot: children
+    - kind: container
+      part: actions
+      if: "{{slots.actions.count}} > 0"
+      layout: {direction: row, align: center, gap: "{{size_gap}}", shrink: 0}
+      children:
+        - slot: actions
+example:
+  caption: A footer with a status hint, and a footer with a bound text, an icon and two actions.
+  minimal:
+    id: foot
+    kind: footer
+    text: Ready
+    a11y: {label: Status}
+  complete:
+    id: save_foot
+    kind: footer
+    icon: icons/alert-triangle.png
+    tone: warning
+    variant: tonal
+    a11y: {label: Save bar}
+    bindings:
+      text: 'session.save_hint ?? "Unsaved changes"'
+    actions:
+      - {id: save_cancel, kind: button, text: Cancel}
+      - {id: save_ok, kind: button, text: Save}

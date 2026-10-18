@@ -1,0 +1,225 @@
+# Component lab, screen 2 of 2: the data components of the library (data table, table, definition list, line, bar, pie and donut
+# charts, histogram, progress steps, timeline chart) composed into one screen. Chart data comes from state_defaults and can be
+# replaced at run time by writing the series state keys.
+schema_version: "0.1"
+id: data_lab
+initial_focus: jobs.row_hit.0
+root:
+  id: root
+  kind: container
+  layout: {direction: column}
+  children:
+    - id: data_lab_bar
+      kind: app_bar
+      title: Data lab
+      variant: tonal
+      size: small
+      a11y: {label: Data lab bar}
+    - id: data_lab_scroll
+      kind: scroll_area
+      gap: small
+      padding: 4
+      a11y: {label: Data lab content}
+      children:
+        - {id: lab_data_table_title, kind: label, text: Data table, role: caption}
+        - id: jobs
+          kind: data_table
+          variant: filled
+          size: medium
+          window: medium
+          columns:
+            - {text: Job, grow: 2}
+            - {text: Time, align: end}
+            - {text: State, align: center}
+          rows: [Benchy, Gear, Bracket, Lid, Spacer, Fan duct]
+          cells:
+            - Benchy
+            - "1h 20m"
+            - Done
+            - Gear
+            - "45m"
+            - Done
+            - Bracket
+            - "2h 5m"
+            - Failed
+            - Lid
+            - "30m"
+            - Done
+            - Spacer
+            - "12m"
+            - Done
+            - Fan duct
+            - "3h"
+            - Done
+          select_key: selected_job
+          initial: Gear
+          sortable: true
+          sort_key: job_sort
+          sort_by: 2
+          striped: true
+          events:
+            select:
+              - {kind: set_state, scope: session, key: job_selected, value: true}
+            sort:
+              - {kind: set_state, scope: session, key: job_sorted, value: true}
+          a11y: {label: Recent jobs}
+        - {id: lab_table_title, kind: label, text: Table, role: caption}
+        - id: offsets
+          kind: table
+          variant: filled
+          size: medium
+          caption: Tool offsets
+          columns:
+            - {text: Tool, grow: 2}
+            - {text: X, align: end}
+            - text: "Y"
+              align: end
+            - {text: Z, align: end}
+          rows: [t1, t2, t3, t4]
+          cells:
+            - T1
+            - "0.0"
+            - "0.0"
+            - "0.0"
+            - T2
+            - "12.5"
+            - "-0.4"
+            - "0.1"
+            - T3
+            - "-8.2"
+            - "3.0"
+            - "-0.2"
+            - T4
+            - "0.0"
+            - "0.0"
+            - "1.5"
+          striped: true
+          dividers: false
+          a11y: {label: Tool offsets in millimetres}
+        - {id: lab_definition_list_title, kind: label, text: Definition list, role: caption}
+        - id: report
+          kind: definition_list
+          variant: boxed
+          size: medium
+          orientation: side
+          tone: warning
+          live_key: report_values
+          dividers: true
+          items:
+            - key: fw
+              text: Firmware
+              value: "1.1.4"
+            - key: up
+              text: Uptime
+              value: "3 h 12 min"
+            - key: bed
+              text: Bed
+              value: "60 °C"
+            - {key: file, text: File, value: benchy.gcode}
+          a11y: {label: Machine report}
+        - {id: lab_line_chart_title, kind: label, text: Line chart, role: caption}
+        - id: preheat
+          kind: line_chart
+          variant: line
+          size: medium
+          values: [22, 30, 48, 80, 130, 180, 205, 210]
+          values_2: [22, 24, 30, 40, 55, 70, 82, 90]
+          labels:
+            - "0s"
+            - "30s"
+            - "60s"
+            - "90s"
+          legend: [Hotend, Bed]
+          min: 0
+          max: 250
+          show_axis: true
+          show_grid: true
+          show_dots: true
+          a11y: {label: Hotend and bed temperature during preheating}
+        - {id: lab_bar_chart_title, kind: label, text: Bar chart, role: caption}
+        - id: axis_load
+          kind: bar_chart
+          variant: outline
+          size: medium
+          tone: success
+          values: [32, 48, 91, 64, 78]
+          labels:
+            - X
+            - "Y"
+            - Z
+            - E
+            - S
+          min: 0
+          max: 100
+          warn_at: 70
+          error_at: 90
+          show_values: true
+          show_grid: true
+          rounded: true
+          a11y:
+            label: "Motor load per axis, percent"
+        - {id: lab_pie_chart_title, kind: label, text: Pie chart, role: caption}
+        - id: time_shares
+          kind: pie_chart
+          variant: soft
+          size: medium
+          values: [48, 27, 15, 10]
+          labels: [Printing, Heating, Travel, Idle]
+          legend: right
+          legend_detail: percent
+          start_angle: -90
+          separator: true
+          a11y:
+            label: "Share of the job time per phase, percent"
+        - {id: lab_donut_chart_title, kind: label, text: Donut chart, role: caption}
+        - id: spool_use
+          kind: donut_chart
+          variant: soft
+          size: medium
+          values: [120, 80, 45, 15]
+          labels: [Black, White, Red, Clear]
+          legend: right
+          legend_detail: value
+          center_label: Grams
+          gap: 3
+          a11y: {label: Filament used per spool in grams}
+        - {id: lab_histogram_title, kind: label, text: Histogram, role: caption}
+        - id: probe_heights
+          kind: histogram
+          variant: outline
+          size: medium
+          counts: [1, 2, 5, 9, 12, 8, 4, 2, 1]
+          max: 12
+          x_start: -0.2
+          x_end: 0.2
+          decimals: 1
+          unit: mm
+          marker: 0
+          warn_at: 10
+          error_at: 12
+          show_values: true
+          a11y: {label: Bed probe heights in millimetres}
+        - {id: lab_progress_steps_title, kind: label, text: Progress steps, role: caption}
+        - id: job_phases
+          kind: progress_steps
+          variant: tonal
+          size: medium
+          labels: [Heat, Home, Print, Cool]
+          current: 2
+          failed: false
+          show_numbers: true
+          orientation: horizontal
+          a11y:
+            label: "Job phases: Heat, Home, Print, Cool"
+        - {id: lab_timeline_chart_title, kind: label, text: Timeline chart, role: caption}
+        - id: job_timeline
+          kind: timeline_chart
+          variant: soft
+          lanes: two
+          lane_labels: [State, Tool]
+          segments: [0, 0, 8, 0, 0, 8, 30, 1, 0, 30, 36, 3, 0, 36, 60, 2, 1, 8, 24, 1, 1, 24, 52, 5]
+          t_start: 0
+          t_end: 60
+          now: 42
+          ticks: 6
+          a11y: {label: Machine state and tool use over the last minute}

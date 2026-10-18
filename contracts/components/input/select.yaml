@@ -1,0 +1,345 @@
+kind: select
+title: Select
+category: input
+summary: A field that shows the chosen option and opens a list of options to pick one from.
+description: >-
+  A select is the compact way to choose one option out of many. It looks like a text field with the current choice and
+  a caret; tapping it, or pressing Enter or the encoder while it has focus, opens a list of options on top of the
+  screen, and picking one stores its key and closes the list. Because a small panel has no room for an anchored drop-down,
+  the list is centered on the screen or pinned to an edge (see placement) and scrolls when it has many options. The
+  choice lives in a state key; bind value instead when the truth lives elsewhere and update that source from the change
+  event. Use a radio_group or a segmented_control when two to four options should always be visible, and a combobox when
+  the operator may also type a value of their own.
+keywords: [dropdown, picker, choice, option list, v-select, combo]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the field. It is drawn above the field when show_label is on, shown as the title of the option list and used as the accessible name.
+  items:
+    type: list<item>
+    required: true
+    max_items: 12
+    doc: The options, in order. Each item needs key and text; enabled false greys that option out. Keys must be unique. More than about six options are scrolled.
+  placeholder:
+    type: string
+    default: Select
+    max_length: 40
+    doc: Hint shown in the field while nothing is chosen.
+  bind:
+    type: state_key
+    doc: State key that stores the key of the chosen option as text. Name it to read the choice from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: string
+    default: ""
+    max_length: 40
+    doc: Key of the option chosen before the operator picks anything. Leave it empty to start with nothing chosen. It also covers a shared bind key that has no value yet.
+  value:
+    type: string
+    bindable: true
+    max_length: 40
+    doc: Controlled choice. When it is set or bound the control shows this key as chosen instead of its own state, and picks raise change without changing what is shown, so update your source from the change event.
+  open:
+    type: boolean
+    default: false
+    doc: Whether the option list starts open. Later changes go through open_key.
+  open_key:
+    type: state_key
+    doc: State key that stores the open flag. Name it so a button elsewhere can open the list with a set_state action.
+  placement:
+    type: enum
+    default: center
+    doc: Where the option list appears on the screen. It cannot attach to the control itself, so it is centered or pinned to an edge of the safe area.
+    values:
+      center:
+        doc: The list sits in the middle of the screen. The default; best on round panels.
+        justify: center
+      top:
+        doc: The list is pinned to the top edge, under the status area.
+        justify: start
+      bottom:
+        doc: The list is pinned to the bottom edge, like a sheet; easy to reach with a thumb.
+        justify: end
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the label is drawn above the field. Turn it off when a heading already names the field.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the marker that shows the chosen option in the list.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary controls.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming choice.
+        color: success
+      warning:
+        doc: A choice that needs care.
+        color: warning
+      error:
+        doc: A risky choice.
+        color: error
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the control shows its value but cannot be opened. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the control is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Raised surface without a border. The default.
+    outlined:
+      doc: Transparent with a thin border.
+    plain:
+      doc: Transparent without a border; only the text and the caret are visible.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high rows and field; for dense panels. Smaller than the usual touch target.
+      px: 32
+      role: label
+    medium:
+      doc: 44 px high rows and field; a comfortable touch target. The default.
+      px: 44
+      role: body
+    large:
+      doc: 56 px high rows and field; for primary choices on wide or round panels.
+      px: 56
+      role: title
+events:
+  change:
+    doc: Raised after the operator picked an option from the list. Read the new key from the bind key.
+  open:
+    doc: Raised when the option list opens.
+  close:
+    doc: Raised when the option list closes, whether an option was picked or the operator dismissed it.
+state:
+  choice:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: Key of the chosen option, or an empty text for no choice. Set it from your own actions to change the choice.
+  open:
+    scope: screen
+    default: "{{open}}"
+    key: "{{open_key|auto}}"
+    doc: True while the option list is shown. Set it to true to open the list and to false to close it.
+parts:
+  root:
+    doc: The column that holds the label, the field and the (invisible until opened) option list. It has no look of its own.
+    defaults: {background: transparent}
+  field:
+    doc: The box that shows the current choice and the caret. Its look changes with the variant.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: border, border_width: thin}
+      plain: {background: transparent, border_width: 0}
+  label:
+    doc: The name of the field above it.
+    defaults: {foreground: muted, text_role: label}
+  value_text:
+    doc: The text of the chosen option.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  placeholder:
+    doc: The hint shown while nothing is chosen.
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+  caret:
+    doc: The downward triangle at the end of the field.
+    defaults: {foreground: muted, text_role: body}
+  trigger:
+    doc: The transparent button over the field that opens the option list.
+    defaults: {background: transparent, foreground: foreground}
+  popup:
+    doc: The full-screen overlay that holds the scrim and the option list. It has no look of its own.
+    defaults: {background: transparent}
+  scrim:
+    doc: The dimmed area behind the option list; a tap on it closes the list.
+    defaults: {background: "#00000099"}
+  panel:
+    doc: The surface that holds the title and the options.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  popup_title:
+    doc: The title at the top of the option list.
+    defaults: {foreground: muted, text_role: label}
+  list:
+    doc: The scrolling area that holds the options.
+    defaults: {background: transparent}
+  content:
+    doc: The column inside the scrolling area that holds all option rows at their natural height.
+    defaults: {background: transparent}
+  row:
+    doc: The row of one option. It has no look of its own; the highlight and the text sit on it.
+    defaults: {background: transparent}
+  highlight:
+    doc: The raised background of the selected option.
+    defaults: {background: raised, radius: control}
+  row_text:
+    doc: The text of one option.
+    defaults: {foreground: foreground, text_role: body}
+  marker:
+    doc: The small tone-colored dot at the end of the selected option.
+    defaults: {background: "{{tone_color}}", radius: 999}
+  hit:
+    doc: The transparent button over one option row that takes the tap and the focus.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: combobox
+  label_from: label
+  keyboard: The trigger and every option are focusable. Enter, Select or an encoder click opens the list and picks the focused option; Back closes it.
+panels:
+  round: Use placement center and size medium; the list is capped to 80 percent of the screen width, which fits the safe circle.
+  small: Use size small or medium; the list scrolls, so many options are fine, but a segmented_control is quicker for three short ones.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: 4, align: stretch, shrink: 0}
+  children:
+    - kind: text
+      part: label
+      if: "{{show_label}} == true"
+      text: "{{label}}"
+      layout: {shrink: 0}
+    - kind: container
+      part: field
+      layout: {direction: row, align: center, gap: 8, padding: 10, min_height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: text
+          part: value_text
+          for: {each: items, as: opt}
+          text: "{{opt.text}}"
+          layout: {grow: 1, shrink: 1}
+          bindings:
+            visible: "(({{value}}) ?? ({{state.choice}}) ?? {{initial}}) == {{opt.key}}"
+        - kind: text
+          part: placeholder
+          text: "{{placeholder}}"
+          layout: {grow: 1, shrink: 1}
+          bindings:
+            visible: "((({{value}}) ?? ({{state.choice}}) ?? {{initial}}) ?? '') == ''"
+        - kind: text
+          part: caret
+          text: "▾"
+          layout: {shrink: 0}
+        - kind: button
+          part: trigger
+          if: "{{readonly}} == false"
+          text: ""
+          a11y: {label: "{{label}}", role: combobox}
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: true}
+              - {emit: open}
+    - kind: container
+      part: popup
+      bindings: {visible: "({{state.open}}) ?? false"}
+      layout:
+        position: absolute
+        overlay: true
+        left: 0
+        right: 0
+        top: 0
+        bottom: 0
+        z: 50
+        direction: column
+        justify: "{{placement_justify}}"
+        align: center
+      children:
+        - kind: button
+          part: scrim
+          text: ""
+          a11y: {label: Close}
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+              - {emit: close}
+        - kind: container
+          part: panel
+          layout: {direction: column, width: {percent: 80}, max_width: 360, padding: 8, gap: 4, align: stretch, shrink: 1, min_height: 0}
+          children:
+            - kind: text
+              part: popup_title
+              text: "{{label}}"
+              layout: {shrink: 0}
+            - kind: container
+              part: list
+              layout: {direction: column, align: stretch, overflow: scroll, shrink: 1, min_height: 0}
+              children:
+                - kind: container
+                  part: content
+                  layout: {direction: column, gap: 2, align: stretch, shrink: 0}
+                  children:
+                    - kind: container
+                      part: row
+                      for: {each: items, as: opt}
+                      layout: {direction: row, align: center, gap: 8, padding: 10, min_height: "{{size_px}}", shrink: 0}
+                      children:
+                        - kind: container
+                          part: highlight
+                          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+                          bindings:
+                            visible: "(({{value}}) ?? ({{state.choice}}) ?? {{initial}}) == {{opt.key}}"
+                        - kind: text
+                          part: row_text
+                          text: "{{opt.text}}"
+                          layout: {grow: 1, shrink: 1}
+                        - kind: container
+                          part: marker
+                          layout: {width: 8, height: 8, shrink: 0}
+                          bindings:
+                            visible: "(({{value}}) ?? ({{state.choice}}) ?? {{initial}}) == {{opt.key}}"
+                        - kind: button
+                          part: hit
+                          text: ""
+                          a11y: {label: "{{opt.text}}", role: button}
+                          enabled_when: "(({{opt.enabled}}) ?? true)"
+                          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+                          events:
+                            activate:
+                            - {kind: set_state, scope: "{{state.choice.scope}}", key: "{{state.choice.key}}", value: "{{opt.key}}"}
+                            - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+                            - {emit: change}
+                            - {emit: close}
+example:
+  caption: A plain two-option select, and a large outlined success select for a feed profile that is pinned to the bottom, with a disabled option and a state key.
+  minimal:
+    id: material
+    kind: select
+    label: Material
+    items:
+      - {key: pla, text: PLA}
+      - {key: petg, text: PETG}
+  complete:
+    id: feed_profile
+    kind: select
+    label: Feed profile
+    variant: outlined
+    tone: success
+    size: large
+    placement: bottom
+    placeholder: Pick a profile
+    bind: feed_profile_key
+    initial: normal
+    items:
+      - {key: slow, text: Slow}
+      - {key: normal, text: Normal}
+      - {key: fast, text: Fast}
+      - {key: turbo, text: Turbo, enabled: false}
+    events:
+      change:
+        - {kind: set_state, scope: session, key: profile_changed, value: true}

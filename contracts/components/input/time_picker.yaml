@@ -1,0 +1,207 @@
+kind: time_picker
+title: Time picker
+category: input
+summary: A clock dial that sets an hour and a minute by touch or by the rotary encoder, in 12 or 24 hour format.
+description: >-
+  A time picker lets the operator set a time of day, for example the start of a scheduled job, a lamp timer or an
+  alarm. The header shows the time as hours and minutes; the dial below shows the numbers of the active field. Touching
+  the dial picks the hour first and then moves on to the minutes by itself, dragging moves the choice live, and
+  touching HH or MM in the header goes back to the field. In 12 hour format an AM and PM label at the end of the header
+  switches the half of the day; in 24 hour format the dial has an outer ring for the hours 1 to 12 and an inner ring
+  for 13 to 23 and 00. With a rotary encoder or the arrow keys, one detent changes the active field by one hour or by
+  minute_step minutes, and Enter or an encoder click switches between hours and minutes. The time is stored as the
+  number of minutes after midnight (0 to 1439) under the bind key, so 08:30 is 510; split it with floor(x / 60) and mod(x, 60).
+  Use a numeric_keypad when the exact digits are known and a stepper_input for a duration in whole units.
+keywords: [time, clock, hour, minute, schedule, timer, alarm, am pm, 24 hour]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Accessible name of the picker, for example "Start time". It is never drawn.
+  bind:
+    type: state_key
+    doc: State key that stores the time as minutes after midnight. Name it to read the time from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: integer
+    default: 480
+    min: 0
+    max: 1439
+    doc: Time before the operator touches the picker, in minutes after midnight (480 is 08:00), when value is not set.
+  value:
+    type: integer
+    bindable: true
+    min: 0
+    max: 1439
+    doc: Controlled time in minutes after midnight. When it is set or bound the picker shows this time instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key.
+  hour24:
+    type: boolean
+    default: false
+    doc: Whether the clock uses 24 hours, with a second ring of numbers for 13 to 23 and 00. Without it the header shows AM or PM.
+  minute_step:
+    type: integer
+    default: 1
+    min: 1
+    max: 30
+    doc: Smallest change of the minutes. Touching the dial snaps to multiples of this step, and one encoder detent changes the minutes by this many.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the hand and of the selected number.
+    values: [accent, success, warning, error]
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the picker is greyed out and ignores touch, keys and the encoder.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: The dial is a solid raised disc. The default.
+    outlined:
+      doc: The dial is only a ring in the raised color, which suits dark themes and round panels.
+sizes:
+  default: small
+  values:
+    small:
+      doc: A 200 px high picker with a 28 px header; fits a 320 by 240 panel. The default.
+      px: 200
+      w: 200
+      hdr: 28
+      hl: 40
+      role: section
+    medium:
+      doc: A 250 px high picker with a 36 px header, comfortable for a finger; needs a tall screen.
+      px: 250
+      w: 250
+      hdr: 36
+      hl: 52
+      role: title
+    large:
+      doc: A 310 px high picker with a 44 px header; for wide or tall screens.
+      px: 310
+      w: 300
+      hdr: 44
+      hl: 64
+      role: metric
+events:
+  change:
+    doc: Raised while the time changes by touching the dial or the AM and PM label, dragging, turning the encoder or pressing the arrow keys. Read the new time from the bind key. It fires repeatedly during a drag.
+  commit:
+    doc: Raised once when the operator lifts the finger after touching the picker, and after each encoder detent. Use it for actions that should not run on every drag step, such as scheduling a job.
+state:
+  t:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The time in minutes after midnight, from 0 to 1439. Set it from your own actions to change the time.
+  mode:
+    scope: screen
+    default: 0
+    doc: The active field, 0 for hours and 1 for minutes. Touching the header, finishing an hour choice or pressing Enter changes it.
+  touch:
+    scope: screen
+    default: 0
+    doc: Bookkeeping of the current touch, 1 for the header and 2 for the dial, plus 10 once the finger moved. It lets a drag keep editing the same area and keeps a tap from switching the active field twice. Do not set it.
+parts:
+  root:
+    doc: The canvas that receives touch and encoder input and holds the drawing.
+  active:
+    doc: The rounded background behind the hours or the minutes of the header, whichever is active.
+    defaults: {foreground: raised}
+  face:
+    doc: The disc of the dial, or only its ring in the outlined variant.
+    defaults: {foreground: raised}
+  text:
+    doc: The header digits and the numbers on the dial.
+    defaults: {foreground: foreground}
+  muted:
+    doc: The AM and PM label.
+    defaults: {foreground: muted}
+  selector:
+    doc: The hand, its center dot and the disc under the selected number.
+    defaults: {foreground: "{{tone}}"}
+  selector_text:
+    doc: The selected number, drawn on top of the selector disc.
+    defaults: {foreground: on_accent}
+  focus:
+    doc: The frame drawn around the picker while it has keyboard or encoder focus.
+    defaults: {foreground: accent}
+a11y:
+  role: slider
+  label_from: label
+  keyboard: Focusable. Left and Right (or Up and Down) or the rotary encoder change the active field by one hour or by minute_step minutes; Enter or an encoder click switches between hours and minutes.
+panels:
+  round: Use size small and the outlined variant; the dial is a circle, so it sits naturally inside the safe circle.
+  small: Use size small; at 200 px high it fits a 320 by 240 panel with a margin for a title.
+expand:
+  kind: canvas
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {min_width: "{{size_w}}", min_height: "{{size_px}}", shrink: 0}
+  events:
+    press:
+      - {kind: set_state, scope: "{{state.touch.scope}}", key: "{{state.touch.key}}", value: {expr: "pointer.y < {{size_hdr}} ? 1 : 2"}}
+      - {kind: set_state, scope: "{{state.t.scope}}", key: "{{state.t.key}}", value: {expr: "{{state.touch}} == 1 ? (({{hour24}} == false && pointer.x >= w - 48) ? mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) + 720, 1440) : clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439)) : ({{state.mode}} == 0 ? ({{hour24}} == true ? (sqrt((pointer.x - w / 2) * (pointer.x - w / 2) + (pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)) * (pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2))) < ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.81 ? (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 0 : mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) + 12) : (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 12 : mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12))) : (clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) >= 720 ? 12 : 0) + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12)) * 60 + mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) : floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) * 60 + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 6 / {{minute_step}}) * {{minute_step}}, 60))"}}
+      - {kind: set_state, scope: "{{state.mode.scope}}", key: "{{state.mode.key}}", value: {expr: "{{state.touch}} == 1 ? (pointer.x < w / 2 ? 0 : (({{hour24}} == false && pointer.x >= w - 48) ? {{state.mode}} : 1)) : {{state.mode}}"}}
+      - {emit: change}
+    drag:
+      - {kind: set_state, scope: "{{state.touch.scope}}", key: "{{state.touch.key}}", value: {expr: "mod({{state.touch}}, 10) + 10"}}
+      - {kind: set_state, scope: "{{state.t.scope}}", key: "{{state.t.key}}", value: {expr: "mod({{state.touch}}, 10) == 2 ? ({{state.mode}} == 0 ? ({{hour24}} == true ? (sqrt((pointer.x - w / 2) * (pointer.x - w / 2) + (pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)) * (pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2))) < ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.81 ? (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 0 : mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) + 12) : (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 12 : mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12))) : (clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) >= 720 ? 12 : 0) + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12)) * 60 + mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) : floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) * 60 + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 6 / {{minute_step}}) * {{minute_step}}, 60)) : clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439)"}}
+      - {emit: change}
+    release:
+      - {kind: set_state, scope: "{{state.mode.scope}}", key: "{{state.mode.key}}", value: {expr: "(mod({{state.touch}}, 10) == 2 && {{state.mode}} == 0) ? 1 : {{state.mode}}"}}
+      - {kind: set_state, scope: "{{state.touch.scope}}", key: "{{state.touch.key}}", value: {expr: "{{state.touch}} >= 10 ? 0 : {{state.touch}}"}}
+      - {emit: commit}
+    adjust:
+      - {kind: set_state, scope: "{{state.t.scope}}", key: "{{state.t.key}}", value: {expr: "{{state.mode}} == 0 ? mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) + delta * 60, 1440) : floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) * 60 + mod(mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) + delta * {{minute_step}}, 60)"}}
+      - {emit: change}
+      - {emit: commit}
+    activate:
+      - {kind: set_state, scope: "{{state.mode.scope}}", key: "{{state.mode.key}}", value: {expr: "{{state.touch}} > 0 ? {{state.mode}} : mod({{state.mode}} + 1, 2)"}}
+      - {kind: set_state, scope: "{{state.touch.scope}}", key: "{{state.touch.key}}", value: {expr: "0"}}
+  draw:
+    - {kind: rounded_rect, x: "=({{state.mode}} == 0 ? w / 2 - 4 - {{size_hl}} : w / 2 + 4)", y: 0, width: "={{size_hl}}", height: "={{size_hdr}}", radius: 8, color: "part:active"}
+    - {kind: text, x: "=w / 2 - 4 - {{size_hl}} / 2", y: "={{size_hdr}} / 2", text: "=concat(at('0123456789', floor(({{hour24}} == true ? floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) : (mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) + 11, 12) + 1)) / 10)), at('0123456789', mod(({{hour24}} == true ? floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) : (mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) + 11, 12) + 1)), 10)))", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:text"}
+    - {kind: text, x: "=w / 2", y: "={{size_hdr}} / 2", text: ":", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:text"}
+    - {kind: text, x: "=w / 2 + 4 + {{size_hl}} / 2", y: "={{size_hdr}} / 2", text: "=concat(at('0123456789', floor((mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60)) / 10)), at('0123456789', mod((mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60)), 10)))", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:text"}
+    - {kind: text, when: "{{hour24}} == false", x: "=w - 4", y: "={{size_hdr}} / 2", text: "=(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) < 12 ? 'AM' : 'PM')", text_role: label, anchor: end, baseline: middle, color: "part:muted"}
+    - {kind: circle, when: "{{variant}} == 'filled'", x: "=(w / 2)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2)", radius: "=max(0, (min(w, h - {{size_hdr}}) / 2 - 4))", color: "part:face"}
+    - {kind: ring, when: "{{variant}} == 'outlined'", x: "=(w / 2)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2)", radius: "=max(0, (min(w, h - {{size_hdr}}) / 2 - 4))", thickness: 2, color: "part:face"}
+    - {kind: line, points: [{x: "=(w / 2)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2)"}, {x: "=(w / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) * cos(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) * 6) - 90)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) * sin(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) * 6) - 90)"}], width: 2, color: "part:selector"}
+    - {kind: circle, x: "=(w / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) * cos(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) * 6) - 90)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) * sin(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) * 6) - 90)", radius: 14, color: "part:selector"}
+    - {kind: circle, x: "=(w / 2)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2)", radius: 3, color: "part:selector"}
+    - kind: repeat
+      count: 12
+      var: i
+      items:
+        - {kind: text, if: "=(({{state.mode}} == 0 ? ({{hour24}} == true ? floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 12 : i) : mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) == i) : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) == i * 5)) == false", x: "=(w / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * cos(i * 30 - 90)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * sin(i * 30 - 90)", text: "=({{state.mode}} == 0 ? (i == 0 ? '12' : concat(at('0123456789', floor((i) / 10)), at('0123456789', mod((i), 10)))) : concat(at('0123456789', floor((i * 5) / 10)), at('0123456789', mod((i * 5), 10))))", text_role: label, anchor: middle, baseline: middle, color: "part:text"}
+        - {kind: text, if: "=(({{state.mode}} == 0 ? ({{hour24}} == true ? floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 12 : i) : mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) == i) : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) == i * 5)) == true", x: "=(w / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * cos(i * 30 - 90)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * sin(i * 30 - 90)", text: "=({{state.mode}} == 0 ? (i == 0 ? '12' : concat(at('0123456789', floor((i) / 10)), at('0123456789', mod((i), 10)))) : concat(at('0123456789', floor((i * 5) / 10)), at('0123456789', mod((i * 5), 10))))", text_role: label, anchor: middle, baseline: middle, color: "part:selector_text"}
+    - kind: repeat
+      count: 12
+      var: i
+      items:
+        - {kind: text, when: "{{hour24}} == true", if: "={{state.mode}} == 0 && ((floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 0 : i + 12))) == false", x: "=(w / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * cos(i * 30 - 90)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * sin(i * 30 - 90)", text: "=(i == 0 ? '00' : concat(at('0123456789', floor((i + 12) / 10)), at('0123456789', mod((i + 12), 10))))", text_role: caption, anchor: middle, baseline: middle, color: "part:text"}
+        - {kind: text, when: "{{hour24}} == true", if: "={{state.mode}} == 0 && ((floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 0 : i + 12))) == true", x: "=(w / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * cos(i * 30 - 90)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * sin(i * 30 - 90)", text: "=(i == 0 ? '00' : concat(at('0123456789', floor((i + 12) / 10)), at('0123456789', mod((i + 12), 10))))", text_role: caption, anchor: middle, baseline: middle, color: "part:selector_text"}
+    - {kind: rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", stroke: "part:focus", stroke_width: 2}
+example:
+  caption: A plain 12 hour picker at 08:00, and a medium outlined success picker in 24 hour format that starts at 17:45, snaps minutes to 5 and stores the minutes under its own state key.
+  minimal:
+    id: start_time
+    kind: time_picker
+    label: Start time
+  complete:
+    id: job_time
+    kind: time_picker
+    label: Job start
+    variant: outlined
+    tone: success
+    size: medium
+    hour24: true
+    minute_step: 5
+    initial: 1065
+    bind: job_start_minutes
+    events:
+      commit:
+        - {kind: set_state, scope: session, key: job_time_committed, value: true}

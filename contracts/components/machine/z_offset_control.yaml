@@ -1,0 +1,311 @@
+kind: z_offset_control
+title: Z offset control
+category: machine
+summary: An editor for the saved Z offset of the probe or nozzle with coarse and fine buttons, an unsaved marker, Revert and Save.
+description: >-
+  A Z offset control edits the stored height offset that tells the machine where the nozzle touches the bed after
+  probing, the number that a printer owner tunes in the first layer wizard. It shows the edited value, four buttons to
+  change it by a coarse or a fine step, a star while the edited value differs from the last saved one, a Revert button
+  that returns to the saved value and a Save button that makes the edited value the saved one. The edited value and the
+  saved value are two numbers kept in state under offset_key and saved_key and always stay between min and max. The
+  widget raises change when the edited value moves and save when Save is pressed. Editing alone sends nothing to the
+  machine; Save sends one Z offset request with the edited value (the machine service encodes it, M206 Z on
+  Smoothieware, which the controller keeps until it restarts; the host's authorization port and the profile's Z offset
+  capability decide whether it goes out). Writing the offset to the controller's settings is a separate step: attach
+  that command to save yourself, or set send to false when your own actions send everything. Use babystep_control for
+  live adjustments during a print and this widget for the stored offset.
+keywords: [z offset, probe offset, nozzle offset, first layer, z probe, bed offset, calibration, save offset, m851]
+actuates: true
+safety: >-
+  Save changes the height at which every following move reaches the bed, so a wrong value can press the nozzle into
+  the bed or leave the first layer in the air. Editing sends nothing until Save, the value always stays between min and
+  max, and Revert only restores the panel's saved copy without contacting the machine. The saved value is a copy kept
+  on the panel: it does not read the controller back. Keep the host's authorization port and the controller's own limits
+  in charge of whether a request is sent.
+props:
+  offset_key:
+    type: state_key
+    doc: State key that holds the edited Z offset as a number. Name it so your actions and plugins can read it when Save is pressed; the default key is generated from the id.
+  saved_key:
+    type: state_key
+    doc: State key that holds the last saved Z offset as a number. Write it from your own actions after the controller confirmed a stored value; the default key is generated from the id.
+  initial:
+    type: number
+    default: 0
+    doc: Edited and saved value before anything was changed. Use the offset your configuration really holds.
+  step_fine:
+    type: number
+    default: 0.01
+    min: 0.001
+    doc: Amount of the two fine buttons, in the unit of the machine.
+  step_coarse:
+    type: number
+    default: 0.1
+    min: 0.001
+    doc: Amount of the two coarse buttons.
+  min:
+    type: number
+    default: -5
+    doc: Lowest value the editor accepts.
+  max:
+    type: number
+    default: 5
+    doc: Highest value the editor accepts. It must be larger than min.
+  label:
+    type: text
+    default: Z offset
+    max_length: 24
+    doc: Name printed before the value. It is a label only.
+  decimals:
+    type: integer
+    default: 2
+    min: 0
+    max: 4
+    doc: Digits printed after the decimal point.
+  unit:
+    type: enum
+    default: mm
+    doc: Unit symbol printed after the value. It is a label only; the widget never converts numbers.
+    values:
+      mm:
+        doc: Millimetres. The default.
+        suffix: "mm"
+      inch:
+        doc: Inches, for imperial machines.
+        suffix: "in"
+      none:
+        doc: No unit symbol.
+        suffix: ""
+  send:
+    type: boolean
+    default: true
+    doc: Whether Save also sends the edited value to the machine as a Z offset request. Turn it off when your own actions on save send the commands, so the offset is not sent twice.
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether every button is inactive, for example while a job runs.
+  tone:
+    type: enum
+    default: warning
+    doc: Theme color token of the value and the star while the edit is not saved.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid surface card.
+    tonal:
+      doc: Raised card that stands out from a plain surface. The default.
+    outlined:
+      doc: Transparent card with a thin border.
+    text:
+      doc: No card; the buttons sit directly on the page.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 36 px buttons for dense panels.
+      px: 36
+      role: tiny_button
+    medium:
+      doc: 48 px buttons; the default comfortable touch size.
+      px: 48
+      role: button
+events:
+  change:
+    doc: Raised after every press of a step button or Revert, once the edited value is updated. Use it for a live preview, not for storing the value.
+  save:
+    doc: Raised after Save, once the saved value equals the edited value and the Z offset request was sent (when send is on). Attach any further command here, for example one that writes the settings to the controller.
+  revert:
+    doc: Raised after Revert, once the edited value is back at the saved value.
+state:
+  offset:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{offset_key|auto}}"
+    doc: The edited Z offset as a number.
+  saved:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{saved_key|auto}}"
+    doc: The last saved Z offset as a number.
+parts:
+  root:
+    doc: The card that holds the whole widget.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  head:
+    doc: The top line with the label, the value and the unsaved star.
+  name:
+    doc: The label before the value.
+    defaults: {foreground: muted, text_role: label}
+  value:
+    doc: The edited value while it equals the saved value.
+    defaults: {foreground: foreground, text_role: title}
+  value_dirty:
+    doc: The edited value while it differs from the saved value, followed by a star.
+    defaults: {foreground: "{{tone}}", text_role: title}
+  step_row:
+    doc: The row with the four step buttons.
+  down_coarse:
+    doc: The button that lowers the value by the coarse step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  down_fine:
+    doc: The button that lowers the value by the fine step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  up_fine:
+    doc: The button that raises the value by the fine step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  up_coarse:
+    doc: The button that raises the value by the coarse step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  action_row:
+    doc: The row with Revert and Save.
+  revert:
+    doc: The button that returns the edited value to the saved one.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  save:
+    doc: The button that makes the edited value the saved one.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+panels:
+  round: Use size medium in the safe square; the four step buttons share the width of the area, so keep it at least 240 px wide.
+  small: Use size small so the value, the four step buttons and Revert and Save fit one column of a 320x240 panel.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, align: stretch, shrink: 0}
+  a11y: {role: group}
+  children:
+    - kind: container
+      part: head
+      layout: {direction: row, align: end, gap: 6}
+      children:
+        - kind: text
+          part: name
+          text: "{{label}}"
+        - kind: text
+          part: value
+          text: "--"
+          layout: {grow: 1}
+          bindings:
+            text: "concat(fmt({{state.offset}}, {{decimals}}), {{unit_suffix}})"
+            visible: "{{state.offset}} == {{state.saved}}"
+        - kind: text
+          part: value_dirty
+          text: "--"
+          layout: {grow: 1}
+          bindings:
+            text: "concat(fmt({{state.offset}}, {{decimals}}), {{unit_suffix}}, ' *')"
+            visible: "{{state.offset}} != {{state.saved}}"
+    - kind: container
+      part: step_row
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: down_coarse
+          text: "-"
+          a11y: {label: Lower the offset by the coarse step}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && {{state.offset}} > {{min}}"
+          bindings:
+            text: "concat('-', fmt({{step_coarse}}, 2))"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "round(clamp({{state.offset}} - {{step_coarse}}, {{min}}, {{max}}) * 1000000) / 1000000"}}
+              - {emit: change}
+        - kind: button
+          part: down_fine
+          text: "-"
+          a11y: {label: Lower the offset by the fine step}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && {{state.offset}} > {{min}}"
+          bindings:
+            text: "concat('-', fmt({{step_fine}}, 3))"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "round(clamp({{state.offset}} - {{step_fine}}, {{min}}, {{max}}) * 1000000) / 1000000"}}
+              - {emit: change}
+        - kind: button
+          part: up_fine
+          text: "+"
+          a11y: {label: Raise the offset by the fine step}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && {{state.offset}} < {{max}}"
+          bindings:
+            text: "concat('+', fmt({{step_fine}}, 3))"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "round(clamp({{state.offset}} + {{step_fine}}, {{min}}, {{max}}) * 1000000) / 1000000"}}
+              - {emit: change}
+        - kind: button
+          part: up_coarse
+          text: "+"
+          a11y: {label: Raise the offset by the coarse step}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && {{state.offset}} < {{max}}"
+          bindings:
+            text: "concat('+', fmt({{step_coarse}}, 2))"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "round(clamp({{state.offset}} + {{step_coarse}}, {{min}}, {{max}}) * 1000000) / 1000000"}}
+              - {emit: change}
+    - kind: container
+      part: action_row
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: revert
+          text: Revert
+          a11y: {label: Revert to the saved offset}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && {{state.offset}} != {{state.saved}}"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "{{state.saved}}"}}
+              - {emit: change}
+              - {emit: revert}
+        - kind: button
+          part: save
+          text: Save
+          a11y: {label: Save the offset}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && {{state.offset}} != {{state.saved}}"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.saved.scope}}", key: "{{state.saved.key}}", value: {expr: "{{state.offset}}"}}
+              - {kind: machine_request, intent: {kind: set_z_offset, value: {expr: "{{state.offset}}"}}, if: "{{send}} == true"}
+              - {emit: save}
+example:
+  caption: The default Z offset editor, and a narrow one with 0.005 and 0.05 steps, named state keys, a negative start value and an action that records the save.
+  minimal:
+    id: zoff
+    kind: z_offset_control
+    a11y: {label: Z offset}
+  complete:
+    id: zoff_probe
+    kind: z_offset_control
+    offset_key: probe_z_offset
+    saved_key: probe_z_offset_saved
+    initial: -1.25
+    step_fine: 0.005
+    step_coarse: 0.05
+    min: -3
+    max: 1
+    label: Probe offset
+    decimals: 3
+    unit: mm
+    variant: outlined
+    size: medium
+    tone: warning
+    a11y: {label: Probe Z offset}
+    events:
+      save:
+        - {kind: set_state, scope: session, key: probe_offset_saved, value: true}

@@ -1,0 +1,231 @@
+kind: listbox
+title: Listbox
+category: input
+summary: A scrolling list of options that are always visible, with one chosen option highlighted.
+description: >-
+  A listbox shows its options in a bordered scrolling column right on the screen and lets the operator tap one to
+  choose it. Use it when the choice is the main job of the screen, such as picking a profile, a tool or a preset from a
+  list of five to twelve entries, and a select would hide too much. The chosen option is highlighted and marked with a
+  dot, and its key is stored in a state key; bind value instead when the truth lives elsewhere. The encoder walks the
+  focus through the options and a click chooses the focused one. The list height is capped by list_height, so it never
+  pushes other content off a small panel. Use a select to save room and a radio_group for two to four options.
+keywords: [list, picker, choice, options, v-list, selectable list]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the list. It is drawn above the list when show_label is on and used as the accessible name.
+  items:
+    type: list<item>
+    required: true
+    max_items: 16
+    doc: The options, in order. Each item needs key and text; enabled false greys that option out. Keys must be unique. The list scrolls when it is taller than list_height.
+  bind:
+    type: state_key
+    doc: State key that stores the key of the chosen option as text. Name it to read the choice from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: string
+    default: ""
+    max_length: 40
+    doc: Key of the option chosen before the operator picks anything. Leave it empty to start with nothing chosen. It also covers a shared bind key that has no value yet.
+  value:
+    type: string
+    bindable: true
+    max_length: 40
+    doc: Controlled choice. When it is set or bound the control shows this key as chosen instead of its own state, and picks raise change without changing what is shown, so update your source from the change event.
+  list_height:
+    type: enum
+    default: medium
+    doc: Largest height of the list. A list with fewer options is shorter; a longer one scrolls.
+    values:
+      small:
+        doc: Up to 120 px high; about two comfortable rows.
+        px_max: 120
+      medium:
+        doc: Up to 200 px high; about four rows. The default.
+        px_max: 200
+      large:
+        doc: Up to 280 px high; about six rows, for screens that are mainly the list.
+        px_max: 280
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the label is drawn above the list. Turn it off when a heading already names the list.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the dot that marks the chosen option.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary controls.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming choice.
+        color: success
+      warning:
+        doc: A choice that needs care.
+        color: warning
+      error:
+        doc: A risky choice.
+        color: error
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the control keeps its choice but ignores taps. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the control is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Raised surface behind the list. The default.
+    outlined:
+      doc: Transparent with a thin border around the list.
+    plain:
+      doc: Transparent without a border; only the rows are visible.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high rows and field; for dense panels. Smaller than the usual touch target.
+      px: 32
+      role: label
+    medium:
+      doc: 44 px high rows and field; a comfortable touch target. The default.
+      px: 44
+      role: body
+    large:
+      doc: 56 px high rows and field; for primary choices on wide or round panels.
+      px: 56
+      role: title
+events:
+  change:
+    doc: Raised after the operator tapped an option. Read the new key from the bind key.
+state:
+  choice:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: Key of the chosen option, or an empty text for no choice. Set it from your own actions to change the choice.
+parts:
+  root:
+    doc: The column that holds the label and the list. It has no look of its own.
+    defaults: {background: transparent}
+  label:
+    doc: The name of the list above it.
+    defaults: {foreground: muted, text_role: label}
+  list:
+    doc: The bordered scrolling area that holds the options. Its look changes with the variant.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: border, border_width: thin}
+      plain: {background: transparent, border_width: 0}
+  content:
+    doc: The column inside the scrolling area that holds all option rows at their natural height.
+    defaults: {background: transparent}
+  row:
+    doc: The row of one option. It has no look of its own; the highlight and the text sit on it.
+    defaults: {background: transparent}
+  highlight:
+    doc: The background of the chosen option.
+    defaults: {background: surface, radius: control}
+  row_text:
+    doc: The text of one option.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  marker:
+    doc: The small tone-colored dot at the end of the chosen option.
+    defaults: {background: "{{tone_color}}", radius: 999}
+  hit:
+    doc: The transparent button over one option row that takes the tap and the focus.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: listbox
+  label_from: label
+  keyboard: Every option is focusable in order. Enter, Select or an encoder click chooses the focused option.
+panels:
+  round: Keep the list_height at small or medium; the corners of the list are narrower than its middle on a round panel.
+  small: Use list_height medium with size small to see about six options at once.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: 4, align: stretch, shrink: 1, min_height: 0}
+  children:
+    - kind: text
+      part: label
+      if: "{{show_label}} == true"
+      text: "{{label}}"
+      layout: {shrink: 0}
+    - kind: container
+      part: list
+      layout: {direction: column, align: stretch, overflow: scroll, padding: 4, max_height: "{{list_height_px_max}}", shrink: 1, min_height: 0}
+      children:
+        - kind: container
+          part: content
+          layout: {direction: column, gap: 2, align: stretch, shrink: 0}
+          children:
+            - kind: container
+              part: row
+              for: {each: items, as: opt}
+              layout: {direction: row, align: center, gap: 8, padding: 10, min_height: "{{size_px}}", shrink: 0}
+              children:
+                - kind: container
+                  part: highlight
+                  layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+                  bindings:
+                    visible: "(({{value}}) ?? ({{state.choice}}) ?? {{initial}}) == {{opt.key}}"
+                - kind: text
+                  part: row_text
+                  text: "{{opt.text}}"
+                  layout: {grow: 1, shrink: 1}
+                - kind: container
+                  part: marker
+                  layout: {width: 8, height: 8, shrink: 0}
+                  bindings:
+                    visible: "(({{value}}) ?? ({{state.choice}}) ?? {{initial}}) == {{opt.key}}"
+                - kind: button
+                  part: hit
+                  text: ""
+                  a11y: {label: "{{opt.text}}", role: button}
+                  enabled_when: "(({{opt.enabled}}) ?? true)"
+                  layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+                  events:
+                    activate:
+                    - {kind: set_state, scope: "{{state.choice.scope}}", key: "{{state.choice.key}}", value: "{{opt.key}}"}
+                    - {emit: change}
+example:
+  caption: A plain three-option listbox, and a large outlined success listbox of tools with a disabled entry that starts on the second option.
+  minimal:
+    id: preset
+    kind: listbox
+    label: Preset
+    items:
+      - {key: draft, text: Draft}
+      - {key: normal, text: Normal}
+      - {key: fine, text: Fine}
+  complete:
+    id: tool_list
+    kind: listbox
+    label: Tool
+    variant: outlined
+    tone: success
+    size: large
+    list_height: large
+    bind: tool_key
+    initial: t2
+    items:
+      - {key: t1, text: "T1 End mill 6 mm"}
+      - {key: t2, text: "T2 Drill 3 mm"}
+      - {key: t3, text: "T3 V-bit 60 deg"}
+      - {key: t4, text: "T4 Probe", enabled: false}
+    events:
+      change:
+        - {kind: set_state, scope: session, key: tool_changed, value: true}

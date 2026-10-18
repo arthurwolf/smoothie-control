@@ -1,0 +1,115 @@
+kind: key_value
+title: Key and value
+category: display
+summary: A label and a live value on one line or stacked, for readings, settings and file properties.
+description: >-
+  A key and value pair is the standard way to list properties: Firmware, 1.1.5; Free space, 3.2 GB; Position, X 120.0.
+  The label sits in muted color and the value in the foreground color, either on one line with the value pushed to
+  the end, or stacked with the value under the label for narrow panels. The value can be bound to live data and can
+  use the monospace face for numbers that should line up. Several pairs in a column form a definition list. Use a stat
+  for one prominent figure and a label for free text.
+keywords: [property, definition, pair, description list, detail row, info row]
+props:
+  label:
+    type: text
+    required: true
+    max_length: 40
+    doc: The name of the property. It is also the accessible name of the pair.
+  value:
+    type: text
+    bindable: true
+    required: true
+    max_length: 80
+    doc: The value of the property. Bind it to show live data.
+  icon:
+    type: icon
+    doc: Icon asset shown before the label, for example icons/info-circle.png.
+  layout_mode:
+    type: enum
+    default: inline
+    doc: How the label and the value are placed.
+    values:
+      inline:
+        doc: One line with the label at the start and the value at the end. The default.
+        direction: row
+        justify: space_between
+        align: center
+      stacked:
+        doc: The value under the label, for narrow panels and long values.
+        direction: column
+        justify: start
+        align: start
+  mono:
+    type: boolean
+    default: false
+    doc: Whether the value uses the monospace face so that digits line up in a column of pairs.
+  tone:
+    type: enum
+    default: foreground
+    doc: Theme color token used for the value.
+    values: [foreground, muted, accent, success, warning, error]
+parts:
+  root:
+    doc: The row or column that holds the label and the value.
+  head:
+    doc: The row that holds the icon and the label.
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: muted}
+  label:
+    doc: The name of the property.
+    defaults: {foreground: muted, text_role: caption}
+  value:
+    doc: The value of the property.
+    defaults: {foreground: "{{tone}}", text_role: body}
+  value_mono:
+    doc: The value when mono is on.
+    defaults: {foreground: "{{tone}}", text_role: mono}
+a11y:
+  role: listitem
+  label_from: label
+panels:
+  round: Use the stacked layout so a long value is not pushed to the rim, and keep pairs in a centered column.
+  small: Use inline pairs with short labels; stacked pairs take two lines of a 240 px high screen.
+expand:
+  kind: container
+  part: root
+  layout: {direction: "{{layout_mode_direction}}", justify: "{{layout_mode_justify}}", align: "{{layout_mode_align}}", gap: 4}
+  children:
+    - kind: container
+      part: head
+      layout: {direction: row, align: center, gap: 6, shrink: 0}
+      children:
+        - kind: icon
+          part: icon
+          if: "{{icon}} != unset"
+          asset: "{{icon}}"
+          layout: {width: 16, height: 16, shrink: 0}
+        - kind: text
+          part: label
+          text: "{{label}}"
+    - kind: text
+      part: value
+      if: "{{mono}} == false"
+      text: "{{value}}"
+    - kind: text
+      part: value_mono
+      if: "{{mono}} == true"
+      text: "{{value}}"
+example:
+  caption: A plain pair, and a stacked monospace pair with an icon and a live value.
+  minimal:
+    id: fw
+    kind: key_value
+    label: Firmware
+    value: "1.1.5"
+  complete:
+    id: pos_x
+    kind: key_value
+    label: Position X
+    icon: icons/ruler.png
+    layout_mode: stacked
+    mono: true
+    tone: accent
+    bindings:
+      value: 'unit(machine.axes.x.value ?? 0, "mm", 2)'

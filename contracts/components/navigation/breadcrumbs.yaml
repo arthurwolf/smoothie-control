@@ -1,0 +1,157 @@
+kind: breadcrumbs
+title: Breadcrumbs
+category: navigation
+summary: A trail of path segments, such as Files / Projects / Benchy, in which every segment but the last is a link back.
+description: >-
+  Breadcrumbs show where the operator is in a hierarchy and give a one-tap way back up: a file browser path, a
+  settings branch, a machine profile. The segments are written left to right, separated by a small glyph; the last
+  segment is the current place and is shown in strong text without a link, every earlier segment is a button. Tapping
+  a segment stores its position (0 for the first) in a state key and raises the select event, where you run the
+  navigate or load actions that go to that level. The trail is a list of texts that seeds a state key; write a new list
+  into trail_key from a plugin or an action to follow a changing path, for example a file browser, and the trail
+  shortens or grows by itself up to the number of segments written in items (empty texts are hidden). The bar scrolls
+  sideways when the trail is longer than the panel. Use tabs for sibling views and a stepper for a sequence.
+keywords: [path, trail, location, hierarchy, folder path, back, navigation, you are here]
+props:
+  items:
+    type: list<string>
+    required: true
+    max_items: 6
+    doc: The segments of the trail, left to right. The texts seed the trail state key; the number of items is the largest depth the trail can reach, so for a file browser write six entries, the first ones filled and the rest empty strings.
+  trail_key:
+    type: state_key
+    doc: State key that holds the list of segment texts. Write a new list from an action or a plugin to change the trail at run time; entries after the written list, and empty texts, are hidden; the last non-empty text is the current place. The default key is generated from the id.
+  select_key:
+    type: state_key
+    doc: State key that stores the position of the tapped segment, counting from 0. Name it to read the choice from other nodes; the default is generated from the id.
+  separator:
+    type: enum
+    default: chevron
+    doc: The glyph drawn between two segments.
+    values:
+      chevron:
+        doc: A right pointing angle bracket. The default.
+        glyph: "\u203a"
+      slash:
+        doc: A forward slash, as in a file path.
+        glyph: "/"
+      dot:
+        doc: A middle dot; the quietest separator.
+        glyph: "\u00b7"
+variants:
+  default: plain
+  values:
+    plain:
+      doc: Links are plain accent colored text. The default.
+    pill:
+      doc: Links sit on a raised rounded pill so each segment is an obvious touch target.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high with the tiny button text; for crowded small panels.
+      px: 32
+      role: tiny_button
+    medium:
+      doc: 40 px high; the default touch size.
+      px: 40
+      role: button
+    large:
+      doc: 48 px high for desktop sizes and gloved use.
+      px: 48
+      role: button
+events:
+  select:
+    doc: Raised after a segment link was tapped and its position stored. Read the position from select_key and run the action that goes to that level, such as a navigate action or a file listing request.
+state:
+  trail:
+    scope: screen
+    key: "{{trail_key|auto}}"
+    default: "{{items}}"
+    doc: The list of segment texts shown in the trail. Write it to change the path at run time.
+  selected:
+    scope: screen
+    key: "{{select_key|auto}}"
+    doc: Position of the segment that was tapped last, counting from 0. Unset until the first tap.
+parts:
+  root:
+    doc: The row that clips the trail and, when the trail is too long, lets it move sideways.
+  strip:
+    doc: The row that holds all segments at their full size.
+  crumb:
+    doc: One segment with its separator.
+  link:
+    doc: The button of a segment that links back to its level.
+    defaults: {foreground: accent, background: transparent, text_role: "{{size_role}}", radius: control}
+    variants:
+      pill: {background: raised}
+  current:
+    doc: The text of the last segment, which is the current place.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  separator:
+    doc: The glyph between two segments.
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+a11y:
+  role: navigation
+  label_required: true
+  keyboard: Left and Right move between the links; Enter or Select goes to the focused level.
+panels:
+  round: Keep the trail to three short segments inside the safe square; longer trails scroll sideways and the first segments leave the view.
+  small: Use size small, segments of at most 10 characters and the slash separator, which is the narrowest.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: stretch, height: "{{size_px}}", width: {percent: 100}, shrink: 0, overflow: scroll}
+  children:
+    - kind: container
+      part: strip
+      layout: {direction: row, align: center, gap: 2, shrink: 0}
+      children:
+        - kind: container
+          part: crumb
+          for: {each: items, as: crumb}
+          layout: {direction: row, align: center, gap: 2, shrink: 0}
+          children:
+            - kind: button
+              part: link
+              text: "{{crumb}}"
+              wrap: none
+              layout: {height: "{{size_px}}", shrink: 0}
+              bindings:
+                text: "at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? ''"
+                visible: "(at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? '') != '' && (at((({{state.trail}}) ?? ''), {{crumb.index}} + 1) ?? '') != ''"
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{crumb.index}}"}
+                  - {emit: select}
+            - kind: text
+              part: separator
+              text: "{{separator_glyph}}"
+              bindings:
+                visible: "(at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? '') != '' && (at((({{state.trail}}) ?? ''), {{crumb.index}} + 1) ?? '') != ''"
+            - kind: text
+              part: current
+              text: "{{crumb}}"
+              wrap: none
+              bindings:
+                text: "at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? ''"
+                visible: "(at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? '') != '' && (at((({{state.trail}}) ?? ''), {{crumb.index}} + 1) ?? '') == ''"
+example:
+  caption: A minimal two-segment trail, and a file browser path of up to six levels with a pill style and slash separators that an action can rewrite through its trail key.
+  minimal:
+    id: path
+    kind: breadcrumbs
+    items: [Files, Benchy]
+    a11y: {label: Location}
+  complete:
+    id: file_path
+    kind: breadcrumbs
+    variant: pill
+    size: medium
+    separator: slash
+    select_key: file_path_level
+    items: [SD, Projects, Benchy, "", "", ""]
+    events:
+      select:
+        - {kind: set_state, scope: session, key: file_path_changed, value: true}
+    a11y: {label: Folder path}

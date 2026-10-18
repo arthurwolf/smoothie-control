@@ -1,0 +1,185 @@
+kind: definition_list
+title: Definition list
+category: data
+summary: A list of terms with their values, such as firmware details or a job summary, laid out side by side or stacked.
+description: >-
+  A definition list shows facts as pairs of a term and its value: Firmware 1.1.4, Uptime 3 h 12 min, Bed 60 °C. Every
+  item is one row. The term is muted, the value is the strong part of the pair. In the side orientation the term sits
+  on the left and the value on the right of the same row, which suits wide panels and desktop; in the stacked
+  orientation the value sits under its term, which keeps long values readable on a small or round panel. The terms
+  and the written values are fixed at design time. To show live numbers, name a live_key and write a list of values
+  into that state key (the first value belongs to the first row, and so on); a value that the list does not carry
+  falls back to the written one. Use key_value for one pair, a table when the data has several columns, and a stat
+  for one large figure.
+keywords: [description list, key value, properties, details, summary, facts, specification, info list]
+props:
+  items:
+    type: list<item>
+    required: true
+    max_items: 12
+    doc: The pairs, top to bottom. In each item text is the term and value is the written value (a string or a number); key is optional and only used as the label for assistive tools. enabled has no effect here.
+  live_key:
+    type: state_key
+    doc: State key that holds a list of values, one per row in order. Write it from an action or a plugin to update values live; an entry that is missing, or the whole key being unset, shows the written value. The default key is generated from the id.
+  orientation:
+    type: enum
+    default: side
+    doc: How the term and the value share a row.
+    values:
+      side:
+        doc: Term on the left, value on the right of one row. The default; needs about 200 px of width.
+        row_direction: row
+        item_height: 0
+      stacked:
+        doc: The value sits under its term. Use it on round or narrow panels and for long values.
+        row_direction: column
+        item_height: 0
+  dividers:
+    type: boolean
+    default: true
+    doc: Whether a thin line separates the rows.
+  empty_text:
+    type: text
+    default: ""
+    max_length: 60
+    doc: Text shown while items is empty. Leave it out to show nothing.
+  tone:
+    type: enum
+    default: neutral
+    doc: Color token of the values; use it to flag a whole list as a warning or an error.
+    values:
+      neutral:
+        doc: Values in the normal text color. The default.
+        color: foreground
+      accent:
+        doc: Values in the accent color.
+        color: accent
+      success:
+        doc: Values in the success color.
+        color: success
+      warning:
+        doc: Values in the warning color.
+        color: warning
+      error:
+        doc: Values in the error color.
+        color: error
+variants:
+  default: plain
+  values:
+    plain:
+      doc: Rows directly on the surface behind. The default.
+    boxed:
+      doc: A thin border and rounded corners around the whole list.
+    striped:
+      doc: Every second row sits on a faint band; no dividers are needed.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 28 px rows with caption text; for crowded small panels.
+      px: 28
+      role: caption
+      value_role: caption
+    medium:
+      doc: 36 px rows with body text; the default.
+      px: 36
+      role: body
+      value_role: body
+    large:
+      doc: 48 px rows with larger value text for desktop and gloved use.
+      px: 48
+      role: body
+      value_role: label
+events: {}
+state:
+  live:
+    scope: screen
+    key: "{{live_key|auto}}"
+    doc: The list of live values, one per row. Unset until something writes it, in which case the written values are shown.
+parts:
+  root:
+    doc: The column that holds all rows.
+    defaults: {radius: none}
+    variants:
+      boxed: {border_width: thin, border_color: border, radius: control}
+  row:
+    doc: One term and value pair.
+    defaults: {background: transparent}
+  band:
+    doc: The faint band behind every second row of the striped variant.
+    defaults: {background: surface_variant}
+  term:
+    doc: The term of a pair.
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+  definition:
+    doc: The value of a pair.
+    defaults: {foreground: "{{tone_color}}", text_role: "{{size_value_role}}"}
+  divider:
+    doc: The thin line under a row.
+    defaults: {background: border}
+  empty:
+    doc: The placeholder shown while there are no items.
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+a11y:
+  role: list
+  label_required: true
+  keyboard: The list is read-only and takes no focus.
+panels:
+  round: Use the stacked orientation, at most five rows and the safe square; centered values read better than long right-aligned ones near the rim.
+  small: Use size small; in the side orientation keep terms at 12 characters or fewer.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: stretch, gap: 0, width: {percent: 100}}
+  children:
+    - kind: container
+      part: row
+      for: {each: items, as: def}
+      layout: {direction: "{{orientation_row_direction}}", min_height: "{{size_px}}", shrink: 0, align: center, justify: space_between, gap: 2, padding: {top: 4, right: 8, bottom: 4, left: 8}}
+      children:
+        - kind: container
+          part: band
+          if: "{{variant}} == 'striped'"
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          bindings:
+            visible: "mod({{def.index}}, 2) == 1"
+        - kind: text
+          part: term
+          text: "{{def.text}}"
+        - kind: text
+          part: definition
+          text: "-"
+          bindings:
+            text: "fmt(at((({{state.live}}) ?? ''), {{def.index}}) ?? {{def.value}}) ?? ''"
+        - kind: container
+          part: divider
+          if: "{{dividers}} == true && {{variant}} != 'striped'"
+          layout: {position: absolute, left: 0, right: 0, bottom: 0, height: 1}
+    - kind: text
+      part: empty
+      if: "{{items}} == unset"
+      text: "{{empty_text}}"
+example:
+  caption: A two-row firmware summary, and a full machine report with live values, a boxed frame and a warning tone.
+  minimal:
+    id: info
+    kind: definition_list
+    items:
+      - {text: Firmware, value: "1.1.4"}
+      - {text: Uptime, value: 3 h 12 min}
+    a11y: {label: Firmware details}
+  complete:
+    id: report
+    kind: definition_list
+    variant: boxed
+    size: medium
+    orientation: side
+    tone: warning
+    live_key: report_values
+    dividers: true
+    items:
+      - {key: fw, text: Firmware, value: "1.1.4"}
+      - {key: up, text: Uptime, value: 3 h 12 min}
+      - {key: bed, text: Bed, value: 60 °C}
+      - {key: file, text: File, value: benchy.gcode}
+    a11y: {label: Machine report}

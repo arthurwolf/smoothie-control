@@ -1,0 +1,18 @@
+[Unit]
+Description=Smoothie Control UI authoring manual on loopback port 4328
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/arthur/dev/smoothieware/smoothie-control
+ExecStart=/usr/bin/python3 /home/arthur/dev/smoothieware/smoothie-control/docs/ui-manual/service/serve.py --directory /home/arthur/dev/smoothieware/smoothie-control/docs/ui-manual/_site --port 4328
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+Slice=background-work.slice
+CPUAffinity=0 1 2 3 6 7 8 9
+Nice=19
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=default.target

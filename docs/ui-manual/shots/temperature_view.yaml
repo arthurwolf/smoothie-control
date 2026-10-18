@@ -1,0 +1,78 @@
+kind: temperature_view
+shots:
+  - id: three_sizes_light
+    title: The three sizes of the hotend reading
+    caption: Small is a 28 px title-role readout for a toolbar, medium is the 40 px metric default and large is the 56 px readout for a dedicated temperature page. Each shows the reading, the unit and the target after the slash.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {padding: 16, gap: 12, justify: center}
+    content:
+      - {id: tv_small, kind: temperature_view, label: Hotend, value: 188, target: 210, size: small, a11y: {label: Small hotend temperature}}
+      - {id: tv_medium, kind: temperature_view, label: Hotend, value: 206, target: 210, size: medium, a11y: {label: Medium hotend temperature}}
+      - {id: tv_large, kind: temperature_view, label: Hotend, value: 210, target: 210, size: large, a11y: {label: Large hotend temperature}}
+  - id: bed_one_decimal_cyber
+    title: Bed at target with one decimal and the success tone
+    caption: With decimals set to 1 the bed reads 59.6 and its target reads 60.0; the success tone colors the digits once the bed is at its target.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 300, shape: rect}
+    container: {padding: 12, gap: 10, justify: center}
+    content:
+      - {id: tv_bed_ready, kind: temperature_view, label: Bed, value: 59.6, target: 60, decimals: 1, tone: success, source: bed, size: large, variant: filled, a11y: {label: Bed temperature}}
+      - {id: tv_bed_heating, kind: temperature_view, label: Bed warming, value: 42.3, target: 60, decimals: 1, source: bed, size: medium, variant: tonal, a11y: {label: Bed warming temperature}}
+      - {id: tv_bed_integer, kind: temperature_view, label: Bed default, value: 59.6, target: 60, source: bed, size: small, variant: outlined, a11y: {label: Bed default decimals}}
+  - id: variants_blueprint
+    title: The four variants side by side
+    caption: Filled and tonal put the reading on a card, outlined draws a thin border, and text shows the reading alone. The chamber reading here has no target, so only the reading and unit show.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 420, shape: rect}
+    container: {padding: 12, gap: 10, justify: center}
+    content:
+      - {id: tv_var_filled, kind: temperature_view, label: Filled, value: 41, target: 45, size: small, variant: filled, a11y: {label: Filled variant reading}}
+      - {id: tv_var_tonal, kind: temperature_view, label: Tonal, value: 41, target: 45, size: small, variant: tonal, a11y: {label: Tonal variant reading}}
+      - {id: tv_var_outlined, kind: temperature_view, label: Outlined, value: 41, target: 45, size: small, variant: outlined, a11y: {label: Outlined variant reading}}
+      - {id: tv_var_text, kind: temperature_view, label: Chamber, value: 41, size: small, variant: text, a11y: {label: Text variant reading}}
+  - id: round_hotend_material
+    title: Large hotend reading centred on a round panel
+    caption: On a round panel the reading is centred in the middle of the circle with the default center alignment, so the digits stay inside the chord and clear of the rim.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 8, justify: center, align: center}
+    content:
+      - {id: round_hotend_now, kind: temperature_view, label: Nozzle, value: 205, target: 210, size: large, align: center, variant: text, a11y: {label: Round panel nozzle temperature}}
+  - id: panel_context_portrait_cyber
+    title: Hotend reading above a heater card on a portrait screen
+    caption: The readout sits above a heater card on a 240 by 380 portrait screen, so the live reading and the heater status are compared without changing any target.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 380, shape: rect}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: panel_hotend_view, kind: temperature_view, label: Hotend, value: 206, target: 210, size: medium, variant: tonal, a11y: {label: Hotend temperature}}
+      - {id: panel_hotend_card, kind: heater_card, label: Hotend, value: 206, target: 210, hot_at: 90, a11y: {label: Hotend heater}}
+  - id: heater_status_card_material
+    title: Readings inside a card with a heading, progress and buttons
+    caption: Two small tonal readings share a row under a heading in a card, with a progress bar showing the warm-up and a button row below. The readings only display; the buttons are separate controls.
+    theme: material-dark
+    viewport: {width: 420, height: 380, shape: rect}
+    container: {padding: 12, gap: 10}
+    content:
+      - id: status_card
+        kind: card
+        title: Warm-up
+        subtitle: Preparing PLA
+        variant: filled
+        padding: medium
+        children:
+          - {id: status_heading, kind: heading, text: Heaters}
+          - id: status_row
+            kind: container
+            layout: {direction: row, gap: 8}
+            children:
+              - {id: status_hotend, kind: temperature_view, label: Hotend, value: 188, target: 210, size: small, variant: tonal, a11y: {label: Warm-up hotend temperature}}
+              - {id: status_bed, kind: temperature_view, label: Bed, value: 54.5, target: 60, decimals: 1, source: bed, size: small, variant: tonal, tone: warning, a11y: {label: Warm-up bed temperature}}
+          - {id: status_progress, kind: progress, value: 0.85, a11y: {label: Warm-up progress}}
+          - id: status_buttons
+            kind: container
+            layout: {direction: row, gap: 8}
+            children:
+              - {id: status_cancel, kind: button, text: Cancel}
+              - {id: status_start, kind: button, text: Start print}

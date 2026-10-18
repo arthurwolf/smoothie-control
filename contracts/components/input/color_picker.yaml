@@ -1,0 +1,241 @@
+kind: color_picker
+title: Color picker
+category: input
+summary: A saturation and brightness field above a hue strip that picks a color by touch or by the rotary encoder.
+description: >-
+  A color picker lets the operator choose a color, for example the glow of an LED strip, the color of a status
+  light or a theme accent. The large field sets saturation (left to right) and brightness (bottom to top) for the
+  current hue, and the strip under it sets the hue; a swatch and the hex code of the result are printed below. With a
+  rotary encoder or the arrow keys, the focused picker changes one of the three quantities by a step per detent; a
+  click on the encoder (or Enter) switches between hue, saturation and brightness, and the name of the active one
+  is printed while the picker has focus. The picker keeps hue, saturation and brightness in their own state keys and writes the
+  resulting color to the bind key after every change as one number (red times 65536 plus green times 256 plus blue), so
+  other nodes and actions can use it directly. Because a hex code cannot be turned back into hue, saturation and
+  brightness, a color is given to the picker as the three initial numbers and not as a hex text. Use a segmented_control or a radio_group for a short fixed
+  palette.
+keywords: [color, colour, hue, rgb, led, palette, swatch, hsv, theme accent]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Accessible name of the picker, for example "LED color". It is never drawn.
+  bind:
+    type: state_key
+    doc: State key that receives the chosen color as one number (red times 65536 plus green times 256 plus blue) after every change. The hue, saturation and brightness live in this key plus an underscore and h, s or v. The default key is generated from the id.
+  initial_hue:
+    type: number
+    default: 210
+    min: 0
+    max: 360
+    doc: Hue in degrees (0 red, 120 green, 240 blue) before the operator touches the picker, when hue is not set.
+  initial_saturation:
+    type: number
+    default: 80
+    min: 0
+    max: 100
+    doc: Saturation in percent (0 grey, 100 vivid) before the operator touches the picker, when saturation is not set.
+  initial_brightness:
+    type: number
+    default: 90
+    min: 0
+    max: 100
+    doc: Brightness in percent (0 black, 100 full) before the operator touches the picker, when brightness is not set.
+  hue:
+    type: number
+    bindable: true
+    min: 0
+    max: 360
+    doc: Controlled hue in degrees. When it is set or bound the picker shows this hue instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key. Use it without a bind key.
+  saturation:
+    type: number
+    bindable: true
+    min: 0
+    max: 100
+    doc: Controlled saturation in percent. See hue for how a controlled value behaves.
+  brightness:
+    type: number
+    bindable: true
+    min: 0
+    max: 100
+    doc: Controlled brightness in percent. See hue for how a controlled value behaves.
+  hue_step:
+    type: number
+    default: 5
+    min: 1
+    max: 90
+    doc: Degrees of hue per encoder detent or arrow key press while the hue is the active quantity.
+  step:
+    type: number
+    default: 5
+    min: 1
+    max: 50
+    doc: Percent of saturation or brightness per encoder detent or arrow key press while one of them is the active quantity.
+  show_value:
+    type: boolean
+    default: true
+    doc: Whether the swatch and the hex code are printed under the hue strip. While the picker has focus the name of the active quantity is printed on the same line.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the picker is greyed out and ignores touch, keys and the encoder.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: The field and the strip are drawn without a frame. The default.
+      border: 0
+    outlined:
+      doc: The field and the strip get a thin frame in the border color, which helps on dark themes.
+      border: 1
+sizes:
+  default: medium
+  values:
+    small:
+      doc: A 120 px high picker with an 18 px hue strip; for dense panels and round panels.
+      px: 120
+      w: 160
+      strip: 18
+    medium:
+      doc: A 164 px high picker with a 24 px hue strip, comfortable for a finger. The default.
+      px: 164
+      w: 200
+      strip: 24
+    large:
+      doc: A 220 px high picker with a 32 px hue strip; for wide or tall screens.
+      px: 220
+      w: 260
+      strip: 32
+events:
+  change:
+    doc: Raised while the color changes by touching the field or the strip, dragging, turning the encoder or pressing the arrow keys. Read the color from the bind key. It fires repeatedly during a drag.
+  commit:
+    doc: Raised once when the operator lifts the finger after touching the picker, and after each encoder detent. Use it for actions that should not run on every drag step, such as sending a color to a device.
+state:
+  rgb:
+    scope: screen
+    default: ""
+    key: "{{bind|auto}}"
+    doc: The chosen color as one number, red times 65536 plus green times 256 plus blue, each channel from 0 to 255. Split it with trunc(x / 65536), mod(trunc(x / 256), 256) and mod(x, 256). It is empty until the operator changes the color for the first time; before that the picker shows the initial numbers.
+  h:
+    scope: screen
+    default: "{{initial_hue}}"
+    key: "{{bind|auto}}_h"
+    doc: Hue in degrees from 0 to 360. Set it from your own actions to change the color.
+  s:
+    scope: screen
+    default: "{{initial_saturation}}"
+    key: "{{bind|auto}}_s"
+    doc: Saturation in percent from 0 to 100. Set it from your own actions to change the color.
+  v:
+    scope: screen
+    default: "{{initial_brightness}}"
+    key: "{{bind|auto}}_v"
+    doc: Brightness in percent from 0 to 100. Set it from your own actions to change the color.
+  mode:
+    scope: screen
+    default: 0
+    doc: The quantity the encoder and the arrow keys change, 0 for hue, 1 for saturation and 2 for brightness. A click on the encoder or Enter advances it.
+  touch:
+    scope: screen
+    default: 0
+    doc: Bookkeeping of the current touch, 1 for the field, 2 for the strip and 3 for elsewhere, plus 10 once the finger moved. It lets a drag keep editing the same quantity and keeps a tap from switching the active quantity. Do not set it.
+parts:
+  root:
+    doc: The canvas that receives touch and encoder input and holds the drawing.
+  frame:
+    doc: The thin frame around the field and the strip in the outlined variant.
+    defaults: {foreground: border}
+  cursor:
+    doc: The inner ring in the field and the thin line in the strip that mark the current color.
+    defaults: {foreground: "#ffffff"}
+  cursor_edge:
+    doc: The dark outline around the cursor that keeps it visible on light and dark colors.
+    defaults: {foreground: "#000000"}
+  text:
+    doc: The hex code and the name of the active quantity.
+    defaults: {foreground: foreground}
+  focus:
+    doc: The frame drawn around the picker while it has keyboard or encoder focus.
+    defaults: {foreground: accent}
+a11y:
+  role: slider
+  label_from: label
+  keyboard: Focusable. Left and Right (or Up and Down) or the rotary encoder change the active quantity by one step; Enter or an encoder click switches between hue, saturation and brightness.
+panels:
+  round: Use size small and keep the picker in the middle band of the safe circle, where the chord is wide enough for its 160 px.
+  small: Use size small; with the hex line the picker is about 120 px high and leaves room for a title above it.
+expand:
+  kind: canvas
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {min_width: "{{size_w}}", min_height: "{{size_px}}", shrink: 0}
+  events:
+    press:
+      - {kind: set_state, scope: "{{state.touch.scope}}", key: "{{state.touch.key}}", value: {expr: "pointer.y < (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 3 ? 1 : (pointer.y < (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 + {{size_strip}} + 4 ? 2 : 3)"}}
+      - {kind: set_state, scope: "{{state.s.scope}}", key: "{{state.s.key}}", value: {expr: "mod({{state.touch}}, 10) == 1 ? round(clamp(pointer.x / w, 0, 1) * 100) : {{state.s}}"}}
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "mod({{state.touch}}, 10) == 1 ? round(clamp(1 - pointer.y / (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)), 0, 1) * 100) : {{state.v}}"}}
+      - {kind: set_state, scope: "{{state.h.scope}}", key: "{{state.h.key}}", value: {expr: "mod({{state.touch}}, 10) == 2 ? round(clamp(pointer.x / w, 0, 1) * 360) : {{state.h}}"}}
+      - {kind: set_state, scope: "{{state.rgb.scope}}", key: "{{state.rgb.key}}", value: {expr: "round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(abs(mod(({{state.h}}) / 60, 6) - 3) - 1, 0, 1)))) * 65536 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 2), 0, 1)))) * 256 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 4), 0, 1))))"}}
+      - {emit: change}
+    drag:
+      - {kind: set_state, scope: "{{state.touch.scope}}", key: "{{state.touch.key}}", value: {expr: "mod({{state.touch}}, 10) + 10"}}
+      - {kind: set_state, scope: "{{state.s.scope}}", key: "{{state.s.key}}", value: {expr: "mod({{state.touch}}, 10) == 1 ? round(clamp(pointer.x / w, 0, 1) * 100) : {{state.s}}"}}
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "mod({{state.touch}}, 10) == 1 ? round(clamp(1 - pointer.y / (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)), 0, 1) * 100) : {{state.v}}"}}
+      - {kind: set_state, scope: "{{state.h.scope}}", key: "{{state.h.key}}", value: {expr: "mod({{state.touch}}, 10) == 2 ? round(clamp(pointer.x / w, 0, 1) * 360) : {{state.h}}"}}
+      - {kind: set_state, scope: "{{state.rgb.scope}}", key: "{{state.rgb.key}}", value: {expr: "round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(abs(mod(({{state.h}}) / 60, 6) - 3) - 1, 0, 1)))) * 65536 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 2), 0, 1)))) * 256 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 4), 0, 1))))"}}
+      - {emit: change}
+    release:
+      - {kind: set_state, scope: "{{state.touch.scope}}", key: "{{state.touch.key}}", value: {expr: "{{state.touch}} >= 10 ? 0 : {{state.touch}}"}}
+      - {emit: commit}
+    adjust:
+      - {kind: set_state, scope: "{{state.h.scope}}", key: "{{state.h.key}}", value: {expr: "{{state.mode}} == 0 ? mod({{state.h}} + delta * {{hue_step}}, 360) : {{state.h}}"}}
+      - {kind: set_state, scope: "{{state.s.scope}}", key: "{{state.s.key}}", value: {expr: "{{state.mode}} == 1 ? clamp({{state.s}} + delta * {{step}}, 0, 100) : {{state.s}}"}}
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "{{state.mode}} == 2 ? clamp({{state.v}} + delta * {{step}}, 0, 100) : {{state.v}}"}}
+      - {kind: set_state, scope: "{{state.rgb.scope}}", key: "{{state.rgb.key}}", value: {expr: "round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(abs(mod(({{state.h}}) / 60, 6) - 3) - 1, 0, 1)))) * 65536 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 2), 0, 1)))) * 256 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 4), 0, 1))))"}}
+      - {emit: change}
+      - {emit: commit}
+    activate:
+      - {kind: set_state, scope: "{{state.mode.scope}}", key: "{{state.mode.key}}", value: {expr: "{{state.touch}} > 0 ? {{state.mode}} : mod({{state.mode}} + 1, 3)"}}
+      - {kind: set_state, scope: "{{state.touch.scope}}", key: "{{state.touch.key}}", value: {expr: "0"}}
+  draw:
+    - {kind: gradient_rect, x: 0, y: 0, width: "=w", height: "=max(0, (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)))", from: "#ffffff", to: "=(clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 60 ? mix_color('#ff0000', '#ffff00', clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) / 60) : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 120 ? mix_color('#ffff00', '#00ff00', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 60) / 60) : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 180 ? mix_color('#00ff00', '#00ffff', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 120) / 60) : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 240 ? mix_color('#00ffff', '#0000ff', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 180) / 60) : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 300 ? mix_color('#0000ff', '#ff00ff', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 240) / 60) : mix_color('#ff00ff', '#ff0000', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 300) / 60))))))", direction: horizontal}
+    - {kind: gradient_rect, x: 0, y: 0, width: "=w", height: "=max(0, (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)))", from: "#00000000", to: "#000000", direction: vertical}
+    - {kind: rect, x: 0, y: 0, width: "=w", height: "=max(0, (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)))", stroke: "part:frame", stroke_width: "={{variant_border}}"}
+    - {kind: gradient_rect, x: "=w * 0 / 6", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6)", width: "=w / 6 + 1", height: "={{size_strip}}", from: "#ff0000", to: "#ffff00", direction: horizontal}
+    - {kind: gradient_rect, x: "=w * 1 / 6", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6)", width: "=w / 6 + 1", height: "={{size_strip}}", from: "#ffff00", to: "#00ff00", direction: horizontal}
+    - {kind: gradient_rect, x: "=w * 2 / 6", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6)", width: "=w / 6 + 1", height: "={{size_strip}}", from: "#00ff00", to: "#00ffff", direction: horizontal}
+    - {kind: gradient_rect, x: "=w * 3 / 6", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6)", width: "=w / 6 + 1", height: "={{size_strip}}", from: "#00ffff", to: "#0000ff", direction: horizontal}
+    - {kind: gradient_rect, x: "=w * 4 / 6", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6)", width: "=w / 6 + 1", height: "={{size_strip}}", from: "#0000ff", to: "#ff00ff", direction: horizontal}
+    - {kind: gradient_rect, x: "=w * 5 / 6", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6)", width: "=w / 6 + 1", height: "={{size_strip}}", from: "#ff00ff", to: "#ff0000", direction: horizontal}
+    - {kind: rect, x: 0, y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6)", width: "=w", height: "={{size_strip}}", stroke: "part:frame", stroke_width: "={{variant_border}}"}
+    - {kind: ring, x: "=w * clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100) / 100", y: "=(h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) * (1 - clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100) / 100)", radius: 8, thickness: 2, color: "part:cursor_edge"}
+    - {kind: ring, x: "=w * clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100) / 100", y: "=(h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) * (1 - clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100) / 100)", radius: 6, thickness: 2, color: "part:cursor"}
+    - {kind: rect, x: "=w * clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) / 360 - 3", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6) - 2", width: 6, height: "={{size_strip}} + 4", fill: "part:cursor_edge"}
+    - {kind: rect, x: "=w * clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) / 360 - 1", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6) - 2", width: 2, height: "={{size_strip}} + 4", fill: "part:cursor"}
+    - {kind: rounded_rect, when: "{{show_value}} == true", x: 0, y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 + {{size_strip}}) + 4", width: 14, height: 14, radius: 3, color: "=concat('#', at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 3) - 1, 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 3) - 1, 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 2), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 2), 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 4), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 4), 0, 1)))), 16)))"}
+    - {kind: text, when: "{{show_value}} == true", x: 22, y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 + {{size_strip}}) + 11", text: "=concat('#', at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 3) - 1, 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 3) - 1, 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 2), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 2), 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 4), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 4), 0, 1)))), 16)))", text_role: label, anchor: start, baseline: middle, color: "part:text"}
+    - {kind: text, when: "{{show_value}} == true", if: "=component.focused", x: "=w", y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 + {{size_strip}}) + 11", text: "=({{state.mode}} == 0 ? 'Hue' : ({{state.mode}} == 1 ? 'Saturation' : 'Brightness'))", text_role: label, anchor: end, baseline: middle, color: "part:text"}
+    - {kind: rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", stroke: "part:focus", stroke_width: 2}
+example:
+  caption: A plain blue picker, and a large outlined picker for an LED color that starts on a warm orange, steps the hue by 10 degrees and stores the color number under its own state key.
+  minimal:
+    id: led_color
+    kind: color_picker
+    label: LED color
+  complete:
+    id: strip_color
+    kind: color_picker
+    label: Strip color
+    variant: outlined
+    size: large
+    initial_hue: 30
+    initial_saturation: 90
+    initial_brightness: 100
+    hue_step: 10
+    step: 10
+    bind: strip_color_rgb
+    events:
+      commit:
+        - {kind: set_state, scope: session, key: strip_color_committed, value: true}

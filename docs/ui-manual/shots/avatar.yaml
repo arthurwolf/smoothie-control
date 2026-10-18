@@ -1,0 +1,53 @@
+kind: avatar
+shots:
+  - id: sizes
+    title: The three sizes
+    caption: Small fits beside a line of text, medium is the default, and large marks the primary identity of a wide or round panel.
+    theme: light
+    viewport: {width: 420, height: 200}
+    content:
+      - {id: av_small, kind: avatar, name: Arthur Wolf, initials: AW, size: small, a11y: {label: Small avatar}}
+      - {id: av_medium, kind: avatar, name: Mia Roth, initials: MR, size: medium, tone: success, a11y: {label: Medium avatar}}
+      - {id: av_large, kind: avatar, name: Lee Chen, initials: LC, size: large, tone: warning, a11y: {label: Large avatar}}
+  - id: presence_dark
+    title: Presence dots on the cyberpunk theme
+    caption: The dot at the lower end shows online, busy, away or offline; it has no dot when presence is none.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 200}
+    content:
+      - {id: p_online, kind: avatar, name: Spindle controller, initials: SC, presence: online, a11y: {label: Online}}
+      - {id: p_busy, kind: avatar, name: Tool changer, initials: TC, presence: busy, a11y: {label: Busy}}
+      - {id: p_away, kind: avatar, name: Coolant pump, initials: CP, presence: away, a11y: {label: Away}}
+      - {id: p_offline, kind: avatar, name: Probe, initials: PR, presence: offline, a11y: {label: Offline}}
+  - id: round_rounded
+    title: Round and rounded shapes on a round panel
+    caption: The circle is the default; the rounded square keeps its corners, so it suits a picture, and on a round panel it should stay in the inner safe square.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 260, shape: round}
+    container: {align: center, justify: center}
+    content:
+      - {id: r_circle, kind: avatar, name: Operator, initials: OP, size: large, presence: online, a11y: {label: Operator circle}}
+      - {id: r_rounded, kind: avatar, name: Machine, initials: MC, size: large, shape: rounded, a11y: {label: Machine rounded}}
+  - id: tones_material
+    title: Tones on the Material theme
+    caption: The tone colours the disc behind the initials; the four tones are accent, success, warning and error.
+    theme: material-dark
+    viewport: {width: 420, height: 160}
+    content:
+      - {id: t_accent, kind: avatar, name: Accent, initials: AC, size: medium, tone: accent, a11y: {label: Accent tone}}
+      - {id: t_success, kind: avatar, name: Success, initials: SU, size: medium, tone: success, a11y: {label: Success tone}}
+      - {id: t_warning, kind: avatar, name: Warning, initials: WA, size: medium, tone: warning, a11y: {label: Warning tone}}
+      - {id: t_error, kind: avatar, name: Error, initials: ER, size: medium, tone: error, a11y: {label: Error tone}}
+  - id: panel_context
+    title: Connected operators in a panel
+    caption: Avatars with presence dots sit in a panel header beside a label, as they would list the controllers connected to the panel.
+    theme: light
+    viewport: {width: 240, height: 200}
+    content:
+      - kind: panel
+        id: operators_panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - {id: ctx_label, kind: label, text: Connected operators, a11y: {label: Section}}
+          - {id: ctx_op_1, kind: avatar, name: Arthur Wolf, initials: AW, presence: online, a11y: {label: Arthur Wolf online}}
+          - {id: ctx_op_2, kind: avatar, name: Mia Roth, initials: MR, presence: away, a11y: {label: Mia Roth away}}

@@ -1,0 +1,126 @@
+kind: alarm_banner
+shots:
+  - id: alarm_filled_cyberpunk
+    title: Filled alarm with its code and message
+    caption: The default alarm severity draws a solid red block with a triangle, the title, the code and the message; Clear and Details sit in the lower row.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 220}
+    content:
+      - id: alarm_filled
+        kind: alarm_banner
+        label: Machine alarm
+        severity: alarm
+        variant: filled
+        size: medium
+        active: true
+        title: ALARM
+        code: ALARM:1
+        message: X max switch tripped
+        a11y: {label: Machine alarm}
+  - id: limit_outlined_light
+    title: Limit trip in the small outlined look
+    caption: A limit uses the amber severity with an outlined frame, which suits a crowded panel where a solid block would be too heavy.
+    theme: light
+    viewport: {width: 380, height: 170}
+    content:
+      - id: alarm_limit
+        kind: alarm_banner
+        label: Limit alarm
+        severity: limit
+        variant: outlined
+        size: small
+        active: true
+        title: LIMIT
+        code: ALARM:1
+        message: X max switch tripped
+        clear_label: Unlock
+        clear_command: "$X"
+        a11y: {label: Limit alarm}
+  - id: details_open_material
+    title: Details panel opened on a large banner
+    caption: The Details panel shows what triggered the alarm and a hint for the operator; here it starts expanded so the second and third lines are visible.
+    theme: material-dark
+    viewport: {width: 520, height: 360}
+    state_defaults:
+      alarm_error_expanded: true
+    content:
+      - id: alarm_error_details
+        kind: alarm_banner
+        label: Connection lost
+        severity: error
+        variant: filled
+        size: large
+        active: true
+        title: ERROR
+        code: E102
+        message: Lost the link to the controller
+        details: Triggered while streaming a job
+        hint: Check the Ethernet cable, then press Clear
+        expanded_key: alarm_error_expanded
+        a11y: {label: Connection alarm}
+  - id: info_quiet_blueprint
+    title: Always visible informational banner
+    caption: With always visible set and no alarm active the banner stays in the layout as a quiet line; the info severity uses the accent color.
+    theme: blueprint-dark
+    viewport: {width: 380, height: 160}
+    content:
+      - id: quiet_label
+        kind: label
+        text: Spindle panel
+      - id: alarm_info_quiet
+        kind: alarm_banner
+        label: Notice
+        severity: info
+        active: false
+        always_visible: true
+        show_clear: false
+        show_details: false
+        title: NOTICE
+        message: Coolant pump is warming up
+        a11y: {label: Notice}
+  - id: round_warning_small
+    title: Short warning on a round small panel
+    caption: On a round panel use the small size and a message under thirty characters; the longer text belongs in the Details panel.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_warning
+        kind: alarm_banner
+        label: Door warning
+        severity: warning
+        variant: filled
+        size: small
+        active: true
+        title: DOOR
+        message: Door open
+        show_clear: false
+        show_details: false
+        a11y: {label: Door warning}
+  - id: confirm_pending_in_card
+    title: Clear asks for a second tap inside a status card
+    caption: The alarm sits in a card under a heading, next to the position readings; after one tap on Clear the buttons turn into Confirm and Cancel.
+    theme: cyberpunk-dark
+    viewport: {width: 460, height: 340}
+    content:
+      - {id: ctx_heading, kind: heading, text: Machine status}
+      - id: ctx_card
+        kind: card
+        title: Axis positions
+        variant: outlined
+        padding: medium
+        children:
+          - {id: ctx_x, kind: key_value, label: Position X, value: 12.40 mm, mono: true, a11y: {label: Position X}}
+          - {id: ctx_y, kind: key_value, label: Position Y, value: -3.15 mm, mono: true, a11y: {label: Position Y}}
+          - id: alarm_ctx
+            kind: alarm_banner
+            label: Probe alarm
+            severity: alarm
+            size: small
+            active: true
+            title: ALARM
+            code: ALARM:4
+            message: Probe fail
+            show_details: false
+            a11y: {label: Probe alarm}
+    after:
+      - {tap: alarm_ctx}

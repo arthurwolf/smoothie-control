@@ -1,0 +1,80 @@
+kind: textarea
+shots:
+  - id: three_rows_light
+    title: The three row heights of the note field
+    caption: Short is two rows for a quick note, medium is the three-row default and tall is four rows for the main field of a screen. Each one keeps its label above the frame.
+    theme: light
+    viewport: {width: 420, height: 460, shape: rect}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: ta_short, kind: textarea, label: Short note, placeholder: Add a quick note, rows: short, size: medium, variant: filled, bind: ta_short_value, a11y: {label: Short note}}
+      - {id: ta_medium, kind: textarea, label: Job note, placeholder: Describe the job, rows: medium, size: medium, variant: filled, bind: ta_medium_value, a11y: {label: Job note}}
+      - {id: ta_tall, kind: textarea, label: Program comment, placeholder: Write the comment, rows: tall, size: medium, variant: filled, bind: ta_tall_value, a11y: {label: Program comment}}
+    state_defaults:
+      ta_short_value: "Check the belt tension"
+      ta_medium_value: "Print the bracket in PETG"
+      ta_tall_value: ""
+  - id: outlined_counter_cyber
+    title: Outlined field with a character counter
+    caption: The outlined frame suits a dark theme, and the counter under the field shows how many of the 120 allowed characters the committed text uses.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 230, shape: rect}
+    container: {padding: 16, gap: 10}
+    content:
+      - {id: ta_counter, kind: textarea, label: Machine description, placeholder: Describe the machine, rows: short, size: medium, variant: outlined, show_counter: true, max_length: 120, bind: ta_counter_value, a11y: {label: Machine description}}
+    state_defaults:
+      ta_counter_value: "Enclosure fan on the left side"
+  - id: readonly_plain_blueprint
+    title: Read-only plain field for a logged note
+    caption: The plain variant has no frame, and readonly keeps the text visible without greying it out, so an old note can be read but not changed.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 240, shape: rect}
+    container: {padding: 16, gap: 10}
+    content:
+      - {id: ta_readonly, kind: textarea, label: Previous shift note, rows: medium, size: medium, variant: plain, readonly: true, value: "Bed levelling done at 06:10, two probe points re-run", a11y: {label: Previous shift note}}
+  - id: round_small_material
+    title: Small field on a round panel
+    caption: On a round panel the small size keeps the label and the field inside the chord, so the note stays clear of the rim.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 10, justify: center, gap: 8}
+    content:
+      - {id: ta_round, kind: textarea, label: Note, placeholder: Short note, rows: short, size: small, variant: filled, bind: ta_round_value, a11y: {label: Round panel note}}
+    state_defaults:
+      ta_round_value: "Filter changed"
+  - id: panel_context_portrait_cyber
+    title: Note field under a status line on a portrait screen
+    caption: The note field sits under a status line and a disabled-looking hint on a 240 by 400 portrait screen, showing how the field fits a real job panel.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 400, shape: rect}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: ta_status_line, kind: text, text: "Job paused at layer 42", wrap: none, layout: {shrink: 0}}
+      - {id: ta_panel_note, kind: textarea, label: Operator note, placeholder: Type a note, rows: tall, size: small, variant: filled, show_counter: true, max_length: 80, bind: ta_panel_note_value, a11y: {label: Operator note}}
+    state_defaults:
+      ta_panel_note_value: "Waiting for the filament"
+  - id: job_card_note_material
+    title: Job note inside a card with a switch, progress and buttons
+    caption: The note field sits in a job card under the heading, next to a progress bar, a switch and the Save and Clear buttons, so the operator can annotate a running job.
+    theme: material-dark
+    viewport: {width: 460, height: 480, shape: rect}
+    container: {padding: 12, gap: 10}
+    content:
+      - id: jn_card
+        kind: card
+        title: Running job
+        subtitle: part_bracket.gcode
+        variant: outlined
+        padding: medium
+        children:
+          - {id: jn_bar, kind: job_progress, label: Printing, percent: 64, job_state: running, a11y: {label: Print progress}}
+          - {id: jn_note, kind: textarea, label: Job note, placeholder: Add a note, rows: medium, size: medium, variant: outlined, show_counter: true, max_length: 160, bind: jn_note_value, a11y: {label: Job note}}
+          - {id: jn_pin, kind: switch, label: Pin note to job}
+          - id: jn_row
+            kind: container
+            layout: {direction: row, gap: 8, shrink: 0}
+            children:
+              - {id: jn_save, kind: button, text: Save, a11y: {label: Save note}}
+              - {id: jn_clear, kind: button, text: Clear, a11y: {label: Clear note}}
+    state_defaults:
+      jn_note_value: "Nozzle swapped at layer 30"

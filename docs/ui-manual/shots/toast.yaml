@@ -1,0 +1,129 @@
+kind: toast
+shots:
+  - id: plain_bottom
+    title: A plain notice at the bottom
+    caption: The default toast is a neutral rounded pill near the bottom edge; tap its text to dismiss it.
+    theme: light
+    viewport: {width: 420, height: 240, shape: rect}
+    content:
+      - id: copy_button
+        kind: button
+        text: Copy G-code
+        a11y: {label: Copy G-code}
+        layout: {shrink: 0}
+      - id: copied
+        kind: toast
+        text: Copied
+        position: bottom
+  - id: positions_tones
+    title: Three positions and tones over a status panel
+    caption: Each toast sits at the top, center or bottom of the screen over the panel, and its tone colors the message to show success, warning or error.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 220, shape: rect}
+    content:
+      - id: status_title
+        kind: text
+        text: Machine status
+        wrap: none
+        layout: {shrink: 0}
+      - id: status_tool
+        kind: key_value
+        label: Tool
+        value: T2
+        layout: {shrink: 0}
+      - id: status_bed
+        kind: key_value
+        label: Bed
+        value: 48 C
+        layout: {shrink: 0}
+      - id: status_upload
+        kind: key_value
+        label: Upload
+        value: stopped
+        layout: {shrink: 0}
+      - id: top_toast
+        kind: toast
+        text: Tool changed
+        tone: success
+        position: top
+        a11y: {label: Tool changed notice}
+      - id: center_toast
+        kind: toast
+        text: Bed too cold
+        tone: warning
+        position: center
+        a11y: {label: Bed temperature notice}
+      - id: bottom_toast
+        kind: toast
+        text: Upload failed
+        tone: error
+        position: bottom
+        a11y: {label: Upload failed notice}
+  - id: variants_over_content
+    title: Outlined variant over busy content
+    caption: The outlined variant has no solid fill, so it stays readable over a list of values; the toast is the last child, so it paints on top.
+    theme: material-dark
+    viewport: {width: 360, height: 170, shape: rect}
+    content:
+      - id: value_list
+        kind: key_value
+        label: Nozzle
+        value: 210 C
+        layout: {shrink: 0}
+      - id: value_list_two
+        kind: key_value
+        label: Bed
+        value: 60 C
+        layout: {shrink: 0}
+      - id: value_list_three
+        kind: key_value
+        label: Fan
+        value: 100 percent
+        layout: {shrink: 0}
+      - id: value_list_four
+        kind: key_value
+        label: Speed
+        value: 120 mm/s
+        layout: {shrink: 0}
+      - id: layer_notice
+        kind: toast
+        text: Layer 42 reached
+        variant: outlined
+        tone: accent
+        position: bottom
+  - id: filled_success_panel
+    title: Filled success toast in a portrait panel
+    caption: The filled variant takes the tone as its solid background, and the small size with an icon fits a narrow portrait panel.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 320, shape: rect}
+    content:
+      - id: panel_title
+        kind: text
+        text: Job panel
+        wrap: none
+        layout: {shrink: 0}
+      - id: panel_button
+        kind: button
+        text: Save profile
+        a11y: {label: Save profile}
+        layout: {shrink: 0}
+      - id: saved_toast
+        kind: toast
+        text: Profile saved
+        icon: icons/check.png
+        variant: filled
+        tone: success
+        size: small
+        position: bottom
+  - id: round_short_message
+    title: Short message on a round display
+    caption: On a round display keep the message under about 22 characters and place the toast near the bottom, inside the safe square.
+    theme: light
+    viewport: {width: 360, height: 360, shape: round}
+    content:
+      - id: round_toast
+        kind: toast
+        text: Probe done
+        tone: success
+        position: bottom
+        a11y: {label: Probe done notice}

@@ -1,0 +1,58 @@
+kind: light_control
+shots:
+  - id: medium_light_theme
+    title: Lamp brightness on the light theme
+    caption: The slider sets the remembered brightness, and the switch lights up while the lamp is requested on; the 52 px switch is the default medium size.
+    theme: light
+    viewport: {width: 420, height: 150}
+    state_defaults:
+      cabinet_level: 60
+    content:
+      - {id: cabinet_light, kind: light_control, label: Cabinet light, level_key: cabinet_level, unit: percent, max_level: 100, step: 5, a11y: {label: Cabinet light brightness}}
+  - id: small_cyberpunk_accent
+    title: Small control in the accent tone
+    caption: Size small gives a 40 px switch and 28 px slider for a dense panel, and the accent tone colors the filled part of the slider.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 110}
+    state_defaults:
+      work_level: 35
+    content:
+      - {id: work_light, kind: light_control, label: Work light, size: small, tone: accent, level_key: work_level, step: 5, a11y: {label: Work light brightness}}
+  - id: live_actual_blueprint
+    title: Measured brightness from the machine
+    caption: The actual prop is bound to the measured lamp value, so the switch shows the lamp as on whenever the measured value is above zero, whatever was last requested.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 150}
+    state_defaults:
+      lamp_reading: 42
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: lamp_live, kind: light_control, label: Lamp, tone: success, max_level: 100, bindings: {actual: "screen.lamp_reading ?? 0"}, a11y: {label: "Lamp brightness, measured"}}
+  - id: round_material_panel
+    title: Light control on a round panel
+    caption: On a round panel the control sits in the middle of the circle, where the slider and the switch both stay clear of the rim.
+    theme: material-dark
+    viewport: {width: 340, height: 340, shape: round}
+    container: {padding: 40, gap: 10, direction: column}
+    state_defaults:
+      round_light_level: 80
+    content:
+      - {id: round_light, kind: light_control, label: Lamp, size: medium, level_key: round_light_level, a11y: {label: Lamp brightness}}
+  - id: panel_context_light
+    title: Beside fan and status controls
+    caption: In a tonal panel the lamp sits between a status light and a fan control, so the operator sees the lamp with the rest of the enclosure controls.
+    theme: light
+    viewport: {width: 390, height: 430}
+    state_defaults:
+      enclosure_light_level: 50
+    content:
+      - id: enclosure_panel
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        children:
+          - {id: enclosure_heading, kind: heading, text: Enclosure, a11y: {label: Enclosure heading}}
+          - {id: enclosure_led, kind: status_led, on: false, label: Door sensor, tone: success, a11y: {label: Door sensor idle}}
+          - {id: enclosure_light, kind: light_control, label: Enclosure light, level_key: enclosure_light_level, step: 10, a11y: {label: Enclosure light brightness}}
+          - {id: enclosure_note, kind: label, text: "Brightness is remembered on this screen", role: caption, tone: muted}

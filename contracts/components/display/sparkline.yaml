@@ -1,0 +1,125 @@
+kind: sparkline
+title: Sparkline
+category: display
+summary: A word-sized trend line drawn from a live series of numbers that your actions append to.
+description: >-
+  A sparkline shows how a reading changed over the last samples without axes or numbers: the hotend temperature of
+  the last minute, the feed rate of the last layers. It draws the series stored under a state key as a line, with an
+  optional area fill and a dot on the latest sample. Your actions or a plugin keep the series up to date by writing a
+  list of numbers into that state key; the component only reads it. The value range is fixed by min and max, because
+  a stable scale makes small trends readable; samples outside the range are clamped to the edge. With no samples
+  yet it shows a dashed center line.
+keywords: [trend, chart, history, mini chart, plot, graph, time series, line]
+props:
+  series_key:
+    type: state_key
+    doc: State key that holds the list of numbers to draw, oldest first. Give it a name so that your actions and plugins can write to it; the default is generated from the id.
+  min:
+    type: number
+    default: 0
+    doc: Reading drawn at the bottom edge.
+  max:
+    type: number
+    default: 100
+    doc: Reading drawn at the top edge. It must differ from min.
+  fill:
+    type: boolean
+    default: false
+    doc: Whether the area between the line and the bottom edge is tinted.
+  dot:
+    type: boolean
+    default: true
+    doc: Whether a dot marks the latest sample at the end of the line.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the line, the area and the dot.
+    values: [accent, success, warning, error]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 24 px high; fits in a table row or beside a number.
+      px: 24
+      width: 2
+    medium:
+      doc: 48 px high; the default.
+      px: 48
+      width: 2
+    large:
+      doc: 96 px high with a thicker line, for a dedicated trend area.
+      px: 96
+      width: 3
+state:
+  series:
+    scope: screen
+    key: "{{series_key|auto}}"
+    default: []
+    doc: The list of numbers drawn by the sparkline, oldest first; empty until something writes it. Write it from your own actions or a plugin.
+parts:
+  root:
+    doc: The canvas that draws the whole sparkline.
+  baseline:
+    doc: The dashed center line shown when there are no samples yet.
+    defaults: {foreground: border}
+  line:
+    doc: The trend line.
+    defaults: {foreground: "{{tone}}"}
+  area:
+    doc: The tint under the trend line.
+    defaults: {foreground: "{{tone}}"}
+  dot:
+    doc: The dot on the latest sample.
+    defaults: {foreground: "{{tone}}"}
+a11y:
+  role: img
+  label_required: true
+panels:
+  round: Keep the sparkline in the middle of the circle at its widest chord; the line is cut by the rim near the top or bottom.
+  small: Use size small beside a stat; the series should not hold more than about 60 samples.
+expand:
+  kind: canvas
+  part: root
+  layout: {width: {percent: 100}, height: "{{size_px}}", shrink: 0}
+  draw:
+    - {kind: line, if: "=len({{state.series}}) < 2", points: [{x: 0, y: "=h / 2"}, {x: "=w", y: "=h / 2"}], width: 1, dash: [4, 4], color: "part:baseline"}
+    - kind: repeat
+      when: "{{fill}} == true"
+      count: "=clamp(len({{state.series}}) - 1, 0, 63)"
+      var: i
+      items:
+        - kind: polygon
+          points:
+            - {x: "=w * i / (len({{state.series}}) - 1)", y: "=h"}
+            - {x: "=w * i / (len({{state.series}}) - 1)", y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+            - {x: "=w * (i + 1) / (len({{state.series}}) - 1)", y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+            - {x: "=w * (i + 1) / (len({{state.series}}) - 1)", y: "=h"}
+          color: "part:area"
+          opacity: 0.2
+    - kind: repeat
+      count: "=clamp(len({{state.series}}) - 1, 0, 63)"
+      var: i
+      items:
+        - kind: line
+          points:
+            - {x: "=w * i / (len({{state.series}}) - 1)", y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+            - {x: "=w * (i + 1) / (len({{state.series}}) - 1)", y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+          width: "{{size_width}}"
+          cap: round
+          color: "part:line"
+    - {kind: circle, when: "{{dot}} == true", if: "=len({{state.series}}) >= 2", x: "=w - 3", y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, len({{state.series}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)", radius: 3, color: "part:dot"}
+example:
+  caption: A sparkline without samples yet, and a filled large one for a temperature series with its latest sample marked.
+  minimal:
+    id: trend
+    kind: sparkline
+    a11y: {label: Temperature trend}
+  complete:
+    id: hotend_trend
+    kind: sparkline
+    series_key: hotend_history
+    size: large
+    min: 0
+    max: 300
+    fill: true
+    a11y: {label: "Hotend temperature, last samples"}

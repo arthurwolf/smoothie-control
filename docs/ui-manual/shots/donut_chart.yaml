@@ -1,0 +1,95 @@
+kind: donut_chart
+shots:
+  - id: legend_right_light
+    title: Ring with percent legend
+    caption: Each slice is drawn clockwise from the top, the legend lists its colour, name and share, and the total sits in the middle.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - id: tool_share
+        kind: donut_chart
+        variant: solid
+        size: medium
+        values: [40, 35, 25]
+        labels: [Hotend, Bed, Fan]
+        legend: right
+        legend_detail: percent
+        decimals: 0
+        center_label: Total
+        a11y: {label: Share of power per output}
+  - id: round_hero_material
+    title: Soft hero ring on a round panel
+    caption: With the legend off and a large soft ring the chart is centred on the circle and the total replaces the legend.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: spool_hero
+        kind: donut_chart
+        variant: soft
+        size: large
+        values: [120, 80, 45, 15]
+        legend: none
+        center_label: Grams
+        start_angle: -90
+        gap: 3
+        a11y: {label: Filament used per spool}
+  - id: small_values_cyber
+    title: Small ring with exact values
+    caption: Size small with four slices and short names fits a 360 by 150 strip; the legend prints the sizes instead of percentages.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 150, shape: rect}
+    content:
+      - id: small_usage
+        kind: donut_chart
+        variant: solid
+        size: small
+        values: [12, 8, 5, 2]
+        labels: [PLA, PETG, ABS, TPU]
+        legend: right
+        legend_detail: value
+        decimals: 1
+        show_total: false
+        gap: 3
+        a11y: {label: Filament kinds used}
+  - id: live_series_blueprint
+    title: Live series beside a summary
+    caption: The slice sizes come from a state list that an action writes; the text below reads the same list in words so the two can be compared.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 280, shape: rect}
+    container: {direction: row, padding: 12, gap: 14, align: center}
+    content:
+      - id: live_minutes
+        kind: donut_chart
+        variant: solid
+        size: medium
+        values: [30, 20, 10]
+        series_key: minutes_series
+        labels: [Printing, Heating, Idle]
+        labels_key: minutes_names
+        legend: right
+        legend_detail: percent
+        center_label: Minutes
+        a11y: {label: Minutes per state}
+      - {id: live_hint, kind: text, text: "Live: writes update the ring", wrap: none, layout: {shrink: 0}}
+    state_defaults:
+      minutes_series: [48, 22, 14, 6]
+      minutes_names: [Printing, Heating, Idle, Paused]
+  - id: portrait_panel_light
+    title: Donut in a portrait usage panel
+    caption: The chart sits in a usage panel with a title and a button, giving the legend room beside a medium ring on a tall screen.
+    theme: light
+    viewport: {width: 390, height: 520, shape: rect}
+    container: {direction: column, padding: 16, gap: 12}
+    content:
+      - {id: usage_title, kind: text, text: Storage use, wrap: none, layout: {shrink: 0}}
+      - id: storage_donut
+        kind: donut_chart
+        variant: solid
+        size: medium
+        values: [55, 25, 15, 5]
+        labels: [Gcode, Logs, Config, Free]
+        legend: right
+        legend_detail: percent
+        center_label: Used
+        a11y: {label: Storage use by kind}
+      - {id: usage_btn, kind: button, text: Clear logs}

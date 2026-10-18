@@ -1,0 +1,108 @@
+kind: tree_view
+shots:
+  - id: sd_files_expanded_light
+    title: SD card folders opened at start
+    caption: The folder tree starts with every branch open, so the gcode files show under their folders and the highlighted leaf is the one last chosen.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    state_defaults:
+      chosen_file: benchy
+    content:
+      - {id: sd_heading, kind: label, text: "SD card", layout: {shrink: 0}}
+      - id: sd_files
+        kind: tree_view
+        initial: expanded
+        select_key: chosen_file
+        a11y: {label: SD card files}
+        nodes:
+          - {key: gcode, text: gcode, branch: true}
+          - {key: benchy, text: benchy.gcode, depth: 1, parent: 0, root: 0}
+          - {key: calib, text: calibration.gcode, depth: 1, parent: 0, root: 0}
+          - {key: configs, text: configs, branch: true}
+          - {key: macros, text: macros.txt, depth: 1, parent: 3, root: 3}
+  - id: lines_open_cyber
+    title: Lines variant with rows and a neighbour
+    caption: The lines variant separates every row with a thin rule; both settings folders are open, so the child rows show under Motion and Heater in the dense cyberpunk panel.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 270, shape: rect}
+    content:
+      - {id: lines_heading, kind: label, text: "Machine settings", layout: {shrink: 0}}
+      - id: lines_tree
+        kind: tree_view
+        variant: lines
+        tone: success
+        initial: expanded
+        a11y: {label: Machine settings}
+        nodes:
+          - {key: motion, text: Motion, branch: true}
+          - {key: x_axis, text: X axis, depth: 1, parent: 0, root: 0}
+          - {key: y_axis, text: Y axis, depth: 1, parent: 0, root: 0}
+          - {key: heater, text: Heater, branch: true}
+          - {key: bed, text: Bed PID, depth: 1, parent: 3, root: 3}
+  - id: nested_filled_portrait_material
+    title: Two-level settings tree on a portrait panel
+    caption: Depth 2 rows sit under the X axis branch and stay hidden until the branch above them is opened, which keeps a long settings list short on a narrow screen.
+    theme: material-dark
+    viewport: {width: 240, height: 420, shape: rect}
+    content:
+      - id: settings_tree
+        kind: tree_view
+        variant: filled
+        size: large
+        initial: expanded
+        a11y: {label: Motion settings}
+        nodes:
+          - {key: motion, text: Motion, branch: true}
+          - {key: x, text: X axis, depth: 1, parent: 0, root: 0, branch: true}
+          - {key: steps, text: steps per mm, depth: 2, parent: 1, root: 0}
+          - {key: max_feed, text: max feed, depth: 2, parent: 1, root: 0}
+          - {key: accel, text: acceleration, depth: 1, parent: 0, root: 0}
+  - id: round_small_blueprint
+    title: Tree with a disabled row on a round panel
+    caption: A disabled row is greyed out and cannot be tapped, which marks a setting that the machine state does not allow to change right now.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_tree
+        kind: tree_view
+        size: small
+        tone: warning
+        a11y: {label: Probe menu}
+        nodes:
+          - {key: probe, text: Probe, branch: true}
+          - {key: z_offset, text: Z offset, depth: 1, parent: 0, root: 0}
+          - {key: mesh, text: Mesh level, depth: 1, parent: 0, root: 0, enabled: false}
+          - {key: home, text: Home all, enabled: true}
+  - id: file_card_open_after_tap
+    title: File picker card with an Open all button
+    caption: The card holds a heading, a tree of folders that starts closed, a progress bar for the card space and a button; the after step taps the button, which sets the open_key to 15 and opens all four branches.
+    theme: light
+    viewport: {width: 440, height: 400, shape: rect}
+    content:
+      - id: picker_card
+        kind: card
+        title: Job files
+        subtitle: SD card, 2 folders
+        variant: filled
+        padding: medium
+        children:
+          - {id: picker_tree, kind: tree_view, open_key: picker_open, select_key: picker_file, size: small, a11y: {label: Job files}, nodes: [{key: jobs, text: jobs, branch: true}, {key: part_a, text: part_a.gcode, depth: 1, parent: 0, root: 0}, {key: logs, text: logs, branch: true}, {key: last, text: last_run.txt, depth: 1, parent: 2, root: 2}]}
+          - {id: picker_progress, kind: progress_circular, size: small, value: 42, a11y: {label: Card space used}}
+          - {id: picker_open_all, kind: button, text: Open all, layout: {height: 40, shrink: 0}, a11y: {label: Open all folders}, events: {activate: [{kind: set_state, scope: screen, key: picker_open, value: 15}]}}
+    after:
+      - {tap: picker_open_all}
+      - {wait_ms: 300}
+  - id: settings_toggle_cyber
+    title: Settings tree beside a switch and a value
+    caption: A switch and a value readout sit above the tree in the same panel; the after step taps the switch to turn it on, and the tree stays open with the first settings group selected.
+    theme: cyberpunk-dark
+    viewport: {width: 400, height: 340, shape: rect}
+    state_defaults:
+      cfg_pick: pid
+    content:
+      - {id: cfg_value, kind: key_value, label: Bed target, value: 60 °C, mono: true, a11y: {label: Bed target}, layout: {shrink: 0}}
+      - {id: cfg_switch, kind: switch, label: Show advanced, value: false, a11y: {label: Show advanced}, layout: {shrink: 0}}
+      - {id: cfg_tree, kind: tree_view, variant: filled, tone: warning, initial: expanded, select_key: cfg_pick, a11y: {label: Heater settings}, nodes: [{key: heater, text: Heater, branch: true}, {key: pid, text: PID gains, depth: 1, parent: 0, root: 0}, {key: limits, text: Limits, depth: 1, parent: 0, root: 0}]}
+    after:
+      - {tap: cfg_switch}

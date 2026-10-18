@@ -1,0 +1,306 @@
+kind: babystep_control
+title: Babystep control
+category: machine
+summary: Four buttons that nudge the first layer height by tiny steps while a print runs, with the running total and a reset.
+description: >-
+  A babystep control is the live Z adjustment that printer interfaces offer during the first layer: small buttons that
+  move the nozzle a few hundredths of a millimetre closer to or farther from the bed without stopping the print, and a
+  running total of everything adjusted so far. The widget has a small and a large step in both directions, shows the
+  total, never lets it leave plus or minus max_offset, and a Reset button returns the total to zero. It keeps the total
+  and the last change as numbers in state and raises change after every press and reset after Reset. Each press, and
+  Reset, also sends one babystep request to the machine for the axis named in axis, carrying the last change (the part
+  that fitted under max_offset; nothing is sent when it is zero), and Reset sends the amount that undoes the total.
+  The machine service encodes the request (G43.2 on Smoothieware); the host's authorization port and the profile's
+  babystep capability decide whether it goes out. Which direction is closer to the bed is decided by the machine, not
+  by the widget. Set send to false when your own actions on change send the command, and read the last change from
+  the state key given in last_key.
+keywords: [babystep, baby step, z adjust, first layer, live z, z nudge, live adjust, squish, offset total]
+actuates: true
+safety: >-
+  Every press of a step button moves the axis by that amount at once, while a print runs, and the panel cannot see the
+  nozzle or the bed. The steps are small by design and the total never leaves plus or minus max_offset, but keep
+  step_large small, set max_offset to what the printer can safely absorb, and watch the first layer. The total is
+  kept on the panel only: it does not read the machine back, so a restart of the panel shows zero while the machine
+  keeps its offset. Keep the host's authorization port and the controller's own limits in charge of whether a request
+  is sent.
+props:
+  offset_key:
+    type: state_key
+    doc: State key that holds the running total of all babysteps as a number. Name it so other widgets, actions and plugins can read or clear it; the default key is generated from the id.
+  last_key:
+    type: state_key
+    doc: State key that holds the signed amount of the last press as a number. Read it in the actions of change to build the command; the default key is generated from the id.
+  initial:
+    type: number
+    default: 0
+    doc: Total shown before the operator presses anything, normally 0.
+  step_small:
+    type: number
+    default: 0.01
+    min: 0.001
+    doc: Amount of the two small buttons, in the unit of the machine. The default 0.01 is a hundredth of a millimetre.
+  step_large:
+    type: number
+    default: 0.05
+    min: 0.001
+    doc: Amount of the two large buttons. Keep it small, a babystep should never be a large motion.
+  max_offset:
+    type: number
+    default: 0.5
+    min: 0.01
+    doc: Largest total, in both directions. The buttons that would pass it stop at the limit and the last change is the part that fit.
+  label:
+    type: text
+    default: Babystep
+    max_length: 24
+    doc: Name printed before the total, for example Babystep or Live Z. It is a label only.
+  decimals:
+    type: integer
+    default: 2
+    min: 0
+    max: 4
+    doc: Digits printed after the decimal point in the total.
+  show_reset:
+    type: boolean
+    default: true
+    doc: Whether the Reset button is shown under the four step buttons.
+  unit:
+    type: enum
+    default: mm
+    doc: Unit symbol printed after the total. It is a label only; the widget never converts numbers.
+    values:
+      mm:
+        doc: Millimetres. The default.
+        suffix: "mm"
+      inch:
+        doc: Inches, for imperial machines.
+        suffix: "in"
+      none:
+        doc: No unit symbol.
+        suffix: ""
+  axis:
+    type: string
+    default: z
+    max_length: 4
+    doc: Name of the axis the babystep request moves, from the machine profile. Z for a printer.
+  send:
+    type: boolean
+    default: true
+    doc: Whether each press also sends a babystep request to the machine. Turn it off when your own actions on change send the command, so it is not sent twice.
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether every button is inactive, for example while no print runs.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the total while it is not zero.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid surface card.
+    tonal:
+      doc: Raised card that stands out from a plain surface. The default.
+    outlined:
+      doc: Transparent card with a thin border.
+    text:
+      doc: No card; the buttons sit directly on the page.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 36 px buttons for dense panels.
+      px: 36
+      role: tiny_button
+    medium:
+      doc: 48 px buttons; the default comfortable touch size.
+      px: 48
+      role: button
+events:
+  change:
+    doc: Raised after every press of a step button, once the total and the last change are updated and the babystep request was sent (when send is on). Use it for a sound or a note.
+  reset:
+    doc: Raised after Reset, once the total is back at zero and the request that undoes it was sent (when send is on). The last change then holds the amount that was undone.
+state:
+  offset:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{offset_key|auto}}"
+    doc: The running total of all babysteps as a number.
+  last:
+    scope: screen
+    default: 0
+    key: "{{last_key|auto}}"
+    doc: The signed amount of the last press, or the amount undone by Reset.
+parts:
+  root:
+    doc: The card that holds the whole widget.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  head:
+    doc: The top line with the label and the total.
+  name:
+    doc: The label before the total.
+    defaults: {foreground: muted, text_role: label}
+  value:
+    doc: The running total with its sign and unit, in the tone color while it is not zero.
+    defaults: {foreground: foreground, text_role: title}
+  value_active:
+    doc: The running total while it is not zero.
+    defaults: {foreground: "{{tone}}", text_role: title}
+  step_row:
+    doc: The row with the four step buttons.
+  down_large:
+    doc: The button that lowers the total by the large step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  down_small:
+    doc: The button that lowers the total by the small step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  up_small:
+    doc: The button that raises the total by the small step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  up_large:
+    doc: The button that raises the total by the large step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  reset:
+    doc: The button that returns the total to zero.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+panels:
+  round: Use size medium in the safe square; the four buttons share the width of the area, so keep it at least 240 px wide.
+  small: Use size small so the four buttons and the total fit beside a temperature readout on a 320x240 panel.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, align: stretch, shrink: 0}
+  a11y: {role: group}
+  children:
+    - kind: container
+      part: head
+      layout: {direction: row, align: end, gap: 6}
+      children:
+        - kind: text
+          part: name
+          text: "{{label}}"
+        - kind: text
+          part: value
+          text: "--"
+          layout: {grow: 1}
+          bindings:
+            text: "concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}}, {{decimals}}), {{unit_suffix}})"
+            visible: "{{state.offset}} == 0"
+        - kind: text
+          part: value_active
+          text: "--"
+          layout: {grow: 1}
+          bindings:
+            text: "concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}}, {{decimals}}), {{unit_suffix}})"
+            visible: "{{state.offset}} != 0"
+    - kind: container
+      part: step_row
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: down_large
+          text: "-"
+          a11y: {label: "Lower by the large step"}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false"
+          bindings:
+            text: "concat('-', fmt({{step_large}}, 3))"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.last.scope}}", key: "{{state.last.key}}", value: {expr: "round(clamp({{state.offset}} + (-{{step_large}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 - {{state.offset}}"}}
+              - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "round(clamp({{state.offset}} + (-{{step_large}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000"}}
+              - {kind: machine_request, intent: {kind: set_babystep, axis: "{{axis}}", delta: {expr: "{{state.last}}"}}, if: "{{send}} == true && {{state.last}} != 0"}
+              - {emit: change}
+        - kind: button
+          part: down_small
+          text: "-"
+          a11y: {label: "Lower by the small step"}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false"
+          bindings:
+            text: "concat('-', fmt({{step_small}}, 3))"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.last.scope}}", key: "{{state.last.key}}", value: {expr: "round(clamp({{state.offset}} + (-{{step_small}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 - {{state.offset}}"}}
+              - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "round(clamp({{state.offset}} + (-{{step_small}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000"}}
+              - {kind: machine_request, intent: {kind: set_babystep, axis: "{{axis}}", delta: {expr: "{{state.last}}"}}, if: "{{send}} == true && {{state.last}} != 0"}
+              - {emit: change}
+        - kind: button
+          part: up_small
+          text: "+"
+          a11y: {label: "Raise by the small step"}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false"
+          bindings:
+            text: "concat('+', fmt({{step_small}}, 3))"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.last.scope}}", key: "{{state.last.key}}", value: {expr: "round(clamp({{state.offset}} + ({{step_small}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 - {{state.offset}}"}}
+              - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "round(clamp({{state.offset}} + ({{step_small}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000"}}
+              - {kind: machine_request, intent: {kind: set_babystep, axis: "{{axis}}", delta: {expr: "{{state.last}}"}}, if: "{{send}} == true && {{state.last}} != 0"}
+              - {emit: change}
+        - kind: button
+          part: up_large
+          text: "+"
+          a11y: {label: "Raise by the large step"}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false"
+          bindings:
+            text: "concat('+', fmt({{step_large}}, 3))"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.last.scope}}", key: "{{state.last.key}}", value: {expr: "round(clamp({{state.offset}} + ({{step_large}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 - {{state.offset}}"}}
+              - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "round(clamp({{state.offset}} + ({{step_large}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000"}}
+              - {kind: machine_request, intent: {kind: set_babystep, axis: "{{axis}}", delta: {expr: "{{state.last}}"}}, if: "{{send}} == true && {{state.last}} != 0"}
+              - {emit: change}
+    - kind: button
+      part: reset
+      if: "{{show_reset}} == true"
+      text: Reset
+      a11y: {label: "Reset the babystep total to zero"}
+      layout: {height: "{{size_px}}"}
+      enabled_when: "{{disabled}} == false && {{state.offset}} != 0"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.last.scope}}", key: "{{state.last.key}}", value: {expr: "-{{state.offset}}"}}
+          - {kind: set_state, scope: "{{state.offset.scope}}", key: "{{state.offset.key}}", value: {expr: "0"}}
+          - {kind: machine_request, intent: {kind: set_babystep, axis: "{{axis}}", delta: {expr: "{{state.last}}"}}, if: "{{send}} == true && {{state.last}} != 0"}
+          - {emit: reset}
+example:
+  caption: The default babystep control, and a fine control with 0.005 and 0.02 steps, a named total key and an action that notes the last change.
+  minimal:
+    id: babystep
+    kind: babystep_control
+    a11y: {label: Babystep}
+  complete:
+    id: babystep_fine
+    kind: babystep_control
+    offset_key: babystep_total
+    last_key: babystep_last
+    initial: 0
+    step_small: 0.005
+    step_large: 0.02
+    max_offset: 0.3
+    label: Live Z
+    decimals: 3
+    show_reset: true
+    unit: mm
+    variant: outlined
+    size: medium
+    tone: warning
+    a11y: {label: Live Z adjustment during the first layer}
+    events:
+      change:
+        - {kind: set_state, scope: session, key: babystep_changed, value: true}

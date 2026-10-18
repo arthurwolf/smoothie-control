@@ -1,0 +1,123 @@
+kind: app_bar
+shots:
+  - id: variants_light
+    title: The four variants
+    caption: Filled is the default solid bar, tonal is a raised bar, accent is for a screen that needs attention, and text floats over the background with no surface.
+    theme: light
+    viewport: {width: 420, height: 380}
+    container: {gap: 14}
+    content:
+      - id: bar_filled
+        kind: app_bar
+        title: Filled
+        variant: filled
+        a11y: {label: Filled bar}
+      - id: bar_tonal
+        kind: app_bar
+        title: Tonal
+        variant: tonal
+        a11y: {label: Tonal bar}
+      - id: bar_accent
+        kind: app_bar
+        title: Accent
+        variant: accent
+        a11y: {label: Accent bar}
+      - id: bar_text
+        kind: app_bar
+        title: Text
+        variant: text
+        a11y: {label: Text bar}
+  - id: back_subtitle_cyberpunk
+    title: Back button, live subtitle and a pause action
+    caption: The back button runs the back action, the subtitle shows the job progress, and the action button sits at the end of the bar.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 160}
+    content:
+      - id: job_bar
+        kind: app_bar
+        title: Benchy
+        subtitle: "Printing 42 % done"
+        show_back: true
+        variant: tonal
+        size: medium
+        a11y: {label: Job bar}
+        actions:
+          - {id: job_pause, kind: button, text: Pause}
+  - id: small_back_material
+    title: Small bar for a crowded panel
+    caption: The small size is 40 pixels high and keeps the back button and title on one line for a narrow panel.
+    theme: material-dark
+    viewport: {width: 340, height: 120}
+    content:
+      - id: small_bar
+        kind: app_bar
+        title: Tool offsets
+        show_back: true
+        variant: filled
+        size: small
+        a11y: {label: Tool offsets bar}
+  - id: round_centered_blueprint
+    title: Centered title on a round panel
+    caption: On a round panel the title is centered in the bar, so it stays clear of the curved rim.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_bar
+        kind: app_bar
+        title: Probe
+        align: center
+        variant: filled
+        size: medium
+        a11y: {label: Probe bar}
+  - id: panel_context_portrait
+    title: Bar at the top of a settings screen
+    caption: The bar heads a settings screen, with an action button and a status line below it, as on a portrait machine panel.
+    theme: light
+    viewport: {width: 300, height: 420}
+    content:
+      - id: settings_bar
+        kind: app_bar
+        title: Settings
+        subtitle: Machine idle
+        show_back: true
+        variant: tonal
+        a11y: {label: Settings bar}
+        actions:
+          - {id: settings_save, kind: button, text: Save}
+      - id: settings_speed
+        kind: key_value
+        label: Max speed
+        value: "300 mm/s"
+      - id: settings_accel
+        kind: key_value
+        label: Acceleration
+        value: "1500 mm/s2"
+  - id: job_card_pause_after
+    title: Job screen with a bar, card, switch and buttons
+    caption: The bar heads a job screen above a card with a status label and a switch. Tapping Pause in the bar changes the status label below it.
+    theme: material-dark
+    viewport: {width: 420, height: 340}
+    state_defaults:
+      job_state: Printing
+    content:
+      - id: jobscreen_bar
+        kind: app_bar
+        title: Benchy
+        subtitle: "Printing 42 % done"
+        show_back: true
+        variant: tonal
+        a11y: {label: Job screen bar}
+        actions:
+          - {id: jobscreen_pause, kind: button, text: Pause, events: {activate: [{kind: set_state, scope: session, key: job_state, value: Paused}]}}
+      - id: jobscreen_card
+        kind: card
+        title: Job status
+        variant: outlined
+        padding: medium
+        children:
+          - {id: jobscreen_state, kind: label, bindings: {text: "session.job_state ?? 'Printing'"}}
+          - {id: jobscreen_light, kind: switch, label: Chamber light, value: true}
+        actions:
+          - {id: jobscreen_cancel, kind: button, text: Cancel}
+    after:
+      - {tap: jobscreen_pause}

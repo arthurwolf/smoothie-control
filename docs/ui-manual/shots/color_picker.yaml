@@ -1,0 +1,40 @@
+kind: color_picker
+shots:
+  - id: sizes_light
+    title: The small and large sizes
+    caption: Small fits a dense panel and large suits a wide screen. Each picker prints its hex code under the hue strip.
+    theme: light
+    viewport: {width: 420, height: 460}
+    content:
+      - {id: cp_small, kind: color_picker, label: Small picker, size: small, initial_hue: 0, initial_saturation: 100, initial_brightness: 100}
+      - {id: cp_large, kind: color_picker, label: Large picker, size: large, initial_hue: 120, initial_saturation: 70, initial_brightness: 85}
+  - id: outlined_cyberpunk
+    title: Outlined frame on a dark theme
+    caption: The outlined variant draws a thin frame so the field edges stay visible on a dark background. The focus ring and the active quantity name show because the picker has focus.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 330}
+    content:
+      - {id: led_color_dark, kind: color_picker, label: Strip color, variant: outlined, initial_hue: 300, initial_saturation: 90, initial_brightness: 100}
+    after:
+      - {focus: led_color_dark}
+  - id: panel_context
+    title: Inside a lighting panel
+    caption: Beside a switch and a status label the picker sets the chamber light color, and a disabled picker keeps its last color but ignores the encoder.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 500}
+    content:
+      - id: lights_panel
+        kind: panel
+        children:
+          - {id: lights_heading, kind: heading, text: Chamber light}
+          - {id: lights_switch, kind: switch, label: Light on}
+          - {id: lights_color, kind: color_picker, label: Chamber color, initial_hue: 35, initial_saturation: 70, initial_brightness: 95}
+          - {id: lights_locked, kind: color_picker, label: Locked color, disabled: true, initial_hue: 210, initial_saturation: 40, initial_brightness: 60}
+          - {id: lights_status, kind: label, text: "Last set 14:02", role: caption, tone: muted}
+  - id: round_material
+    title: Small picker on a round display
+    caption: On a round panel the small picker stays inside the circle, with its hex code under the strip.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: round_color, kind: color_picker, label: Accent, size: small, initial_hue: 210, show_value: true}

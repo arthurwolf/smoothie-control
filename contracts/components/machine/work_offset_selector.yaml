@@ -1,0 +1,145 @@
+kind: work_offset_selector
+title: Work offset selector
+category: machine
+summary: A row of buttons for the work coordinate systems G54 to G59 that sends the chosen one to the machine.
+description: >-
+  A work offset selector switches the work coordinate system of a mill, router or laser: G54 for the first fixture, G55
+  for the second and so on, as in the offset row of Candle, UGS and the Mach panels. Each button shows the name; tapping
+  it sends that entry (the G-code line as a console command, or with mode number a work offset request for its number) and marks it as the requested one. Bind active to the
+  system the machine reports so the matching button gets a bar under it; without the binding the bar follows the last
+  request, which is not proof that the machine accepted it. Switching offsets does not move the machine, but every
+  later coordinate then refers to another zero, so the selector asks for the operator to look: a long press never
+  sends, and tapping the already active offset sends nothing new. You can give your own items, for example a probe
+  position or G59.1. Use an axis position to read the coordinates and a step selector to choose jog lengths.
+keywords: [work offset, wcs, g54, g55, g56, coordinate system, fixture, zero, work coordinate, select]
+actuates: true
+safety: >-
+  Choosing an offset changes the meaning of every coordinate in the following moves; a wrong offset makes a job cut in
+  the wrong place. Each tap sends the one G-code line of the tapped item as a console command (mode line), or one work offset request for the item's number (mode number), with no confirmation,
+  because the command itself does not move the machine. Authors must therefore only put coordinate system selection
+  lines in the items. The host's authorization port still decides whether the request is sent.
+props:
+  label:
+    type: text
+    default: Work offset
+    max_length: 20
+    doc: Title shown above the buttons. Also the accessible name of the group.
+  items:
+    type: list<item>
+    max_items: 9
+    default:
+      - {key: g54, text: G54, value: G54}
+      - {key: g55, text: G55, value: G55}
+      - {key: g56, text: G56, value: G56}
+      - {key: g57, text: G57, value: G57}
+      - {key: g58, text: G58, value: G58}
+      - {key: g59, text: G59, value: G59}
+    doc: The offsets, in order. Each item needs key, text and value; text is the button label, value is the G-code line sent (mode line) or the work offset number from 1 to 6 (mode number), and enabled false greys that entry out. Keys must be unique. The default is G54 to G59 as lines.
+  mode:
+    type: enum
+    default: line
+    doc: What a tap sends. line sends the G-code line in the item's value as a console command. number sends a work offset request for the number 1 to 6 in the item's value (1 is G54), which the machine service encodes for the controller.
+    values:
+      line: {doc: "Each item's value is the G-code line that selects the offset. The default."}
+      number: {doc: "Each item's value is an offset number from 1 to 6; the tap sends a work offset request for it."}
+  active:
+    type: string
+    bindable: true
+    max_length: 40
+    doc: Key of the offset the machine reports as active, for example g55. Bind it to a machine or session value. While it is not bound, the bar follows the last request.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px buttons for dense panels.
+      px: 40
+      role: tiny_button
+    medium:
+      doc: 52 px buttons; comfortable for a finger. The default.
+      px: 52
+      role: button
+events:
+  offset_sent:
+    doc: Raised after an offset button was tapped and its line was sent. Read the key of the requested offset from the requested state.
+state:
+  requested:
+    scope: screen
+    default: ""
+    doc: Key of the offset that was last requested, or an empty text before the first tap. It records the request, not the machine.
+parts:
+  root:
+    doc: The column that holds the title and the buttons.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  offsets:
+    doc: The row that holds the offset cells.
+  cell:
+    doc: One offset cell; it holds the marker and the button.
+  marker:
+    doc: The bar under the active offset. It floats over the cell, so it never shifts the button.
+    defaults: {background: accent, radius: none}
+  offset:
+    doc: The button of one offset. Its text is the item text.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab moves between the offsets; Enter sends the line of the focused one.
+panels:
+  round: Use size small and at most four offsets in the safe square.
+  small: Use size small; six offsets wrap to two rows.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: text
+      part: title
+      text: "{{label}}"
+    - kind: container
+      part: offsets
+      layout: {direction: row, gap: 6, wrap: false}
+      children:
+        - kind: container
+          part: cell
+          for: {each: items, as: opt}
+          layout: {direction: column, align: stretch, grow: 1, basis: 0}
+          children:
+            - kind: container
+              part: marker
+              layout: {position: absolute, left: 4, right: 4, bottom: 2, height: 3}
+              bindings:
+                visible: "(({{active}}) ?? {{state.requested}}) == {{opt.key}}"
+            - kind: button
+              part: offset
+              text: "{{opt.text}}"
+              a11y: {label: "{{opt.text}}"}
+              enabled_when: "(({{opt.enabled}}) ?? true)"
+              layout: {grow: 1, min_height: "{{size_px}}"}
+              events:
+                activate:
+                  - {kind: machine_request, intent: {kind: console_command, text: {expr: "{{opt.value}}"}}, if: "{{mode}} == 'line'"}
+                  - {kind: machine_request, intent: {kind: set_work_offset, index: {expr: "{{opt.value}}"}}, if: "{{mode}} == 'number'"}
+                  - {kind: set_state, scope: "{{state.requested.scope}}", key: "{{state.requested.key}}", value: "{{opt.key}}"}
+                  - {emit: offset_sent}
+example:
+  caption: The default G54 to G59 row, and a small selector with custom items and a reported active offset.
+  minimal:
+    id: offsets
+    kind: work_offset_selector
+  complete:
+    id: wcs
+    kind: work_offset_selector
+    label: Fixture
+    size: small
+    items:
+      - {key: g54, text: Vise, value: G54}
+      - {key: g55, text: Plate, value: G55}
+      - {key: g56, text: Rotary, value: G56}
+    bindings:
+      active: "session.active_offset ?? 'g55'"
+    events:
+      offset_sent:
+        - {kind: set_state, scope: session, key: offset_sent, value: true}

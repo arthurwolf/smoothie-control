@@ -1,0 +1,234 @@
+kind: table
+title: Table
+category: data
+summary: "A plain table of up to 16 rows and six columns for values that belong together, such as offsets per tool or limits per axis."
+description: >-
+  A table lays out values in rows and columns so the eye can compare them: the offsets of each tool, the limits and
+  speeds of each axis, a list of settings with their units. It is a display only, with an optional header, banded
+  rows, dividers and a frame; the first column is usually a name and the others numbers aligned to the right through
+  the column settings. Up to 16 rows and six columns can be given. The cell values are one flat list, row after row,
+  kept in a state key (cells_key) so actions and plugins can update them live. A window height limits the table and
+  makes the rows scroll vertically. Use a data_table for selectable or sortable rows, a definition_list for name and
+  value pairs, and a key_value or stat for one reading.
+keywords: [grid, columns, rows, matrix, offsets, limits, spreadsheet, values]
+props:
+  columns:
+    type: "list<column>"
+    required: true
+    max_items: 6
+    doc: "The columns, left to right. Each has a text for the header, an optional grow for its share of the width (default 1; a column with grow 2 is twice as wide as one with 1) and an optional align (start, center or end; use end for numbers). The number of columns is the number of cells per row."
+  rows:
+    type: "list<string>"
+    max_items: 16
+    doc: "One identifier per row, top to bottom; the number of identifiers is the number of rows; the text is only used as a label for assistive tools. Leave it out to show the empty text."
+  cells:
+    type: "list<string>"
+    max_items: 120
+    doc: "The cell values, row after row, with as many values per row as there are columns: with three columns the first row is cells 0 to 2, the second 3 to 5. Quote values that must keep their spelling, such as 1.50. They seed the cells state key once; later changes come from writing that state key (cells_key), which updates the table live."
+  cells_key:
+    type: state_key
+    doc: "State key that holds the flat list of cell values. Name it to write all cells from your own actions or plugins; the screen then owns the first value (put it into state_defaults) and cells is ignored. The default key is generated from the id and seeded from cells."
+  caption: {type: text, max_length: 60, doc: "Title line above the table. Leave it out for none."}
+  empty_text: {type: text, default: "No data", max_length: 40, doc: "Text shown instead of rows while rows is not given."}
+  window:
+    type: enum
+    default: auto
+    doc: "Height of the row window. Rows beyond it scroll vertically inside the window while the header stays in place."
+    values:
+      auto:
+        doc: "No limit; the table is as high as its rows. Use it only for a few rows or inside a scroll_area."
+        height: 4096
+      small: {doc: "About 96 px: three rows at medium size.", height: 96}
+      medium: {doc: "About 160 px: five rows at medium size.", height: 160}
+      large: {doc: "About 240 px: seven rows at medium size.", height: 240}
+  show_header: {type: boolean, default: true, doc: "Whether the header row with the column names is shown."}
+  striped:
+    type: boolean
+    default: false
+    doc: "Whether every second row has a faint background band for easier reading across wide rows."
+  dividers: {type: boolean, default: true, doc: "Whether a thin line separates the rows."}
+types:
+  column:
+    text: {type: string, required: true, max_length: 24, doc: "Header text of the column."}
+    grow:
+      type: number
+      default: 1
+      min: 0
+      max: 8
+      doc: "Share of the table width the column takes compared with the others. 0 gives the column only the width of its content."
+    align:
+      type: enum
+      default: start
+      doc: "Horizontal alignment of the header and the cells of the column."
+      values:
+        start: {doc: "Left aligned. The default."}
+        center: {doc: "Centered; best for short states."}
+        end: {doc: "Right aligned; best for numbers."}
+variants:
+  default: plain
+  values:
+    plain: {doc: "No frame; the rows sit directly on the screen. The default."}
+    outlined: {doc: "A thin rounded frame around the whole table."}
+    filled: {doc: "A thin rounded frame and a tinted header row; the clearest structure on small panels."}
+sizes:
+  default: medium
+  values:
+    small:
+      doc: "Rows of 28 px with caption-size text and 6 px cell padding; for crowded small panels."
+      px: 28
+      role: caption
+      head_role: tiny_title
+      pad: 6
+    medium:
+      doc: "Rows of 36 px with label-size text and 8 px cell padding; the default."
+      px: 36
+      role: label
+      head_role: compact_title
+      pad: 8
+    large:
+      doc: "Rows of 44 px with body text and 10 px cell padding; for desktop sizes and gloved use."
+      px: 44
+      role: body
+      head_role: title
+      pad: 10
+state:
+  cells:
+    scope: screen
+    key: "{{cells_key|auto}}"
+    default: "{{cells}}"
+    doc: "The flat list of cell values, row after row. Write it from your own actions or a plugin; replace the whole list to update the table."
+  headers:
+    scope: screen
+    default: "{{columns}}"
+    doc: "The list of column headers; its length is the number of cells per row. The component keeps it; do not write it."
+parts:
+  root:
+    doc: "The column that holds the caption, header, loading text and row window."
+    variants:
+      outlined: {border_width: thin, border_color: border, radius: control}
+      filled: {border_width: thin, border_color: border, radius: control}
+  caption:
+    doc: "The title line above the table."
+    defaults: {foreground: foreground, text_role: section}
+  head:
+    doc: "The header row."
+    defaults: {background: transparent}
+    variants:
+      filled: {background: surface_variant}
+  head_cell: {doc: "One header cell; it aligns the text."}
+  head_text:
+    doc: "The name of a column in the header."
+    defaults: {foreground: muted, text_role: "{{size_head_role}}"}
+  body: {doc: "The vertically scrolling window that holds the rows."}
+  content: {doc: "The column that holds all rows at their full size inside the window."}
+  row: {doc: "One table row."}
+  stripe:
+    doc: "The faint band behind every second row when striped is on."
+    defaults: {background: surface_variant}
+  cell: {doc: "One cell of a row; it aligns the text."}
+  cell_text:
+    doc: "The text of a cell."
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  divider:
+    doc: "The thin line under a row."
+    defaults: {background: border}
+  empty:
+    doc: "The placeholder text shown while there are no rows."
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+a11y: {role: table, label_required: true}
+panels:
+  round: "Keep the table in the middle band of the circle with at most three columns and short texts; the rim cuts the outer cells of wide rows."
+  small: "Use size small with three or four columns and texts of about eight characters; scroll vertically instead of adding columns."
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: stretch, gap: 0}
+  children:
+    - {kind: text, part: caption, if: "{{caption}} != unset", text: "{{caption}}"}
+    - kind: container
+      part: head
+      if: "{{show_header}} == true"
+      layout: {direction: row, height: "{{size_px}}", shrink: 0, align: center}
+      children:
+        - kind: container
+          part: head_cell
+          for: {each: columns, as: head}
+          layout:
+            direction: row
+            grow: "{{head.grow}}"
+            basis: 0
+            min_width: 0
+            shrink: 1
+            justify: "{{head.align}}"
+            align: center
+            padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}
+          children:
+            - {kind: text, part: head_text, text: "{{head.text}}"}
+    - kind: container
+      part: body
+      layout: {direction: column, shrink: 1, max_height: "{{window_height}}", overflow: scroll}
+      children:
+        - kind: container
+          part: content
+          layout: {direction: column, shrink: 0}
+          children:
+            - kind: container
+              part: row
+              for: {each: rows, as: row}
+              layout: {direction: row, height: "{{size_px}}", shrink: 0, align: center}
+              children:
+                - kind: container
+                  part: stripe
+                  if: "{{striped}} == true"
+                  layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+                  bindings: {visible: "mod({{row.index}}, 2) == 1"}
+                - kind: container
+                  part: cell
+                  for: {each: columns, as: col}
+                  layout:
+                    direction: row
+                    grow: "{{col.grow}}"
+                    basis: 0
+                    min_width: 0
+                    shrink: 1
+                    justify: "{{col.align}}"
+                    align: center
+                    padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}
+                  children:
+                    - kind: text
+                      part: cell_text
+                      text: "-"
+                      bindings:
+                        text: "fmt(at(({{state.cells}}) ?? '', {{row.index}} * len(({{state.headers}}) ?? '') + {{col.index}})) ?? ''"
+                - kind: container
+                  part: divider
+                  if: "{{dividers}} == true"
+                  layout: {position: absolute, left: 0, right: 0, bottom: 0, height: 1}
+            - {kind: text, part: empty, if: "{{rows}} == unset", text: "{{empty_text}}"}
+example:
+  caption: "A minimal two-column table, and a framed offsets table with banded rows and a caption."
+  minimal:
+    id: limits
+    kind: table
+    columns:
+      - {text: Axis, grow: 2}
+      - {text: Limit, align: end}
+    rows: [x, "y"]
+    cells: [X, "300 mm", "Y", "200 mm"]
+    a11y: {label: "Axis limits"}
+  complete:
+    id: offsets
+    kind: table
+    variant: filled
+    size: medium
+    caption: "Tool offsets"
+    columns:
+      - {text: Tool, grow: 2}
+      - {text: X, align: end}
+      - {text: "Y", align: end}
+      - {text: Z, align: end}
+    rows: [t1, t2, t3, t4]
+    cells: [T1, "0.0", "0.0", "0.0", T2, "12.5", "-0.4", "0.1", T3, "-8.2", "3.0", "-0.2", T4, "0.0", "0.0", "1.5"]
+    striped: true
+    dividers: false
+    a11y: {label: "Tool offsets in millimetres"}

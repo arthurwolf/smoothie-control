@@ -1,0 +1,114 @@
+kind: status_led
+title: Status LED
+category: display
+summary: A small round indicator light that is lit or dark, with an optional label beside it.
+description: >-
+  A status LED imitates the indicator lamps of machine panels: a lit lamp means a condition is true, such as "Spindle
+  on", "Door closed" or "Link up". When lit it is drawn in a bright tone color with a soft halo, when dark it is a
+  dim gray disc with a thin rim. The lamp follows a bound boolean, so it can show machine state live. With blink_ms
+  above 0 a lit lamp blinks on the panel clock, lit for half of every period; the blinking costs a few redraws a second
+  on a small panel, but only while the lamp is on screen. A label beside the lamp names the condition. Use a badge for counts and a progress control for amounts.
+keywords: [indicator, lamp, light, pilot light, on off, link state, power light, signal]
+props:
+  on:
+    type: boolean
+    bindable: true
+    default: false
+    doc: Whether the lamp is lit. Bind it to a machine condition such as a spindle speed above zero, (machine.spindle.speed.value ?? 0) > 0.
+  blink_ms:
+    type: integer
+    default: 0
+    min: 0
+    max: 10000
+    doc: Blink period in milliseconds, for example 1000 for one flash per second. The lamp is lit for the first half of each period and dark for the second while on is true. 0 keeps a lit lamp steady. A period below 250 is too fast for the redraw rate and looks irregular.
+  label:
+    type: text
+    max_length: 30
+    doc: Name of the condition shown beside the lamp. Leave it out for a bare lamp and give it an accessible label instead.
+  tone:
+    type: enum
+    default: success
+    doc: Color of the lamp when it is lit.
+    values: [success, accent, warning, error]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 12 px lamp with a caption label.
+      px: 12
+      role: caption
+    medium:
+      doc: 16 px lamp with a label in the body role. The default.
+      px: 16
+      role: label
+    large:
+      doc: 24 px lamp for status panels read from a distance.
+      px: 24
+      role: section
+parts:
+  root:
+    doc: The row that holds the lamp and the label.
+  clock:
+    doc: A zero-size node that asks for eight frames per second while the lamp is on screen and blink_ms is above 0. It is invisible and has no look.
+  lamp:
+    doc: The canvas that draws the lamp.
+  lit:
+    doc: The disc of a lit lamp.
+    defaults: {foreground: "{{tone}}"}
+  halo:
+    doc: The soft ring around a lit lamp.
+    defaults: {foreground: "{{tone}}"}
+  dark:
+    doc: The disc of a dark lamp.
+    defaults: {foreground: border}
+  rim:
+    doc: The thin rim around the lamp in both states.
+    defaults: {foreground: muted}
+  label:
+    doc: The condition label.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+a11y:
+  role: status
+  label_required: true
+panels:
+  round: Put lamps in a centered column or row inside the safe square; a lamp on the rim is clipped.
+  small: Use size small and drop the label when the lamp sits next to a text that already names it.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, gap: 6, shrink: 0}
+  children:
+    - kind: container
+      part: clock
+      if: "{{blink_ms}} > 0"
+      animate: {fps: 8}
+      layout: {position: absolute, left: 0, top: 0, width: 0, height: 0}
+    - kind: canvas
+      part: lamp
+      view_box: [0, 0, 100, 100]
+      fit: meet
+      layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      draw:
+        - {kind: ring, if: "=({{on}}) && (mod(time.ms ?? 0, {{= max(1, blink_ms)}}) < {{= max(1, blink_ms)}} / 2 || {{blink_ms}} == 0)", x: 50, y: 50, radius: 50, thickness: 14, color: "part:halo", opacity: 0.45}
+        - {kind: circle, if: "=({{on}}) && (mod(time.ms ?? 0, {{= max(1, blink_ms)}}) < {{= max(1, blink_ms)}} / 2 || {{blink_ms}} == 0)", x: 50, y: 50, radius: 38, color: "part:lit"}
+        - {kind: circle, if: "=!(({{on}}) && (mod(time.ms ?? 0, {{= max(1, blink_ms)}}) < {{= max(1, blink_ms)}} / 2 || {{blink_ms}} == 0))", x: 50, y: 50, radius: 38, color: "part:dark"}
+        - {kind: ring, x: 50, y: 50, radius: 40, thickness: 4, color: "part:rim"}
+    - kind: text
+      part: label
+      if: "{{label}} != unset"
+      text: "{{label}}"
+example:
+  caption: A bare dark lamp, and a labeled lamp that follows the spindle state.
+  minimal:
+    id: link_led
+    kind: status_led
+    a11y: {label: Link}
+  complete:
+    id: spindle_led
+    kind: status_led
+    label: Spindle on
+    a11y: {label: Spindle state}
+    tone: warning
+    size: large
+    bindings:
+      on: "(machine.spindle.speed.value ?? 0) > 0"

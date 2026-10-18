@@ -1,0 +1,52 @@
+kind: radio
+shots:
+  - id: variants
+    title: Outlined and filled radios in two groups
+    caption: The outlined group draws a bordered circle and the filled group a raised one, and the large filled circles suit primary choices. The dot marks the option stored under each group's shared key.
+    theme: light
+    viewport: {width: 420, height: 300}
+    content:
+      - {id: out_mm, kind: radio, label: Millimetres, option: mm, bind: out_unit, initial: mm, variant: outlined, size: medium, a11y: {label: Millimetres}}
+      - {id: out_inch, kind: radio, label: Inches, option: inch, bind: out_unit, initial: mm, variant: outlined, size: medium, a11y: {label: Inches}}
+      - {id: fill_mm, kind: radio, label: Millimetres, option: mm, bind: fill_unit, initial: inch, variant: filled, size: large, a11y: {label: Millimetres filled}}
+      - {id: fill_inch, kind: radio, label: Inches, option: inch, bind: fill_unit, initial: inch, variant: filled, size: large, a11y: {label: Inches filled}}
+  - id: tones_states
+    title: Tones and states on the cyberpunk theme
+    caption: Each tone colours the selected dot. A disabled radio is greyed out, and a read-only radio shows its state but ignores input.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 380}
+    content:
+      - {id: tone_accent, kind: radio, label: Accent option, option: accent, bind: tone_a, initial: accent, tone: accent, a11y: {label: Accent option}}
+      - {id: tone_success, kind: radio, label: Confirm and continue, option: yes, bind: tone_b, initial: yes, tone: success, a11y: {label: Confirm and continue}}
+      - {id: tone_warning, kind: radio, label: Use the saved offset, option: saved, bind: tone_c, initial: saved, tone: warning, a11y: {label: Use the saved offset}}
+      - {id: tone_error, kind: radio, label: Erase the probe table, option: erase, bind: tone_d, initial: erase, tone: error, a11y: {label: Erase the probe table}}
+      - {id: state_disabled, kind: radio, label: Heat the bed first, option: heat, bind: state_e, initial: heat, disabled: true, a11y: {label: Heat the bed first}}
+      - {id: state_readonly, kind: radio, label: Door is closed, option: closed, bind: state_f, initial: closed, readonly: true, a11y: {label: Door is closed}}
+  - id: round_pair
+    title: Two large choices on a round panel
+    caption: On a round display the large radios keep their labels inside the circle. The operator taps Millimetres and it takes the dot from Inches in the same frame.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 24, gap: 12, justify: center}
+    after:
+      - {tap: round_metric}
+    content:
+      - {id: round_inch, kind: radio, label: Inches, option: inch, bind: round_unit, initial: inch, size: large, a11y: {label: Inches}}
+      - {id: round_metric, kind: radio, label: Millimetres, option: mm, bind: round_unit, initial: inch, size: large, a11y: {label: Millimetres}}
+  - id: panel_context
+    title: Feed mode choice in a settings panel
+    caption: Three radios sit in a tonal panel under a heading, with a checkbox below to confirm the change. Spacious spacing gives a large touch target for gloved use.
+    theme: material-dark
+    viewport: {width: 360, height: 480}
+    content:
+      - {id: rd_panel_heading, kind: heading, text: Feed mode, a11y: {label: Feed mode heading}}
+      - id: rd_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: rd_panel_slow, kind: radio, label: Slow and quiet, option: slow, bind: rd_feed, initial: normal, spacing: spacious, a11y: {label: Slow and quiet}}
+          - {id: rd_panel_normal, kind: radio, label: Normal, option: normal, bind: rd_feed, initial: normal, spacing: spacious, a11y: {label: Normal}}
+          - {id: rd_panel_fast, kind: radio, label: Fast, option: fast, bind: rd_feed, initial: normal, spacing: spacious, tone: warning, a11y: {label: Fast}}
+          - {id: rd_panel_confirm, kind: checkbox, label: Confirm before the change, initial: true, bind: rd_confirm_on, a11y: {label: Confirm before the change}}

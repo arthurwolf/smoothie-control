@@ -1,0 +1,141 @@
+kind: tag
+title: Tag
+category: display
+summary: A small rectangular label for a category or state, with an optional colored dot or icon.
+description: >-
+  A tag marks an item with a short category or state such as "Beta", "Calibrated" or "SD card". It is flatter and
+  squarer than a chip and has no close control, so it reads as a property of the content rather than as a control.
+  An optional colored dot in front gives a quick status color without a full badge, and an optional icon can replace
+  it. Tags are read-only. Use a chip for dismissible filters, a badge for counts and dots on other elements,
+  and a button for anything the operator can activate.
+keywords: [label, category, status tag, pill, marker, state label]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 30
+    doc: The tag text. Bind it to show a live category or state.
+  icon:
+    type: icon
+    doc: Optional icon asset shown before the text, for example icons/sd-card.png. It replaces the dot.
+  dot:
+    type: boolean
+    default: false
+    doc: Whether a small colored dot is drawn before the text. It is ignored when an icon is set.
+  tone:
+    type: enum
+    default: neutral
+    doc: Color family of the tag.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces. The default.
+        color: foreground
+      accent:
+        doc: The theme accent.
+        color: accent
+      success:
+        doc: Healthy or confirmed.
+        color: success
+      warning:
+        doc: Needs attention.
+        color: warning
+      error:
+        doc: Blocked or wrong.
+        color: error
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid tone color with contrasting text.
+    tonal:
+      doc: Raised surface with tone-colored text. The default.
+    outlined:
+      doc: Transparent with a tone-colored border and text.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 20 px high; for dense rows and list items.
+      px: 20
+      pad: 6
+      icon: 12
+      dot: 6
+      role: micro
+    medium:
+      doc: 26 px high; the default.
+      px: 26
+      pad: 8
+      icon: 16
+      dot: 8
+      role: caption
+parts:
+  root:
+    doc: The rectangle that holds the dot or icon and the text.
+    defaults: {background: raised, radius: control, border_width: 0}
+    variants:
+      filled: {background: "{{tone_color}}", border_width: 0}
+      tonal: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: "{{tone_color}}", border_width: thin}
+  dot:
+    doc: The small colored dot before the text.
+    defaults: {foreground: "{{tone_color}}"}
+    variants:
+      filled: {foreground: on_accent}
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: "{{tone_color}}"}
+    variants:
+      filled: {foreground: on_accent}
+  label:
+    doc: The tag text.
+    defaults: {foreground: "{{tone_color}}", text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+a11y:
+  role: generic
+panels:
+  round: Keep tags in a centered wrapping row so none lands on the rim of the circle.
+  small: Use size small with a dot instead of an icon; a tag is read-only, so it needs no touch size.
+expand:
+  kind: container
+  part: root
+  layout:
+    direction: row
+    align: center
+    gap: 4
+    height: "{{size_px}}"
+    shrink: 0
+    padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}
+  children:
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: "{{size_icon}}", height: "{{size_icon}}", shrink: 0}
+    - kind: canvas
+      part: dot
+      if: "{{dot}} == true && {{icon}} == unset"
+      view_box: [0, 0, 10, 10]
+      fit: meet
+      layout: {width: "{{size_dot}}", height: "{{size_dot}}", shrink: 0}
+      draw:
+        - {kind: circle, x: 5, y: 5, radius: 5, color: "part:dot"}
+    - kind: text
+      part: label
+      text: "{{text}}"
+example:
+  caption: A plain tag, and an outlined success tag with a status dot and a live text.
+  minimal:
+    id: kind_tag
+    kind: tag
+    text: Beta
+  complete:
+    id: sd_tag
+    kind: tag
+    tone: success
+    variant: outlined
+    size: medium
+    dot: true
+    bindings:
+      text: 'session.sd_state ?? "SD ready"'

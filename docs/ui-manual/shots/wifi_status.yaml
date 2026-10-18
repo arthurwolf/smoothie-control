@@ -1,0 +1,63 @@
+kind: wifi_status
+shots:
+  - id: quality_levels_light
+    title: Good, fair and weak links side by side
+    caption: Each row fills as many bars as its quality reaches, so the three networks read as strong, fair and weak at a glance.
+    theme: light
+    viewport: {width: 420, height: 240, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: wifi_good, kind: wifi_status, ssid: "Shop-5G", quality: 88}
+      - {id: wifi_fair, kind: wifi_status, ssid: "Shop-2G", quality: 52}
+      - {id: wifi_weak, kind: wifi_status, ssid: "Garage", quality: 18}
+  - id: rssi_material_panel
+    title: Signal in dBm beside a scan button
+    caption: The raw strength in dBm appears under the network name, and a scan button sits beside the indicator.
+    theme: material-dark
+    viewport: {width: 380, height: 150, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - id: wifi_panel_row
+        kind: container
+        layout: {direction: row, align: center, gap: 12, min_height: 56, shrink: 0}
+        children:
+          - id: wifi_rssi
+            kind: wifi_status
+            ssid: "Workshop"
+            rssi: -62
+            size: medium
+            layout: {grow: 1}
+          - {id: wifi_scan, kind: button, text: Scan, layout: {shrink: 0, min_width: 84}}
+      - id: wifi_panel_row2
+        kind: container
+        layout: {direction: row, align: center, gap: 12, min_height: 48, shrink: 0}
+        children:
+          - id: wifi_rssi_weak
+            kind: wifi_status
+            ssid: "Garage"
+            rssi: -84
+            size: medium
+            layout: {grow: 1}
+          - {id: wifi_join, kind: button, text: Join, layout: {shrink: 0, min_width: 84}}
+  - id: no_signal_cyber_small
+    title: No signal shown as an empty indicator
+    caption: With neither quality nor rssi the bars stay empty and the text reads No signal, so a missing report never looks like a strong link.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 120, shape: rect}
+    content:
+      - id: wifi_missing
+        kind: wifi_status
+        label: Wi-Fi
+        size: small
+  - id: round_small_blueprint
+    title: Small link status on a round panel
+    caption: On a round panel the small size keeps the network name and percentage inside the central band of the circle.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: wifi_round
+        kind: wifi_status
+        ssid: "Printer AP"
+        quality: 64
+        size: small
+        a11y: {label: Printer link}

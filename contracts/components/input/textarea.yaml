@@ -1,0 +1,200 @@
+kind: textarea
+title: Textarea
+category: input
+summary: A taller framed text field with a label and a character counter for notes and longer text.
+description: >-
+  A textarea is the field for text that does not fit a search box: a job note, a program comment, a machine name with a
+  description. It has a label above, a tall frame sized by rows and an optional counter that shows how many of the
+  allowed characters are used. The text is typed with the host keyboard and committed when the operator presses Enter;
+  the committed text is stored under the bind key and the change event is raised. The runtime's text entry is a single
+  line that does not wrap, so a long text scrolls sideways instead of flowing over several lines: the extra rows give
+  the field its height and a larger touch target, not multi-line editing. Use a search_input for a query and a
+  password_input for secrets.
+keywords: [multiline, notes, comment, v-textarea, textarea, long text, description]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the field. It is drawn above the field when show_label is on and used as the accessible name.
+  placeholder:
+    type: string
+    default: ""
+    max_length: 60
+    doc: Hint shown in the field while it is empty. Leave it empty for no hint.
+  bind:
+    type: state_key
+    doc: State key that stores the committed text. Name it to read the text from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: string
+    default: ""
+    max_length: 240
+    doc: Text before the operator types anything. It also covers a shared bind key that has no value yet.
+  value:
+    type: string
+    bindable: true
+    max_length: 240
+    doc: Controlled text. When it is set or bound the field shows this text instead of its own state; Enter still raises the events, so update your source from them.
+  max_length:
+    type: integer
+    default: 200
+    min: 1
+    max: 240
+    doc: Longest text, in characters, that the field accepts.
+  rows:
+    type: enum
+    default: medium
+    doc: How tall the frame is, in text rows.
+    values:
+      short:
+        doc: Two rows, about 88 px; for a short note.
+        px: 88
+      medium:
+        doc: Three rows, about 120 px. The default.
+        px: 120
+      tall:
+        doc: Four rows, about 152 px; for the main field of a screen.
+        px: 152
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the label is drawn above the field. Turn it off when a heading already names the field.
+  show_counter:
+    type: boolean
+    default: false
+    doc: Whether a counter such as 12 / 200 is drawn under the field, counting the committed text against max_length.
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the field shows its text but cannot be edited. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the field is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Raised surface without a border. The default.
+    outlined:
+      doc: Transparent with a thin border.
+    plain:
+      doc: Transparent without a border; only the text and the caret are visible.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high rows and field; for dense panels. Smaller than the usual touch target.
+      px: 32
+      role: label
+    medium:
+      doc: 44 px high rows and field; a comfortable touch target. The default.
+      px: 44
+      role: body
+    large:
+      doc: 56 px high rows and field; for primary choices on wide or round panels.
+      px: 56
+      role: title
+events:
+  change:
+    doc: Raised whenever the typed text is committed, by the Enter key or by an encoder click on the field. Read the committed text from the bind key.
+  submit:
+    doc: Raised in addition to change when the commit comes from the Enter key. Read the committed text from the bind key.
+state:
+  text:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The committed text of the field. It changes when the operator presses Enter in the field. Set it from your own actions to replace the text.
+  draft:
+    scope: screen
+    default: ""
+    key: "draft_{{id}}.entry"
+    doc: Mirror of the entry text that the runtime writes when the operator presses Enter. Do not set it; read the text from the bind key instead.
+parts:
+  root:
+    doc: The column that holds the label, the frame and the counter. It has no look of its own.
+    defaults: {background: transparent}
+  label:
+    doc: The name of the field above it.
+    defaults: {foreground: muted, text_role: label}
+  field:
+    doc: The box that frames the entry. Its look changes with the variant.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: border, border_width: thin}
+      plain: {background: transparent, border_width: 0}
+  entry:
+    doc: The text entry inside the box. Press Enter to commit the typed text.
+    defaults: {background: transparent, foreground: foreground, border_width: 0, text_role: "{{size_role}}"}
+  counter:
+    doc: The used and allowed character count under the field.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: textbox
+  label_from: label
+  keyboard: Focusable. Type with the host keyboard; Enter commits the text and raises change and submit; Back cancels the edit.
+panels:
+  round: Use rows short and size small; the frame is narrow near the top and bottom of a round panel.
+  small: Use rows short on a 240 px tall panel so the label and the keyboard still fit.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: 4, align: stretch, shrink: 0}
+  children:
+    - kind: text
+      part: label
+      if: "{{show_label}} == true"
+      text: "{{label}}"
+      layout: {shrink: 0}
+    - kind: container
+      part: field
+      layout: {direction: column, padding: 6, min_height: "{{rows_px}}", shrink: 0, align: stretch}
+      children:
+        - kind: text_input
+          part: entry
+          placeholder: "{{placeholder}}"
+          max_length: "{{max_length}}"
+          bindings:
+            value: "(({{value}}) ?? ({{state.text}}) ?? {{initial}})"
+          layout: {grow: 1, shrink: 1, min_height: "{{size_px}}"}
+          enabled_when: "{{readonly}} == false"
+          events:
+            change:
+                - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "{{state.draft}}"}}
+                - {emit: change}
+            submit:
+                - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "{{state.draft}}"}}
+                - {emit: change}
+                - {emit: submit}
+    - kind: text
+      part: counter
+      if: "{{show_counter}} == true"
+      text: ""
+      bindings:
+        text: "concat(len((({{value}}) ?? ({{state.text}}) ?? {{initial}}) ?? ''), ' / ', {{max_length}})"
+      layout: {shrink: 0}
+example:
+  caption: A plain note field, and a large outlined field of four rows with a counter, a start text and a state key.
+  minimal:
+    id: job_note
+    kind: textarea
+    label: Note
+  complete:
+    id: setup_notes
+    kind: textarea
+    label: Setup notes
+    placeholder: Fixture, tool offsets, material
+    variant: outlined
+    size: large
+    rows: tall
+    max_length: 120
+    show_counter: true
+    bind: setup_notes_text
+    initial: Vise at X20
+    events:
+      change:
+        - {kind: set_state, scope: session, key: notes_saved, value: true}

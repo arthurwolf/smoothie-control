@@ -1,0 +1,54 @@
+kind: switch
+shots:
+  - id: variants_sizes
+    title: Filled and outlined, three sizes
+    caption: The filled track is solid when on and raised when off; the outlined track is tone-coloured when on and bordered when off. The track and the knob grow from small to large.
+    theme: light
+    viewport: {width: 420, height: 230, shape: rect}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: vs_small, kind: switch, label: Cooling fan, size: small, variant: outlined, initial: true, bind: vs_small_on, a11y: {label: Cooling fan}}
+      - {id: vs_medium, kind: switch, label: Heated bed, size: medium, variant: filled, initial: true, bind: vs_medium_on, a11y: {label: Heated bed}}
+      - {id: vs_large, kind: switch, label: Enclosure light, size: large, variant: outlined, bind: vs_large_on, a11y: {label: Enclosure light}}
+  - id: tones_dark
+    title: Four tones on the cyberpunk theme
+    caption: The tone colours the track while the switch is on; accent is the default, success marks something healthy, warning and error mark settings that need care or are risky while on.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {padding: 14, gap: 10}
+    content:
+      - {id: tn_accent, kind: switch, label: Accent setting, tone: accent, initial: true, bind: tn_accent_on, a11y: {label: Accent setting}}
+      - {id: tn_success, kind: switch, label: Success setting, tone: success, initial: true, bind: tn_success_on, a11y: {label: Success setting}}
+      - {id: tn_warning, kind: switch, label: Warning setting, tone: warning, initial: true, bind: tn_warning_on, a11y: {label: Warning setting}}
+      - {id: tn_error, kind: switch, label: Risky setting, tone: error, initial: true, bind: tn_error_on, a11y: {label: Risky setting}}
+  - id: round_large
+    title: Large switches on a round display
+    caption: On a round panel the large switches keep their labels inside the safe square; the first switch is flipped by the operator and the new state shows in the same frame.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, gap: 12, padding: 24}
+    after:
+      - {tap: rd_light}
+    content:
+      - {id: rd_light, kind: switch, label: Light, size: large, bind: rd_light_on, a11y: {label: Work light}}
+      - {id: rd_fan, kind: switch, label: Fan, size: large, initial: true, readonly: true, bind: rd_fan_on, a11y: {label: "Fan, read only"}}
+  - id: panel_context
+    title: Settings list with a readonly and a disabled switch
+    caption: The switches sit in a compact tonal panel under a heading; the readonly door switch shows its state without input, and the disabled probe switch is greyed out. Use this list for a settings panel where some options are locked.
+    theme: material-dark
+    viewport: {width: 360, height: 420, shape: rect}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: ctx_heading, kind: heading, text: Safety options, a11y: {label: Safety heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: ctx_endstops, kind: switch, label: Check endstops, spacing: compact, initial: true, bind: ctx_endstops_on, a11y: {label: Check endstops}}
+          - {id: ctx_power_loss, kind: switch, label: Resume after power loss, spacing: compact, tone: warning, bind: ctx_power_on, a11y: {label: Resume after power loss}}
+          - {id: ctx_door, kind: switch, label: Door interlock, spacing: compact, readonly: true, initial: true, bind: ctx_door_on, a11y: {label: "Door interlock, read only"}}
+          - {id: ctx_probe, kind: switch, label: Probe until bed is hot, spacing: compact, disabled: true, bind: ctx_probe_on, a11y: {label: "Probe until bed is hot, disabled"}}
+    after:
+      - {tap: ctx_power_loss}

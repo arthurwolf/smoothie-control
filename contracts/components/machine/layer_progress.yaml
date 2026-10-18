@@ -1,0 +1,114 @@
+kind: layer_progress
+title: Layer progress
+category: machine
+summary: The current layer of a 3D print against the total, with a thin bar and the height of the nozzle.
+description: >-
+  A layer progress shows where a 3D print is in its stack of layers: Layer 12 / 140 as text, a thin bar that fills
+  with the share of layers done, and, when you bind it, the current height in millimetres. Layer and layers
+  default to the layer and layer count that the machine reports when the host knows them (machine.job.layer and
+  machine.job.layer_count); bind them yourself to a value from a slicer comment parser or a macro that writes to
+  the session when the machine does not. Without layers the bar stays empty and the text shows the layer alone. A layer of zero or
+  an unknown layer shows dashes rather than a false first layer. The widget only reads. Use a job progress for the
+  byte-based bar of any job and a time remaining for the countdown.
+keywords: [layer, layers, print, 3d printer, progress, height, slicer, stack, current layer]
+props:
+  label:
+    type: text
+    default: Layer
+    max_length: 20
+    doc: Word before the layer number. Also the accessible name of the indicator.
+  layer:
+    type: number
+    bindable: true
+    doc: The layer being printed, counting from 1. While it is not bound the machine's layer (machine.job.layer) is used, and while the machine reports none the text reads two dashes.
+  layers:
+    type: number
+    bindable: true
+    doc: Total number of layers of the print. While it is not bound the machine's layer count (machine.job.layer_count) is used; when neither is known the bar stays empty.
+  height:
+    type: number
+    bindable: true
+    doc: Current height in millimetres. Leave it out to hide the height.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the bar.
+    values: [accent, info, success]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: A 6 px bar and caption text for dense panels.
+      px: 6
+      role: caption
+    medium:
+      doc: A 10 px bar and label text. The default.
+      px: 10
+      role: label
+parts:
+  root:
+    doc: The column that holds the header and the bar.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  header:
+    doc: The row with the layer text and the height.
+  title:
+    doc: The layer text, for example Layer 12 / 140.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  height:
+    doc: The height text; it is hidden while height is not given.
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+  bar:
+    doc: The canvas that draws the bar.
+  track:
+    doc: The empty bar behind the fill.
+    defaults: {foreground: border}
+  fill:
+    doc: The filled part of the bar.
+    defaults: {foreground: "{{tone}}"}
+a11y:
+  role: progressbar
+  label_from: label
+panels:
+  round: Use size small; the header text and the bar stay on two lines in the safe square.
+  small: Use size small and drop height.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 4, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: title
+          text: "--"
+          bindings:
+            text: "(((({{layer}}) ?? machine.job.layer.value ?? null)) == null || ((({{layer}}) ?? machine.job.layer.value ?? null)) < 1) ? '--' : ((((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) > 0 ? concat({{label}}, ' ', fmt((({{layer}}) ?? machine.job.layer.value), 0), ' / ', fmt((({{layers}}) ?? machine.job.layer_count.value), 0)) : concat({{label}}, ' ', fmt((({{layer}}) ?? machine.job.layer.value), 0)))"
+        - kind: text
+          part: height
+          text: ""
+          bindings:
+            text: "(({{height}}) == null) ? '' : concat('Z ', fmt({{height}}, 2), ' mm')"
+            visible: "({{height}}) != null"
+    - kind: canvas
+      part: bar
+      a11y: {label: Layer progress}
+      layout: {height: "{{size_px}}", shrink: 0}
+      draw:
+        - {kind: rounded_rect, x: 0, y: 0, width: "=w", height: "=h", radius: "=h / 2", color: "part:track"}
+        - {kind: rounded_rect, if: "=(((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) > 0 && (((({{layer}}) ?? machine.job.layer.value ?? null)) ?? 0) > 0", x: 0, y: 0, width: "=max(h, w * clamp(((({{layer}}) ?? machine.job.layer.value ?? null)) / (((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 1), 0, 1))", height: "=h", radius: "=h / 2", color: "part:fill"}
+example:
+  caption: A layer indicator waiting for data, and a small one with the layer count and the height.
+  minimal:
+    id: layer
+    kind: layer_progress
+  complete:
+    id: print_layer
+    kind: layer_progress
+    size: small
+    tone: info
+    bindings:
+      layer: "session.layer ?? 12"
+      layers: "session.layers ?? 140"
+      height: "session.layer_height ?? 2.4"

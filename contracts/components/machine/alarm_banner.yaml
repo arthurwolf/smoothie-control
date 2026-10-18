@@ -1,0 +1,434 @@
+kind: alarm_banner
+title: Alarm banner
+category: machine
+summary: A prominent banner that appears while the machine is in alarm, with severity, code, message, a confirmed Clear and a Details panel.
+description: >-
+  An alarm banner is the red strip a machine panel raises when something is wrong: a hard limit hit, a probe fault, a
+  door open, a lost connection. It stays on screen for as long as the alarm lasts and disappears when the alarm is
+  gone, so the operator cannot miss it. By default it shows itself while the machine reports the Alarm state or any
+  entry in its alarm list, so on a connected panel it needs no binding at all; bind active to show it from your own
+  source, for example a latch your host keeps until someone acknowledges the fault. The severity picks the color and
+  the symbol: alarm and error are red, limit and warning are amber, info is the accent color. Without a binding the
+  banner shows the code and the message of the first alarm entry the machine reports, or how many alarms are active
+  when the entry has no text; bind message and code to the text your host keeps to replace them. Under the message two buttons wait. Clear
+  needs a second tap on Confirm before it sends the unlock command you chose, because an unlock lets the machine move
+  again, and a pending Confirm drops back to Clear after confirm_timeout_ms. Details opens a small panel with the details and hint lines you bound and the machine state. A long message
+  wraps over up to three lines and ends with three periods when it is still longer. Use a machine state badge for a quiet state pill and an emergency stop for
+  stopping a machine.
+keywords: [alarm, error, limit, fault, banner, alert, warning, unlock, reset, clear, hard limit, latched]
+actuates: true
+safety: >-
+  Clear sends the unlock command you set in clear_command (M999 by default, $X for GRBL style controllers) as a console
+  command, but only on the second tap, on Confirm. An unlock can let a machine that stopped for a reason move again:
+  read the message and check the machine before you confirm. The banner does not know why the alarm happened and does
+  not check that the cause is gone; the controller decides whether the unlock is accepted, and the host's authorization
+  port decides whether the request is sent. A pending Confirm does not know which alarm it was meant for; it drops back to Clear
+  after confirm_timeout_ms (8 seconds by default), but press Cancel if you are unsure, and never leave the panel
+  with Confirm showing. Set clear_command to an empty text to send nothing and let your own actions on the cleared event do the
+  recovery. The banner only reads the alarm; it never stops the machine.
+props:
+  label:
+    type: text
+    default: Machine alarm
+    max_length: 24
+    doc: Accessible name of the banner. It is not drawn; the drawn title is the severity word or your title.
+  severity:
+    type: enum
+    bindable: true
+    default: alarm
+    doc: How serious the condition is. It picks the color and the symbol. Bind it to a session value to switch between severities live; an unknown word is drawn as alarm.
+    values:
+      alarm: {doc: "A latched machine alarm such as a hard limit; red with a triangle. The default."}
+      error: {doc: "A fault that is not a controller alarm, such as a failed job or a lost connection; red with a circle and a cross."}
+      limit: {doc: "A limit or endstop trip; amber with an arrow that hits a stop."}
+      warning: {doc: "Something to look at that does not stop the machine; amber with a diamond."}
+      info: {doc: "A neutral notice; the accent color with a circled i."}
+  active:
+    type: boolean
+    bindable: true
+    doc: Whether the banner is shown. When it is not set the banner is shown while the machine reports the Alarm state or at least one alarm entry. Bind it to a host latch to keep the banner after the machine recovered.
+  always_visible:
+    type: boolean
+    default: false
+    doc: When true the banner stays in the layout while there is no alarm and shows a quiet No active alarms line instead of disappearing.
+  title:
+    type: text
+    bindable: true
+    max_length: 20
+    doc: The bold word next to the symbol. When it is not set it is the severity in capitals, for example ALARM or LIMIT.
+  code:
+    type: string
+    bindable: true
+    max_length: 24
+    doc: Short alarm code shown at the right of the title, for example ALARM:1 or E102. When it is not set the banner shows the code of the first alarm entry the machine reports. Hidden while empty.
+  message:
+    type: text
+    bindable: true
+    max_length: 120
+    doc: The alarm text. It wraps over up to three lines. When it is not set the banner shows the message of the first alarm entry the machine reports, or says how many alarms are active.
+  details:
+    type: text
+    bindable: true
+    max_length: 160
+    doc: First line of the Details panel, for example what triggered the alarm. When it is not set the panel shows the machine state and the number of alarms.
+  hint:
+    type: text
+    bindable: true
+    max_length: 160
+    doc: Second line of the Details panel, for example what the operator should check. Hidden while empty or not set.
+  show_clear:
+    type: boolean
+    default: true
+    doc: Whether the Clear button is offered. Turn it off for banners that only inform.
+  clear_label:
+    type: string
+    default: Clear
+    max_length: 12
+    doc: Text of the first button, for example Clear or Unlock. The confirming button always reads Confirm.
+  clear_command:
+    type: string
+    default: M999
+    max_length: 40
+    doc: The one G-code line sent as a console command when Clear is confirmed. M999 resets a Smoothie controller from its halt state, $X unlocks a GRBL style controller. An empty text sends nothing and only raises the cleared event.
+  confirm_timeout_ms:
+    type: integer
+    default: 8000
+    min: 0
+    max: 600000
+    doc: Milliseconds a pending Confirm waits before it drops back to Clear without sending anything. 0 keeps Confirm until it is confirmed or cancelled. The timer runs on the panel clock and uses one timer slot of the screen under the key "<id>.confirm".
+  show_details:
+    type: boolean
+    default: true
+    doc: Whether the Details button and its panel are offered.
+  expanded_key:
+    type: state_key
+    doc: State key that holds true while the Details panel is open. Name it to open the panel from your own actions or to read it elsewhere; the default key is generated from the id.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: A solid block in the severity color with light text. The most prominent look. The default.
+    outlined:
+      doc: A surface block with a 3 px outline in the severity color and plain text, for panels where a solid red block is too heavy.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 20 px symbol, small text and 36 px buttons for crowded small panels.
+      px: 20
+      head: tiny_title
+      role: caption
+      btn: 36
+    medium:
+      doc: 28 px symbol, regular text and 44 px buttons. The default.
+      px: 28
+      head: compact_title
+      role: body
+      btn: 44
+    large:
+      doc: 36 px symbol, large text and 52 px buttons for wall panels.
+      px: 36
+      head: section
+      role: button
+      btn: 52
+events:
+  cleared:
+    doc: Raised after Confirm was tapped, after the unlock command was sent when clear_command is not empty. It does not mean the machine accepted the unlock.
+  details_toggled:
+    doc: Raised when the operator opened or closed the Details panel. Use it to open your own diagnostic screen.
+state:
+  confirming:
+    scope: screen
+    default: false
+    doc: True while Confirm and Cancel are shown in place of Clear and Details.
+  expanded:
+    scope: screen
+    default: false
+    key: "{{expanded_key|auto}}"
+    doc: True while the Details panel is open.
+parts:
+  root:
+    doc: The column that holds the live banner or the quiet line. It has no look of its own.
+    defaults: {background: transparent}
+  backdrop:
+    doc: The canvas that draws the rounded block behind the content, in the color of the severity. It has no look of its own; the fill of the outlined variant comes from the panel part.
+    defaults: {background: transparent}
+  content:
+    doc: The padded column that holds the header, the message, the details and the buttons.
+    defaults: {background: transparent}
+  header:
+    doc: The row with the symbol, the title and the code.
+    defaults: {background: transparent}
+  glyph:
+    doc: The canvas that draws the severity symbol in the color of the title.
+  title:
+    doc: The bold severity word. The symbol uses the same color.
+    defaults: {foreground: on_accent, text_role: "{{size_head}}"}
+    variants:
+      outlined: {foreground: foreground}
+  code:
+    doc: The alarm code at the right of the title.
+    defaults: {foreground: on_accent, text_role: caption}
+    variants:
+      outlined: {foreground: muted}
+  message:
+    doc: The alarm text.
+    defaults: {foreground: on_accent, text_role: "{{size_role}}"}
+    variants:
+      outlined: {foreground: foreground}
+  panel:
+    doc: The small panel of the Details button; it always sits on the surface color so that its text stays readable. Its background also fills the outlined variant.
+    defaults: {background: surface, foreground: foreground, radius: control}
+  detail:
+    doc: The first line of the Details panel.
+    defaults: {foreground: foreground, text_role: caption}
+  hint:
+    doc: The second line of the Details panel.
+    defaults: {foreground: muted, text_role: caption}
+  actions:
+    doc: The row of buttons.
+    defaults: {background: transparent}
+  clear:
+    doc: The Clear button.
+    defaults: {foreground: foreground, background: raised, text_role: button}
+  confirm:
+    doc: The Confirm button that sends the unlock command; it is drawn inverted so that it stands out from Clear.
+    defaults: {foreground: background, background: foreground, text_role: button}
+  confirm_local:
+    doc: The Confirm button used when clear_command is empty; it sends nothing and only raises cleared.
+    defaults: {foreground: background, background: foreground, text_role: button}
+  cancel:
+    doc: The Cancel button that drops the pending confirmation.
+    defaults: {foreground: foreground, background: raised, text_role: button}
+  toggle:
+    doc: The Details button; it reads Hide while the panel is open.
+    defaults: {foreground: foreground, background: raised, text_role: button}
+  quiet:
+    doc: The quiet line shown while there is no alarm and always_visible is on.
+    defaults: {foreground: muted, background: raised, radius: control, text_role: caption}
+  alarm:
+    doc: The color of the alarm severity, red by default. Also the fallback for an unknown severity.
+    defaults: {foreground: error}
+  error:
+    doc: The color of the error severity, red by default.
+    defaults: {foreground: error}
+  limit:
+    doc: The color of the limit severity, amber by default.
+    defaults: {foreground: warning}
+  warning:
+    doc: The color of the warning severity, amber by default.
+    defaults: {foreground: warning}
+  info:
+    doc: The color of the info severity, the accent color by default.
+    defaults: {foreground: accent}
+a11y:
+  role: alert
+  label_from: label
+  keyboard: Tab reaches Clear and Details. Enter on Clear shows Confirm and Cancel, Enter on Confirm sends the unlock command. Enter on Details opens or closes the panel.
+panels:
+  round: Use size small and a short message; the banner sits at the top of the safe square and its two buttons share the row.
+  small: Use size small, keep the message under 30 characters and put the longer text in details.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, shrink: 0}
+  bindings:
+    visible: "({{always_visible}}) || (({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0)))"
+  children:
+    - kind: canvas
+      part: backdrop
+      enabled_when: "false"
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      bindings:
+        visible: "({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0))"
+      draw:
+        - {kind: rounded_rect, when: "{{variant}} == 'outlined'", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", radius: 10, color: "part:panel.background"}
+        - {kind: rounded_rect, when: "{{variant}} == 'filled'", if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')", x: 0, y: 0, width: "=w", height: "=h", radius: 10, color: "part:alarm"}
+        - {kind: rounded_rect, when: "{{variant}} == 'filled'", if: "=(({{severity}}) ?? 'alarm') == 'error'", x: 0, y: 0, width: "=w", height: "=h", radius: 10, color: "part:error"}
+        - {kind: rounded_rect, when: "{{variant}} == 'filled'", if: "=(({{severity}}) ?? 'alarm') == 'limit'", x: 0, y: 0, width: "=w", height: "=h", radius: 10, color: "part:limit"}
+        - {kind: rounded_rect, when: "{{variant}} == 'filled'", if: "=(({{severity}}) ?? 'alarm') == 'warning'", x: 0, y: 0, width: "=w", height: "=h", radius: 10, color: "part:warning"}
+        - {kind: rounded_rect, when: "{{variant}} == 'filled'", if: "=(({{severity}}) ?? 'alarm') == 'info'", x: 0, y: 0, width: "=w", height: "=h", radius: 10, color: "part:info"}
+        - {kind: rounded_rect, when: "{{variant}} == 'outlined'", if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')", x: 1.5, y: 1.5, width: "=max(0, w - 3)", height: "=max(0, h - 3)", radius: 9, fill: none, stroke: "part:alarm", stroke_width: 3}
+        - {kind: rounded_rect, when: "{{variant}} == 'outlined'", if: "=(({{severity}}) ?? 'alarm') == 'error'", x: 1.5, y: 1.5, width: "=max(0, w - 3)", height: "=max(0, h - 3)", radius: 9, fill: none, stroke: "part:error", stroke_width: 3}
+        - {kind: rounded_rect, when: "{{variant}} == 'outlined'", if: "=(({{severity}}) ?? 'alarm') == 'limit'", x: 1.5, y: 1.5, width: "=max(0, w - 3)", height: "=max(0, h - 3)", radius: 9, fill: none, stroke: "part:limit", stroke_width: 3}
+        - {kind: rounded_rect, when: "{{variant}} == 'outlined'", if: "=(({{severity}}) ?? 'alarm') == 'warning'", x: 1.5, y: 1.5, width: "=max(0, w - 3)", height: "=max(0, h - 3)", radius: 9, fill: none, stroke: "part:warning", stroke_width: 3}
+        - {kind: rounded_rect, when: "{{variant}} == 'outlined'", if: "=(({{severity}}) ?? 'alarm') == 'info'", x: 1.5, y: 1.5, width: "=max(0, w - 3)", height: "=max(0, h - 3)", radius: 9, fill: none, stroke: "part:info", stroke_width: 3}
+    - kind: container
+      part: content
+      layout: {direction: column, gap: 6, padding: 10, shrink: 0}
+      bindings:
+        visible: "({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0))"
+      children:
+        - kind: container
+          part: header
+          layout: {direction: row, align: center, gap: 8}
+          children:
+            - kind: canvas
+              part: glyph
+              enabled_when: "false"
+              view_box: [0, 0, 24, 24]
+              fit: meet
+              layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+              draw:
+                - {kind: polygon, if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')", points: [{x: 12, y: 3}, {x: 22, y: 21}, {x: 2, y: 21}], fill: none, stroke: "part:title", stroke_width: 2, join: round}
+                - {kind: line, if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')", points: [{x: 12, y: 9}, {x: 12, y: 15}], width: 2, color: "part:title", cap: round}
+                - {kind: circle, if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')", x: 12, y: 18, radius: 1.3, color: "part:title"}
+                - {kind: circle, if: "=(({{severity}}) ?? 'alarm') == 'error'", x: 12, y: 12, radius: 9, fill: none, stroke: "part:title", stroke_width: 2}
+                - {kind: line, if: "=(({{severity}}) ?? 'alarm') == 'error'", points: [{x: 8, y: 8}, {x: 16, y: 16}], width: 2, color: "part:title", cap: round}
+                - {kind: line, if: "=(({{severity}}) ?? 'alarm') == 'error'", points: [{x: 16, y: 8}, {x: 8, y: 16}], width: 2, color: "part:title", cap: round}
+                - {kind: line, if: "=(({{severity}}) ?? 'alarm') == 'limit'", points: [{x: 3, y: 12}, {x: 15, y: 12}], width: 2, color: "part:title", cap: round}
+                - {kind: polyline, if: "=(({{severity}}) ?? 'alarm') == 'limit'", points: [{x: 11, y: 8}, {x: 15, y: 12}, {x: 11, y: 16}], width: 2, color: "part:title", cap: round, join: round}
+                - {kind: line, if: "=(({{severity}}) ?? 'alarm') == 'limit'", points: [{x: 20, y: 4}, {x: 20, y: 20}], width: 3, color: "part:title", cap: round}
+                - {kind: polygon, if: "=(({{severity}}) ?? 'alarm') == 'warning'", points: [{x: 12, y: 2}, {x: 22, y: 12}, {x: 12, y: 22}, {x: 2, y: 12}], fill: none, stroke: "part:title", stroke_width: 2, join: round}
+                - {kind: line, if: "=(({{severity}}) ?? 'alarm') == 'warning'", points: [{x: 12, y: 8}, {x: 12, y: 13}], width: 2, color: "part:title", cap: round}
+                - {kind: circle, if: "=(({{severity}}) ?? 'alarm') == 'warning'", x: 12, y: 16.5, radius: 1.3, color: "part:title"}
+                - {kind: circle, if: "=(({{severity}}) ?? 'alarm') == 'info'", x: 12, y: 12, radius: 9, fill: none, stroke: "part:title", stroke_width: 2}
+                - {kind: circle, if: "=(({{severity}}) ?? 'alarm') == 'info'", x: 12, y: 7.5, radius: 1.3, color: "part:title"}
+                - {kind: line, if: "=(({{severity}}) ?? 'alarm') == 'info'", points: [{x: 12, y: 11}, {x: 12, y: 17}], width: 2, color: "part:title", cap: round}
+            - kind: text
+              part: title
+              text: ALARM
+              layout: {grow: 1}
+              bindings:
+                text: "({{title}}) ?? ((({{severity}}) ?? 'alarm') == 'error' ? 'ERROR' : ((({{severity}}) ?? 'alarm') == 'limit' ? 'LIMIT' : ((({{severity}}) ?? 'alarm') == 'warning' ? 'WARNING' : ((({{severity}}) ?? 'alarm') == 'info' ? 'INFO' : 'ALARM'))))"
+            - kind: text
+              part: code
+              text: ""
+              bindings:
+                text: "({{code}}) ?? machine.alarms.0.code ?? ''"
+                visible: "(({{code}}) ?? machine.alarms.0.code ?? '') != ''"
+        - kind: text
+          part: message
+          text: ""
+          wrap: word
+          max_lines: 3
+          overflow: ellipsis
+          bindings:
+            text: "({{message}}) ?? (len(machine.alarms.0.message ?? '') > 0 ? machine.alarms.0.message : (((len(machine.alarms) ?? 0) > 0) ? concat(fmt(len(machine.alarms)), ' active alarm(s)') : 'Machine is in alarm'))"
+        - kind: container
+          part: panel
+          if: "{{show_details}} == true"
+          layout: {direction: column, gap: 4, padding: 8}
+          bindings:
+            visible: "{{state.expanded}}"
+          children:
+            - kind: text
+              part: detail
+              text: ""
+              wrap: word
+              max_lines: 4
+              overflow: ellipsis
+              bindings:
+                text: "({{details}}) ?? concat('State: ', machine.machine_state ?? 'unknown', ', alarms: ', fmt(len(machine.alarms) ?? 0))"
+            - kind: text
+              part: hint
+              text: ""
+              wrap: word
+              max_lines: 4
+              overflow: ellipsis
+              bindings:
+                text: "({{hint}}) ?? ''"
+                visible: "(({{hint}}) ?? '') != ''"
+        - kind: container
+          part: actions
+          layout: {direction: row, gap: 6}
+          children:
+            - kind: button
+              part: clear
+              if: "{{show_clear}} == true"
+              text: "{{clear_label}}"
+              a11y: {label: "{{clear_label}}, asks for confirmation"}
+              layout: {grow: 1, basis: 0, min_height: "{{size_btn}}"}
+              bindings:
+                visible: "!{{state.confirming}}"
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.confirming.scope}}", key: "{{state.confirming.key}}", value: true}
+                  - {kind: start_timer, key: "{{id}}.confirm", delay_ms: "{{= max(1, confirm_timeout_ms)}}", if: "{{confirm_timeout_ms}} > 0", then: [{kind: set_state, scope: "{{state.confirming.scope}}", key: "{{state.confirming.key}}", value: false}]}
+            - kind: button
+              part: confirm
+              if: "{{show_clear}} == true && {{clear_command}} != ''"
+              text: Confirm
+              a11y: {label: Confirm and send the unlock command}
+              layout: {grow: 1, basis: 0, min_height: "{{size_btn}}"}
+              bindings:
+                visible: "{{state.confirming}}"
+              events:
+                activate:
+                  - {kind: cancel_timer, key: "{{id}}.confirm"}
+                  - {kind: machine_request, intent: {kind: console_command, text: "{{clear_command}}"}}
+                  - {kind: set_state, scope: "{{state.confirming.scope}}", key: "{{state.confirming.key}}", value: false}
+                  - {emit: cleared}
+            - kind: button
+              part: confirm_local
+              if: "{{show_clear}} == true && {{clear_command}} == ''"
+              text: Confirm
+              a11y: {label: Confirm the clear request}
+              layout: {grow: 1, basis: 0, min_height: "{{size_btn}}"}
+              bindings:
+                visible: "{{state.confirming}}"
+              events:
+                activate:
+                  - {kind: cancel_timer, key: "{{id}}.confirm"}
+                  - {kind: set_state, scope: "{{state.confirming.scope}}", key: "{{state.confirming.key}}", value: false}
+                  - {emit: cleared}
+            - kind: button
+              part: cancel
+              if: "{{show_clear}} == true"
+              text: Cancel
+              a11y: {label: Cancel the clear request}
+              layout: {grow: 1, basis: 0, min_height: "{{size_btn}}"}
+              bindings:
+                visible: "{{state.confirming}}"
+              events:
+                activate:
+                  - {kind: cancel_timer, key: "{{id}}.confirm"}
+                  - {kind: set_state, scope: "{{state.confirming.scope}}", key: "{{state.confirming.key}}", value: false}
+            - kind: button
+              part: toggle
+              if: "{{show_details}} == true"
+              text: Details
+              a11y: {label: Show or hide the alarm details}
+              layout: {grow: 1, basis: 0, min_height: "{{size_btn}}"}
+              bindings:
+                text: "{{state.expanded}} ? 'Hide' : 'Details'"
+                visible: "!{{state.confirming}}"
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.expanded.scope}}", key: "{{state.expanded.key}}", value: {expr: "!{{state.expanded}}"}}
+                  - {emit: details_toggled}
+    - kind: text
+      part: quiet
+      if: "{{always_visible}} == true"
+      text: No active alarms
+      layout: {padding: 8}
+      bindings:
+        visible: "!(({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0)))"
+example:
+  caption: A banner that watches the machine and shows by itself, and a limit warning with code, details, a custom unlock command and an always visible quiet state.
+  minimal:
+    id: alarm
+    kind: alarm_banner
+  complete:
+    id: limit_alarm
+    kind: alarm_banner
+    label: Limit alarm
+    severity: limit
+    variant: outlined
+    size: small
+    always_visible: true
+    clear_label: Unlock
+    clear_command: $X
+    expanded_key: limit_details_open
+    bindings:
+      active: "session.limit_hit ?? true"
+      title: "session.limit_title ?? 'HARD LIMIT'"
+      code: "session.limit_code ?? 'ALARM:1'"
+      message: "session.limit_message ?? 'X max switch tripped'"
+      details: "session.limit_details ?? 'Hit while jogging X+'"
+      hint: "session.limit_hint ?? 'Move away, then unlock'"
+    events:
+      cleared:
+        - {kind: set_state, scope: session, key: limit_cleared, value: true}
+      details_toggled:
+        - {kind: set_state, scope: session, key: limit_details_seen, value: true}

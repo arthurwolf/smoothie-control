@@ -1,0 +1,122 @@
+kind: tabs
+shots:
+  - id: underline_views
+    title: Underline tabs with a panel per tab
+    caption: The underline marks the current tab, and each panel shows only while its tab is current, so no extra screen is needed.
+    theme: light
+    viewport: {width: 420, height: 220}
+    content:
+      - id: views_underline
+        kind: tabs
+        variant: underline
+        size: medium
+        items: [{key: status, text: Status}, {key: temps, text: Temps}, {key: motion, text: Motion}]
+        initial: status
+        a11y: {label: Printer views}
+        panel_1: [{id: pv_status_text, kind: text, text: "Idle, no job running"}]
+        panel_2: [{id: pv_temps_text, kind: text, text: "Hotend 215 °C of 215 °C"}]
+        panel_3: [{id: pv_motion_text, kind: text, text: "X 120.0  Y 80.0  Z 4.2"}]
+  - id: filled_material
+    title: Filled tabs on the material theme
+    caption: The filled variant paints the current tab as a solid accent button, which is the strongest marker on a touch panel.
+    theme: material-dark
+    viewport: {width: 420, height: 240}
+    state_defaults:
+      printer_tab: motion
+    content:
+      - id: filled_tabs
+        kind: tabs
+        variant: filled
+        size: large
+        select_key: printer_tab
+        items: [{key: status, text: Status}, {key: temps, text: Temps}, {key: motion, text: Motion}]
+        a11y: {label: Printer views filled}
+        panel_1: [{id: ft_status_text, kind: text, text: "Idle"}]
+        panel_2: [{id: ft_temps_text, kind: text, text: "Bed 60 °C"}]
+        panel_3: [{id: ft_motion_text, kind: text, text: "Jog step 10 mm"}]
+  - id: scroll_small
+    title: Five tabs that scroll sideways on a small panel
+    caption: With five or more names on a small panel, scroll distribution keeps each tab at its natural width and the bar scrolls sideways; the panel of the current tab shows below the bar.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 220}
+    content:
+      - {id: scroll_heading, kind: text, text: Mill, wrap: none, layout: {shrink: 0}, a11y: {label: Mill}}
+      - id: scroll_tabs
+        kind: tabs
+        variant: pill
+        size: small
+        distribution: scroll
+        initial: pos
+        items: [{key: pos, text: Position}, {key: off, text: Offsets}, {key: probe, text: Probe}, {key: spin, text: Spindle}, {key: log, text: Log}]
+        a11y: {label: Mill views}
+        panel_1: [{id: sc_pos_text, kind: text, text: "X 12.500  Y 40.000  Z 2.000", wrap: none, layout: {shrink: 0}}]
+        panel_2: [{id: sc_off_text, kind: text, text: "G54 X 0.000  Y 0.000", wrap: none, layout: {shrink: 0}}]
+        panel_3:
+          - {id: sc_probe_text, kind: text, text: "Probe Z touch at 1.250 mm", wrap: none, layout: {shrink: 0}}
+          - {id: sc_probe_note, kind: text, text: "Tool length offset stored", wrap: none, layout: {shrink: 0}}
+        panel_4: [{id: sc_spin_text, kind: text, text: "Spindle 12000 rpm", wrap: none, layout: {shrink: 0}}]
+        panel_5: [{id: sc_log_text, kind: text, text: "Job finished", wrap: none, layout: {shrink: 0}}]
+    after:
+      - {tap: scroll_tabs}
+  - id: pill_round
+    title: Pill tabs inside a round panel
+    caption: Three short tabs stay inside the safe square of a round panel, and the pill keeps the bar calm on a dark theme.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 360, shape: round}
+    container: {justify: center}
+    content:
+      - id: round_tabs
+        kind: tabs
+        variant: pill
+        size: medium
+        items: [{key: a, text: Axes}, {key: b, text: Bed}, {key: c, text: Fan}]
+        a11y: {label: Quick views}
+        panel_1: [{id: rt_axes_text, kind: text, text: "X 0  Y 0"}]
+        panel_2: [{id: rt_bed_text, kind: text, text: "Bed 24 °C"}]
+        panel_3: [{id: rt_fan_text, kind: text, text: "Fan 0 %"}]
+  - id: panel_context
+    title: Tabs above a temperature control on a portrait panel
+    caption: Tabs hold the views of a printer, and the temperatures tab carries a live heater control beside its reading.
+    theme: light
+    viewport: {width: 320, height: 420}
+    content:
+      - {id: pc_heading, kind: text, text: Printer, a11y: {label: Printer}}
+      - id: pc_tabs
+        kind: tabs
+        variant: underline
+        size: medium
+        select_key: pc_tab
+        initial: temps
+        items: [{key: status, text: Status}, {key: temps, text: Temps}, {key: motion, text: Motion}]
+        a11y: {label: Printer views}
+        panel_1: [{id: pc_status_text, kind: text, text: "Idle, SD ready"}]
+        panel_2:
+          - {id: pc_hotend, kind: temperature_control, label: Hotend, source: hotend, output_id: hotend, initial_target: 200, presets: [200, 230], max_target: 260, variant: tonal, size: medium, tone: accent, a11y: {label: Hotend temperature control}}
+        panel_3: [{id: pc_motion_text, kind: text, text: "X 120.0  Y 80.0"}]
+  - id: card_job_tabs
+    title: Tabs inside a job card with progress, a toggle and a button
+    caption: The card heading, the tabs and the panel content read as one unit; a tap on the tab bar switches the view, and the progress bar and toggle stay in the card.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 380}
+    content:
+      - id: job_card
+        kind: card
+        title: Print job
+        subtitle: "benchy.gcode"
+        variant: outlined
+        padding: medium
+        children:
+          - {id: jc_progress, kind: progress, value: 0.45, a11y: {label: Job progress}, layout: {shrink: 0, min_height: 12}}
+          - id: jc_tabs
+            kind: tabs
+            variant: filled
+            size: medium
+            initial: info
+            items: [{key: info, text: Info}, {key: tune, text: Tune}]
+            a11y: {label: Job views}
+            panel_1: [{id: jc_info_text, kind: text, text: "Layer 45 of 100", wrap: none, layout: {shrink: 0}}]
+            panel_2:
+              - {id: jc_fan_switch, kind: switch, label: Part fan on, initial: true, a11y: {label: Part fan on}}
+              - {id: jc_pause, kind: button, text: Pause, layout: {shrink: 0}}
+    after:
+      - {tap: jc_tabs}

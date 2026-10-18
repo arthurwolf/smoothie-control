@@ -1,0 +1,61 @@
+kind: rating
+shots:
+  - id: three_shapes
+    title: Star, heart and dot shapes
+    caption: The shape changes only the symbol drawn for each point of the score; all three rows hold a score of three out of five.
+    theme: light
+    viewport: {width: 420, height: 300}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: rt_star_label, kind: label, text: Star, role: label, layout: {shrink: 0}}
+      - {id: rt_star, kind: rating, label: Star rating, shape: star, initial: 3, a11y: {label: Star rating}}
+      - {id: rt_heart_label, kind: label, text: Heart, role: label, layout: {shrink: 0}}
+      - {id: rt_heart, kind: rating, label: Heart rating, shape: heart, tone: error, initial: 3, a11y: {label: Heart rating}}
+      - {id: rt_dot_label, kind: label, text: Dot, role: label, layout: {shrink: 0}}
+      - {id: rt_dot, kind: rating, label: Dot rating, shape: dot, tone: accent, initial: 3, a11y: {label: Dot rating}}
+  - id: sizes_half_steps
+    title: Three sizes with half steps
+    caption: With half steps on, the left half of a symbol gives a half point, so the initial 3.5 fills three full stars and half of the fourth.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260}
+    container: {direction: column, padding: 12, gap: 14}
+    content:
+      - {id: rt_small, kind: rating, label: Small score, size: small, max: 5, allow_half: true, initial: 3.5, tone: accent, a11y: {label: Small score}}
+      - {id: rt_medium, kind: rating, label: Medium score, size: medium, max: 5, allow_half: true, initial: 3.5, tone: accent, a11y: {label: Medium score}}
+      - {id: rt_large, kind: rating, label: Large score, size: large, max: 5, allow_half: true, initial: 3.5, tone: success, a11y: {label: Large score}}
+  - id: tonal_readonly
+    title: Read-only grades beside an editable one
+    caption: Readonly keeps the full colours of the score but ignores touch and the encoder, so recorded grades stay fixed; the editable row at the bottom is the live one.
+    theme: material-dark
+    viewport: {width: 360, height: 300}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: ro_label_a, kind: label, text: Recorded print grade, role: label, layout: {shrink: 0}}
+      - {id: rt_tonal, kind: rating, label: Print grade, variant: tonal, tone: success, size: large, readonly: true, initial: 4, a11y: {label: Print grade}}
+      - {id: ro_label_b, kind: label, text: Recorded surface grade, role: label, layout: {shrink: 0}}
+      - {id: rt_tonal_half, kind: rating, label: Surface grade, variant: tonal, tone: warning, size: large, readonly: true, allow_half: true, initial: 2.5, a11y: {label: Surface grade}}
+      - {id: ro_label_c, kind: label, text: Your grade, role: label, layout: {shrink: 0}}
+      - {id: rt_tonal_live, kind: rating, label: Your grade, variant: tonal, tone: accent, size: large, initial: 3, a11y: {label: Your grade}}
+  - id: round_score
+    title: Five stars on a round panel
+    caption: At medium size five stars sit centred on the widest part of the circle, which keeps every symbol inside the round edge.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, padding: 0, gap: 0}
+    content:
+      - {id: rt_round, kind: rating, label: Calibration grade, size: medium, max: 5, initial: 4, tone: accent, variant: filled, a11y: {label: Calibration grade}}
+  - id: portrait_review_panel
+    title: Score beside its fields in a review panel
+    caption: A print review on a portrait screen puts the score under its heading, with the printer and file readouts below, so the operator rates the print with its context in view.
+    theme: light
+    viewport: {width: 320, height: 520}
+    container: {direction: column, padding: 10, gap: 10}
+    content:
+      - kind: panel
+        id: review_panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - {id: review_heading, kind: label, text: Print review, role: label, layout: {shrink: 0}}
+          - {id: review_score, kind: rating, label: Print quality, size: large, max: 5, allow_half: true, initial: 4, tone: warning, bind: print_quality_score, events: {commit: [{kind: set_state, scope: session, key: review_saved, value: true}]}, a11y: {label: Print quality}}
+          - {id: review_printer, kind: key_value, label: Printer, value: Test printer 2, a11y: {label: Printer}}
+          - {id: review_file, kind: key_value, label: File, value: bracket_v2.gcode, mono: true, a11y: {label: File}}

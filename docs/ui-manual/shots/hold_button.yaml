@@ -1,0 +1,71 @@
+kind: hold_button
+shots:
+  - id: filled_idle_light
+    title: Filled hold button at rest
+    caption: At rest the face shows its label in the accent tone; it stays active only while a finger rests on it, and the hint appears after a tap that was too short to count as a hold.
+    theme: light
+    viewport: {width: 420, height: 160, shape: rect}
+    content:
+      - id: jog_hold
+        kind: hold_button
+        label: Hold to jog
+        held_label: Jogging
+        hint: Keep holding
+        tone: accent
+        a11y: {label: Hold to jog}
+    after:
+      - {tap: jog_hold}
+      - {wait_ms: 300}
+  - id: outlined_interlock_cyber
+    title: Outlined hold button held back by an interlock
+    caption: While the machine is not connected the button is greyed out and ignores touch, so the operator cannot start the action by mistake.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 200, shape: rect}
+    state_defaults:
+      machine_link: false
+    content:
+      - {id: interlock_note, kind: label, text: "Machine not connected"}
+      - id: test_fire_hold
+        kind: hold_button
+        label: Hold to test fire
+        held_label: Firing 5 percent
+        variant: outlined
+        tone: error
+        size: large
+        bindings: {disabled: "screen.machine_link != true"}
+        a11y: {label: Hold to test fire}
+  - id: round_large_blueprint
+    title: Large hold button on a round panel
+    caption: The large size gives a wide target across the middle band of the circle, with a short label that fits inside the rim.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: spin_hold
+        kind: hold_button
+        label: Hold to spin
+        held_label: Spinning
+        tone: warning
+        size: large
+        a11y: {label: Hold to spin}
+  - id: portrait_panel_material
+    title: Hold button beside a stop button on a portrait screen
+    caption: The hold button for the Z move sits above the stop button, so the action that moves the axis and the action that ends the move are read together.
+    theme: material-dark
+    viewport: {width: 240, height: 380, shape: rect}
+    content:
+      - id: portrait_controls
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch}
+        children:
+          - {id: z_label, kind: label, text: "Z axis"}
+          - id: z_hold
+            kind: hold_button
+            label: Hold to lower
+            held_label: Lowering
+            hint: Keep holding
+            size: medium
+            a11y: {label: Hold to lower Z}
+          - {id: z_stop, kind: button, text: "Stop", events: {activate: []}}
+    after:
+      - {tap: z_hold}
+      - {wait_ms: 300}

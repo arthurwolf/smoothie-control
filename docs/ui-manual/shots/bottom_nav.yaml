@@ -1,0 +1,47 @@
+kind: bottom_nav
+shots:
+  - id: filled_four
+    title: Four destinations, filled bar
+    caption: The accent bar on the top edge marks Jog as the current destination. This is the default filled variant, with a text label under each destination.
+    theme: light
+    viewport: {width: 420, height: 170, shape: rect}
+    state_defaults:
+      main_nav_current: jog
+    content:
+      - {id: filled_heading, kind: label, text: Jog panel, tone: accent, layout: {shrink: 0}}
+      - {id: filled_status, kind: label, text: "Machine idle, X 0.0 Y 0.0", layout: {shrink: 0}}
+      - {id: filled_spacer, kind: container, layout: {grow: 1, basis: 0}, children: []}
+      - {id: nav_filled, kind: bottom_nav, select_key: main_nav_current, initial: home, variant: filled, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}, {key: settings, text: Settings}], a11y: {label: Main navigation}}
+  - id: tonal_small_icons
+    title: Small size without labels
+    caption: On a narrow panel the small size drops the labels, and the tonal surface lifts the bar off the screen behind it.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 120, shape: rect}
+    state_defaults:
+      small_nav_current: files
+    content:
+      - {id: nav_tonal, kind: bottom_nav, select_key: small_nav_current, variant: tonal, size: small, show_labels: false, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}, {key: tools, text: Tools}, {key: alarms, text: Alarms}], a11y: {label: Main navigation}}
+  - id: outlined_round
+    title: Round panel with four destinations
+    caption: On a round panel the bar sits inside the safe square and uses four destinations, so each cell stays wide enough to tap.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    state_defaults:
+      round_nav_current: home
+    content:
+      - {id: round_nav, kind: bottom_nav, select_key: round_nav_current, variant: outlined, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}, {key: settings, text: Set}], a11y: {label: Main navigation}}
+  - id: portrait_panel
+    title: Bar in a portrait panel context
+    caption: The bar stays pinned at the bottom of a portrait screen while a status card above it stays readable and unclipped.
+    theme: material-dark
+    viewport: {width: 240, height: 360, shape: rect}
+    state_defaults:
+      portrait_nav_current: settings
+    content:
+      - id: portrait_column
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch, grow: 1, basis: 0}
+        children:
+          - {id: portrait_heading, kind: label, text: Printer status, tone: accent}
+          - {id: portrait_state, kind: label, text: "Idle at 24 °C"}
+          - {id: portrait_nav, kind: bottom_nav, select_key: portrait_nav_current, variant: filled, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}, {key: settings, text: Settings}], a11y: {label: Main navigation}}

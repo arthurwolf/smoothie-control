@@ -1,0 +1,228 @@
+kind: toolpath_view
+title: Toolpath view
+category: machine
+summary: Top, front and side views of a toolpath inside the machine's working volume, with the tool position marked.
+description: >-
+  A toolpath view shows a job from three sides, like the views of a CAM program: the top view looks down the Z axis, the
+  front view looks along Y and the side view looks along X. Tab buttons under the title pick the view. Each view draws the
+  working volume as an outline, the projected path in a quiet color and a dot at the tool position, so a mill operator can
+  see how deep the tool is as well as where it is. The panel does not parse G-code: your host or a macro projects the file
+  to SVG path data in machine millimetres for each view (path_top with X and Y, path_front with X and Z, path_side with Y
+  and Z; the vertical axis points up) and you bind them. A view without path data shows only the outline and the tool. The
+  widget only reads. Use a G-code preview for a layer-by-layer top view with zoom, and an axis position for coordinates.
+keywords: [toolpath, projection, front, side, top, view, volume, 3d, cnc, path, depth, preview]
+props:
+  label:
+    type: text
+    default: Toolpath
+    max_length: 20
+    doc: Title shown above the views. Also the accessible name of the canvas.
+  views:
+    type: list<item>
+    max_items: 3
+    default:
+      - {key: top, text: Top, value: top}
+      - {key: front, text: Front, value: front}
+      - {key: side, text: Side, value: side}
+    doc: The view tabs, in order. Each item needs key, text and value; key must be top, front or side. Remove entries to offer fewer views. The default offers all three.
+  path_top:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 8000
+    doc: SVG path data of the job seen from above, in machine millimetres with X to the right and Y up on the screen.
+  path_front:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 8000
+    doc: SVG path data of the job seen from the front, in machine millimetres with X to the right and Z up on the screen.
+  path_side:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 8000
+    doc: SVG path data of the job seen from the side, in machine millimetres with Y to the right and Z up on the screen.
+  size_x:
+    type: number
+    default: 200
+    min: 1
+    max: 10000
+    doc: Size of the working volume along X in millimetres.
+  size_y:
+    type: number
+    default: 200
+    min: 1
+    max: 10000
+    doc: Size of the working volume along Y in millimetres.
+  size_z:
+    type: number
+    default: 100
+    min: 1
+    max: 10000
+    doc: Size of the working volume along Z in millimetres.
+  tool_x:
+    type: number
+    bindable: true
+    doc: X position of the tool in millimetres. The tool dot of a view is drawn only when both of its coordinates are known.
+  tool_y:
+    type: number
+    bindable: true
+    doc: Y position of the tool in millimetres.
+  tool_z:
+    type: number
+    bindable: true
+    doc: Z position of the tool in millimetres.
+  height:
+    type: number
+    default: 160
+    min: 60
+    max: 800
+    doc: Height of the canvas in pixels.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 36 px tabs with tiny button text for dense panels.
+      px: 36
+      role: tiny_button
+    medium:
+      doc: 48 px tabs with button text. The default.
+      px: 48
+      role: button
+events:
+  view_changed:
+    doc: Raised after the operator picked another view. Read the key of the view from the view state.
+state:
+  view:
+    scope: screen
+    default: top
+    doc: The key of the shown view, top, front or side. Set it from your own actions to preselect a view.
+parts:
+  root:
+    doc: The column that holds the title, the tabs and the canvas.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  tabs:
+    doc: The row that holds the view tabs.
+  cell:
+    doc: One tab cell; it holds the marker and the button.
+  marker:
+    doc: The bar under the shown view. It floats over the cell, so it never shifts the button.
+    defaults: {background: accent, radius: none}
+  tab:
+    doc: The button of one view. Its text is the item text.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  view:
+    doc: The canvas that draws the volume, the path and the tool.
+  volume:
+    doc: The filled working volume of the shown view.
+    defaults: {foreground: raised}
+  volume_edge:
+    doc: The outline of the working volume.
+    defaults: {foreground: border}
+  path:
+    doc: The stroke of the projected path.
+    defaults: {foreground: accent}
+  tool:
+    doc: The dot at the tool position.
+    defaults: {foreground: error}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab moves between the view tabs; Enter shows the focused view.
+panels:
+  round: Use size small and a height of about 130; the volume is scaled to fit the circle's middle.
+  small: Use size small and a height of 120.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: text
+      part: title
+      text: "{{label}}"
+    - kind: container
+      part: tabs
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: container
+          part: cell
+          for: {each: views, as: v}
+          layout: {direction: column, align: stretch, grow: 1, basis: 0}
+          children:
+            - kind: container
+              part: marker
+              layout: {position: absolute, left: 4, right: 4, bottom: 2, height: 3}
+              bindings:
+                visible: "({{state.view}} ?? 'top') == {{v.key}}"
+            - kind: button
+              part: tab
+              text: "{{v.text}}"
+              a11y: {label: "{{v.text}} view"}
+              layout: {grow: 1, min_height: "{{size_px}}"}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.view.scope}}", key: "{{state.view.key}}", value: "{{v.key}}"}
+                  - {emit: view_changed}
+    - kind: canvas
+      part: view
+      a11y: {label: "{{label}}"}
+      layout: {height: "{{height}}", shrink: 0}
+      draw:
+        - kind: group
+          if: "=({{state.view}} ?? 'top') == 'top'"
+          transform:
+            translate: ["=(w - {{size_x}} * min((w - 8) / {{size_x}}, (h - 8) / {{size_y}})) / 2", "=h - (h - {{size_y}} * min((w - 8) / {{size_x}}, (h - 8) / {{size_y}})) / 2"]
+            scale: ["=min((w - 8) / {{size_x}}, (h - 8) / {{size_y}})", "=-min((w - 8) / {{size_x}}, (h - 8) / {{size_y}})"]
+          draw:
+            - {kind: rect, x: 0, y: 0, width: "{{size_x}}", height: "{{size_y}}", color: "part:volume"}
+            - {kind: rect, x: 0, y: 0, width: "{{size_x}}", height: "{{size_y}}", fill: transparent, stroke: "part:volume_edge", stroke_width: "=max(0, 1 / min((w - 8) / {{size_x}}, (h - 8) / {{size_y}}))"}
+            - {kind: path, if: "=(({{path_top}}) ?? '') != ''", d: "=({{path_top}}) ?? ''", fill: transparent, stroke: "part:path", stroke_width: "=max(0, 1.4 / min((w - 8) / {{size_x}}, (h - 8) / {{size_y}}))"}
+            - {kind: circle, if: "=({{tool_x}}) != null && ({{tool_y}}) != null", x: "=({{tool_x}}) ?? 0", y: "=({{tool_y}}) ?? 0", radius: "=max(0, 4 / min((w - 8) / {{size_x}}, (h - 8) / {{size_y}}))", color: "part:tool"}
+        - kind: group
+          if: "=({{state.view}} ?? 'top') == 'front'"
+          transform:
+            translate: ["=(w - {{size_x}} * min((w - 8) / {{size_x}}, (h - 8) / {{size_z}})) / 2", "=h - (h - {{size_z}} * min((w - 8) / {{size_x}}, (h - 8) / {{size_z}})) / 2"]
+            scale: ["=min((w - 8) / {{size_x}}, (h - 8) / {{size_z}})", "=-min((w - 8) / {{size_x}}, (h - 8) / {{size_z}})"]
+          draw:
+            - {kind: rect, x: 0, y: 0, width: "{{size_x}}", height: "{{size_z}}", color: "part:volume"}
+            - {kind: rect, x: 0, y: 0, width: "{{size_x}}", height: "{{size_z}}", fill: transparent, stroke: "part:volume_edge", stroke_width: "=max(0, 1 / min((w - 8) / {{size_x}}, (h - 8) / {{size_z}}))"}
+            - {kind: path, if: "=(({{path_front}}) ?? '') != ''", d: "=({{path_front}}) ?? ''", fill: transparent, stroke: "part:path", stroke_width: "=max(0, 1.4 / min((w - 8) / {{size_x}}, (h - 8) / {{size_z}}))"}
+            - {kind: circle, if: "=({{tool_x}}) != null && ({{tool_z}}) != null", x: "=({{tool_x}}) ?? 0", y: "=({{tool_z}}) ?? 0", radius: "=max(0, 4 / min((w - 8) / {{size_x}}, (h - 8) / {{size_z}}))", color: "part:tool"}
+        - kind: group
+          if: "=({{state.view}} ?? 'top') == 'side'"
+          transform:
+            translate: ["=(w - {{size_y}} * min((w - 8) / {{size_y}}, (h - 8) / {{size_z}})) / 2", "=h - (h - {{size_z}} * min((w - 8) / {{size_y}}, (h - 8) / {{size_z}})) / 2"]
+            scale: ["=min((w - 8) / {{size_y}}, (h - 8) / {{size_z}})", "=-min((w - 8) / {{size_y}}, (h - 8) / {{size_z}})"]
+          draw:
+            - {kind: rect, x: 0, y: 0, width: "{{size_y}}", height: "{{size_z}}", color: "part:volume"}
+            - {kind: rect, x: 0, y: 0, width: "{{size_y}}", height: "{{size_z}}", fill: transparent, stroke: "part:volume_edge", stroke_width: "=max(0, 1 / min((w - 8) / {{size_y}}, (h - 8) / {{size_z}}))"}
+            - {kind: path, if: "=(({{path_side}}) ?? '') != ''", d: "=({{path_side}}) ?? ''", fill: transparent, stroke: "part:path", stroke_width: "=max(0, 1.4 / min((w - 8) / {{size_y}}, (h - 8) / {{size_z}}))"}
+            - {kind: circle, if: "=({{tool_y}}) != null && ({{tool_z}}) != null", x: "=({{tool_y}}) ?? 0", y: "=({{tool_z}}) ?? 0", radius: "=max(0, 4 / min((w - 8) / {{size_y}}, (h - 8) / {{size_z}}))", color: "part:tool"}
+example:
+  caption: An empty working volume with the three view tabs, and a small side-by-side style panel with a pocket toolpath and the tool position.
+  minimal:
+    id: toolpath
+    kind: toolpath_view
+  complete:
+    id: pocket
+    kind: toolpath_view
+    label: Pocket
+    size_x: 120
+    size_y: 80
+    size_z: 40
+    height: 130
+    size: small
+    bindings:
+      path_top: "session.path_top ?? 'M20 20 L100 20 L100 60 L20 60 Z'"
+      path_front: "session.path_front ?? 'M20 40 L20 30 L100 30 L100 40'"
+      path_side: "session.path_side ?? 'M20 40 L20 30 L60 30 L60 40'"
+      tool_x: "session.tool_x ?? 60"
+      tool_y: "session.tool_y ?? 40"
+      tool_z: "session.tool_z ?? 30"
+    events:
+      view_changed:
+        - {kind: set_state, scope: session, key: toolpath_view_changed, value: true}

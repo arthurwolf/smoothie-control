@@ -1,0 +1,137 @@
+kind: status_bar
+title: Status bar
+category: layout
+summary: A thin strip along the top edge with a live text, a start group and an end group for small status indicators.
+description: >-
+  A status bar is the always-visible strip of small facts: the machine state on the left, a clock or a message in
+  the middle, and connection, storage and power indicators on the right. It is much thinner than an app bar and
+  holds no navigation. The middle text can be bound to live data, and the two groups take any compact child such as
+  a label with an icon. On round panels the strip must be kept very short or left out, because the top of a circle
+  has little width. Use an app_bar for the screen title and a footer for the bottom edge.
+keywords: [system bar, top strip, indicators, clock, notification bar, header strip]
+props:
+  text:
+    type: text
+    bindable: true
+    max_length: 60
+    doc: Text in the middle of the strip, such as the machine state or the time. Bind it to live data.
+  icon:
+    type: icon
+    doc: Icon asset shown before the text, for example icons/plug-connected.png.
+  tone:
+    type: enum
+    default: foreground
+    doc: Theme color token used for the text and the icon.
+    values: [foreground, muted, accent, success, warning, error]
+slots:
+  start:
+    doc: Compact indicators at the start of the strip, for example a connection label.
+    max_items: 4
+  end:
+    doc: Compact indicators at the end of the strip, for example SD card, Wi-Fi and battery labels.
+    max_items: 6
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid surface color. The default.
+    tonal:
+      doc: Raised surface color.
+    text:
+      doc: No surface; the indicators float over the background.
+sizes:
+  default: small
+  values:
+    small:
+      doc: 22 px high; the default, a thin strip.
+      px: 22
+      gap: 6
+      pad: 8
+      icon: 14
+      role: micro
+    medium:
+      doc: 30 px high; larger text for desktop sizes and large panels.
+      px: 30
+      gap: 8
+      pad: 10
+      icon: 18
+      role: caption
+parts:
+  root:
+    doc: The strip that holds both groups and the text.
+    defaults: {background: surface, border_width: 0, radius: none}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      text: {background: transparent}
+  start:
+    doc: The group at the start of the strip.
+  icon:
+    doc: The icon before the middle text.
+    defaults: {foreground: "{{tone}}"}
+  text:
+    doc: The middle text.
+    defaults: {foreground: "{{tone}}", text_role: "{{size_role}}"}
+  end:
+    doc: The group at the end of the strip.
+a11y:
+  role: status
+  label_required: true
+panels:
+  round: Avoid a status bar at the top of a round panel; if one is needed, place it inside the safe square and keep only the middle text.
+  small: Use the small size and at most two indicators per group.
+expand:
+  kind: container
+  part: root
+  layout:
+    direction: row
+    align: center
+    gap: "{{size_gap}}"
+    padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}
+    min_height: "{{size_px}}"
+    shrink: 0
+  children:
+    - kind: container
+      part: start
+      if: "{{slots.start.count}} > 0"
+      layout: {direction: row, align: center, gap: "{{size_gap}}", shrink: 0}
+      children:
+        - slot: start
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: "{{size_icon}}", height: "{{size_icon}}", shrink: 0}
+    - kind: text
+      part: text
+      if: "{{text}} != unset"
+      text: "{{text}}"
+      layout: {grow: 1, basis: 0}
+    - kind: container
+      part: end
+      if: "{{slots.end.count}} > 0"
+      layout: {direction: row, align: center, justify: end, gap: "{{size_gap}}", grow: 1, basis: 0}
+      children:
+        - slot: end
+example:
+  caption: A status bar with only a text, and a full strip with a bound machine state and indicators on both sides.
+  minimal:
+    id: strip
+    kind: status_bar
+    text: Idle
+    a11y: {label: Machine status}
+  complete:
+    id: top_strip
+    kind: status_bar
+    icon: icons/plug-connected.png
+    size: medium
+    variant: tonal
+    tone: success
+    a11y: {label: Machine status}
+    bindings:
+      text: 'session.machine_state ?? "Idle"'
+    start:
+      - {id: strip_link, kind: label, text: USB, role: caption}
+    end:
+      - {id: strip_sd, kind: label, text: SD, role: caption}
+      - {id: strip_wifi, kind: label, text: Wi-Fi, role: caption}

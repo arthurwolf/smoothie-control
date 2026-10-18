@@ -1,0 +1,286 @@
+kind: popover
+title: Popover
+category: display
+summary: A small panel with a title, your content and a close button that opens at the top, bottom, start or end edge of the region it wraps.
+description: >-
+  A popover wraps one region of a screen (the children) and opens a small panel at one of its four edges, for
+  example the explanation and two buttons of a "Bed leveling" tile. The panel has an optional title with a close
+  button and a body slot for your own content, which may contain buttons and other controls. The open flag is a state
+  value: with trigger tap a tap on the wrapped region toggles the panel, with trigger none you open it from your own
+  action by setting open_key to true. The panel is drawn inside the wrapper, because an overlay on this layout engine
+  is placed against the whole screen and cannot attach to a target, and a child never paints outside its parent.
+  So the wrapper must be as wide as the panel: set min_width for a narrow target (the panel is also limited to the
+  wrapper width), and use clearance to reserve a strip at the placement edge so the panel sits beside the content
+  instead of covering its edge (0 draws it over the content and cuts it off at the edge of the wrapped region). The tap trigger puts an invisible button over the wrapped
+  region, so wrap only content that takes no touches itself, such as labels, icons or status readouts; for a button use trigger none and
+  open the popover from that button. A popover never closes by itself and does not dim the screen; use a sheet for a
+  focused task and a menu for a list of commands.
+keywords: [popup, anchored panel, callout, flyout, v-menu, dropdown panel, details, balloon]
+props:
+  title:
+    type: string
+    max_length: 40
+    doc: Title in the header of the panel. Leave it out for a panel that has only content.
+  open:
+    type: boolean
+    default: false
+    doc: Whether the popover starts open. Later changes go through open_key.
+  open_key:
+    type: state_key
+    doc: State key that stores the open flag. Name it so a button elsewhere can open the popover with a set_state action; the default key is generated from the id.
+  trigger:
+    type: enum
+    default: tap
+    doc: What opens and closes the panel on its own.
+    values:
+      tap:
+        doc: A tap on the wrapped region toggles the panel. The wrapped content must not take touches itself. The default.
+      none:
+        doc: Nothing toggles it; the wrapped content keeps its touches and you change open_key from your own actions.
+  placement:
+    type: enum
+    default: bottom
+    doc: The edge of the wrapped region where the panel is drawn.
+    values:
+      top:
+        doc: Along the top edge, centered.
+        direction: column
+        justify: start
+        pad_top: 1
+        pad_right: 0
+        pad_bottom: 0
+        pad_left: 0
+      bottom:
+        doc: Along the bottom edge, centered. The default.
+        direction: column
+        justify: end
+        pad_top: 0
+        pad_right: 0
+        pad_bottom: 1
+        pad_left: 0
+      start:
+        doc: Along the left edge, centered vertically.
+        direction: row
+        justify: start
+        pad_top: 0
+        pad_right: 0
+        pad_bottom: 0
+        pad_left: 1
+      end:
+        doc: Along the right edge, centered vertically.
+        direction: row
+        justify: end
+        pad_top: 0
+        pad_right: 1
+        pad_bottom: 0
+        pad_left: 0
+  closable:
+    type: boolean
+    default: true
+    doc: Whether the header shows a close button. Without a title and a close button the header is left out.
+  clearance:
+    type: integer
+    default: 0
+    min: 0
+    max: 240
+    doc: Pixels reserved at the placement edge of the wrapper, in which the panel is drawn. With 0 the panel is drawn over the content and cut off at the edge of the wrapped region, so a small label shows only part of it; set it to the height of the panel (top, bottom) or its width (start, end) to keep the content visible.
+  min_width:
+    type: integer
+    default: 0
+    min: 0
+    max: 600
+    doc: Smallest width of the wrapper in pixels. The panel is clipped to the wrapper, so make it at least as wide as the panel when the content is narrow.
+  tone:
+    type: enum
+    default: neutral
+    doc: Color family of the title and of the border of the outlined variant.
+    values:
+      neutral:
+        doc: Foreground color; for ordinary panels. The default.
+        color: foreground
+      accent:
+        doc: The theme accent.
+        color: accent
+      success:
+        doc: A panel that confirms something.
+        color: success
+      warning:
+        doc: A panel about something that needs care.
+        color: warning
+      error:
+        doc: A panel about a failure.
+        color: error
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid raised surface. The default.
+    tonal:
+      doc: Page surface with a thin border; sits quietly on raised cards.
+    outlined:
+      doc: Transparent with a tone-colored border; best over busy content.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Panel 160 px wide, at most the width of the wrapper; for dense panels.
+      px: 160
+      pad: 6
+    medium:
+      doc: Panel 220 px wide, at most the width of the wrapper. The default.
+      px: 220
+      pad: 8
+    large:
+      doc: Panel 280 px wide, at most the width of the wrapper; for wide panels.
+      px: 280
+      pad: 10
+events:
+  open:
+    doc: Raised when a tap opens the panel. It is not raised when your own action sets open_key.
+  close:
+    doc: Raised when the close button or a tap on the wrapped region closes the panel. It is not raised when your own action sets open_key to false.
+state:
+  open:
+    scope: screen
+    default: "{{open}}"
+    key: "{{open_key|auto}}"
+    doc: True while the panel is shown. Set it to true to show the panel and to false to hide it.
+slots:
+  children:
+    doc: The region the popover belongs to. With trigger tap it must not contain controls that take touches.
+    max_items: 12
+  body:
+    doc: The content of the panel, placed below the header. It scrolls when it is taller than the panel.
+    max_items: 12
+parts:
+  root:
+    doc: The column that holds the wrapped region and the panel. It has no look of its own.
+    defaults: {background: transparent}
+  target:
+    doc: The area that holds the children and the clearance strip reserved for the panel. It has no look of its own.
+    defaults: {background: transparent}
+  holder:
+    doc: The invisible frame over the whole wrapper that places the panel at the chosen edge. It has no look and takes no touches.
+    defaults: {background: transparent}
+  panel:
+    doc: The rounded surface that holds the header and the body.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: raised, border_width: 0}
+      tonal: {background: surface, border_color: border, border_width: thin}
+      outlined: {background: transparent, border_color: "{{tone_color}}", border_width: thin}
+  header:
+    doc: The row with the title and the close button. It has no look of its own.
+    defaults: {background: transparent}
+  title:
+    doc: The title of the panel.
+    defaults: {foreground: "{{tone_color}}", text_role: label}
+  close:
+    doc: The close button showing a multiplication sign.
+    defaults: {foreground: muted, background: transparent, text_role: label}
+  body:
+    doc: The scrolling column that holds the body slot.
+    defaults: {background: transparent}
+  hit:
+    doc: The invisible button over the whole wrapper that takes the tap when trigger is tap.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: group
+  keyboard: With trigger tap the wrapped region is focusable as one button; Enter, Select or an encoder click toggles the panel. Inside the open panel the close button and the controls of the body are focusable and Back closes it.
+panels:
+  round: Wrap a region near the middle of the circle, keep the panel at size small or medium and use placement top or bottom; the panel is clipped to the wrapper, which is clipped to the safe circle.
+  small: Use size small, a one-line title and at most two controls in the body, with clearance 0 so the layout does not move.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: stretch, min_width: "{{min_width}}", shrink: 0}
+  children:
+    - kind: container
+      part: target
+      layout:
+        direction: column
+        align: stretch
+        padding: {top: "{{= clearance * placement_pad_top}}", right: "{{= clearance * placement_pad_right}}", bottom: "{{= clearance * placement_pad_bottom}}", left: "{{= clearance * placement_pad_left}}"}
+      children:
+        - slot: children
+    - kind: button
+      part: hit
+      if: "{{trigger}} == 'tap'"
+      text: ""
+      a11y: {label: Show details, role: button}
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      events:
+        activate:
+          - {emit: open, if: "{{state.open}} != true"}
+          - {emit: close, if: "{{state.open}} == true"}
+          - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: {expr: "{{state.open}} != true"}}
+    - kind: container
+      part: holder
+      bindings: {visible: "({{state.open}}) ?? false"}
+      layout:
+        position: absolute
+        left: 0
+        right: 0
+        top: 0
+        bottom: 0
+        z: 20
+        direction: "{{placement_direction}}"
+        justify: "{{placement_justify}}"
+        align: center
+      children:
+        - kind: container
+          part: panel
+          layout: {direction: column, align: stretch, width: "{{size_px}}", max_width: {percent: 100}, padding: "{{size_pad}}", gap: 6, shrink: 1, min_width: 0, min_height: 0}
+          children:
+            - kind: container
+              part: header
+              if: "{{title}} != unset || {{closable}} == true"
+              layout: {direction: row, align: center, gap: 6, shrink: 0}
+              children:
+                - kind: text
+                  part: title
+                  text: "{{title}}"
+                  layout: {grow: 1, basis: 0}
+                - kind: button
+                  part: close
+                  if: "{{closable}} == true"
+                  text: "×"
+                  a11y: {label: Close}
+                  layout: {min_width: 28, min_height: 28, shrink: 0}
+                  events:
+                    activate:
+                      - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+                      - {emit: close}
+            - kind: container
+              part: body
+              layout: {direction: column, align: stretch, gap: 6, overflow: scroll, shrink: 1, min_height: 0}
+              children:
+                - slot: body
+example:
+  caption: A plain popover with a title and one line of text over a status label, and an open outlined warning popover at the top of a wide tile with a reserved strip and a button in the body.
+  minimal:
+    id: bed_details
+    kind: popover
+    title: Heated bed
+    clearance: 100
+    children:
+      - {id: bed_details_label, kind: label, text: Bed 60 C}
+    body:
+      - {id: bed_details_text, kind: label, text: "Target 60 C, stable for 2 minutes"}
+  complete:
+    id: leveling_details
+    kind: popover
+    title: Mesh leveling
+    placement: top
+    tone: warning
+    variant: outlined
+    size: large
+    open: true
+    clearance: 120
+    min_width: 280
+    open_key: leveling_details_open
+    children:
+      - {id: leveling_details_label, kind: label, text: Leveling data is 9 days old}
+    body:
+      - {id: leveling_details_text, kind: label, text: Probe the bed again before a long print}
+      - {id: leveling_details_probe, kind: button, text: Probe now}

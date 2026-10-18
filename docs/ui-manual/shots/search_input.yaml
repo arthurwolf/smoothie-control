@@ -1,0 +1,58 @@
+kind: search_input
+shots:
+  - id: variants
+    title: Filled, outlined and plain
+    caption: The three variants share a 44 px height; filled is raised, outlined has a thin border, and plain shows only the hint and the caret.
+    theme: light
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - {id: filled_search, kind: search_input, label: Search files, placeholder: Search files, variant: filled, a11y: {label: Filled search}}
+      - {id: outlined_search, kind: search_input, label: Search files, placeholder: Search files, variant: outlined, a11y: {label: Outlined search}}
+      - {id: plain_search, kind: search_input, label: Search files, placeholder: Search files, variant: plain, a11y: {label: Plain search}}
+  - id: sizes_dark
+    title: Three heights on cyberpunk
+    caption: Small is 32 px for dense panels, medium is the 44 px touch target, and large is 56 px for primary choices.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 280, shape: rect}
+    content:
+      - {id: small_search, kind: search_input, label: Filter jobs, placeholder: Filter jobs, size: small, variant: outlined, a11y: {label: Small search}}
+      - {id: medium_search, kind: search_input, label: Filter jobs, placeholder: Filter jobs, size: medium, variant: outlined, a11y: {label: Medium search}}
+      - {id: large_search, kind: search_input, label: Filter jobs, placeholder: Filter jobs, size: large, variant: outlined, a11y: {label: Large search}}
+  - id: round_small
+    title: Small search on a round panel
+    caption: A round panel holds one small field inside the safe square; the hint shows while the field is empty.
+    theme: material-dark
+    viewport: {width: 240, height: 240, shape: round}
+    content:
+      - {id: round_search, kind: search_input, label: Search, placeholder: Search, size: small, variant: filled, a11y: {label: Round search}}
+  - id: file_panel_states
+    title: Files panel with a typed query and a locked field
+    caption: The query field holds the text "gear" and has focus; the read-only folder field beneath shows its text without accepting input, above the matching file results.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 330, shape: rect}
+    state_defaults:
+      file_query: gear
+    after:
+      - {focus: files_search}
+    content:
+      - id: files_panel
+        kind: panel
+        children:
+          - {id: files_heading, kind: heading, text: Files}
+          - id: files_search
+            kind: search_input
+            label: Search files
+            placeholder: Search files
+            bind: file_query
+            variant: outlined
+            a11y: {label: Search files}
+          - id: locked_search
+            kind: search_input
+            label: Current folder
+            initial: /gcode/projects
+            readonly: true
+            variant: filled
+            a11y: {label: Current folder}
+          - {id: result_one, kind: text, text: gear_housing.gcode, wrap: none, layout: {shrink: 0}}
+          - {id: result_two, kind: text, text: gear_cover_v2.gcode, wrap: none, layout: {shrink: 0}}
+          - {id: open_button, kind: button, text: Open selected, a11y: {label: Open selected}}

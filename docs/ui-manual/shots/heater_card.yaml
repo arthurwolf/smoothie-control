@@ -1,0 +1,73 @@
+kind: heater_card
+shots:
+  - id: hotend_heating
+    title: Hotend heating toward its target
+    caption: The reading climbs in large digits toward the target after the slash, the bar fills as it approaches, and the word under the name says Heating.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - id: hotend_card
+        kind: heater_card
+        label: Hotend
+        value: 188
+        target: 210
+        hot_at: 90
+        a11y: {label: Hotend heater}
+  - id: bed_ready_cyber
+    title: Bed within tolerance on the cyberpunk theme
+    caption: With the reading inside the tolerance of the target the word changes to Ready, and the success tone colors the progress bar.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - id: bed_ready_card
+        kind: heater_card
+        source: bed
+        label: Bed
+        value: 59.6
+        target: 60
+        tolerance: 2
+        decimals: 1
+        tone: success
+        variant: outlined
+        a11y: {label: Bed heater}
+  - id: bed_off_still_hot
+    title: Heater off but still hot
+    caption: With no target and a reading above the hot limit, the card shows the Hot warning badge so nobody touches a warm bed.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - id: bed_hot_card
+        kind: heater_card
+        source: bed
+        label: Bed
+        value: 48
+        target: 0
+        hot_at: 45
+        decimals: 1
+        variant: filled
+        a11y: {label: Bed heater}
+  - id: round_pair_material
+    title: Two small cards on a round panel
+    caption: On a round panel two small cards sit side by side in the middle of the circle, each with its own status word, so both heaters are read at a glance.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_pair
+        kind: container
+        layout: {direction: row, gap: 6, align: center, justify: center}
+        children:
+          - {id: round_nozzle, kind: heater_card, size: small, label: Nozzle, value: 205, target: 210, hot_at: 90, a11y: {label: Nozzle heater}}
+          - {id: round_bed, kind: heater_card, size: small, source: bed, label: Bed, value: 60, target: 60, tolerance: 2, tone: success, a11y: {label: Bed heater}}
+  - id: panel_context_portrait
+    title: Heater cards above a stop button on a portrait screen
+    caption: The heater cards sit above the stop control, so the temperatures and the action that turns them off are grouped together on the same panel.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 380, shape: rect}
+    content:
+      - id: portrait_heaters
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch}
+        children:
+          - {id: portrait_hotend, kind: heater_card, size: small, label: Hotend, value: 120, target: 0, hot_at: 90, variant: tonal, a11y: {label: Hotend heater}}
+          - {id: portrait_bed, kind: heater_card, size: small, source: bed, label: Bed, value: 35, target: 60, tolerance: 2, variant: tonal, a11y: {label: Bed heater}}
+          - {id: heaters_off, kind: button, text: "All heaters off", events: {activate: []}}

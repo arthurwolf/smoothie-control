@@ -1,0 +1,32 @@
+kind: extruder_control
+shots:
+  - id: unlocked_light
+    title: Unlocked at a hot nozzle
+    caption: With the hotend at 215 degrees, above the 170 degree minimum, the Extrude and Retract buttons are active and the distance is set to 5 mm.
+    theme: light
+    viewport: {width: 420, height: 230, shape: rect}
+    content:
+      - {id: ext_hot, kind: extruder_control, temperature: 215, initial: 5, a11y: {label: Extruder at hot nozzle}}
+  - id: locked_small_cyber
+    title: Locked while the nozzle is cold
+    caption: At 90 degrees the buttons stay disabled and the line of text explains that the nozzle must reach the minimum first, in the small size for dense panels.
+    theme: cyberpunk-dark
+    viewport: {width: 380, height: 180, shape: rect}
+    content:
+      - {id: ext_cold, kind: extruder_control, size: small, temperature: 90, initial: 1, distances: [0.5, 1, 5], a11y: {label: Extruder locked}}
+  - id: round_blueprint
+    title: Round panel with short distances
+    caption: A fine-feed setup for a round panel, with 0.5 mm, 1 mm and 5 mm steps and a 240 degree nozzle that is ready to move filament.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: ext_round, kind: extruder_control, temperature: 240, distances: [0.5, 1, 5], initial: 1, min_temp: 200, a11y: {label: Round extruder}}
+  - id: panel_material
+    title: Beside a filament change panel
+    caption: On a portrait panel the extruder control sits under a heading and above a load button, so the operator can push a short length before loading filament.
+    theme: material-dark
+    viewport: {width: 300, height: 420, shape: rect}
+    content:
+      - {id: heading, kind: text, text: Filament, layout: {shrink: 0}, wrap: none}
+      - {id: panel_extruder, kind: extruder_control, label: Hand feed, temperature: 200, min_temp: 190, initial: 10, distances: [1, 5, 10], a11y: {label: Panel extruder}}
+      - {id: load_filament, kind: button, text: Load filament, layout: {shrink: 0}, a11y: {label: Load filament}}

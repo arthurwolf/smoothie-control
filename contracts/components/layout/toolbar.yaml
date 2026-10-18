@@ -1,0 +1,181 @@
+kind: toolbar
+title: Toolbar
+category: layout
+summary: A compact strip of actions with an optional title, in a row along an edge or in a column on the side.
+description: >-
+  A toolbar holds a handful of tool buttons that act on the content next to it: jog step choices above a position
+  readout, view toggles beside a preview, file actions under a list. It lays its children out in a row (or a
+  column for a side toolbar), keeps them centered on the cross axis, and can show a short title at the start and
+  a second group of actions at the end. When the children do not fit, the strip scrolls instead of squeezing them.
+  Use an app_bar for the title line of a whole screen and a footer for the bottom edge.
+keywords: [tool strip, action bar, button row, command bar, toolbar, tools]
+props:
+  title:
+    type: text
+    bindable: true
+    max_length: 40
+    doc: Optional short title at the start of the toolbar. Bind it to show a live mode name.
+  orientation:
+    type: enum
+    default: horizontal
+    doc: Direction in which the tools are placed.
+    values:
+      horizontal:
+        doc: A row of tools. The default.
+        direction: row
+        across_h: 1
+        across_w: 0
+      vertical:
+        doc: A column of tools for the side of a wide panel.
+        direction: column
+        across_h: 0
+        across_w: 1
+  justify:
+    type: enum
+    default: start
+    doc: Distribution of the tools along the toolbar.
+    values:
+      start:
+        doc: Tools are packed at the start. The default.
+      center:
+        doc: Tools are centered.
+      end:
+        doc: Tools are packed at the end.
+      space_between:
+        doc: Free space is shared between the tools.
+  divider:
+    type: boolean
+    default: false
+    doc: Whether a thin line separates the toolbar from the content on its inner edge.
+slots:
+  children:
+    doc: The tools, usually buttons or icon buttons, placed after the title.
+    max_items: 16
+  actions:
+    doc: Optional trailing group, placed at the far end of the toolbar.
+    max_items: 6
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid surface color. The default.
+    tonal:
+      doc: Raised surface color to set the toolbar apart.
+    outlined:
+      doc: Transparent with a thin border.
+    text:
+      doc: No surface; only the tools remain.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 36 px band for dense panels.
+      px: 36
+      gap: 4
+      pad: 4
+    medium:
+      doc: 48 px band with comfortable touch targets. The default.
+      px: 48
+      gap: 6
+      pad: 8
+parts:
+  root:
+    doc: The strip that holds the title and the tools.
+    defaults: {background: surface, border_color: border, border_width: 0, radius: none}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  title:
+    doc: The toolbar title.
+    defaults: {foreground: muted, text_role: label}
+  tools:
+    doc: The scrolling group that holds the children slot.
+  actions:
+    doc: The trailing group that holds the actions slot.
+  rule:
+    doc: The divider line on the inner edge.
+    defaults: {background: border}
+a11y:
+  role: toolbar
+  label_required: true
+  keyboard: Left and Right (Up and Down when vertical) move between tools; Enter or Select activates the focused one.
+panels:
+  round: A horizontal toolbar must stay inside the safe square, so use at most four tools and no title there.
+  small: Use size small with icon buttons and no title; more than five tools scroll.
+expand:
+  kind: container
+  part: root
+  layout:
+    direction: "{{orientation_direction}}"
+    align: center
+    gap: "{{size_gap}}"
+    padding: "{{size_pad}}"
+    min_height: "{{= orientation_across_h * size_px}}"
+    min_width: "{{= orientation_across_w * size_px}}"
+    shrink: 0
+  children:
+    - kind: text
+      part: title
+      if: "{{title}} != unset"
+      text: "{{title}}"
+      layout: {shrink: 0}
+    - kind: container
+      part: tools
+      layout:
+        direction: "{{orientation_direction}}"
+        align: center
+        justify: "{{justify}}"
+        gap: "{{size_gap}}"
+        overflow: scroll
+        grow: 1
+        basis: 0
+      children:
+        - slot: children
+          defaults:
+            "*": {layout: {shrink: 0}}
+            button: {style: {background: surface, radius: 8}, layout: {min_width: 40}}
+            icon_button: {variant: text, size: small}
+    - kind: container
+      part: actions
+      if: "{{slots.actions.count}} > 0"
+      layout:
+        direction: "{{orientation_direction}}"
+        align: center
+        gap: "{{size_gap}}"
+        shrink: 0
+      children:
+        - slot: actions
+          defaults:
+            "*": {layout: {shrink: 0}}
+            button: {style: {background: surface, radius: 8}, layout: {min_width: 40}}
+            icon_button: {variant: text, size: small}
+    - kind: container
+      part: rule
+      if: "{{divider}} == true"
+      layout: {position: absolute, left: 0, right: 0, bottom: 0, height: 1}
+example:
+  caption: A row toolbar with two tools, and a tonal toolbar with a bound title, a divider and a trailing action.
+  minimal:
+    id: tools
+    kind: toolbar
+    a11y: {label: Tools}
+    children:
+      - {id: tools_a, kind: button, text: Home}
+      - {id: tools_b, kind: button, text: Jog}
+  complete:
+    id: file_tools
+    kind: toolbar
+    variant: tonal
+    size: small
+    justify: start
+    divider: true
+    a11y: {label: File tools}
+    bindings:
+      title: 'session.file_name ?? "No file"'
+    children:
+      - {id: file_open, kind: button, text: Open}
+      - {id: file_rename, kind: button, text: Rename}
+    actions:
+      - {id: file_delete, kind: button, text: Delete}

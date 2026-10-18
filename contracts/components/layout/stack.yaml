@@ -1,0 +1,120 @@
+kind: stack
+title: Stack
+category: layout
+summary: A transparent group that spaces its children evenly in a row or column and sizes to its content.
+description: >-
+  A stack is the smallest layout helper: it places its children one after another with a fixed gap, without a
+  surface, padding or scrolling. Use it to keep a label and a value together, to put three buttons in a row, or to
+  center a block of text. It takes only as much room as its content (unlike a panel, which fills its parent), and it
+  can optionally wrap onto several lines. Reach for a panel when you need a background, padding or scrolling.
+keywords: [vstack, hstack, row, column, group, spacing, inline, flow]
+props:
+  direction:
+    type: enum
+    default: column
+    doc: Axis on which the children are placed.
+    values:
+      column:
+        doc: Children from top to bottom. The default.
+      row:
+        doc: Children from left to right.
+  gap:
+    type: enum
+    default: medium
+    doc: Space between neighboring children.
+    values:
+      none:
+        doc: Children touch.
+        px: 0
+      small:
+        doc: A tight gap.
+        px: 4
+      medium:
+        doc: The default gap.
+        px: 8
+      large:
+        doc: A wide gap.
+        px: 14
+  align:
+    type: enum
+    default: start
+    doc: Placement of the children across the stack direction.
+    values:
+      start:
+        doc: Children sit at the start edge. The default.
+      center:
+        doc: Children are centered.
+      end:
+        doc: Children sit at the end edge.
+      stretch:
+        doc: Children fill the cross axis.
+  justify:
+    type: enum
+    default: start
+    doc: Distribution along the stack direction when the stack is larger than its content.
+    values:
+      start:
+        doc: Children are packed at the start. The default.
+      center:
+        doc: Children are packed in the middle.
+      end:
+        doc: Children are packed at the end.
+      space_between:
+        doc: Free space is shared between the children.
+  wrap:
+    type: boolean
+    default: false
+    doc: When true children that do not fit continue on the next line.
+  grow:
+    type: integer
+    default: 0
+    min: 0
+    max: 8
+    doc: Share of free parent space the stack takes. 0 keeps it as small as its content.
+slots:
+  children:
+    doc: The grouped content, placed in order along the direction.
+    max_items: 32
+parts:
+  root:
+    doc: The invisible group that holds the children.
+    defaults: {background: transparent, border_width: 0}
+a11y:
+  role: group
+panels:
+  round: Use align center and justify center to keep a short stack on the vertical axis of the circle.
+  small: Prefer a row stack with gap small for button strips and a column stack with gap none for label pairs.
+expand:
+  kind: container
+  part: root
+  layout:
+    direction: "{{direction}}"
+    gap: "{{gap_px}}"
+    align: "{{align}}"
+    justify: "{{justify}}"
+    wrap: "{{wrap}}"
+    grow: "{{grow}}"
+    shrink: 1
+  children:
+    - slot: children
+example:
+  caption: A label pair stacked tightly, and a centered row of chips that wraps.
+  minimal:
+    id: pair
+    kind: stack
+    gap: none
+    children:
+      - {id: pair_title, kind: label, text: Nozzle, role: caption, tone: muted}
+      - {id: pair_value, kind: label, text: 215 °C, role: metric}
+  complete:
+    id: tags
+    kind: stack
+    direction: row
+    gap: small
+    align: center
+    justify: center
+    wrap: true
+    children:
+      - {id: tag_a, kind: chip, text: PLA, size: small}
+      - {id: tag_b, kind: chip, text: 0.4 mm, size: small}
+      - {id: tag_c, kind: chip, text: Draft, size: small}

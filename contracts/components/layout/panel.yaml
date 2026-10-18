@@ -1,0 +1,182 @@
+kind: panel
+title: Panel
+category: layout
+summary: A padded, optionally surfaced region that fills its parent and arranges its children in a row or column.
+description: >-
+  A panel is the building block for the large regions of a screen: the content area under an app bar, the left
+  column of a two-column layout, the body of a settings page. It fills the space its parent gives it, adds
+  consistent padding and gap, optionally paints a surface behind its content, and can scroll when the content is
+  taller than the room. Unlike a card it has no header and no border by default, so several panels can sit side by
+  side without looking like separate objects. Use a stack when you only need spacing without filling the parent.
+keywords: [region, container, column, row, area, layout, page body, content]
+props:
+  direction:
+    type: enum
+    default: column
+    doc: Axis on which the children are placed.
+    values:
+      column:
+        doc: Children from top to bottom. The default.
+      row:
+        doc: Children from left to right.
+  align:
+    type: enum
+    default: stretch
+    doc: How children are aligned across the main axis.
+    values:
+      stretch:
+        doc: Children fill the cross axis. The default.
+      start:
+        doc: Children sit at the start of the cross axis.
+      center:
+        doc: Children are centered on the cross axis.
+      end:
+        doc: Children sit at the end of the cross axis.
+  justify:
+    type: enum
+    default: start
+    doc: How children are distributed along the main axis.
+    values:
+      start:
+        doc: Children are packed at the start. The default.
+      center:
+        doc: Children are packed in the middle.
+      end:
+        doc: Children are packed at the end.
+      space_between:
+        doc: Free space is shared between the children.
+  padding:
+    type: enum
+    default: medium
+    doc: Space between the panel edge and its content.
+    values:
+      none:
+        doc: No padding; content touches the edge.
+        px: 0
+      small:
+        doc: Tight padding for small panels.
+        px: 6
+      medium:
+        doc: Default padding.
+        px: 10
+      large:
+        doc: Roomy padding for desktop sizes.
+        px: 16
+  gap:
+    type: enum
+    default: medium
+    doc: Space between neighboring children.
+    values:
+      none:
+        doc: Children touch.
+        px: 0
+      small:
+        doc: A tight gap.
+        px: 4
+      medium:
+        doc: The default gap.
+        px: 8
+      large:
+        doc: A wide gap.
+        px: 14
+  overflow:
+    type: enum
+    default: clip
+    doc: What happens to content that does not fit.
+    values:
+      clip:
+        doc: The excess is cut off and the children shrink to fit. The default.
+        shrink: 1
+      scroll:
+        doc: The panel scrolls along its main axis and the children keep their full size.
+        shrink: 0
+  wrap:
+    type: boolean
+    default: false
+    doc: When true children that do not fit on one line continue on the next, which builds simple grids.
+  grow:
+    type: integer
+    default: 1
+    min: 1
+    max: 8
+    doc: Share of the free space of the parent that the panel takes, relative to its siblings; two panels with 1 and 2 split the space one to two. A panel always fills; use a stack for a region that only hugs its content.
+slots:
+  children:
+    doc: The content of the panel, placed in order along the direction.
+    max_items: 48
+variants:
+  default: plain
+  values:
+    plain:
+      doc: No surface; the panel is invisible apart from its spacing. The default.
+    filled:
+      doc: Solid surface color.
+    tonal:
+      doc: Raised surface color, to set a region apart from a plain surface.
+    outlined:
+      doc: Transparent with a thin border.
+parts:
+  content:
+    doc: The inner container that places the children; it keeps its full size when the panel scrolls.
+  root:
+    doc: The region that holds all children.
+    defaults: {background: transparent, border_width: 0, radius: none}
+    variants:
+      plain: {background: transparent, border_width: 0}
+      filled: {background: surface, border_width: 0}
+      tonal: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: border, border_width: thin}
+a11y:
+  role: group
+panels:
+  round: Keep the padding at medium or large and the content inside the safe circle; a panel does not clip to the circle itself.
+  small: Use padding small and gap small; set wrap to true for a button grid instead of nesting rows.
+expand:
+  kind: container
+  part: root
+  layout:
+    direction: "{{direction}}"
+    align: stretch
+    padding: "{{padding_px}}"
+    overflow: "{{overflow}}"
+    grow: "{{grow}}"
+    basis: 0
+    min_width: 0
+    min_height: 0
+  children:
+    - kind: container
+      part: content
+      layout:
+        direction: "{{direction}}"
+        align: "{{align}}"
+        justify: "{{justify}}"
+        gap: "{{gap_px}}"
+        wrap: "{{wrap}}"
+        grow: 1
+        shrink: "{{overflow_shrink}}"
+        min_width: 0
+        min_height: 0
+      children:
+        - slot: children
+example:
+  caption: A plain column with one label, and a tonal scrolling row-wrapped panel with a large gap and a double share of the free space.
+  minimal:
+    id: body
+    kind: panel
+    children:
+      - {id: body_line, kind: label, text: Ready}
+  complete:
+    id: body_grid
+    kind: panel
+    variant: tonal
+    direction: row
+    wrap: true
+    justify: center
+    padding: small
+    gap: large
+    overflow: scroll
+    grow: 2
+    children:
+      - {id: grid_a, kind: chip, text: PLA}
+      - {id: grid_b, kind: chip, text: PETG}
+      - {id: grid_c, kind: chip, text: ABS}

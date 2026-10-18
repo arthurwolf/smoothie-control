@@ -1,0 +1,153 @@
+kind: toolpath_view
+shots:
+  - id: three_views_light
+    title: Top, front and side views of one job
+    caption: The three tabs show the same square-cornered job from above, from the front and from the side; the tool dot sits at the depth shown by the Z value.
+    theme: light
+    viewport: {width: 420, height: 400, shape: rect}
+    state_defaults:
+      job_top: "M10 10 L120 10 L120 90 L10 90 Z M10 50 L120 50"
+      job_front: "M10 90 L120 90 M10 60 L60 60 L60 80 L120 80"
+      job_side: "M20 90 L90 90 M20 70 L90 70 M20 40 L90 40"
+      tool_x: 60
+      tool_y: 50
+      tool_z: 12
+    content:
+      - id: job_path
+        kind: toolpath_view
+        label: Job path
+        height: 260
+        size_x: 130
+        size_y: 100
+        size_z: 40
+        path_top: "M10 10 L120 10 L120 90 L10 90 Z M10 50 L120 50"
+        path_front: "M10 90 L120 90 M10 60 L60 60 L60 80 L120 80"
+        path_side: "M20 90 L90 90 M20 70 L90 70 M20 40 L90 40"
+        bindings: {tool_x: "screen.tool_x", tool_y: "screen.tool_y", tool_z: "screen.tool_z"}
+        a11y: {label: Job path views}
+  - id: two_views_small_cyber
+    title: Two views on a dense small panel
+    caption: Only the top and front views are offered here, and the small size gives tiny tab text so the tabs fit a narrow column beside the status readout.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 280, shape: rect}
+    container: {direction: column, padding: 10, gap: 8}
+    content:
+      - id: small_toolpath
+        kind: toolpath_view
+        label: Toolpath
+        size: small
+        height: 180
+        views:
+          - {key: top, text: Top, value: top}
+          - {key: front, text: Front, value: front}
+        size_x: 120
+        size_y: 80
+        size_z: 30
+        path_top: "M8 8 L112 8 L112 72 L8 72 Z"
+        path_front: "M8 60 L112 60 L112 24 L8 24 Z"
+        a11y: {label: Small toolpath}
+      - id: small_status
+        kind: label
+        text: "Layer 14 of 60"
+        layout: {shrink: 0}
+  - id: tool_depth_material_portrait
+    title: Tool position on a portrait panel with a readout
+    caption: The tool dot is drawn only when its coordinates are known, so the readout below the canvas shows the same position the dot marks.
+    theme: material-dark
+    viewport: {width: 240, height: 420, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    state_defaults:
+      tool_pos_x: 30
+      tool_pos_y: 70
+      tool_pos_z: -4
+    content:
+      - id: portrait_toolpath
+        kind: toolpath_view
+        label: Depth
+        height: 240
+        size_x: 150
+        size_y: 120
+        size_z: 20
+        path_side: "M10 18 L140 18 L140 4 L10 4 Z M10 10 L140 10"
+        bindings: {tool_x: "screen.tool_pos_x", tool_y: "screen.tool_pos_y", tool_z: "screen.tool_pos_z"}
+        a11y: {label: Depth view}
+      - id: portrait_depth_readout
+        kind: label
+        text: "Z -4.000 mm below the top"
+        layout: {shrink: 0}
+  - id: round_small_blueprint
+    title: Small toolpath on a round panel
+    caption: On a round panel the canvas and the tabs stay in the middle band of the circle; the small size keeps the three tab names legible.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_toolpath
+        kind: toolpath_view
+        label: Job
+        size: small
+        height: 180
+        size_x: 100
+        size_y: 100
+        size_z: 50
+        path_top: "M10 10 L90 10 L90 90 L10 90 Z"
+        tool_x: 50
+        tool_y: 50
+        tool_z: 25
+        a11y: {label: Job toolpath}
+  - id: job_monitor_card
+    title: Toolpath inside a job monitor card
+    caption: A card with a heading holds the toolpath next to the progress bar, the live position values and the pause and stop buttons, so the operator sees where the tool is and how far the job has run.
+    theme: material-dark
+    viewport: {width: 480, height: 460, shape: rect}
+    state_defaults:
+      mon_x: 72
+      mon_y: 40
+      mon_z: 8
+    content:
+      - id: monitor_card
+        kind: card
+        title: Running job
+        subtitle: "Pocket, layer 14 of 60"
+        variant: outlined
+        padding: medium
+        children:
+          - id: monitor_toolpath
+            kind: toolpath_view
+            label: Pocket
+            size: small
+            height: 170
+            size_x: 120
+            size_y: 80
+            size_z: 30
+            path_top: "M20 20 L100 20 L100 60 L20 60 Z M30 30 L90 30 L90 50 L30 50 Z"
+            bindings: {tool_x: "screen.mon_x", tool_y: "screen.mon_y", tool_z: "screen.mon_z"}
+            a11y: {label: Pocket toolpath}
+          - {id: monitor_progress, kind: progress, value: 0.23, a11y: {label: Job progress}}
+          - {id: monitor_pos, kind: label, text: "X 72.0  Y 40.0  Z 8.0 mm", layout: {shrink: 0}}
+          - id: monitor_row
+            kind: container
+            layout: {direction: row, gap: 8, shrink: 0}
+            children:
+              - {id: monitor_pause, kind: button, text: Pause}
+              - {id: monitor_stop, kind: button, text: Stop}
+  - id: side_view_after_tap
+    title: Switching to the side view
+    caption: Tapping the Side tab changes the canvas to the Y and Z projection, and the marker under the tabs moves with it while the neighbouring readout stays put.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 380, shape: rect}
+    state_defaults: {tap_x: 50, tap_y: 30, tap_z: 10}
+    content:
+      - id: switch_toolpath
+        kind: toolpath_view
+        label: Engraving
+        height: 220
+        size_x: 100
+        size_y: 80
+        size_z: 30
+        path_top: "M10 10 L90 10 L90 70 L10 70 Z"
+        path_side: "M10 25 L70 25 M10 15 L70 15 M10 5 L70 5"
+        bindings: {tool_x: "screen.tap_x", tool_y: "screen.tap_y", tool_z: "screen.tap_z"}
+        a11y: {label: Engraving views}
+      - {id: switch_depth, kind: label, text: "Depth 10 mm above the bed", layout: {shrink: 0}}
+    after:
+      - {tap: switch_toolpath.tab.2}

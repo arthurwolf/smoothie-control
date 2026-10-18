@@ -1,0 +1,198 @@
+kind: gauge
+title: Gauge
+category: display
+summary: A dial that shows one live reading against a range, such as a temperature or a spindle load.
+description: >-
+  A gauge draws a 270 degree dial (or a half dial) whose arc fills clockwise as the value moves from min to max,
+  with the reading printed in the middle and a short caption underneath. It suits readings that the operator
+  judges at a glance against a limit: hotend temperature, spindle load, feed override. Optional warn_at and
+  error_at thresholds recolor the arc once the value reaches them, so danger is visible without reading the
+  number. When the value is not available the dial shows only its track and two dashes, never an invented
+  number. Use progress_circular for task progress that ends, and meter for a straight bar.
+keywords: [dial, speedometer, temperature, load, reading, round meter, arc]
+props:
+  value:
+    type: number
+    bindable: true
+    doc: Current reading between min and max. Leave it out for the unknown state. Bind it to live data such as machine.temperatures.T.value.
+  min:
+    type: number
+    default: 0
+    doc: Reading at which the arc is empty.
+  max:
+    type: number
+    default: 100
+    doc: Reading at which the arc is full. It must differ from min.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 3
+    doc: Digits printed after the decimal point in the center reading.
+  label:
+    type: text
+    max_length: 16
+    doc: Caption under the reading, usually the unit or the quantity name, such as "°C" or "Spindle".
+  warn_at:
+    type: number
+    doc: Reading from which the arc takes the warning color. Leave it out for no warning zone.
+  error_at:
+    type: number
+    doc: Reading from which the arc takes the error color. It wins over warn_at. Leave it out for no error zone.
+  show_value:
+    type: boolean
+    default: true
+    doc: Whether the reading is printed in the middle of the dial. Turn it off when another element shows the number.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the arc below any threshold.
+    values: [accent, success, warning, error]
+variants:
+  default: arc
+  values:
+    arc:
+      doc: A 270 degree dial that opens at the bottom. The default.
+      start: 135
+      sweep: 270
+      text_y: 52
+      label_y: 76
+    half:
+      doc: A 180 degree dial that opens at the bottom; the reading sits low in the half circle. Best on wide, short areas.
+      start: 180
+      sweep: 180
+      text_y: 56
+      label_y: 80
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 64 px; reading in the label role, no room for a caption on most panels.
+      px: 64
+      thickness: 12
+      role: label
+      label_role: micro
+    medium:
+      doc: 96 px; the default, readable on 320 px panels.
+      px: 96
+      thickness: 10
+      role: title
+      label_role: caption
+    large:
+      doc: 144 px; a hero dial for round panels and desktop sizes.
+      px: 144
+      thickness: 8
+      role: metric
+      label_role: label
+parts:
+  root:
+    doc: The canvas that holds the whole drawing.
+  track:
+    doc: The empty dial behind the arc.
+    defaults: {foreground: border}
+  indicator:
+    doc: The filled arc below any threshold.
+    defaults: {foreground: "{{tone}}"}
+  warn_indicator:
+    doc: The filled arc once the value reaches warn_at.
+    defaults: {foreground: warning}
+  error_indicator:
+    doc: The filled arc once the value reaches error_at.
+    defaults: {foreground: error}
+  value_text:
+    doc: The reading printed in the middle.
+    defaults: {foreground: foreground}
+  label_text:
+    doc: The caption under the reading, and the two dashes of the unknown state.
+    defaults: {foreground: muted}
+a11y:
+  role: meter
+  label_required: true
+panels:
+  round: Use size large alone in the center of the safe circle; the dial opening at the bottom leaves room for a button below.
+  small: Use size small with show_value on and no label, or size medium alone on a 320x240 panel.
+expand:
+  kind: canvas
+  part: root
+  view_box: [0, 0, 100, 100]
+  fit: meet
+  layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+  draw:
+    - {kind: ring, x: 50, y: 50, radius: 46, thickness: "{{size_thickness}}", start_angle: "{{variant_start}}", end_angle: "=({{variant_start}}) + ({{variant_sweep}})", color: "part:track"}
+    - kind: ring
+      when: "{{value}} != unset"
+      x: 50
+      y: 50
+      radius: 46
+      thickness: "{{size_thickness}}"
+      start_angle: "{{variant_start}}"
+      end_angle: "=({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+      color: "part:indicator"
+    - kind: ring
+      when: "{{value}} != unset && {{warn_at}} != unset"
+      if: "={{value}} >= {{warn_at}}"
+      x: 50
+      y: 50
+      radius: 46
+      thickness: "{{size_thickness}}"
+      start_angle: "{{variant_start}}"
+      end_angle: "=({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+      color: "part:warn_indicator"
+    - kind: ring
+      when: "{{value}} != unset && {{error_at}} != unset"
+      if: "={{value}} >= {{error_at}}"
+      x: 50
+      y: 50
+      radius: 46
+      thickness: "{{size_thickness}}"
+      start_angle: "{{variant_start}}"
+      end_angle: "=({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+      color: "part:error_indicator"
+    - kind: text
+      when: "{{show_value}} == true && {{value}} != unset"
+      x: 50
+      y: "{{variant_text_y}}"
+      text: "=fmt({{value}}, {{decimals}})"
+      text_role: "{{size_role}}"
+      anchor: middle
+      baseline: middle
+      color: "part:value_text"
+    - kind: text
+      when: "{{show_value}} == true && {{value}} == unset"
+      x: 50
+      y: "{{variant_text_y}}"
+      text: "--"
+      text_role: "{{size_role}}"
+      anchor: middle
+      baseline: middle
+      color: "part:label_text"
+    - kind: text
+      when: "{{label}} != unset"
+      x: 50
+      y: "{{variant_label_y}}"
+      text: "{{label}}"
+      text_role: "{{size_label_role}}"
+      anchor: middle
+      baseline: middle
+      color: "part:label_text"
+example:
+  caption: A hotend temperature dial with warning and error zones, bound to live data, and a minimal dial in the unknown state.
+  minimal:
+    id: load
+    kind: gauge
+    label: Load
+    a11y: {label: Spindle load}
+  complete:
+    id: hotend_gauge
+    kind: gauge
+    size: large
+    variant: arc
+    min: 0
+    max: 300
+    decimals: 0
+    label: "°C hotend"
+    warn_at: 240
+    error_at: 280
+    bindings:
+      value: "machine.temperatures.T.value ?? 0"
+    a11y: {label: Hotend temperature}

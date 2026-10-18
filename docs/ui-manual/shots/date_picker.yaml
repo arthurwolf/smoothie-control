@@ -1,0 +1,57 @@
+kind: date_picker
+shots:
+  - id: medium_filled_light
+    title: Medium filled picker, Monday start
+    caption: The chosen day is a solid disc; the grid starts on Monday and the header shows the month and year with its chevrons.
+    theme: light
+    viewport: {width: 280, height: 280, shape: rect}
+    content:
+      - {id: dp_start, kind: date_picker, label: Start date, initial: 260615, min: 260101, max: 261231, week_start: monday, size: medium, variant: filled, tone: accent, bind: dp_start_value, view_key: dp_start_view, a11y: {label: Start date}}
+    state_defaults:
+      dp_start_value: 260615
+  - id: small_outlined_panel
+    title: Small outlined picker on a 320 by 240 panel
+    caption: Size small fits the 320 by 240 panel with a status line beside it; the outlined ring marks the day in warning tone.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 240, shape: rect}
+    container: {direction: row, padding: 8, gap: 10, align: start}
+    content:
+      - {id: dp_small, kind: date_picker, label: Service date, size: small, variant: outlined, tone: warning, initial: 261016, min: 261001, max: 261231, bind: dp_small_value, view_key: dp_small_view, a11y: {label: Service date}}
+      - id: dp_status_col
+        kind: container
+        layout: {direction: column, gap: 6, grow: 1}
+        children:
+          - {id: dp_status_title, kind: text, text: Service, wrap: none, layout: {shrink: 0}}
+          - {id: dp_status_value, kind: text, text: "Oct 16", wrap: none, layout: {shrink: 0}}
+    state_defaults:
+      dp_small_value: 261016
+  - id: sunday_large_success
+    title: Large success picker starting on Sunday
+    caption: The large size gives 38 px day cells for gloved use; the week starts on Sunday and the success tone confirms the booked day.
+    theme: material-dark
+    viewport: {width: 420, height: 380, shape: rect}
+    content:
+      - {id: dp_large, kind: date_picker, label: Booking date, size: large, variant: filled, tone: success, week_start: sunday, initial: 261018, min: 261001, max: 261231, bind: dp_large_value, view_key: dp_large_view, a11y: {label: Booking date}}
+    state_defaults:
+      dp_large_value: 261018
+  - id: bounded_window_blueprint
+    title: Bounded booking window with neighbours
+    caption: Days outside the minimum and maximum are dimmed and the month buttons stop at the window edges; the text below reads the bound value.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 430, shape: rect}
+    container: {direction: column, padding: 14, gap: 10}
+    content:
+      - {id: dp_window_title, kind: text, text: Pick a visit day, wrap: none, layout: {shrink: 0}}
+      - {id: dp_window, kind: date_picker, label: Visit day, size: medium, variant: outlined, tone: accent, initial: 261015, min: 260901, max: 261231, bind: dp_window_value, view_key: dp_window_view, a11y: {label: Visit day}}
+      - {id: dp_window_hint, kind: text, text: "Allowed: Sep 2026 to Dec 2026", wrap: none, layout: {shrink: 0}}
+    state_defaults:
+      dp_window_value: 261015
+  - id: round_small_centered
+    title: Small picker centered on a round panel
+    caption: On a round panel the small size keeps the corner cells inside the chord; the filled disc marks the chosen day in the middle of the grid.
+    theme: light
+    viewport: {width: 260, height: 260, shape: round}
+    content:
+      - {id: dp_round, kind: date_picker, label: Round date, size: small, variant: filled, tone: accent, initial: 260101, min: 260101, max: 261231, bind: dp_round_value, view_key: dp_round_view, a11y: {label: Round date}}
+    state_defaults:
+      dp_round_value: 260101

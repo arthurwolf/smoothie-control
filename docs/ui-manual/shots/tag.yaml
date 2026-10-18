@@ -1,0 +1,84 @@
+kind: tag
+shots:
+  - id: tones_light
+    title: Tags in the five tones
+    caption: The tone picks the color family, so neutral stays quiet while success, warning and error mark a state at a glance.
+    theme: light
+    viewport: {width: 420, height: 180}
+    container: {direction: row, wrap: true, gap: 8, align: center}
+    content:
+      - {id: tg_neutral, kind: tag, text: Beta, tone: neutral, a11y: {label: Beta tag}}
+      - {id: tg_accent, kind: tag, text: Tuned, tone: accent, a11y: {label: Tuned tag}}
+      - {id: tg_success, kind: tag, text: Calibrated, tone: success, dot: true, a11y: {label: Calibrated tag}}
+      - {id: tg_warning, kind: tag, text: Check belt, tone: warning, dot: true, a11y: {label: Check belt tag}}
+      - {id: tg_error, kind: tag, text: Endstop fault, tone: error, dot: true, a11y: {label: Endstop fault tag}}
+  - id: variants_material
+    title: Filled, tonal and outlined variants
+    caption: Filled gives the solid strongest mark, tonal is the default raised look, and outlined is the lightest on a busy surface.
+    theme: material-dark
+    viewport: {width: 420, height: 170}
+    container: {direction: row, wrap: true, gap: 8, align: center}
+    content:
+      - {id: tv_filled, kind: tag, text: Filled, tone: accent, variant: filled, a11y: {label: Filled tag}}
+      - {id: tv_tonal, kind: tag, text: Tonal, tone: accent, variant: tonal, a11y: {label: Tonal tag}}
+      - {id: tv_outlined, kind: tag, text: Outlined, tone: accent, variant: outlined, a11y: {label: Outlined tag}}
+  - id: dense_rows
+    title: Small tags in a dense list
+    caption: The small size with a status dot fits beside the name of each item in a dense list, where a tag is read-only and needs no touch size.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 220}
+    content:
+      - {id: dr_row_a, kind: text, text: "SD card A", a11y: {label: SD card A}}
+      - {id: dr_tag_a, kind: tag, text: Ready, tone: success, size: small, variant: outlined, dot: true, a11y: {label: SD ready}}
+      - {id: dr_row_b, kind: text, text: "Probe", a11y: {label: Probe}}
+      - {id: dr_tag_b, kind: tag, text: Not calibrated, tone: warning, size: small, variant: outlined, dot: true, a11y: {label: Probe not calibrated}}
+      - {id: dr_row_c, kind: text, text: "Stepper driver", a11y: {label: Stepper driver}}
+      - {id: dr_tag_c, kind: tag, text: Fault, tone: error, size: small, variant: filled, dot: true, a11y: {label: Stepper driver fault}}
+  - id: live_text_dark
+    title: A bound tag on the cyberpunk theme
+    caption: The text can be bound to a live state, so the tag shows the current category or state and changes without editing the screen.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 160}
+    content:
+      - id: live_tag
+        kind: tag
+        tone: success
+        variant: tonal
+        dot: true
+        bindings: {text: "session.sd_state ?? \"SD ready\""}
+        a11y: {label: SD state tag}
+  - id: card_status_panel
+    title: Tags in a machine status card
+    caption: Tags sit beside the values they describe inside a card, next to a heading, a progress bar, a switch and a button, and tell the state at a glance.
+    theme: light
+    viewport: {width: 420, height: 380}
+    content:
+      - {id: cs_heading, kind: heading, text: Printer status, a11y: {label: Printer status heading}}
+      - id: cs_card
+        kind: card
+        children:
+          - id: cs_tags
+            kind: container
+            layout: {direction: row, wrap: true, gap: 6, align: center, shrink: 0}
+            children:
+              - {id: cs_tag_state, kind: tag, text: Printing, tone: accent, variant: filled, a11y: {label: Printing tag}}
+              - {id: cs_tag_bed, kind: tag, text: Bed hot, tone: warning, dot: true, a11y: {label: Bed hot tag}}
+              - {id: cs_tag_sd, kind: tag, text: SD ready, tone: success, dot: true, variant: outlined, a11y: {label: SD ready tag}}
+          - {id: cs_progress, kind: progress, value: 0.62, a11y: {label: Job progress}}
+          - {id: cs_light, kind: switch, label: Chamber light}
+          - {id: cs_pause, kind: button, text: Pause, a11y: {label: Pause}}
+  - id: toolbar_round
+    title: Centered tags on a round panel
+    caption: On a round display the tags wrap in a centered row above a toolbar action, so none lands on the rim of the circle.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 28, gap: 10, justify: center, align: center}
+    content:
+      - {id: tr_heading, kind: heading, text: Probe, a11y: {label: Probe heading}}
+      - id: tr_tags
+        kind: container
+        layout: {direction: row, wrap: true, gap: 6, justify: center, align: center, shrink: 0}
+        children:
+          - {id: tr_tag_a, kind: tag, text: Z probe, tone: neutral, size: small, a11y: {label: Z probe tag}}
+          - {id: tr_tag_b, kind: tag, text: Calibrated, tone: success, size: small, dot: true, a11y: {label: Calibrated tag}}
+      - {id: tr_button, kind: button, text: Recalibrate, a11y: {label: Recalibrate}}

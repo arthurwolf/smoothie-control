@@ -1,0 +1,38 @@
+kind: jog_pad
+shots:
+  - id: default_tonal
+    title: The default jog pad
+    caption: The XY ring pad on the left has three rings of 0.1, 1 and 10 millimetres, and the Z column on the right has two small and two large steps around the Home Z button.
+    theme: light
+    viewport: {width: 420, height: 260}
+    content:
+      - {id: jog_default, kind: jog_pad, axis_x: x, axis_y: y, axis_z: z, a11y: {label: Jog pad default}}
+  - id: round_medium
+    title: Medium pad on a round panel
+    caption: The medium size is the one that fits a round panel; the row stays inside the widest chord and the Z column sits on the right of the circle.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {align: center, justify: center, padding: 0}
+    content:
+      - {id: jog_round, kind: jog_pad, size: medium, variant: filled, tone: accent, a11y: {label: Jog pad round}}
+  - id: slow_confirmed_outlined
+    title: Slow profile with a floor and a confirmation limit
+    caption: Steps above 5 millimetres need two touches, the Z floor is 2 millimetres below zero, and the outlined variant with the warning tone marks a slower profile.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 300}
+    content:
+      - {id: jog_slow, kind: jog_pad, size: medium, variant: outlined, tone: warning, step_1: 0.05, step_2: 0.5, step_3: 5, z_step_small: 0.05, z_step_large: 0.5, confirm_above: 5, max_step: 50, min_z: -2, feed_rate: 600, z_feed_rate: 120, a11y: {label: Slow jog pad}}
+  - id: disabled_during_job
+    title: Disabled while a job runs
+    caption: With disabled set, the pad and the Z column ignore touches and show the same layout, so an operator sees that jogging is off while the machine is busy.
+    theme: material-dark
+    viewport: {width: 320, height: 520}
+    container: {direction: column, padding: 10, gap: 10}
+    content:
+      - {id: jog_disabled, kind: jog_pad, size: small, disabled: true, show_labels: false, a11y: {label: Jog pad disabled}}
+      - kind: panel
+        id: jog_job_panel
+        layout: {direction: column, gap: 6, padding: 8}
+        children:
+          - {id: jog_job_text, kind: key_value, label: Job, value: Running, tone: warning, a11y: {label: Job state}}
+          - {id: jog_job_pos, kind: key_value, label: Position Z, value: 12.40 mm, mono: true, a11y: {label: Height}}

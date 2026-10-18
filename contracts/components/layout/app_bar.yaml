@@ -1,0 +1,175 @@
+kind: app_bar
+title: App bar
+category: layout
+summary: The top bar of a screen with a back control, a title with a live subtitle, and trailing actions.
+description: >-
+  An app bar names the screen the operator is on and offers the way out of it. It shows an optional back button
+  that runs the back action, the title, a subtitle that can follow live data such as a job name, and a slot for
+  up to three action buttons at the end. On round panels the title can be centered so that it follows the curve of
+  the top of the circle. The bar sits at the top of a column and takes only its own height. Use a toolbar for
+  tools that act on the content and a status_bar for the thin strip with clock and connection icons.
+keywords: [header, top bar, title bar, navigation bar, screen title, back]
+props:
+  title:
+    type: text
+    bindable: true
+    required: true
+    max_length: 40
+    doc: The screen title. Bind it to show a live name such as the current job.
+  subtitle:
+    type: text
+    bindable: true
+    max_length: 80
+    doc: Secondary line under the title. Bind it to show a live status such as "Printing 42 %".
+  icon:
+    type: icon
+    doc: Icon asset shown before the title, for example icons/home.png.
+  show_back:
+    type: boolean
+    default: false
+    doc: When true the bar starts with a back button that runs the back action and raises the back event.
+  align:
+    type: enum
+    default: start
+    doc: Placement of the title block.
+    values:
+      start:
+        doc: The title sits next to the back button. The default.
+      center:
+        doc: The title is centered in the bar; use it on round panels.
+slots:
+  actions:
+    doc: Up to three action buttons at the end of the bar, for example a settings or a stop button.
+    max_items: 3
+events:
+  back:
+    doc: Raised when the operator taps the back button, after the back action ran.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid surface color. The default.
+    tonal:
+      doc: Raised surface color.
+    accent:
+      doc: Solid accent color with contrasting text, for a screen that needs attention.
+    text:
+      doc: No surface; the title floats over the background.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px high for small panels.
+      px: 40
+      gap: 6
+      pad: 6
+      icon: 20
+    medium:
+      doc: 56 px high with comfortable touch targets. The default.
+      px: 56
+      gap: 8
+      pad: 10
+      icon: 24
+parts:
+  root:
+    doc: The bar that holds the back button, the title block and the actions.
+    defaults: {background: surface, border_width: 0, radius: none}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      accent: {background: accent}
+      text: {background: transparent}
+  back:
+    doc: The back button showing a left pointing arrow.
+    defaults: {foreground: foreground, background: transparent, text_role: title}
+    variants:
+      accent: {foreground: on_accent}
+  icon:
+    doc: The leading icon next to the title.
+    defaults: {foreground: accent}
+    variants:
+      accent: {foreground: on_accent}
+  titles:
+    doc: Column that holds the title and the subtitle.
+  title:
+    doc: The screen title.
+    defaults: {foreground: foreground, text_role: title}
+    variants:
+      accent: {foreground: on_accent}
+  subtitle:
+    doc: The secondary line under the title.
+    defaults: {foreground: muted, text_role: caption}
+    variants:
+      accent: {foreground: on_accent}
+  actions:
+    doc: The group of trailing buttons.
+a11y:
+  role: region
+  label_required: true
+  keyboard: The back button and the actions are focusable and activate with Enter or Select.
+panels:
+  round: Use align center, no icon and at most one action; a bar at the very top of a circle is narrow, so keep the title under about 16 characters.
+  small: Use size small, leave out the subtitle and keep to one action.
+expand:
+  kind: container
+  part: root
+  layout:
+    direction: row
+    align: center
+    gap: "{{size_gap}}"
+    padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}
+    min_height: "{{size_px}}"
+    shrink: 0
+  children:
+    - kind: button
+      part: back
+      if: "{{show_back}} == true"
+      text: "←"
+      a11y: {label: Back}
+      layout: {shrink: 0}
+      events:
+        activate:
+          - {kind: back}
+          - {emit: back}
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: "{{size_icon}}", height: "{{size_icon}}", shrink: 0}
+    - kind: container
+      part: titles
+      layout: {direction: column, grow: 1, basis: 0, gap: 0, align: "{{align}}"}
+      children:
+        - kind: text
+          part: title
+          text: "{{title}}"
+        - kind: text
+          part: subtitle
+          if: "{{subtitle}} != unset"
+          text: "{{subtitle}}"
+    - kind: container
+      part: actions
+      if: "{{slots.actions.count}} > 0"
+      layout: {direction: row, align: center, gap: "{{size_gap}}", shrink: 0}
+      children:
+        - slot: actions
+example:
+  caption: A bar with a back button and a live subtitle, and a minimal centered bar for a round panel.
+  minimal:
+    id: bar
+    kind: app_bar
+    title: Settings
+    a11y: {label: Settings bar}
+  complete:
+    id: job_bar
+    kind: app_bar
+    title: Benchy
+    icon: icons/printer.png
+    show_back: true
+    variant: tonal
+    size: medium
+    a11y: {label: Job bar}
+    bindings:
+      subtitle: 'unit(session.progress ?? 0, "% done", 0)'
+    actions:
+      - {id: job_pause, kind: button, text: Pause}

@@ -1,0 +1,148 @@
+kind: navigation_rail
+title: Navigation rail
+category: layout
+summary: A column of two to six destinations along the side of a wide panel, with the current one marked.
+description: >-
+  A navigation rail is the side version of the bottom navigation: a narrow column of icon-and-label destinations on
+  the left edge of wide screens. It gives one-tap access to the top-level areas while the whole width stays free for
+  the content. Tapping a destination stores its key in a state key and raises the select event, where you attach
+  the navigate action. An optional header slot on top holds a menu or action button. On narrow or round panels
+  prefer bottom_nav.
+keywords: [side navigation, sidebar, vertical tabs, destinations, menu rail, left bar]
+props:
+  items:
+    type: list<item>
+    required: true
+    max_items: 6
+    doc: The destinations from top to bottom. Each item needs key and text; icon is optional and enabled false greys the destination out.
+  select_key:
+    type: state_key
+    doc: State key that stores the key of the current destination. Use the same key on every screen that shows the rail.
+  initial:
+    type: string
+    default: ""
+    max_length: 40
+    doc: Key of the destination marked before the operator taps anything. Leave it out to mark the first destination.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the current-destination indicator.
+    values: [accent, success, warning, error]
+slots:
+  header:
+    doc: Optional content above the destinations, for example a menu button.
+    max_items: 2
+events:
+  select:
+    doc: Raised after a destination was tapped and its key stored. Attach navigate actions here; read the chosen key from select_key.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid surface column. The default.
+    tonal:
+      doc: Raised surface column.
+    outlined:
+      doc: Transparent column with a thin border.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 56 px wide, icon over a tiny label.
+      px: 56
+      item: 52
+      role: micro
+    medium:
+      doc: 72 px wide; the default.
+      px: 72
+      item: 60
+      role: caption
+state:
+  selected:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{select_key|auto}}"
+    doc: Key of the current destination. The key is seeded with initial, also when you name select_key yourself; a value in your screen's state_defaults wins.
+parts:
+  root:
+    doc: The column that holds the header and all destinations.
+    defaults: {background: surface, border_color: border, border_width: 0, radius: none}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+  header:
+    doc: The group above the destinations.
+  item:
+    doc: One destination cell; it holds the indicator and the button.
+  indicator:
+    doc: The accent bar on the left edge of the current destination. It floats over the cell, so it never shifts the button.
+    defaults: {background: "{{tone}}", radius: none}
+  destination:
+    doc: The button of one destination, with icon and label.
+    defaults: {foreground: foreground, background: transparent, text_role: "{{size_role}}"}
+a11y:
+  role: navigation
+  label_required: true
+  keyboard: Up and Down move between destinations; Enter or Select opens the focused one. A rail taller than its parent scrolls.
+panels:
+  round: Not recommended on round panels because the left edge of a circle is curved; use bottom_nav inside the safe square.
+  small: Use size small on panels 320 px wide, which leaves 264 px for content.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: stretch, width: "{{size_px}}", shrink: 1, min_height: 0, overflow: scroll}
+  children:
+    - kind: container
+      part: header
+      if: "{{slots.header.count}} > 0"
+      layout: {direction: column, align: center, shrink: 0}
+      children:
+        - slot: header
+    - kind: container
+      part: item
+      for: {each: items, as: nav}
+      layout: {direction: row, align: stretch, min_height: "{{size_item}}", shrink: 0}
+      children:
+        - kind: button
+          part: destination
+          text: "{{nav.text}}"
+          asset: "{{nav.icon}}"
+          enabled_when: "({{nav.enabled}}) ?? true"
+          layout: {grow: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{nav.key}}"}
+              - {emit: select}
+        - kind: container
+          part: indicator
+          bindings:
+            visible: "{{state.selected}} == {{nav.key}} || ({{state.selected}} == '' && {{nav.index}} == 0)"
+          layout: {position: absolute, left: 0, top: 0, bottom: 0, width: 3}
+example:
+  caption: A three-destination rail, and a tonal rail with a header button, a shared state key and a disabled destination.
+  minimal:
+    id: rail
+    kind: navigation_rail
+    items:
+      - {key: home, text: Home}
+      - {key: files, text: Files}
+    a11y: {label: Main navigation}
+  complete:
+    id: side_rail
+    kind: navigation_rail
+    select_key: side_rail_current
+    initial: jog
+    variant: tonal
+    size: medium
+    a11y: {label: Main navigation}
+    header:
+      - {id: rail_menu, kind: button, text: Menu}
+    items:
+      - {key: home, text: Home, icon: icons/home.png}
+      - {key: jog, text: Jog, icon: icons/arrows-move.png}
+      - {key: files, text: Files, icon: icons/folder.png}
+      - {key: settings, text: Setup, icon: icons/settings.png, enabled: false}
+    events:
+      select:
+        - {kind: navigate, target: home.yaml}

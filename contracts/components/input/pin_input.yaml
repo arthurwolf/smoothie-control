@@ -1,0 +1,318 @@
+kind: pin_input
+title: PIN input
+category: input
+summary: A code entry with a row of dots and a 3 by 4 digit pad that keeps leading zeros.
+description: >-
+  A PIN input collects a short numeric code such as an unlock code or a job password: a row of cells that fills with
+  stars as digits are typed (or with the digits themselves when reveal is on), a pad with the digits 1 to 9, Clear, 0
+  and Delete, and an OK key that is enabled only when all digits are in. The code is stored as text under the bind key,
+  so leading zeros survive, and every key raises change. OK raises submit; the author compares the code with
+  the expected one in the submit actions. Up to 8 digits are supported, the longest text the Delete logic can rebuild.
+  This is a convenience lock for a shared panel, not strong authentication: the code is held in screen state in the clear.
+  Use a numeric_keypad for numbers that are used in arithmetic and a password_input for text secrets.
+keywords: [pin, passcode, unlock, code entry, otp, digits, lock screen]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Accessible name of the pad, for example "Unlock code". It is never drawn.
+  length:
+    type: integer
+    default: 4
+    min: 3
+    max: 8
+    doc: Number of digits of the code. The cells show this many places and OK is enabled when all are filled.
+  bind:
+    type: state_key
+    doc: State key that stores the typed code as text. Name it to read the code from your actions; the default key is generated from the id.
+  initial:
+    type: string
+    default: ""
+    max_length: 8
+    doc: Code before the operator types anything. Leave it empty for an empty entry.
+  value:
+    type: string
+    bindable: true
+    max_length: 8
+    doc: Controlled code. When it is set or bound the pad builds on this text instead of its own state, so update your source from the change event.
+  reveal:
+    type: boolean
+    default: false
+    doc: When true the cells show the typed digits instead of stars.
+  ok_label:
+    type: string
+    default: OK
+    max_length: 8
+    doc: Text of the key that raises submit.
+  row1:
+    type: list<item>
+    max_items: 5
+    default: [{key: "7", text: "7", value: 7}, {key: "8", text: "8", value: 8}, {key: "9", text: "9", value: 9}]
+    doc: Digit row 1 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+  row2:
+    type: list<item>
+    max_items: 5
+    default: [{key: "4", text: "4", value: 4}, {key: "5", text: "5", value: 5}, {key: "6", text: "6", value: 6}]
+    doc: Digit row 2 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+  row3:
+    type: list<item>
+    max_items: 5
+    default: [{key: "1", text: "1", value: 1}, {key: "2", text: "2", value: 2}, {key: "3", text: "3", value: 3}]
+    doc: Digit row 3 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the OK key.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary controls.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming choice.
+        color: success
+      warning:
+        doc: A choice that needs care.
+        color: warning
+      error:
+        doc: A risky choice.
+        color: error
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true all keys are greyed out and ignore taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Raised keys without a border. The default.
+    tonal:
+      doc: Surface-colored keys with a thin border.
+    outlined:
+      doc: Transparent keys with a thin border.
+sizes:
+  default: small
+  values:
+    small:
+      doc: 34 px high keys; the whole pad is about 220 px high, so it fits a 240 px panel. The default.
+      px: 34
+      role: button
+    medium:
+      doc: 44 px high keys, a comfortable touch target; the pad is about 280 px high, so it needs a tall or desktop screen.
+      px: 44
+      role: button
+    large:
+      doc: 52 px high keys; only for desktop-size screens.
+      px: 52
+      role: button
+events:
+  change:
+    doc: Raised after every key that changed the code. Read the code from the bind key.
+  submit:
+    doc: Raised when the OK key is tapped; it is only enabled while the code has all its digits. Read the code from the bind key.
+state:
+  pin:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The typed code as text. Set it to an empty text from your own actions after a wrong code to start over.
+parts:
+  root:
+    doc: The column that holds the cells and the key rows. It has no look of its own.
+    defaults: {background: transparent}
+  display:
+    doc: The framed line above the keys that holds the cells.
+    defaults: {background: raised, border_width: 0, radius: control}
+  cells:
+    doc: The row of places, one per digit, drawn as stars for typed digits and underscores for empty places.
+    defaults: {foreground: foreground, text_role: metric}
+  row1:
+    doc: The row container of digit row 1. It has no look of its own.
+    defaults: {background: transparent}
+  key1:
+    doc: A digit key of row 1.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  row2:
+    doc: The row container of digit row 2. It has no look of its own.
+    defaults: {background: transparent}
+  key2:
+    doc: A digit key of row 2.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  row3:
+    doc: The row container of digit row 3. It has no look of its own.
+    defaults: {background: transparent}
+  key3:
+    doc: A digit key of row 3.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  row4:
+    doc: The row container with the Clear, zero and Delete keys.
+    defaults: {background: transparent}
+  clear_key:
+    doc: The Clear key that empties the code.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  zero_key:
+    doc: The zero key.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  back_key:
+    doc: The Delete key that removes the last digit.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  ok_key:
+    doc: The OK key that raises submit once all digits are in.
+    defaults: {background: "{{tone_color}}", foreground: on_accent, border_width: 0, radius: control, text_role: button}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Every key is focusable in order. Enter, Select or an encoder click taps the focused key.
+panels:
+  round: The pad is about 220 px wide inside the safe square at size small, which fits the round panel.
+  small: A 320 px wide panel fits the pad at size small; it needs about 220 px of height.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: 3, align: stretch, shrink: 0}
+  children:
+    - kind: container
+      part: display
+      layout: {direction: row, align: center, justify: center, padding: 8, min_height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: text
+          part: cells
+          text: ""
+          bindings:
+            text: "concat(({{length}} > 0 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 0 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 0) : '*') : '_'), ' ') : ''), ({{length}} > 1 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 1 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 1) : '*') : '_'), ' ') : ''), ({{length}} > 2 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 2 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 2) : '*') : '_'), ' ') : ''), ({{length}} > 3 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 3 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 3) : '*') : '_'), ' ') : ''), ({{length}} > 4 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 4 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 4) : '*') : '_'), ' ') : ''), ({{length}} > 5 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 5 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 5) : '*') : '_'), ' ') : ''), ({{length}} > 6 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 6 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 6) : '*') : '_'), ' ') : ''), ({{length}} > 7 ? concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) > 7 ? ({{reveal}} == true ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 7) : '*') : '_'), ' ') : ''))"
+          layout: {shrink: 1}
+    - kind: container
+      part: row1
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key1
+          for: {each: row1, as: opt}
+          text: "{{opt.text}}"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pin.scope}}", key: "{{state.pin.key}}", value: {expr: "len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) < {{length}} ? concat((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), {{opt.text}}) : (({{value}}) ?? ({{state.pin}}) ?? {{initial}})"}}
+              - {emit: change}
+    - kind: container
+      part: row2
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key2
+          for: {each: row2, as: opt}
+          text: "{{opt.text}}"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pin.scope}}", key: "{{state.pin.key}}", value: {expr: "len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) < {{length}} ? concat((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), {{opt.text}}) : (({{value}}) ?? ({{state.pin}}) ?? {{initial}})"}}
+              - {emit: change}
+    - kind: container
+      part: row3
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key3
+          for: {each: row3, as: opt}
+          text: "{{opt.text}}"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pin.scope}}", key: "{{state.pin.key}}", value: {expr: "len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) < {{length}} ? concat((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), {{opt.text}}) : (({{value}}) ?? ({{state.pin}}) ?? {{initial}})"}}
+              - {emit: change}
+    - kind: container
+      part: row4
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: clear_key
+          text: Clr
+          a11y: {label: Clear, role: button}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pin.scope}}", key: "{{state.pin.key}}", value: {expr: "''"}}
+              - {emit: change}
+        - kind: button
+          part: zero_key
+          text: "0"
+          a11y: {label: "0", role: button}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pin.scope}}", key: "{{state.pin.key}}", value: {expr: "len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) < {{length}} ? concat((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), '0') : (({{value}}) ?? ({{state.pin}}) ?? {{initial}})"}}
+              - {emit: change}
+        - kind: button
+          part: back_key
+          text: Del
+          a11y: {label: Delete, role: button}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pin.scope}}", key: "{{state.pin.key}}", value: {expr: "concat((len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) - 1 > 0 ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 0) : ''), (len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) - 1 > 1 ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 1) : ''), (len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) - 1 > 2 ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 2) : ''), (len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) - 1 > 3 ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 3) : ''), (len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) - 1 > 4 ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 4) : ''), (len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) - 1 > 5 ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 5) : ''), (len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) - 1 > 6 ? at((({{value}}) ?? ({{state.pin}}) ?? {{initial}}), 6) : ''))"}}
+              - {emit: change}
+    - kind: button
+      part: ok_key
+      text: "{{ok_label}}"
+      a11y: {label: "{{ok_label}}", role: button}
+      enabled_when: "len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) == {{length}}"
+      layout: {min_height: "{{size_px}}", shrink: 0}
+      events:
+        activate:
+          - {emit: submit}
+example:
+  caption: A plain four-digit lock pad, and a medium success pad for a six-digit code that shows what is typed, starts with two digits and has its own state key.
+  minimal:
+    id: unlock
+    kind: pin_input
+    label: Unlock code
+  complete:
+    id: service_code
+    kind: pin_input
+    label: Service code
+    variant: outlined
+    tone: success
+    size: medium
+    length: 6
+    reveal: true
+    ok_label: Enter
+    bind: service_code_text
+    initial: "12"
+    events:
+      submit:
+        - {kind: set_state, scope: session, key: code_entered, value: true}

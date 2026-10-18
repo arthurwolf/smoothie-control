@@ -1,0 +1,122 @@
+kind: select
+shots:
+  - id: closed_light
+    title: Closed fields with and without a choice
+    caption: The outlined field shows the chosen Normal profile, while the filled field below shows its placeholder because nothing is chosen yet.
+    theme: light
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - id: feed_profile_closed
+        kind: select
+        label: Feed profile
+        variant: outlined
+        placeholder: Pick a profile
+        initial: normal
+        items:
+          - {key: slow, text: Slow}
+          - {key: normal, text: Normal}
+          - {key: fast, text: Fast}
+        a11y: {label: Feed profile}
+      - id: material_closed
+        kind: select
+        label: Material
+        variant: filled
+        placeholder: Pick a material
+        items:
+          - {key: pla, text: PLA}
+          - {key: petg, text: PETG}
+          - {key: abs, text: ABS, enabled: false}
+        a11y: {label: Material}
+  - id: open_bottom_cyberpunk
+    title: Open list pinned to the bottom
+    caption: With placement bottom the option list opens like a sheet near the thumb; the disabled option is greyed and cannot be picked.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 560, shape: rect}
+    content:
+      - id: feed_bottom
+        kind: select
+        label: Feed profile
+        variant: outlined
+        tone: success
+        size: large
+        placement: bottom
+        open: true
+        placeholder: Pick a profile
+        initial: normal
+        items:
+          - {key: slow, text: Slow}
+          - {key: normal, text: Normal}
+          - {key: fast, text: Fast}
+          - {key: turbo, text: Turbo, enabled: false}
+        a11y: {label: Feed profile}
+  - id: open_top_material
+    title: Open list pinned to the top
+    caption: The top placement pins the list under the status area, and the marker uses the warning tone to flag a choice that needs care.
+    theme: material-dark
+    viewport: {width: 420, height: 420, shape: rect}
+    content:
+      - id: nozzle_top
+        kind: select
+        label: Nozzle size
+        variant: plain
+        tone: warning
+        placement: top
+        open: true
+        initial: n04
+        items:
+          - {key: n02, text: "0.2 mm"}
+          - {key: n04, text: "0.4 mm"}
+          - {key: n06, text: "0.6 mm"}
+        a11y: {label: Nozzle size}
+  - id: round_small_center
+    title: Small centred list on a round panel
+    caption: On a round panel the list sits in the middle of the screen, and the small size keeps the field inside the safe square.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 240, shape: round}
+    content:
+      - id: round_speed_select
+        kind: select
+        label: Speed
+        size: small
+        placement: center
+        open: true
+        initial: normal
+        items:
+          - {key: slow, text: Slow}
+          - {key: normal, text: Normal}
+          - {key: fast, text: Fast}
+        a11y: {label: Round speed select}
+  - id: panel_context_portrait
+    title: Select in a portrait settings panel
+    caption: A tap on the filament field opens its list above the neighbouring locked Nozzle field and the Apply button; the heading names the field, so its own label is hidden.
+    theme: light
+    viewport: {width: 340, height: 360, shape: rect}
+    content:
+      - id: settings_panel
+        kind: panel
+        children:
+          - {id: settings_heading, kind: heading, text: Filament}
+          - id: filament_select
+            kind: select
+            label: Filament type
+            show_label: false
+            variant: outlined
+            placeholder: Pick a type
+            initial: petg
+            items:
+              - {key: pla, text: PLA}
+              - {key: petg, text: PETG}
+              - {key: abs, text: ABS}
+            a11y: {label: Filament type}
+          - id: locked_select
+            kind: select
+            label: Nozzle
+            readonly: true
+            variant: filled
+            initial: n04
+            items:
+              - {key: n04, text: "0.4 mm"}
+            a11y: {label: Nozzle (locked)}
+          - {id: apply_button, kind: button, text: Apply, a11y: {label: Apply}}
+    after:
+      - {tap: filament_select}

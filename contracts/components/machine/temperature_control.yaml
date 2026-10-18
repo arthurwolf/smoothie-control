@@ -1,0 +1,303 @@
+kind: temperature_control
+title: Temperature control
+category: machine
+summary: A heater panel with the live reading, a target you adjust with minus and plus, optional presets, and Off and Set buttons.
+description: >-
+  A temperature control lets the operator pick a target for one heater and apply it. The top line shows the name and the
+  live reading, read from the standard path of the chosen source (machine.temperatures.T.value for the hotend, B for the
+  bed, C for the chamber; bind value for a sensor with another name). Under it the operator changes the target with
+  minus and plus in fixed steps, or taps a preset such as the usual PLA temperature. Changing the target only edits the
+  number on the panel; nothing is sent to the machine until the Set button is pressed. Set sends one set_output request
+  with the target in Celsius to the output named by output_id, and Off sends the same request with 0. The target is
+  limited to min_target..max_target. The machine status carries no heater target, so the target lives in the panel
+  state under target_key; read it back from that key to draw the target elsewhere.
+keywords: [temperature, heater, hotend, bed, setpoint, target, preheat, preset, nozzle, thermostat]
+actuates: true
+safety: >-
+  Set switches a heater on to the shown target and a heater can start a fire or burn the operator. Nothing is sent by
+  minus, plus or the presets; only Set sends, so a stray touch on the target never heats. The target is clamped to
+  min_target..max_target, keep max_target below the limit of the heater and its thermistor. Set is disabled while the
+  machine is not connected or the control is disabled. Off always sends 0, the safe direction, and is never disabled by
+  the connection state. Whether the request reaches the heater is decided by the machine service, which also enforces
+  its own ceiling; the panel does not claim the heater is on, it only shows the reading.
+props:
+  value:
+    type: number
+    bindable: true
+    doc: Measured temperature. Leave it out to read the standard path of the chosen source (machine.temperatures.T.value for hotend, B for bed, C for chamber). Bind it for another sensor, for example machine.temperatures.hotend1.value.
+  source:
+    type: enum
+    default: hotend
+    doc: Which standard Smoothieware sensor the reading comes from when value is left out.
+    values:
+      hotend:
+        doc: The extruder temperature, machine.temperatures.T.value. The default.
+      bed:
+        doc: The heated bed temperature, machine.temperatures.B.value.
+      chamber:
+        doc: The heated chamber temperature, machine.temperatures.C.value.
+      custom:
+        doc: No standard path. The reading shows dashes unless value is bound.
+  output_id:
+    type: string
+    default: hotend
+    max_length: 32
+    doc: Identifier of the heater output in the output map of the machine profile; Set and Off send their request to it. It is not the sensor letter of the M105 reply, it is the name your profile gives the heater, so check the profile before relying on the default.
+  label:
+    type: text
+    max_length: 16
+    doc: Short heater name printed in the top line, for example Hotend.
+  target_key:
+    type: state_key
+    doc: State key that holds the target number being edited. Name it to read the target from other widgets, for example a temperature_view bound to it; the default key is generated from the id.
+  initial_target:
+    type: number
+    default: 0
+    min: 0
+    doc: Target shown before the operator changes it, in degrees. 0 means off.
+  step:
+    type: number
+    default: 5
+    min: 1
+    max: 50
+    doc: Degrees added or removed by one touch of plus or minus.
+  min_target:
+    type: number
+    default: 0
+    min: 0
+    doc: Smallest target the panel allows. 0 keeps Off reachable by minus.
+  max_target:
+    type: number
+    default: 260
+    min: 1
+    max: 1000
+    doc: Largest target the panel allows. Keep it below what the heater and its thermistor tolerate; the default suits a typical hotend.
+  presets:
+    type: list<number>
+    max_items: 3
+    doc: Up to three quick targets, for example [200, 230]. A preset button sets the target number and does not send anything. Leave it out for no preset row.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 1
+    doc: Digits printed after the decimal point in the reading.
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether Set and the target buttons are inactive. Off stays available so the operator can always cool a heater.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the Set button.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid surface card.
+    tonal:
+      doc: Raised card that stands out from a plain surface. The default.
+    outlined:
+      doc: Transparent card with a thin border.
+    text:
+      doc: No card; the controls sit directly on the page.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 36 px buttons for dense panels.
+      px: 36
+      role: tiny_button
+      value_role: title
+    medium:
+      doc: 48 px buttons; the default comfortable touch size.
+      px: 48
+      role: button
+      value_role: metric
+events:
+  change:
+    doc: Raised after minus, plus or a preset changed the target number. Nothing was sent to the machine.
+  apply:
+    doc: Raised after the Set button was pressed and the set_output request was sent with the shown target.
+  off:
+    doc: Raised after the Off button was pressed and the set_output request with 0 was sent.
+state:
+  target:
+    scope: screen
+    default: "{{initial_target}}"
+    key: "{{target_key|auto}}"
+    doc: The target in degrees that the panel shows and that Set sends. Write it from your own actions to preset it.
+parts:
+  root:
+    doc: The card that holds the whole control.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  head:
+    doc: The top line with the name, the reading and the unit.
+  reading:
+    doc: The group with the reading and its unit.
+  label:
+    doc: The heater name.
+    defaults: {foreground: muted, text_role: label}
+  value:
+    doc: The measured temperature, or two dashes while it is unknown.
+    defaults: {foreground: foreground, text_role: "{{size_value_role}}"}
+  unit:
+    doc: The Celsius symbol after the reading.
+    defaults: {foreground: muted, text_role: label}
+  target_row:
+    doc: The row with minus, the target and plus.
+  minus:
+    doc: The button that lowers the target by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  plus:
+    doc: The button that raises the target by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  target:
+    doc: The target number printed between minus and plus.
+    defaults: {foreground: accent, text_role: "{{size_value_role}}"}
+  preset_row:
+    doc: The row that holds the preset buttons.
+  preset:
+    doc: One preset button; its text is the preset temperature.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  action_row:
+    doc: The row with Off and Set.
+  off:
+    doc: The Off button; it sends 0 to the heater.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  set:
+    doc: The Set button; it sends the shown target to the heater.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+panels:
+  round: Place it in the safe square with size medium; the preset row is the widest line, so use at most two presets on a round panel.
+  small: Use size small on a 320x240 panel and leave the presets out so the card fits beside a reading.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, align: stretch, shrink: 0}
+  a11y: {role: group}
+  children:
+    - kind: container
+      part: head
+      layout: {direction: row, align: end, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: label
+          if: "{{label}} != unset"
+          text: "{{label}}"
+        - kind: container
+          part: reading
+          layout: {direction: row, align: end, gap: 2}
+          children:
+            - kind: text
+              part: value
+              text: "--"
+              bindings:
+                text: "fmt({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'"
+            - kind: text
+              part: unit
+              text: "°C"
+    - kind: container
+      part: target_row
+      layout: {direction: row, align: center, gap: 6, justify: space_between}
+      children:
+        - kind: button
+          part: minus
+          text: "-"
+          a11y: {label: Lower the target}
+          layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+          enabled_when: "{{disabled}} == false"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.target.scope}}", key: "{{state.target.key}}", value: {expr: "clamp({{state.target}} - {{step}}, {{min_target}}, {{max_target}})"}}
+              - {emit: change}
+        - kind: text
+          part: target
+          text: "0"
+          layout: {grow: 1}
+          bindings:
+            text: "concat(fmt({{state.target}}, 0), '°C')"
+        - kind: button
+          part: plus
+          text: "+"
+          a11y: {label: Raise the target}
+          layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+          enabled_when: "{{disabled}} == false"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.target.scope}}", key: "{{state.target.key}}", value: {expr: "clamp({{state.target}} + {{step}}, {{min_target}}, {{max_target}})"}}
+              - {emit: change}
+    - kind: container
+      part: preset_row
+      if: "{{presets}} != unset"
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: preset
+          for: {each: presets, as: p}
+          text: "{{p}}°C"
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.target.scope}}", key: "{{state.target.key}}", value: {expr: "clamp({{p}}, {{min_target}}, {{max_target}})"}}
+              - {emit: change}
+    - kind: container
+      part: action_row
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: off
+          text: Off
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.target.scope}}", key: "{{state.target.key}}", value: 0}
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: 0, unit: celsius}}
+              - {emit: off}
+        - kind: button
+          part: set
+          text: Set
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "{{state.target}}"}, unit: celsius}}
+              - {emit: apply}
+example:
+  caption: A hotend control with the defaults, and a bed control with presets, a bound reading and a custom output name.
+  minimal:
+    id: hotend_ctl
+    kind: temperature_control
+    label: Hotend
+    a11y: {label: Hotend temperature control}
+  complete:
+    id: bed_ctl
+    kind: temperature_control
+    source: bed
+    output_id: bed
+    label: Bed
+    target_key: bed_target
+    initial_target: 60
+    step: 5
+    min_target: 0
+    max_target: 110
+    presets: [60, 100]
+    decimals: 1
+    variant: outlined
+    size: medium
+    tone: success
+    a11y: {label: Bed temperature control}
+    events:
+      apply:
+        - {kind: set_state, scope: session, key: bed_applied, value: true}

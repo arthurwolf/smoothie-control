@@ -1,0 +1,71 @@
+# Component lab, machine batch C: the alarm banner and the paged macro grid of the machine category, composed into one scrolling screen.
+# Both widgets are the complete example of their registry entry. The banner is bound to always show here (session.limit_hit defaults to true) so that it can be tried without a machine in alarm.
+# Clear sends its unlock command ($X) only after Confirm, and a macro marked confirm only runs on a second tap; nothing here sends a machine request by itself.
+schema_version: "0.1"
+id: machine_c_lab
+initial_focus: lab_macros.tap_console.0
+root:
+  id: root
+  kind: container
+  layout: {direction: column, gap: 8, padding: 8, overflow: scroll}
+  children:
+    - id: lab_alarm
+      kind: alarm_banner
+      label: Limit alarm
+      severity: limit
+      variant: outlined
+      size: small
+      always_visible: true
+      clear_label: Unlock
+      clear_command: "$X"
+      expanded_key: limit_details_open
+      bindings:
+        active: "session.limit_hit ?? true"
+        title: "session.limit_title ?? 'HARD LIMIT'"
+        code: "session.limit_code ?? 'ALARM:1'"
+        message: "session.limit_message ?? 'X max switch tripped'"
+        details: "session.limit_details ?? 'Hit while jogging X+'"
+        hint: "session.limit_hint ?? 'Move away, then unlock'"
+      events:
+        cleared:
+          - {kind: set_state, scope: session, key: limit_cleared, value: true}
+        details_toggled:
+          - {kind: set_state, scope: session, key: limit_details_seen, value: true}
+    - id: lab_alarm_live
+      kind: alarm_banner
+      label: Machine alarm
+      always_visible: true
+    - id: lab_macros
+      kind: macro_grid
+      label: Shop macros
+      columns: four
+      rows: two
+      size: small
+      last_key: macro_last
+      items:
+        - {key: home, text: Home, value: G28, color: accent, icon: icons/home.png}
+        - {key: probe, text: Probe Z, value: G30, color: success}
+        - {key: park, text: Park, value: G0 X0 Y0, color: warning, confirm: true}
+        - {key: cool, text: Cool, value: M104 S0}
+        - {key: off, text: Motors off, value: M84, color: error, confirm: true}
+        - {key: level, text: Level, plugin: bed_level, entry: start, color: accent}
+        - {key: note, text: Note, enabled: false, value: M117 Hello}
+        - {key: mark, text: Mark}
+        - {key: light, text: Light, value: M106 S255}
+        - {key: fan, text: Fan off, value: M107}
+      events:
+        pressed:
+          - {kind: set_state, scope: session, key: macro_pressed, value: true}
+        armed:
+          - {kind: set_state, scope: session, key: macro_armed, value: true}
+    - id: lab_macros_outlined
+      kind: macro_grid
+      label: Quick moves
+      variant: outlined
+      columns: three
+      rows: one
+      items:
+        - {key: x_home, text: Home X, value: G28 X, color: accent}
+        - {key: y_home, text: Home Y, value: G28 Y, color: accent}
+        - {key: z_home, text: Home Z, value: G28 Z, color: accent}
+        - {key: all_home, text: Home all, value: G28, confirm: true, color: warning}

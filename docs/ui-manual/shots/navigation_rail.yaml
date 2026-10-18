@@ -1,0 +1,78 @@
+kind: navigation_rail
+shots:
+  - id: variants_light
+    title: Filled, tonal and outlined rails
+    caption: The three variants differ only in the surface of the column; the current destination carries the same accent bar in each.
+    theme: light
+    viewport: {width: 420, height: 260}
+    container: {direction: row, align: stretch, gap: 12, padding: 8}
+    content:
+      - {id: rail_filled, kind: navigation_rail, variant: filled, initial: home, a11y: {label: Filled rail}, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}]}
+      - {id: rail_tonal, kind: navigation_rail, variant: tonal, initial: jog, a11y: {label: Tonal rail}, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}]}
+      - {id: rail_outlined, kind: navigation_rail, variant: outlined, initial: files, a11y: {label: Outlined rail}, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}]}
+  - id: current_dark
+    title: Current destination on the cyberpunk theme
+    caption: The indicator takes the tone color, and a disabled destination is greyed out so the operator cannot open it.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 320}
+    container: {direction: row, align: stretch, gap: 12, padding: 8}
+    content:
+      - id: rail_dark
+        kind: navigation_rail
+        select_key: rail_dark_current
+        initial: jog
+        tone: success
+        variant: tonal
+        a11y: {label: Main navigation}
+        items:
+          - {key: home, text: Home}
+          - {key: jog, text: Jog}
+          - {key: files, text: Files}
+          - {key: setup, text: Setup, enabled: false}
+  - id: small_portrait
+    title: Small rail with a header button
+    caption: On a 320 px wide panel the small rail leaves room for content, and the header button sits above the destinations.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 380}
+    container: {direction: row, align: stretch, gap: 8, padding: 6}
+    content:
+      - id: rail_small
+        kind: navigation_rail
+        size: small
+        initial: home
+        a11y: {label: Small navigation}
+        header: [{id: rail_menu_small, kind: button, text: Menu}]
+        items:
+          - {key: home, text: Home}
+          - {key: jog, text: Jog}
+          - {key: files, text: Files}
+          - {key: console, text: Console}
+      - id: small_content
+        kind: panel
+        layout: {grow: 1, shrink: 1}
+        children:
+          - {id: small_content_heading, kind: heading, text: Home}
+          - {id: small_content_status, kind: label, text: "Machine idle", role: body}
+  - id: panel_context
+    title: Rail beside a jog panel
+    caption: The rail sits at the left edge of a wide panel, with the jog controls filling the rest of the width.
+    theme: material-dark
+    viewport: {width: 420, height: 300}
+    container: {direction: row, align: stretch, gap: 12, padding: 8}
+    content:
+      - id: panel_rail
+        kind: navigation_rail
+        initial: jog
+        variant: filled
+        a11y: {label: Main navigation}
+        items:
+          - {key: home, text: Home}
+          - {key: jog, text: Jog}
+          - {key: files, text: Files}
+      - id: jog_panel
+        kind: panel
+        layout: {grow: 1, shrink: 1}
+        children:
+          - {id: jog_heading, kind: heading, text: Jog}
+          - {id: jog_step, kind: label, text: "Step 10 mm", role: body}
+          - {id: jog_button, kind: button, text: Home all axes}

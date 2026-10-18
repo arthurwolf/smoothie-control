@@ -1,0 +1,70 @@
+kind: status_bar
+shots:
+  - id: variants
+    title: Filled, tonal and text variants
+    caption: The filled strip has a solid surface, the tonal strip a raised one, and the text variant lets the indicators float over the background.
+    theme: light
+    viewport: {width: 420, height: 180, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: bar_filled, kind: status_bar, variant: filled, text: "Idle", start: [{id: f_start, kind: label, text: "USB"}], end: [{id: f_end, kind: label, text: "SD"}], a11y: {label: Filled status bar}}
+      - {id: bar_tonal, kind: status_bar, variant: tonal, text: "Idle", start: [{id: t_start, kind: label, text: "USB"}], end: [{id: t_end, kind: label, text: "SD"}], a11y: {label: Tonal status bar}}
+      - {id: bar_text, kind: status_bar, variant: text, text: "Idle", start: [{id: x_start, kind: label, text: "USB"}], end: [{id: x_end, kind: label, text: "SD"}], a11y: {label: Text status bar}}
+  - id: tones_desktop
+    title: Medium strip on a desktop panel with a warning tone
+    caption: The medium size is 30 pixels high with larger text for desktop sizes, and the warning tone colors the middle text when the door is open.
+    theme: blueprint-dark
+    viewport: {width: 700, height: 120, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: desk_bar, kind: status_bar, size: medium, text: "Door open: spindle held", tone: warning, start: [{id: d_conn, kind: label, text: "Connected"}], end: [{id: d_sd, kind: label, text: "SD ready"}, {id: d_wifi, kind: label, text: "Wi-Fi"}], a11y: {label: Desktop status bar}}
+      - {id: desk_note, kind: label, text: "Warning tone: check the door before resuming the job.", layout: {shrink: 0}}
+  - id: round_top
+    title: Status strip on a round panel
+    caption: On a round panel the strip uses the small size and stays inside the safe circle, with the middle text centered.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 320, shape: round}
+    container: {direction: column, padding: 12, gap: 14, justify: center}
+    content:
+      - {id: round_bar, kind: status_bar, size: small, variant: tonal, text: "Ready", start: [{id: r_link, kind: label, text: "Link"}], end: [{id: r_batt, kind: label, text: "100"}], a11y: {label: Round status bar}}
+  - id: panel_context
+    title: Status strip above a spindle panel
+    caption: The strip sits at the top of a machine panel, with the connection on the start and the card and network state on the end, above a small spindle readout.
+    theme: material-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    container: {direction: column, padding: 8, gap: 10}
+    content:
+      - {id: panel_bar, kind: status_bar, size: small, text: "Running", tone: success, start: [{id: p_conn, kind: label, text: "Connected"}], end: [{id: p_sd, kind: label, text: "SD"}, {id: p_net, kind: label, text: "Wi-Fi"}], a11y: {label: Panel status bar}}
+      - {id: panel_tach, kind: spindle_gauge, size: small, label: Spindle, rpm: 18000, max_rpm: 24000, load: 52, direction: CW, a11y: {label: Spindle speed beside status}}
+  - id: live_state_card
+    title: Live text driven by a card button
+    caption: The strip text is bound to a screen value, so pressing Start inside the card below changes the strip from Idle to Running while the progress bar fills.
+    theme: light
+    viewport: {width: 440, height: 300, shape: rect}
+    state_defaults: {machine_text: Idle}
+    content:
+      - {id: live_bar, kind: status_bar, variant: tonal, bindings: {text: "screen.machine_text ?? \"Idle\""}, start: [{id: live_link, kind: label, text: USB}], end: [{id: live_sd, kind: label, text: SD}], a11y: {label: Live machine status}}
+      - id: live_card
+        kind: card
+        title: Job
+        subtitle: engrave_logo.gcode
+        variant: outlined
+        padding: medium
+        children:
+          - {id: live_head, kind: heading, text: Engraving}
+          - {id: live_prog, kind: progress, value: 0.6, a11y: {label: Job progress}}
+        actions:
+          - {id: live_start, kind: button, text: Start, events: {activate: [{kind: set_state, scope: screen, key: machine_text, value: Running}]}}
+    after:
+      - {tap: live_start}
+  - id: toolbar_toggles
+    title: Status strip over a toolbar with toggles
+    caption: An error-toned strip leads a panel of toggles and a button toolbar, showing how the strip stays a thin summary while the controls below do the work.
+    theme: cyberpunk-dark
+    viewport: {width: 460, height: 280, shape: rect}
+    content:
+      - {id: tb_bar, kind: status_bar, size: medium, variant: filled, text: "Alarm: limit hit", tone: error, start: [{id: tb_conn, kind: label, text: Connected}], end: [{id: tb_sd, kind: label, text: SD}, {id: tb_bat, kind: label, text: "87 %"}], a11y: {label: Alarm status bar}}
+      - {id: tb_head, kind: heading, text: Machine setup}
+      - {id: tb_coolant, kind: switch, label: Coolant}
+      - {id: tb_light, kind: switch, label: Work light}
+      - {id: tb_group, kind: button_group, label: Actions, variant: filled, size: small, items: [{key: home, text: Home}, {key: unlock, text: Unlock}, {key: reset, text: Reset}]}

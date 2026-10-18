@@ -1,0 +1,78 @@
+kind: section
+shots:
+  - id: plain_light
+    title: Section with a subtitle and rule
+    caption: The title and the grey subtitle sit above a thin rule, and the children are spaced by the medium gap.
+    theme: light
+    viewport: {width: 340, height: 220, shape: rect}
+    content:
+      - id: axes_section
+        kind: section
+        title: Axes
+        subtitle: 3 of 4 axes homed
+        children:
+          - {id: x_label, kind: label, text: X axis at 0.00 mm}
+          - {id: y_label, kind: label, text: Y axis at 12.50 mm}
+          - {id: z_label, kind: label, text: Z axis at 5.00 mm}
+          - {id: a_label, kind: label, text: A axis not homed}
+  - id: collapsed_dark
+    title: Collapsible section, collapsed
+    caption: Collapsed hides the children and shows the toggle; the second section starts open with a large gap for a desktop size.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 320, shape: rect}
+    content:
+      - id: fan_section
+        kind: section
+        title: Fans
+        collapsible: true
+        collapsed: true
+        children:
+          - {id: part_fan_label, kind: label, text: Part fan 0 percent}
+      - id: temps_section
+        kind: section
+        title: Temperatures
+        collapsible: true
+        gap: large
+        children:
+          - {id: nozzle_label, kind: label, text: Nozzle 24 degrees C}
+          - {id: bed_label, kind: label, text: Bed 23 degrees C}
+  - id: round_small_gap
+    title: Small gap on a round panel
+    caption: On a round panel the small gap and no rule keep the heading and content inside the safe square.
+    theme: material-dark
+    viewport: {width: 260, height: 260, shape: round}
+    content:
+      - id: round_section
+        kind: section
+        title: Homing
+        subtitle: Ready
+        gap: small
+        rule: false
+        children:
+          - {id: round_home_label, kind: label, text: Home all axes}
+  - id: panel_context
+    title: Sections inside a machine panel
+    caption: Two sections in a portrait panel group related controls, with the live summary bound as the subtitle of the first section.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 620, shape: rect}
+    state_defaults:
+      homing_summary: 3 of 4
+    content:
+      - id: control_panel
+        kind: panel
+        children:
+          - {id: control_heading, kind: heading, text: Machine}
+          - id: homing_section
+            kind: section
+            title: Homing
+            bindings: {subtitle: "session.homing ?? '3 of 4 axes homed'"}
+            children:
+              - {id: z_home_label, kind: label, text: Z not homed}
+              - {id: power_switch, kind: switch, label: Steppers on}
+          - id: display_section
+            kind: section
+            title: Display
+            subtitle: Brightness 80 percent
+            gap: small
+            children:
+              - {id: theme_label, kind: label, text: Theme Blueprint}

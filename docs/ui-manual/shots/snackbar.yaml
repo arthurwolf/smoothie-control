@@ -1,0 +1,39 @@
+kind: snackbar
+shots:
+  - id: undo_light
+    title: Message with a text action
+    caption: The neutral snackbar floats over the bottom edge with an Undo action at its end; the content above keeps its layout.
+    theme: light
+    viewport: {width: 420, height: 240}
+    content:
+      - {id: feed_text, kind: label, text: Feed rate set to 120 %, layout: {shrink: 0}}
+      - {id: undo_bar, kind: snackbar, text: Feed rate changed, action_text: Undo, a11y: {label: Feed change message}}
+  - id: saved_after_tap_cyberpunk
+    title: Shown after a Save tap
+    caption: The bar starts hidden; the Save button sets the screen flag, and after the tap the success message slides up from the bottom edge.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260}
+    content:
+      - {id: save_button, kind: button, text: Save probe, layout: {height: 48}, a11y: {label: Save probe}, events: {activate: [{kind: set_state, scope: screen, key: saved_open, value: true}]}}
+      - {id: saved_bar, kind: snackbar, text: Probe saved, tone: success, variant: tonal, closable: true, bindings: {open: "screen.saved_open ?? false"}, a11y: {label: Probe saved message}}
+    after:
+      - {tap: save_button}
+      - {wait_ms: 300}
+  - id: error_round_material
+    title: Error with a retry action on a round panel
+    caption: The error tone colors the text and icon, and the message wraps to the chord of the round display while the Retry action stays reachable.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: probe_label, kind: label, text: Probe idle, layout: {shrink: 0}}
+      - {id: error_bar, kind: snackbar, text: Probe failed, action_text: Retry, tone: error, variant: outlined, a11y: {label: Probe failed message}}
+  - id: job_paused_portrait
+    title: Warning on a tall job panel
+    caption: The warning bar sits over the job list at the bottom edge, and the list above keeps its rows so the operator can still read the layer count.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 520}
+    content:
+      - {id: job_heading, kind: heading, text: Job, layout: {shrink: 0}}
+      - {id: job_layer, kind: label, text: Layer 42 of 140, layout: {shrink: 0}}
+      - {id: job_time, kind: label, text: Elapsed 00:38:12, layout: {shrink: 0}}
+      - {id: paused_bar, kind: snackbar, text: Job paused by a door switch, tone: warning, variant: filled, closable: true, duration_ms: 5000, shown_key: paused_at, a11y: {label: Job paused message}}

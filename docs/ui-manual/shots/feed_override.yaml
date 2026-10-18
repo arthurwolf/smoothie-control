@@ -1,0 +1,66 @@
+kind: feed_override
+shots:
+  - id: tonal_light
+    title: Default tonal card at 100 percent
+    caption: The default tonal card shows the feed at the reference mark, with the minus, Reset and plus buttons under the bar.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - {id: feed_default, kind: feed_override, label: Feed, initial: 100, a11y: {label: Feed override}}
+  - id: outlined_cyber_fast
+    title: Feed raised above the programmed speed
+    caption: At 140 percent the bar fills past its reference tick, so the operator can see at a glance that the machine is running faster than the program says.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 190, shape: rect}
+    content:
+      - {id: feed_fast, kind: feed_override, variant: outlined, label: Feed, initial: 140, min: 50, max: 200, step: 5, a11y: {label: Feed override fast}}
+  - id: text_small_blueprint
+    title: Bar only in the small size
+    caption: With the text variant and show_buttons off, the small bar is changed only by touch or encoder, which suits a dense panel with little space.
+    theme: blueprint-dark
+    viewport: {width: 340, height: 130, shape: rect}
+    content:
+      - {id: feed_bar, kind: feed_override, variant: text, size: small, show_buttons: false, label: Feed, initial: 60, tone: warning, a11y: {label: Feed bar}}
+  - id: job_panel_material
+    title: Beside job controls on a portrait panel
+    caption: In a job panel the feed override sits under the job name, with its commit send turned off because the job controls send the command themselves.
+    theme: material-dark
+    viewport: {width: 320, height: 340, shape: rect}
+    content:
+      - {id: job_name, kind: text, text: part_bracket.gcode, layout: {shrink: 0}, wrap: none}
+      - {id: panel_feed, kind: feed_override, variant: filled, label: Feed, initial: 100, send: false, tone: success, a11y: {label: Job feed override}}
+    after:
+      - {focus: panel_feed}
+      - {adjust: 1}
+  - id: job_card_context
+    title: Inside a job card with progress and a switch
+    caption: A card groups the job heading, a progress bar and an Adaptive switch with the feed override, and an encoder step raises the feed from 100 to 105 percent.
+    theme: light
+    viewport: {width: 420, height: 380, shape: rect}
+    state_defaults:
+      feed_ctx: 100
+    content:
+      - id: job_card
+        kind: card
+        title: Running job
+        subtitle: part_bracket.gcode
+        variant: outlined
+        padding: medium
+        children:
+          - {id: job_progress, kind: progress, value: 0.62, a11y: {label: Job progress}}
+          - {id: job_adaptive, kind: switch, label: Adaptive feed}
+          - {id: job_feed, kind: feed_override, value_key: feed_ctx, initial: 100, label: Feed, a11y: {label: Job feed}}
+    after:
+      - {focus: job_feed}
+      - {adjust: 1}
+  - id: round_filled_toolbar
+    title: Round panel with a heading and a divider
+    caption: On a round display the filled card sits under a heading, at 80 percent with a narrower range of 20 to 120 percent.
+    theme: material-dark
+    viewport: {width: 360, height: 360, shape: round}
+    state_defaults:
+      feed_round: 80
+    content:
+      - {id: round_head, kind: heading, text: Cut speed, level: h2}
+      - {id: round_div, kind: divider}
+      - {id: round_feed, kind: feed_override, value_key: feed_round, initial: 100, variant: filled, size: small, min: 20, max: 120, step: 10, tone: error, label: Feed, a11y: {label: Round feed}}

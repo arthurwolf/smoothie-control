@@ -1,0 +1,444 @@
+kind: tag_input
+title: Tag input
+category: input
+summary: A row of removable tag pills plus a text field that adds a new tag on Enter, for up to six tags.
+description: >-
+  A tag input collects a short list of labels such as material names, file filters or job keywords. The existing tags
+  are drawn as pills with a small x key that removes them; the entry field below adds the typed text as a new tag when
+  the operator presses Enter (or clicks the encoder). Tags fill six fixed places in order; removing a tag frees its place
+  and the next new tag takes the first free place. Empty entries, duplicates and entries beyond max_tags are ignored.
+  The entry field keeps its text after adding, because screen actions cannot clear a text field: the operator types
+  over it to add the next tag. Each tag is stored under its own state key (the bind key plus an underscore and its place
+  number, for example tags_1) and the bind key itself holds all tags joined by commas. Use a chip for a single
+  display-only label, a listbox to choose from a fixed set and a search_input for one line of free text.
+keywords: [tags, chips, labels, keywords, multi value, token field, filter list]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the field, for example "Materials". It is drawn above the pills when show_label is on and always names the field for assistive output.
+  placeholder:
+    type: string
+    default: Add a tag
+    max_length: 40
+    doc: Hint shown in the entry field while it is empty.
+  bind:
+    type: state_key
+    doc: Base state key. The bind key holds all tags joined by commas; each place also has its own key made of the bind key, an underscore and the place number. The default key is generated from the id.
+  max_tags:
+    type: integer
+    default: 4
+    min: 1
+    max: 6
+    doc: Most tags that can be held. Further entries are ignored.
+  max_length:
+    type: integer
+    default: 16
+    min: 1
+    max: 24
+    doc: Most characters of one tag that the entry field accepts.
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the label is drawn above the pills.
+  tag1:
+    type: string
+    default: ""
+    max_length: 24
+    doc: Starting tag number 1. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+  tag2:
+    type: string
+    default: ""
+    max_length: 24
+    doc: Starting tag number 2. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+  tag3:
+    type: string
+    default: ""
+    max_length: 24
+    doc: Starting tag number 3. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+  tag4:
+    type: string
+    default: ""
+    max_length: 24
+    doc: Starting tag number 4. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+  tag5:
+    type: string
+    default: ""
+    max_length: 24
+    doc: Starting tag number 5. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+  tag6:
+    type: string
+    default: ""
+    max_length: 24
+    doc: Starting tag number 6. Leave it empty for no tag in this place. Tags fill the places in order, so give them without gaps.
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the pills are shown without x keys and the entry field is hidden. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the pills and the entry field are greyed out and ignore taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Raised entry field without a border. The default.
+    outlined:
+      doc: Transparent entry field with a thin border.
+    plain:
+      doc: Transparent entry field without a border.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high entry field; for dense panels. Smaller than the usual touch target.
+      px: 32
+    medium:
+      doc: 44 px high entry field; a comfortable touch target. The default.
+      px: 44
+    large:
+      doc: 56 px high entry field; for primary entries on wide or round panels.
+      px: 56
+events:
+  change:
+    doc: Raised after the tags may have changed, that is after an entry was committed or an x key was tapped. Read the tags from the bind key.
+  add:
+    doc: Raised after the entry text was committed with Enter or the encoder. The tag was added unless the text was empty, a duplicate, or the list was full; compare the bind key if that matters.
+  remove:
+    doc: Raised after the x key of a tag was tapped and the tag was removed.
+state:
+  joined:
+    scope: screen
+    default: ""
+    key: "{{bind|auto}}"
+    doc: All tags joined by commas, with a comma after each tag. It is rebuilt after every add or remove; do not set it, change the place keys instead.
+  s1:
+    scope: screen
+    default: "{{tag1}}"
+    key: "{{bind|auto}}_1"
+    doc: Text of tag place 1, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 1.
+  s2:
+    scope: screen
+    default: "{{tag2}}"
+    key: "{{bind|auto}}_2"
+    doc: Text of tag place 2, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 2.
+  s3:
+    scope: screen
+    default: "{{tag3}}"
+    key: "{{bind|auto}}_3"
+    doc: Text of tag place 3, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 3.
+  s4:
+    scope: screen
+    default: "{{tag4}}"
+    key: "{{bind|auto}}_4"
+    doc: Text of tag place 4, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 4.
+  s5:
+    scope: screen
+    default: "{{tag5}}"
+    key: "{{bind|auto}}_5"
+    doc: Text of tag place 5, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 5.
+  s6:
+    scope: screen
+    default: "{{tag6}}"
+    key: "{{bind|auto}}_6"
+    doc: Text of tag place 6, or an empty text when the place is free. Read it from your actions through the key bind plus an underscore and 6.
+  draft:
+    scope: screen
+    default: ""
+    key: "draft_{{id}}.entry"
+    doc: Mirror of the entry text that the runtime writes when the operator presses Enter. Do not set it.
+parts:
+  root:
+    doc: The column that holds the label, the pills and the entry field. It has no look of its own.
+    defaults: {background: transparent}
+  label:
+    doc: The name of the field above the pills.
+    defaults: {foreground: muted, text_role: label}
+  pills:
+    doc: The wrapping row that holds the tag pills. It has no look of its own.
+    defaults: {background: transparent}
+  chip1:
+    doc: The pill of tag place 1; it is only drawn while the place holds a tag.
+    defaults: {background: raised, border_color: border, border_width: thin, radius: 999}
+  chip_text1:
+    doc: The text of tag place 1.
+    defaults: {foreground: foreground, text_role: label}
+  remove_key1:
+    doc: The small x key inside the pill of tag place 1 that removes the tag.
+    defaults: {background: transparent, foreground: muted, border_width: 0, text_role: label}
+  chip2:
+    doc: The pill of tag place 2; it is only drawn while the place holds a tag.
+    defaults: {background: raised, border_color: border, border_width: thin, radius: 999}
+  chip_text2:
+    doc: The text of tag place 2.
+    defaults: {foreground: foreground, text_role: label}
+  remove_key2:
+    doc: The small x key inside the pill of tag place 2 that removes the tag.
+    defaults: {background: transparent, foreground: muted, border_width: 0, text_role: label}
+  chip3:
+    doc: The pill of tag place 3; it is only drawn while the place holds a tag.
+    defaults: {background: raised, border_color: border, border_width: thin, radius: 999}
+  chip_text3:
+    doc: The text of tag place 3.
+    defaults: {foreground: foreground, text_role: label}
+  remove_key3:
+    doc: The small x key inside the pill of tag place 3 that removes the tag.
+    defaults: {background: transparent, foreground: muted, border_width: 0, text_role: label}
+  chip4:
+    doc: The pill of tag place 4; it is only drawn while the place holds a tag.
+    defaults: {background: raised, border_color: border, border_width: thin, radius: 999}
+  chip_text4:
+    doc: The text of tag place 4.
+    defaults: {foreground: foreground, text_role: label}
+  remove_key4:
+    doc: The small x key inside the pill of tag place 4 that removes the tag.
+    defaults: {background: transparent, foreground: muted, border_width: 0, text_role: label}
+  chip5:
+    doc: The pill of tag place 5; it is only drawn while the place holds a tag.
+    defaults: {background: raised, border_color: border, border_width: thin, radius: 999}
+  chip_text5:
+    doc: The text of tag place 5.
+    defaults: {foreground: foreground, text_role: label}
+  remove_key5:
+    doc: The small x key inside the pill of tag place 5 that removes the tag.
+    defaults: {background: transparent, foreground: muted, border_width: 0, text_role: label}
+  chip6:
+    doc: The pill of tag place 6; it is only drawn while the place holds a tag.
+    defaults: {background: raised, border_color: border, border_width: thin, radius: 999}
+  chip_text6:
+    doc: The text of tag place 6.
+    defaults: {foreground: foreground, text_role: label}
+  remove_key6:
+    doc: The small x key inside the pill of tag place 6 that removes the tag.
+    defaults: {background: transparent, foreground: muted, border_width: 0, text_role: label}
+  field:
+    doc: The box around the entry field. Its look changes with the variant.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: border, border_width: thin}
+      plain: {background: transparent, border_width: 0}
+  entry:
+    doc: The text field in which the next tag is typed.
+    defaults: {foreground: foreground, text_role: body}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Every x key and the entry field are focusable. Enter or an encoder click on the entry adds the typed tag; Enter or Select on an x key removes that tag.
+panels:
+  round: Keep max_tags at 4 or fewer (the default) so the pills wrap into two short lines inside the safe circle.
+  small: The pills wrap onto further lines; with six tags of 8 characters they take about 2 lines on a 320 px panel.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: 6, align: stretch, shrink: 0}
+  children:
+    - kind: text
+      part: label
+      if: "{{show_label}} == true"
+      text: "{{label}}"
+      layout: {shrink: 0}
+    - kind: container
+      part: pills
+      layout: {direction: row, wrap: true, gap: 4, align: center, shrink: 0}
+      children:
+        - kind: container
+          part: chip1
+          layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+          bindings:
+            visible: "len((({{state.s1}}) ?? {{tag1}})) > 0"
+          children:
+            - kind: text
+              part: chip_text1
+              text: ""
+              bindings:
+                text: "(({{state.s1}}) ?? {{tag1}})"
+              layout: {shrink: 1}
+            - kind: button
+              part: remove_key1
+              if: "{{readonly}} == false"
+              text: x
+              a11y: {label: "Remove tag 1", role: button}
+              layout: {shrink: 0, min_width: 24, min_height: 24}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.s1.scope}}", key: "{{state.s1.key}}", value: {expr: "''"}}
+                  - {kind: set_state, scope: "{{state.joined.scope}}", key: "{{state.joined.key}}", value: {expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"}}
+                  - {emit: change}
+                  - {emit: remove}
+        - kind: container
+          part: chip2
+          layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+          bindings:
+            visible: "len((({{state.s2}}) ?? {{tag2}})) > 0"
+          children:
+            - kind: text
+              part: chip_text2
+              text: ""
+              bindings:
+                text: "(({{state.s2}}) ?? {{tag2}})"
+              layout: {shrink: 1}
+            - kind: button
+              part: remove_key2
+              if: "{{readonly}} == false"
+              text: x
+              a11y: {label: "Remove tag 2", role: button}
+              layout: {shrink: 0, min_width: 24, min_height: 24}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.s2.scope}}", key: "{{state.s2.key}}", value: {expr: "''"}}
+                  - {kind: set_state, scope: "{{state.joined.scope}}", key: "{{state.joined.key}}", value: {expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"}}
+                  - {emit: change}
+                  - {emit: remove}
+        - kind: container
+          part: chip3
+          layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+          bindings:
+            visible: "len((({{state.s3}}) ?? {{tag3}})) > 0"
+          children:
+            - kind: text
+              part: chip_text3
+              text: ""
+              bindings:
+                text: "(({{state.s3}}) ?? {{tag3}})"
+              layout: {shrink: 1}
+            - kind: button
+              part: remove_key3
+              if: "{{readonly}} == false"
+              text: x
+              a11y: {label: "Remove tag 3", role: button}
+              layout: {shrink: 0, min_width: 24, min_height: 24}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.s3.scope}}", key: "{{state.s3.key}}", value: {expr: "''"}}
+                  - {kind: set_state, scope: "{{state.joined.scope}}", key: "{{state.joined.key}}", value: {expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"}}
+                  - {emit: change}
+                  - {emit: remove}
+        - kind: container
+          part: chip4
+          layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+          bindings:
+            visible: "len((({{state.s4}}) ?? {{tag4}})) > 0"
+          children:
+            - kind: text
+              part: chip_text4
+              text: ""
+              bindings:
+                text: "(({{state.s4}}) ?? {{tag4}})"
+              layout: {shrink: 1}
+            - kind: button
+              part: remove_key4
+              if: "{{readonly}} == false"
+              text: x
+              a11y: {label: "Remove tag 4", role: button}
+              layout: {shrink: 0, min_width: 24, min_height: 24}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.s4.scope}}", key: "{{state.s4.key}}", value: {expr: "''"}}
+                  - {kind: set_state, scope: "{{state.joined.scope}}", key: "{{state.joined.key}}", value: {expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"}}
+                  - {emit: change}
+                  - {emit: remove}
+        - kind: container
+          part: chip5
+          layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+          bindings:
+            visible: "len((({{state.s5}}) ?? {{tag5}})) > 0"
+          children:
+            - kind: text
+              part: chip_text5
+              text: ""
+              bindings:
+                text: "(({{state.s5}}) ?? {{tag5}})"
+              layout: {shrink: 1}
+            - kind: button
+              part: remove_key5
+              if: "{{readonly}} == false"
+              text: x
+              a11y: {label: "Remove tag 5", role: button}
+              layout: {shrink: 0, min_width: 24, min_height: 24}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.s5.scope}}", key: "{{state.s5.key}}", value: {expr: "''"}}
+                  - {kind: set_state, scope: "{{state.joined.scope}}", key: "{{state.joined.key}}", value: {expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"}}
+                  - {emit: change}
+                  - {emit: remove}
+        - kind: container
+          part: chip6
+          layout: {direction: row, align: center, gap: 4, padding: 6, shrink: 0}
+          bindings:
+            visible: "len((({{state.s6}}) ?? {{tag6}})) > 0"
+          children:
+            - kind: text
+              part: chip_text6
+              text: ""
+              bindings:
+                text: "(({{state.s6}}) ?? {{tag6}})"
+              layout: {shrink: 1}
+            - kind: button
+              part: remove_key6
+              if: "{{readonly}} == false"
+              text: x
+              a11y: {label: "Remove tag 6", role: button}
+              layout: {shrink: 0, min_width: 24, min_height: 24}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.s6.scope}}", key: "{{state.s6.key}}", value: {expr: "''"}}
+                  - {kind: set_state, scope: "{{state.joined.scope}}", key: "{{state.joined.key}}", value: {expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"}}
+                  - {emit: change}
+                  - {emit: remove}
+    - kind: container
+      part: field
+      if: "{{readonly}} == false"
+      layout: {direction: row, align: center, padding: 6, min_height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: text_input
+          part: entry
+          placeholder: "{{placeholder}}"
+          max_length: "{{max_length}}"
+          layout: {grow: 1, shrink: 1, min_height: "{{size_px}}"}
+          events:
+            change:
+              - {kind: set_state, scope: "{{state.s6.scope}}", key: "{{state.s6.key}}", value: {expr: "(6 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}}) ?? {{tag5}})) > 0 && len((({{state.s6}}) ?? {{tag6}})) == 0) ? {{state.draft}} : (({{state.s6}}) ?? {{tag6}})"}}
+              - {kind: set_state, scope: "{{state.s5.scope}}", key: "{{state.s5.key}}", value: {expr: "(5 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}}) ?? {{tag5}})) == 0) ? {{state.draft}} : (({{state.s5}}) ?? {{tag5}})"}}
+              - {kind: set_state, scope: "{{state.s4.scope}}", key: "{{state.s4.key}}", value: {expr: "(4 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) == 0) ? {{state.draft}} : (({{state.s4}}) ?? {{tag4}})"}}
+              - {kind: set_state, scope: "{{state.s3.scope}}", key: "{{state.s3.key}}", value: {expr: "(3 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) == 0) ? {{state.draft}} : (({{state.s3}}) ?? {{tag3}})"}}
+              - {kind: set_state, scope: "{{state.s2.scope}}", key: "{{state.s2.key}}", value: {expr: "(2 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) == 0) ? {{state.draft}} : (({{state.s2}}) ?? {{tag2}})"}}
+              - {kind: set_state, scope: "{{state.s1.scope}}", key: "{{state.s1.key}}", value: {expr: "(1 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) == 0) ? {{state.draft}} : (({{state.s1}}) ?? {{tag1}})"}}
+              - {kind: set_state, scope: "{{state.joined.scope}}", key: "{{state.joined.key}}", value: {expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"}}
+              - {emit: change}
+              - {emit: add}
+            submit:
+              - {kind: set_state, scope: "{{state.s6.scope}}", key: "{{state.s6.key}}", value: {expr: "(6 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}}) ?? {{tag5}})) > 0 && len((({{state.s6}}) ?? {{tag6}})) == 0) ? {{state.draft}} : (({{state.s6}}) ?? {{tag6}})"}}
+              - {kind: set_state, scope: "{{state.s5.scope}}", key: "{{state.s5.key}}", value: {expr: "(5 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}}) ?? {{tag5}})) == 0) ? {{state.draft}} : (({{state.s5}}) ?? {{tag5}})"}}
+              - {kind: set_state, scope: "{{state.s4.scope}}", key: "{{state.s4.key}}", value: {expr: "(4 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) == 0) ? {{state.draft}} : (({{state.s4}}) ?? {{tag4}})"}}
+              - {kind: set_state, scope: "{{state.s3.scope}}", key: "{{state.s3.key}}", value: {expr: "(3 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) == 0) ? {{state.draft}} : (({{state.s3}}) ?? {{tag3}})"}}
+              - {kind: set_state, scope: "{{state.s2.scope}}", key: "{{state.s2.key}}", value: {expr: "(2 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) == 0) ? {{state.draft}} : (({{state.s2}}) ?? {{tag2}})"}}
+              - {kind: set_state, scope: "{{state.s1.scope}}", key: "{{state.s1.key}}", value: {expr: "(1 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) == 0) ? {{state.draft}} : (({{state.s1}}) ?? {{tag1}})"}}
+              - {kind: set_state, scope: "{{state.joined.scope}}", key: "{{state.joined.key}}", value: {expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"}}
+              - {emit: change}
+              - {emit: add}
+example:
+  caption: A plain empty tag field, and a large outlined field for material names that starts with two tags, holds at most four and has its own state key.
+  minimal:
+    id: keywords
+    kind: tag_input
+    label: Keywords
+  complete:
+    id: materials
+    kind: tag_input
+    label: Materials
+    placeholder: Add a material
+    variant: outlined
+    size: large
+    max_tags: 4
+    max_length: 12
+    bind: material_tags
+    tag1: Aluminum
+    tag2: Brass
+    events:
+      change:
+        - {kind: set_state, scope: session, key: tags_changed, value: true}

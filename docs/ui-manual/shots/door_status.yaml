@@ -1,0 +1,46 @@
+kind: door_status
+shots:
+  - id: four_states
+    title: Closed, open, locked and unknown
+    caption: Closed is green, open is red, locked is green with a Locked word, and the hollow ring with Unknown means no report at all, which is never read as closed.
+    theme: light
+    viewport: {width: 420, height: 330}
+    content:
+      - {id: door_closed, kind: door_status, label: Enclosure, door: closed, a11y: {label: Enclosure closed}}
+      - {id: door_open, kind: door_status, label: Lid, door: open, a11y: {label: Lid open}}
+      - {id: door_locked, kind: door_status, label: Interlock, door: locked, note: Laser interlock, a11y: {label: Interlock locked}}
+      - {id: door_unknown, kind: door_status, label: Hatch, a11y: {label: Hatch unknown}}
+  - id: open_allowed_small
+    title: Open is allowed on a small panel
+    caption: With open_is_alarm turned off an open door shows the warning amber instead of the error red, and the small size fits beside a dense list.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 150}
+    content:
+      - {id: feed_door, kind: door_status, label: Feed door, door: open, open_is_alarm: false, note: Allowed while loading, size: small, a11y: {label: Feed door open}}
+      - {id: spindle_door, kind: door_status, label: Spindle door, door: closed, size: small, a11y: {label: Spindle door closed}}
+  - id: bound_to_state
+    title: Bound to a live lid input
+    caption: The door prop is bound to the state key lid_input, so changing that value moves the lamp from closed to open without rebuilding the screen.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    state_defaults:
+      lid_input: open
+    content:
+      - {id: lid_live, kind: door_status, label: Lid, bindings: {door: "screen.lid_input ?? 'closed'"}, note: Lid sensor, a11y: {label: Lid sensor state}}
+  - id: enclosure_panel
+    title: Beside other status in a panel
+    caption: On a tall panel the door sits under a laser status light, inside a tonal panel, the way an operator scans a machine's safety state.
+    theme: material-dark
+    viewport: {width: 320, height: 460}
+    container: {padding: 12, gap: 10}
+    content:
+      - id: safety_panel
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        children:
+          - {id: safety_heading, kind: label, text: Safety, role: title}
+          - {id: safety_laser, kind: status_led, on: true, label: Laser enabled, tone: warning, a11y: {label: Laser enabled}}
+          - {id: safety_door, kind: door_status, label: Enclosure, door: locked, note: Interlock holds the door, a11y: {label: Enclosure locked}}
+          - {id: safety_spare, kind: door_status, label: Exhaust hatch, door: closed, size: small, a11y: {label: Exhaust hatch closed}}

@@ -1,0 +1,234 @@
+kind: light_control
+title: Light control
+category: machine
+summary: An on and off switch with a brightness slider for a work light, chamber light or status lamp.
+description: >-
+  A light control switches and dims a lamp of the machine: the work light over a mill, the chamber light of a printer
+  or the ring light of a camera. The switch turns the lamp on at the remembered brightness or off with zero. The
+  slider sets the brightness, and moving it also turns the lamp on, so the lamp always matches what the slider shows. The
+  request is sent when the finger lifts, so dragging does not flood the machine, and every encoder detent sends a
+  request at once. The panel remembers the last brightness while the lamp is off, so switching on returns to it. If
+  the machine reports the real level, bind actual to it. A lamp cannot hurt the machine, so no confirmation is asked.
+  Use a fan control for fans and a coolant control for relay outputs that only switch.
+keywords: [light, lamp, led, work light, chamber light, brightness, dimmer, switch, illumination, camera]
+actuates: true
+safety: >-
+  The panel sends set_output requests to the output named by output_id with the remembered level or zero. A lamp output
+  is low risk, but a mistaken output_id could name a different output of the profile: only name lamp outputs here. The
+  panel does not send anything when it loads, and dragging sends nothing until the finger lifts. The host's
+  authorization port and the profile's limits still decide whether a request is sent.
+props:
+  label:
+    type: text
+    default: Light
+    max_length: 20
+    doc: Name shown at the top of the control. Also the accessible name of the group.
+  output_id:
+    type: string
+    default: light
+    max_length: 40
+    doc: Identifier of the lamp output in the machine profile. It is a fixed name from the profile, not a live value.
+  unit:
+    type: string
+    default: percent
+    max_length: 8
+    doc: Unit sent with the brightness, as defined by the output in the machine profile.
+  initial:
+    type: number
+    default: 100
+    min: 1
+    max: 1000
+    doc: Brightness remembered before the operator moves the slider. Switching on the first time uses it.
+  max_level:
+    type: number
+    default: 100
+    min: 1
+    max: 1000
+    doc: Highest brightness the slider can request, in the chosen unit.
+  step:
+    type: number
+    default: 10
+    min: 1
+    max: 100
+    doc: Granularity of the slider, and the change per encoder detent or arrow key press.
+  level_key:
+    type: state_key
+    doc: State key that stores the remembered brightness as a number. Name it so other nodes can follow the brightness; the default key is generated from the id.
+  actual:
+    type: number
+    bindable: true
+    doc: Measured brightness from the machine, in the same unit. When it is bound, the control shows the lamp as on whenever this value is above zero.
+  icon:
+    type: icon
+    doc: Icon asset shown before the name, for example icons/bolt.png.
+  tone:
+    type: enum
+    default: warning
+    doc: Theme color token of the filled part of the slider, the grip and the lit switch.
+    values: [warning, accent, success]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 28 px slider area and a 40 px switch for dense panels.
+      px: 28
+      grip: 8
+      line: 4
+      button: 40
+      role: tiny_button
+    medium:
+      doc: 40 px slider area and a 52 px switch. The default.
+      px: 40
+      grip: 11
+      line: 6
+      button: 52
+      role: button
+events:
+  switched:
+    doc: Raised after the operator switched the lamp on or off and the request was sent. Read the lamp state from the on state.
+  level_changed:
+    doc: Raised after the brightness changed (finger lifted or encoder detent) and the request was sent. Read the level from level_key.
+state:
+  level:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{level_key|auto}}"
+    doc: The remembered brightness as a number in the chosen unit. Set it from your own actions to preselect a brightness; setting it does not send a request.
+  on:
+    scope: screen
+    default: false
+    doc: True while the lamp was last asked to be on. It records the request, not the lamp; bind actual to show the real state.
+parts:
+  root:
+    doc: The column that holds the header and the slider.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  header:
+    doc: The row with the icon, the name and the switch.
+  icon:
+    doc: The optional icon before the name.
+    defaults: {foreground: muted}
+  title:
+    doc: The name of the light.
+    defaults: {foreground: foreground, text_role: label}
+  switch_off:
+    doc: The switch while the lamp is off; tapping it turns the lamp on.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  switch_on:
+    doc: The switch while the lamp is on; tapping it turns the lamp off.
+    defaults: {foreground: on_accent, background: "{{tone}}", text_role: "{{size_role}}"}
+  slider:
+    doc: The canvas that receives touch and encoder input and draws the slider.
+  track:
+    doc: The full-length line behind the grip.
+    defaults: {foreground: border}
+  fill:
+    doc: The part of the track between the start and the grip while the lamp is on.
+    defaults: {foreground: "{{tone}}"}
+  fill_off:
+    doc: The part of the track between the start and the grip while the lamp is off.
+    defaults: {foreground: disabled}
+  grip:
+    doc: The round handle at the remembered brightness.
+    defaults: {foreground: "{{tone}}"}
+  focus:
+    doc: The ring around the grip while the slider is focused.
+    defaults: {foreground: focus}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab reaches the switch and the slider; Enter toggles the switch, and Left, Right or the encoder change the brightness by step.
+panels:
+  round: Use size small inside the safe square; the switch and the slider keep the full width of their column.
+  small: Use size small and leave out the icon if the name is long.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, gap: 6}
+      children:
+        - kind: icon
+          part: icon
+          if: "{{icon}} != unset"
+          asset: "{{icon}}"
+          layout: {width: 20, height: 20, shrink: 0}
+        - kind: text
+          part: title
+          text: "{{label}}"
+          layout: {grow: 1, basis: 0}
+        - kind: button
+          part: switch_off
+          text: "Off"
+          a11y: {label: Switch light on}
+          layout: {min_width: 72, min_height: "{{size_button}}", shrink: 0}
+          bindings:
+            visible: "!(({{actual}}) != null ? (({{actual}}) > 0) : {{state.on}})"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "{{state.level}}"}, unit: "{{unit}}"}}
+              - {kind: set_state, scope: "{{state.on.scope}}", key: "{{state.on.key}}", value: true}
+              - {emit: switched}
+        - kind: button
+          part: switch_on
+          text: "On"
+          a11y: {label: Switch light off}
+          layout: {min_width: 72, min_height: "{{size_button}}", shrink: 0}
+          bindings:
+            visible: "(({{actual}}) != null) ? (({{actual}}) > 0) : {{state.on}}"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: 0, unit: "{{unit}}"}}
+              - {kind: set_state, scope: "{{state.on.scope}}", key: "{{state.on.key}}", value: false}
+              - {emit: switched}
+    - kind: canvas
+      part: slider
+      a11y: {label: "{{label}} brightness"}
+      layout: {height: "{{size_px}}", shrink: 0}
+      events:
+        press:
+          - {kind: set_state, scope: "{{state.level.scope}}", key: "{{state.level.key}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) * {{step}}, {{step}}, {{max_level}})"}}
+        drag:
+          - {kind: set_state, scope: "{{state.level.scope}}", key: "{{state.level.key}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) * {{step}}, {{step}}, {{max_level}})"}}
+        release:
+          - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) * {{step}}, {{step}}, {{max_level}})"}, unit: "{{unit}}"}}
+          - {kind: set_state, scope: "{{state.level.scope}}", key: "{{state.level.key}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) * {{step}}, {{step}}, {{max_level}})"}}
+          - {kind: set_state, scope: "{{state.on.scope}}", key: "{{state.on.key}}", value: true}
+          - {emit: level_changed}
+        adjust:
+          - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "clamp({{state.level}} + delta * {{step}}, {{step}}, {{max_level}})"}, unit: "{{unit}}"}}
+          - {kind: set_state, scope: "{{state.level.scope}}", key: "{{state.level.key}}", value: {expr: "clamp({{state.level}} + delta * {{step}}, {{step}}, {{max_level}})"}}
+          - {kind: set_state, scope: "{{state.on.scope}}", key: "{{state.on.key}}", value: true}
+          - {emit: level_changed}
+      draw:
+        - {kind: line, points: [{x: "{{size_grip}}", y: "=h / 2"}, {x: "=w - {{size_grip}}", y: "=h / 2"}], width: "{{size_line}}", cap: round, color: "part:track"}
+        - {kind: line, if: "=(({{actual}}) != null) ? (({{actual}}) > 0) : {{state.on}}", points: [{x: "{{size_grip}}", y: "=h / 2"}, {x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)", y: "=h / 2"}], width: "{{size_line}}", cap: round, color: "part:fill"}
+        - {kind: line, if: "=!((({{actual}}) != null) ? (({{actual}}) > 0) : {{state.on}})", points: [{x: "{{size_grip}}", y: "=h / 2"}, {x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)", y: "=h / 2"}], width: "{{size_line}}", cap: round, color: "part:fill_off"}
+        - {kind: circle, x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)", y: "=h / 2", radius: "{{size_grip}}", color: "part:grip"}
+        - {kind: ring, if: "=component.focused", x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)", y: "=h / 2", radius: "={{size_grip}} + 3", thickness: 2, color: "part:focus"}
+example:
+  caption: A plain work light that starts off at full remembered brightness, and a small chamber light with an icon, a named key, a measured level and finer steps.
+  minimal:
+    id: work_light
+    kind: light_control
+  complete:
+    id: chamber_light
+    kind: light_control
+    label: Chamber
+    output_id: chamber_light
+    unit: percent
+    initial: 60
+    max_level: 100
+    step: 5
+    level_key: chamber_level
+    icon: icons/bolt.png
+    size: small
+    tone: accent
+    bindings:
+      actual: "machine.outputs.chamber_light.value ?? 0"
+    events:
+      switched:
+        - {kind: set_state, scope: session, key: light_switched, value: true}
+      level_changed:
+        - {kind: set_state, scope: session, key: light_level_changed, value: true}

@@ -1,0 +1,212 @@
+kind: checkbox
+title: Checkbox
+category: input
+summary: A labeled square box that the operator ticks on or off, with an in-between state for partly selected groups.
+description: >-
+  A checkbox lets the operator turn one option on or off, such as "Heat bed before start" or "Park after the job".
+  Tapping the label or the box flips the state and raises the change event. The state lives in a state key, so a
+  rule elsewhere on the screen can read it and your own actions can set it; bind value instead when the truth lives
+  elsewhere and update that source from the change event. The indeterminate state is drawn as a dash and stands for
+  a parent option whose children are partly ticked; tapping an indeterminate checkbox ticks it. Use a switch for a
+  setting that takes effect at once, a radio_group when only one choice may be active, and a toggle_button for a
+  mode in a toolbar.
+keywords: [tick, check, option, boolean, form, multi select, agree]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: The text beside the box. It is also the accessible name, so write it as a complete option, for example "Heat bed before start".
+  value:
+    type: boolean
+    bindable: true
+    doc: Controlled state. When it is set or bound the box shows this value instead of its own state, and taps raise change without changing what is shown, so update your source from the change event. Leave it out for a self-contained checkbox.
+  initial:
+    type: boolean
+    default: false
+    doc: State before the operator taps anything, when value is not set.
+  indeterminate:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the box shows a dash instead of its tick state, for a parent option whose children are partly ticked. The next tap ticks the box.
+  invalid:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the box and its border use the error color, for a required option that was left unticked.
+  bind:
+    type: state_key
+    doc: State key that stores the ticked state as a boolean. Name it to read the state from other nodes or to set it from actions; the default key is generated from the id.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the ticked box.
+    values:
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming option.
+        color: success
+      warning:
+        doc: An option that needs care.
+        color: warning
+      error:
+        doc: A risky option.
+        color: error
+  spacing:
+    type: enum
+    default: comfortable
+    doc: Row spacing around the box; compact fits more options into a small panel at the cost of a smaller touch area.
+    values:
+      compact:
+        doc: Tight rows for dense lists of options.
+        gap: 8
+        pad: 2
+      comfortable:
+        doc: Standard rows. The default.
+        gap: 10
+        pad: 6
+      spacious:
+        doc: Roomy rows for glove use.
+        gap: 14
+        pad: 10
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the box shows its state but ignores input and cannot be focused. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the checkbox is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: outlined
+  values:
+    outlined:
+      doc: Transparent box with a border; the ticked state fills it. The default.
+    filled:
+      doc: Raised box without a border; the ticked state fills it.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px row with an 18 px box; for dense forms.
+      px: 32
+      box: 18
+      inset: 3
+      bar: 10
+    medium:
+      doc: 44 px row with a 24 px box; a comfortable touch target. The default.
+      px: 44
+      box: 24
+      inset: 4
+      bar: 14
+    large:
+      doc: 56 px row with a 32 px box; for primary options on wide or round panels.
+      px: 56
+      box: 32
+      inset: 5
+      bar: 18
+events:
+  change:
+    doc: Raised after the operator flipped the checkbox by tap, key or encoder click. Read the new state from the bind key. Not raised while the checkbox is disabled or read-only.
+state:
+  checked:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: True while the box is ticked. Set it from your own actions to tick or clear the box.
+parts:
+  root:
+    doc: The row that holds the box and the label. It has no look of its own.
+    defaults: {background: transparent}
+  box:
+    doc: The square frame of the box in its unticked look.
+    defaults: {background: transparent, border_color: border, border_width: strong, radius: control}
+    variants:
+      outlined: {background: transparent, border_color: border, border_width: strong}
+      filled: {background: raised, border_width: 0}
+  invalid_ring:
+    doc: The error-colored border drawn over the box while invalid is on.
+    defaults: {background: transparent, border_color: error, border_width: strong, radius: control}
+  fill:
+    doc: The solid tone-colored square that appears inside the box while it is ticked.
+    defaults: {background: "{{tone_color}}", radius: control}
+  dash:
+    doc: The short tone-colored bar that appears inside the box while it is indeterminate.
+    defaults: {background: "{{tone_color}}", radius: control}
+  label:
+    doc: The option text.
+    defaults: {foreground: foreground, text_role: body}
+  hit:
+    doc: The transparent button over the whole row that takes the tap and the focus.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: checkbox
+  label_from: label
+  keyboard: Focusable. Enter, Select or an encoder click flips the state.
+panels:
+  round: Keep checkboxes in a single column inside the safe square; short labels stay clear of the curved rim.
+  small: Use size small or spacing compact for long forms, and keep labels under 24 characters.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, gap: "{{spacing_gap}}", min_height: "{{size_px}}", shrink: 0}
+  children:
+    - kind: container
+      part: box
+      layout: {width: "{{size_box}}", height: "{{size_box}}", shrink: 0, align: center, justify: center}
+      children:
+        - kind: container
+          part: fill
+          layout: {position: absolute, left: "{{size_inset}}", right: "{{size_inset}}", top: "{{size_inset}}", bottom: "{{size_inset}}"}
+          bindings:
+            visible: "((({{value}}) ?? ({{state.checked}}) ?? {{initial}}) == true) && ({{indeterminate}}) != true"
+        - kind: container
+          part: dash
+          layout: {width: "{{size_bar}}", height: 3, shrink: 0}
+          bindings:
+            visible: "({{indeterminate}}) == true"
+        - kind: container
+          part: invalid_ring
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          bindings:
+            visible: "({{invalid}}) == true"
+    - kind: text
+      part: label
+      text: "{{label}}"
+      layout: {grow: 1, shrink: 1}
+    - kind: button
+      part: hit
+      if: "{{readonly}} == false"
+      text: ""
+      a11y: {label: "{{label}}", role: checkbox}
+      enabled_when: "!({{disabled}})"
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.checked.scope}}", key: "{{state.checked.key}}", value: {expr: "(({{indeterminate}}) == true) || ((({{value}}) ?? ({{state.checked}}) ?? {{initial}}) != true)"}}
+          - {emit: change}
+example:
+  caption: A plain checkbox, and a large success checkbox bound to a live flag with the error ring and a state key the screen can read.
+  minimal:
+    id: park_after
+    kind: checkbox
+    label: Park after the job
+  complete:
+    id: heat_first
+    kind: checkbox
+    label: Heat the bed before starting
+    variant: filled
+    tone: success
+    size: large
+    spacing: compact
+    bind: heat_bed_first
+    initial: true
+    bindings:
+      invalid: "!(machine.connection_state == 'connected')"
+    events:
+      change:
+        - {kind: set_state, scope: session, key: heat_first_changed, value: true}

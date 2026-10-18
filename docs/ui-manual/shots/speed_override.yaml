@@ -1,0 +1,46 @@
+kind: speed_override
+shots:
+  - id: default_light
+    title: Default speed override at the reference percentage
+    caption: The default tonal card shows 100 percent with the reference tick on the bar, and the minus, Reset and plus buttons under it.
+    theme: light
+    viewport: {width: 420, height: 170, shape: rect}
+    content:
+      - {id: speed_default, kind: speed_override, a11y: {label: Speed override}}
+  - id: fine_outlined_cyber
+    title: Narrow range with a fine step after a nudge up
+    caption: Outlined on the cyberpunk theme, the range runs from 50 to 150 percent in steps of one, and the bar moved up by three steps after the focus landed on it.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 180, shape: rect}
+    content:
+      - id: speed_fine
+        kind: speed_override
+        value_key: speed_override_percent
+        initial: 100
+        min: 50
+        max: 150
+        step: 1
+        reference: 100
+        label: Speed
+        variant: outlined
+        tone: warning
+        a11y: {label: Speed override with a fine step}
+    after:
+      - {focus: speed_fine}
+      - {adjust: 3}
+  - id: bar_only_small_blueprint
+    title: Bar only in the small size
+    caption: With the text variant, the small size and the buttons turned off, the bar is changed only by touch or encoder, which suits a dense panel.
+    theme: blueprint-dark
+    viewport: {width: 340, height: 100, shape: rect}
+    content:
+      - {id: speed_bar, kind: speed_override, variant: text, size: small, show_buttons: false, initial: 60, tone: success, a11y: {label: Speed bar}}
+  - id: beside_feed_material
+    title: Beside a feed override on a portrait panel
+    caption: In a portrait panel the small speed override sits under the feed override, and its commit send is turned off because the spindle controls send the command.
+    theme: material-dark
+    viewport: {width: 320, height: 320, shape: rect}
+    content:
+      - {id: panel_head, kind: text, text: Cut settings, wrap: none, layout: {shrink: 0}}
+      - {id: panel_feed, kind: feed_override, size: small, label: Feed, initial: 100, a11y: {label: Feed override}}
+      - {id: panel_speed, kind: speed_override, size: small, label: Speed, initial: 90, send: false, tone: accent, a11y: {label: Spindle speed override}}

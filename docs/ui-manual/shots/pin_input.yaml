@@ -1,0 +1,37 @@
+kind: pin_input
+shots:
+  - id: variants
+    title: The three key variants
+    caption: Filled keys are raised, tonal keys sit on the surface with a thin border and outlined keys are transparent with a border.
+    theme: light
+    viewport: {width: 300, height: 340, shape: rect}
+    content:
+      - {id: pin_filled, kind: pin_input, label: Filled code, length: 4, variant: filled, a11y: {label: Filled code pad}}
+    after:
+      - {wait_ms: 100}
+  - id: small_partial
+    title: Partly typed code on a dense panel
+    caption: The cells show stars for the digits already typed and underscores for the rest; OK stays off until every digit is in.
+    theme: material-dark
+    viewport: {width: 240, height: 300, shape: rect}
+    state_defaults:
+      unlock_small_text: "12"
+    content:
+      - {id: pin_small, kind: pin_input, label: Unlock code, length: 4, size: small, variant: tonal, initial: "12", bind: unlock_small_text, a11y: {label: Unlock code small}}
+  - id: round_revealed
+    title: Six digits revealed on a round panel
+    caption: On a round panel the pad sits inside the safe circle; reveal shows the six typed digits and the success tone marks the OK key.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: pin_round, kind: pin_input, label: Service code, length: 6, reveal: true, tone: success, size: small, variant: outlined, initial: "4821", ok_label: Enter, a11y: {label: Service code round}}
+  - id: panel_context
+    title: In a machine access panel
+    caption: Beside a heading and a status line, the pad sits below the label, so the operator sees what the code unlocks before typing it.
+    theme: blueprint-dark
+    viewport: {width: 340, height: 520, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: access_heading, kind: heading, text: Machine access, a11y: {label: Access heading}}
+      - {id: access_status, kind: label, text: "Locked until a code is entered", layout: {shrink: 0}}
+      - {id: access_pin, kind: pin_input, label: Unlock code, length: 4, size: medium, variant: filled, tone: accent, a11y: {label: Unlock code panel}}

@@ -1,0 +1,414 @@
+# Component lab, input screen: the 29 input components of the first batch and rating, speed_dial and date_picker of the library composed into one working screen.
+# Each section holds the kinds of one family; the keyboard, the dropdowns and the password popup open when touched. Machine-actuating kinds (hold_button, slide_to_confirm) send nothing without a connected machine.
+schema_version: '0.1'
+id: input_lab
+initial_focus: stop_button
+root:
+  id: root
+  kind: container
+  layout: {direction: column}
+  children:
+    - id: lab_bar
+      kind: app_bar
+      title: Input lab
+      variant: tonal
+      size: small
+      a11y: {label: Input lab bar}
+    - id: lab_scroll
+      kind: scroll_area
+      gap: small
+      padding: 4
+      a11y: {label: Input lab content}
+      children:
+        - id: lab_buttons
+          kind: section
+          title: Buttons
+          gap: small
+          children:
+            - id: stop_button
+              kind: icon_button
+              icon: icons/player-stop.png
+              label: Stop the job
+              tone: error
+              variant: filled
+              size: large
+              shape: circle
+              bindings: {loading: 'session.stop_pending ?? false', disabled: '!(machine.connection_state == ''connected'')'}
+              events:
+                press:
+                  - {kind: set_state, scope: session, key: stop_pending, value: true}
+            - id: coolant_toggle
+              kind: toggle_button
+              label: Coolant
+              icon: icons/droplet.png
+              variant: tonal
+              tone: success
+              size: medium
+              bind: coolant_enabled
+              initial: true
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: coolant_toggle_flipped, value: true}
+            - id: step_picker
+              kind: button_group
+              label: Jog step size
+              selectable: true
+              variant: filled
+              tone: success
+              size: large
+              bind: jog_step_choice
+              initial: one
+              items:
+                - {key: tenth, text: '0.1'}
+                - {key: one, text: '1'}
+                - {key: ten, text: '10'}
+                - {key: hundred, text: '100', enabled: false}
+              bindings: {disabled: '!(machine.connection_state == ''connected'')'}
+              events:
+                select:
+                  - {kind: set_state, scope: session, key: step_changed, value: true}
+            - id: quality_mode
+              kind: segmented_control
+              label: Print quality
+              variant: filled
+              tone: success
+              size: large
+              bind: quality_choice
+              initial: normal
+              items:
+                - {key: draft, text: Draft}
+                - {key: normal, text: Normal}
+                - {key: fine, text: Fine}
+                - {key: ultra, text: Ultra, enabled: false}
+              bindings: {disabled: '!(machine.connection_state == ''connected'')'}
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: quality_changed, value: true}
+            - {id: download_file, kind: fab, icon: icons/download.png, label: Download file}
+            - id: test_fire
+              kind: hold_button
+              label: Hold to test fire
+              held_label: Firing 5 percent
+              hint: Keep holding
+              variant: outlined
+              tone: error
+              size: large
+              bind: test_fire_held
+              bindings: {disabled: machine.connection_state != 'connected'}
+              events:
+                hold_start:
+                  - kind: machine_request
+                    intent: {kind: set_output, output_id: laser, value: 5, unit: percent}
+                hold_end:
+                  - kind: machine_request
+                    intent: {kind: set_output, output_id: laser, value: 0, unit: percent}
+            - id: spindle_start
+              kind: slide_to_confirm
+              label: Slide to start spindle
+              confirm_label: Start spindle
+              cancel_label: Back
+              variant: outlined
+              tone: error
+              size: large
+              threshold: 90
+              bind: spindle_armed
+              bindings: {disabled: machine.connection_state != 'connected'}
+              events:
+                confirm:
+                  - kind: machine_request
+                    intent:
+                      kind: set_output
+                      output_id: spindle
+                      value: {expr: 'screen.spindle_armed ? 1000 : null'}
+                      unit: rpm
+        - id: lab_checks
+          kind: section
+          title: Checks and switches
+          gap: small
+          children:
+            - id: heat_first
+              kind: checkbox
+              label: Heat the bed before starting
+              variant: filled
+              tone: success
+              size: large
+              spacing: compact
+              bind: heat_bed_first
+              initial: true
+              bindings: {invalid: '!(machine.connection_state == ''connected'')'}
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: heat_first_changed, value: true}
+            - id: unit_inch
+              kind: radio
+              label: Inches
+              option: inch
+              bind: display_unit
+              initial: inch
+              variant: filled
+              tone: success
+              size: large
+              spacing: compact
+              events:
+                select:
+                  - {kind: set_state, scope: session, key: unit_changed, value: true}
+            - id: speed_profile
+              kind: radio_group
+              label: Speed profile
+              orientation: horizontal
+              variant: filled
+              tone: success
+              size: large
+              spacing: compact
+              bind: speed_profile_key
+              initial: normal
+              items:
+                - {key: slow, text: Slow}
+                - {key: normal, text: Normal}
+                - {key: fast, text: Fast, enabled: false}
+              events:
+                select:
+                  - {kind: set_state, scope: session, key: profile_changed, value: true}
+            - id: sound_switch
+              kind: switch
+              label: Button sounds
+              variant: outlined
+              tone: success
+              size: large
+              spacing: spacious
+              bind: sound_enabled
+              initial: true
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: sound_changed, value: true}
+        - id: lab_numbers
+          kind: section
+          title: Sliders and numbers
+          gap: small
+          children:
+            - id: feed_override
+              kind: slider
+              label: Feed rate
+              variant: tonal
+              tone: success
+              size: large
+              min: 10
+              max: 200
+              step: 5
+              initial: 100
+              ticks: 4
+              unit: '%'
+              bind: feed_override_percent
+              events:
+                commit:
+                  - {kind: set_state, scope: session, key: feed_committed, value: true}
+            - id: temp_window
+              kind: range_slider
+              label: Bed window
+              variant: tonal
+              tone: success
+              size: large
+              min: 20
+              max: 120
+              step: 5
+              min_gap: 10
+              initial_low: 40
+              initial_high: 80
+              ticks: 5
+              unit: ' C'
+              bind_low: bed_window_low
+              bind_high: bed_window_high
+              events:
+                commit:
+                  - {kind: set_state, scope: session, key: window_committed, value: true}
+            - id: spindle_override
+              kind: knob
+              label: Spindle
+              variant: tonal
+              tone: success
+              size: large
+              min: 50
+              max: 150
+              step: 5
+              initial: 100
+              ticks: 5
+              unit: '%'
+              bind: spindle_override_percent
+              events:
+                commit:
+                  - {kind: set_state, scope: session, key: spindle_committed, value: true}
+            - id: jog_distance
+              kind: stepper_input
+              label: Distance
+              variant: filled
+              tone: success
+              size: large
+              min: 0.1
+              max: 10
+              step: 0.1
+              initial: 1
+              decimals: 1
+              unit: ' mm'
+              wrap: true
+              bind: jog_distance_mm
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: distance_changed, value: true}
+            - {id: tool_number, kind: numeric_keypad, label: Tool number}
+            - {id: unlock, kind: pin_input, label: Unlock code}
+        - id: lab_choices
+          kind: section
+          title: Choices
+          gap: small
+          children:
+            - id: feed_profile
+              kind: select
+              label: Feed profile
+              variant: outlined
+              tone: success
+              size: large
+              placement: bottom
+              placeholder: Pick a profile
+              bind: feed_profile_key
+              initial: normal
+              items:
+                - {key: slow, text: Slow}
+                - {key: normal, text: Normal}
+                - {key: fast, text: Fast}
+                - {key: turbo, text: Turbo, enabled: false}
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: profile_changed, value: true}
+            - id: file_name
+              kind: combobox
+              label: File name
+              variant: outlined
+              tone: success
+              size: large
+              placement: top
+              placeholder: Choose a file
+              entry_hint: Or type a name
+              max_length: 32
+              bind: file_name_text
+              initial: part_01.gcode
+              items:
+                - {key: f1, text: part_01.gcode}
+                - {key: f2, text: part_02.gcode}
+                - {key: f3, text: bracket.gcode, enabled: false}
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: file_changed, value: true}
+            - id: tool_list
+              kind: listbox
+              label: Tool
+              variant: outlined
+              tone: success
+              size: large
+              list_height: large
+              bind: tool_key
+              initial: t2
+              items:
+                - {key: t1, text: T1 End mill 6 mm}
+                - {key: t2, text: T2 Drill 3 mm}
+                - {key: t3, text: T3 V-bit 60 deg}
+                - {key: t4, text: T4 Probe, enabled: false}
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: tool_changed, value: true}
+            - id: job_menu
+              kind: menu
+              title: Job actions
+              icon: icons/tools.png
+              variant: filled
+              tone: warning
+              size: large
+              placement: bottom
+              bind: job_menu_pick
+              items:
+                - {key: preview, text: Preview path}
+                - {key: restart, text: Restart job}
+                - {key: archive, text: Archive, enabled: false}
+              events:
+                select:
+                  - {kind: set_state, scope: session, key: menu_used, value: true}
+            - id: home_button
+              kind: dropdown_button
+              label: Home
+              variant: tonal
+              tone: success
+              size: large
+              width: fill
+              placement: bottom
+              bind: home_pick
+              items:
+                - {key: all, text: All axes}
+                - {key: xy, text: X and Y only}
+                - {key: z, text: Z only}
+              events:
+                select:
+                  - {kind: set_state, scope: session, key: home_requested, value: true}
+        - id: lab_text
+          kind: section
+          title: Text entry
+          gap: small
+          children:
+            - id: part_search
+              kind: search_input
+              label: Search parts
+              placeholder: Find a part
+              variant: outlined
+              size: large
+              icon: icons/scan.png
+              max_length: 32
+              bind: part_query
+              initial: bracket
+              events:
+                submit:
+                  - {kind: set_state, scope: session, key: search_sent, value: true}
+            - id: setup_notes
+              kind: textarea
+              label: Setup notes
+              placeholder: Fixture, tool offsets, material
+              variant: outlined
+              size: large
+              rows: tall
+              max_length: 120
+              show_counter: true
+              bind: setup_notes_text
+              initial: Vise at X20
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: notes_saved, value: true}
+            - {id: wifi_password, kind: password_input, label: Wi-Fi password}
+            - id: materials
+              kind: tag_input
+              label: Materials
+              placeholder: Add a material
+              variant: outlined
+              size: large
+              max_tags: 4
+              max_length: 12
+              bind: material_tags
+              tag1: Aluminum
+              tag2: Brass
+              events:
+                change:
+                  - {kind: set_state, scope: session, key: tags_changed, value: true}
+            - {id: name_keyboard, kind: keyboard, label: Name keyboard}
+        - id: lab_pickers
+          kind: section
+          title: Pickers
+          gap: small
+          children:
+            - {id: led_color, kind: color_picker, label: LED color}
+            - {id: start_time, kind: time_picker, label: Start time}
+            - {id: service_date, kind: date_picker, label: Service date, size: small, initial: 261016, min: 260901, max: 271231, bind: service_date_value}
+            - {id: lab_rating, kind: rating, label: Print quality, size: small, allow_half: true, initial: 3.5, bind: lab_rating_score}
+    - id: lab_dial
+      kind: speed_dial
+      label: Add
+      icon: icons/tools.png
+      size: small
+      items:
+        - {key: point, text: Probe point, icon: icons/focus-2.png}
+        - {key: note, text: Note, icon: icons/file.png}

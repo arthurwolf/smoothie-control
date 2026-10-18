@@ -1,0 +1,66 @@
+kind: sparkline
+shots:
+  - id: sizes
+    title: The three sizes
+    caption: Small fits beside a number, medium is the default, and large has a thicker line for a dedicated trend area.
+    theme: light
+    viewport: {width: 420, height: 230}
+    state_defaults:
+      trend: [20, 24, 31, 28, 40, 52, 47, 63, 70, 66, 78]
+    content:
+      - {id: s_small, kind: sparkline, series_key: trend, size: small, a11y: {label: Small trend}}
+      - {id: s_medium, kind: sparkline, series_key: trend, size: medium, a11y: {label: Medium trend}}
+      - {id: s_large, kind: sparkline, series_key: trend, size: large, fill: true, a11y: {label: Large trend}}
+  - id: tones_dark
+    title: Tones on the cyberpunk theme
+    caption: The tone picks the theme color of the line, the area and the latest-sample dot.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260}
+    state_defaults:
+      trend: [10, 14, 11, 25, 33, 30, 44, 41, 58, 62]
+    content:
+      - {id: t_accent, kind: sparkline, series_key: trend, tone: accent, fill: true, a11y: {label: Accent}}
+      - {id: t_success, kind: sparkline, series_key: trend, tone: success, fill: true, a11y: {label: Success}}
+      - {id: t_warning, kind: sparkline, series_key: trend, tone: warning, a11y: {label: Warning}}
+      - {id: t_error, kind: sparkline, series_key: trend, tone: error, dot: false, a11y: {label: Error}}
+  - id: temperature_card
+    title: Hotend temperature card
+    caption: A card pairs the heading and the current value with a filled large sparkline, and the action row changes the target.
+    theme: material-dark
+    viewport: {width: 420, height: 300}
+    state_defaults:
+      hotend_history: [180, 183, 190, 198, 204, 207, 209, 210, 209, 210]
+    content:
+      - id: hotend_card
+        kind: card
+        title: Hotend
+        subtitle: "Target 210 °C"
+        variant: tonal
+        padding: medium
+        children:
+          - {id: hotend_value, kind: label, text: "210 °C", tone: success}
+          - {id: hotend_chart, kind: sparkline, series_key: hotend_history, size: large, min: 150, max: 250, fill: true, tone: success, a11y: {label: Hotend temperature trend}}
+        actions:
+          - {id: hotend_off, kind: button, text: "Off", events: {activate: [{kind: set_state, scope: screen, key: hotend_history, value: [210, 190, 165, 150]}]}}
+  - id: round_gauge_panel
+    title: Round panel with a trend
+    caption: On a round panel a medium sparkline sits in the middle at the widest chord, under a heading and above a button.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    state_defaults:
+      spindle_history: [30, 45, 40, 60, 72, 68, 80, 76]
+    content:
+      - {id: spindle_heading, kind: heading, text: Spindle load, a11y: {label: Spindle heading}}
+      - {id: spindle_chart, kind: sparkline, series_key: spindle_history, size: medium, tone: warning, a11y: {label: Spindle load trend}}
+      - {id: spindle_stop, kind: button, text: Stop, events: {activate: [{kind: set_state, scope: screen, key: spindle_history, value: [80, 50, 20, 0]}]}}
+  - id: empty_then_filled
+    title: Empty series filled by a button
+    caption: With no samples the sparkline shows a dashed center line; tapping the button writes a series into its state key and the line appears.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 220}
+    content:
+      - {id: log_heading, kind: heading, text: Feed rate, a11y: {label: Feed heading}}
+      - {id: feed_chart, kind: sparkline, series_key: feed_history, size: medium, tone: accent, fill: true, a11y: {label: Feed rate trend}}
+      - {id: feed_sample, kind: button, text: Record samples, events: {activate: [{kind: set_state, scope: screen, key: feed_history, value: [20, 35, 30, 55, 70, 62, 85]}]}}
+    after:
+      - {tap: feed_sample}

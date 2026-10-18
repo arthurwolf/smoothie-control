@@ -1,0 +1,108 @@
+kind: timeline_chart
+shots:
+  - id: one_lane_states
+    title: Machine states over one hour
+    caption: One lane of colored spans shows idle, heating, printing and an error against a fixed time axis, with the current time marked by a line.
+    theme: light
+    viewport: {width: 420, height: 180, shape: rect}
+    content:
+      - id: states_hour
+        kind: timeline_chart
+        segments: [0, 0, 12, 0, 0, 12, 40, 1, 0, 40, 48, 3, 0, 48, 52, 4, 0, 52, 60, 1]
+        t_end: 60
+        ticks: 6
+        now: 52
+        a11y: {label: Machine states over the last hour}
+  - id: two_lanes_named
+    title: Two named lanes with soft spans
+    caption: Two lanes with names at the left show the machine state above the tool in use, and soft spans let the grid show through.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 230, shape: rect}
+    content:
+      - id: job_lanes
+        kind: timeline_chart
+        variant: soft
+        lanes: two
+        lane_labels: [State, Tool]
+        segments: [0, 0, 8, 0, 0, 8, 30, 1, 0, 30, 36, 3, 0, 36, 60, 2, 1, 8, 24, 1, 1, 24, 52, 5]
+        t_start: 0
+        t_end: 60
+        now: 42
+        ticks: 6
+        a11y: {label: Machine state and tool use over the last minute}
+  - id: four_lanes_tones
+    title: Four lanes and all six tones
+    caption: Each tone number gets its own theme color, so the lanes can carry idle, working, success, warning, error and info spans at once.
+    theme: blueprint-dark
+    viewport: {width: 480, height: 260, shape: rect}
+    content:
+      - id: all_tones
+        kind: timeline_chart
+        lanes: four
+        lane_labels: [Head, Bed, Fan, Laser]
+        segments: [0, 0, 20, 0, 0, 20, 45, 1, 1, 0, 15, 2, 1, 15, 40, 3, 2, 5, 25, 4, 2, 25, 50, 5, 3, 10, 30, 1, 3, 30, 55, 2]
+        t_end: 60
+        ticks: 4
+        decimals: 0
+        a11y: {label: Four lane status chart}
+  - id: empty_and_panel
+    title: Empty chart beside a panel heading
+    caption: With no spans the chart shows its placeholder text, here next to a heading and a state label in a small panel.
+    theme: material-dark
+    viewport: {width: 300, height: 220, shape: rect}
+    content:
+      - id: panel_heading
+        kind: text
+        text: Tool use today
+        wrap: none
+        layout: {shrink: 0}
+      - id: empty_tools
+        kind: timeline_chart
+        lanes: one
+        lane_labels: [Tool]
+        segments: []
+        t_end: 12
+        ticks: 3
+        empty_text: No tool changes
+        a11y: {label: Tool use chart with no events}
+      - id: panel_note
+        kind: text
+        text: Last change 08:40
+        wrap: none
+        layout: {shrink: 0}
+  - id: round_one_lane
+    title: One lane on a round display
+    caption: On a round display one or two lanes without names stay in the middle band, where the rim does not cut the spans.
+    theme: light
+    viewport: {width: 360, height: 360, shape: round}
+    content:
+      - id: round_states
+        kind: timeline_chart
+        lanes: two
+        segments: [0, 0, 15, 0, 1, 0, 30, 1, 0, 30, 45, 2, 1, 15, 25, 3]
+        t_end: 60
+        ticks: 3
+        show_grid: false
+        a11y: {label: Round display state chart}
+  - id: job_card_with_controls
+    title: Job timeline inside a card with progress and buttons
+    caption: A card groups the print phases timeline with a progress bar and a switch for the marker; tapping Add error appends a red span and the chart redraws.
+    theme: light
+    viewport: {width: 460, height: 340, shape: rect}
+    state_defaults:
+      job_spans: [0, 0, 10, 0, 0, 10, 40, 1]
+    content:
+      - id: job_card
+        kind: card
+        title: Print job
+        subtitle: "Phases of the last 60 s"
+        variant: outlined
+        padding: medium
+        children:
+          - {id: job_phases, kind: timeline_chart, segments_key: job_spans, t_end: 60, ticks: 6, now: 40, a11y: {label: Print job phases}}
+          - {id: job_bar, kind: job_progress, label: Printing, percent: 67, job_state: running, a11y: {label: Print progress}}
+        actions:
+          - {id: add_error, kind: button, text: Add error, events: {activate: [{kind: set_state, scope: session, key: job_spans, value: [0, 0, 10, 0, 0, 10, 40, 1, 0, 40, 52, 4]}]}}
+          - {id: reset_spans, kind: button, text: Reset, events: {activate: [{kind: set_state, scope: session, key: job_spans, value: [0, 0, 10, 0, 0, 10, 40, 1]}]}}
+    after:
+      - {tap: add_error}

@@ -1,0 +1,228 @@
+kind: heater_card
+title: Heater card
+category: machine
+summary: A tappable status card for one heater with its name, live reading, target, a progress bar toward the target and a plain-word status.
+description: >-
+  A heater card is the overview tile of a heater: the name, the live reading in large digits, the target after it and a
+  thin bar that fills as the reading approaches the target. A word under the name says what the heater is doing:
+  Off when there is no target, Heating while the reading is below the target, Ready once it is within the tolerance,
+  Cooling while it is above, Hot when the heater is off but the reading is still above hot_at (a burn warning), and
+  No data while the reading is not available. The card only displays; tapping it raises the select event, which you use
+  to open a temperature_control page or sheet. The reading comes from the standard path of the source
+  (machine.temperatures.T.value for the hotend, B for the bed, C for the chamber) unless you bind value to your own
+  sensor path. The machine status has no target field, so bind target to a state value your actions maintain, for
+  example the target_key of a temperature_control.
+keywords: [heater, hotend, bed, temperature, status card, tile, heating, ready, cooling, hot warning]
+props:
+  value:
+    type: number
+    bindable: true
+    doc: Measured temperature. Leave it out to read the standard path of the chosen source (machine.temperatures.T.value for hotend, B for bed, C for chamber). Bind it for another sensor, for example machine.temperatures.hotend1.value.
+  target:
+    type: number
+    bindable: true
+    doc: Temperature the heater aims for. The machine status carries no target, so bind it to state your actions maintain, for example screen.hotend_target. Unset or 0 means the heater is off.
+  source:
+    type: enum
+    default: hotend
+    doc: Which standard Smoothieware sensor the reading comes from when value is left out.
+    values:
+      hotend:
+        doc: The extruder temperature, machine.temperatures.T.value. The default.
+      bed:
+        doc: The heated bed temperature, machine.temperatures.B.value.
+      chamber:
+        doc: The heated chamber temperature, machine.temperatures.C.value.
+      custom:
+        doc: No standard path. The card reads only the bound value prop and shows No data while it is unset.
+  label:
+    type: text
+    default: Heater
+    max_length: 16
+    doc: Name of the heater printed at the top of the card, for example Hotend or Bed. It also names the card for screen readers.
+  tolerance:
+    type: number
+    default: 3
+    min: 0
+    max: 50
+    doc: Degrees around the target inside which the heater counts as Ready.
+  hot_at:
+    type: number
+    default: 50
+    min: 0
+    doc: Reading from which a heater that is off shows the Hot warning, so nobody touches a hot nozzle or bed. 50 degrees suits a bed; use a higher value for a hotend.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 1
+    doc: Digits printed after the decimal point in the reading and the target.
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether tapping the card does nothing, for a card that is only a display.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the progress bar fill.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid surface card.
+    tonal:
+      doc: Raised card that stands out from a plain surface. The default.
+    outlined:
+      doc: Transparent card with a thin border.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Compact card with the reading in the title role, about 72 px high.
+      px: 72
+      role: title
+    medium:
+      doc: Card with the reading in the metric role, about 96 px high. The default.
+      px: 96
+      role: metric
+events:
+  select:
+    doc: Raised when the operator taps the card. Attach your own actions, usually navigating to a page with a temperature_control.
+parts:
+  root:
+    doc: The card that holds everything and the transparent tap area.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+  head:
+    doc: The top line with the name and the status word.
+  label:
+    doc: The heater name.
+    defaults: {foreground: muted, text_role: label}
+  status:
+    doc: The status word, one of Off, Heating, Ready, Cooling, Hot or No data.
+    defaults: {foreground: foreground, text_role: caption}
+  row:
+    doc: The row with the reading, the unit and the target.
+  value:
+    doc: The measured temperature digits, or two dashes while unknown.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  unit:
+    doc: The Celsius symbol after the reading.
+    defaults: {foreground: muted, text_role: label}
+  target:
+    doc: The target after the reading, for example "/ 210".
+    defaults: {foreground: muted, text_role: label}
+  bar:
+    doc: The canvas that draws the progress bar.
+  track:
+    doc: The empty bar behind the fill.
+    defaults: {foreground: border}
+  fill:
+    doc: The part of the bar that is reached, from 0 to the target.
+    defaults: {foreground: "{{tone}}"}
+  hot_badge:
+    doc: The warning word shown when the heater is off but still hot.
+    defaults: {foreground: on_accent, background: error, radius: control, text_role: micro}
+  tap:
+    doc: The transparent button over the whole card that raises select.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Tab or the encoder focuses the card; Enter or Select raises select.
+panels:
+  round: Use size small in the middle of the safe square, two cards at most side by side; the card is as wide as its area.
+  small: Use size small to put a hotend and a bed card above each other on a 320x240 panel.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 4, padding: 8, align: stretch, min_height: "{{size_px}}", shrink: 0}
+  a11y: {role: group}
+  children:
+    - kind: container
+      part: head
+      layout: {direction: row, align: center, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: label
+          text: "{{label}}"
+        - kind: text
+          part: hot_badge
+          text: " HOT "
+          bindings:
+            visible: "({{target}} ?? 0) <= 0 && (({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value)) ?? 0) >= {{hot_at}}"
+        - kind: text
+          part: status
+          text: "No data"
+          bindings:
+            text: "(({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value)) ?? -1000) < -500 ? 'No data' : (({{target}} ?? 0) <= 0 ? 'Off' : (abs((({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value))) - {{target}}) <= {{tolerance}} ? 'Ready' : ((({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value))) < {{target}} ? 'Heating' : 'Cooling')))"
+    - kind: container
+      part: row
+      layout: {direction: row, align: end, gap: 4}
+      children:
+        - kind: text
+          part: value
+          text: "--"
+          bindings:
+            text: "fmt({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'"
+        - kind: text
+          part: unit
+          text: "°C"
+        - kind: text
+          part: target
+          if: "{{target}} != unset"
+          text: "/ --"
+          bindings:
+            text: "concat('/ ', fmt({{target}}, {{decimals}}) ?? '--')"
+    - kind: canvas
+      part: bar
+      view_box: [0, 0, 100, 6]
+      fit: stretch
+      layout: {height: 6, width: {percent: 100}, shrink: 0}
+      a11y: {role: none}
+      draw:
+        - {kind: rounded_rect, x: 0, y: 0, width: 100, height: 6, radius: 3, color: "part:track"}
+        - kind: rounded_rect
+          x: 0
+          y: 0
+          width: "=100 * clamp((({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value)) ?? 0) / max({{target}} ?? 1, 1), 0, 1)"
+          height: 6
+          radius: 3
+          color: "part:fill"
+    - kind: button
+      part: tap
+      text: ""
+      a11y: {label: "{{label}}"}
+      layout: {position: absolute, top: 0, right: 0, bottom: 0, left: 0, z: 2}
+      enabled_when: "{{disabled}} == false"
+      events:
+        activate:
+          - {emit: select}
+example:
+  caption: A hotend card on its default path, and a bed card with a bound target, one decimal and a hot warning limit.
+  minimal:
+    id: hotend_card
+    kind: heater_card
+    label: Hotend
+    a11y: {label: Hotend heater}
+  complete:
+    id: bed_card
+    kind: heater_card
+    source: bed
+    label: Bed
+    tolerance: 2
+    hot_at: 45
+    decimals: 1
+    variant: outlined
+    size: medium
+    tone: success
+    a11y: {label: Bed heater}
+    bindings:
+      target: "screen.bed_target ?? 0"
+    events:
+      select:
+        - {kind: set_state, scope: session, key: bed_opened, value: true}

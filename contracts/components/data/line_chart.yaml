@@ -1,0 +1,320 @@
+kind: line_chart
+title: Line chart
+category: data
+summary: A line chart with up to three series, a fixed scale, optional grid, axis numbers, legend and x labels, drawn from literal lists or live state lists.
+description: >-
+  A line chart shows how readings change over a series of samples: hotend and bed temperature during preheating, spindle
+  load per pass, feed rate per layer. Give each series as a literal list (values, values_2, values_3) or name a state
+  key for it (series_key, series_key_2, series_key_3) and let your actions and plugins write a list of numbers there;
+  the chart redraws when a list changes. All series share one fixed scale set by min and max, so lines stay comparable
+  between updates, and values outside the range are clamped. The line variant draws straight segments, step draws
+  stair steps for readings that hold until the next sample, and area also tints the space under the first series.
+  Optional grid lines, min and max numbers, short x labels under the plot, a dot on the latest sample of every series
+  and a legend with one name per series complete the chart. With no samples a short placeholder is shown. For one
+  small trend without axes use a sparkline, for comparing separate quantities a bar_chart.
+keywords: [trend, plot, graph, time series, temperature history, curves, multi series, step, area]
+props:
+  values:
+    type: list<number>
+    max_items: 64
+    doc: Samples of the first series, oldest first. They seed the first series state key once; later changes come from writing that state key.
+  values_2:
+    type: list<number>
+    max_items: 64
+    doc: Samples of the second series, oldest first. Leave it out for a one-line chart.
+  values_3:
+    type: list<number>
+    max_items: 64
+    doc: Samples of the third series, oldest first.
+  series_key:
+    type: state_key
+    doc: State key of the first series. Name it to write the series from your own actions or plugins; the screen then owns the first value (put it into state_defaults) and values is ignored. The default key is generated from the id.
+  series_key_2:
+    type: state_key
+    doc: State key of the second series, used like series_key.
+  series_key_3:
+    type: state_key
+    doc: State key of the third series, used like series_key.
+  labels:
+    type: list<string>
+    max_items: 8
+    doc: Short texts spread evenly under the plot, such as times or step numbers. They are fixed texts and are not live. Leave it out for no label row.
+  legend:
+    type: list<string>
+    max_items: 3
+    doc: Names of the series in order, shown as colored swatches with the name beside them. Leave it out for no legend.
+  min:
+    type: number
+    default: 0
+    doc: Reading drawn at the bottom of the plot.
+  max:
+    type: number
+    default: 100
+    doc: Reading drawn at the top of the plot. It must differ from min.
+  show_grid:
+    type: boolean
+    default: true
+    doc: Whether faint lines mark the bottom, the middle and the top of the plot.
+  show_axis:
+    type: boolean
+    default: false
+    doc: Whether the min and max readings are printed at the left edge of the plot. It reserves 28 px of width.
+  show_dots:
+    type: boolean
+    default: true
+    doc: Whether a dot marks the latest sample of every series.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 3
+    doc: Digits printed after the decimal point in the axis numbers.
+  empty_text:
+    type: text
+    default: No data
+    max_length: 24
+    doc: Text shown in the middle of the plot while no series holds two samples.
+variants:
+  default: line
+  values:
+    line:
+      doc: Straight segments between the samples. The default.
+      mid_x: 0.5
+      mid_y: 0.5
+    step:
+      doc: Stair steps; the line stays flat until the next sample and then jumps. Use it for set points and states.
+      mid_x: 1
+      mid_y: 0
+    area:
+      doc: Straight segments plus a tint under the first series; best with a single series.
+      mid_x: 0.5
+      mid_y: 0.5
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 64 px high plot with a 1.5 px line; fits beside a few lines of text.
+      px: 64
+      width: 1.5
+      dot: 2
+    medium:
+      doc: 96 px high with a 2 px line; the default.
+      px: 96
+      width: 2
+      dot: 3
+    large:
+      doc: 160 px high with a 3 px line, for a dedicated chart area on desktop or a round panel.
+      px: 160
+      width: 3
+      dot: 4
+state:
+  series:
+    scope: screen
+    key: "{{series_key|auto}}"
+    default: "{{values}}"
+    doc: The samples of the first series, oldest first. Write it from your own actions or a plugin; replace the whole list to update the chart.
+  series_2:
+    scope: screen
+    key: "{{series_key_2|auto}}"
+    default: "{{values_2}}"
+    doc: The samples of the second series, oldest first.
+  series_3:
+    scope: screen
+    key: "{{series_key_3|auto}}"
+    default: "{{values_3}}"
+    doc: The samples of the third series, oldest first.
+parts:
+  root:
+    doc: The column that holds the plot, the label row and the legend.
+  chart:
+    doc: The canvas that draws the grid, the axis numbers, the lines and the dots.
+  grid:
+    doc: The faint grid lines and the bottom axis.
+    defaults: {foreground: border}
+  axis_text:
+    doc: The min and max numbers at the left edge.
+    defaults: {foreground: muted}
+  line:
+    doc: The line of the first series.
+    defaults: {foreground: accent}
+  line_2:
+    doc: The line of the second series.
+    defaults: {foreground: warning}
+  line_3:
+    doc: The line of the third series.
+    defaults: {foreground: success}
+  area:
+    doc: The tint under the first series in the area variant.
+    defaults: {foreground: accent}
+  dot:
+    doc: The dot on the latest sample of the first series.
+    defaults: {foreground: accent}
+  dot_2:
+    doc: The dot on the latest sample of the second series.
+    defaults: {foreground: warning}
+  dot_3:
+    doc: The dot on the latest sample of the third series.
+    defaults: {foreground: success}
+  empty:
+    doc: The placeholder text shown while there are no samples.
+    defaults: {foreground: muted}
+  labels:
+    doc: The row that holds the x labels.
+  label_cell:
+    doc: The cell that centers one x label.
+  label:
+    doc: One x label under the plot.
+    defaults: {foreground: muted, text_role: micro}
+  legend:
+    doc: The row that holds the legend entries.
+  legend_item:
+    doc: One legend entry; it holds a swatch and the series name.
+  swatch:
+    doc: The color swatch of the first series.
+    defaults: {background: accent, radius: control}
+  swatch_2:
+    doc: The color swatch of the second series.
+    defaults: {background: warning, radius: control}
+  swatch_3:
+    doc: The color swatch of the third series.
+    defaults: {background: success, radius: control}
+  legend_label:
+    doc: The name of one series in the legend.
+    defaults: {foreground: foreground, text_role: micro}
+a11y:
+  role: img
+  label_required: true
+panels:
+  round: Keep the chart in the middle band of the circle and skip the legend or put it inside the safe square; the rim cuts the far ends of a wide plot.
+  small: Use size small with one or two series, no axis numbers and at most 30 samples per series.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 2, align: stretch}
+  children:
+    - kind: canvas
+      part: chart
+      layout: {width: {percent: 100}, height: "{{size_px}}", shrink: 0}
+      draw:
+        - {kind: line, when: "{{show_grid}} == true", points: [{x: "=({{show_axis}} ? 28 : 4)", y: "=h - 4"}, {x: "=w - 4", y: "=h - 4"}], width: 1, color: "part:grid"}
+        - {kind: line, when: "{{show_grid}} == true", points: [{x: "=({{show_axis}} ? 28 : 4)", y: "=h / 2"}, {x: "=w - 4", y: "=h / 2"}], width: 1, color: "part:grid", opacity: 0.5}
+        - {kind: line, when: "{{show_grid}} == true", points: [{x: "=({{show_axis}} ? 28 : 4)", y: 4}, {x: "=w - 4", y: 4}], width: 1, color: "part:grid", opacity: 0.5}
+        - {kind: text, when: "{{show_axis}} == true", x: 0, y: 4, text: "=fmt({{max}}, {{decimals}})", text_role: micro, anchor: start, baseline: top, color: "part:axis_text"}
+        - {kind: text, when: "{{show_axis}} == true", x: 0, y: "=h - 4", text: "=fmt({{min}}, {{decimals}})", text_role: micro, anchor: start, baseline: bottom, color: "part:axis_text"}
+        - {kind: text, if: "=len({{state.series}} ?? '') < 2 && len({{state.series_2}} ?? '') < 2 && len({{state.series_3}} ?? '') < 2", x: "=w / 2", y: "=h / 2", text: "{{empty_text}}", text_role: label, anchor: middle, baseline: middle, color: "part:empty"}
+        - kind: repeat
+          when: "{{variant}} == 'area'"
+          count: "=clamp(len({{state.series}} ?? '') - 1, 0, 63)"
+          var: i
+          items:
+            - kind: polygon
+              points:
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1)", y: "=h - 4"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1) + ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1))) * {{variant_mid_x}}", y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1) - (h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))) * {{variant_mid_y}}"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1)", y: "=h - 4"}
+              color: "part:area"
+              opacity: 0.2
+        - kind: repeat
+          count: "=clamp(len({{state.series}} ?? '') - 1, 0, 63)"
+          var: i
+          items:
+            - kind: polyline
+              points:
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1) + ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1))) * {{variant_mid_x}}", y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1) - (h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))) * {{variant_mid_y}}"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+              width: "{{size_width}}"
+              cap: round
+              join: round
+              color: "part:line"
+        - kind: repeat
+          count: "=clamp(len({{state.series_2}} ?? '') - 1, 0, 63)"
+          var: i
+          items:
+            - kind: polyline
+              points:
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_2}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series_2}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_2}}) - 1) + ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series_2}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_2}}) - 1))) * {{variant_mid_x}}", y: "=h - 4 - (h - 8) * clamp((at({{state.series_2}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) * clamp((at({{state.series_2}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1) - (h - 4 - (h - 8) * clamp((at({{state.series_2}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))) * {{variant_mid_y}}"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series_2}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series_2}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+              width: "{{size_width}}"
+              cap: round
+              join: round
+              color: "part:line_2"
+        - kind: repeat
+          count: "=clamp(len({{state.series_3}} ?? '') - 1, 0, 63)"
+          var: i
+          items:
+            - kind: polyline
+              points:
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_3}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series_3}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_3}}) - 1) + ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series_3}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_3}}) - 1))) * {{variant_mid_x}}", y: "=h - 4 - (h - 8) * clamp((at({{state.series_3}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) * clamp((at({{state.series_3}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1) - (h - 4 - (h - 8) * clamp((at({{state.series_3}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))) * {{variant_mid_y}}"}
+                - {x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series_3}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series_3}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"}
+              width: "{{size_width}}"
+              cap: round
+              join: round
+              color: "part:line_3"
+        - {kind: circle, when: "{{show_dots}} == true", if: "=len({{state.series}} ?? '') >= 2", x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (len({{state.series}}) - 1) / (len({{state.series}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, len({{state.series}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)", radius: "{{size_dot}}", color: "part:dot"}
+        - {kind: circle, when: "{{show_dots}} == true", if: "=len({{state.series_2}} ?? '') >= 2", x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (len({{state.series_2}}) - 1) / (len({{state.series_2}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series_2}}, len({{state.series_2}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)", radius: "{{size_dot}}", color: "part:dot_2"}
+        - {kind: circle, when: "{{show_dots}} == true", if: "=len({{state.series_3}} ?? '') >= 2", x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (len({{state.series_3}}) - 1) / (len({{state.series_3}}) - 1)", y: "=h - 4 - (h - 8) * clamp((at({{state.series_3}}, len({{state.series_3}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)", radius: "{{size_dot}}", color: "part:dot_3"}
+    - kind: container
+      part: labels
+      if: "{{labels}} != unset"
+      layout: {direction: row, align: center, shrink: 0}
+      children:
+        - kind: container
+          part: label_cell
+          for: {each: labels, as: caption}
+          layout: {direction: column, grow: 1, basis: 0, min_width: 0, align: center}
+          children:
+            - kind: text
+              part: label
+              text: "{{caption}}"
+    - kind: container
+      part: legend
+      if: "{{legend}} != unset"
+      layout: {direction: row, gap: 12, justify: center, align: center, shrink: 0}
+      children:
+        - kind: container
+          part: legend_item
+          for: {each: legend, as: name}
+          layout: {direction: row, gap: 4, align: center, shrink: 0}
+          children:
+            - kind: container
+              part: swatch
+              if: "{{name.index}} == 0"
+              layout: {width: 10, height: 10, shrink: 0}
+            - kind: container
+              part: swatch_2
+              if: "{{name.index}} == 1"
+              layout: {width: 10, height: 10, shrink: 0}
+            - kind: container
+              part: swatch_3
+              if: "{{name.index}} == 2"
+              layout: {width: 10, height: 10, shrink: 0}
+            - kind: text
+              part: legend_label
+              text: "{{name}}"
+example:
+  caption: A minimal one-series chart, and a step-less two-series preheat chart with axis numbers, x labels and a legend.
+  minimal:
+    id: trend
+    kind: line_chart
+    values: [20, 24, 31, 45, 60, 72]
+    a11y: {label: Temperature trend}
+  complete:
+    id: preheat
+    kind: line_chart
+    variant: line
+    size: medium
+    values: [22, 30, 48, 80, 130, 180, 205, 210]
+    values_2: [22, 24, 30, 40, 55, 70, 82, 90]
+    labels: ["0s", "30s", "60s", "90s"]
+    legend: [Hotend, Bed]
+    min: 0
+    max: 250
+    show_axis: true
+    show_grid: true
+    show_dots: true
+    a11y: {label: "Hotend and bed temperature during preheating"}

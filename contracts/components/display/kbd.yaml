@@ -1,0 +1,81 @@
+kind: kbd
+title: Key cap
+category: display
+summary: A key cap that shows a key or a key combination in a monospace face, for hints about buttons and shortcuts.
+description: >-
+  A key cap illustrates a physical or on-screen key in help text: the Enter key, the encoder click, the Back button
+  on the panel. It draws a small bordered cap with the label in the monospace text role, with a heavier bottom edge
+  in the filled variant so it looks pressable. It is only an illustration and does nothing when touched. Several
+  caps can sit next to each other in a stack to describe a combination. For text that quotes a command or a value
+  use code.
+keywords: [key, shortcut, hotkey, button hint, cap, keyboard hint]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 12
+    doc: The label of the key, such as Enter, Back or F5. Bind it to show the name of a configurable button.
+variants:
+  default: outlined
+  values:
+    outlined:
+      doc: Transparent cap with a thin border. The default.
+    filled:
+      doc: Raised cap with a heavier border at the bottom edge.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 20 px high; for inline hints in caption text.
+      px: 20
+      pad: 6
+      role: micro
+    medium:
+      doc: 26 px high; the default.
+      px: 26
+      pad: 8
+      role: caption
+parts:
+  root:
+    doc: The cap that holds the label.
+    defaults: {background: transparent, border_color: border, border_width: thin, radius: control}
+    variants:
+      outlined: {background: transparent, border_color: border, border_width: thin}
+      filled: {background: raised, border_color: border, border_width: strong}
+  label:
+    doc: The key label in the monospace face.
+    defaults: {foreground: foreground, text_role: mono}
+a11y:
+  role: generic
+panels:
+  round: Keep key hints short; a cap row near the rim is clipped, so center the row.
+  small: Use size small beside caption text; a medium cap takes 26 px of a 240 px high screen.
+expand:
+  kind: container
+  part: root
+  layout:
+    direction: row
+    align: center
+    justify: center
+    min_width: "{{size_px}}"
+    height: "{{size_px}}"
+    shrink: 0
+    padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}
+  children:
+    - kind: text
+      part: label
+      text: "{{text}}"
+example:
+  caption: An outlined Enter key and a filled key cap that follows a configured button name.
+  minimal:
+    id: enter_key
+    kind: kbd
+    text: Enter
+  complete:
+    id: back_key
+    kind: kbd
+    variant: filled
+    size: small
+    bindings:
+      text: 'session.back_button ?? "Back"'

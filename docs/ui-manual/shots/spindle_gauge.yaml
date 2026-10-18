@@ -1,0 +1,38 @@
+kind: spindle_gauge
+shots:
+  - id: sizes
+    title: The three dial sizes in a portrait column
+    caption: Small fits a dense column, medium is the default, and large is the dial for round panels and desktop sizes; all three show the same speed and direction.
+    theme: light
+    viewport: {width: 300, height: 480, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: g_small, kind: spindle_gauge, size: small, rpm: 12000, max_rpm: 24000, direction: CW, a11y: {label: Small spindle gauge}}
+      - {id: g_medium, kind: spindle_gauge, size: medium, rpm: 12000, max_rpm: 24000, direction: CW, a11y: {label: Medium spindle gauge}}
+      - {id: g_large, kind: spindle_gauge, size: large, rpm: 12000, max_rpm: 24000, direction: CW, a11y: {label: Large spindle gauge}}
+  - id: load_levels
+    title: Load below, at and above the warning line
+    caption: The inner arc is green below warn_load, turns amber at warn_load and red at 100 percent, while the outer arc keeps the accent color.
+    theme: material-dark
+    viewport: {width: 480, height: 260, shape: rect}
+    container: {direction: row, padding: 12, gap: 16, align: center}
+    content:
+      - {id: load_low, kind: spindle_gauge, label: Cutting, rpm: 18000, max_rpm: 24000, load: 45, warn_load: 80, direction: CW, a11y: {label: Load 45 percent}}
+      - {id: load_high, kind: spindle_gauge, label: Overload, rpm: 18000, max_rpm: 24000, load: 100, warn_load: 80, direction: CW, a11y: {label: Load 100 percent}}
+  - id: round_panel
+    title: Large dial on a round panel
+    caption: On a round panel the large dial sits in the middle of the circle, with its direction text under the speed.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: round_tach, kind: spindle_gauge, size: large, label: Spindle, rpm: 9000, max_rpm: 12000, load: 30, direction: CCW, a11y: {label: Round spindle gauge}}
+  - id: stale_in_panel
+    title: Stale reading beside the heading of a mill panel
+    caption: When valid is false the dial shows dashes and an empty arc, so an old speed is never shown as current; the heading above it names the screen.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 320, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: mill_heading, kind: heading, text: Mill spindle, a11y: {label: Mill spindle heading}}
+      - {id: stale_tach, kind: spindle_gauge, size: medium, label: Spindle, rpm: 9000, max_rpm: 24000, valid: false, direction: CW, a11y: {label: Stale spindle gauge}}
+      - {id: stale_note, kind: label, text: "No fresh speed reading: the dial shows dashes.", layout: {shrink: 0}}

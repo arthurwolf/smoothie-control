@@ -1,0 +1,429 @@
+kind: numeric_keypad
+title: Numeric keypad
+category: input
+summary: A 3 by 4 digit pad that types a number into a state key, with optional sign and decimal point.
+description: >-
+  A numeric keypad lets the operator type an exact number without a host keyboard: a display on top, three rows of
+  digit keys, a zero row with optional sign and decimal point, and a bottom row with Clear, Delete and OK. The number is
+  stored as a real number (not text) under the bind key and follows every key press, so other nodes can show it live;
+  OK clamps it into min and max, resets the entry state and raises submit. Digits stop at max_digits whole digits and at
+  decimals fractional digits. Typing is positional: the pad builds the number digit by digit, so entering the
+  fractional part after the point works as on a calculator, and Delete removes the last digit or the point. Use a
+  stepper_input for small changes, a slider for coarse ones and a pin_input for codes, which must keep leading zeros.
+keywords: [number pad, calculator, digits, keypad, numeric entry, number input]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Accessible name of the pad, for example "Feed rate". It is never drawn.
+  bind:
+    type: state_key
+    doc: State key that stores the entered number. Name it to read the number from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: number
+    default: 0
+    min: -1000000
+    max: 1000000
+    doc: Number before the operator types anything, when value is not set.
+  value:
+    type: number
+    bindable: true
+    doc: Controlled number. When it is set or bound the pad builds on this number instead of its own state, so update your source from the change event.
+  min:
+    type: number
+    default: 0
+    min: -1000000
+    max: 1000000
+    doc: Smallest number OK accepts; a smaller entry is raised to this number when OK is tapped.
+  max:
+    type: number
+    default: 100000
+    min: -1000000
+    max: 1000000
+    doc: Largest number OK accepts; a larger entry is lowered to this number when OK is tapped.
+  max_digits:
+    type: integer
+    default: 6
+    min: 1
+    max: 9
+    doc: Most whole digits the pad accepts. Further digit taps are ignored.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 6
+    doc: Most fractional digits the pad accepts. With 0 there is no decimal point key.
+  allow_negative:
+    type: boolean
+    default: false
+    doc: Whether a plus-minus key is shown that flips the sign of the number.
+  unit:
+    type: string
+    default: ""
+    max_length: 8
+    doc: Unit text printed after the number in the display, for example " mm/min".
+  show_display:
+    type: boolean
+    default: true
+    doc: Whether a line with the entered number is drawn above the keys. Turn it off when another node shows the number.
+  ok_label:
+    type: string
+    default: OK
+    max_length: 8
+    doc: Text of the key that clamps the number and raises submit.
+  row1:
+    type: list<item>
+    max_items: 5
+    default: [{key: "7", text: "7", value: 7}, {key: "8", text: "8", value: 8}, {key: "9", text: "9", value: 9}]
+    doc: Digit row 1 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+  row2:
+    type: list<item>
+    max_items: 5
+    default: [{key: "4", text: "4", value: 4}, {key: "5", text: "5", value: 5}, {key: "6", text: "6", value: 6}]
+    doc: Digit row 2 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+  row3:
+    type: list<item>
+    max_items: 5
+    default: [{key: "1", text: "1", value: 1}, {key: "2", text: "2", value: 2}, {key: "3", text: "3", value: 3}]
+    doc: Digit row 3 from the top. Each item needs key, text (the label) and value (the digit typed). Replace the list to change the layout.
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the OK key.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary controls.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming choice.
+        color: success
+      warning:
+        doc: A choice that needs care.
+        color: warning
+      error:
+        doc: A risky choice.
+        color: error
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true all keys are greyed out and ignore taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Raised keys without a border. The default.
+    tonal:
+      doc: Surface-colored keys with a thin border.
+    outlined:
+      doc: Transparent keys with a thin border.
+sizes:
+  default: small
+  values:
+    small:
+      doc: 34 px high keys; the whole pad is about 220 px high, so it fits a 240 px panel. The default.
+      px: 34
+      role: button
+    medium:
+      doc: 44 px high keys, a comfortable touch target; the pad is about 280 px high, so it needs a tall or desktop screen.
+      px: 44
+      role: button
+    large:
+      doc: 52 px high keys; only for desktop-size screens.
+      px: 52
+      role: button
+events:
+  change:
+    doc: Raised after every key that changed the number or the entry state. Read the number from the bind key.
+  submit:
+    doc: Raised when the OK key is tapped, after the number was clamped into min and max. Read the finished number from the bind key.
+state:
+  v:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The entered number. Set it from your own actions to replace the number.
+  dp:
+    scope: screen
+    default: 0
+    doc: Decimal entry state, 0 before the decimal point, 1 right after it and 1 plus the number of fractional digits typed after that. Do not set it; it is reset by Clear and OK.
+  neg:
+    scope: screen
+    default: false
+    doc: True while a minus sign was typed but the number is still zero, so the display can show the pending sign. Do not set it.
+parts:
+  root:
+    doc: The column that holds the display and the key rows. It has no look of its own.
+    defaults: {background: transparent}
+  display:
+    doc: The framed line above the keys that shows the entered number.
+    defaults: {background: raised, border_width: 0, radius: control}
+  display_text:
+    doc: The entered number with its unit.
+    defaults: {foreground: foreground, text_role: metric}
+  row1:
+    doc: The row container of digit row 1. It has no look of its own.
+    defaults: {background: transparent}
+  key1:
+    doc: A digit key of row 1.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  row2:
+    doc: The row container of digit row 2. It has no look of its own.
+    defaults: {background: transparent}
+  key2:
+    doc: A digit key of row 2.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  row3:
+    doc: The row container of digit row 3. It has no look of its own.
+    defaults: {background: transparent}
+  key3:
+    doc: A digit key of row 3.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  row4:
+    doc: The row container of the zero row. It has no look of its own.
+    defaults: {background: transparent}
+  sign_key:
+    doc: The plus-minus key that flips the sign.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  zero_key:
+    doc: The zero key.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  dot_key:
+    doc: The decimal point key.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  spacer_a:
+    doc: Empty cell that keeps the zero key centered when the sign key is off.
+    defaults: {background: transparent}
+  spacer_b:
+    doc: Empty cell that keeps the zero key centered when the decimal point key is off.
+    defaults: {background: transparent}
+  bottom:
+    doc: The row container with the Clear, Delete and OK keys.
+    defaults: {background: transparent}
+  clear_key:
+    doc: The Clear key that sets the number back to zero.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  back_key:
+    doc: The Delete key that removes the last digit or the decimal point.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  ok_key:
+    doc: The OK key that clamps the number and raises submit.
+    defaults: {background: "{{tone_color}}", foreground: on_accent, border_width: 0, radius: control, text_role: button}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Every key is focusable in order. Enter, Select or an encoder click taps the focused key.
+panels:
+  round: The pad is about 220 px wide inside the safe square at size small; hide the display when a gauge already shows the number.
+  small: A 320 px wide panel fits the pad at size small; it needs about 220 px of height, so show it in a sheet.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: 3, align: stretch, shrink: 0}
+  children:
+    - kind: container
+      part: display
+      if: "{{show_display}} == true"
+      layout: {direction: row, align: center, justify: end, padding: 8, min_height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: text
+          part: display_text
+          text: ""
+          bindings:
+            text: "concat((((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true) ? '-' : ''), ({{state.dp}} == 0 ? fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} == 1 ? concat(fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})), '.') : fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}}), {{state.dp}} - 1))), {{unit}})"
+          layout: {shrink: 1}
+    - kind: container
+      part: row1
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key1
+          for: {each: row1, as: opt}
+          text: "{{opt.text}}"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "{{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ?? {{initial}})) < pow(10, {{max_digits}} - 1) ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}}) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} <= {{decimals}} ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}} / pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}}))"}}
+              - {kind: set_state, scope: "{{state.dp.scope}}", key: "{{state.dp.key}}", value: {expr: "{{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ? {{state.dp}} + 1 : {{state.dp}})"}}
+              - {kind: set_state, scope: "{{state.neg.scope}}", key: "{{state.neg.key}}", value: {expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"}}
+              - {emit: change}
+    - kind: container
+      part: row2
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key2
+          for: {each: row2, as: opt}
+          text: "{{opt.text}}"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "{{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ?? {{initial}})) < pow(10, {{max_digits}} - 1) ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}}) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} <= {{decimals}} ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}} / pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}}))"}}
+              - {kind: set_state, scope: "{{state.dp.scope}}", key: "{{state.dp.key}}", value: {expr: "{{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ? {{state.dp}} + 1 : {{state.dp}})"}}
+              - {kind: set_state, scope: "{{state.neg.scope}}", key: "{{state.neg.key}}", value: {expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"}}
+              - {emit: change}
+    - kind: container
+      part: row3
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key3
+          for: {each: row3, as: opt}
+          text: "{{opt.text}}"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "{{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ?? {{initial}})) < pow(10, {{max_digits}} - 1) ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}}) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} <= {{decimals}} ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}} / pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}}))"}}
+              - {kind: set_state, scope: "{{state.dp.scope}}", key: "{{state.dp.key}}", value: {expr: "{{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ? {{state.dp}} + 1 : {{state.dp}})"}}
+              - {kind: set_state, scope: "{{state.neg.scope}}", key: "{{state.neg.key}}", value: {expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"}}
+              - {emit: change}
+    - kind: container
+      part: row4
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: sign_key
+          if: "{{allow_negative}} == true"
+          text: "+/-"
+          a11y: {label: "Plus minus", role: button}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.neg.scope}}", key: "{{state.neg.key}}", value: {expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? false : true"}}
+              - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "0 - (({{value}}) ?? ({{state.v}}) ?? {{initial}})"}}
+              - {emit: change}
+        - kind: container
+          part: spacer_a
+          if: "{{allow_negative}} == false"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+        - kind: button
+          part: zero_key
+          text: "0"
+          a11y: {label: "0", role: button}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "{{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ?? {{initial}})) < pow(10, {{max_digits}} - 1) ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * 0) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} <= {{decimals}} ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * 0 / pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}}))"}}
+              - {kind: set_state, scope: "{{state.dp.scope}}", key: "{{state.dp.key}}", value: {expr: "{{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ? {{state.dp}} + 1 : {{state.dp}})"}}
+              - {kind: set_state, scope: "{{state.neg.scope}}", key: "{{state.neg.key}}", value: {expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"}}
+              - {emit: change}
+        - kind: button
+          part: dot_key
+          if: "{{decimals}} > 0"
+          text: "."
+          a11y: {label: "Decimal point", role: button}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.dp.scope}}", key: "{{state.dp.key}}", value: {expr: "{{state.dp}} == 0 ? 1 : {{state.dp}}"}}
+              - {emit: change}
+        - kind: container
+          part: spacer_b
+          if: "{{decimals}} == 0"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+    - kind: container
+      part: bottom
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: clear_key
+          text: Clr
+          a11y: {label: Clear, role: button}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "0"}}
+              - {kind: set_state, scope: "{{state.dp.scope}}", key: "{{state.dp.key}}", value: {expr: "0"}}
+              - {kind: set_state, scope: "{{state.neg.scope}}", key: "{{state.neg.key}}", value: {expr: "false"}}
+              - {emit: change}
+        - kind: button
+          part: back_key
+          text: Del
+          a11y: {label: Delete, role: button}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.neg.scope}}", key: "{{state.neg.key}}", value: {expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"}}
+              - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "{{state.dp}} >= 2 ? round((trunc((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * pow(10, {{state.dp}} - 2)) / pow(10, {{state.dp}} - 2)) * 1000000) / 1000000 : ({{state.dp}} == 1 ? (({{value}}) ?? ({{state.v}}) ?? {{initial}}) : trunc((({{value}}) ?? ({{state.v}}) ?? {{initial}}) / 10))"}}
+              - {kind: set_state, scope: "{{state.dp.scope}}", key: "{{state.dp.key}}", value: {expr: "{{state.dp}} == 0 ? 0 : {{state.dp}} - 1"}}
+              - {emit: change}
+        - kind: button
+          part: ok_key
+          text: "{{ok_label}}"
+          a11y: {label: "{{ok_label}}", role: button}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "clamp((({{value}}) ?? ({{state.v}}) ?? {{initial}}), {{min}}, {{max}})"}}
+              - {kind: set_state, scope: "{{state.neg.scope}}", key: "{{state.neg.key}}", value: {expr: "(({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ? true : false"}}
+              - {kind: set_state, scope: "{{state.dp.scope}}", key: "{{state.dp.key}}", value: {expr: "0"}}
+              - {emit: change}
+              - {emit: submit}
+example:
+  caption: A plain whole-number pad, and a medium success pad for a feed rate with a decimal point, a sign key, a unit, a range, a state key and a start value.
+  minimal:
+    id: tool_number
+    kind: numeric_keypad
+    label: Tool number
+  complete:
+    id: feed_pad
+    kind: numeric_keypad
+    label: Feed rate
+    variant: tonal
+    tone: success
+    size: medium
+    decimals: 1
+    allow_negative: true
+    max_digits: 5
+    min: -500
+    max: 3000
+    unit: " mm/min"
+    ok_label: Set
+    bind: feed_value
+    initial: 120.5
+    events:
+      submit:
+        - {kind: set_state, scope: session, key: feed_confirmed, value: true}

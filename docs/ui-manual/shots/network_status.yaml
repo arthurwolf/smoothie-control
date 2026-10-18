@@ -1,0 +1,46 @@
+kind: network_status
+shots:
+  - id: sizes
+    title: The two sizes
+    caption: Small fits a dense status row and medium is the default for a panel. Both show the same lamp, the word and the address line under it.
+    theme: light
+    viewport: {width: 420, height: 200}
+    content:
+      - {id: ns_small, kind: network_status, size: small, label: Machine link, link: connected, address: "192.168.1.20", a11y: {label: Small machine link}}
+      - {id: ns_medium, kind: network_status, size: medium, label: Machine link, link: connected, address: "192.168.1.20", a11y: {label: Medium machine link}}
+  - id: link_states
+    title: Every link state on the cyberpunk theme
+    caption: Connected shows a green lamp, Connecting and Closing show amber, Disconnected and Error show red, and a link with no report shows a hollow ring with Unknown.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 400}
+    content:
+      - {id: ls_connected, kind: network_status, label: Connected, link: connected, address: "192.168.1.20", a11y: {label: Connected link}}
+      - {id: ls_connecting, kind: network_status, label: Connecting, link: connecting, address: "192.168.1.20", a11y: {label: Connecting link}}
+      - {id: ls_closing, kind: network_status, label: Closing, link: closing, address: "192.168.1.20", a11y: {label: Closing link}}
+      - {id: ls_disconnected, kind: network_status, label: Disconnected, link: disconnected, a11y: {label: Disconnected link}}
+      - {id: ls_error, kind: network_status, label: Error, link: error, address: "192.168.1.21", a11y: {label: Error link}}
+      - {id: ls_unknown, kind: network_status, label: Backup host, a11y: {label: Unknown link}}
+  - id: round_small
+    title: Small indicator on a round panel
+    caption: On a round display the small indicator keeps its lamp, word and address on one block inside the safe square.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 20, gap: 8, justify: center}
+    content:
+      - {id: rd_link, kind: network_status, size: small, label: Link, link: connecting, address: "10.0.0.5", a11y: {label: Round machine link}}
+  - id: panel_context
+    title: Two links in a status panel
+    caption: Two indicators sit in a tonal panel under a heading, so the operator sees the primary machine link and a backup host at once.
+    theme: blueprint-dark
+    viewport: {width: 390, height: 640, shape: rect}
+    content:
+      - {id: ctx_heading, kind: heading, text: Connections, a11y: {label: Connections heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: medium
+        children:
+          - {id: ctx_machine, kind: network_status, size: medium, label: Smoothieboard, link: connected, address: "192.168.1.20", a11y: {label: Smoothieboard link}}
+          - {id: ctx_backup, kind: network_status, size: medium, label: Backup host, link: disconnected, address: "192.168.1.21", a11y: {label: Backup host link}}
+          - {id: ctx_chip, kind: chip, text: Serial fallback, tone: warning, variant: outlined, size: small}

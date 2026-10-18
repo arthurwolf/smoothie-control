@@ -1,0 +1,35 @@
+kind: bar_chart
+shots:
+  - id: axis_loads_light
+    title: Axis loads with warning zones on the light theme
+    caption: Bars from 70 percent take the warning color and bars from 90 percent the error color; value numbers sit on top.
+    theme: light
+    viewport: {width: 420, height: 280, shape: rect}
+    content:
+      - {id: axis_load, kind: bar_chart, variant: outline, size: medium, tone: success, values: [32, 48, 91, 64, 78], labels: [X, Y, Z, E, S], min: 0, max: 100, warn_at: 70, error_at: 90, show_values: true, a11y: {label: "Motor load per axis, percent"}}
+  - id: series_state_cyberpunk
+    title: A series written by an action on the cyberpunk theme
+    caption: The bars read the list in the series state key, so an action or plugin can redraw them; the first value comes from state defaults.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    state_defaults:
+      trend: [10, 14, 11, 25, 33, 30, 44, 41, 58, 62]
+    content:
+      - {id: trend_bars, kind: bar_chart, series_key: trend, size: small, min: 0, max: 80, tone: accent, rounded: false, show_grid: false, a11y: {label: Recent print times}}
+      - {id: note, kind: label, text: "Last ten print minutes"}
+  - id: temps_portrait_material
+    title: Heater temperatures in a portrait panel
+    caption: Four heaters share one scale; the warning color starts at 200 degrees and the error color at 250 degrees, with a heading above the chart.
+    theme: material-dark
+    viewport: {width: 390, height: 560, shape: rect}
+    content:
+      - {id: title, kind: heading, text: Temperatures}
+      - {id: panel, kind: panel, direction: column, gap: medium, padding: medium, children: [
+          {id: heaters, kind: bar_chart, size: large, values: [198, 214, 251, 60], labels: [Bed, Hot end, Chamber, Fan], min: 0, max: 300, warn_at: 200, error_at: 250, show_values: true, decimals: 0, tone: accent, a11y: {label: Temperatures in degrees}}]}
+  - id: small_round_blueprint
+    title: Compact bars on a round panel
+    caption: On a round panel without labels the chart keeps the four bars near the centre and the bottom grid line shows the zero reading.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 260, shape: round}
+    content:
+      - {id: loads, kind: bar_chart, size: small, variant: solid, values: [20, 45, 70, 35], min: 0, max: 100, show_grid: true, a11y: {label: Axis loads}}

@@ -1,0 +1,132 @@
+kind: power_status
+title: Power status
+category: machine
+summary: A lamp, voltage and current readout of the machine supply with low-voltage warnings.
+description: >-
+  A power status shows the supply of the machine: the voltage as a number, the current under it when you bind it,
+  and a lamp that is green while the voltage is fine, amber below warn_below and red below fault_below. A hollow
+  ring and two dashes mean the voltage is not known. Set warn_below and fault_below to your supply, for example 22
+  and 20 volts for a 24 volt machine; both default to zero, which switches the warnings off and shows a green lamp
+  for any reading. Voltage and current default to the supply values in the machine snapshot (machine.power.voltage.value and
+  machine.power.current.value, reported by the host platform); bind them to your own values when it reports none. The widget only reads and never switches power. Use a temperature view for heater temperatures.
+keywords: [power, voltage, supply, current, psu, volts, amps, battery, status]
+props:
+  label:
+    type: text
+    default: Power
+    max_length: 20
+    doc: Name shown next to the lamp. Also the accessible name of the indicator.
+  voltage:
+    type: number
+    bindable: true
+    doc: Supply voltage in volts. While it is not bound the machine's supply voltage (machine.power.voltage.value) is used; with neither the panel shows two dashes and a hollow ring.
+  current:
+    type: number
+    bindable: true
+    doc: Supply current in amperes. While it is not bound the machine's supply current (machine.power.current.value) is used; with neither the current line is hidden.
+  warn_below:
+    type: number
+    default: 0
+    min: 0
+    max: 1000
+    doc: Voltage below which the lamp turns amber. Zero switches the warning off.
+  fault_below:
+    type: number
+    default: 0
+    min: 0
+    max: 1000
+    doc: Voltage below which the lamp turns red. Zero switches the fault off.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: A 14 px lamp and caption text for dense panels.
+      px: 14
+      role: caption
+    medium:
+      doc: An 18 px lamp and label text. The default.
+      px: 18
+      role: label
+parts:
+  root:
+    doc: The column that holds the indicator row and the detail line.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  row:
+    doc: The row with the lamp, the name and the status text.
+  lamp:
+    doc: The canvas that draws the lamp.
+  lamp_ok:
+    doc: The filled lamp when everything is fine.
+    defaults: {foreground: success}
+  lamp_warn:
+    doc: The filled lamp when attention is needed.
+    defaults: {foreground: warning}
+  lamp_bad:
+    doc: The filled lamp when something is wrong.
+    defaults: {foreground: error}
+  lamp_unknown:
+    doc: The hollow ring when the state is not known, so a missing report is never shown as fine.
+    defaults: {foreground: muted}
+  title:
+    doc: The name of the indicator.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  status:
+    doc: The status text next to the name.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  detail:
+    doc: The second line with the extra detail; it is hidden while it is empty.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: status
+  label_from: label
+panels:
+  round: Use size small; the lamp and text stay on one row inside the safe square.
+  small: Use size small and drop the detail line when the title is long.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 4, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: row
+      layout: {direction: row, align: center, gap: 8}
+      children:
+        - kind: canvas
+          part: lamp
+          a11y: {label: Indicator lamp}
+          layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+          draw:
+            - {kind: circle, if: "=((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) == 'ok'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_ok"}
+            - {kind: circle, if: "=((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) == 'warn'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_warn"}
+            - {kind: circle, if: "=((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) == 'bad'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_bad"}
+            - {kind: ring, if: "=((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) != 'ok' && ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) != 'warn' && ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) != 'bad'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", thickness: 2, color: "part:lamp_unknown"}
+        - kind: text
+          part: title
+          text: "{{label}}"
+          layout: {grow: 1, basis: 0}
+        - kind: text
+          part: status
+          text: "--"
+          bindings:
+            text: "(((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? '--' : concat(fmt((({{voltage}}) ?? machine.power.voltage.value ?? null), 1), ' V')"
+    - kind: text
+      part: detail
+      text: ""
+      bindings:
+        text: "(((({{current}}) ?? machine.power.current.value ?? null)) == null) ? '' : concat(fmt((({{current}}) ?? machine.power.current.value ?? null), 2), ' A')"
+        visible: "((((({{current}}) ?? machine.power.current.value ?? null)) == null) ? '' : concat(fmt((({{current}}) ?? machine.power.current.value ?? null), 2), ' A')) != ''"
+example:
+  caption: A power indicator waiting for data, and a small one for a 24 volt supply with warnings and a current line.
+  minimal:
+    id: power
+    kind: power_status
+  complete:
+    id: psu
+    kind: power_status
+    label: PSU
+    warn_below: 22
+    fault_below: 20
+    size: small
+    bindings:
+      voltage: "session.supply_voltage ?? 24.1"
+      current: "session.supply_current ?? 3.25"

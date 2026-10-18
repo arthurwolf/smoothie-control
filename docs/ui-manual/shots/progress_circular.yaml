@@ -1,0 +1,46 @@
+kind: progress_circular
+shots:
+  - id: sizes
+    title: Three sizes on a light panel
+    caption: The small ring has no room for text, so its label is hidden. The medium ring prints its percentage in the centre, and the large ring is the hero size with a thinner ring and the label Heating.
+    theme: light
+    viewport: {width: 420, height: 170}
+    container: {direction: row, align: center, justify: center, gap: 18, padding: 12}
+    content:
+      - {id: pc_small, kind: progress_circular, size: small, value: 30, show_label: false, a11y: {label: Small progress}}
+      - {id: pc_medium, kind: progress_circular, size: medium, value: 65, a11y: {label: Medium progress}}
+      - {id: pc_large, kind: progress_circular, size: large, value: 72, label: Heating, a11y: {label: Large progress}}
+  - id: unknown_and_tones
+    title: Unknown spinner and three tones on cyberpunk
+    caption: With no value the ring shows a quarter arc to say the amount is unknown. The success, warning and error tones colour the filled part of a known value.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 170}
+    container: {direction: row, align: center, justify: center, gap: 14, padding: 12}
+    content:
+      - {id: pc_unknown, kind: progress_circular, size: medium, a11y: {label: Loading}}
+      - {id: pc_success, kind: progress_circular, size: medium, value: 100, tone: success, a11y: {label: Finished}}
+      - {id: pc_warning, kind: progress_circular, size: medium, value: 60, tone: warning, a11y: {label: Warming}}
+      - {id: pc_error, kind: progress_circular, size: medium, value: 25, tone: error, a11y: {label: Failed}}
+  - id: round_hero
+    title: Hero ring on a round panel
+    caption: The large ring is the single hero element of a round panel, with the percentage printed in the centre inside the safe square.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 24, justify: center, align: center}
+    content:
+      - {id: pc_hero, kind: progress_circular, size: large, value: 48, tone: accent, a11y: {label: Print progress}}
+  - id: panel_context
+    title: Heat-up rings under a heading in a panel
+    caption: Two rings sit in a tonal panel under a heading, one for the bed and one for the nozzle. Each ring carries its own accessible label and shows its percentage.
+    theme: material-dark
+    viewport: {width: 360, height: 420}
+    content:
+      - {id: pc_panel_heading, kind: heading, text: Heat-up, a11y: {label: Heat-up heading}}
+      - id: pc_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: pc_bed, kind: progress_circular, size: medium, value: 55, tone: warning, a11y: {label: Bed heating}}
+          - {id: pc_nozzle, kind: progress_circular, size: medium, value: 80, tone: success, a11y: {label: Nozzle heating}}

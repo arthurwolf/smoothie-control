@@ -1,0 +1,273 @@
+kind: histogram
+title: Histogram
+category: data
+summary: Touching bars for counts per bin, such as how often a probe height or a temperature error fell into each range, from a literal list or a live state list.
+description: >-
+  A histogram shows how a quantity is distributed: the heights measured by a bed probe, the temperature error of the
+  last minutes, the length of the last moves. The bins are equal ranges between x_start and x_end; you give the count
+  of each bin as a number list in counts, or name a series_key and let your actions and plugins write the list. The
+  component draws the bars and does not count samples itself, because the expression language can total a list but has no way to
+  count the samples that fall inside a range; bin your samples in an action or plugin first. The count scale starts at zero and ends at max, and
+  larger counts are clamped. A dashed marker shows a reference such as the target value or the mean, and warn_at and
+  error_at recolor bins whose count reaches them. Optional count numbers sit on top of the bars and the range ends are
+  printed under the plot. For separate named quantities use a bar_chart instead.
+keywords: [distribution, bins, frequency, counts, probe heights, spread, histogram, histogramme]
+props:
+  counts:
+    type: list<number>
+    max_items: 48
+    doc: Sample count of every bin, left to right. They seed the state key once; later changes come from writing the state key (series_key).
+  series_key:
+    type: state_key
+    doc: State key that holds the list of bin counts. Name it to write the counts from your own actions or plugins; the screen then owns the first value (put it into state_defaults) and counts is ignored. The default key is generated from the id and seeded from counts.
+  x_start:
+    type: number
+    default: 0
+    doc: Quantity value at the left edge of the first bin. It positions the marker and the range label.
+  x_end:
+    type: number
+    default: 100
+    doc: Quantity value at the right edge of the last bin. It must differ from x_start.
+  max:
+    type: number
+    default: 10
+    doc: Count drawn at the top of the plot; the bottom is always zero. It must be above zero.
+  marker:
+    type: number
+    doc: Quantity value where a dashed reference line is drawn, such as the target or the mean. Leave it out for no marker.
+  warn_at:
+    type: number
+    doc: Count from which a bin takes the warning color. Leave it out for no warning zone.
+  error_at:
+    type: number
+    doc: Count from which a bin takes the error color. It wins over warn_at. Leave it out for no error zone.
+  unit:
+    type: text
+    default: ""
+    max_length: 8
+    doc: Unit printed after the range numbers under the plot, such as mm or C.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 3
+    doc: Digits printed after the decimal point in the range numbers.
+  show_grid:
+    type: boolean
+    default: true
+    doc: Whether faint lines mark the bottom, the middle and the top of the plot.
+  show_values:
+    type: boolean
+    default: false
+    doc: Whether each bin carries its count on top. Use it with at most 12 bins on a small panel.
+  show_range:
+    type: boolean
+    default: true
+    doc: Whether x_start and x_end are printed under the plot.
+  empty_text:
+    type: text
+    default: No data
+    max_length: 24
+    doc: Text shown in the middle of the plot while the list holds no counts.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the bins below any threshold.
+    values: [accent, success, warning, error]
+variants:
+  default: solid
+  values:
+    solid:
+      doc: Bins are filled with the full color. The default.
+      fill_opacity: 1
+      stroke_width: 0
+    outline:
+      doc: Bins are drawn as an outline with a faint tint inside; calm on dark themes.
+      fill_opacity: 0.18
+      stroke_width: 1.5
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 64 px high plot with a hairline gap between bins.
+      px: 64
+      gap: 1
+    medium:
+      doc: 96 px high; the default.
+      px: 96
+      gap: 1
+    large:
+      doc: 160 px high with a 2 px gap, for a dedicated chart area on desktop or a round panel.
+      px: 160
+      gap: 2
+state:
+  series:
+    scope: screen
+    key: "{{series_key|auto}}"
+    default: "{{counts}}"
+    doc: The list of bin counts drawn as bars, left to right. Write it from your own actions or a plugin; replace the whole list to update the chart.
+parts:
+  root:
+    doc: The column that holds the plot and the range row.
+  chart:
+    doc: The canvas that draws the grid, the bins, the count numbers and the marker.
+  grid:
+    doc: The faint grid lines and the bottom axis.
+    defaults: {foreground: border}
+  bar:
+    doc: A bin below the warning threshold.
+    defaults: {foreground: "{{tone}}"}
+  warn_bar:
+    doc: A bin from warn_at upward.
+    defaults: {foreground: warning}
+  error_bar:
+    doc: A bin from error_at upward.
+    defaults: {foreground: error}
+  value_text:
+    doc: The count on top of a bin.
+    defaults: {foreground: foreground}
+  marker:
+    doc: The dashed reference line.
+    defaults: {foreground: foreground}
+  empty:
+    doc: The placeholder text shown while there is no data.
+    defaults: {foreground: muted}
+  range:
+    doc: The row that holds the two range numbers.
+  range_start:
+    doc: The quantity value at the left edge.
+    defaults: {foreground: muted, text_role: micro}
+  range_end:
+    doc: The quantity value at the right edge.
+    defaults: {foreground: muted, text_role: micro}
+a11y:
+  role: img
+  label_required: true
+panels:
+  round: Keep the histogram in the middle band of the circle with at most 16 bins and without count numbers; the rim cuts the outer bins of a wide plot.
+  small: Use size small with up to 16 bins and show_values off; keep the range numbers to a few characters.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 2, align: stretch}
+  children:
+    - kind: canvas
+      part: chart
+      layout: {width: {percent: 100}, height: "{{size_px}}", shrink: 0}
+      draw:
+        - {kind: line, when: "{{show_grid}} == true", points: [{x: 0, y: "=h - 0.5"}, {x: "=w", y: "=h - 0.5"}], width: 1, color: "part:grid"}
+        - {kind: line, when: "{{show_grid}} == true", points: [{x: 0, y: "=(h - ({{show_values}} ? 14 : 2)) / 2 + ({{show_values}} ? 14 : 2)"}, {x: "=w", y: "=(h - ({{show_values}} ? 14 : 2)) / 2 + ({{show_values}} ? 14 : 2)"}], width: 1, color: "part:grid", opacity: 0.5}
+        - {kind: line, when: "{{show_grid}} == true", points: [{x: 0, y: "=({{show_values}} ? 14 : 2)"}, {x: "=w", y: "=({{show_values}} ? 14 : 2)"}], width: 1, color: "part:grid", opacity: 0.5}
+        - {kind: text, if: "=len({{state.series}} ?? '') == 0", x: "=w / 2", y: "=h / 2", text: "{{empty_text}}", text_role: label, anchor: middle, baseline: middle, color: "part:empty"}
+        - kind: repeat
+          count: "=clamp(len({{state.series}} ?? ''), 0, 48)"
+          var: i
+          items:
+            - kind: rect
+              if: "=at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              fill: "part:bar"
+              opacity: "{{variant_fill_opacity}}"
+            - kind: rect
+              when: "{{variant}} == 'outline'"
+              if: "=at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              fill: none
+              stroke: "part:bar"
+              stroke_width: "{{variant_stroke_width}}"
+            - kind: rect
+              if: "=at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              fill: "part:warn_bar"
+              opacity: "{{variant_fill_opacity}}"
+            - kind: rect
+              when: "{{variant}} == 'outline'"
+              if: "=at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              fill: none
+              stroke: "part:warn_bar"
+              stroke_width: "{{variant_stroke_width}}"
+            - kind: rect
+              if: "=at({{state.series}}, i) >= (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              fill: "part:error_bar"
+              opacity: "{{variant_fill_opacity}}"
+            - kind: rect
+              when: "{{variant}} == 'outline'"
+              if: "=at({{state.series}}, i) >= (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp(at({{state.series}}, i) / {{max}}, 0, 1))"
+              fill: none
+              stroke: "part:error_bar"
+              stroke_width: "{{variant_stroke_width}}"
+        - kind: repeat
+          when: "{{show_values}} == true"
+          count: "=clamp(len({{state.series}} ?? ''), 0, 48)"
+          var: i
+          items:
+            - kind: text
+              if: "=at({{state.series}}, i) > 0"
+              x: "=w * (i + 0.5) / len({{state.series}})"
+              y: "=h - 3 - (h - 1 - 14) * clamp(at({{state.series}}, i) / {{max}}, 0, 1)"
+              text: "=fmt(at({{state.series}}, i), 0)"
+              text_role: micro
+              anchor: middle
+              baseline: bottom
+              color: "part:value_text"
+        - {kind: line, when: "{{marker}} != unset", if: "=len({{state.series}} ?? '') > 0 && {{marker}} >= {{x_start}} && {{marker}} <= {{x_end}}", points: [{x: "=w * ({{marker}} - {{x_start}}) / ({{x_end}} - {{x_start}})", y: 0}, {x: "=w * ({{marker}} - {{x_start}}) / ({{x_end}} - {{x_start}})", y: "=h"}], width: 2, dash: [4, 3], color: "part:marker"}
+    - kind: container
+      part: range
+      if: "{{show_range}} == true"
+      layout: {direction: row, justify: space_between, align: center, shrink: 0}
+      children:
+        - kind: text
+          part: range_start
+          text: "0"
+          bindings:
+            text: "concat(fmt({{x_start}}, {{decimals}}), {{unit}})"
+        - kind: text
+          part: range_end
+          text: "0"
+          bindings:
+            text: "concat(fmt({{x_end}}, {{decimals}}), {{unit}})"
+example:
+  caption: A minimal histogram of eight fixed bin counts, and a bed probe histogram with a target marker, warning bins and count numbers.
+  minimal:
+    id: spread
+    kind: histogram
+    counts: [1, 3, 6, 9, 7, 4, 2, 1]
+    max: 10
+    a11y: {label: Distribution of the measured values}
+  complete:
+    id: probe_heights
+    kind: histogram
+    variant: outline
+    size: medium
+    counts: [1, 2, 5, 9, 12, 8, 4, 2, 1]
+    max: 12
+    x_start: -0.2
+    x_end: 0.2
+    decimals: 1
+    unit: mm
+    marker: 0
+    warn_at: 10
+    error_at: 12
+    show_values: true
+    a11y: {label: "Bed probe heights in millimetres"}

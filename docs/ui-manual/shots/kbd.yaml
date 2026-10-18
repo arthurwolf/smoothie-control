@@ -1,0 +1,83 @@
+kind: kbd
+shots:
+  - id: outlined_and_filled
+    title: Outlined and filled key caps
+    caption: The outlined cap is the default; the filled cap has a heavier bottom edge so it reads as a pressable button in help text.
+    theme: light
+    viewport: {width: 420, height: 140}
+    container: {direction: row, align: center, justify: center, padding: 12, gap: 12}
+    content:
+      - {id: key_enter, kind: kbd, text: Enter, variant: outlined, size: medium, a11y: {label: Enter key}}
+      - {id: key_back, kind: kbd, text: Back, variant: filled, size: medium, a11y: {label: Back key}}
+      - {id: key_f5, kind: kbd, text: F5, variant: outlined, size: small, a11y: {label: F5 key}}
+  - id: combination_cyber
+    title: A key combination
+    caption: Several caps placed in a row describe a combination; the small size fits inline hints in caption text.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 120}
+    container: {direction: row, align: center, justify: center, padding: 12, gap: 8}
+    content:
+      - {id: combo_shift, kind: kbd, text: Shift, variant: filled, size: small, a11y: {label: Shift key}}
+      - {id: combo_plus, kind: kbd, text: +, variant: outlined, size: small, a11y: {label: Plus}}
+      - {id: combo_enter, kind: kbd, text: Enter, variant: filled, size: small, a11y: {label: Enter key}}
+  - id: round_hints
+    title: Hints on a round panel
+    caption: Two caps in the centre of a round panel show the encoder click and the Back button without leaving the widest chord of the circle.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, padding: 0, gap: 12}
+    content:
+      - {id: round_click, kind: kbd, text: Click, variant: filled, size: medium, a11y: {label: Encoder click}}
+      - {id: round_back, kind: kbd, text: Back, variant: outlined, size: medium, a11y: {label: Back button}}
+  - id: panel_hint
+    title: Key caps in a panel on a portrait screen
+    caption: The caps sit in a help panel beside plain instructions, as a hint for turning the encoder and pressing Enter on a small portrait controller.
+    theme: material-dark
+    viewport: {width: 320, height: 420}
+    container: {direction: column, padding: 10, gap: 10}
+    content:
+      - kind: panel
+        id: kbd_help_panel
+        layout: {direction: column, gap: 10, padding: 12}
+        children:
+          - {id: kbd_help_turn, kind: kbd, text: Turn, variant: outlined, size: medium, a11y: {label: Turn the encoder}}
+          - {id: kbd_help_enter, kind: kbd, text: Enter, variant: filled, size: medium, a11y: {label: Press Enter}}
+          - {id: kbd_help_back, kind: kbd, text: Back, variant: outlined, size: small, a11y: {label: Back}}
+  - id: remap_hint_card
+    title: Shortcut hint beside buttons and a switch
+    caption: A card lists the shortcut for each action. Tapping the button changes the bound key name, and the key cap follows the new value.
+    theme: light
+    viewport: {width: 420, height: 300}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: remap_card
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        children:
+          - {id: remap_heading, kind: heading, text: Pause shortcut, a11y: {label: Pause shortcut heading}}
+          - {id: remap_label, kind: label, text: "Press this key to pause the job", layout: {shrink: 0}, a11y: {label: Pause hint}}
+          - {id: remap_key, kind: kbd, variant: filled, size: medium, bindings: {text: "session.pause_key ?? \"Back\""}, a11y: {label: Pause key}}
+          - {id: remap_switch, kind: switch, label: Enable shortcut, value: true}
+          - {id: remap_button, kind: button, text: Use F5, events: {activate: [{kind: set_state, scope: session, key: pause_key, value: F5}]}}
+    after:
+      - {tap: remap_button}
+  - id: toolbar_job_row
+    title: Key caps in a toolbar row with progress
+    caption: Small caps in a toolbar explain the controls next to a job progress bar, a value and a button on a dark engineering panel.
+    theme: blueprint-dark
+    viewport: {width: 460, height: 260}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: job_heading, kind: heading, text: Job running, a11y: {label: Job heading}}
+      - {id: job_progress, kind: progress, value: 0.62, a11y: {label: Job progress}}
+      - id: job_row
+        kind: container
+        layout: {direction: row, align: center, gap: 8, shrink: 0}
+        children:
+          - {id: job_key_click, kind: kbd, text: Click, variant: outlined, size: small, a11y: {label: Click key}}
+          - {id: job_label_pause, kind: label, text: pause, layout: {shrink: 0}, a11y: {label: Pause text}}
+          - {id: job_key_back, kind: kbd, text: Back, variant: filled, size: small, a11y: {label: Back key}}
+          - {id: job_label_stop, kind: label, text: stop, layout: {shrink: 0}, a11y: {label: Stop text}}
+      - {id: job_pause, kind: button, text: Pause}

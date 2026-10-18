@@ -1,0 +1,81 @@
+kind: range_slider
+shots:
+  - id: three_sizes
+    title: The three sizes
+    caption: Small is a thin track for dense forms, medium is the comfortable finger size, and large has bigger handles for a primary control on a wide panel.
+    theme: light
+    viewport: {width: 420, height: 330}
+    container: {direction: column, padding: 12, gap: 14}
+    content:
+      - {id: rs_small, kind: range_slider, label: Small window, size: small, min: 0, max: 100, initial_low: 25, initial_high: 75, unit: " %", a11y: {label: Small window}}
+      - {id: rs_medium, kind: range_slider, label: Medium window, size: medium, min: 0, max: 100, initial_low: 25, initial_high: 75, unit: " %", a11y: {label: Medium window}}
+      - {id: rs_large, kind: range_slider, label: Large window, size: large, min: 0, max: 100, initial_low: 25, initial_high: 75, unit: " %", a11y: {label: Large window}}
+  - id: variants_ticks
+    title: Three variants with tick marks
+    caption: Filled is a thin track with solid handles, tonal is a thick track that is easier to hit with a finger, and outlined draws the handles as rings; ticks mark the equal steps.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 380}
+    container: {direction: column, padding: 12, gap: 14}
+    content:
+      - {id: rs_filled, kind: range_slider, label: Filled, variant: filled, tone: accent, ticks: 4, min: 0, max: 100, initial_low: 20, initial_high: 60, a11y: {label: Filled range}}
+      - {id: rs_tonal, kind: range_slider, label: Tonal, variant: tonal, tone: success, ticks: 4, min: 0, max: 100, initial_low: 40, initial_high: 80, a11y: {label: Tonal range}}
+      - {id: rs_outlined, kind: range_slider, label: Outlined, variant: outlined, tone: warning, ticks: 4, min: 0, max: 100, initial_low: 10, initial_high: 50, a11y: {label: Outlined range}}
+  - id: round_horizontal
+    title: Horizontal slider across a round panel
+    caption: The track sits near the middle of the circle where the chord is longest, and the large size keeps both handles inside the round edge.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    container: {direction: column, align: center, justify: center, padding: 0, gap: 0}
+    content:
+      - id: rs_round
+        kind: range_slider
+        label: Speed window
+        size: large
+        variant: tonal
+        tone: accent
+        min: 0
+        max: 200
+        step: 5
+        min_gap: 10
+        initial_low: 60
+        initial_high: 140
+        unit: " mm/s"
+        a11y: {label: Speed window}
+  - id: portrait_temp_window
+    title: Bed window in a settings panel on a portrait screen
+    caption: The bed temperature window sits between two readouts on a portrait controller, so the operator sees the chosen low and high values before saving.
+    theme: material-dark
+    viewport: {width: 320, height: 520}
+    container: {direction: column, padding: 10, gap: 10}
+    content:
+      - kind: panel
+        id: bed_panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - {id: bed_heading, kind: label, text: Bed temperature window, role: label, layout: {shrink: 0}}
+          - id: bed_window
+            kind: range_slider
+            label: Bed window
+            variant: filled
+            tone: warning
+            min: 20
+            max: 120
+            step: 5
+            min_gap: 10
+            initial_low: 40
+            initial_high: 80
+            ticks: 5
+            unit: " C"
+            bind_low: bed_window_low
+            bind_high: bed_window_high
+            a11y: {label: Bed window}
+          - {id: bed_low_readout, kind: key_value, label: Low limit, value: 40 C, mono: true, a11y: {label: Low limit}}
+          - {id: bed_high_readout, kind: key_value, label: High limit, value: 80 C, mono: true, a11y: {label: High limit}}
+  - id: disabled_state
+    title: Slider held off while a heater runs
+    caption: Disabled greys the track and ignores touch, keys and the encoder, so the window cannot be changed while the bed heater is running.
+    theme: light
+    viewport: {width: 420, height: 170}
+    container: {direction: column, padding: 12, gap: 10, justify: center}
+    content:
+      - {id: rs_disabled, kind: range_slider, label: Bed window, variant: tonal, tone: accent, disabled: true, min: 20, max: 120, step: 5, initial_low: 50, initial_high: 90, unit: " C", a11y: {label: Bed window}}

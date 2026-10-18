@@ -1,0 +1,176 @@
+kind: stat
+title: Stat
+category: display
+summary: A large live number with a unit, a caption and an optional change indicator.
+description: >-
+  A stat presents one key figure the operator watches: the nozzle temperature, the feed rate, the layer number. It
+  shows the value large, the unit next to it, a caption above or below, an optional icon, and an optional change
+  figure with an up or down triangle. The value and the change follow live data when bound, and the number is
+  formatted with the number of decimals you choose. The trend prop says which direction is good, so a falling
+  temperature error shows in the success color. A stat is read-only; use a gauge to show the same figure against a
+  range and key_value for a plain label and value pair.
+keywords: [metric, number, kpi, readout, figure, value, indicator, delta]
+props:
+  value:
+    type: number
+    bindable: true
+    required: true
+    doc: The figure to show. Bind it to live data such as machine.temperatures.T.value.
+  unit:
+    type: string
+    default: ""
+    max_length: 12
+    doc: Unit printed after the number, such as °C or mm. Leave it out for a unitless figure.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 3
+    doc: Digits printed after the decimal point.
+  caption:
+    type: text
+    max_length: 30
+    doc: Short description of the figure, shown above it. Also the accessible name of the stat.
+  icon:
+    type: icon
+    doc: Icon asset shown before the figure, for example icons/flame.png.
+  delta:
+    type: number
+    bindable: true
+    doc: Change of the figure, shown with a triangle that points up for positive and down for negative values. Leave it out to hide the change line.
+  trend:
+    type: enum
+    default: neutral
+    doc: Which direction of change is good; it colors the change line.
+    values:
+      neutral:
+        doc: Up and down both use the muted color. The default.
+        up_color: muted
+        down_color: muted
+      up_good:
+        doc: Up is green and down is red, for figures like progress or battery.
+        up_color: success
+        down_color: error
+      down_good:
+        doc: Down is green and up is red, for figures like error or time remaining.
+        up_color: error
+        down_color: success
+  tone:
+    type: enum
+    default: foreground
+    doc: Theme color token used for the figure.
+    values: [foreground, accent, success, warning, error]
+  align:
+    type: enum
+    default: start
+    doc: Horizontal placement of the stat block.
+    values:
+      start:
+        doc: Aligned to the start edge. The default.
+      center:
+        doc: Centered; use it on round panels.
+      end:
+        doc: Aligned to the end edge.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Figure in the title role.
+      px: 32
+      role: title
+      icon: 20
+    medium:
+      doc: Figure in the metric role. The default.
+      px: 44
+      role: metric
+      icon: 28
+parts:
+  root:
+    doc: The column that holds the caption, the figure row and the change line.
+  caption:
+    doc: The description above the figure.
+    defaults: {foreground: muted, text_role: caption}
+  row:
+    doc: The row that holds the icon, the number and the unit.
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: "{{tone}}"}
+  value:
+    doc: The formatted number.
+    defaults: {foreground: "{{tone}}", text_role: "{{size_role}}"}
+  unit:
+    doc: The unit text after the number.
+    defaults: {foreground: muted, text_role: label}
+  delta_up:
+    doc: The change line when the change is zero or positive.
+    defaults: {foreground: "{{trend_up_color}}", text_role: caption}
+  delta_down:
+    doc: The change line when the change is negative.
+    defaults: {foreground: "{{trend_down_color}}", text_role: caption}
+a11y:
+  role: group
+  label_from: caption
+panels:
+  round: Use align center and size medium alone in the middle of the circle; leave the change line out near the rim.
+  small: Use size small with a unit and no caption, in a row of two stats.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: "{{align}}", gap: 2}
+  children:
+    - kind: text
+      part: caption
+      if: "{{caption}} != unset"
+      text: "{{caption}}"
+    - kind: container
+      part: row
+      layout: {direction: row, align: end, gap: 4}
+      children:
+        - kind: icon
+          part: icon
+          if: "{{icon}} != unset"
+          asset: "{{icon}}"
+          layout: {width: "{{size_icon}}", height: "{{size_icon}}", shrink: 0}
+        - kind: text
+          part: value
+          text: "0"
+          bindings:
+            text: "fmt({{value}}, {{decimals}})"
+        - kind: text
+          part: unit
+          if: "{{unit}} != ''"
+          text: "{{unit}}"
+    - kind: text
+      part: delta_up
+      if: "{{delta}} != unset"
+      text: "▲"
+      bindings:
+        text: "concat('▲ ', fmt(abs({{delta}}), {{decimals}}))"
+        visible: "({{delta}}) >= 0"
+    - kind: text
+      part: delta_down
+      if: "{{delta}} != unset"
+      text: "▼"
+      bindings:
+        text: "concat('▼ ', fmt(abs({{delta}}), {{decimals}}))"
+        visible: "({{delta}}) < 0"
+example:
+  caption: A plain figure with a unit, and a centered bound temperature with an icon, a caption and a change line.
+  minimal:
+    id: layer
+    kind: stat
+    value: 12
+    caption: Layer
+  complete:
+    id: hotend_stat
+    kind: stat
+    caption: Hotend
+    icon: icons/flame.png
+    unit: "°C"
+    decimals: 1
+    trend: down_good
+    tone: accent
+    align: center
+    bindings:
+      value: "machine.temperatures.T.value ?? 0"
+      delta: "session.hotend_delta ?? 0"

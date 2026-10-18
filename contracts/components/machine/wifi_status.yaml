@@ -1,0 +1,125 @@
+kind: wifi_status
+title: Wi-Fi status
+category: machine
+summary: Four signal bars with the network name and the signal strength of a wireless link.
+description: >-
+  A Wi-Fi status shows how good the wireless link of the panel or the machine is. Four bars fill from the left as the
+  signal improves, the network name sits next to them and the strength is written as a percentage, with the raw
+  value in dBm under it when you give one. Give either quality (0 to 100 percent) or rssi (dBm, about -100 for
+  nothing to -30 for excellent); a quality wins when both are given. With neither, all bars stay empty and the text
+  reads No signal, so a missing report is never shown as a strong link. Ssid and rssi default to the
+  network entry of the machine snapshot (machine.network.ssid and machine.network.rssi.value); bind them to your own source
+  when the machine reports none. The widget only reads and never connects. Use a network
+  status for the state of the link to the machine.
+keywords: [wifi, wireless, signal, rssi, bars, network, ssid, strength, connection, esp32]
+props:
+  label:
+    type: text
+    default: Wi-Fi
+    max_length: 20
+    doc: Name used when no ssid is given. Also the accessible name of the indicator.
+  ssid:
+    type: string
+    bindable: true
+    max_length: 32
+    doc: Name of the wireless network. While it is not bound the machine's network name (machine.network.ssid) is used; when there is none or it is empty, label is shown instead.
+  quality:
+    type: number
+    bindable: true
+    doc: Signal quality from 0 to 100 percent. It wins over rssi when both are given.
+  rssi:
+    type: number
+    bindable: true
+    doc: Received signal strength in dBm, typically -100 (nothing) to -30 (excellent). It is converted to a quality when quality is not given.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Bars 16 px high with caption text for dense panels.
+      px: 16
+      wide: 22
+      role: caption
+    medium:
+      doc: Bars 22 px high with label text. The default.
+      px: 22
+      wide: 31
+      role: label
+parts:
+  root:
+    doc: The column that holds the indicator row and the detail line.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  row:
+    doc: The row with the bars, the name and the percentage.
+  bars:
+    doc: The canvas that draws the four bars.
+  bar_on:
+    doc: A bar that is reached by the current signal.
+    defaults: {foreground: success}
+  bar_off:
+    doc: A bar above the current signal.
+    defaults: {foreground: border}
+  title:
+    doc: The network name.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  status:
+    doc: The signal strength in percent, or No signal.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  detail:
+    doc: The second line with the raw strength in dBm; it is hidden while rssi is not given.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: status
+  label_from: label
+panels:
+  round: Use size small; the bars and the percentage stay on one row inside the safe square.
+  small: Use size small and drop rssi to hide the second line.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 4, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: row
+      layout: {direction: row, align: center, gap: 8}
+      children:
+        - kind: canvas
+          part: bars
+          a11y: {label: Signal bars}
+          layout: {width: "{{size_wide}}", height: "{{size_px}}", shrink: 0}
+          draw:
+            - kind: repeat
+              count: 4
+              var: i
+              items:
+                - {kind: rounded_rect, if: "=(({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1)) > i * 25", x: "=i * w / 4", y: "=h - h * (i + 1) / 4", width: "=max(0, w / 4 - 2)", height: "=h * (i + 1) / 4", radius: 1, color: "part:bar_on"}
+                - {kind: rounded_rect, if: "=!((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1)) > i * 25)", x: "=i * w / 4", y: "=h - h * (i + 1) / 4", width: "=max(0, w / 4 - 2)", height: "=h * (i + 1) / 4", radius: 1, color: "part:bar_off"}
+        - kind: text
+          part: title
+          text: "{{label}}"
+          layout: {grow: 1, basis: 0}
+          bindings:
+            text: "(((({{ssid}}) ?? machine.network.ssid ?? null)) ?? '') == '' ? {{label}} : (({{ssid}}) ?? machine.network.ssid ?? null)"
+        - kind: text
+          part: status
+          text: "No signal"
+          bindings:
+            text: "((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1))) < 0 ? 'No signal' : concat(fmt((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1)), 0), '%')"
+    - kind: text
+      part: detail
+      text: ""
+      bindings:
+        text: "(((({{rssi}}) ?? machine.network.rssi.value ?? null)) == null) ? '' : concat(fmt((({{rssi}}) ?? machine.network.rssi.value ?? null), 0), ' dBm')"
+        visible: "((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null"
+example:
+  caption: A Wi-Fi indicator with no signal, and a small one for a named network with a measured strength.
+  minimal:
+    id: wifi
+    kind: wifi_status
+  complete:
+    id: shop_wifi
+    kind: wifi_status
+    label: Shop Wi-Fi
+    size: small
+    bindings:
+      ssid: "session.ssid ?? 'workshop'"
+      rssi: "session.rssi ?? -58"

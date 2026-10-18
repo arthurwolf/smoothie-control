@@ -1,0 +1,153 @@
+kind: toolbar
+shots:
+  - id: jog_step_row_light
+    title: Jog step toolbar above a position readout
+    caption: A filled row of step buttons sits above the readout it changes; the title names the mode that is active, and the readout shows the current position.
+    theme: light
+    viewport: {width: 480, height: 150, shape: rect}
+    state_defaults:
+      step_mode: Step mm
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: jog_tools
+        kind: toolbar
+        bindings: {title: "screen.step_mode"}
+        a11y: {label: Jog step}
+        layout: {shrink: 0, min_height: 56}
+        children:
+          - {id: jog_step_01, kind: button, text: "0.1"}
+          - {id: jog_step_1, kind: button, text: "1"}
+          - {id: jog_step_10, kind: button, text: "10"}
+          - {id: jog_step_100, kind: button, text: "100"}
+      - id: jog_position
+        kind: label
+        text: "X 112.500  Y 48.000  Z 4.200"
+        layout: {shrink: 0}
+  - id: tonal_side_material
+    title: Vertical toolbar beside a file list
+    caption: A tonal column of file actions runs down the side of a wide panel, with a divider on its inner edge separating it from the list.
+    theme: material-dark
+    viewport: {width: 480, height: 300, shape: rect}
+    container: {direction: row, padding: 12, gap: 10}
+    content:
+      - id: file_tools
+        kind: toolbar
+        variant: tonal
+        orientation: vertical
+        divider: true
+        a11y: {label: File tools}
+        children:
+          - {id: file_open, kind: button, text: Open}
+          - {id: file_rename, kind: button, text: Rename}
+          - {id: file_copy, kind: button, text: Copy}
+        actions:
+          - {id: file_delete, kind: button, text: Delete}
+      - id: file_list_note
+        kind: label
+        text: "benchy.gcode is selected"
+        layout: {grow: 1}
+  - id: outlined_actions_cyber
+    title: Outlined toolbar with a trailing action group
+    caption: The outlined variant has no surface, so only the tools and the border remain; the trailing group is pushed to the far end of the strip.
+    theme: cyberpunk-dark
+    viewport: {width: 460, height: 200, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: view_tools
+        kind: toolbar
+        variant: outlined
+        justify: space_between
+        title: "Preview"
+        a11y: {label: View tools}
+        children:
+          - {id: view_top, kind: button, text: Top}
+          - {id: view_iso, kind: button, text: Iso}
+        actions:
+          - {id: view_reset, kind: button, text: Reset}
+      - id: view_hint
+        kind: label
+        text: "Top view shown"
+        layout: {shrink: 0}
+  - id: round_small_blueprint
+    title: Small text toolbar on a round panel
+    caption: On a round panel the toolbar keeps to four tools and no title, so every button stays inside the safe square of the circle.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_tools
+        kind: toolbar
+        size: small
+        justify: center
+        a11y: {label: Quick tools}
+        children:
+          - {id: round_home, kind: button, text: Home}
+          - {id: round_jog, kind: button, text: Jog}
+          - {id: round_probe, kind: button, text: Probe}
+          - {id: round_stop, kind: button, text: Stop}
+  - id: icons_only_light
+    title: A toolbar made only of icon buttons
+    caption: Icon buttons placed in the toolbar become compact text-variant tools on their own, so a row of icons needs no per-button styling. Every one still carries an accessible label.
+    theme: light
+    viewport: {width: 420, height: 130, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: icon_tools
+        kind: toolbar
+        a11y: {label: Machine tools}
+        children:
+          - {id: it_home, kind: icon_button, icon: icons/home.png, label: Home, a11y: {label: Home}}
+          - {id: it_refresh, kind: icon_button, icon: icons/refresh.png, label: Refresh, a11y: {label: Refresh}}
+          - {id: it_folder, kind: icon_button, icon: icons/folder.png, label: Files, a11y: {label: Files}}
+          - {id: it_settings, kind: icon_button, icon: icons/settings.png, label: Settings, a11y: {label: Settings}}
+        actions:
+          - {id: it_stop, kind: icon_button, icon: icons/player-stop.png, label: Stop, tone: error, a11y: {label: Stop}}
+      - id: icon_tools_note
+        kind: label
+        text: "Home, refresh, files and settings on the left; stop alone at the far end."
+        layout: {shrink: 0}
+  - id: icons_with_title_cyber
+    title: Title, icon buttons and a labeled action together
+    caption: A toolbar can mix kinds. The title leads, icon buttons carry the common actions, and a text button in the trailing group names the one action that needs words.
+    theme: cyberpunk-dark
+    viewport: {width: 460, height: 130, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: mixed_tools
+        kind: toolbar
+        variant: tonal
+        title: Job
+        a11y: {label: Job tools}
+        children:
+          - {id: mx_play, kind: icon_button, icon: icons/player-play.png, label: Start, tone: success, a11y: {label: Start}}
+          - {id: mx_pause, kind: icon_button, icon: icons/player-pause.png, label: Pause, tone: warning, a11y: {label: Pause}}
+          - {id: mx_stop, kind: icon_button, icon: icons/player-stop.png, label: Stop, tone: error, a11y: {label: Stop}}
+        actions:
+          - {id: mx_files, kind: button, text: Choose file}
+      - id: mixed_note
+        kind: label
+        text: "Ready to start"
+        layout: {shrink: 0}
+  - id: vertical_icon_rail_material
+    title: A vertical rail of icon buttons
+    caption: In a vertical toolbar the same icon buttons stack in a column and the bar takes its width from the size instead of its height.
+    theme: material-dark
+    viewport: {width: 360, height: 280, shape: rect}
+    container: {direction: row, padding: 12, gap: 10}
+    content:
+      - id: rail_tools
+        kind: toolbar
+        variant: tonal
+        orientation: vertical
+        divider: true
+        size: small
+        a11y: {label: View rail}
+        children:
+          - {id: rl_top, kind: icon_button, icon: icons/arrows-vertical.png, label: Top view, a11y: {label: Top view}}
+          - {id: rl_iso, kind: icon_button, icon: icons/cube.png, label: Isometric view, a11y: {label: Isometric view}}
+          - {id: rl_layers, kind: icon_button, icon: icons/layers-intersect.png, label: Layers, a11y: {label: Layers}}
+        actions:
+          - {id: rl_reset, kind: icon_button, icon: icons/refresh.png, label: Reset view, a11y: {label: Reset view}}
+      - id: rail_note
+        kind: label
+        text: "Preview area"
+        layout: {grow: 1}

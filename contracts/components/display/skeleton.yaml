@@ -1,0 +1,78 @@
+kind: skeleton
+title: Skeleton
+category: display
+summary: A grey placeholder shape that stands in for text, a block, a disc or a list while real content loads.
+description: >-
+  A skeleton reserves the space of content that has not arrived yet, so the layout does not jump when it appears:
+  three lines of text, a picture block, an avatar disc, or a short list of rows with avatars. Show it with a
+  visible_when condition that is true while the data is unknown, and hide it when the data arrives. The shapes
+  shimmer: their brightness pulses slowly on the panel clock, five frames per second, only while the skeleton is
+  visible, so hide it as soon as the data arrives to stop the animation. It is purely visual and carries no text. Use a progress control when the amount of progress is known.
+keywords: [placeholder, loading, shimmer, ghost, content loading, wireframe]
+variants:
+  default: text
+  values:
+    text:
+      doc: Three lines of text of decreasing length. The default.
+    block:
+      doc: One filled rectangle, like a picture or a card that is still loading.
+    circle:
+      doc: One disc, like an avatar that is still loading.
+    list:
+      doc: Three rows, each with a disc and two lines of text.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 48 px high; a compact placeholder for dense panels.
+      px: 48
+    medium:
+      doc: 72 px high; the default.
+      px: 72
+    large:
+      doc: 120 px high; for picture blocks and longer lists.
+      px: 120
+parts:
+  root:
+    doc: The canvas that holds all placeholder shapes.
+  shape:
+    doc: The fill of every placeholder shape.
+    defaults: {foreground: border}
+  shape_dim:
+    doc: The slightly lighter fill of the second and third line of text.
+    defaults: {foreground: raised}
+a11y:
+  role: status
+  label_required: false
+panels:
+  round: Use the circle variant in the middle of the panel or text with a centered column; shapes at the rim are clipped.
+  small: Use size small with the text variant; the list variant needs at least the medium size to keep its rows legible.
+expand:
+  kind: canvas
+  part: root
+  animate: {fps: 5}
+  layout: {width: {percent: 100}, height: "{{size_px}}", shrink: 0}
+  draw:
+    - {kind: rounded_rect, when: "{{variant}} == 'text'", x: 0, y: "=h * 0.1", width: "=w", height: "=h * 0.16", radius: 4, color: "part:shape", opacity: "=0.45 + 0.55 * (0.5 + 0.5 * sin(mod(time.ms ?? 0, 1400) / 1400 * 360))"}
+    - {kind: rounded_rect, when: "{{variant}} == 'text'", x: 0, y: "=h * 0.42", width: "=w * 0.88", height: "=h * 0.16", radius: 4, color: "part:shape_dim", opacity: "=0.45 + 0.55 * (0.5 + 0.5 * sin(mod(time.ms ?? 0, 1400) / 1400 * 360))"}
+    - {kind: rounded_rect, when: "{{variant}} == 'text'", x: 0, y: "=h * 0.74", width: "=w * 0.6", height: "=h * 0.16", radius: 4, color: "part:shape_dim", opacity: "=0.45 + 0.55 * (0.5 + 0.5 * sin(mod(time.ms ?? 0, 1400) / 1400 * 360))"}
+    - {kind: rounded_rect, when: "{{variant}} == 'block'", x: 0, y: 0, width: "=w", height: "=h", radius: 8, color: "part:shape", opacity: "=0.45 + 0.55 * (0.5 + 0.5 * sin(mod(time.ms ?? 0, 1400) / 1400 * 360))"}
+    - {kind: circle, when: "{{variant}} == 'circle'", x: "=h / 2", y: "=h / 2", radius: "=h / 2", color: "part:shape", opacity: "=0.45 + 0.55 * (0.5 + 0.5 * sin(mod(time.ms ?? 0, 1400) / 1400 * 360))"}
+    - kind: repeat
+      when: "{{variant}} == 'list'"
+      count: 3
+      var: i
+      items:
+        - {kind: circle, x: "=h / 6", y: "=h / 6 + i * h / 3", radius: "=h / 8", color: "part:shape", opacity: "=0.45 + 0.55 * (0.5 + 0.5 * sin(mod(time.ms ?? 0, 1400) / 1400 * 360))"}
+        - {kind: rounded_rect, x: "=h / 3", y: "=h / 6 + i * h / 3 - h * 0.07", width: "=max(0, (w - h / 3) * 0.8)", height: "=h * 0.06", radius: 3, color: "part:shape", opacity: "=0.45 + 0.55 * (0.5 + 0.5 * sin(mod(time.ms ?? 0, 1400) / 1400 * 360))"}
+        - {kind: rounded_rect, x: "=h / 3", y: "=h / 6 + i * h / 3 + h * 0.02", width: "=max(0, (w - h / 3) * 0.5)", height: "=h * 0.05", radius: 3, color: "part:shape_dim", opacity: "=0.45 + 0.55 * (0.5 + 0.5 * sin(mod(time.ms ?? 0, 1400) / 1400 * 360))"}
+example:
+  caption: A three line text placeholder, and a large list placeholder.
+  minimal:
+    id: loading_text
+    kind: skeleton
+  complete:
+    id: loading_list
+    kind: skeleton
+    variant: list
+    size: large

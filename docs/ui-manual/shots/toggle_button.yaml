@@ -1,0 +1,170 @@
+kind: toggle_button
+shots:
+  - id: off_and_on
+    title: Off and on side by side
+    caption: The left button is off with a thin outline; the right one starts on, with an accent tint and border that show the state without reading the label.
+    theme: light
+    viewport: {width: 420, height: 160, shape: rect}
+    content:
+      - id: mist_off
+        kind: toggle_button
+        label: Mist
+        bind: mist_on
+        initial: false
+      - id: relative_on
+        kind: toggle_button
+        label: Relative moves
+        bind: relative_on
+        initial: true
+    container: {direction: row, gap: 12, padding: 12, align: center}
+  - id: tapped_mist
+    title: After a tap the mist button turns on
+    caption: A tap flips the state and raises the change event; the button then shows the on tint until it is tapped again.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 140, shape: rect}
+    content:
+      - id: mist_toggle
+        kind: toggle_button
+        label: Mist coolant
+        variant: tonal
+        bind: mist_coolant
+        initial: false
+        events:
+          change:
+            - {kind: set_state, scope: session, key: mist_changed, value: true}
+    after:
+      - {tap: mist_toggle}
+  - id: tones_variants
+    title: Tones and variants on the blueprint theme
+    caption: The tone chooses the color of the on tint, so a risky option can show amber or red when it is on; text variant has no border in the off state.
+    theme: blueprint-dark
+    viewport: {width: 480, height: 200, shape: rect}
+    state_defaults:
+      laser_on: true
+      pause_on: true
+      coolant_on: true
+    content:
+      - id: tone_success
+        kind: toggle_button
+        label: Fan auto
+        variant: tonal
+        tone: success
+        bind: fan_auto
+        initial: true
+      - id: tone_warning
+        kind: toggle_button
+        label: Pause on change
+        variant: outlined
+        tone: warning
+        bind: pause_on
+      - id: tone_error
+        kind: toggle_button
+        label: Laser armed
+        variant: text
+        tone: error
+        bind: laser_on
+    container: {direction: column, gap: 10, padding: 12}
+  - id: icon_only_small
+    title: Icon-only toggles beside a labelled one
+    caption: With the label hidden, the icon alone shows the mode and the tint shows on or off; the label still names the button for screen readers. A labelled toggle sits next to them for comparison.
+    theme: material-dark
+    viewport: {width: 360, height: 170, shape: rect}
+    content:
+      - id: toolbar_title
+        kind: text
+        text: Coolant and light
+        wrap: none
+        layout: {shrink: 0}
+      - id: icon_mist
+        kind: toggle_button
+        label: Mist coolant
+        icon: icons/droplet.png
+        show_label: false
+        size: medium
+        variant: tonal
+        bind: icon_mist
+        initial: true
+        layout: {shrink: 0, min_width: 56}
+      - id: icon_light
+        kind: toggle_button
+        label: Work light
+        icon: icons/settings.png
+        show_label: false
+        size: medium
+        bind: icon_light
+        initial: false
+        layout: {shrink: 0, min_width: 56}
+      - id: icon_light_on
+        kind: toggle_button
+        label: Work light on
+        icon: icons/settings.png
+        show_label: false
+        size: medium
+        variant: tonal
+        tone: warning
+        bind: icon_light_on
+        initial: true
+        layout: {shrink: 0, min_width: 56}
+      - id: label_mist
+        kind: toggle_button
+        label: Flood coolant
+        icon: icons/droplet.png
+        size: medium
+        bind: label_mist
+        initial: true
+        layout: {shrink: 0}
+    container: {direction: column, gap: 10, padding: 12}
+  - id: controlled_panel
+    title: Disabled and controlled toggles in a panel
+    caption: A disabled toggle is greyed out and ignores taps, and a controlled toggle shows the value bound from the machine until its source changes.
+    theme: light
+    viewport: {width: 300, height: 260, shape: rect}
+    content:
+      - id: panel_title
+        kind: text
+        text: Motion options
+        wrap: none
+        layout: {shrink: 0}
+      - id: relative_panel
+        kind: toggle_button
+        label: Relative moves
+        bind: relative_panel
+        initial: false
+        layout: {shrink: 0}
+      - id: probe_locked
+        kind: toggle_button
+        label: Probe first
+        bind: probe_locked
+        initial: true
+        disabled: true
+        layout: {shrink: 0}
+      - id: sensor_follow
+        kind: toggle_button
+        label: Follow sensor
+        bindings: {value: "session.sensor_follow ?? false"}
+        layout: {shrink: 0}
+    container: {direction: column, gap: 10, padding: 12}
+  - id: coolant_card_after_tap
+    title: Toggles inside a card beside a status label and a button
+    caption: A card groups two mode toggles with a status label and an action button; after a tap on the flood toggle it shows the on tint while the neighbours keep their own state.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - id: cooling_card
+        kind: card
+        title: Cooling
+        subtitle: "Spindle and work area"
+        variant: outlined
+        padding: medium
+        children:
+          - {id: cooling_status, kind: label, text: "Coolant ready", tone: success}
+          - id: cooling_row
+            kind: container
+            layout: {direction: row, gap: 10, align: center, shrink: 0}
+            children:
+              - {id: flood_toggle, kind: toggle_button, label: Flood, variant: tonal, bind: flood_card_on, initial: false, layout: {shrink: 0}}
+              - {id: air_toggle, kind: toggle_button, label: Air blast, bind: air_card_on, initial: true, layout: {shrink: 0}}
+        actions:
+          - {id: cooling_purge, kind: button, text: Purge}
+    after:
+      - {tap: flood_toggle}

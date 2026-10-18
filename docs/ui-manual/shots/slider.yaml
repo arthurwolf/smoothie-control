@@ -1,0 +1,41 @@
+kind: slider
+shots:
+  - id: sizes_light
+    title: The three sizes
+    caption: Small suits a dense form, medium is the comfortable default for a finger, and large is for a primary control on a wide panel.
+    theme: light
+    viewport: {width: 420, height: 330}
+    content:
+      - {id: size_small, kind: slider, label: Small, bind: size_small_value, initial: 40, min: 0, max: 100, unit: " %", size: small, a11y: {label: Small size slider}}
+      - {id: size_medium, kind: slider, label: Medium, bind: size_medium_value, initial: 60, min: 0, max: 100, unit: " %", size: medium, a11y: {label: Medium size slider}}
+      - {id: size_large, kind: slider, label: Large, bind: size_large_value, initial: 80, min: 0, max: 100, unit: " %", size: large, a11y: {label: Large size slider}}
+  - id: feed_panel_cyberpunk
+    title: Feed override on a live panel
+    caption: The tonal slider with four tick marks sits under its label; the Reset button restores 100 percent, and the stepped value shows in the readout above the track.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 300}
+    content:
+      - {id: feed_title, kind: label, text: Feed override, layout: {shrink: 0}}
+      - {id: feed_slider, kind: slider, label: Feed rate, bind: feed_rate, initial: 100, min: 10, max: 200, step: 5, unit: " %", ticks: 4, variant: tonal, tone: accent, a11y: {label: Feed rate override}, events: {commit: [{kind: set_state, scope: session, key: feed_committed, value: true}]}, layout: {height: 84, shrink: 0}}
+      - {id: feed_reset, kind: button, text: Reset to 100 %, layout: {height: 48}, a11y: {label: Reset feed to 100 percent}}
+    after:
+      - {focus: feed_slider}
+      - {adjust: 3}
+  - id: vertical_round_material
+    title: Vertical slider on a round panel
+    caption: A vertical track runs bottom to top on a round display, and its value follows the vertical position of the handle.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: fan_slider, kind: slider, label: Fan, bind: fan_speed, initial: 35, min: 0, max: 100, step: 5, unit: " %", orientation: vertical, show_label: false, tone: success, a11y: {label: Fan speed slider}, layout: {height: 220, shrink: 0}}
+  - id: disabled_portrait_blueprint
+    title: Stepped spindle override and a locked axis
+    caption: The active override takes steps of five, while the disabled Z slider is greyed out and ignores touch, the encoder and keys.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 520}
+    content:
+      - {id: spindle_override, kind: slider, label: Spindle override, bind: spindle_override, initial: 50, min: 0, max: 150, step: 5, unit: " %", ticks: 3, tone: warning, a11y: {label: Spindle override}}
+      - {id: z_lock, kind: slider, label: Z speed limit locked, bind: z_limit, initial: 120, min: 0, max: 200, step: 10, unit: " mm/s", tone: error, bindings: {disabled: "true"}, a11y: {label: Z speed limit}}
+    after:
+      - {focus: spindle_override}
+      - {adjust: -2}

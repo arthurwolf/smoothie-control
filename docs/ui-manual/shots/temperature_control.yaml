@@ -1,0 +1,113 @@
+kind: temperature_control
+shots:
+  - id: hotend_default
+    title: Hotend control with the default settings
+    caption: The reading is read from the hotend temperature, and minus and plus change only the target number until Set is pressed.
+    theme: light
+    viewport: {width: 420, height: 200}
+    content:
+      - {id: hotend_default_ctl, kind: temperature_control, label: Hotend, source: hotend, output_id: hotend, value: 187, initial_target: 215, a11y: {label: Hotend temperature control}}
+  - id: bed_presets_material
+    title: Bed control with presets and a bound reading
+    caption: Preset buttons set the target to the usual PLA or PETG bed temperature, and nothing is sent to the bed until Set is pressed.
+    theme: material-dark
+    viewport: {width: 420, height: 230}
+    content:
+      - id: bed_presets_ctl
+        kind: temperature_control
+        label: Bed
+        source: bed
+        output_id: bed
+        value: 48
+        initial_target: 60
+        presets: [60, 100]
+        decimals: 1
+        max_target: 120
+        variant: outlined
+        size: medium
+        tone: success
+        a11y: {label: Bed temperature control}
+  - id: small_disabled
+    title: Small control with the set button disabled
+    caption: Set is disabled while the control is inactive, but Off stays available so the operator can always cool the heater.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 150}
+    content:
+      - id: chamber_small_ctl
+        kind: temperature_control
+        label: Chamber
+        source: chamber
+        output_id: chamber
+        value: 31
+        initial_target: 40
+        step: 5
+        max_target: 80
+        disabled: true
+        variant: filled
+        size: small
+        a11y: {label: Chamber temperature control}
+  - id: panel_context_cyber
+    title: Hotend and bed controls beside a heading on the cyberpunk theme
+    caption: Two controls stacked on a panel show how the target of each heater is kept apart, each with its own reading and its own Set button.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 420}
+    state_defaults:
+      hotend_target: 215
+      bed_target: 60
+    content:
+      - {id: tc_heading, kind: text, text: Heaters, a11y: {label: Heaters}}
+      - id: tc_hotend
+        kind: temperature_control
+        label: Hotend
+        source: hotend
+        output_id: hotend
+        value: 201
+        target_key: hotend_target
+        presets: [200, 230]
+        max_target: 260
+        variant: tonal
+        size: medium
+        tone: accent
+        a11y: {label: Hotend temperature control}
+      - id: tc_bed
+        kind: temperature_control
+        label: Bed
+        source: bed
+        output_id: bed
+        value: 58
+        target_key: bed_target
+        max_target: 110
+        variant: tonal
+        size: medium
+        tone: warning
+        a11y: {label: Bed temperature control}
+  - id: preheat_card_after
+    title: Preheat card with a step taken
+    caption: Inside a card with a progress bar, a switch and a Start button, one tap on plus raises the hotend target by a step and nothing is sent until Set.
+    theme: material-dark
+    viewport: {width: 460, height: 440}
+    content:
+      - id: preheat_card
+        kind: card
+        title: Preheat
+        subtitle: Before the print starts
+        variant: outlined
+        padding: medium
+        children:
+          - {id: preheat_hotend, kind: temperature_control, label: Hotend, source: hotend, output_id: hotend, value: 150, initial_target: 200, step: 5, presets: [200, 230], variant: text, a11y: {label: Hotend temperature control}}
+          - {id: preheat_progress, kind: progress, value: 0.7, a11y: {label: Heating progress}, layout: {shrink: 0}}
+          - {id: preheat_wait, kind: switch, label: Wait for temperature, value: true, layout: {shrink: 0}}
+        actions:
+          - {id: preheat_start, kind: button, text: Start, a11y: {label: Start print}}
+    after:
+      - {tap: preheat_hotend.plus}
+  - id: round_blueprint_preset
+    title: Round panel with a preset chosen
+    caption: On a round panel the medium control sits in the safe square with two presets, and a tap on the second preset has moved the target to 230.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 360, shape: round}
+    content:
+      - {id: round_heading, kind: heading, level: h3, text: Hotend, layout: {shrink: 0}}
+      - {id: round_tc, kind: temperature_control, label: Hotend, source: hotend, output_id: hotend, value: 212, initial_target: 200, presets: [200, 230], max_target: 260, variant: outlined, size: medium, tone: warning, a11y: {label: Hotend temperature control}}
+    after:
+      - {tap: round_tc.preset.1}

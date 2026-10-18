@@ -1,0 +1,153 @@
+kind: spindle_gauge
+title: Spindle gauge
+category: machine
+summary: A round dial that shows the spindle speed against its maximum, with an optional load arc and the rotation direction.
+description: >-
+  A spindle gauge is the tachometer of a mill or router panel. The big outer arc fills with the spindle speed from zero
+  to max_rpm, the number in the middle reads the speed, and a thinner inner arc shows the spindle load as a percentage
+  when you bind it; it turns to the warning color above warn_load and to the error color at 100 percent. A small
+  label shows the direction. The gauge only reads: it never starts or stops anything. Bind rpm to the readback of your
+  spindle output, for example machine.outputs.spindle.value, and set valid from the measurement's validity so a stale
+  value shows dashes instead of a believable number. Use a spindle control to start and stop the spindle and a plain gauge
+  for other dials.
+keywords: [spindle, rpm, tachometer, speed, dial, load, cnc, mill, router, readout, direction]
+props:
+  rpm:
+    type: number
+    bindable: true
+    default: 0
+    doc: Spindle speed to show. Bind it to a machine value such as machine.outputs.spindle.value, in the same unit as max_rpm.
+  max_rpm:
+    type: number
+    default: 24000
+    min: 1
+    max: 1000000
+    doc: Speed at which the outer arc is full. Set it to the real limit of your spindle.
+  load:
+    type: number
+    bindable: true
+    doc: Spindle load in percent from 0 to 100, drawn as the inner arc. Leave it out when the machine reports no load; the inner arc and the load text then do not appear.
+  warn_load:
+    type: number
+    default: 80
+    min: 1
+    max: 100
+    doc: Load in percent from which the inner arc and the load text use the warning color. 100 percent always uses the error color.
+  direction:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 8
+    doc: Rotation direction text shown under the speed, for example CW or CCW. Leave it empty to hide it.
+  valid:
+    type: boolean
+    bindable: true
+    default: true
+    doc: Whether the speed is a current, known measurement. When it is false the gauge shows dashes and an empty arc, so an unknown or stale reading is never mistaken for zero.
+  label:
+    type: text
+    default: Spindle
+    max_length: 16
+    doc: Short name shown at the top of the dial. Also the accessible name.
+  unit:
+    type: string
+    default: rpm
+    max_length: 8
+    doc: Unit printed under the speed.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the speed arc.
+    values: [accent, success, warning]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 96 px dial with the speed in the label role.
+      px: 96
+      thickness: 10
+      role: label
+      small_role: micro
+    medium:
+      doc: 144 px dial; readable on 320 px panels. The default.
+      px: 144
+      thickness: 9
+      role: section
+      small_role: caption
+    large:
+      doc: 200 px dial for round panels and desktop sizes.
+      px: 200
+      thickness: 8
+      role: title
+      small_role: label
+parts:
+  root:
+    doc: The canvas that holds the whole drawing.
+  track:
+    doc: The empty outer dial behind the speed arc.
+    defaults: {foreground: border}
+  speed_arc:
+    doc: The outer arc that fills with the speed.
+    defaults: {foreground: "{{tone}}"}
+  load_track:
+    doc: The empty inner dial behind the load arc.
+    defaults: {foreground: border}
+  load_arc:
+    doc: The inner arc that fills with the load, below warn_load.
+    defaults: {foreground: success}
+  load_warn:
+    doc: The inner arc once the load reached warn_load.
+    defaults: {foreground: warning}
+  load_error:
+    doc: The inner arc at a load of 100 percent.
+    defaults: {foreground: error}
+  speed_text:
+    doc: The speed in the middle of the dial.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  caption_text:
+    doc: The name, the unit, the direction and the load text.
+    defaults: {foreground: muted, text_role: "{{size_small_role}}"}
+a11y:
+  role: meter
+  label_from: label
+panels:
+  round: Use size large alone in the center of the circle; the dial's gap at the bottom leaves room for a Start or Stop button below it.
+  small: Use size small and drop the load; the speed text stays readable in the label role.
+expand:
+  kind: canvas
+  part: root
+  view_box: [0, 0, 100, 100]
+  fit: meet
+  layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+  draw:
+    - {kind: ring, x: 50, y: 50, radius: 46, thickness: "{{size_thickness}}", start_angle: 135, end_angle: 405, color: "part:track"}
+    - {kind: ring, if: "={{valid}} && ({{rpm}} > 0)", x: 50, y: 50, radius: 46, thickness: "{{size_thickness}}", start_angle: 135, end_angle: "=135 + 270 * clamp({{rpm}} / {{max_rpm}}, 0, 1)", color: "part:speed_arc"}
+    - {kind: ring, if: "=({{load}}) != null", x: 50, y: 50, radius: 33, thickness: 4, start_angle: 135, end_angle: 405, color: "part:load_track"}
+    - {kind: ring, if: "={{valid}} && (({{load}}) ?? -1) > 0 && (({{load}}) ?? 0) < {{warn_load}}", x: 50, y: 50, radius: 33, thickness: 4, start_angle: 135, end_angle: "=135 + 270 * clamp(({{load}}) / 100, 0, 1)", color: "part:load_arc"}
+    - {kind: ring, if: "={{valid}} && (({{load}}) ?? -1) >= {{warn_load}} && (({{load}}) ?? 0) < 100", x: 50, y: 50, radius: 33, thickness: 4, start_angle: 135, end_angle: "=135 + 270 * clamp(({{load}}) / 100, 0, 1)", color: "part:load_warn"}
+    - {kind: ring, if: "={{valid}} && (({{load}}) ?? -1) >= 100", x: 50, y: 50, radius: 33, thickness: 4, start_angle: 135, end_angle: 405, color: "part:load_error"}
+    - {kind: text, x: 50, y: 22, text: "{{label}}", text_role: "{{size_small_role}}", anchor: middle, baseline: middle, color: "part:caption_text"}
+    - {kind: text, if: "={{valid}}", x: 50, y: 48, text: "=fmt({{rpm}}, 0)", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:speed_text"}
+    - {kind: text, if: "=!({{valid}})", x: 50, y: 48, text: "--", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:caption_text"}
+    - {kind: text, x: 50, y: 62, text: "{{unit}}", text_role: "{{size_small_role}}", anchor: middle, baseline: middle, color: "part:caption_text"}
+    - {kind: text, if: "={{valid}} && ({{direction}} != '') && (({{load}}) == null)", x: 50, y: 76, text: "={{direction}}", text_role: "{{size_small_role}}", anchor: middle, baseline: middle, color: "part:caption_text"}
+    - {kind: text, if: "={{valid}} && (({{load}}) != null)", x: 50, y: 76, text: "=concat(fmt({{load}}, 0), '% load')", text_role: "{{size_small_role}}", anchor: middle, baseline: middle, color: "part:caption_text"}
+example:
+  caption: A spindle gauge that waits at zero, and a large gauge bound to the spindle output with load, direction and validity.
+  minimal:
+    id: tach
+    kind: spindle_gauge
+  complete:
+    id: router_tach
+    kind: spindle_gauge
+    label: Router
+    max_rpm: 18000
+    warn_load: 70
+    unit: rpm
+    size: large
+    tone: success
+    bindings:
+      rpm: "machine.outputs.spindle.value ?? 0"
+      valid: "(machine.outputs.spindle.validity ?? 'unknown') == 'known'"
+      load: "session.spindle_load ?? 0"
+      direction: "session.spindle_direction ?? ''"

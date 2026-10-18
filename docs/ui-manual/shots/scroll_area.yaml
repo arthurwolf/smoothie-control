@@ -1,0 +1,103 @@
+kind: scroll_area
+shots:
+  - id: vertical_fade
+    title: A long list with the trailing fade
+    caption: The list is longer than the window, so it scrolls with touch or the encoder, and the soft fade at the bottom edge hints that more rows follow.
+    theme: light
+    viewport: {width: 420, height: 260}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: macro_list
+        kind: scroll_area
+        axis: vertical
+        gap: small
+        padding: 8
+        fade: true
+        a11y: {label: Macro list}
+        children:
+          - {id: ml_1, kind: label, text: 1. Home all axes, role: body, layout: {shrink: 0}}
+          - {id: ml_2, kind: label, text: 2. Probe the bed, role: body, layout: {shrink: 0}}
+          - {id: ml_3, kind: label, text: 3. Level the gantry, role: body, layout: {shrink: 0}}
+          - {id: ml_4, kind: label, text: 4. Heat the nozzle, role: body, layout: {shrink: 0}}
+          - {id: ml_5, kind: label, text: 5. Heat the bed, role: body, layout: {shrink: 0}}
+          - {id: ml_6, kind: label, text: 6. Purge the extruder, role: body, layout: {shrink: 0}}
+          - {id: ml_7, kind: label, text: 7. Park the head, role: body, layout: {shrink: 0}}
+          - {id: ml_8, kind: label, text: 8. Turn the lights on, role: body, layout: {shrink: 0}}
+          - {id: ml_9, kind: label, text: 9. Turn the motors off, role: body, layout: {shrink: 0}}
+          - {id: ml_10, kind: label, text: 10. Cool everything down, role: body, layout: {shrink: 0}}
+          - {id: ml_11, kind: label, text: 11. Report the job time, role: body, layout: {shrink: 0}}
+          - {id: ml_12, kind: label, text: 12. Save the session log, role: body, layout: {shrink: 0}}
+  - id: horizontal_chips
+    title: A short horizontal strip without a fade
+    caption: Content sizing takes only the room the chips need, and the strip scrolls sideways when more materials are added than the row can show.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 140}
+    container: {direction: column, padding: 12, gap: 10, justify: center}
+    content:
+      - id: material_strip
+        kind: scroll_area
+        axis: horizontal
+        gap: small
+        padding: 4
+        fade: false
+        sizing: content
+        a11y: {label: Materials}
+        children:
+          - {id: ms_pla, kind: chip, text: PLA}
+          - {id: ms_petg, kind: chip, text: PETG}
+          - {id: ms_abs, kind: chip, text: ABS}
+          - {id: ms_tpu, kind: chip, text: TPU}
+          - {id: ms_asa, kind: chip, text: ASA}
+          - {id: ms_nylon, kind: chip, text: Nylon}
+          - {id: ms_pc, kind: chip, text: PC}
+  - id: round_list
+    title: A scroll list inside a round panel
+    caption: Padding keeps the first and last rows away from the rim of the circle, and the fade stays on so the bottom edge reads as more content.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, padding: 0, gap: 0}
+    content:
+      - id: round_scroll
+        kind: scroll_area
+        axis: vertical
+        gap: small
+        padding: 16
+        fade: true
+        a11y: {label: Round list}
+        layout: {width: 240, height: 240}
+        children:
+          - {id: rr_1, kind: label, text: Axis X, role: body, layout: {shrink: 0}}
+          - {id: rr_2, kind: label, text: Axis Y, role: body, layout: {shrink: 0}}
+          - {id: rr_3, kind: label, text: Axis Z, role: body, layout: {shrink: 0}}
+          - {id: rr_4, kind: label, text: Extruder, role: body, layout: {shrink: 0}}
+          - {id: rr_5, kind: label, text: Bed, role: body, layout: {shrink: 0}}
+          - {id: rr_6, kind: label, text: Fan, role: body, layout: {shrink: 0}}
+          - {id: rr_7, kind: label, text: Light, role: body, layout: {shrink: 0}}
+  - id: portrait_settings_panel
+    title: Settings list inside a panel on a portrait screen
+    caption: The scroll area fills the room under the heading, so the settings below the fold stay reachable on a tall portrait controller.
+    theme: material-dark
+    viewport: {width: 320, height: 520}
+    container: {direction: column, padding: 10, gap: 10}
+    content:
+      - kind: panel
+        id: settings_panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - {id: settings_heading, kind: label, text: Machine settings, role: label, layout: {shrink: 0}}
+          - id: settings_scroll
+            kind: scroll_area
+            axis: vertical
+            gap: small
+            padding: 4
+            fade: true
+            a11y: {label: Machine settings list}
+            children:
+              - {id: set_speed, kind: key_value, label: Max speed, value: 300 mm/s, mono: true, a11y: {label: Max speed}}
+              - {id: set_accel, kind: key_value, label: Acceleration, value: 3000 mm/s2, mono: true, a11y: {label: Acceleration}}
+              - {id: set_jerk, kind: key_value, label: Jerk, value: 8 mm/s, mono: true, a11y: {label: Jerk}}
+              - {id: set_steps, kind: key_value, label: Steps X, value: "80", mono: true, a11y: {label: Steps X}}
+              - {id: set_steps_y, kind: key_value, label: Steps Y, value: "80", mono: true, a11y: {label: Steps Y}}
+              - {id: set_steps_z, kind: key_value, label: Steps Z, value: "400", mono: true, a11y: {label: Steps Z}}
+              - {id: set_hotend, kind: key_value, label: Hotend limit, value: 280 C, mono: true, a11y: {label: Hotend limit}}
+              - {id: set_bed, kind: key_value, label: Bed limit, value: 110 C, mono: true, a11y: {label: Bed limit}}

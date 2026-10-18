@@ -1,0 +1,189 @@
+kind: segmented_control
+title: Segmented control
+category: input
+summary: A bar of two to five joined segments of which exactly one is always selected, for switching a mode or a view.
+description: >-
+  A segmented control is a compact one-of-few picker drawn as one bar, for example "Absolute | Relative", "mm | inch"
+  or "Rough | Normal | Fine". Exactly one segment is always selected, and the selected one is drawn with a tinted pill
+  and a tone-colored border so that it stands out without relying on color alone. Tapping a segment stores its key in
+  a state key and raises the change event. When you set no initial key the first segment is selected. Use a
+  radio_group when options need longer text, a button_group for actions that do not hold a selection, and tabs to
+  switch whole views.
+keywords: [segmented, switcher, mode picker, tabs, one of few, toggle group, view switch]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Accessible name of the whole control, for example "Coordinate mode". It is read by assistive output and is never drawn.
+  items:
+    type: list<item>
+    required: true
+    max_items: 5
+    doc: The segments, in order. Each item needs key and text; icon is optional and enabled false greys that segment out. Keys must be unique.
+  bind:
+    type: state_key
+    doc: State key that stores the key of the selected segment as text. Name it to read the choice from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: string
+    default: ""
+    max_length: 40
+    doc: Key of the segment that is selected before the operator taps anything. Leave it empty to select the first segment. It also covers a shared bind key that has no value yet.
+  value:
+    type: string
+    bindable: true
+    max_length: 40
+    doc: Controlled selection. When it is set or bound the control shows this key as selected instead of its own state, and taps raise change without changing what is shown, so update your source from the change event.
+  orientation:
+    type: enum
+    default: horizontal
+    doc: Direction in which the segments are laid out.
+    values:
+      horizontal:
+        doc: Segments sit side by side and each take their label width and share any spare width equally. The default.
+        direction: row
+      vertical:
+        doc: Segments are stacked and share the height equally; a segment never shrinks below its label.
+        direction: column
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the segment text and of the selected pill.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary groups.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: Confirming or starting actions.
+        color: success
+      warning:
+        doc: Actions that need care.
+        color: warning
+      error:
+        doc: Destructive actions.
+        color: error
+  loading:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the control is busy and ignores input. Bind it to a request state.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true all segments are greyed out and ignore taps, keys and encoder clicks.
+variants:
+  default: outlined
+  values:
+    filled:
+      doc: Raised frame without a border; the selected pill has a stronger tint.
+    tonal:
+      doc: Surface frame without a border.
+    outlined:
+      doc: Transparent frame with a thin border. The default.
+    text:
+      doc: No frame; only the segment texts and the selected pill are visible.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high; for dense toolbars.
+      px: 32
+    medium:
+      doc: 44 px high; a comfortable touch target. The default.
+      px: 44
+    large:
+      doc: 56 px high; for primary choices on wide or round panels.
+      px: 56
+events:
+  change:
+    doc: Raised after the operator tapped a segment and its key was stored in the bind key. Read the key from the bind key. Not raised for a disabled segment or while the control is loading.
+state:
+  current:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: Key of the selected segment, or an empty text while the first segment is selected by default. Set it from your own actions to change the selection.
+parts:
+  root:
+    doc: The frame that joins the segments. Its background and border change with the variant.
+    defaults: {background: transparent, border_color: border, border_width: thin, radius: control}
+    variants:
+      filled: {background: raised, border_width: 0}
+      tonal: {background: surface, border_width: 0}
+      outlined: {background: transparent, border_color: border, border_width: thin}
+      text: {background: transparent, border_width: 0}
+  cell:
+    doc: The slot of one segment that holds its selected pill and the button.
+    defaults: {background: transparent}
+  highlight:
+    doc: The tinted pill with a tone-colored border behind the selected segment.
+    defaults: {background: "{{tone_color}}", border_color: "{{tone_color}}", border_width: strong, opacity: 0.3, radius: control}
+  button:
+    doc: One segment button; it takes the tap and shows the icon and the text.
+    defaults: {background: transparent, foreground: "{{tone_color}}", text_role: button}
+a11y:
+  role: radiogroup
+  label_from: label
+  keyboard: Each segment is focusable in order. Enter, Select or an encoder click selects the focused segment.
+panels:
+  round: Use at most three short texts in the horizontal orientation, or the vertical orientation inside the safe square.
+  small: Use size small with short texts under 8 characters; five segments need about 240 px of width.
+expand:
+  kind: container
+  part: root
+  layout: {direction: "{{orientation_direction}}", align: stretch, height: auto, min_height: "{{size_px}}", shrink: 0}
+  children:
+    - kind: container
+      part: cell
+      for: {each: items, as: opt}
+      layout: {direction: column, align: stretch, grow: 1, shrink: 0, min_height: "{{size_px}}"}
+      children:
+        - kind: container
+          part: highlight
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          bindings:
+            visible: "(({{value}}) ?? ({{state.current}}) ?? {{initial}}) == {{opt.key}} || ((({{value}}) ?? ({{state.current}}) ?? {{initial}}) == '' && {{opt.index}} == 0)"
+        - kind: button
+          part: button
+          text: "{{opt.text}}"
+          asset: "{{opt.icon}}"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "!({{disabled}}) && !({{loading}}) && (({{opt.enabled}}) ?? true)"
+          wrap: none
+          layout: {grow: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.current.scope}}", key: "{{state.current.key}}", value: "{{opt.key}}"}
+              - {emit: change}
+example:
+  caption: A plain two-segment control that selects the first segment, and a large filled success control with a state key and a disabled segment.
+  minimal:
+    id: coordinate_mode
+    kind: segmented_control
+    label: Coordinate mode
+    items:
+      - {key: absolute, text: Absolute}
+      - {key: relative, text: Relative}
+  complete:
+    id: quality_mode
+    kind: segmented_control
+    label: Print quality
+    variant: filled
+    tone: success
+    size: large
+    bind: quality_choice
+    initial: normal
+    items:
+      - {key: draft, text: Draft}
+      - {key: normal, text: Normal}
+      - {key: fine, text: Fine}
+      - {key: ultra, text: Ultra, enabled: false}
+    bindings:
+      disabled: "!(machine.connection_state == 'connected')"
+    events:
+      change:
+        - {kind: set_state, scope: session, key: quality_changed, value: true}

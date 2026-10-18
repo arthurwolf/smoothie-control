@@ -1,0 +1,187 @@
+kind: radio
+title: Radio button
+category: input
+summary: A single round option that is part of a one-of-many choice shared through a state key.
+description: >-
+  A radio button is one option of a choice where exactly one option can be active, such as the unit of a measurement
+  or the plane of a cut. Place several radios with the same bind key and give each its own option value; ticking one
+  clears the others because they all compare the shared key with their own option. Tapping the label or the circle
+  selects the option and raises the select event; tapping an already selected radio keeps it selected. Use a
+  radio_group when the options are a plain list, which saves you from repeating the settings, a select when the list
+  is long, and a checkbox when several options may be active together.
+keywords: [option, choice, one of many, exclusive, form, single select]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: The text beside the circle. It is also the accessible name, so write it as a complete option, for example "Millimeters".
+  option:
+    type: string
+    required: true
+    max_length: 40
+    doc: The value this radio writes to the shared bind key when selected, for example mm. It must be unique among the radios that share the key.
+  bind:
+    type: state_key
+    required: true
+    doc: State key shared by all radios of one choice; it stores the option of the selected radio as text.
+  initial:
+    type: string
+    default: ""
+    max_length: 40
+    doc: Option that counts as selected before the operator taps anything. Give the same value on every radio of the group. It also covers a shared bind key that has no value yet.
+  selected:
+    type: boolean
+    bindable: true
+    doc: Controlled state. When it is set or bound the circle shows this value instead of comparing the shared key, and taps raise select without changing what is shown, so update your source from the select event.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the selected dot.
+    values:
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming option.
+        color: success
+      warning:
+        doc: An option that needs care.
+        color: warning
+      error:
+        doc: A risky option.
+        color: error
+  spacing:
+    type: enum
+    default: comfortable
+    doc: Space between the circle and its label.
+    values:
+      compact:
+        doc: Tight spacing for dense lists.
+        gap: 8
+      comfortable:
+        doc: Standard spacing. The default.
+        gap: 10
+      spacious:
+        doc: Roomy spacing for glove use.
+        gap: 14
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the radio shows its state but ignores input and cannot be focused. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the radio is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: outlined
+  values:
+    outlined:
+      doc: Transparent circle with a border; the selected state adds a dot. The default.
+    filled:
+      doc: Raised circle without a border; the selected state adds a dot.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px row with an 18 px circle; for dense forms.
+      px: 32
+      circle: 18
+      dot: 8
+    medium:
+      doc: 44 px row with a 24 px circle; a comfortable touch target. The default.
+      px: 44
+      circle: 24
+      dot: 12
+    large:
+      doc: 56 px row with a 32 px circle; for primary choices on wide or round panels.
+      px: 56
+      circle: 32
+      dot: 16
+events:
+  select:
+    doc: Raised after the operator picked this option and its value was stored in the bind key. Not raised while the radio is disabled or read-only.
+state:
+  choice:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: Option text of the selected radio of the group. Set it from your own actions to change the selection.
+parts:
+  root:
+    doc: The row that holds the circle and the label. It has no look of its own.
+    defaults: {background: transparent}
+  circle:
+    doc: The round frame in its unselected look.
+    defaults: {background: transparent, border_color: border, border_width: strong, radius: 999}
+    variants:
+      outlined: {background: transparent, border_color: border, border_width: strong}
+      filled: {background: raised, border_width: 0}
+  dot:
+    doc: The solid tone-colored dot inside the circle that marks the selected option.
+    defaults: {background: "{{tone_color}}", radius: 999}
+  label:
+    doc: The option text.
+    defaults: {foreground: foreground, text_role: body}
+  hit:
+    doc: The transparent button over the whole row that takes the tap and the focus.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: radio
+  label_from: label
+  keyboard: Focusable. Enter, Select or an encoder click selects the option.
+panels:
+  round: Stack radios in a single column inside the safe square with short labels.
+  small: Use size small or spacing compact, or switch to a segmented_control when there are two to four short options.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, gap: "{{spacing_gap}}", min_height: "{{size_px}}", shrink: 0}
+  children:
+    - kind: container
+      part: circle
+      layout: {width: "{{size_circle}}", height: "{{size_circle}}", shrink: 0, align: center, justify: center}
+      children:
+        - kind: container
+          part: dot
+          layout: {width: "{{size_dot}}", height: "{{size_dot}}", shrink: 0}
+          bindings:
+            visible: "({{selected}}) ?? ({{state.choice}} == {{option}})"
+    - kind: text
+      part: label
+      text: "{{label}}"
+      layout: {grow: 1, shrink: 1}
+    - kind: button
+      part: hit
+      if: "{{readonly}} == false"
+      text: ""
+      a11y: {label: "{{label}}", role: radio}
+      enabled_when: "!({{disabled}})"
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.choice.scope}}", key: "{{state.choice.key}}", value: "{{option}}"}
+          - {emit: select}
+example:
+  caption: Two plain radios sharing one key, and a large filled success radio that starts selected.
+  minimal:
+    id: unit_mm
+    kind: radio
+    label: Millimeters
+    option: mm
+    bind: display_unit
+  complete:
+    id: unit_inch
+    kind: radio
+    label: Inches
+    option: inch
+    bind: display_unit
+    initial: inch
+    variant: filled
+    tone: success
+    size: large
+    spacing: compact
+    events:
+      select:
+        - {kind: set_state, scope: session, key: unit_changed, value: true}

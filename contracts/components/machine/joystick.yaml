@@ -1,0 +1,277 @@
+kind: joystick
+title: Joystick
+category: machine
+summary: An analog stick that is dragged from the centre and, on release, sends one bounded jog move whose distance follows the deflection.
+description: >-
+  A joystick is the analog jog control of CNC pendants and gamepad panels. Put a finger on the round field and drag: a
+  knob follows the finger, never leaving the circle, and the readout shows the distance that releasing would move on each
+  axis. Nothing moves while you drag. When the finger lifts, the stick sends one jog request per axis with a distance of
+  range times the deflection (a deflection under deadzone sends nothing), then springs back to the centre. Because every
+  move is bounded by range, the stick can never run away, and it can be used on touch panels where a held button would not
+  be reliable. The response curve fine squares the deflection, giving more resolution near the centre. Up on the field is the
+  positive direction of the second axis. The stick is active only while the machine is connected and Idle. Without a
+  pointer, the corner buttons choose the axis that the encoder deflects and the Select key sends the move. Use axis_pad for
+  fixed steps.
+keywords: [joystick, analog stick, thumbstick, jog stick, gamepad, pendant, proportional jog, drag jog, analog jog]
+actuates: true
+safety: >-
+  The stick sends nothing while it is dragged. On release it sends one jog request per axis whose distance is at most
+  range (default 5), at feed_rate, and only when the deflection exceeds deadzone, the machine is connected and Idle and the
+  stick is not disabled. range is limited to 50, so one gesture can never cross a large table. A touch that is cancelled or
+  ends elsewhere still releases at the last position, so keep range small. The machine service applies its own limits (axis
+  limits, maximum feed rate, state checks) and may refuse a request; the stick never assumes the move happened.
+props:
+  axis_x:
+    type: string
+    default: x
+    max_length: 8
+    doc: Identifier of the axis moved by the horizontal deflection, as named in the machine profile. The default Smoothieware profile uses x.
+  axis_y:
+    type: string
+    default: y
+    max_length: 8
+    doc: Identifier of the axis moved by the vertical deflection. Pushing the knob up moves it in the positive direction. The default Smoothieware profile uses y.
+  range:
+    type: number
+    default: 5
+    min: 0.01
+    max: 50
+    doc: Distance of a full deflection along one axis, in the unit of the machine. Keep it small, it is the longest move one gesture can make.
+  deadzone:
+    type: number
+    default: 0.15
+    min: 0
+    max: 0.9
+    doc: Deflection (0 is the centre, 1 the rim) below which releasing sends nothing, so a tap on the centre or a slip of the finger does not move the machine.
+  response:
+    type: enum
+    default: linear
+    doc: How the distance grows with the deflection.
+    values:
+      linear:
+        doc: Distance proportional to the deflection. The default.
+      fine:
+        doc: Distance proportional to the square of the deflection, for more resolution near the centre and the full range at the rim.
+  feed_rate:
+    type: number
+    default: 1000
+    min: 1
+    max: 100000
+    doc: Feed rate of the jog in millimetres per minute. The machine service also enforces its maximum feed rate.
+  decimals:
+    type: integer
+    default: 1
+    min: 0
+    max: 3
+    doc: Digits printed after the decimal point in the readout.
+  show_readout:
+    type: boolean
+    default: true
+    doc: Whether the distance that releasing would move is printed under the field.
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether the stick ignores touch and encoder input, for example while a job runs.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the knob.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Field in a solid surface color.
+    tonal:
+      doc: Field in a raised color that stands out from a plain surface. The default.
+    outlined:
+      doc: Transparent field with a thin ring.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 120 px square for dense panels.
+      px: 120
+    medium:
+      doc: 160 px square; the default.
+      px: 160
+    large:
+      doc: 220 px square for round panels and dedicated pages.
+      px: 220
+events:
+  change:
+    doc: Raised while the knob is dragged or nudged by the encoder, after the deflection is updated. Use it for a live display, never to send commands.
+  commit:
+    doc: Raised after the release or the Select key, once the jog requests were sent or skipped and the knob is back at the centre.
+state:
+  jx:
+    scope: screen
+    default: 0
+    doc: Horizontal deflection from -1 (left rim) to 1 (right rim), bounded to the unit circle.
+  jy:
+    scope: screen
+    default: 0
+    doc: Vertical deflection from -1 (top rim) to 1 (bottom rim) in screen direction; the move uses its negative.
+  axis_sel:
+    scope: screen
+    default: 0
+    doc: Axis that the encoder deflects, 0 for the first axis and 1 for the second.
+parts:
+  root:
+    doc: The square that holds the field and the corner buttons.
+  field:
+    doc: The canvas that draws the stick and receives touch and encoder input.
+  base:
+    doc: The round field of the stick.
+    defaults: {foreground: border}
+  cross:
+    doc: The crosshair lines through the centre.
+    defaults: {foreground: muted}
+  dead:
+    doc: The ring that marks the dead zone around the centre.
+    defaults: {foreground: muted}
+  line:
+    doc: The line from the centre to the knob.
+    defaults: {foreground: "{{tone}}"}
+  knob:
+    doc: The round handle that follows the finger.
+    defaults: {foreground: "{{tone}}"}
+  focus:
+    doc: The ring around the field while it has keyboard or encoder focus.
+    defaults: {foreground: focus}
+  readout:
+    doc: The distance that releasing would move on each axis.
+    defaults: {foreground: foreground}
+  encoder_x:
+    doc: The corner button that makes the encoder deflect the first axis.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: micro}
+  encoder_y:
+    doc: The corner button that makes the encoder deflect the second axis.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: micro}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Tab or the encoder focuses the field; turning the encoder deflects the selected axis, Enter or Select sends the move and centres the stick. The corner buttons choose the axis.
+panels:
+  round: Use size medium or large; the field is a circle, so it fits a round panel exactly, and the corner buttons lie outside the circle.
+  small: Use size small beside a temperature readout, or size medium alone.
+expand:
+  kind: container
+  part: root
+  layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0, align: stretch}
+  a11y: {role: group}
+  children:
+    - kind: canvas
+      part: field
+      view_box: [0, 0, 100, 100]
+      fit: meet
+      a11y: {label: Stick field}
+      layout: {grow: 1}
+      events:
+        press:
+          - {kind: set_state, scope: "{{state.jx.scope}}", key: "{{state.jx.key}}", value: {expr: "{{disabled}} == true ? {{state.jx}} : ((pointer.u * 100 - 50) / 40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)"}}
+          - {kind: set_state, scope: "{{state.jy.scope}}", key: "{{state.jy.key}}", value: {expr: "{{disabled}} == true ? {{state.jy}} : ((pointer.v * 100 - 50) / 40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)"}}
+          - {emit: change}
+        drag:
+          - {kind: set_state, scope: "{{state.jx.scope}}", key: "{{state.jx.key}}", value: {expr: "{{disabled}} == true ? {{state.jx}} : ((pointer.u * 100 - 50) / 40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)"}}
+          - {kind: set_state, scope: "{{state.jy.scope}}", key: "{{state.jy.key}}", value: {expr: "{{disabled}} == true ? {{state.jy}} : ((pointer.v * 100 - 50) / 40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)"}}
+          - {emit: change}
+        release:
+          - kind: machine_request
+            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+            intent:
+              kind: jog
+              axis: "{{axis_x}}"
+              delta: {expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"}
+              feed_rate: {expr: "{{feed_rate}}"}
+          - kind: machine_request
+            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+            intent:
+              kind: jog
+              axis: "{{axis_y}}"
+              delta: {expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"}
+              feed_rate: {expr: "{{feed_rate}}"}
+          - {kind: set_state, scope: "{{state.jx.scope}}", key: "{{state.jx.key}}", value: 0}
+          - {kind: set_state, scope: "{{state.jy.scope}}", key: "{{state.jy.key}}", value: 0}
+          - {emit: commit}
+        activate:
+          - kind: machine_request
+            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+            intent:
+              kind: jog
+              axis: "{{axis_x}}"
+              delta: {expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"}
+              feed_rate: {expr: "{{feed_rate}}"}
+          - kind: machine_request
+            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+            intent:
+              kind: jog
+              axis: "{{axis_y}}"
+              delta: {expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"}
+              feed_rate: {expr: "{{feed_rate}}"}
+          - {kind: set_state, scope: "{{state.jx.scope}}", key: "{{state.jx.key}}", value: 0}
+          - {kind: set_state, scope: "{{state.jy.scope}}", key: "{{state.jy.key}}", value: 0}
+          - {emit: commit}
+        adjust:
+          - {kind: set_state, scope: "{{state.jx.scope}}", key: "{{state.jx.key}}", value: {expr: "({{disabled}} == true || {{state.axis_sel}} != 0) ? {{state.jx}} : clamp({{state.jx}} + clamp(delta, -4, 4) * 0.25, -1, 1)"}}
+          - {kind: set_state, scope: "{{state.jy.scope}}", key: "{{state.jy.key}}", value: {expr: "({{disabled}} == true || {{state.axis_sel}} != 1) ? {{state.jy}} : clamp({{state.jy}} - clamp(delta, -4, 4) * 0.25, -1, 1)"}}
+          - {emit: change}
+      draw:
+        - {kind: circle, x: 50, y: 50, radius: 44, color: "part:base", opacity: 0.3}
+        - {kind: line, points: [{x: 6, y: 50}, {x: 94, y: 50}], width: 0.5, color: "part:cross", opacity: 0.6}
+        - {kind: line, points: [{x: 50, y: 6}, {x: 50, y: 94}], width: 0.5, color: "part:cross", opacity: 0.6}
+        - {kind: ring, x: 50, y: 50, radius: "=40 * {{deadzone}}", thickness: 0.8, color: "part:dead", opacity: 0.6}
+        - {kind: line, points: [{x: 50, y: 50}, {x: "=(50 + 40 * {{state.jx}})", y: "=(50 + 40 * {{state.jy}})"}], width: 1.2, color: "part:line", opacity: 0.7}
+        - {kind: circle, x: "=(50 + 40 * {{state.jx}})", y: "=(50 + 40 * {{state.jy}})", radius: 9, color: "part:knob"}
+        - {kind: ring, if: "=component.focused", x: 50, y: 50, radius: 47, thickness: 1.5, color: "part:focus"}
+    - kind: text
+      part: readout
+      if: "{{show_readout}} == true"
+      text: "X 0.0  Y 0.0"
+      layout: {position: absolute, left: 0, right: 0, bottom: 0}
+      bindings:
+        text: "concat('X ', fmt((sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) > 0 ? round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100 : 0, {{decimals}}), '  Y ', fmt((sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) > 0 ? round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100 : 0, {{decimals}}))"
+    - kind: button
+      part: encoder_x
+      text: X
+      a11y: {label: Encoder deflects the first axis}
+      layout: {position: absolute, left: 0, top: 0, width: {percent: 16}, height: {percent: 16}, z: 2}
+      bindings:
+        text: "{{state.axis_sel}} == 0 ? '[X]' : 'X'"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.axis_sel.scope}}", key: "{{state.axis_sel.key}}", value: 0}
+    - kind: button
+      part: encoder_y
+      text: Y
+      a11y: {label: Encoder deflects the second axis}
+      layout: {position: absolute, right: 0, top: 0, width: {percent: 16}, height: {percent: 16}, z: 2}
+      bindings:
+        text: "{{state.axis_sel}} == 1 ? '[Y]' : 'Y'"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.axis_sel.scope}}", key: "{{state.axis_sel.key}}", value: 1}
+example:
+  caption: The default joystick with a 5 mm full deflection, and a fine-response stick with a 2 mm range, a large dead zone and a slow feed.
+  minimal:
+    id: stick
+    kind: joystick
+    a11y: {label: Joystick}
+  complete:
+    id: stick_fine
+    kind: joystick
+    axis_x: x
+    axis_y: y
+    range: 2
+    deadzone: 0.25
+    response: fine
+    feed_rate: 400
+    decimals: 2
+    show_readout: true
+    variant: outlined
+    size: medium
+    tone: warning
+    a11y: {label: Fine joystick}
+    events:
+      commit:
+        - {kind: set_state, scope: session, key: stick_released, value: true}

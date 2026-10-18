@@ -1,0 +1,185 @@
+kind: drawer
+title: Drawer
+category: layout
+summary: A panel that slides in from the left or right edge over a dimmed screen, for menus and secondary controls.
+description: >-
+  A drawer holds content that should be one tap away but not always on screen: a menu of screens, a list of
+  filters, a set of quick settings. When open it covers one edge of the screen with a panel (a title row with a
+  close button, then your content) and dims the rest with a scrim; tapping the scrim closes it. The open flag is a
+  state value you can set from any button, so the same drawer can be opened from an app bar button and closed from
+  inside. The drawer floats above the layout and does not move the content underneath. Use a bottom_sheet for
+  actions that belong at the thumb, a sheet for a focused dialog and a navigation_rail for always-visible navigation.
+keywords: [side panel, menu, off-canvas, hamburger, slide-in, flyout]
+props:
+  title:
+    type: text
+    max_length: 40
+    doc: Title in the header of the panel. Leave it out for a drawer that has only content.
+  open:
+    type: boolean
+    default: false
+    doc: Whether the drawer starts open. Later changes go through open_key; a drawer with no open_key opens only from this prop.
+  open_key:
+    type: state_key
+    doc: State key that stores the open flag. Name it so a button elsewhere can set it to true with a set_state action.
+  side:
+    type: enum
+    default: left
+    doc: Edge from which the panel appears.
+    values:
+      left:
+        doc: The panel hugs the left edge. The default.
+        justify: start
+      right:
+        doc: The panel hugs the right edge.
+        justify: end
+  dismiss_on_scrim:
+    type: boolean
+    default: true
+    doc: Whether a tap on the dimmed area closes the drawer. Turn it off when only the close button may close it.
+slots:
+  children:
+    doc: The content of the drawer, placed below the title row. It scrolls when it is taller than the panel.
+    max_items: 24
+events:
+  close:
+    doc: Raised after the drawer was closed by the close button or by a tap on the scrim.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid surface panel. The default.
+    tonal:
+      doc: Raised surface panel.
+    outlined:
+      doc: Surface panel with a thin border.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Panel 55 percent of the screen width, at most 160 px.
+      px: 160
+      pct: 55
+    medium:
+      doc: Panel 70 percent of the screen width, at most 220 px. The default.
+      px: 220
+      pct: 70
+    large:
+      doc: Panel 85 percent of the screen width, at most 320 px.
+      px: 320
+      pct: 85
+state:
+  open:
+    scope: screen
+    default: "{{open}}"
+    key: "{{open_key|auto}}"
+    doc: True while the drawer is shown. Set it to true to open the drawer and to false to close it.
+parts:
+  root:
+    doc: The full-screen overlay that holds the scrim and the panel. It has no look of its own.
+    defaults: {background: transparent}
+  scrim:
+    doc: The dimmed area (black at 60 percent opacity in every theme) behind the panel; it is a button that closes the drawer when dismiss_on_scrim is on.
+    defaults: {background: "#00000099"}
+  panel:
+    doc: The sliding surface that holds the header and the content.
+    defaults: {background: surface, border_color: border, border_width: 0, radius: none}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: surface, border_width: thin}
+  header:
+    doc: The row with the title and the close button.
+  title:
+    doc: The drawer title.
+    defaults: {foreground: foreground, text_role: title}
+  close:
+    doc: The close button showing a multiplication sign.
+    defaults: {foreground: muted, background: transparent, text_role: title}
+  body:
+    doc: The scrolling column that holds the content slot.
+a11y:
+  role: dialog
+  label_from: title
+  keyboard: Back or the close button closes the drawer; focus stays inside it while it is open.
+panels:
+  round: Use size small or medium; the panel is limited to the safe square so it never touches the rim, and the title stays short.
+  small: Use size medium with a title and a few buttons; the scrim leaves a strip of the screen visible so the operator keeps their place.
+expand:
+  kind: container
+  part: root
+  bindings: {visible: "{{state.open}}"}
+  layout:
+    position: absolute
+    overlay: true
+    left: 0
+    right: 0
+    top: 0
+    bottom: 0
+    z: 30
+    direction: row
+    justify: "{{side_justify}}"
+    align: stretch
+  children:
+    - kind: button
+      part: scrim
+      text: ""
+      a11y: {label: Close}
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      enabled_when: "{{dismiss_on_scrim}}"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+          - {emit: close}
+    - kind: container
+      part: panel
+      layout: {direction: column, width: {percent: "{{size_pct}}"}, max_width: "{{size_px}}", padding: 10, gap: 8, align: stretch, shrink: 0}
+      children:
+        - kind: container
+          part: header
+          layout: {direction: row, align: center, gap: 8, shrink: 0}
+          children:
+            - kind: text
+              part: title
+              if: "{{title}} != unset"
+              text: "{{title}}"
+              layout: {grow: 1, basis: 0}
+            - kind: button
+              part: close
+              text: "×"
+              a11y: {label: Close}
+              layout: {shrink: 0}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+                  - {emit: close}
+        - kind: container
+          part: body
+          layout: {direction: column, gap: 8, align: stretch, overflow: scroll, grow: 1, basis: 0, min_height: 0}
+          children:
+            - slot: children
+example:
+  caption: A left drawer with a title and two entries, and a right drawer with a named open key that a button elsewhere can set.
+  minimal:
+    id: menu
+    kind: drawer
+    open: true
+    title: Menu
+    children:
+      - {id: menu_files, kind: label, text: Files}
+  complete:
+    id: quick
+    kind: drawer
+    open: true
+    open_key: quick_open
+    title: Quick settings
+    side: right
+    size: small
+    variant: tonal
+    dismiss_on_scrim: false
+    children:
+      - {id: quick_a, kind: label, text: Light on}
+      - {id: quick_b, kind: label, text: Fan 50 %}
+    events:
+      close:
+        - {kind: set_state, scope: session, key: quick_closed, value: true}

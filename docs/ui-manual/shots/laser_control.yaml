@@ -1,0 +1,62 @@
+kind: laser_control
+shots:
+  - id: default_light
+    title: Default laser panel with the interlock open
+    caption: With no interlock bound the panel shows the interlock as open, and the power slider and mode cells only change stored state; the panel cannot fire the laser by itself.
+    theme: light
+    viewport: {width: 420, height: 380, shape: rect}
+    content:
+      - {id: laser_default, kind: laser_control, label: Laser, a11y: {label: Default laser control}}
+  - id: small_cyber_dynamic
+    title: Small panel in dynamic power mode
+    caption: The small size fits a dense panel, and the dynamic cell is marked as the current mode, so the operator sees which power mode the stored key holds.
+    theme: cyberpunk-dark
+    viewport: {width: 340, height: 320, shape: rect}
+    content:
+      - {id: laser_small, kind: laser_control, label: Engraver, size: small, output_id: laser, initial: 20, step: 5, power_key: engraver_power, mode_key: engraver_mode, initial_mode: dynamic, show_frame: false, show_air: false, a11y: {label: Small laser control}}
+  - id: test_fire_material
+    title: Guarded test fire inside the panel
+    caption: The test fire pad stays locked because no door interlock reports safe here; it unlocks only when Arm is pressed and the interlock reports safe, and it never fires from a bare touch.
+    theme: material-dark
+    viewport: {width: 420, height: 560, shape: rect}
+    content:
+      - {id: laser_guarded, kind: laser_control, label: Laser test, test_fire: true, test_max: 3, initial: 2, step: 1, power_key: laser_power, mode_key: laser_mode, a11y: {label: Laser control with test fire}}
+  - id: panel_context_blueprint
+    title: Laser beside a layer readout on a portrait panel
+    caption: Beside a layer readout, the laser panel stores its own power and mode under job-specific keys, so a job screen can read the chosen power without a separate control.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 500, shape: rect}
+    content:
+      - {id: job_layer, kind: layer_progress, size: small, tone: accent, bindings: {layer: "session.layer ?? 12", layers: "session.layers ?? 140"}, a11y: {label: Job layer}}
+      - {id: laser_job, kind: laser_control, label: Job laser, size: medium, output_id: laser, initial: 35, step: 5, power_key: job_laser_power, mode_key: job_laser_mode, initial_mode: constant, a11y: {label: Job laser control}}
+    after:
+      - {focus: laser_job}
+      - {adjust: 2}
+  - id: engrave_card_context
+    title: Laser inside an engraving job card
+    caption: The laser panel sits in a card under a heading, beside a job progress bar and a toolbar of buttons; the power set here is stored for the job and the progress bar is a separate readout.
+    theme: light
+    viewport: {width: 440, height: 520, shape: rect}
+    content:
+      - kind: card
+        id: engrave_card
+        title: Engraving job
+        subtitle: logo_plate.nc
+        variant: outlined
+        padding: medium
+        children:
+          - {id: engrave_progress, kind: job_progress, label: Engraving, size: small, percent: 38, job_state: running, show_file: false, a11y: {label: Engraving progress}}
+          - {id: engrave_laser, kind: laser_control, label: Diode laser, size: medium, initial: 45, step: 5, power_key: engrave_power, mode_key: engrave_mode, initial_mode: constant, a11y: {label: Engraving laser control}}
+          - {id: engrave_pause, kind: button, text: Pause job, a11y: {label: Pause engraving job}}
+  - id: interlock_closes_after_tap
+    title: Interlock reported safe after the door closes
+    caption: A door button writes a session flag that is bound to the interlock, so the indicator changes to closed and the armed test fire pad can unlock; the second image state follows the tap.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 600, shape: rect}
+    state_defaults: {session: {door_closed: false}}
+    content:
+      - {id: door_heading, kind: heading, text: Enclosure}
+      - {id: door_toggle, kind: button, text: Close enclosure door, a11y: {label: Close enclosure door}, events: {activate: [{kind: set_state, scope: session, key: door_closed, value: true}]}}
+      - {id: laser_door, kind: laser_control, label: Cutter laser, size: small, initial: 10, step: 5, test_fire: true, test_max: 2, power_key: cutter_power, mode_key: cutter_mode, bindings: {interlock_ok: "session.door_closed ?? false"}, a11y: {label: Laser bound to door}}
+    after:
+      - {tap: door_toggle}

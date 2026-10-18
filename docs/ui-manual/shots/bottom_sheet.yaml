@@ -1,0 +1,47 @@
+kind: bottom_sheet
+shots:
+  - id: open_presets
+    title: Open preset sheet
+    caption: The sheet rises over a dimmed screen with a handle bar, a title and its content; it is open because the open flag starts true.
+    theme: light
+    viewport: {width: 420, height: 320, shape: rect}
+    content:
+      - {id: presets_sheet, kind: bottom_sheet, open: true, title: Presets, size: small, children: [{id: presets_pla, kind: label, text: PLA 60 / 210}, {id: presets_petg, kind: label, text: PETG 80 / 240}]}
+  - id: closable_tonal
+    title: Large tonal sheet with a close button
+    caption: The closable option adds a multiplication sign in the title row, and the tonal panel is raised above the scrim so the three actions read as one list.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 420, shape: rect}
+    state_defaults:
+      more_open: true
+    content:
+      - {id: more_sheet, kind: bottom_sheet, open_key: more_open, title: More actions, size: large, variant: tonal, closable: true, children: [{id: more_a, kind: label, text: Rename}, {id: more_b, kind: label, text: Duplicate}, {id: more_c, kind: label, text: Delete}]}
+  - id: closed_with_trigger
+    title: Closed sheet beside its opening button
+    caption: The sheet starts closed and shares its open flag with the Share button; a tap on the button opens it over the dimmed job screen.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 380, shape: rect}
+    state_defaults:
+      share_open: false
+    content:
+      - {id: share_title, kind: label, text: Job report, layout: {shrink: 0}}
+      - {id: share_status, kind: label, text: Finished in 12 min, layout: {shrink: 0}}
+      - {id: share_button, kind: button, text: Share, a11y: {label: Share}, events: {activate: [{kind: set_state, scope: session, key: share_open, value: true}]}}
+      - {id: share_sheet, kind: bottom_sheet, open_key: share_open, title: Share, size: medium, children: [{id: share_link, kind: label, text: Copy link}, {id: share_mail, kind: label, text: Send by mail}, {id: share_card, kind: label, text: Save to card}]}
+    after:
+      - {tap: share_button}
+  - id: round_small_sheet
+    title: Small sheet on a round panel
+    caption: On a round panel the sheet keeps its share of the screen height and stays inside the circle, with the handle bar in view.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: round_sheet, kind: bottom_sheet, open: true, title: Quick, size: small, children: [{id: round_a, kind: label, text: Home}, {id: round_b, kind: label, text: Park}]}
+  - id: portrait_panel
+    title: Sheet over a portrait panel
+    caption: A portrait panel shows the sheet at medium height over a status label, and the scrim dims the status behind it.
+    theme: material-dark
+    viewport: {width: 240, height: 400, shape: rect}
+    content:
+      - {id: portrait_status, kind: label, text: "Idle at 24 °C"}
+      - {id: portrait_sheet, kind: bottom_sheet, open: true, title: Presets, size: medium, children: [{id: portrait_pla, kind: label, text: PLA 60 / 210}, {id: portrait_abs, kind: label, text: ABS 100 / 245}]}

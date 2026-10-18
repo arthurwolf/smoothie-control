@@ -1,0 +1,72 @@
+kind: spacer
+shots:
+  - id: toolbar_grow
+    title: Growing spacer pushes a button to the end
+    caption: The growing spacer takes all the free room in the row, so Stop sits at the far right; the second toolbar has no spacer and stays packed left for comparison.
+    theme: light
+    viewport: {width: 420, height: 150, shape: rect}
+    content:
+      - id: toolbar_row
+        kind: container
+        layout: {direction: row, align: center, gap: 8, shrink: 0}
+        children:
+          - {id: tb_title, kind: text, text: Spindle, wrap: none, layout: {shrink: 0}}
+          - {id: tb_fill, kind: spacer, grow: 1}
+          - {id: tb_stop, kind: button, text: Stop, a11y: {label: Stop spindle}, layout: {shrink: 0, min_width: 80}}
+      - id: toolbar_plain
+        kind: container
+        layout: {direction: row, align: center, gap: 8, shrink: 0}
+        children:
+          - {id: tp_title, kind: text, text: Coolant, wrap: none, layout: {shrink: 0}}
+          - {id: tp_stop, kind: button, text: Stop, a11y: {label: Stop coolant}, layout: {shrink: 0, min_width: 80}}
+  - id: fixed_gap_cyber
+    title: Fixed 24 pixel gap between two buttons
+    caption: The top row has a 24 pixel spacer between Back and Next; the bottom row has none, so the buttons touch. The gap does not change when the panel is wider.
+    theme: cyberpunk-dark
+    viewport: {width: 340, height: 150, shape: rect}
+    content:
+      - id: gap_row
+        kind: container
+        layout: {direction: row, align: center, shrink: 0}
+        children:
+          - {id: gap_back, kind: button, text: Back, a11y: {label: Back}, layout: {shrink: 0, min_width: 90}}
+          - {id: gap_fixed, kind: spacer, length: 24, grow: 0, min_length: 8}
+          - {id: gap_next, kind: button, text: Next, a11y: {label: Next}, layout: {shrink: 0, min_width: 90}}
+      - id: nogap_row
+        kind: container
+        layout: {direction: row, align: center, shrink: 0}
+        children:
+          - {id: nogap_back, kind: button, text: Back, a11y: {label: Back}, layout: {shrink: 0, min_width: 90}}
+          - {id: nogap_next, kind: button, text: Next, a11y: {label: Next}, layout: {shrink: 0, min_width: 90}}
+  - id: round_chord_blueprint
+    title: Fixed length keeps a row inside a round panel
+    caption: Near the rim of a round panel, a fixed spacer keeps the buttons on the chord, so their edges stay inside the safe circle.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: round_label, kind: text, text: Probe, wrap: none, layout: {shrink: 0}}
+      - id: round_row
+        kind: container
+        layout: {direction: row, align: center, shrink: 0}
+        children:
+          - {id: round_inset_start, kind: spacer, length: 40, grow: 0}
+          - {id: round_ok, kind: button, text: OK, a11y: {label: Confirm probe}, layout: {shrink: 0}}
+          - {id: round_fill, kind: spacer, grow: 1}
+          - {id: round_cancel, kind: button, text: Cancel, a11y: {label: Cancel probe}, layout: {shrink: 0}}
+          - {id: round_inset_end, kind: spacer, length: 40, grow: 0}
+  - id: footer_portrait_material
+    title: Spacer lifts the footer to the bottom of a tall panel
+    caption: In a portrait panel the growing spacer fills the space between the status lines and the footer buttons, so the buttons stay at the bottom.
+    theme: material-dark
+    viewport: {width: 260, height: 240, shape: rect}
+    content:
+      - {id: panel_status, kind: text, text: Job idle, wrap: none, layout: {shrink: 0}}
+      - {id: panel_status2, kind: text, text: Spindle 0 rpm, wrap: none, layout: {shrink: 0}}
+      - {id: panel_status_fill, kind: spacer, grow: 1, min_length: 40}
+      - id: panel_footer
+        kind: container
+        layout: {direction: row, align: center, gap: 8, shrink: 0}
+        children:
+          - {id: footer_fill, kind: spacer, grow: 1}
+          - {id: footer_home, kind: button, text: Home, a11y: {label: Home}, layout: {shrink: 0, min_width: 80}}
+          - {id: footer_run, kind: button, text: Run, a11y: {label: Run job}, layout: {shrink: 0, min_width: 80}}

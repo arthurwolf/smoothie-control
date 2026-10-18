@@ -1,0 +1,197 @@
+kind: fab
+title: Floating action button
+category: input
+summary: A round button with an icon, anchored to a corner of its parent, for the one main action of a screen.
+description: >-
+  A floating action button (FAB) marks the single most likely action on a screen, such as "Start the job" or "Add
+  a probe point". It floats over the content in a corner of the container it is placed in, so put it last in a
+  container that fills the screen area it should float over. The container around it ignores touches, so the
+  content underneath stays usable everywhere except under the button itself. With extended on, the label is printed
+  next to the icon. Give a screen at most one FAB. Use an icon_button for secondary actions and a button inside the
+  layout for anything that must never cover content.
+keywords: [floating, primary action, corner button, add, main action]
+props:
+  icon:
+    type: icon
+    required: true
+    doc: Package-relative path of the icon asset, for example icons/player-play.png.
+  label:
+    type: string
+    required: true
+    max_length: 20
+    doc: Accessible name of the action, for example "Start job". It is printed next to the icon when extended is on.
+  extended:
+    type: boolean
+    default: false
+    doc: When true the label is printed after the icon and the button becomes a wide pill instead of a circle.
+  corner:
+    type: enum
+    default: bottom_end
+    doc: Where in the parent the button floats.
+    values:
+      bottom_end:
+        doc: Bottom right corner. The default.
+        justify: end
+        align: end
+      bottom_start:
+        doc: Bottom left corner.
+        justify: end
+        align: start
+      bottom_center:
+        doc: Bottom edge, centered; the best place on round panels.
+        justify: end
+        align: center
+      top_end:
+        doc: Top right corner.
+        justify: start
+        align: end
+      top_start:
+        doc: Top left corner.
+        justify: start
+        align: start
+  offset:
+    type: integer
+    default: 12
+    min: 0
+    max: 64
+    doc: Distance in pixels between the button and the edges of the parent.
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the button.
+    values:
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: Starting or confirming actions.
+        color: success
+      warning:
+        doc: Actions that need care.
+        color: warning
+      error:
+        doc: Destructive actions.
+        color: error
+  loading:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the button is busy, ignores input and shows an ellipsis instead of the label.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the button is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid tone color with a contrasting icon. The default.
+    tonal:
+      doc: Raised surface with a tone-colored icon; calmer.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px high; for compact panels.
+      px: 40
+      pad: 10
+      radius: 20
+    medium:
+      doc: 56 px high, the standard FAB size. The default.
+      px: 56
+      pad: 16
+      radius: 28
+    large:
+      doc: 72 px high; for wide panels where the action is the point of the screen.
+      px: 72
+      pad: 20
+      radius: 36
+events:
+  press:
+    doc: Raised when the operator taps the button, presses Enter or Select on it, or clicks the encoder while it is focused. Not raised while the button is loading or disabled.
+parts:
+  root:
+    doc: The invisible full-size frame that places the button in its corner. It has no look and does not receive touches.
+    defaults: {background: transparent}
+  pill:
+    doc: The extended floating button that shows the icon and the label. Styled like the round button.
+    defaults: {background: "{{tone_color}}", foreground: on_accent, radius: "{{size_radius}}", border_width: 0, text_role: button}
+    variants:
+      filled: {background: "{{tone_color}}", foreground: on_accent}
+      tonal: {background: raised, foreground: "{{tone_color}}"}
+  button:
+    doc: The round floating button that shows only the icon.
+    defaults: {background: "{{tone_color}}", foreground: on_accent, radius: "{{size_radius}}", border_width: 0, text_role: button}
+    variants:
+      filled: {background: "{{tone_color}}", foreground: on_accent}
+      tonal: {background: raised, foreground: "{{tone_color}}"}
+a11y:
+  role: button
+  label_from: label
+  keyboard: Focusable. Enter, Select or an encoder click raises press.
+panels:
+  round: Use corner bottom_center and size medium so the button sits on the lower chord inside the safe square.
+  small: Use size small or leave extended off; an extended FAB on a 320 px panel covers a large share of the width.
+expand:
+  kind: container
+  part: root
+  layout:
+    position: absolute
+    left: 0
+    right: 0
+    top: 0
+    bottom: 0
+    direction: column
+    justify: "{{corner_justify}}"
+    align: "{{corner_align}}"
+    padding: "{{offset}}"
+  children:
+    - kind: button
+      part: pill
+      if: "{{extended}} == true"
+      text: "{{label}}"
+      asset: "{{icon}}"
+      a11y: {label: "{{label}}"}
+      enabled_when: "!({{disabled}}) && !({{loading}})"
+      bindings:
+        text: "{{loading}} ? '...' : {{label}}"
+      layout: {height: "{{size_px}}", padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}, shrink: 0, align: center}
+      events:
+        activate:
+          - {emit: press}
+    - kind: button
+      part: button
+      if: "{{extended}} == false"
+      text: ""
+      asset: "{{icon}}"
+      a11y: {label: "{{label}}"}
+      enabled_when: "!({{disabled}}) && !({{loading}})"
+      bindings:
+        text: "{{loading}} ? '...' : ''"
+      layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      events:
+        activate:
+          - {emit: press}
+example:
+  caption: A plain download button in the bottom right corner, and an extended success button in the bottom center that follows a connection flag.
+  minimal:
+    id: download_file
+    kind: fab
+    icon: icons/download.png
+    label: Download file
+  complete:
+    id: start_job
+    kind: fab
+    icon: icons/player-play.png
+    label: Start job
+    extended: true
+    corner: bottom_center
+    tone: success
+    size: medium
+    offset: 16
+    bindings:
+      disabled: "!(machine.connection_state == 'connected')"
+    events:
+      press:
+        - {kind: set_state, scope: session, key: start_requested, value: true}

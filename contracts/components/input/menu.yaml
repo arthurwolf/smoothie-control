@@ -1,0 +1,277 @@
+kind: menu
+title: Menu
+category: input
+summary: An icon button that opens a list of commands; tapping a command raises select and closes the list.
+description: >-
+  A menu hides a handful of secondary commands behind one small icon button, such as Rename, Duplicate or Delete in
+  the corner of a file row. Tapping the button opens the command list on top of the screen; tapping a command stores
+  its key, raises select and closes the list. Because a small panel has no room for an anchored popup, the list is
+  centered or pinned to an edge (see placement) and scrolls when it is long. Every command shares the single select
+  event, so read the key from the bind key and let your actions act on it. Keep dangerous commands behind a confirm
+  dialog of your own. Use a dropdown_button when the trigger should carry a text label and a select when the operator
+  chooses a value rather than runs a command.
+keywords: [overflow, context menu, kebab, actions, popup menu, v-menu, more]
+props:
+  title:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the command list. It is shown at the top of the list and used as the accessible name of the control.
+  items:
+    type: list<item>
+    required: true
+    max_items: 12
+    doc: The commands, in order. Each item needs key and text; enabled false greys that command out. Keys must be unique. The list scrolls when it is tall.
+  icon:
+    type: icon
+    default: icons/settings.png
+    doc: Package-relative path of the icon shown on the trigger button. The default is the settings gear.
+  bind:
+    type: state_key
+    doc: State key that stores the key of the command picked last as text. Name it so your select actions can read which command was picked; the default key is generated from the id.
+  open:
+    type: boolean
+    default: false
+    doc: Whether the command list starts open. Later changes go through open_key.
+  open_key:
+    type: state_key
+    doc: State key that stores the open flag. Name it so a button elsewhere can open the list with a set_state action.
+  placement:
+    type: enum
+    default: center
+    doc: Where the command list appears on the screen. It cannot attach to the control itself, so it is centered or pinned to an edge of the safe area.
+    values:
+      center:
+        doc: The list sits in the middle of the screen. The default; best on round panels.
+        justify: center
+      top:
+        doc: The list is pinned to the top edge, under the status area.
+        justify: start
+      bottom:
+        doc: The list is pinned to the bottom edge, like a sheet; easy to reach with a thumb.
+        justify: end
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the trigger button.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary controls.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming choice.
+        color: success
+      warning:
+        doc: A choice that needs care.
+        color: warning
+      error:
+        doc: A risky choice.
+        color: error
+  loading:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the trigger is busy, ignores input and shows an ellipsis instead of the icon.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the trigger is greyed out and the list cannot be opened.
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid tone color with a contrasting icon; the strongest emphasis.
+    tonal:
+      doc: Raised surface with a tone-colored icon. The default.
+    outlined:
+      doc: Transparent with a tone-colored border and icon.
+    text:
+      doc: Transparent with no border; only the icon is visible. For dense toolbars.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high rows and field; for dense panels. Smaller than the usual touch target.
+      px: 32
+      role: label
+    medium:
+      doc: 44 px high rows and field; a comfortable touch target. The default.
+      px: 44
+      role: body
+    large:
+      doc: 56 px high rows and field; for primary choices on wide or round panels.
+      px: 56
+      role: title
+events:
+  select:
+    doc: Raised after the operator picked a command. Read its key from the bind key; the list is already closed.
+  open:
+    doc: Raised when the command list opens.
+  close:
+    doc: Raised when the command list closes, whether a command was picked or the operator dismissed it.
+state:
+  chosen:
+    scope: screen
+    default: ""
+    key: "{{bind|auto}}"
+    doc: Key of the command picked last, or an empty text before the first pick. Read it from your actions in the select event to learn which command was picked.
+  open:
+    scope: screen
+    default: "{{open}}"
+    key: "{{open_key|auto}}"
+    doc: True while the option list is shown. Set it to true to open the list and to false to close it.
+parts:
+  root:
+    doc: The column that holds the trigger button and the (invisible until opened) command list. It has no look of its own.
+    defaults: {background: transparent}
+  trigger:
+    doc: The icon button that opens the list. Its look changes with the variant.
+    defaults: {background: raised, foreground: "{{tone_color}}", border_width: 0, radius: control, text_role: body}
+    variants:
+      filled: {background: "{{tone_color}}", foreground: on_accent, border_width: 0}
+      tonal: {background: raised, foreground: "{{tone_color}}", border_width: 0}
+      outlined: {background: transparent, foreground: "{{tone_color}}", border_color: "{{tone_color}}", border_width: thin}
+      text: {background: transparent, foreground: "{{tone_color}}", border_width: 0}
+  popup:
+    doc: The full-screen overlay that holds the scrim and the command list. It has no look of its own.
+    defaults: {background: transparent}
+  scrim:
+    doc: The dimmed area behind the command list; a tap on it closes the list.
+    defaults: {background: "#00000099"}
+  panel:
+    doc: The surface that holds the title and the commands.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  popup_title:
+    doc: The title at the top of the command list.
+    defaults: {foreground: muted, text_role: label}
+  list:
+    doc: The scrolling area that holds the commands.
+    defaults: {background: transparent}
+  content:
+    doc: The column inside the scrolling area that holds all command rows at their natural height.
+    defaults: {background: transparent}
+  row:
+    doc: The row of one command. It has no look of its own; the text sits on it.
+    defaults: {background: transparent}
+  row_text:
+    doc: The text of one command.
+    defaults: {foreground: foreground, text_role: body}
+  hit:
+    doc: The transparent button over one command row that takes the tap and the focus.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: menu
+  label_from: title
+  keyboard: The trigger and every command are focusable. Enter, Select or an encoder click opens the list and runs the focused command; Back closes it.
+panels:
+  round: Place the menu button inside the safe circle; the list is centered and capped to 80 percent of the screen width.
+  small: Size medium keeps the trigger a comfortable touch target; the list scrolls, so up to twelve commands are fine.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: start, shrink: 0}
+  children:
+    - kind: button
+      part: trigger
+      text: ""
+      asset: "{{icon}}"
+      bindings:
+        text: "{{loading}} ? '...' : ''"
+      enabled_when: "!({{disabled}}) && !({{loading}})"
+      a11y: {label: "{{title}}", role: button}
+      layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: true}
+          - {emit: open}
+    - kind: container
+      part: popup
+      bindings: {visible: "({{state.open}}) ?? false"}
+      layout:
+        position: absolute
+        overlay: true
+        left: 0
+        right: 0
+        top: 0
+        bottom: 0
+        z: 50
+        direction: column
+        justify: "{{placement_justify}}"
+        align: center
+      children:
+        - kind: button
+          part: scrim
+          text: ""
+          a11y: {label: Close}
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+              - {emit: close}
+        - kind: container
+          part: panel
+          layout: {direction: column, width: {percent: 80}, max_width: 360, padding: 8, gap: 4, align: stretch, shrink: 1, min_height: 0}
+          children:
+            - kind: text
+              part: popup_title
+              text: "{{title}}"
+              layout: {shrink: 0}
+            - kind: container
+              part: list
+              layout: {direction: column, align: stretch, overflow: scroll, shrink: 1, min_height: 0}
+              children:
+                - kind: container
+                  part: content
+                  layout: {direction: column, gap: 2, align: stretch, shrink: 0}
+                  children:
+                    - kind: container
+                      part: row
+                      for: {each: items, as: opt}
+                      layout: {direction: row, align: center, gap: 8, padding: 10, min_height: "{{size_px}}", shrink: 0}
+                      children:
+                        - kind: text
+                          part: row_text
+                          text: "{{opt.text}}"
+                          layout: {grow: 1, shrink: 1}
+                        - kind: button
+                          part: hit
+                          text: ""
+                          a11y: {label: "{{opt.text}}", role: button}
+                          enabled_when: "(({{opt.enabled}}) ?? true)"
+                          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+                          events:
+                            activate:
+                            - {kind: set_state, scope: "{{state.chosen.scope}}", key: "{{state.chosen.key}}", value: "{{opt.key}}"}
+                            - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+                            - {emit: select}
+                            - {emit: close}
+example:
+  caption: A plain menu with two commands, and a large filled warning menu that opens at the bottom with a disabled command.
+  minimal:
+    id: file_menu
+    kind: menu
+    title: File actions
+    items:
+      - {key: rename, text: Rename}
+      - {key: delete, text: Delete}
+  complete:
+    id: job_menu
+    kind: menu
+    title: Job actions
+    icon: icons/tools.png
+    variant: filled
+    tone: warning
+    size: large
+    placement: bottom
+    bind: job_menu_pick
+    items:
+      - {key: preview, text: Preview path}
+      - {key: restart, text: Restart job}
+      - {key: archive, text: Archive, enabled: false}
+    events:
+      select:
+        - {kind: set_state, scope: session, key: menu_used, value: true}

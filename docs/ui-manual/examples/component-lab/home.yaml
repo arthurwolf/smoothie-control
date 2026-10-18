@@ -1,0 +1,157 @@
+schema_version: "0.1"
+id: "component_lab"
+root:
+  id: "root"
+  kind: "container"
+  layout:
+    direction: "column"
+    padding: 16
+    gap: 12
+    overflow: "scroll"
+  children:
+    -
+      id: "title"
+      kind: "text"
+      text: "Component laboratory · LOCAL DEMO"
+      style:
+        text_role: "title"
+      layout:
+        shrink: 0
+    -
+      id: "note"
+      kind: "text"
+      text: "No machine requests. Scroll to inspect all twelve primitive kinds."
+      layout:
+        shrink: 0
+    -
+      id: "mark"
+      kind: "icon"
+      asset: "icons/printer.png"
+      layout:
+        width: 32
+        height: 32
+        shrink: 0
+      style:
+        foreground: "accent"
+        background: "#00000000"
+      a11y:
+        label: "Printer symbol"
+    -
+      id: "image"
+      kind: "image"
+      asset: "icons/cube.png"
+      layout:
+        width: 48
+        height: 48
+        shrink: 0
+      a11y:
+        label: "Untinted cube raster"
+    -
+      id: "button"
+      kind: "button"
+      text: "Mark local state"
+      asset: "icons/check.png"
+      layout:
+        height: 48
+        shrink: 0
+      events:
+        activate:
+          -
+            kind: "set_state"
+            scope: "screen"
+            key: "ready"
+            value: true
+    -
+      id: "value"
+      kind: "value"
+      bindings:
+        text: "text(screen.ready ?? false)"
+      layout:
+        shrink: 0
+    -
+      id: "progress"
+      kind: "progress"
+      value: 0.35
+      min: 0
+      max: 1
+      layout:
+        height: 12
+        shrink: 0
+      a11y:
+        label: "Static demonstration progress"
+    -
+      id: "toggle"
+      kind: "toggle"
+      value: false
+      text: "Local toggle"
+      layout:
+        height: 44
+        shrink: 0
+      a11y:
+        label: "Local boolean draft"
+    -
+      id: "number"
+      kind: "number_input"
+      value: 20
+      min: 0
+      max: 100
+      step: 1
+      layout:
+        height: 48
+        shrink: 0
+      a11y:
+        label: "Local numeric draft"
+    -
+      id: "text"
+      kind: "text_input"
+      value: ""
+      placeholder: "Local label"
+      max_length: 40
+      layout:
+        height: 48
+        shrink: 0
+      a11y:
+        label: "Local text draft"
+    -
+      id: "list"
+      kind: "list"
+      window_size: 3
+      items:
+        -
+          key: "a"
+          text: "First local item"
+        -
+          key: "b"
+          text: "Second local item"
+      layout:
+        height: 100
+        shrink: 0
+      a11y:
+        label: "Local selection list"
+    -
+      id: "canvas"
+      kind: "canvas"
+      layout:
+        width: 120
+        height: 120
+        shrink: 0
+      a11y:
+        label: "Static alignment diagram"
+      draw:
+        -
+          kind: "circle"
+          x: 60
+          y: 60
+          radius: 42
+          color: "accent"
+        -
+          kind: "line"
+          points:
+            -
+              x: 18
+              y: 60
+            -
+              x: 102
+              y: 60
+          color: "foreground"
+          width: 1

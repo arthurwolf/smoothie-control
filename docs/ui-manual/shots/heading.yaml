@@ -1,0 +1,60 @@
+kind: heading
+shots:
+  - id: four_levels
+    title: The four levels on a light screen
+    caption: From the top, the page heading, a group heading, a subgroup heading and a small caption heading each take one step down in size and weight, with a value below to show the scale.
+    theme: light
+    viewport: {width: 360, height: 230, shape: rect}
+    container: {direction: column, padding: 16, gap: 8, align: stretch}
+    content:
+      - {id: level_h1, kind: heading, level: h1, text: Motion, layout: {shrink: 0}}
+      - {id: level_h2, kind: heading, level: h2, text: Axis limits, layout: {shrink: 0}}
+      - {id: level_h3, kind: heading, level: h3, text: Soft endstops, layout: {shrink: 0}}
+      - {id: level_h4, kind: heading, level: h4, text: Units in millimetres, layout: {shrink: 0}}
+      - {id: level_value, kind: label, text: "X 0 to 300   Y 0 to 200", layout: {shrink: 0}}
+  - id: centered_subtitle_cyber
+    title: Centered heading with a live subtitle and a rule
+    caption: The subtitle sits under the accent-colored title and the rule closes the block, above the controls it introduces.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 190, shape: rect}
+    container: {direction: column, padding: 12, gap: 10, align: stretch}
+    content:
+      - id: job_title
+        kind: heading
+        level: h2
+        align: center
+        tone: accent
+        rule: true
+        text: Bracket v2
+        subtitle: "Printing layer 12 of 140"
+        a11y: {label: Current job}
+        layout: {shrink: 0}
+      - {id: job_state, kind: label, text: "Nozzle 210 C   Bed 60 C", layout: {shrink: 0}}
+      - {id: job_pause, kind: button, text: Pause, layout: {shrink: 0}}
+  - id: round_centered_blueprint
+    title: Centered page heading on a round panel
+    caption: A short page heading aligned to the center stays inside the circle, while the subtitle sits under it on the same axis.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_title
+        kind: heading
+        level: h1
+        align: center
+        text: Print
+        subtitle: "Idle"
+        rule: true
+  - id: portrait_group_material
+    title: Group headings on a portrait panel
+    caption: Each group on the portrait screen starts with a heading that names the content below it, so the section headings and the card beneath them read as one block.
+    theme: material-dark
+    viewport: {width: 240, height: 380, shape: rect}
+    content:
+      - id: portrait_stack
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch}
+        children:
+          - {id: group_temps, kind: heading, level: h3, text: Temperatures}
+          - {id: nozzle_card, kind: card, title: Nozzle, subtitle: "Target 210 °C", variant: tonal, padding: small, children: [{id: nozzle_state, kind: label, text: Heating}]}
+          - {id: group_motion, kind: heading, level: h4, text: Motion}
+          - {id: motion_label, kind: label, text: "X 0.00  Y 0.00"}

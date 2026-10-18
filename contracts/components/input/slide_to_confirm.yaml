@@ -1,0 +1,240 @@
+kind: slide_to_confirm
+title: Slide to confirm
+category: input
+summary: A track whose handle must be dragged to the end, and then confirmed with a second tap, before a risky action runs.
+description: >-
+  A slide to confirm control guards an action that must never run by accident, such as starting the spindle, running a
+  program or homing with the tool in the material. The operator first drags the handle from the left end to the right end
+  of the track; releasing the handle before the end sends it back and nothing happens. Once the handle reaches the end
+  the track is replaced by two keys, a Cancel key and a wider Confirm key, and only a tap on Confirm raises the confirm event
+  that carries the author's actions. The two steps are deliberately different gestures, so a pocket touch, a stray palm or a
+  single missed tap cannot trigger the action. With a rotary encoder or the arrow keys the handle moves in steps of ten
+  percent and the keys appear at the end; Enter or an encoder click then presses the focused key. Use a hold_button
+  for an action that must run only while the finger is down and a plain button when an accidental press does no harm.
+keywords: [slide, swipe, confirm, arm, safety, guard, two step, start, unlock]
+actuates: true
+safety: >-
+  The component never sends a machine request by itself; the author wires confirm to a machine_request intent, and
+  should also gate it, for example with a numeric field expression such as screen.spindle_armed ? 1000 : null, so that a
+  request can never carry a value when the control is not armed. Reaching the end of the track only arms the control; the
+  action runs on the separate tap on Confirm, and Cancel or a confirm both reset it. An armed control disarms itself
+  after arm_timeout_ms without a tap (10 seconds by default; 0 keeps it armed until it is confirmed or cancelled); the
+  automatic disarm only resets the control and raises neither confirm nor cancel. While disabled is true the keys are
+  hidden and the track is greyed, but the armed state is kept until the timeout, so clear the bind key in the
+  author's actions when an interlock drops. The default tone is warning.
+props:
+  label:
+    type: string
+    required: true
+    max_length: 32
+    doc: Text on the track and accessible name of the control, for example "Slide to start spindle".
+  confirm_label:
+    type: string
+    default: Confirm
+    max_length: 20
+    doc: Text of the key that runs the action after the slide.
+  cancel_label:
+    type: string
+    default: Cancel
+    max_length: 20
+    doc: Text of the key that abandons the armed control.
+  arm_timeout_ms:
+    type: integer
+    default: 10000
+    min: 0
+    max: 600000
+    doc: Milliseconds the control stays armed without a tap on Confirm or Cancel before it disarms itself and the handle returns to the start. 0 turns the automatic disarm off. The timer runs on the panel clock and uses one timer slot of the screen under the key "<id>.arm".
+  bind:
+    type: state_key
+    doc: State key that is true while the control is armed, that is, the handle reached the end and the Confirm key is shown. Name it to gate machine requests or to show the armed state elsewhere; the default key is generated from the id.
+  threshold:
+    type: integer
+    default: 95
+    min: 70
+    max: 100
+    doc: How far, in percent of the track, the handle must be when the finger lifts to arm the control. Lower values are easier but less deliberate.
+  tone:
+    type: enum
+    default: warning
+    doc: Theme color token of the handle and of the Confirm key.
+    values: [accent, success, warning, error]
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the track is greyed out and ignores touch, keys and the encoder, and the Cancel and Confirm keys are hidden. Bind it to the conditions that make the action safe, such as the machine being connected and idle.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: A raised track with a solid tone-colored handle. The default.
+    outlined:
+      doc: A transparent track with an outline; the handle stays solid.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 44 px high; the smallest comfortable touch target.
+      px: 44
+      role: button
+    medium:
+      doc: 56 px high; a comfortable target for a gloved finger. The default.
+      px: 56
+      role: button
+    large:
+      doc: 72 px high; for primary controls on wide or round panels.
+      px: 72
+      role: title
+events:
+  confirm:
+    doc: Raised when the operator taps the Confirm key after sliding to the end, or presses Enter on it. Run the action here. The bind key is still true while these actions run and is cleared afterwards.
+  cancel:
+    doc: Raised when the operator taps the Cancel key of an armed control. The control goes back to its resting state.
+state:
+  armed:
+    scope: screen
+    default: false
+    key: "{{bind|auto}}"
+    doc: True from the moment the handle reaches the end until the control is confirmed or cancelled. Set it to false from your own actions to disarm.
+  pos:
+    scope: screen
+    default: 0
+    doc: Position of the handle in percent of the track, 0 to 100. It is 100 while armed. Do not set it.
+  grab:
+    scope: screen
+    default: 0
+    doc: 1 while a finger drags the handle, 0 otherwise. A touch that does not start on the handle is ignored. Do not set it.
+parts:
+  root:
+    doc: The row that holds the track and, once armed, the two keys. It has no look of its own.
+    defaults: {background: transparent}
+  track:
+    doc: The canvas that receives the drag and the encoder, and draws the track, the handle and the label.
+  rail:
+    doc: The resting track of the filled variant.
+    defaults: {foreground: raised}
+  edge:
+    doc: The outline of the outlined variant.
+    defaults: {foreground: "{{tone}}"}
+  fill:
+    doc: The part of the track behind the handle that the operator has already covered.
+    defaults: {foreground: "{{tone}}"}
+  handle:
+    doc: The handle that the operator drags.
+    defaults: {foreground: "{{tone}}"}
+  handle_text:
+    doc: The arrows on the handle.
+    defaults: {foreground: on_accent}
+  text:
+    doc: The label on the track.
+    defaults: {foreground: muted}
+  focus:
+    doc: The frame drawn around the track while it has keyboard or encoder focus.
+    defaults: {foreground: accent}
+  keys:
+    doc: The row that holds the Cancel and Confirm keys after the slide. It has no look of its own.
+    defaults: {background: transparent}
+  cancel_key:
+    doc: The key that abandons the armed control.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: "{{size_role}}"}
+  confirm_key:
+    doc: The key that runs the action.
+    defaults: {background: "{{tone}}", foreground: on_accent, border_width: 0, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: slider
+  label_from: label
+  keyboard: Focusable. Left and Right (or the rotary encoder) move the handle by ten percent; at the end the Cancel and Confirm keys appear and Enter or an encoder click presses the focused key.
+panels:
+  round: Place the control in the middle band of the safe circle; the track stretches to the available width, so keep the label short.
+  small: Use size medium or larger; the handle must be easy to grab with a finger.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, min_height: "{{size_px}}", shrink: 0}
+  children:
+    - kind: canvas
+      part: track
+      enabled_when: "!({{disabled}})"
+      bindings:
+        visible: "!(({{state.armed}} == true && !({{disabled}})))"
+      a11y: {label: "{{label}}", role: slider}
+      layout: {grow: 1, min_width: 120, min_height: "{{size_px}}", shrink: 0}
+      events:
+        press:
+          - {kind: set_state, scope: "{{state.grab.scope}}", key: "{{state.grab.key}}", value: {expr: "{{state.armed}} == false && abs(pointer.x - (({{state.pos}} / 100 * (w - h)) + h / 2)) <= h / 2 + 8 ? 1 : 0"}}
+        drag:
+          - {kind: set_state, scope: "{{state.pos.scope}}", key: "{{state.pos.key}}", value: {expr: "{{state.grab}} == 1 ? clamp((pointer.x - h / 2) / (w - h) * 100, 0, 100) : {{state.pos}}"}}
+        release:
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "{{state.grab}} == 1 ? {{state.pos}} >= {{threshold}} : {{state.armed}}"}}
+          - {kind: set_state, scope: "{{state.pos.scope}}", key: "{{state.pos.key}}", value: {expr: "{{state.grab}} == 1 ? ({{state.pos}} >= {{threshold}} ? 100 : 0) : {{state.pos}}"}}
+          - {kind: set_state, scope: "{{state.grab.scope}}", key: "{{state.grab.key}}", value: 0}
+          - {kind: start_timer, key: "{{id}}.arm", delay_ms: "{{= max(1, arm_timeout_ms)}}", if: "{{arm_timeout_ms}} > 0 && {{state.armed}} == true", then: [{kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: false}, {kind: set_state, scope: "{{state.pos.scope}}", key: "{{state.pos.key}}", value: 0}]}
+        adjust:
+          - {kind: set_state, scope: "{{state.pos.scope}}", key: "{{state.pos.key}}", value: {expr: "{{state.armed}} ? {{state.pos}} : clamp({{state.pos}} + delta * 10, 0, 100)"}}
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "{{state.armed}} || {{state.pos}} >= {{threshold}}"}}
+          - {kind: set_state, scope: "{{state.pos.scope}}", key: "{{state.pos.key}}", value: {expr: "{{state.pos}} >= {{threshold}} ? 100 : {{state.pos}}"}}
+          - {kind: start_timer, key: "{{id}}.arm", delay_ms: "{{= max(1, arm_timeout_ms)}}", if: "{{arm_timeout_ms}} > 0 && {{state.armed}} == true", then: [{kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: false}, {kind: set_state, scope: "{{state.pos.scope}}", key: "{{state.pos.key}}", value: 0}]}
+      draw:
+        - {kind: rounded_rect, when: "{{variant}} == 'filled'", x: 0, y: 0, width: "=w", height: "=h", radius: 12, color: "part:rail"}
+        - {kind: rounded_rect, when: "{{variant}} == 'outlined'", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", radius: 12, stroke: "part:edge", stroke_width: 2}
+        - {kind: rounded_rect, x: 0, y: 0, width: "=max(0, ({{state.pos}} / 100 * (w - h)) + h)", height: "=h", radius: 12, color: "part:fill", if: "={{state.pos}} > 0"}
+        - {kind: text, x: "=(w + h) / 2", y: "=h / 2", text: "{{label}}", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:text"}
+        - {kind: rounded_rect, x: "=({{state.pos}} / 100 * (w - h))", y: 0, width: "=h", height: "=h", radius: 12, color: "part:handle"}
+        - {kind: text, x: "=({{state.pos}} / 100 * (w - h)) + h / 2", y: "=h / 2", text: ">>", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:handle_text"}
+        - {kind: rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", stroke: "part:focus", stroke_width: 2}
+    - kind: container
+      part: keys
+      bindings:
+        visible: "({{state.armed}} == true && !({{disabled}}))"
+      layout: {direction: row, gap: 8, height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: button
+          part: cancel_key
+          text: "{{cancel_label}}"
+          a11y: {label: "{{cancel_label}}", role: button}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          events:
+            activate:
+                - {kind: cancel_timer, key: "{{id}}.arm"}
+                - {emit: cancel}
+                - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: false}
+                - {kind: set_state, scope: "{{state.pos.scope}}", key: "{{state.pos.key}}", value: 0}
+        - kind: button
+          part: confirm_key
+          text: "{{confirm_label}}"
+          a11y: {label: "{{confirm_label}}", role: button}
+          enabled_when: "!({{disabled}})"
+          layout: {grow: 2, basis: 0, height: "{{size_px}}"}
+          events:
+            activate:
+                - {kind: cancel_timer, key: "{{id}}.arm"}
+                - {emit: confirm}
+                - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: false}
+                - {kind: set_state, scope: "{{state.pos.scope}}", key: "{{state.pos.key}}", value: 0}
+example:
+  caption: A plain slide control, and a large outlined error control that starts the spindle at 1000 rpm only after the slide and a tap on Confirm, and only while the machine is connected.
+  minimal:
+    id: start_job
+    kind: slide_to_confirm
+    label: Slide to start
+  complete:
+    id: spindle_start
+    kind: slide_to_confirm
+    label: Slide to start spindle
+    confirm_label: Start spindle
+    cancel_label: Back
+    variant: outlined
+    tone: error
+    size: large
+    threshold: 90
+    bind: spindle_armed
+    bindings:
+      disabled: "machine.connection_state != 'connected'"
+    events:
+      confirm:
+        - kind: machine_request
+          intent:
+            kind: set_output
+            output_id: spindle
+            value: {expr: "screen.spindle_armed ? 1000 : null"}
+            unit: rpm

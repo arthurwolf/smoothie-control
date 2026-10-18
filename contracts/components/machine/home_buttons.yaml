@@ -1,0 +1,321 @@
+kind: home_buttons
+title: Home buttons
+category: machine
+summary: A row of Home All, Home X, Home Y and Home Z buttons with a confirmation step and a dot showing which axes are homed.
+description: >-
+  Home buttons start the homing cycle of the whole machine or of a single axis. Homing drives the axes into their
+  endstops, which can crash a tool into a clamp or a part, so every button works in two steps: the first press only arms
+  it (a Confirm and a Cancel button appear below), and only Confirm sends the home request. Each axis button carries a
+  dot once the machine reports the axis as homed, read from machine.homed.<id>. The buttons are active only while the
+  machine is connected and Idle. The axis ids are the props axis_x, axis_y and axis_z (default x, y and z); the All
+  button homes all three of them together. The dot reads the ids x, y and z of the default Smoothieware profile. Use
+  axis_control or axis_pad if the home buttons should sit inside a jog panel.
+keywords: [home, homing, endstop, home all, home x, origin, reference, zero, g28, axes]
+actuates: true
+safety: >-
+  Homing moves the machine until an endstop triggers, ignoring part and tool geometry. A button therefore needs two
+  presses: the first only arms it, the second (Confirm) sends one home request naming exactly the armed axes; Cancel and
+  arming another button disarm it. Nothing is sent unless the machine is connected and Idle and the buttons are not
+  disabled. The machine service applies its own checks and may refuse the request; the dots show the real homed state
+  reported by the machine, never an assumption.
+props:
+  axis_x:
+    type: string
+    default: x
+    max_length: 8
+    doc: Identifier of the first axis in the machine profile. The default Smoothieware profile uses x. It names the axis in the home request.
+  axis_y:
+    type: string
+    default: y
+    max_length: 8
+    doc: Identifier of the second axis in the machine profile. The default Smoothieware profile uses y.
+  axis_z:
+    type: string
+    default: z
+    max_length: 8
+    doc: Identifier of the third axis in the machine profile. The default Smoothieware profile uses z.
+  armed_key:
+    type: state_key
+    doc: State key that holds the armed target. Name it when an action elsewhere should read or clear it; the default key is generated from the id.
+  show_all:
+    type: boolean
+    default: true
+    doc: Whether the Home All button, which homes the three axes in one request, is shown.
+  show_x:
+    type: boolean
+    default: true
+    doc: Whether the Home X button is shown. Turn it off for a machine without a homing switch on that axis.
+  show_y:
+    type: boolean
+    default: true
+    doc: Whether the Home Y button is shown.
+  show_z:
+    type: boolean
+    default: true
+    doc: Whether the Home Z button is shown.
+  show_status:
+    type: boolean
+    default: true
+    doc: Whether an axis button shows a dot after its name once the axis is homed.
+  orientation:
+    type: enum
+    default: horizontal
+    doc: How the buttons are arranged.
+    values:
+      horizontal:
+        doc: All buttons in one row, for wide areas. The default.
+        direction: row
+      vertical:
+        doc: Buttons stacked in a column, for narrow areas and round panels.
+        direction: column
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether every button is inactive, for example while a job runs.
+  tone:
+    type: enum
+    default: warning
+    doc: Theme color token of the Confirm buttons.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Buttons in solid surface color.
+    tonal:
+      doc: Buttons on a raised color that stands out from a plain surface. The default.
+    outlined:
+      doc: Transparent buttons with a thin border.
+    text:
+      doc: Buttons without a background.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 36 px buttons for dense panels.
+      px: 36
+      role: tiny_button
+    medium:
+      doc: 48 px buttons; the default comfortable touch size.
+      px: 48
+      role: button
+events:
+  home:
+    doc: Raised when a Confirm button was pressed and its home request was sent. The armed state is cleared right after, so read it in the actions of arm if you need the target.
+  arm:
+    doc: Raised when a home button was pressed and waits for confirmation. Attach a click or warning sound.
+state:
+  armed:
+    scope: screen
+    default: ""
+    key: "{{armed_key|auto}}"
+    doc: Name of the target that waits for confirmation, one of all, x, y or z, or empty when nothing is armed.
+parts:
+  root:
+    doc: The container that holds the button row and the confirmation row.
+  row:
+    doc: The row or column of Home buttons.
+  all:
+    doc: The Home All button.
+    defaults: {background: raised, foreground: foreground, border_color: border, border_width: 0, radius: control, text_role: "{{size_role}}"}
+    variants:
+      filled: {background: surface}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  axis:
+    doc: The Home X button.
+    defaults: {background: raised, foreground: foreground, border_color: border, border_width: 0, radius: control, text_role: "{{size_role}}"}
+    variants:
+      filled: {background: surface}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  axis_y:
+    doc: The Home Y button.
+    defaults: {background: raised, foreground: foreground, border_color: border, border_width: 0, radius: control, text_role: "{{size_role}}"}
+    variants:
+      filled: {background: surface}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  axis_z:
+    doc: The Home Z button.
+    defaults: {background: raised, foreground: foreground, border_color: border, border_width: 0, radius: control, text_role: "{{size_role}}"}
+    variants:
+      filled: {background: surface}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  confirm_row:
+    doc: The row with the Confirm and Cancel buttons, shown while a button is armed.
+  confirm:
+    doc: The Confirm all button; it sends one home request for the three axes.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
+  confirm_x:
+    doc: The Confirm X button; it sends the home request for the first axis only.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
+  confirm_y:
+    doc: The Confirm Y button; it sends the home request for the second axis only.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
+  confirm_z:
+    doc: The Confirm Z button; it sends the home request for the third axis only.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: "{{size_role}}"}
+  cancel:
+    doc: The Cancel button; it disarms the armed target.
+    defaults: {background: raised, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Tab or the encoder moves between the buttons; Enter or Select presses the focused button.
+panels:
+  round: Use orientation vertical with at most three buttons in the safe square, for example only Home All and Home Z.
+  small: Use size small; the four buttons then fit one row of a 320 px panel.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, shrink: 0, align: stretch}
+  a11y: {role: group}
+  children:
+    - kind: container
+      part: row
+      layout: {direction: "{{orientation_direction}}", gap: 6}
+      children:
+        - kind: button
+          part: all
+          if: "{{show_all}} == true"
+          text: Home All
+          a11y: {label: Home all axes}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: "all"}
+              - {emit: arm}
+        - kind: button
+          part: axis
+          if: "{{show_x}} == true"
+          text: Home X
+          a11y: {label: Home X}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          bindings:
+            text: "concat('Home X', ({{show_status}} == true && (machine.homed.x ?? 'unknown') == 'known_homed') ? ' ●' : '')"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: "x"}
+              - {emit: arm}
+        - kind: button
+          part: axis_y
+          if: "{{show_y}} == true"
+          text: Home Y
+          a11y: {label: Home Y}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          bindings:
+            text: "concat('Home Y', ({{show_status}} == true && (machine.homed.y ?? 'unknown') == 'known_homed') ? ' ●' : '')"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: "y"}
+              - {emit: arm}
+        - kind: button
+          part: axis_z
+          if: "{{show_z}} == true"
+          text: Home Z
+          a11y: {label: Home Z}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          bindings:
+            text: "concat('Home Z', ({{show_status}} == true && (machine.homed.z ?? 'unknown') == 'known_homed') ? ' ●' : '')"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: "z"}
+              - {emit: arm}
+    - kind: container
+      part: confirm_row
+      layout: {direction: row, gap: 6}
+      bindings:
+        visible: "{{state.armed}} != ''"
+      children:
+        - kind: button
+          part: confirm
+          text: Confirm all
+          a11y: {label: Confirm homing all axes}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          bindings:
+            visible: "{{state.armed}} == 'all'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: home, axes: ["{{axis_x}}", "{{axis_y}}", "{{axis_z}}"]}}
+              - {emit: home}
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+        - kind: button
+          part: confirm_x
+          text: Confirm X
+          a11y: {label: Confirm homing the first axis}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          bindings:
+            visible: "{{state.armed}} == 'x'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: home, axes: ["{{axis_x}}"]}}
+              - {emit: home}
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+        - kind: button
+          part: confirm_y
+          text: Confirm Y
+          a11y: {label: Confirm homing the second axis}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          bindings:
+            visible: "{{state.armed}} == 'y'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: home, axes: ["{{axis_y}}"]}}
+              - {emit: home}
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+        - kind: button
+          part: confirm_z
+          text: Confirm Z
+          a11y: {label: Confirm homing the third axis}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+          bindings:
+            visible: "{{state.armed}} == 'z'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: home, axes: ["{{axis_z}}"]}}
+              - {emit: home}
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+        - kind: button
+          part: cancel
+          text: Cancel
+          a11y: {label: Cancel homing}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: ""}
+example:
+  caption: The default Home All, X, Y and Z row, and a vertical strip with Home All and Home Z for a machine with named axes.
+  minimal:
+    id: homing
+    kind: home_buttons
+    a11y: {label: Homing}
+  complete:
+    id: homing_named
+    kind: home_buttons
+    axis_x: linear
+    axis_y: cross
+    axis_z: lift
+    armed_key: homing_armed
+    show_all: true
+    show_x: false
+    show_y: false
+    show_z: true
+    show_status: true
+    orientation: vertical
+    variant: outlined
+    size: small
+    tone: error
+    a11y: {label: Homing of the lift axis}
+    events:
+      home:
+        - {kind: set_state, scope: session, key: homing_sent, value: true}

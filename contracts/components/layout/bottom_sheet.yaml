@@ -1,0 +1,188 @@
+kind: bottom_sheet
+title: Bottom sheet
+category: layout
+summary: A panel that rises from the bottom edge over a dimmed screen, for actions within thumb reach.
+description: >-
+  A bottom sheet offers a short list of choices or a small control group close to the bottom of the screen, where
+  the thumb rests on a handheld panel: share options, a list of presets, a few quick toggles. When open it dims the
+  screen, shows a handle bar and your content in a panel with rounded top corners, and closes through the close
+  button, an action of yours, or a tap on the scrim. Its height is a share of the screen. The open flag is a state
+  value that any button can set. Use a sheet for a centered dialog and a drawer for a panel on the side.
+keywords: [action sheet, modal bottom, slide up, panel, picker sheet, popup menu]
+props:
+  title:
+    type: text
+    max_length: 40
+    doc: Optional title under the handle bar. Leave it out for a sheet that has only content.
+  open:
+    type: boolean
+    default: false
+    doc: Whether the sheet starts open. Later changes go through open_key.
+  open_key:
+    type: state_key
+    doc: State key that stores the open flag. Name it so a button elsewhere can set it to true with a set_state action.
+  dismiss_on_scrim:
+    type: boolean
+    default: true
+    doc: Whether a tap on the dimmed area closes the sheet.
+  closable:
+    type: boolean
+    default: false
+    doc: Whether the title row shows a close button. The scrim and your own actions can still close the sheet without it.
+slots:
+  children:
+    doc: The content of the sheet, placed below the title. It scrolls when it is taller than the sheet.
+    max_items: 16
+events:
+  close:
+    doc: Raised after the sheet was closed by the close button or by a tap on the scrim.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid surface panel. The default.
+    tonal:
+      doc: Raised surface panel.
+    outlined:
+      doc: Surface panel with a thin top border.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 35 percent of the screen height.
+      px: 35
+    medium:
+      doc: 55 percent of the screen height. The default.
+      px: 55
+    large:
+      doc: 80 percent of the screen height.
+      px: 80
+state:
+  open:
+    scope: screen
+    default: "{{open}}"
+    key: "{{open_key|auto}}"
+    doc: True while the sheet is shown. Set it to true to open the sheet and to false to close it.
+parts:
+  root:
+    doc: The full-screen overlay that holds the scrim and the panel. It has no look of its own.
+    defaults: {background: transparent}
+  scrim:
+    doc: The dimmed area (black at 60 percent opacity in every theme) above the panel; it is a button that closes the sheet when dismiss_on_scrim is on.
+    defaults: {background: "#00000099"}
+  panel:
+    doc: The rising surface that holds the handle, the title and the content.
+    defaults: {background: surface, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: surface, border_width: thin}
+  grab:
+    doc: The row that centers the handle bar.
+  handle:
+    doc: The small bar at the top that marks the sheet as a surface rising from the edge. It is decorative.
+    defaults: {background: border, radius: panel}
+  header:
+    doc: The row with the title and the close button.
+  title:
+    doc: The sheet title.
+    defaults: {foreground: foreground, text_role: title}
+  close:
+    doc: The close button showing a multiplication sign.
+    defaults: {foreground: muted, background: transparent, text_role: title}
+  body:
+    doc: The scrolling column that holds the content slot.
+a11y:
+  role: dialog
+  label_from: title
+  keyboard: Back or the close button closes the sheet; focus stays inside it while it is open.
+panels:
+  round: The sheet is limited to the safe square and keeps its height as a share of it; use size small or medium so the handle stays inside the circle.
+  small: Use size small for three or four buttons; the visible strip above keeps the context.
+expand:
+  kind: container
+  part: root
+  bindings: {visible: "{{state.open}}"}
+  layout:
+    position: absolute
+    overlay: true
+    left: 0
+    right: 0
+    top: 0
+    bottom: 0
+    z: 40
+    direction: column
+    justify: end
+    align: stretch
+  children:
+    - kind: button
+      part: scrim
+      text: ""
+      a11y: {label: Close}
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      enabled_when: "{{dismiss_on_scrim}}"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+          - {emit: close}
+    - kind: container
+      part: panel
+      layout: {direction: column, height: {percent: "{{size_px}}"}, padding: 10, gap: 8, align: stretch, shrink: 0}
+      children:
+        - kind: container
+          part: grab
+          layout: {direction: row, justify: center, shrink: 0}
+          children:
+            - kind: container
+              part: handle
+              layout: {width: 36, height: 4, shrink: 0}
+        - kind: container
+          part: header
+          if: "{{title}} != unset || {{closable}} == true"
+          layout: {direction: row, align: center, gap: 8, shrink: 0}
+          children:
+            - kind: text
+              part: title
+              if: "{{title}} != unset"
+              text: "{{title}}"
+              layout: {grow: 1, basis: 0}
+            - kind: button
+              part: close
+              if: "{{closable}} == true"
+              text: "×"
+              a11y: {label: Close}
+              layout: {shrink: 0}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+                  - {emit: close}
+        - kind: container
+          part: body
+          layout: {direction: column, gap: 8, align: stretch, overflow: scroll, grow: 1, basis: 0, min_height: 0}
+          children:
+            - slot: children
+example:
+  caption: A minimal open bottom sheet, and a tonal large sheet with a named open key and a close button.
+  minimal:
+    id: presets
+    kind: bottom_sheet
+    open: true
+    title: Presets
+    children:
+      - {id: presets_pla, kind: label, text: PLA 60 / 210}
+  complete:
+    id: more
+    kind: bottom_sheet
+    open: true
+    open_key: more_open
+    title: More actions
+    size: large
+    variant: tonal
+    closable: true
+    children:
+      - {id: more_a, kind: label, text: Rename}
+      - {id: more_b, kind: label, text: Duplicate}
+      - {id: more_c, kind: label, text: Delete}
+    events:
+      close:
+        - {kind: set_state, scope: session, key: more_closed, value: true}

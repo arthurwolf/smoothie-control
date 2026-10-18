@@ -1,0 +1,231 @@
+kind: tabs
+title: Tabs
+category: navigation
+summary: A row of tabs that switches between views of one screen, with optional content panels below.
+description: >-
+  Tabs split one screen into a few views that the operator switches between with a tap, for example Status, Temperature
+  and Motion on a printer, or Position, Offsets and Probe on a mill. The bar shows one button per tab with the current
+  tab marked by an underline, a tonal pill or a solid fill. Tapping a tab stores its key in a state key and raises the
+  select event. Put the content of each tab into the panel slots (panel_1 for the first tab, panel_2 for the second and
+  so on): the panel of the current tab is shown and the others are hidden, so no extra screen or navigate action is
+  needed. You may leave the panels out and show your own nodes with a visible_when on the stored key instead. Use a
+  bottom_nav for the top-level areas of the whole interface, an accordion when several parts should be open at the
+  same time, and a segmented_control to pick a value.
+keywords: [tab bar, tab view, tablist, views, switch, pages, segments, navigation]
+props:
+  items:
+    type: list<item>
+    required: true
+    max_items: 8
+    doc: The tabs, in order. Each item needs key and text; icon is optional and enabled false greys the tab out. The key is what select_key stores.
+  select_key:
+    type: state_key
+    doc: State key that stores the key of the current tab. Name it to read or change the current tab from other nodes; the default is generated from the id.
+  initial:
+    type: string
+    default: ""
+    max_length: 40
+    doc: Key of the tab that is current before the operator taps anything. Leave it out to start on the first tab. It seeds select_key, also when you name that key yourself.
+  distribution:
+    type: enum
+    default: fill
+    doc: How the tab buttons share the width of the bar.
+    values:
+      fill:
+        doc: The tabs stretch to share the whole width of the bar. Best for two to four short tab names. The default.
+        strip_grow: 1
+        item_grow: 1
+      scroll:
+        doc: Every tab keeps its natural width and the bar scrolls sideways when the tabs do not fit. Use it for five or more tabs on a small panel.
+        strip_grow: 0
+        item_grow: 0
+slots:
+  panel_1:
+    doc: Content of the first tab, shown while that tab is current. When any panel is used, fill panel_1 first.
+    max_items: 16
+  panel_2:
+    doc: Content of the second tab.
+    max_items: 16
+  panel_3:
+    doc: Content of the third tab.
+    max_items: 16
+  panel_4:
+    doc: Content of the fourth tab.
+    max_items: 16
+  panel_5:
+    doc: Content of the fifth tab.
+    max_items: 16
+  panel_6:
+    doc: Content of the sixth tab.
+    max_items: 16
+events:
+  select:
+    doc: Raised after a tab was tapped and its key stored. Read the chosen key from select_key; use it for work that must happen when a view opens, such as sending a status request.
+state:
+  selected:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{select_key|auto}}"
+    doc: Key of the current tab. The key is always seeded with initial (or the first tab when initial is empty), also when you name select_key yourself; a value your own screen state_defaults give it wins.
+variants:
+  default: underline
+  values:
+    underline:
+      doc: A thin rule under the bar and an accent underline under the current tab. The default.
+    pill:
+      doc: The current tab sits on a raised rounded pill; no rule. Looks calm on dark themes.
+    filled:
+      doc: The current tab is a solid accent button with contrasting text; the strongest marker for small touch panels.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high with the micro text role; for crowded small panels.
+      px: 32
+      role: tiny_button
+    medium:
+      doc: 40 px high; the default touch size.
+      px: 40
+      role: button
+    large:
+      doc: 48 px high for desktop sizes and gloved use.
+      px: 48
+      role: button
+parts:
+  root:
+    doc: The column that holds the bar and the panels.
+  bar:
+    doc: The row that clips the tab strip and, when scrolling, lets it move sideways.
+  strip:
+    doc: The row that holds all tab cells at their full size.
+  rule:
+    doc: The thin line under the bar of the underline variant.
+    defaults: {background: border}
+  item:
+    doc: One tab cell; it holds the indicator and the two button states of one tab.
+  indicator:
+    doc: The accent underline of the current tab (underline variant only). It floats over the cell edge and never shifts the button.
+    defaults: {background: accent, radius: none}
+  tab:
+    doc: The button of a tab that is not current.
+    defaults: {foreground: muted, background: transparent, text_role: "{{size_role}}", radius: control}
+  tab_active:
+    doc: The button of the current tab.
+    defaults: {foreground: accent, background: transparent, text_role: "{{size_role}}", radius: control}
+    variants:
+      pill: {background: raised, foreground: accent}
+      filled: {background: accent, foreground: on_accent}
+  panels:
+    doc: The column that holds the content of all tabs.
+  panel:
+    doc: The content of one tab; it is visible only while that tab is current.
+a11y:
+  role: tablist
+  label_required: true
+  keyboard: Left and Right move between the tabs; Enter or Select makes the focused tab current.
+panels:
+  round: Use at most four tabs with short names inside the safe square, or distribution scroll; avoid the top and bottom rim for the bar.
+  small: Use size small with filled or underline and names of at most 8 characters; switch to distribution scroll beyond four tabs.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 0, align: stretch}
+  children:
+    - kind: container
+      part: bar
+      layout: {direction: row, height: "{{size_px}}", shrink: 0, overflow: scroll, align: stretch}
+      children:
+        - kind: container
+          part: strip
+          layout: {direction: row, grow: "{{distribution_strip_grow}}", shrink: 0, align: stretch}
+          children:
+            - kind: container
+              part: item
+              for: {each: items, as: tab}
+              layout: {direction: column, grow: "{{distribution_item_grow}}", align: stretch, min_width: 56}
+              children:
+                - kind: container
+                  part: indicator
+                  if: "{{variant}} == 'underline'"
+                  layout: {position: absolute, left: 4, right: 4, bottom: 0, height: 3}
+                  bindings:
+                    visible: "{{state.selected}} == {{tab.key}} || ({{state.selected}} == '' && {{tab.index}} == 0)"
+                - kind: button
+                  part: tab
+                  text: "{{tab.text}}"
+                  asset: "{{tab.icon}}"
+                  enabled_when: "({{tab.enabled}}) ?? true"
+                  wrap: none
+                  layout: {grow: 1, shrink: 0}
+                  bindings:
+                    visible: "!({{state.selected}} == {{tab.key}} || ({{state.selected}} == '' && {{tab.index}} == 0))"
+                  events:
+                    activate:
+                      - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{tab.key}}"}
+                      - {emit: select}
+                - kind: button
+                  part: tab_active
+                  text: "{{tab.text}}"
+                  asset: "{{tab.icon}}"
+                  enabled_when: "({{tab.enabled}}) ?? true"
+                  wrap: none
+                  layout: {grow: 1, shrink: 0}
+                  bindings:
+                    visible: "{{state.selected}} == {{tab.key}} || ({{state.selected}} == '' && {{tab.index}} == 0)"
+                  events:
+                    activate:
+                      - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{tab.key}}"}
+                      - {emit: select}
+    - kind: container
+      part: rule
+      if: "{{variant}} == 'underline'"
+      layout: {height: 1, shrink: 0}
+    - kind: container
+      part: panels
+      if: "{{slots.panel_1.count}} > 0"
+      layout: {direction: column, gap: 6, align: stretch, padding: {top: 6, right: 0, bottom: 0, left: 0}}
+      children:
+        - kind: container
+          part: panel
+          for: {each: items, as: view}
+          layout: {direction: column, gap: 6, align: stretch}
+          bindings:
+            visible: "{{state.selected}} == {{view.key}} || ({{state.selected}} == '' && {{view.index}} == 0)"
+          children:
+            - {slot: panel_1, if: "{{view.index}} == 0"}
+            - {slot: panel_2, if: "{{view.index}} == 1"}
+            - {slot: panel_3, if: "{{view.index}} == 2"}
+            - {slot: panel_4, if: "{{view.index}} == 3"}
+            - {slot: panel_5, if: "{{view.index}} == 4"}
+            - {slot: panel_6, if: "{{view.index}} == 5"}
+example:
+  caption: A three-tab bar for printer views whose first two tabs carry content, and a minimal two-tab bar.
+  minimal:
+    id: views
+    kind: tabs
+    items:
+      - {key: status, text: Status}
+      - {key: motion, text: Motion}
+    a11y: {label: Views}
+  complete:
+    id: printer_tabs
+    kind: tabs
+    variant: filled
+    size: medium
+    select_key: printer_tab
+    initial: temps
+    distribution: fill
+    items:
+      - {key: status, text: Status}
+      - {key: temps, text: Temps}
+      - {key: motion, text: Motion}
+    events:
+      select:
+        - {kind: set_state, scope: session, key: last_tab_change, value: true}
+    a11y: {label: Printer views}
+    panel_1:
+      - {id: printer_tabs_status, kind: label, text: Idle}
+    panel_2:
+      - {id: printer_tabs_temps, kind: label, text: Hotend 215 °C}
+    panel_3:
+      - {id: printer_tabs_motion, kind: label, text: X 120 Y 80}

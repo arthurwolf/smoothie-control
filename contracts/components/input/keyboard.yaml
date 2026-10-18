@@ -1,0 +1,360 @@
+kind: keyboard
+title: Keyboard
+category: input
+summary: An on-screen keyboard with four configurable key rows that types into a state key.
+description: >-
+  A keyboard puts a QWERTY key block on the screen for panels that have no host keyboard: four rows of character keys
+  (digits, then three rows of letters), a Shift key, a space bar, a backspace key and an OK key. Each tap appends its
+  character to a text stored in a state key, up to max_length characters (at most 16, the longest text the backspace
+  logic of the expression language can rebuild). Shift capitalizes the next character only. The key rows are props, so a
+  screen can replace them with its own characters, for example hexadecimal digits or a symbols page. The keyboard
+  does not hide the text it types; pair it with a text display, or use a password_input, which shows dots and opens
+  this keyboard in a panel. Use a text_input when the host supplies the keyboard and a numeric_keypad for numbers.
+keywords: [on-screen keyboard, virtual keyboard, qwerty, typing, osk, keys]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Accessible name of the keyboard, for example "Name keyboard". It is never drawn.
+  bind:
+    type: state_key
+    doc: State key that stores the typed text. Name it to read the text from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: string
+    default: ""
+    max_length: 16
+    doc: Text before the operator types anything. It also covers a shared bind key that has no value yet.
+  value:
+    type: string
+    bindable: true
+    max_length: 16
+    doc: Controlled text. When it is set or bound the keyboard appends to this text instead of its own state, so update your source from the key event.
+  max_length:
+    type: integer
+    default: 16
+    min: 1
+    max: 16
+    doc: Longest text, in characters, that the keys accept. Sixteen is the upper limit of the backspace logic.
+  row1:
+    type: list<item>
+    max_items: 12
+    default: [{key: "1", text: "1", value: "!"}, {key: "2", text: "2", value: "@"}, {key: "3", text: "3", value: "#"}, {key: "4", text: "4", value: "$"}, {key: "5", text: "5", value: "%"}, {key: "6", text: "6", value: "^"}, {key: "7", text: "7", value: "&"}, {key: "8", text: "8", value: "*"}, {key: "9", text: "9", value: "("}, {key: "0", text: "0", value: ")"}]
+    doc: Key row 1 from the top. Each item needs key and text; text is the label and the character typed, and value is the character typed while Shift is on (it defaults to the text). Replace the list to change the layout.
+  row2:
+    type: list<item>
+    max_items: 12
+    default: [{key: "q", text: "q", value: "Q"}, {key: "w", text: "w", value: "W"}, {key: "e", text: "e", value: "E"}, {key: "r", text: "r", value: "R"}, {key: "t", text: "t", value: "T"}, {key: "y", text: "y", value: "Y"}, {key: "u", text: "u", value: "U"}, {key: "i", text: "i", value: "I"}, {key: "o", text: "o", value: "O"}, {key: "p", text: "p", value: "P"}]
+    doc: Key row 2 from the top. Each item needs key and text; text is the label and the character typed, and value is the character typed while Shift is on (it defaults to the text). Replace the list to change the layout.
+  row3:
+    type: list<item>
+    max_items: 12
+    default: [{key: "a", text: "a", value: "A"}, {key: "s", text: "s", value: "S"}, {key: "d", text: "d", value: "D"}, {key: "f", text: "f", value: "F"}, {key: "g", text: "g", value: "G"}, {key: "h", text: "h", value: "H"}, {key: "j", text: "j", value: "J"}, {key: "k", text: "k", value: "K"}, {key: "l", text: "l", value: "L"}]
+    doc: Key row 3 from the top. Each item needs key and text; text is the label and the character typed, and value is the character typed while Shift is on (it defaults to the text). Replace the list to change the layout.
+  row4:
+    type: list<item>
+    max_items: 12
+    default: [{key: "z", text: "z", value: "Z"}, {key: "x", text: "x", value: "X"}, {key: "c", text: "c", value: "C"}, {key: "v", text: "v", value: "V"}, {key: "b", text: "b", value: "B"}, {key: "n", text: "n", value: "N"}, {key: "m", text: "m", value: "M"}, {key: ",", text: ",", value: ";"}, {key: ".", text: ".", value: ":"}]
+    doc: Key row 4 from the top. Each item needs key and text; text is the label and the character typed, and value is the character typed while Shift is on (it defaults to the text). Replace the list to change the layout.
+  show_display:
+    type: boolean
+    default: true
+    doc: Whether a field with the typed text (two lines at most) is drawn above the keys. Turn it off when another node shows the text.
+  ok_label:
+    type: string
+    default: OK
+    max_length: 8
+    doc: Text of the key that raises submit.
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the OK key.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary controls.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming choice.
+        color: success
+      warning:
+        doc: A choice that needs care.
+        color: warning
+      error:
+        doc: A risky choice.
+        color: error
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true all keys are greyed out and ignore taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Raised keys without a border. The default.
+    tonal:
+      doc: Surface-colored keys with a thin border.
+    outlined:
+      doc: Transparent keys with a thin border.
+sizes:
+  default: small
+  values:
+    small:
+      doc: 34 px high keys; the whole keyboard is about 220 px high, so it fits a 240 px panel. The default.
+      px: 34
+      role: button
+    medium:
+      doc: 44 px high keys, a comfortable touch target; the keyboard is about 280 px high, so it needs a tall or desktop screen.
+      px: 44
+      role: button
+    large:
+      doc: 52 px high keys; only for desktop-size screens.
+      px: 52
+      role: button
+events:
+  key:
+    doc: Raised after a character key was typed. Read the new text from the bind key.
+  submit:
+    doc: Raised when the OK key is tapped. Read the finished text from the bind key.
+state:
+  text:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The typed text. Set it from your own actions to replace or clear the text.
+  shift:
+    scope: screen
+    default: false
+    doc: True while Shift is on; it turns off again after the next character key.
+parts:
+  root:
+    doc: The column that holds the display and the key rows. It has no look of its own.
+    defaults: {background: transparent}
+  display:
+    doc: The framed line above the keys that shows the typed text.
+    defaults: {background: raised, border_width: 0, radius: control}
+  display_text:
+    doc: The typed text. A text longer than the line continues on a second line (break at any character) and ends in an ellipsis after two.
+    defaults: {foreground: foreground, text_role: mono}
+  row1:
+    doc: The row container of key row 1. It has no look of its own.
+    defaults: {background: transparent}
+  key1:
+    doc: A character key of row 1.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  row2:
+    doc: The row container of key row 2. It has no look of its own.
+    defaults: {background: transparent}
+  key2:
+    doc: A character key of row 2.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  row3:
+    doc: The row container of key row 3. It has no look of its own.
+    defaults: {background: transparent}
+  key3:
+    doc: A character key of row 3.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  row4:
+    doc: The row container of key row 4. It has no look of its own.
+    defaults: {background: transparent}
+  key4:
+    doc: A character key of row 4.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+    variants:
+      filled: {background: raised, foreground: foreground, border_width: 0}
+      tonal: {background: surface, foreground: foreground, border_width: thin, border_color: border}
+      outlined: {background: transparent, foreground: foreground, border_color: border, border_width: thin}
+  bottom:
+    doc: The row container with the Shift, space, backspace and OK keys.
+    defaults: {background: transparent}
+  shift_key:
+    doc: The Shift key. Its label reads abc normally and ABC while Shift is on.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+  space_key:
+    doc: The wide key that types a space.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+  back_key:
+    doc: The backspace key that removes the last character.
+    defaults: {background: raised, foreground: foreground, border_width: 0, radius: control, text_role: button}
+  ok_key:
+    doc: The OK key that raises submit.
+    defaults: {background: "{{tone_color}}", foreground: on_accent, border_width: 0, radius: control, text_role: button}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Every key is focusable in order. Enter, Select or an encoder click types the focused key.
+panels:
+  round: The key block is about 330 px wide at most inside the safe square; keep size small and shorten row 1 to eight keys.
+  small: A 320 px wide panel fits the default rows at size small; the keyboard needs about 200 px of height, so show it in a sheet.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: 3, align: stretch, shrink: 0}
+  children:
+    - kind: container
+      part: display
+      if: "{{show_display}} == true"
+      layout: {direction: row, align: center, padding: 8, min_height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: text
+          part: display_text
+          text: ""
+          bindings:
+            text: "(({{value}}) ?? ({{state.text}}) ?? {{initial}}) ?? ''"
+          wrap: char
+          max_lines: 2
+          overflow: ellipsis
+          layout: {grow: 1, shrink: 1}
+    - kind: container
+      part: row1
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key1
+          for: {each: row1, as: opt}
+          text: ""
+          bindings:
+            text: "(({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})) : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"}}
+              - {kind: set_state, scope: "{{state.shift.scope}}", key: "{{state.shift.key}}", value: false}
+              - {emit: key}
+    - kind: container
+      part: row2
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key2
+          for: {each: row2, as: opt}
+          text: ""
+          bindings:
+            text: "(({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})) : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"}}
+              - {kind: set_state, scope: "{{state.shift.scope}}", key: "{{state.shift.key}}", value: false}
+              - {emit: key}
+    - kind: container
+      part: row3
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key3
+          for: {each: row3, as: opt}
+          text: ""
+          bindings:
+            text: "(({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})) : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"}}
+              - {kind: set_state, scope: "{{state.shift.scope}}", key: "{{state.shift.key}}", value: false}
+              - {emit: key}
+    - kind: container
+      part: row4
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: key4
+          for: {each: row4, as: opt}
+          text: ""
+          bindings:
+            text: "(({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})"
+          a11y: {label: "{{opt.text}}", role: button}
+          enabled_when: "(({{opt.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})) : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"}}
+              - {kind: set_state, scope: "{{state.shift.scope}}", key: "{{state.shift.key}}", value: false}
+              - {emit: key}
+    - kind: container
+      part: bottom
+      layout: {direction: row, gap: 3, align: stretch, shrink: 0}
+      children:
+        - kind: button
+          part: shift_key
+          text: ""
+          bindings:
+            text: "({{state.shift}}) == true ? 'ABC' : 'abc'"
+          a11y: {label: Shift, role: button}
+          layout: {grow: 2, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.shift.scope}}", key: "{{state.shift.key}}", value: {expr: "({{state.shift}}) == true ? false : true"}}
+        - kind: button
+          part: space_key
+          text: Space
+          a11y: {label: Space, role: button}
+          layout: {grow: 4, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), ' ') : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"}}
+              - {emit: key}
+        - kind: button
+          part: back_key
+          text: Del
+          a11y: {label: Backspace, role: button}
+          layout: {grow: 2, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.text.scope}}", key: "{{state.text.key}}", value: {expr: "concat((len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 0 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 0) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 1 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 1) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 2 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 2) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 3 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 3) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 4 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 4) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 5 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 5) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 6 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 6) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 7 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 7) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 8 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 8) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 9 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 9) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 10 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 10) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 11 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 11) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 12 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 12) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 13 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 13) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 14 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 14) : ''))"}}
+              - {emit: key}
+        - kind: button
+          part: ok_key
+          text: "{{ok_label}}"
+          a11y: {label: "{{ok_label}}", role: button}
+          layout: {grow: 2, basis: 0, min_height: "{{size_px}}", shrink: 1}
+          events:
+            activate:
+              - {emit: submit}
+example:
+  caption: A plain keyboard with its default rows, and a medium hex-pad variant with replaced rows, no display, a tone, a state key and a length limit.
+  minimal:
+    id: name_keyboard
+    kind: keyboard
+    label: Name keyboard
+  complete:
+    id: hex_keyboard
+    kind: keyboard
+    label: Hex value keyboard
+    variant: outlined
+    tone: success
+    size: medium
+    max_length: 8
+    show_display: false
+    ok_label: Set
+    bind: hex_text
+    initial: 1F
+    row1: [{key: "1", text: "1"}, {key: "2", text: "2"}, {key: "3", text: "3"}, {key: "4", text: "4"}, {key: "5", text: "5"}, {key: "6", text: "6"}, {key: "7", text: "7"}, {key: "8", text: "8"}]
+    row2: [{key: "9", text: "9"}, {key: "0", text: "0"}, {key: A, text: A}, {key: B, text: B}, {key: C, text: C}, {key: D, text: D}, {key: E, text: E}, {key: F, text: F}]
+    row3: [{key: x, text: x}, {key: "-", text: "-"}, {key: ".", text: "."}]
+    row4: [{key: "#", text: "#"}]
+    events:
+      submit:
+        - {kind: set_state, scope: session, key: hex_sent, value: true}

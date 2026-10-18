@@ -1,0 +1,237 @@
+kind: stepper_input
+title: Stepper input
+category: input
+summary: A number with a minus button and a plus button, for exact values that change in fixed steps.
+description: >-
+  A stepper input shows a number between a minus button and a plus button. Each tap changes the value by one step and
+  raises the change event, which makes it the precise counterpart of a slider: use it for copies, a layer number, a
+  tool number, a jog distance or any value the operator wants to set exactly with a finger or the encoder. The value
+  never leaves the range; at an end the button that would pass it is greyed out, unless wrap is on, in which case it
+  jumps to the other end. The value lives in a state key; bind value instead when the truth lives elsewhere and
+  update that source from the change event. The encoder moves focus between the two buttons and a click changes the
+  value, so for fast encoder entry prefer a knob or a slider. Use a slider for coarse values and a numeric_keypad to type a number.
+keywords: [number input, spinner, increment, counter, plus minus, quantity, spin button]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the quantity, for example "Copies". It is printed before the stepper when show_label is on and it is also the accessible name.
+  value:
+    type: number
+    bindable: true
+    doc: Controlled value. When it is set or bound the stepper shows this value instead of its own state, and taps raise change without changing what is shown, so update your source from the change event. Leave it out for a self-contained stepper.
+  initial:
+    type: number
+    default: 0
+    min: -1000000
+    max: 1000000
+    doc: Value before the operator taps anything, when value is not set. It is clamped into the range.
+  min:
+    type: number
+    default: 0
+    min: -1000000
+    max: 1000000
+    doc: Smallest allowed value.
+  max:
+    type: number
+    default: 100
+    min: -1000000
+    max: 1000000
+    doc: Largest allowed value. It must be greater than min.
+  step:
+    type: number
+    default: 1
+    min: 0.000001
+    max: 1000000
+    doc: Amount added or subtracted per tap and per encoder detent.
+  wrap:
+    type: boolean
+    default: false
+    doc: When true the plus button at the maximum jumps to the minimum and the minus button at the minimum jumps to the maximum. Both buttons then stay enabled.
+  bind:
+    type: state_key
+    doc: State key that stores the value as a number. Name it to bind other nodes to the value or to set it from actions; the default key is generated from the id.
+  unit:
+    type: string
+    default: ""
+    max_length: 8
+    doc: Unit text printed after the value, for example " mm". Leave it empty for a plain number.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 6
+    doc: Number of decimals shown in the printed value. It does not change the stored value.
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the label is printed before the stepper. Turn it off when a heading already names the value.
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the buttons.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary values.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: Values that start or confirm something.
+        color: success
+      warning:
+        doc: Values that need care.
+        color: warning
+      error:
+        doc: Values that are risky.
+        color: error
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the value is shown without the buttons and the encoder is ignored. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true both buttons are greyed out and ignore taps, keys and encoder clicks.
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid tone-colored buttons with contrasting symbols.
+    tonal:
+      doc: Raised buttons with tone-colored symbols. The default.
+    outlined:
+      doc: Transparent buttons with a tone-colored border and symbols.
+    text:
+      doc: Buttons without a surface; only the symbols are visible.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high; for dense forms.
+      px: 32
+      value_w: 48
+      role: label
+    medium:
+      doc: 44 px high; a comfortable touch target. The default.
+      px: 44
+      value_w: 64
+      role: body
+    large:
+      doc: 56 px high; for primary values on wide or round panels.
+      px: 56
+      value_w: 88
+      role: title
+events:
+  change:
+    doc: Raised after the value changed by a button tap, an encoder detent or an arrow key. Read the new value from the bind key. Not raised when a button at the end of the range is disabled.
+state:
+  v:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The current value as a number. Set it from your own actions to change the value.
+parts:
+  root:
+    doc: The row that holds the label and the stepper. It has no look of its own.
+    defaults: {background: transparent}
+  label:
+    doc: The name of the quantity before the stepper.
+    defaults: {foreground: foreground, text_role: body}
+  minus:
+    doc: The button that lowers the value.
+    defaults: {background: raised, foreground: "{{tone_color}}", border_width: 0, radius: control, text_role: "{{size_role}}"}
+    variants:
+      filled: {background: "{{tone_color}}", foreground: on_accent, border_width: 0}
+      tonal: {background: raised, foreground: "{{tone_color}}", border_width: 0}
+      outlined: {background: transparent, foreground: "{{tone_color}}", border_color: "{{tone_color}}", border_width: thin}
+      text: {background: transparent, foreground: "{{tone_color}}", border_width: 0}
+  plus:
+    doc: The button that raises the value.
+    defaults: {background: raised, foreground: "{{tone_color}}", border_width: 0, radius: control, text_role: "{{size_role}}"}
+    variants:
+      filled: {background: "{{tone_color}}", foreground: on_accent, border_width: 0}
+      tonal: {background: raised, foreground: "{{tone_color}}", border_width: 0}
+      outlined: {background: transparent, foreground: "{{tone_color}}", border_color: "{{tone_color}}", border_width: thin}
+      text: {background: transparent, foreground: "{{tone_color}}", border_width: 0}
+  display:
+    doc: The container that centers the printed value between the buttons.
+    defaults: {background: transparent}
+  value_text:
+    doc: The printed value with its unit.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+a11y:
+  role: spinbutton
+  label_from: label
+  keyboard: Each button is focusable. Enter, Select or an encoder click on a button changes the value by one step.
+panels:
+  round: Place the stepper in the middle of the circle; hide the label on a narrow chord and name the value with a heading above.
+  small: Use size small; the row needs about 150 px of width without the label.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, justify: center, gap: 8, min_height: "{{size_px}}", shrink: 0}
+  children:
+    - kind: text
+      part: label
+      if: "{{show_label}} == true"
+      text: "{{label}}"
+      layout: {grow: 1, shrink: 1}
+    - kind: button
+      part: minus
+      if: "{{readonly}} == false"
+      text: "-"
+      a11y: {label: "Decrease", role: button}
+      enabled_when: "!({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) > {{min}})"
+      layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{step}} < {{min}} ? ({{wrap}} == true ? {{max}} : {{min}}) : round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{step}}) * 1000000) / 1000000)"}}
+          - {emit: change}
+    - kind: container
+      part: display
+      layout: {min_width: "{{size_value_w}}", height: "{{size_px}}", shrink: 0, align: center, justify: center}
+      children:
+        - kind: text
+          part: value_text
+          text: ""
+          bindings:
+            text: "concat(fmt(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}), {{decimals}}), {{unit}})"
+    - kind: button
+      part: plus
+      if: "{{readonly}} == false"
+      text: "+"
+      a11y: {label: "Increase", role: button}
+      enabled_when: "!({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) < {{max}})"
+      layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + {{step}} > {{max}} ? ({{wrap}} == true ? {{min}} : {{max}}) : round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + {{step}}) * 1000000) / 1000000)"}}
+          - {emit: change}
+example:
+  caption: A plain 0 to 100 stepper, and a large filled success stepper for a jog distance with a step, a unit, a state key and wrap-around.
+  minimal:
+    id: copies
+    kind: stepper_input
+    label: Copies
+  complete:
+    id: jog_distance
+    kind: stepper_input
+    label: Distance
+    variant: filled
+    tone: success
+    size: large
+    min: 0.1
+    max: 10
+    step: 0.1
+    initial: 1
+    decimals: 1
+    unit: " mm"
+    wrap: true
+    bind: jog_distance_mm
+    events:
+      change:
+        - {kind: set_state, scope: session, key: distance_changed, value: true}

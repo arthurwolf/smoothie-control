@@ -1,0 +1,76 @@
+kind: dropdown_button
+shots:
+  - id: opened_export
+    title: Filled button with its command list open
+    caption: The Export button opens a centered list of commands; a command greyed out with enabled false cannot be picked.
+    theme: light
+    viewport: {width: 360, height: 300}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: job_title, kind: label, text: Job file, layout: {shrink: 0}}
+      - {id: export_menu, kind: dropdown_button, label: Export, variant: filled, tone: accent, bind: export_pick, open: true, items: [{key: gcode, text: G-code file}, {key: csv, text: CSV log}, {key: report, text: Job report, enabled: false}], a11y: {label: Export menu}}
+  - id: tonal_neutral_small
+    title: Small tonal control beside a label
+    caption: Small rows suit a dense panel; the neutral tone keeps a secondary command quiet next to the main actions.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 180}
+    container: {padding: 12, gap: 8}
+    content:
+      - {id: view_label, kind: label, text: View}
+      - {id: view_menu, kind: dropdown_button, label: Layers, variant: tonal, tone: neutral, size: small, placement: top, items: [{key: all, text: All layers}, {key: paths, text: Toolpaths only}, {key: grid, text: Grid only}], a11y: {label: Layers menu}}
+  - id: outlined_bottom_warning
+    title: Outlined warning list pinned to the bottom
+    caption: The bottom placement pins the list like a sheet, which is easier to reach with a thumb on a tall portrait panel.
+    theme: material-dark
+    viewport: {width: 320, height: 520}
+    container: {padding: 12, gap: 12}
+    content:
+      - {id: job_label, kind: label, text: Job actions}
+      - {id: home_menu, kind: dropdown_button, label: Home, variant: outlined, tone: warning, size: large, width: fill, placement: bottom, items: [{key: all, text: All axes}, {key: xy, text: X and Y only}, {key: z, text: Z only}], open: true, a11y: {label: Home menu}}
+  - id: round_error_center
+    title: Risky choice on a round panel
+    caption: A filled error-tone button on a round display keeps its command list centered, where the circle is widest, and the risky choice is colored red.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: zero_menu, kind: dropdown_button, label: Zero, variant: filled, tone: error, size: large, placement: center, bind: zero_pick, items: [{key: x, text: Zero X}, {key: y, text: Zero Y}, {key: all, text: Zero all axes}], open: true, a11y: {label: Zero menu}}
+  - id: card_with_actions
+    title: Beside buttons, a switch and progress in a card
+    caption: The tonal dropdown sits in a card next to a primary button and a switch; tapping it opens the command list over the panel.
+    theme: material-dark
+    viewport: {width: 380, height: 340}
+    container: {padding: 12, gap: 10}
+    content:
+      - id: job_card
+        kind: card
+        title: Current job
+        layout: {direction: column, gap: 8, shrink: 0}
+        children:
+          - {id: job_heading, kind: heading, text: Current job, layout: {shrink: 0}}
+          - {id: job_progress, kind: progress, value: 0.62, a11y: {label: Job progress}, layout: {shrink: 0}}
+          - {id: pause_switch, kind: switch, label: Pause at layer change, layout: {shrink: 0}}
+          - id: job_actions
+            kind: container
+            layout: {direction: row, gap: 8, shrink: 0}
+            children:
+              - {id: start_button, kind: button, text: Start, a11y: {label: Start}}
+              - {id: job_menu, kind: dropdown_button, label: More, variant: tonal, tone: neutral, bind: job_pick, items: [{key: skip, text: Skip layer}, {key: park, text: Park head}, {key: abort, text: Abort job}], a11y: {label: More menu}}
+    after:
+      - {tap: job_menu}
+  - id: toolbar_text_success
+    title: Text variant in a toolbar
+    caption: The text variant drops the fill so the control blends into a toolbar between other icon and text buttons.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 220}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: tool_heading, kind: heading, text: Tools, layout: {shrink: 0}}
+      - id: tool_bar
+        kind: toolbar
+        a11y: {label: Tools}
+        layout: {shrink: 0}
+        children:
+          - {id: tool_jog, kind: button, text: Jog, a11y: {label: Jog}}
+          - {id: tool_probe, kind: dropdown_button, label: Probe, variant: text, tone: success, size: small, placement: top, bind: probe_pick, items: [{key: z, text: Probe Z}, {key: corner, text: Probe corner}], a11y: {label: Probe menu}}
+          - {id: tool_stop, kind: button, text: Stop, a11y: {label: Stop}}
+      - {id: tool_hint, kind: label, text: Select a probing routine, layout: {shrink: 0}}

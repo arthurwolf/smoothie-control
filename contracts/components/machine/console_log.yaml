@@ -1,0 +1,154 @@
+kind: console_log
+title: Console log
+category: machine
+summary: A scrolling monospace log of the machine's replies, with quick buttons that send read-only commands.
+description: >-
+  A console log is the terminal window of a machine panel: the last lines the machine answered, in a monospace font, in
+  a box that scrolls by finger or encoder. The log is one text prop whose lines are separated by line feeds; the
+  display breaks a long line at the box edge (wrap char, so a path or a coordinate list is never cut off) and keeps
+  at most max_lines lines, ending the last with three periods. Bind text to the lines your host keeps, for example
+  join(list, '\n') over a list of replies, and put the newest line last. The machine snapshot has no console
+  history, so the text comes from your own bindings, and with none the box shows a quiet placeholder instead of
+  looking broken. Under the box a row of quick buttons sends the commands you list as items, for example M114 to ask
+  for the position or M105 for temperatures; each tap sends the one line in the item's value as a console command.
+  The panel cannot send text typed on a keyboard, because console commands must be authored in the screen. Use a job
+  progress for a running file.
+keywords: [console, log, terminal, serial, output, monitor, gcode, replies, scroll, commands]
+actuates: true
+safety: >-
+  Every quick button sends the single G-code line you authored in its value as a console command, at once, with no
+  confirmation. Keep the list to read-only queries such as M114 (position), M105 (temperatures) or M119 (endstops). A
+  command that moves or heats the machine must not be placed here; use a button with a confirming step instead. The
+  log itself only displays the text you bind. The host's authorization port still decides whether a request is sent.
+props:
+  label:
+    type: text
+    default: Console
+    max_length: 20
+    doc: Title shown above the log. Also the accessible name of the group.
+  text:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 2000
+    doc: "The log text, the oldest line first and the newest last, lines separated by a line feed (write it as '\\n' inside an expression). Bind it to the text your host keeps. A line longer than the box is wrapped at the box edge. An empty text shows the placeholder."
+  max_lines:
+    type: integer
+    default: 12
+    min: 1
+    max: 16
+    doc: Most lines shown. A longer text ends with three periods on the last shown line. Raise it for a tall box on a large panel.
+  height:
+    type: number
+    default: 120
+    min: 48
+    max: 800
+    doc: Height of the log box in pixels. The text scrolls inside it.
+  commands:
+    type: list<item>
+    max_items: 4
+    doc: Quick buttons under the log. Each item needs key, text and value; text is the button label, value is the G-code line sent when it is tapped, and enabled false greys it out. Leave the list out for a read-only log.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px buttons and caption text for dense panels.
+      px: 40
+      role: caption
+    medium:
+      doc: 52 px buttons and mono text. The default.
+      px: 52
+      role: mono
+events:
+  command_sent:
+    doc: Raised after a quick button was tapped and its line was sent.
+parts:
+  root:
+    doc: The column that holds the title, the log box and the quick buttons.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  view:
+    doc: The scrolling box that clips the log text.
+    defaults: {background: raised, radius: control}
+  text:
+    doc: "The log text; it is hidden while the text prop is empty."
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  placeholder:
+    doc: The text shown while the log is empty.
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+  quick:
+    doc: The row of quick buttons.
+  command:
+    doc: One quick button. Its text is the item text.
+    defaults: {foreground: foreground, background: raised, text_role: button}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab reaches the log and the quick buttons; Up and Down or the encoder scroll the log; Enter on a quick button sends its line.
+panels:
+  round: Use size small, a height of about 100 and at most two quick buttons.
+  small: Use size small; the log scrolls, so a short box is fine.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: text
+      part: title
+      text: "{{label}}"
+    - kind: container
+      part: view
+      a11y: {label: Console output}
+      layout: {direction: column, overflow: scroll, height: "{{height}}", padding: 6, shrink: 0}
+      children:
+        - kind: text
+          part: placeholder
+          text: No output yet
+          bindings:
+            visible: "(({{text}}) ?? '') == ''"
+        - kind: text
+          part: text
+          layout: {shrink: 0}
+          wrap: char
+          max_lines: "{{max_lines}}"
+          overflow: ellipsis
+          text: ""
+          bindings:
+            text: "({{text}}) ?? ''"
+            visible: "(({{text}}) ?? '') != ''"
+    - kind: container
+      part: quick
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: command
+          for: {each: commands, as: c}
+          text: "{{c.text}}"
+          a11y: {label: "Send {{c.text}}"}
+          enabled_when: "(({{c.enabled}}) ?? true)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: console_command, text: {expr: "{{c.value}}"}}}
+              - {emit: command_sent}
+example:
+  caption: An empty read-only log, and a small log with text and two read-only quick commands.
+  minimal:
+    id: console
+    kind: console_log
+  complete:
+    id: terminal
+    kind: console_log
+    label: Terminal
+    height: 96
+    size: small
+    commands:
+      - {key: pos, text: Position, value: M114}
+      - {key: temp, text: Temps, value: M105}
+    bindings:
+      text: "session.console ?? 'ok\\nX:120.5 Y:80.2 Z:12.4\\nok T:21.4 /0.0 B:20.9 /0.0'"
+    events:
+      command_sent:
+        - {kind: set_state, scope: session, key: command_sent, value: true}

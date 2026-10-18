@@ -1,0 +1,271 @@
+kind: flow_override
+title: Flow override
+category: machine
+summary: A percentage slider with minus, plus and reset buttons that sets the extrusion flow override of a print.
+description: >-
+  A flow override sets the amount of material the extruder pushes per move (the flow rate)
+  as a percentage of the value in the program. It shows the percentage, a draggable bar with a mark at the reference
+  value, a minus and a plus button and a Reset button. Printer operators nudge the flow by a few percent to fix over or under extrusion during a print, so the range is narrow and the step is small; 100 percent is always marked. The percentage is a number kept in state under value_key;
+  dragging the bar, the buttons and an encoder turn all write it, snapped to step and clamped to min and max. It
+  raises change on every new value and commit once the value has settled (finger lifted, button pressed, encoder
+  detent). At each commit the widget also sends one flow override request to the machine with the settled percentage
+  (the machine service encodes it, M221 on Smoothieware; the host's authorization port and the profile's flow
+  override capability decide whether it goes out). Dragging alone never sends anything. Set send to false when your
+  own actions on commit send the command instead.
+keywords: [flow override, extrusion multiplier, flow rate, extrude percent, material flow, m221, over extrusion]
+actuates: true
+safety: >-
+  A commit sends the percentage as a flow override request, which changes how much material the extruder pushes in a
+  running print, and the panel does not check that the value is sensible for the material. Dragging the bar sends
+  nothing until the finger lifts, and a fresh panel sends nothing on load. The percentage is clamped to min and max
+  and to the range 1 to 1000 that the request accepts, so keep min above zero. A profile can claim the flow or the
+  speed override but not both. Keep the host's authorization port and the controller's own limits in charge of
+  whether a request is sent.
+props:
+  value_key:
+    type: state_key
+    doc: State key that holds the percentage as a number. Name it so other widgets, actions and plugins can read or set it; the default key is generated from the id.
+  initial:
+    type: number
+    default: 100
+    min: 0
+    doc: Percentage shown before the operator changes it. Use the value the machine really starts with, normally 100.
+  min:
+    type: number
+    default: 50
+    min: 0
+    doc: Smallest percentage the widget accepts, at the left end of the bar.
+  max:
+    type: number
+    default: 150
+    min: 1
+    doc: Largest percentage the widget accepts, at the right end of the bar. It must be larger than min.
+  step:
+    type: number
+    default: 1
+    min: 0.1
+    doc: Size of one button press or one encoder detent, in percent. Dragging snaps to multiples of it.
+  reference:
+    type: number
+    default: 100
+    doc: Percentage that the Reset button restores and that the tick mark on the bar shows, normally 100 percent.
+  label:
+    type: text
+    default: Flow
+    max_length: 24
+    doc: Name printed before the percentage, for example Flow. It is a label only.
+  show_buttons:
+    type: boolean
+    default: true
+    doc: Whether the minus, Reset and plus buttons are shown under the bar. Turn them off for a bar-only look that is changed by touch or encoder.
+  send:
+    type: boolean
+    default: true
+    doc: Whether a commit also sends the percentage to the machine as a flow override request. Turn it off when your own actions on commit send the command, so it is not sent twice.
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether the widget ignores touch, encoder and buttons, for example while no job runs.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the filled part of the bar and of the thumb.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid surface card.
+    tonal:
+      doc: Raised card that stands out from a plain surface. The default.
+    outlined:
+      doc: Transparent card with a thin border.
+    text:
+      doc: No card; the bar sits directly on the page.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 28 px bar and 36 px buttons for dense panels.
+      px: 36
+      bar: 28
+      role: tiny_button
+    medium:
+      doc: 40 px bar and 48 px buttons; the default comfortable touch size.
+      px: 48
+      bar: 40
+      role: button
+events:
+  change:
+    doc: Raised every time the percentage takes a new value, including while a finger drags the bar. Use it for a live display, not for sending commands.
+  commit:
+    doc: Raised when the value has settled, after the finger lifts, a button is pressed or an encoder detent arrives, right after the flow override request was sent (when send is on). Use it for a sound or a note; the machine request needs no action from you.
+state:
+  value:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{value_key|auto}}"
+    doc: The current percentage as a number. Read it from your actions to build the command.
+parts:
+  root:
+    doc: The card that holds the whole widget.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: panel}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_width: thin}
+      text: {background: transparent}
+  head:
+    doc: The top line with the label and the percentage.
+  name:
+    doc: The label before the percentage.
+    defaults: {foreground: muted, text_role: label}
+  value:
+    doc: The current percentage with its percent sign.
+    defaults: {foreground: foreground, text_role: title}
+  bar:
+    doc: The canvas that draws the bar and receives touch and encoder input.
+  track:
+    doc: The empty part of the bar.
+    defaults: {foreground: border}
+  fill:
+    doc: The filled part of the bar, from the left end to the thumb.
+    defaults: {foreground: "{{tone}}"}
+  tick:
+    doc: The mark at the reference percentage.
+    defaults: {foreground: muted}
+  thumb:
+    doc: The round handle at the current value.
+    defaults: {foreground: "{{tone}}"}
+  focus:
+    doc: The ring around the thumb while the bar has keyboard or encoder focus.
+    defaults: {foreground: focus}
+  button_row:
+    doc: The row with the minus, Reset and plus buttons.
+  minus:
+    doc: The button that lowers the percentage by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  reset:
+    doc: The button that restores the reference percentage.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+  plus:
+    doc: The button that raises the percentage by one step.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Tab or the encoder focuses the bar; turning the encoder changes the percentage by one step per detent. The buttons are separate focus stops.
+panels:
+  round: Use size medium; the slider is as wide as its area, so keep the area under 280 px on a 466 px round panel.
+  small: Use size small beside a feed_override, or alone at full width.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, align: stretch, shrink: 0}
+  a11y: {role: group}
+  children:
+    - kind: container
+      part: head
+      layout: {direction: row, align: end, gap: 6}
+      children:
+        - kind: text
+          part: name
+          text: "{{label}}"
+        - kind: text
+          part: value
+          text: "--"
+          layout: {grow: 1}
+          bindings:
+            text: "concat(fmt({{state.value}}, 0), '%')"
+    - kind: canvas
+      part: bar
+      a11y: {label: "{{label}} percentage"}
+      layout: {height: "{{size_bar}}", shrink: 0}
+      events:
+        press:
+          - {kind: set_state, scope: "{{state.value.scope}}", key: "{{state.value.key}}", value: {expr: "{{disabled}} == true ? {{state.value}} : clamp(round(({{min}} + clamp((pointer.u * w - 10) / (w - 20), 0, 1) * ({{max}} - {{min}})) / {{step}}) * {{step}}, {{min}}, {{max}})"}}
+          - {emit: change}
+        drag:
+          - {kind: set_state, scope: "{{state.value.scope}}", key: "{{state.value.key}}", value: {expr: "{{disabled}} == true ? {{state.value}} : clamp(round(({{min}} + clamp((pointer.u * w - 10) / (w - 20), 0, 1) * ({{max}} - {{min}})) / {{step}}) * {{step}}, {{min}}, {{max}})"}}
+          - {emit: change}
+        release:
+          - {kind: machine_request, intent: {kind: set_override, target: flow, percent: {expr: "clamp(round({{state.value}}), 1, 1000)"}}, if: "{{send}} == true && {{disabled}} == false"}
+          - {emit: commit}
+        adjust:
+          - {kind: set_state, scope: "{{state.value.scope}}", key: "{{state.value.key}}", value: {expr: "{{disabled}} == true ? {{state.value}} : clamp({{state.value}} + clamp(delta, -5, 5) * {{step}}, {{min}}, {{max}})"}}
+          - {emit: change}
+          - {kind: machine_request, intent: {kind: set_override, target: flow, percent: {expr: "clamp(round({{state.value}}), 1, 1000)"}}, if: "{{send}} == true && {{disabled}} == false"}
+          - {emit: commit}
+      draw:
+        - {kind: rounded_rect, x: 10, y: "=h / 2 - 4", width: "=max(0, w - 20)", height: 8, radius: 4, color: "part:track", opacity: 0.5}
+        - {kind: rounded_rect, x: 10, y: "=h / 2 - 4", width: "=max(0, (w - 20) * clamp(({{state.value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))", height: 8, radius: 4, color: "part:fill"}
+        - {kind: line, points: [{x: "=10 + (w - 20) * clamp(({{reference}} - {{min}}) / ({{max}} - {{min}}), 0, 1)", y: "=h / 2 - 11"}, {x: "=10 + (w - 20) * clamp(({{reference}} - {{min}}) / ({{max}} - {{min}}), 0, 1)", y: "=h / 2 + 11"}], width: 2, color: "part:tick"}
+        - {kind: circle, x: "=10 + (w - 20) * clamp(({{state.value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)", y: "=h / 2", radius: 9, color: "part:thumb"}
+        - {kind: ring, if: "=component.focused", x: "=10 + (w - 20) * clamp(({{state.value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)", y: "=h / 2", radius: 13, thickness: 2, color: "part:focus"}
+    - kind: container
+      part: button_row
+      if: "{{show_buttons}} == true"
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: minus
+          text: "-"
+          a11y: {label: "Lower {{label}} by one step"}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && {{state.value}} > {{min}}"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.value.scope}}", key: "{{state.value.key}}", value: {expr: "clamp({{state.value}} - {{step}}, {{min}}, {{max}})"}}
+              - {emit: change}
+              - {kind: machine_request, intent: {kind: set_override, target: flow, percent: {expr: "clamp(round({{state.value}}), 1, 1000)"}}, if: "{{send}} == true && {{disabled}} == false"}
+              - {emit: commit}
+        - kind: button
+          part: reset
+          text: Reset
+          a11y: {label: "Reset {{label}} to the reference"}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && {{state.value}} != {{reference}}"
+          bindings:
+            text: "concat('Reset ', fmt({{reference}}, 0), '%')"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.value.scope}}", key: "{{state.value.key}}", value: {expr: "clamp({{reference}}, {{min}}, {{max}})"}}
+              - {emit: change}
+              - {kind: machine_request, intent: {kind: set_override, target: flow, percent: {expr: "clamp(round({{state.value}}), 1, 1000)"}}, if: "{{send}} == true && {{disabled}} == false"}
+              - {emit: commit}
+        - kind: button
+          part: plus
+          text: "+"
+          a11y: {label: "Raise {{label}} by one step"}
+          layout: {grow: 1, basis: 0, height: "{{size_px}}"}
+          enabled_when: "{{disabled}} == false && {{state.value}} < {{max}}"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.value.scope}}", key: "{{state.value.key}}", value: {expr: "clamp({{state.value}} + {{step}}, {{min}}, {{max}})"}}
+              - {emit: change}
+              - {kind: machine_request, intent: {kind: set_override, target: flow, percent: {expr: "clamp(round({{state.value}}), 1, 1000)"}}, if: "{{send}} == true && {{disabled}} == false"}
+              - {emit: commit}
+example:
+  caption: The default flow override control, and a narrow range with a fine step, a named state key and an action that records the committed value.
+  minimal:
+    id: flow_ovr
+    kind: flow_override
+    a11y: {label: Flow override}
+  complete:
+    id: flow_ovr_fine
+    kind: flow_override
+    value_key: flow_override_percent
+    initial: 100
+    min: 80
+    max: 120
+    step: 2
+    reference: 100
+    label: Flow
+    show_buttons: true
+    variant: outlined
+    size: medium
+    tone: warning
+    a11y: {label: Flow override with a fine step}
+    events:
+      commit:
+        - {kind: set_state, scope: session, key: flow_override_committed, value: true}

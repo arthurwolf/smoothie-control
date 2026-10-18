@@ -1,0 +1,178 @@
+kind: axis_position
+title: Axis position
+category: machine
+summary: A digital readout of the machine axes with their live positions, units and a marker for homed axes.
+description: >-
+  An axis position is the digital readout (DRO) of a CNC or printer panel: one line per axis with its name, the live
+  position and the unit, and a small dot that is green once the axis is homed and amber while its position is not
+  trusted yet. It only displays; use axis_control, axis_pad or jog_pad to move. The positions are read from the machine
+  status: space work reads machine.axes.<id>.value (the work coordinates the controller reports) and space machine reads
+  machine.machine_axes.<id>.value; the homed dot reads machine.homed.<id>. The axis ids x, y, z and a (typed X, Y, Z and A in the axes prop) are the ids of the
+  default Smoothieware profile. A profile can name its axes differently; in that case bind your own values with a few
+  stat or key_value components instead. While a position is not available the readout prints two dashes, never an
+  invented number.
+keywords: [dro, digital readout, position, coordinates, axes, x y z, work position, machine position, homed]
+props:
+  axes:
+    type: list<string>
+    default: [X, Y, Z]
+    max_items: 4
+    doc: Axis ids to show, in the order of the lines. Supported names are X, Y, Z and A (shown as typed); each reads machine.axes.<id>.value (work) or machine.machine_axes.<id>.value (machine). Use [X, Y] for a 2D machine or add A for a rotary axis.
+  space:
+    type: enum
+    default: work
+    doc: Which coordinate system the readout shows.
+    values:
+      work:
+        doc: Work coordinates, machine.axes.<id>.value. These move with the work offset (G54). The default.
+      machine:
+        doc: Machine coordinates, machine.machine_axes.<id>.value, measured from the machine home.
+  unit:
+    type: enum
+    default: mm
+    doc: Unit symbol printed after each position. It is a label only; the readout never converts numbers.
+    values:
+      mm:
+        doc: Millimetres. The default.
+        suffix: "mm"
+      inch:
+        doc: Inches, for imperial machines.
+        suffix: "in"
+      none:
+        doc: No unit symbol, for narrow areas.
+        suffix: ""
+  decimals:
+    type: integer
+    default: 2
+    min: 0
+    max: 4
+    doc: Digits printed after the decimal point. 2 suits millimetres, 3 or 4 suit inches.
+  show_homed:
+    type: boolean
+    default: true
+    doc: Whether each line starts with the homed dot. Turn it off for machines without endstops.
+  orientation:
+    type: enum
+    default: vertical
+    doc: How the axes are arranged.
+    values:
+      vertical:
+        doc: One line per axis, stacked. The default.
+        direction: column
+        cell: row
+        gap: 4
+      horizontal:
+        doc: One column per axis side by side, for wide and short areas.
+        direction: row
+        cell: column
+        gap: 12
+variants:
+  default: text
+  values:
+    filled:
+      doc: Readout on a solid surface card.
+    tonal:
+      doc: Readout on a raised card that stands out from a plain surface.
+    outlined:
+      doc: Readout inside a thin border on a transparent background.
+    text:
+      doc: Readout alone with no card behind it. The default.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Positions in the label role, 24 px per line.
+      px: 24
+      role: label
+    medium:
+      doc: Positions in the title role, 36 px per line. The default.
+      px: 36
+      role: title
+    large:
+      doc: Positions in the metric role, 52 px per line, for dedicated pages.
+      px: 52
+      role: metric
+parts:
+  root:
+    doc: The container that holds all axis lines.
+    defaults: {background: transparent, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {border_width: thin}
+  axis:
+    doc: The line or column of one axis.
+  homed:
+    doc: The green dot of an axis that is homed.
+    defaults: {foreground: success, text_role: caption}
+  unhomed:
+    doc: The amber dot of an axis that is not homed or whose homing state is unknown.
+    defaults: {foreground: warning, text_role: caption}
+  name:
+    doc: The axis name, for example X.
+    defaults: {foreground: muted, text_role: label}
+  value:
+    doc: The position digits, or two dashes while unknown.
+    defaults: {foreground: foreground, text_role: mono}
+  unit:
+    doc: The unit symbol after the position.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: group
+  label_required: true
+panels:
+  round: Use orientation vertical with at most three axes in the middle of the safe square; the digits are right aligned, so keep the area narrow.
+  small: Use size small, or size medium with three axes; use horizontal only when the panel is wider than 300 px and the area is short.
+expand:
+  kind: container
+  part: root
+  layout: {direction: "{{orientation_direction}}", gap: "{{orientation_gap}}", padding: 6, align: stretch, shrink: 0}
+  children:
+    - kind: container
+      part: axis
+      for: {each: axes, as: a}
+      layout: {direction: "{{orientation_cell}}", align: center, gap: 6, min_height: "{{size_px}}", grow: 1, basis: 0}
+      children:
+        - kind: text
+          part: homed
+          if: "{{show_homed}} == true"
+          text: "●"
+          bindings:
+            visible: "({{a}} == 'X' ? machine.homed.x : {{a}} == 'Y' ? machine.homed.y : {{a}} == 'Z' ? machine.homed.z : machine.homed.a) == 'known_homed'"
+        - kind: text
+          part: unhomed
+          if: "{{show_homed}} == true"
+          text: "●"
+          bindings:
+            visible: "({{a}} == 'X' ? machine.homed.x : {{a}} == 'Y' ? machine.homed.y : {{a}} == 'Z' ? machine.homed.z : machine.homed.a) != 'known_homed'"
+        - kind: text
+          part: name
+          text: "{{a}}"
+        - kind: text
+          part: value
+          text: "--"
+          layout: {grow: 1}
+          bindings:
+            text: "fmt({{space}} == 'machine' ? ({{a}} == 'X' ? machine.machine_axes.x.value : {{a}} == 'Y' ? machine.machine_axes.y.value : {{a}} == 'Z' ? machine.machine_axes.z.value : machine.machine_axes.a.value) : ({{a}} == 'X' ? machine.axes.x.value : {{a}} == 'Y' ? machine.axes.y.value : {{a}} == 'Z' ? machine.axes.z.value : machine.axes.a.value), {{decimals}}) ?? '--'"
+        - kind: text
+          part: unit
+          if: "{{unit_suffix}} != ''"
+          text: "{{unit_suffix}}"
+example:
+  caption: The default X, Y, Z readout in work coordinates, and a large machine-coordinate readout with a rotary axis A.
+  minimal:
+    id: dro
+    kind: axis_position
+    a11y: {label: Axis positions}
+  complete:
+    id: dro_machine
+    kind: axis_position
+    axes: [X, Y, Z, A]
+    space: machine
+    unit: mm
+    decimals: 3
+    show_homed: true
+    orientation: vertical
+    variant: tonal
+    size: medium
+    a11y: {label: Machine coordinates}

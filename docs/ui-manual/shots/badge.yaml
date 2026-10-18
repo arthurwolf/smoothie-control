@@ -1,0 +1,57 @@
+kind: badge
+shots:
+  - id: tones_light
+    title: The five tones on the light theme
+    caption: Each badge pairs its color with a word, so the state still reads without color.
+    theme: light
+    viewport: {width: 420, height: 220, shape: rect}
+    content:
+      - {id: heading, kind: heading, text: Subsystems}
+      - {id: row_neutral, kind: container, layout: {direction: row, gap: 8, align: center}, children: [
+          {id: l_neutral, kind: label, text: Spare}, {id: b_neutral, kind: badge, value: Idle, tone: neutral, a11y: {label: Idle}}]}
+      - {id: row_accent, kind: container, layout: {direction: row, gap: 8, align: center}, children: [
+          {id: l_accent, kind: label, text: Queue}, {id: b_accent, kind: badge, value: New, tone: accent, a11y: {label: New}}]}
+      - {id: row_success, kind: container, layout: {direction: row, gap: 8, align: center}, children: [
+          {id: l_success, kind: label, text: Probe}, {id: b_success, kind: badge, value: OK, tone: success, a11y: {label: OK}}]}
+      - {id: row_warning, kind: container, layout: {direction: row, gap: 8, align: center}, children: [
+          {id: l_warning, kind: label, text: Filament}, {id: b_warning, kind: badge, value: Low, tone: warning, a11y: {label: Low}}]}
+      - {id: row_error, kind: container, layout: {direction: row, gap: 8, align: center}, children: [
+          {id: l_error, kind: label, text: Heater}, {id: b_error, kind: badge, value: Fault, tone: error, a11y: {label: Fault}}]}
+  - id: counts_material
+    title: Counts on a menu on the material theme
+    caption: Count badges sit at the end of menu rows; the default tone is neutral, accent and error mark what needs a look,.
+    theme: material-dark
+    viewport: {width: 360, height: 190, shape: rect}
+    content:
+      - {id: menu_heading, kind: heading, text: Job menu}
+      - {id: menu_row_jobs, kind: container, layout: {direction: row, gap: 10, align: center, justify: space_between}, children: [
+          {id: jobs_label, kind: label, text: Finished jobs}, {id: jobs_count, kind: badge, value: "3", tone: accent, a11y: {label: Three unread jobs}}]}
+      - {id: menu_row_queue, kind: container, layout: {direction: row, gap: 10, align: center, justify: space_between}, children: [
+          {id: queue_label, kind: label, text: Queued}, {id: queue_count, kind: badge, value: "7", a11y: {label: Seven queued}}]}
+      - {id: menu_row_alerts, kind: container, layout: {direction: row, gap: 10, align: center, justify: space_between}, children: [
+          {id: alerts_label, kind: label, text: Alerts}, {id: alerts_count, kind: badge, value: "12", tone: error, a11y: {label: Twelve alerts}}]}
+  - id: dots_round
+    title: Presence dots on a round panel
+    caption: On a round panel a dot is safer than a text pill near the rim; here the dots mark an update and a warning.
+    theme: cyberpunk-dark
+    viewport: {width: 260, height: 260, shape: round}
+    content:
+      - {id: dot_update, kind: badge, dot: true, tone: accent, a11y: {label: Update available}}
+      - {id: dot_warning, kind: badge, dot: true, tone: warning, a11y: {label: Warning present}}
+      - {id: value_pill, kind: badge, value: "2", variant: outlined, tone: success, a11y: {label: Two running}}
+  - id: outlined_small_blueprint
+    title: Outlined small badges on a dense panel
+    caption: The small size is 16 px high for dense lists; the outlined variant keeps the text in the tone color, shown here beside filled badges.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 170, shape: rect}
+    content:
+      - {id: dense_heading, kind: heading, text: Axes}
+      - {id: row_x, kind: container, layout: {direction: row, gap: 8, align: center}, children: [
+          {id: l_x, kind: label, text: X axis}, {id: x_ok, kind: badge, value: OK, size: small, variant: outlined, tone: success, a11y: {label: OK}},
+          {id: x_home, kind: badge, value: HOMED, size: small, tone: success, a11y: {label: Homed}}]}
+      - {id: row_y, kind: container, layout: {direction: row, gap: 8, align: center}, children: [
+          {id: l_y, kind: label, text: Y axis}, {id: y_wait, kind: badge, value: WAIT, size: small, variant: outlined, tone: warning, a11y: {label: Waiting}},
+          {id: y_home, kind: badge, value: HOMING, size: small, tone: warning, a11y: {label: Homing}}]}
+      - {id: row_z, kind: container, layout: {direction: row, gap: 8, align: center}, children: [
+          {id: l_z, kind: label, text: Z axis}, {id: z_err, kind: badge, value: ERR, size: small, variant: outlined, tone: error, a11y: {label: Error}},
+          {id: z_lim, kind: badge, value: LIMIT, size: small, tone: error, a11y: {label: Limit hit}}]}

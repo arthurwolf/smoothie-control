@@ -1,0 +1,64 @@
+kind: gauge
+shots:
+  - id: sizes
+    title: Small, medium and large dials
+    caption: The small dial has no room for a caption, the medium dial is the default, and the large dial is a hero reading for round and desktop panels.
+    theme: light
+    viewport: {width: 420, height: 260}
+    content:
+      - id: gz_row
+        kind: container
+        layout: {direction: row, justify: space_between, align: center, gap: 8}
+        children:
+          - {id: gz_small, kind: gauge, value: 38, min: 0, max: 100, size: small, a11y: {label: Small dial}}
+          - {id: gz_medium, kind: gauge, value: 54, min: 0, max: 100, label: "Spindle", a11y: {label: Medium dial}}
+          - {id: gz_large, kind: gauge, value: 62, min: 0, max: 100, size: large, label: "Load", a11y: {label: Large dial}}
+  - id: thresholds_cyberpunk
+    title: Warning and error zones
+    caption: The arc takes the warning color from warn_at and the error color from error_at, and error wins when both are passed.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 240}
+    content:
+      - id: gt_row
+        kind: container
+        layout: {direction: row, justify: space_between, align: center, gap: 8}
+        children:
+          - {id: gt_ok, kind: gauge, value: 45, min: 0, max: 100, warn_at: 70, error_at: 90, label: "%", a11y: {label: Normal reading}}
+          - {id: gt_warn, kind: gauge, value: 78, min: 0, max: 100, warn_at: 70, error_at: 90, label: "%", a11y: {label: Warning reading}}
+          - {id: gt_error, kind: gauge, value: 96, min: 0, max: 100, warn_at: 70, error_at: 90, label: "%", a11y: {label: Error reading}}
+  - id: half_unknown
+    title: Half dial and the unknown state
+    caption: The half variant opens a 180 degree dial for wide, short areas, and without a value it prints two dashes instead of a reading.
+    theme: blueprint-dark
+    viewport: {width: 520, height: 200}
+    content:
+      - {id: gh_half, kind: gauge, variant: half, value: 31.5, min: 0, max: 60, decimals: 1, size: medium, label: "Feed", a11y: {label: Half dial}}
+      - {id: gh_unknown, kind: gauge, variant: half, min: 0, max: 60, size: medium, label: "Unknown", a11y: {label: Unknown dial}}
+  - id: round_hero
+    title: Hero dial on a round display
+    caption: The large dial with a decimal reading fills a round panel, and the reading can be turned off when another element shows the number.
+    theme: material-dark
+    viewport: {width: 360, height: 360, shape: round}
+    content:
+      - {id: gr_hero, kind: gauge, value: 187.4, min: 0, max: 300, decimals: 1, size: large, label: "°C", tone: success, a11y: {label: Hotend temperature}}
+  - id: panel_portrait
+    title: Temperature dials in a portrait panel
+    caption: Two large dials with their readings on sit under a heading, each with a label line below, and one dial hides its reading so the line below carries the number.
+    theme: light
+    viewport: {width: 320, height: 400}
+    content:
+      - {id: gp_heading, kind: heading, text: Heaters, level: h2}
+      - {id: gp_div, kind: divider}
+      - id: gp_row
+        kind: container
+        layout: {direction: row, justify: space_between, align: center, gap: 8, shrink: 0}
+        children:
+          - {id: gp_bed, kind: gauge, value: 60, min: 0, max: 120, warn_at: 100, size: large, label: "Bed °C", a11y: {label: Bed temperature}}
+          - {id: gp_hot, kind: gauge, value: 215, min: 0, max: 300, warn_at: 250, error_at: 280, size: large, label: "Hotend °C", a11y: {label: Hotend temperature}}
+      - {id: gp_text, kind: label, text: "Bed 60 °C of 120 °C", layout: {shrink: 0}}
+      - id: gp_row2
+        kind: container
+        layout: {direction: row, justify: space_between, align: center, gap: 8, shrink: 0}
+        children:
+          - {id: gp_chamber, kind: gauge, value: 38, min: 0, max: 80, show_value: false, size: medium, label: "°C", a11y: {label: Chamber temperature}}
+          - {id: gp_text2, kind: label, text: "Chamber 38 °C of 80 °C", layout: {shrink: 0}}

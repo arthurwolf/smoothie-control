@@ -1,0 +1,210 @@
+kind: timeline
+title: Timeline
+category: navigation
+summary: A vertical list of events or phases along a line, each with an optional time, a title and a detail, and an optional current position.
+description: >-
+  A timeline lists events in order along a vertical line: the stages of a job, the history of a print, the steps of a
+  maintenance routine. Every entry has a dot on the line and, beside it, an optional time or label (key), a title
+  (text) and an optional detail line (value). Bind current to a position, counting from 0, to mark progress: entries
+  before it are done and drawn solid with a filled line, the current entry is ringed, and later entries are hollow.
+  With current left at its default the dots are all the same, as in a plain history. Turn selectable on to make each
+  entry a button that stores its position in a state key and raises the select event, for example to open the details
+  of one past job. Use progress_steps for a compact line of short phases, timeline_chart for events plotted against a
+  time axis, and a breadcrumbs for a path.
+keywords: [history, events, log, activity, phases, vertical steps, schedule, job history, milestones]
+props:
+  items:
+    type: list<item>
+    required: true
+    max_items: 10
+    doc: The entries, top to bottom. In each item text is the title, key is an optional time or label shown above it, value is an optional detail line shown below it, and enabled false greys the entry out when it is selectable.
+  current:
+    type: integer
+    bindable: true
+    default: -1
+    min: -1
+    max: 10
+    doc: Zero-based position of the current entry, bindable to a state value. Entries before it are done, entries after it are upcoming; a value equal to the entry count marks every entry as done. The default -1 draws all entries the same, without progress.
+  selectable:
+    type: boolean
+    default: false
+    doc: Whether each entry is a button. Tapping one stores its position in select_key and raises the select event.
+  select_key:
+    type: state_key
+    doc: State key that stores the position of the entry that was tapped last, counting from 0. The default is generated from the id. Only used when selectable is on.
+variants:
+  default: plain
+  values:
+    plain:
+      doc: Entries sit directly on the surface behind, next to the line. The default.
+    cards:
+      doc: Each entry sits on a raised rounded card; clearer for entries with a detail line.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Caption text for time and detail and the compact title role; for crowded small panels.
+      px: 28
+      title_role: tiny_title
+      note_role: micro
+    medium:
+      doc: Body-weight titles with caption text for time and detail; the default.
+      px: 36
+      title_role: label
+      note_role: caption
+    large:
+      doc: Larger titles for desktop sizes and gloved use.
+      px: 48
+      title_role: body
+      note_role: caption
+events:
+  select:
+    doc: Raised after an entry was tapped and its position stored (selectable only). Read the position from select_key and show or load the details of that entry.
+state:
+  selected:
+    scope: screen
+    key: "{{select_key|auto}}"
+    doc: Position of the entry tapped last, counting from 0. Unset until the first tap.
+parts:
+  root:
+    doc: The column that holds all entries.
+  entry:
+    doc: One entry, with the rail on the left and the content on the right.
+  rail:
+    doc: The narrow column with the dot and the line down to the next entry.
+  dot:
+    doc: The drawing of the dot of an entry. It carries four looks, chosen by the progress.
+  plain:
+    doc: The solid dot of an entry when current is not used.
+    defaults: {foreground: accent}
+  done:
+    doc: The solid dot of an entry that is done.
+    defaults: {foreground: accent}
+  active:
+    doc: The ringed dot of the current entry.
+    defaults: {foreground: accent}
+  check:
+    doc: The check mark inside the solid dot of a done entry.
+    defaults: {foreground: on_accent}
+  upcoming:
+    doc: The hollow dot of an entry that is not reached yet.
+    defaults: {foreground: border}
+  line:
+    doc: The line from a dot down to the next entry while that entry is not reached.
+    defaults: {background: border}
+  line_done:
+    doc: The line from a dot down to the next entry when both entries are reached.
+    defaults: {background: accent}
+  content:
+    doc: The column with the time, the title and the detail of an entry.
+    variants:
+      cards: {background: raised, radius: control}
+  time:
+    doc: The time or label above the title.
+    defaults: {foreground: muted, text_role: "{{size_note_role}}"}
+  title:
+    doc: The title of an entry.
+    defaults: {foreground: foreground, text_role: "{{size_title_role}}"}
+  detail:
+    doc: The detail line under the title.
+    defaults: {foreground: muted, text_role: "{{size_note_role}}"}
+  hit:
+    doc: The invisible button over an entry that selects it (selectable only).
+    defaults: {foreground: transparent, background: transparent, radius: none}
+a11y:
+  role: list
+  label_required: true
+  keyboard: Up and Down move between the entries when selectable is on; Enter or Select selects the focused entry.
+panels:
+  round: Keep titles to about 18 characters and the entries inside the safe square; the line sits at the left of the content, so shift the whole timeline right of the left rim.
+  small: Use size small, no detail lines and at most five entries visible at once.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: stretch, gap: 0, width: {percent: 100}}
+  children:
+    - kind: container
+      part: entry
+      for: {each: items, as: ev}
+      layout: {direction: row, align: stretch, gap: 8, shrink: 0}
+      children:
+        - kind: container
+          part: rail
+          layout: {direction: column, align: center, width: 20, shrink: 0}
+          children:
+            - kind: canvas
+              part: dot
+              view_box: [0, 0, 20, 20]
+              fit: meet
+              layout: {width: 20, height: 20, shrink: 0}
+              draw:
+                - {kind: circle, if: "=({{current}}) < 0", x: 10, y: 10, radius: 6, fill: "part:plain", stroke: none}
+                - {kind: circle, if: "=({{current}}) >= 0 && {{ev.index}} < ({{current}})", x: 10, y: 10, radius: 7, fill: "part:done", stroke: none}
+                - {kind: polyline, if: "=({{current}}) >= 0 && {{ev.index}} < ({{current}})", points: [{x: 6.5, y: 10}, {x: 9, y: 12.5}, {x: 13.5, y: 7.5}], width: 2, cap: round, join: round, color: "part:check"}
+                - {kind: ring, if: "=({{current}}) >= 0 && {{ev.index}} == ({{current}})", x: 10, y: 10, radius: 7, thickness: 2.5, color: "part:active"}
+                - {kind: circle, if: "=({{current}}) >= 0 && {{ev.index}} == ({{current}})", x: 10, y: 10, radius: 3, fill: "part:active", stroke: none}
+                - {kind: ring, if: "=({{current}}) >= 0 && {{ev.index}} > ({{current}})", x: 10, y: 10, radius: 6.5, thickness: 2, color: "part:upcoming"}
+            - kind: container
+              part: line
+              if: "{{ev.last}} != true"
+              layout: {width: 2, grow: 1, min_height: 8}
+              bindings:
+                visible: "!(({{current}}) > {{ev.index}})"
+            - kind: container
+              part: line_done
+              if: "{{ev.last}} != true"
+              layout: {width: 2, grow: 1, min_height: 8}
+              bindings:
+                visible: "({{current}}) > {{ev.index}}"
+        - kind: container
+          part: content
+          layout: {direction: column, align: stretch, gap: 2, grow: 1, shrink: 1, basis: 0, min_width: 0, padding: {top: 4, right: 8, bottom: 10, left: 8}}
+          children:
+            - kind: text
+              part: time
+              if: "{{ev.key}} != unset"
+              text: "{{ev.key}}"
+            - kind: text
+              part: title
+              text: "{{ev.text}}"
+            - kind: text
+              part: detail
+              if: "{{ev.value}} != unset"
+              text: "{{ev.value}}"
+            - kind: button
+              part: hit
+              if: "{{selectable}} == true"
+              text: "{{ev.text}}"
+              a11y: {label: "{{ev.text}}"}
+              enabled_when: "({{ev.enabled}}) ?? true"
+              layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{ev.index}}"}
+                  - {emit: select}
+example:
+  caption: A minimal two-entry history, and a print job whose third phase is current, with times, details and selectable entries.
+  minimal:
+    id: history
+    kind: timeline
+    items:
+      - {text: Job queued}
+      - {text: Job started}
+    a11y: {label: Job history}
+  complete:
+    id: job_timeline
+    kind: timeline
+    variant: cards
+    size: medium
+    current: 2
+    selectable: true
+    select_key: job_timeline_pick
+    items:
+      - {key: "10:02", text: Heat bed, value: 60 C reached}
+      - {key: "10:09", text: Home axes}
+      - {key: "10:11", text: Printing, value: Layer 12 of 240}
+      - {key: "12:40", text: Cool down}
+    events:
+      select:
+        - {kind: set_state, scope: session, key: job_timeline_picked, value: true}
+    a11y: {label: Print job timeline}

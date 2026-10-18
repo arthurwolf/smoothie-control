@@ -1,0 +1,51 @@
+kind: xy_pad
+shots:
+  - id: default_light
+    title: The default 200 mm map
+    caption: The map covers 0 to 200 in both directions. Tap or drag to choose a target, then Go sends the move and Clear drops the target.
+    theme: light
+    viewport: {width: 300, height: 260}
+    content:
+      - {id: goto_default, kind: xy_pad, head_x: 40, head_y: 150, a11y: {label: Move head to a point}}
+  - id: wide_table_cyberpunk
+    title: A wide table with a short move limit
+    caption: The map runs from 10 to 310 mm along x and 10 to 260 mm along y, with a 100 mm move limit and a slow feed. The head marker sits at the table corner.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 340}
+    content:
+      - id: goto_wide
+        kind: xy_pad
+        axis_x: x
+        axis_y: y
+        x_min: 10
+        x_max: 310
+        y_min: 10
+        y_max: 260
+        head_x: 10
+        head_y: 10
+        feed_rate: 600
+        max_move: 100
+        decimals: 1
+        variant: outlined
+        size: large
+        tone: accent
+        a11y: {label: Move head to a point of the wide table}
+  - id: round_material
+    title: Medium map on a round display
+    caption: On a round display the square map keeps its corners inside the rim, with the Go and Clear buttons under it.
+    theme: material-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: round_goto, kind: xy_pad, size: medium, variant: filled, head_x: 100, head_y: 100, a11y: {label: Move head on round panel}}
+  - id: panel_context_blueprint
+    title: Beside a readout in a portrait panel
+    caption: Inside a panel with a heading and a live position line, the map and its buttons stay grouped. Its disabled state greys out every input while a job runs.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 520}
+    content:
+      - id: jog_panel
+        kind: panel
+        children:
+          - {id: jog_heading, kind: heading, text: Move to point}
+          - {id: jog_goto, kind: xy_pad, size: medium, variant: outlined, head_x: 75, head_y: 120, disabled: true, tone: warning, a11y: {label: Move head to a point while the job runs}}
+          - {id: jog_status, kind: label, text: "Job running, moves are locked", role: caption, tone: warning}

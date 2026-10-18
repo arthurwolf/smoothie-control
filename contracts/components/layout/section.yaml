@@ -1,0 +1,168 @@
+kind: section
+title: Section
+category: layout
+summary: A titled group of content with a rule under the heading and an optional collapse control.
+description: >-
+  A section organizes a long screen into named parts such as "Temperatures", "Motion" and "Advanced". It shows a
+  heading row (icon, title, a live subtitle), an optional rule, and the content below. With collapsible on, the
+  heading row grows a toggle button that hides and reveals the content, so a small panel can show only the part
+  the operator is working on. The collapsed flag is kept in a state key, so it survives redraws and can be shared
+  with other parts of the screen. Use a card when the group needs a visible boundary, and an accordion for a set
+  of sections of which only one is open.
+keywords: [heading group, collapsible, group box, header, category, fold]
+props:
+  title:
+    type: text
+    required: true
+    max_length: 60
+    doc: Heading of the section. It is also the accessible name, so it is fixed when the screen is decoded.
+  subtitle:
+    type: text
+    bindable: true
+    max_length: 120
+    doc: Secondary line under the title. Bind it to show a live summary such as "3 of 4 axes homed".
+  icon:
+    type: icon
+    doc: Icon asset shown before the title, for example icons/settings.png.
+  collapsible:
+    type: boolean
+    default: false
+    doc: When true the heading row shows a toggle button that hides and shows the content.
+  collapsed:
+    type: boolean
+    default: false
+    doc: Whether the content starts hidden. It only has an effect together with collapsible.
+  collapse_key:
+    type: state_key
+    doc: State key that stores the collapsed flag. Name it to read or change the flag from other nodes; the default is generated from the id.
+  rule:
+    type: boolean
+    default: true
+    doc: Whether a thin rule separates the heading from the content.
+  gap:
+    type: enum
+    default: medium
+    doc: Space between the heading, the rule and the content, and between content rows.
+    values:
+      small:
+        doc: Tight spacing for small panels.
+        px: 4
+      medium:
+        doc: Default spacing.
+        px: 8
+      large:
+        doc: Roomy spacing for desktop sizes.
+        px: 12
+slots:
+  children:
+    doc: The content of the section, placed below the heading and hidden while the section is collapsed.
+    max_items: 32
+events:
+  toggle:
+    doc: Raised after the operator tapped the toggle button and the collapsed flag changed.
+state:
+  collapsed:
+    scope: screen
+    default: "{{collapsed}}"
+    key: "{{collapse_key|auto}}"
+    doc: True while the content is hidden. Set it from your own actions to open or close the section. The flag is seeded with the collapsed prop, also when you name collapse_key yourself; a value in your screen's state_defaults wins.
+parts:
+  root:
+    doc: The column that holds the heading row, the rule and the content.
+  header:
+    doc: The row with the icon, the titles and the toggle button.
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: accent}
+  titles:
+    doc: Column that holds the title and the subtitle.
+  title:
+    doc: The section title.
+    defaults: {foreground: foreground, text_role: section}
+  subtitle:
+    doc: The secondary line under the title.
+    defaults: {foreground: muted, text_role: caption}
+  toggle:
+    doc: The collapse button at the end of the heading row; it shows a down or a right pointing triangle.
+    defaults: {foreground: muted, background: transparent, text_role: label}
+  rule:
+    doc: The thin line under the heading.
+    defaults: {background: border}
+  content:
+    doc: The column that holds the content slot.
+a11y:
+  role: group
+  label_from: title
+  keyboard: The toggle button is focusable and activates with Enter or Select.
+panels:
+  round: Keep the title short and let the content column stay inside the safe circle; a collapsed section saves vertical room.
+  small: Use gap small, skip the subtitle, and make long screens of sections collapsible so each fits on one page.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: "{{gap_px}}", align: stretch}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, gap: 8}
+      children:
+        - kind: icon
+          part: icon
+          if: "{{icon}} != unset"
+          asset: "{{icon}}"
+          layout: {width: 20, height: 20, shrink: 0}
+        - kind: container
+          part: titles
+          layout: {direction: column, grow: 1, basis: 0, gap: 2}
+          children:
+            - kind: text
+              part: title
+              text: "{{title}}"
+            - kind: text
+              part: subtitle
+              if: "{{subtitle}} != unset"
+              text: "{{subtitle}}"
+        - kind: button
+          part: toggle
+          if: "{{collapsible}} == true"
+          text: "▾"
+          bindings:
+            text: '{{state.collapsed}} ? "▸" : "▾"'
+          a11y: {label: Expand or collapse}
+          layout: {shrink: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.collapsed.scope}}", key: "{{state.collapsed.key}}", value: {expr: "!{{state.collapsed}}"}}
+              - {emit: toggle}
+    - kind: container
+      part: rule
+      if: "{{rule}} == true"
+      layout: {height: 1, shrink: 0}
+    - kind: container
+      part: content
+      bindings: {visible: "!{{state.collapsed}}"}
+      layout: {direction: column, gap: "{{gap_px}}", align: stretch}
+      children:
+        - slot: children
+example:
+  caption: A plain section with a rule, and a collapsible section that starts closed and shows a live subtitle.
+  minimal:
+    id: temps
+    kind: section
+    title: Temperatures
+    children:
+      - {id: temps_hotend, kind: label, text: Hotend 215 °C}
+  complete:
+    id: advanced
+    kind: section
+    title: Advanced
+    icon: icons/settings.png
+    collapsible: true
+    collapsed: false
+    collapse_key: advanced_closed
+    gap: small
+    bindings:
+      subtitle: 'unit(session.advanced_count ?? 0, "options", 0)'
+    children:
+      - {id: advanced_a, kind: label, text: Linear advance, tone: muted}
+      - {id: advanced_b, kind: label, text: Pressure advance, tone: muted}

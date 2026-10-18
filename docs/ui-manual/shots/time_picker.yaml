@@ -1,0 +1,80 @@
+kind: time_picker
+shots:
+  - id: small_medium_light
+    title: Small and medium pickers in one column
+    caption: The small picker has a 28 px header and fits a 320 by 240 panel; the medium one has a 36 px header and a larger dial for a finger. The header shows the chosen time, here 10:15 AM and 07:30 AM.
+    theme: light
+    viewport: {width: 420, height: 480, shape: rect}
+    container: {padding: 12, gap: 10, justify: center}
+    content:
+      - {id: tp_small, kind: time_picker, label: Lamp on, size: small, bind: tp_small_value, a11y: {label: Lamp on time}}
+      - {id: tp_medium, kind: time_picker, label: Job start, size: medium, bind: tp_medium_value, a11y: {label: Job start time}}
+    state_defaults:
+      tp_small_value: 615
+      tp_medium_value: 450
+  - id: large_24h_outlined_cyber
+    title: Large picker in 24-hour mode with the outlined dial
+    caption: The 24-hour clock adds a second ring for 13 to 23 and 00, and the outlined dial shows only a ring, which suits a dark theme. Minutes move in steps of 5 here.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 380, shape: rect}
+    container: {padding: 12, justify: center, align: center}
+    content:
+      - {id: tp_large_24, kind: time_picker, label: Alarm time, size: large, variant: outlined, hour24: true, minute_step: 5, tone: warning, bind: tp_large_value, a11y: {label: Alarm time}}
+    state_defaults:
+      tp_large_value: 1290
+  - id: round_small_blueprint
+    title: Small outlined picker on a round panel
+    caption: On a round panel the outlined small picker is centred so its dial stays inside the circle, and the header shows the time in the middle of the screen.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 8, justify: center, align: center}
+    content:
+      - {id: tp_round, kind: time_picker, label: Timer, size: small, variant: outlined, bind: tp_round_value, a11y: {label: Timer end time}}
+    state_defaults:
+      tp_round_value: 1080
+  - id: panel_context_portrait_material
+    title: Start time beside a remaining-time readout on a portrait screen
+    caption: The start time picker sits above the remaining-time readout on a 260 by 460 portrait screen, so the chosen start and the time left of the running job are read together.
+    theme: material-dark
+    viewport: {width: 260, height: 460, shape: rect}
+    container: {padding: 12, gap: 10, justify: center}
+    content:
+      - {id: tp_panel_start, kind: time_picker, label: Start time, size: small, bind: tp_panel_value, a11y: {label: Start time}}
+      - {id: tp_panel_remaining, kind: time_remaining, remaining: 3909, format: clock, a11y: {label: Time remaining}}
+    state_defaults:
+      tp_panel_value: 480
+  - id: schedule_card_light
+    title: Job schedule card with a switch and a button
+    caption: The picker sits in a card under a heading, with a switch that arms the schedule and a button that confirms it. The key-value row repeats the chosen time.
+    theme: light
+    viewport: {width: 360, height: 520, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: sched_card
+        kind: card
+        layout: {direction: column, gap: 10, padding: 12}
+        children:
+          - {id: sched_heading, kind: heading, text: Scheduled job, a11y: {label: Scheduled job}}
+          - {id: sched_picker, kind: time_picker, label: Start time, size: small, bind: sched_value, a11y: {label: Schedule start time}}
+          - {id: sched_arm, kind: switch, label: Arm schedule, bind: sched_armed, a11y: {label: Arm schedule}}
+          - {id: sched_save, kind: button, text: Save schedule, a11y: {label: Save schedule}}
+    state_defaults:
+      sched_value: 540
+      sched_armed: false
+    after:
+      - {tap: sched_arm}
+  - id: encoder_adjust_cyber
+    title: Encoder turn changes the hour
+    caption: After one encoder detent the hour moves from 06 to 07 and the hand follows. The 24-hour picker sits above a heading and a stop-time note.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 400, shape: rect}
+    container: {direction: column, padding: 10, gap: 8}
+    content:
+      - {id: enc_heading, kind: heading, text: Lamp timer, a11y: {label: Lamp timer}}
+      - {id: enc_picker, kind: time_picker, label: Lamp on, size: small, hour24: true, tone: success, bind: enc_value, a11y: {label: Lamp on time}}
+      - {id: enc_note, kind: text, text: "Lamp turns on at the chosen time", wrap: none, layout: {shrink: 0}}
+    state_defaults:
+      enc_value: 375
+    after:
+      - {focus: enc_picker}
+      - {adjust: 1}

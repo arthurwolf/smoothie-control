@@ -1,0 +1,68 @@
+kind: combobox
+shots:
+  - id: panel_closed
+    title: Closed inside a print setup panel
+    caption: The field shows the chosen preset, with its label above it, beside a heading and a switch in the same panel.
+    theme: light
+    viewport: {width: 420, height: 320}
+    content:
+      - id: setup_panel
+        kind: panel
+        children:
+          - {id: setup_heading, kind: heading, text: Print setup}
+          - id: preset
+            kind: combobox
+            label: Preset
+            initial: Fine
+            items:
+              - {key: draft, text: Draft}
+              - {key: fine, text: Fine}
+              - {key: strong, text: Strong}
+              - {key: eco, text: Eco}
+          - {id: auto_level, kind: switch, label: Auto level}
+  - id: open_bottom_cyberpunk
+    title: Open list pinned to the bottom
+    caption: Bottom placement puts the list under the thumb like a sheet. The tap on the field opens it, and the entry at the top takes typed text.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 560}
+    content:
+      - id: material_pick
+        kind: combobox
+        label: Material
+        placeholder: Choose
+        entry_hint: Type a material
+        placement: bottom
+        variant: outlined
+        items:
+          - {key: pla, text: PLA}
+          - {key: petg, text: PETG}
+          - {key: abs, text: ABS}
+          - {key: nylon, text: Nylon, enabled: false}
+    after:
+      - {tap: material_pick}
+  - id: large_portrait_blueprint
+    title: Large plain fields on a portrait screen
+    caption: Large rows fit a tall narrow screen. The plain axis field is open with its list showing, and the read-only homing field below keeps its text without opening.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 400}
+    content:
+      - {id: jog_heading, kind: heading, text: Jog setup}
+      - {id: axis_pick, kind: combobox, label: Axis, size: large, variant: plain, initial: X, items: [{key: x, text: X}, {key: y, text: Y}, {key: z, text: Z}]}
+      - {id: homing_pick, kind: combobox, label: Homing, size: large, readonly: true, initial: Off, items: [{key: off, text: Off}, {key: all, text: All axes}]}
+      - {id: jog_invert, kind: switch, label: Invert jog}
+    after:
+      - {tap: axis_pick}
+  - id: round_material
+    title: Round panel with a success tone
+    caption: On a round panel the list stays centered and the success tone colors the caret and the underline for a confirming choice.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: units_pick
+        kind: combobox
+        label: Units
+        tone: success
+        initial: mm
+        items:
+          - {key: mm, text: mm}
+          - {key: inch, text: inch}

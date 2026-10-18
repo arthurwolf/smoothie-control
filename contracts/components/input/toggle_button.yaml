@@ -1,0 +1,150 @@
+kind: toggle_button
+title: Toggle button
+category: input
+summary: A button that stays pressed after a tap and flips between an on and an off state.
+description: >-
+  A toggle button is a labeled button with two states. Tapping it flips the state and raises the change event; while
+  it is on, the button shows an accent tint and border so the state is visible without reading anything. It suits a
+  mode the operator switches on and leaves on, such as "Mist coolant", "Pause on color change" or "Relative moves".
+  The state lives in a state key, so other parts of the screen can read it and your own actions can set it; bind
+  value instead when the truth lives elsewhere, for example in a machine reading, and update that source from the
+  change event. Use a switch or a checkbox for settings in a form, and a button for one-shot actions.
+keywords: [toggle, mode, pressed, latch, on off, flag, option]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 24
+    doc: The button text. It is also the accessible name, so make it read well alone, for example "Mist coolant".
+  icon:
+    type: icon
+    doc: Optional icon asset shown before the text, for example icons/droplet.png.
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the text is printed. Turn it off for an icon-only toggle; the label stays the accessible name.
+  value:
+    type: boolean
+    bindable: true
+    doc: Controlled state. When it is set or bound the button shows this value instead of its own state, and taps raise change without changing what is shown, so update your source from the change event. Leave it out for a self-contained toggle.
+  initial:
+    type: boolean
+    default: false
+    doc: State before the operator taps anything, when value is not set.
+  bind:
+    type: state_key
+    doc: State key that stores the on/off state as a boolean. Name it to read the state from other nodes or to set it from actions; the default key is generated from the id.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the on-state tint and border.
+    values:
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: Something is active and healthy.
+        color: success
+      warning:
+        doc: An option that needs care while on.
+        color: warning
+      error:
+        doc: An option that is risky while on.
+        color: error
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the button is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: outlined
+  values:
+    outlined:
+      doc: Transparent surface with a thin border in the off state. The default.
+    tonal:
+      doc: Raised surface in the off state.
+    text:
+      doc: No surface or border in the off state; only the on state shows a tint.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high; for dense toolbars.
+      px: 32
+      pad: 8
+      role: label
+    medium:
+      doc: 44 px high; a comfortable touch target. The default.
+      px: 44
+      pad: 12
+      role: button
+events:
+  change:
+    doc: Raised after the operator flipped the button by tap, key or encoder click. Read the new state from the bind key. Not raised while the button is disabled.
+state:
+  on:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: True while the button is on. Set it from your own actions to flip the button.
+parts:
+  root:
+    doc: The outer frame; it shows the off look of the chosen variant and holds the on layer and the button.
+    defaults: {background: transparent, border_color: border, border_width: thin, radius: control}
+    variants:
+      outlined: {background: transparent, border_color: border, border_width: thin}
+      tonal: {background: raised, border_width: 0}
+      text: {background: transparent, border_width: 0}
+  on_layer:
+    doc: The tint and border that cover the frame while the button is on.
+    defaults: {background: "{{tone_color}}", border_color: "{{tone_color}}", border_width: strong, radius: control, opacity: 0.25}
+  face:
+    doc: The button that takes the tap and draws the icon and the text.
+    defaults: {background: transparent, foreground: foreground, text_role: "{{size_role}}"}
+a11y:
+  role: switch
+  label_from: label
+  keyboard: Focusable. Enter, Select or an encoder click flips the state.
+panels:
+  round: Put toggle buttons in a centered column inside the safe square; avoid the rim.
+  small: Use size small with short labels, or hide the label and rely on the icon for the most common modes.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: stretch, height: "{{size_px}}", min_width: "{{size_px}}", shrink: 0}
+  children:
+    - kind: container
+      part: on_layer
+      layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+      bindings:
+        visible: "(({{value}}) ?? ({{state.on}}) ?? {{initial}}) == true"
+    - kind: button
+      part: face
+      text: "{{label}}"
+      asset: "{{icon}}"
+      a11y: {label: "{{label}}", role: switch}
+      enabled_when: "!({{disabled}})"
+      layout: {grow: 1, basis: 0}
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.on.scope}}", key: "{{state.on.key}}", value: {expr: "!((({{value}}) ?? ({{state.on}}) ?? {{initial}}) == true)"}}
+          - {emit: change}
+example:
+  caption: A plain mode toggle, and a tonal success toggle with an icon that reports each flip and mirrors a machine flag.
+  minimal:
+    id: mist
+    kind: toggle_button
+    label: Mist
+  complete:
+    id: coolant_toggle
+    kind: toggle_button
+    label: Coolant
+    icon: icons/droplet.png
+    variant: tonal
+    tone: success
+    size: medium
+    bind: coolant_enabled
+    initial: true
+    events:
+      change:
+        - {kind: set_state, scope: session, key: coolant_toggle_flipped, value: true}

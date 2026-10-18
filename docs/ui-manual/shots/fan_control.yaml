@@ -1,0 +1,63 @@
+kind: fan_control
+shots:
+  - id: presets_light
+    title: Requested speed with presets
+    caption: The percentage beside the slider is the speed that was asked for, and the three preset buttons below it set 0, 50 or 100 percent in one tap.
+    theme: light
+    viewport: {width: 420, height: 250, shape: rect}
+    content:
+      - {id: fan_presets, kind: fan_control, label: Part fan, output_id: part_fan, initial: 40, a11y: {label: Part fan speed}}
+  - id: readback_blueprint
+    title: Requested and measured speed
+    caption: When the machine reports the real speed, the thin tick on the track shows where the fan is actually running, next to the requested value in the readout.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 230, shape: rect}
+    content:
+      - {id: fan_readback, kind: fan_control, label: Enclosure fan, output_id: enclosure_fan, initial: 80, actual: 62, presets: [], a11y: {label: Enclosure fan speed}}
+  - id: small_cyber_tone
+    title: Small size with a success tone
+    caption: The small size gives a 28 px slider and compact buttons for dense panels, and the success tone colours the fill for a fan that is cooling as intended.
+    theme: cyberpunk-dark
+    viewport: {width: 340, height: 170, shape: rect}
+    content:
+      - {id: fan_small, kind: fan_control, size: small, label: Cooling, output_id: cooling, initial: 75, presets: [0, 50, 75, 100], tone: success, a11y: {label: Cooling fan speed}}
+  - id: round_material
+    title: Round panel with one fan
+    caption: The fan starts at 35 percent and the encoder has turned it two 5 percent steps up to 45 percent, with the focus ring on the grip.
+    theme: material-dark
+    viewport: {width: 280, height: 280, shape: round}
+    container: {padding: 16}
+    content:
+      - {id: fan_round, kind: fan_control, label: Fan, output_id: fan, initial: 35, step: 5, presets: [0, 100], tone: warning, a11y: {label: Round fan speed}}
+    after:
+      - {focus: fan_round}
+      - {adjust: 2}
+  - id: panel_material_portrait
+    title: Two fans in a portrait control column
+    caption: Two fan controls sit under a heading in a portrait panel, so the part fan and the enclosure fan can be set separately without leaving the screen.
+    theme: material-dark
+    viewport: {width: 300, height: 480, shape: rect}
+    content:
+      - {id: heading, kind: text, text: Fans, layout: {shrink: 0}, wrap: none}
+      - {id: panel_part_fan, kind: fan_control, label: Part fan, output_id: part_fan, initial: 60, presets: [0, 50, 100], a11y: {label: Part fan speed}}
+      - {id: panel_enclosure_fan, kind: fan_control, label: Enclosure, output_id: enclosure_fan, initial: 20, max_speed: 100, step: 10, presets: [0, 100], tone: warning, a11y: {label: Enclosure fan speed}}
+  - id: cooling_card_preset_tap
+    title: Fan inside a cooling card, after a preset tap
+    caption: The fan control sits in a card with a progress bar and a switch; after the 100 preset is tapped the readout and fill jump to full speed.
+    theme: cyberpunk-dark
+    viewport: {width: 460, height: 400, shape: rect}
+    content:
+      - id: cooling_card
+        kind: card
+        title: Cooling
+        subtitle: Print in progress
+        variant: outlined
+        padding: medium
+        children:
+          - {id: cooling_fan, kind: fan_control, label: Part fan, output_id: part_fan, initial: 30, actual: 30, presets: [0, 50, 100], a11y: {label: Part fan speed}}
+          - {id: cooling_layer, kind: progress, value: 0.62, a11y: {label: Layer progress}}
+          - {id: cooling_auto, kind: switch, label: Auto fan after layer 2}
+        actions:
+          - {id: cooling_stop, kind: button, text: Pause, a11y: {label: Pause print}}
+    after:
+      - {tap: cooling_fan.preset.2}

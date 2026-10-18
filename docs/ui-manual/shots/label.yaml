@@ -1,0 +1,78 @@
+kind: label
+shots:
+  - id: roles_light
+    title: Every text role in one column
+    caption: Each role picks a font size and weight from the theme, so the title, section, body, caption, mono and metric lines can be told apart at a glance.
+    theme: light
+    viewport: {width: 360, height: 330, shape: rect}
+    content:
+      - {id: r_title, kind: label, text: Machine status, role: title}
+      - {id: r_section, kind: label, text: Axes, role: section}
+      - {id: r_body, kind: label, text: Homing finished on all axes., role: body}
+      - {id: r_label, kind: label, text: Feed rate, role: label}
+      - {id: r_caption, kind: label, text: Last updated 14:02, role: caption}
+      - {id: r_mono, kind: label, text: "G0 X10 Y0 Z5", role: mono}
+      - {id: r_metric, kind: label, text: "1250 rpm", role: metric}
+  - id: tones_cyber
+    title: Tones on the cyberpunk theme
+    caption: The tone sets only the text color, so a warning or error word stands out while the rest of the row stays in the foreground color.
+    theme: cyberpunk-dark
+    viewport: {width: 380, height: 230, shape: rect}
+    content:
+      - {id: t_foreground, kind: label, text: Foreground text, role: body, tone: foreground}
+      - {id: t_muted, kind: label, text: Muted caption text, role: body, tone: muted}
+      - {id: t_accent, kind: label, text: Accent text, role: body, tone: accent}
+      - {id: t_success, kind: label, text: Probe ready, role: body, tone: success}
+      - {id: t_warning, kind: label, text: Door open, role: body, tone: warning}
+      - {id: t_error, kind: label, text: Endstop triggered, role: body, tone: error}
+  - id: round_material
+    title: A short label centred in a round panel
+    caption: Short labels stay centred in a round panel; the chord narrows toward the edge, so a long label there would be clipped.
+    theme: material-dark
+    viewport: {width: 240, height: 240, shape: round}
+    container: {direction: column, align: center, justify: center, padding: 0, gap: 0}
+    content:
+      - {id: round_status, kind: label, text: Idle, role: section, tone: success}
+  - id: panel_context_blueprint
+    title: Status lines in a portrait job panel
+    caption: The title, a muted caption and a warning line that is bound to a session value stack in one column, the way a job panel shows its state.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 220, shape: rect}
+    content:
+      - {id: job_title, kind: label, text: Job status, role: title}
+      - {id: job_file, kind: label, text: part_bracket.gcode, role: caption, tone: muted}
+      - {id: chamber_warn, kind: label, role: label, tone: warning, bindings: {text: "unit(session.chamber_temp ?? 42, \"°C chamber\", 0)"}}
+  - id: card_with_buttons_tap
+    title: Live label next to buttons, after a tap
+    caption: A heading label and a bound label sit in a card above two buttons; tapping the second button sets the session value, and the bound label updates to show it.
+    theme: light
+    viewport: {width: 420, height: 260, shape: rect}
+    state_defaults:
+      bed_target: 0
+    content:
+      - id: bed_card
+        kind: card
+        title: Heated bed
+        subtitle: Set the target
+        variant: outlined
+        padding: medium
+        children:
+          - {id: bed_caption, kind: label, text: Current target, role: caption, tone: muted}
+          - {id: bed_value, kind: label, role: metric, tone: accent, bindings: {text: "unit(session.bed_target ?? 0, \" °C\", 0)"}}
+        actions:
+          - {id: bed_off, kind: button, text: "Off", events: {activate: [{kind: set_state, scope: session, key: bed_target, value: 0}]}}
+          - {id: bed_60, kind: button, text: "60 °C", events: {activate: [{kind: set_state, scope: session, key: bed_target, value: 60}]}}
+    after:
+      - {tap: bed_60}
+  - id: toolbar_icon_rows
+    title: Icon labels beside a progress bar and a switch
+    caption: Labels with a leading icon and a tone report door and probe state, with a progress label, a progress bar and a switch below them in the same panel.
+    theme: material-dark
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - {id: panel_heading, kind: label, text: Job overview, role: section}
+      - {id: door_row, kind: label, icon: icons/alert-triangle.png, text: Door open, role: label, tone: warning}
+      - {id: probe_row, kind: label, text: Probe ready, role: label, tone: success}
+      - {id: progress_caption, kind: label, text: "Layer 42 of 120", role: caption, tone: muted}
+      - {id: job_progress, kind: progress, value: 0.35, layout: {shrink: 0, min_height: 12}}
+      - {id: light_switch, kind: switch, label: Work light}

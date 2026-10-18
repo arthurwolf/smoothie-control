@@ -1,0 +1,234 @@
+kind: gcode_preview
+title: G-code preview
+category: machine
+summary: A top view of a G-code path on the bed, with the current layer highlighted, the tool position, and zoom and pan.
+description: >-
+  A G-code preview draws the path of a job from above, like the preview of PrusaLink, Mainsail and Candle: the bed as a
+  rectangle, the whole path in a quiet color, the layer being cut or printed in the accent color, and a dot at the tool
+  position. The panel does not parse G-code itself: your host or a macro turns the file into SVG path data in machine
+  millimetres (for example M0 0 L40 0 L40 40 Z, with Y pointing away from you) and you bind it to path and layer_path.
+  Without them the bed stays empty. Zoom buttons and a drag with the finger move the view; the encoder zooms. Fit
+  resets the view. A layer line under the preview shows Layer 12 / 140 when you give the numbers. The preview only
+  reads. Use a toolpath view for front and side views, and a bed view for the heater-bed map.
+keywords: [gcode, g-code, preview, path, toolpath, layer, top view, bed, zoom, pan, slicer]
+props:
+  label:
+    type: text
+    default: Preview
+    max_length: 20
+    doc: Title shown above the preview. Also the accessible name of the canvas.
+  path:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 8000
+    doc: SVG path data of the whole job in machine millimetres, X to the right and Y away from you, for example M0 0 L40 0 L40 40. Bind it to the path your host produces. While it is empty only the bed is drawn.
+  layer_path:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 4000
+    doc: SVG path data of the layer being worked on, drawn over the whole path in the accent color. Leave it empty to draw no highlight.
+  bed_width:
+    type: number
+    default: 200
+    min: 1
+    max: 10000
+    doc: Width of the bed or work area in millimetres, along X.
+  bed_depth:
+    type: number
+    default: 200
+    min: 1
+    max: 10000
+    doc: Depth of the bed or work area in millimetres, along Y.
+  tool_x:
+    type: number
+    bindable: true
+    doc: X position of the tool in millimetres. Bind it to a machine position. The tool dot is drawn only when both tool_x and tool_y are known.
+  tool_y:
+    type: number
+    bindable: true
+    doc: Y position of the tool in millimetres. Bind it to a machine position.
+  layer:
+    type: number
+    bindable: true
+    doc: The layer being worked on, counting from 1. Leave it out to hide the layer line.
+  layers:
+    type: number
+    bindable: true
+    doc: Total number of layers. Leave it out to show the layer number alone.
+  height:
+    type: number
+    default: 180
+    min: 60
+    max: 800
+    doc: Height of the preview canvas in pixels.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px zoom buttons and caption text for dense panels.
+      px: 40
+      role: caption
+    medium:
+      doc: 52 px zoom buttons and label text. The default.
+      px: 52
+      role: label
+events:
+  view_changed:
+    doc: Raised after the zoom or the pan changed by a button, a drag or the encoder. Read zoom, pan_x and pan_y from the state.
+state:
+  zoom:
+    scope: screen
+    default: 1
+    doc: Zoom factor of the view from 1 (the whole bed) to 8.
+  pan_x:
+    scope: screen
+    default: 0
+    doc: Horizontal shift of the view in pixels.
+  pan_y:
+    scope: screen
+    default: 0
+    doc: Vertical shift of the view in pixels.
+parts:
+  root:
+    doc: The column that holds the title, the canvas, the layer line and the buttons.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  view:
+    doc: The canvas that draws the bed and the path and receives drag and encoder input.
+  bed:
+    doc: The filled bed rectangle.
+    defaults: {foreground: raised}
+  bed_edge:
+    doc: The outline of the bed.
+    defaults: {foreground: border}
+  path:
+    doc: The stroke of the whole job path.
+    defaults: {foreground: muted}
+  layer:
+    doc: The stroke of the layer being worked on.
+    defaults: {foreground: accent}
+  tool:
+    doc: The dot at the tool position.
+    defaults: {foreground: error}
+  focus:
+    doc: The outline of the canvas while it is focused.
+    defaults: {foreground: focus}
+  layer_text:
+    doc: The layer line under the canvas; it is hidden while layer is not given.
+    defaults: {foreground: muted, text_role: caption}
+  controls:
+    doc: The row with the zoom buttons.
+  zoom_out:
+    doc: The button that zooms out by a factor of 1.5.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  zoom_in:
+    doc: The button that zooms in by a factor of 1.5.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  fit:
+    doc: The button that shows the whole bed again.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab focuses the preview; Up and Down or the encoder zoom. Tab reaches the buttons.
+panels:
+  round: Use a height of about 140 and size small; the bed is square and fits the circle's middle.
+  small: Use size small and a height of 120; zoom with the buttons.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: text
+      part: title
+      text: "{{label}}"
+    - kind: canvas
+      part: view
+      a11y: {label: "{{label}}"}
+      layout: {height: "{{height}}", shrink: 0}
+      events:
+        drag:
+          - {kind: set_state, scope: "{{state.pan_x.scope}}", key: "{{state.pan_x.key}}", value: {expr: "{{state.pan_x}} + pointer.dx"}}
+          - {kind: set_state, scope: "{{state.pan_y.scope}}", key: "{{state.pan_y.key}}", value: {expr: "{{state.pan_y}} + pointer.dy"}}
+          - {emit: view_changed}
+        adjust:
+          - {kind: set_state, scope: "{{state.zoom.scope}}", key: "{{state.zoom.key}}", value: {expr: "clamp({{state.zoom}} * (1 + 0.25 * delta), 1, 8)"}}
+          - {emit: view_changed}
+      draw:
+        - kind: group
+          transform:
+            translate: ["=4 + {{state.pan_x}}", "=h - 4 + {{state.pan_y}}"]
+            scale: ["=min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}", "=-min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}"]
+          draw:
+            - {kind: rect, x: 0, y: 0, width: "{{bed_width}}", height: "{{bed_depth}}", color: "part:bed"}
+            - {kind: rect, x: 0, y: 0, width: "{{bed_width}}", height: "{{bed_depth}}", fill: transparent, stroke: "part:bed_edge", stroke_width: "=max(0, 1 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}))"}
+            - {kind: path, if: "=(({{path}}) ?? '') != ''", d: "=({{path}}) ?? ''", fill: transparent, stroke: "part:path", stroke_width: "=max(0, 1.2 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}))"}
+            - {kind: path, if: "=(({{layer_path}}) ?? '') != ''", d: "=({{layer_path}}) ?? ''", fill: transparent, stroke: "part:layer", stroke_width: "=max(0, 2 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}))"}
+            - {kind: circle, if: "=({{tool_x}}) != null && ({{tool_y}}) != null", x: "=({{tool_x}}) ?? 0", y: "=({{tool_y}}) ?? 0", radius: "=max(0, 4 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}))", color: "part:tool"}
+        - {kind: rect, if: "=component.focused", x: 0, y: 0, width: "=w", height: "=h", fill: transparent, stroke: "part:focus", stroke_width: 2}
+    - kind: text
+      part: layer_text
+      text: ""
+      bindings:
+        text: "(({{layer}}) == null) ? '' : ((({{layers}}) ?? 0) > 0 ? concat('Layer ', fmt({{layer}}, 0), ' / ', fmt({{layers}}, 0)) : concat('Layer ', fmt({{layer}}, 0)))"
+        visible: "({{layer}}) != null"
+    - kind: container
+      part: controls
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: zoom_out
+          text: "-"
+          a11y: {label: Zoom out}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.zoom.scope}}", key: "{{state.zoom.key}}", value: {expr: "clamp({{state.zoom}} / 1.5, 1, 8)"}}
+              - {emit: view_changed}
+        - kind: button
+          part: zoom_in
+          text: "+"
+          a11y: {label: Zoom in}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.zoom.scope}}", key: "{{state.zoom.key}}", value: {expr: "clamp({{state.zoom}} * 1.5, 1, 8)"}}
+              - {emit: view_changed}
+        - kind: button
+          part: fit
+          text: Fit
+          a11y: {label: Show the whole bed}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.zoom.scope}}", key: "{{state.zoom.key}}", value: 1}
+              - {kind: set_state, scope: "{{state.pan_x.scope}}", key: "{{state.pan_x.key}}", value: 0}
+              - {kind: set_state, scope: "{{state.pan_y.scope}}", key: "{{state.pan_y.key}}", value: 0}
+              - {emit: view_changed}
+example:
+  caption: An empty bed preview, and a small preview of a square job with a highlighted layer, the tool position and the layer line.
+  minimal:
+    id: preview
+    kind: gcode_preview
+  complete:
+    id: job_view
+    kind: gcode_preview
+    label: Job
+    bed_width: 120
+    bed_depth: 120
+    height: 140
+    size: small
+    bindings:
+      path: "session.job_path ?? 'M20 20 L100 20 L100 100 L20 100 Z M30 30 L90 30 L90 90 L30 90 Z'"
+      layer_path: "session.layer_path ?? 'M40 40 L80 40 L80 80 L40 80 Z'"
+      tool_x: "session.tool_x ?? 60"
+      tool_y: "session.tool_y ?? 40"
+      layer: "session.layer ?? 12"
+      layers: "session.layers ?? 140"
+    events:
+      view_changed:
+        - {kind: set_state, scope: session, key: preview_moved, value: true}

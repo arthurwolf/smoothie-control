@@ -1,0 +1,188 @@
+kind: temperature_view
+title: Temperature view
+category: machine
+summary: A read-only temperature readout with a name, the live value, its unit and an optional target.
+description: >-
+  A temperature view shows one measured temperature the way a printer panel does: a short name such as Hotend or
+  Bed, the live reading in large digits, its unit, and optionally the target the heater is working toward
+  ("/ 210"). It never changes anything on the machine; use temperature_control or heater_card to set a target.
+  Pick the source and the view reads the standard Smoothieware reading by itself: hotend is
+  machine.temperatures.T.value, bed is machine.temperatures.B.value and chamber is machine.temperatures.C.value (the
+  letters are the labels of the M105 reply; a machine profile can name its sensors differently, in which case bind
+  value to your own path, for example machine.temperatures.hotend1.value). The machine status does not carry
+  temperature targets, so the target must come from your own state or a plugin. When the reading is not available
+  the view prints two dashes, never an invented number.
+keywords: [temperature, hotend, bed, nozzle, heater, thermometer, readout, celsius, reading]
+props:
+  value:
+    type: number
+    bindable: true
+    doc: Measured temperature in the unit of the machine, normally Celsius. Leave it out to read the standard path of the chosen source (machine.temperatures.T.value for hotend, B for bed, C for chamber). Bind it for a sensor with another name, for example machine.temperatures.hotend1.value.
+  target:
+    type: number
+    bindable: true
+    doc: Temperature the heater aims for, shown after the reading as "/ 210". The machine status has no target field, so bind it to a state value your actions maintain, for example screen.hotend_target. Leave it out to hide the target.
+  source:
+    type: enum
+    default: hotend
+    doc: Which standard Smoothieware sensor the view reads when value is left out.
+    values:
+      hotend:
+        doc: The extruder temperature, machine.temperatures.T.value. The default.
+      bed:
+        doc: The heated bed temperature, machine.temperatures.B.value.
+      chamber:
+        doc: The heated chamber temperature, machine.temperatures.C.value.
+      custom:
+        doc: No standard path. The view reads only the bound value prop and shows dashes while it is unset.
+  label:
+    type: text
+    max_length: 16
+    doc: Short name printed above the reading, for example Hotend. Leave it out when another label already names the reading.
+  unit:
+    type: enum
+    default: celsius
+    doc: Unit symbol printed after the reading. It is only a label; the view never converts the number.
+    values:
+      celsius:
+        doc: Degrees Celsius. The default.
+        suffix: "°C"
+      fahrenheit:
+        doc: Degrees Fahrenheit, for machines that report them.
+        suffix: "°F"
+      none:
+        doc: No unit symbol, for narrow areas.
+        suffix: ""
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 2
+    doc: Digits printed after the decimal point in the reading and in the target.
+  show_target:
+    type: boolean
+    default: true
+    doc: Whether the target is printed after the reading when a target is bound. Turn it off to show the reading alone.
+  align:
+    type: enum
+    default: center
+    doc: Horizontal placement of the readout inside its area.
+    values:
+      start:
+        doc: Aligned to the start edge.
+      center:
+        doc: Centered. The default, and the right choice on round panels.
+      end:
+        doc: Aligned to the end edge.
+  tone:
+    type: enum
+    default: foreground
+    doc: Theme color token of the reading digits.
+    values: [foreground, accent, success, warning, error]
+variants:
+  default: text
+  values:
+    filled:
+      doc: Reading on a solid surface card.
+    tonal:
+      doc: Reading on a raised card that stands out from a plain surface.
+    outlined:
+      doc: Reading inside a thin border on a transparent background.
+    text:
+      doc: Reading alone with no card behind it. The default.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 28 px readout in the title role; fits a toolbar or a table row.
+      px: 28
+      role: title
+      pad: 4
+    medium:
+      doc: 40 px readout in the metric role. The default.
+      px: 40
+      role: metric
+      pad: 6
+    large:
+      doc: 56 px readout in the larger metric role for a dedicated temperature page.
+      px: 56
+      role: medium_metric
+      pad: 8
+parts:
+  root:
+    doc: The container that holds the whole readout.
+    defaults: {background: transparent, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {border_width: thin}
+  label:
+    doc: The name above the reading.
+    defaults: {foreground: muted, text_role: caption}
+  row:
+    doc: The row that holds the reading, the unit and the target.
+  value:
+    doc: The measured temperature digits, or two dashes while unknown.
+    defaults: {foreground: "{{tone}}", text_role: "{{size_role}}"}
+  unit:
+    doc: The unit symbol after the reading.
+    defaults: {foreground: muted, text_role: label}
+  target:
+    doc: The target after the reading, for example "/ 210".
+    defaults: {foreground: muted, text_role: label}
+a11y:
+  role: status
+  label_required: true
+panels:
+  round: Center it (the default) inside the safe square and use size medium; large digits near the rim are cut by the circle.
+  small: Use size small beside other readouts, or size medium alone; leave the label out when the page already names the heater.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: "{{align}}", gap: 2, padding: "{{size_pad}}", shrink: 0}
+  children:
+    - kind: text
+      part: label
+      if: "{{label}} != unset"
+      text: "{{label}}"
+    - kind: container
+      part: row
+      layout: {direction: row, align: end, gap: 4}
+      children:
+        - kind: text
+          part: value
+          text: "--"
+          bindings:
+            text: "fmt({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'"
+        - kind: text
+          part: unit
+          if: "{{unit_suffix}} != ''"
+          text: "{{unit_suffix}}"
+        - kind: text
+          part: target
+          if: "{{target}} != unset && {{show_target}} == true"
+          text: "/ --"
+          bindings:
+            text: "concat('/ ', fmt({{target}}, {{decimals}}) ?? '--')"
+example:
+  caption: The hotend reading with its default path, and a large filled bed reading with a target from state.
+  minimal:
+    id: hotend_now
+    kind: temperature_view
+    label: Hotend
+    a11y: {label: Hotend temperature}
+  complete:
+    id: bed_now
+    kind: temperature_view
+    source: bed
+    label: Bed
+    unit: celsius
+    decimals: 1
+    variant: filled
+    size: large
+    tone: accent
+    align: center
+    show_target: true
+    a11y: {label: Bed temperature}
+    bindings:
+      target: "screen.bed_target"

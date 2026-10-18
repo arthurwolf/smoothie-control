@@ -1,0 +1,18 @@
+schema_version: "0.1"
+id: local_status
+root:
+  id: page
+  kind: container
+  layout: {direction: column, padding: 16, gap: 10}
+  children:
+    - {id: title, kind: text, text: Local status example}
+    - {id: target_label, kind: text, text: Requested nozzle target}
+    - id: target
+      kind: value
+      bindings: {text: 'unit(session.nozzle_target ?? 0, "°C", 0)'}
+    - {id: observed, kind: text, text: Actual temperature unavailable}
+    - id: apply
+      kind: button
+      text: Apply to machine
+      enabled_when: "false"
+      a11y: {label: Apply target, disabled_reason: No machine integration in this example}

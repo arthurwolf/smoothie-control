@@ -1,0 +1,230 @@
+kind: fan_control
+title: Fan control
+category: machine
+summary: A fan speed slider with a live percentage, optional preset buttons and an optional readback of the measured speed.
+description: >-
+  A fan control sets how hard a fan blows: a part cooling fan on a printer, an enclosure fan, a laser air pump or a
+  spindle cooling fan. The operator drags the slider, turns the encoder while it is focused, or taps a preset such as
+  0, 50 and 100. The new speed is sent to the output named by output_id when the finger lifts, so dragging across
+  the track sends one request, not dozens; every encoder detent and every preset tap sends a request at once. The
+  percentage next to the slider is the speed that was asked for. If the machine reports the real speed, bind actual
+  to it and the panel shows both. Use a spindle control for a spindle that must start deliberately and a light control
+  for lamps.
+keywords: [fan, cooling, blower, air, speed, pwm, m106, m107, enclosure, part cooling, airflow]
+actuates: true
+safety: >-
+  A fan request only changes an output named by output_id, and the host still decides whether it is sent. Dragging
+  never sends anything until the finger lifts. The starting speed of a fresh panel is the initial prop, which defaults
+  to zero, and the panel does not send anything when it loads. Do not use this widget for a spindle or a laser; those
+  have their own controls with a confirmation step.
+props:
+  label:
+    type: text
+    default: Fan
+    max_length: 20
+    doc: Name shown at the top of the control. Also the accessible name of the slider.
+  output_id:
+    type: string
+    default: fan
+    max_length: 40
+    doc: Identifier of the fan output in the machine profile. Speed requests are sent to it. It is a fixed name from the profile, not a live value.
+  unit:
+    type: string
+    default: percent
+    max_length: 8
+    doc: Unit sent with the speed, as defined by the output in the machine profile.
+  initial:
+    type: number
+    default: 0
+    min: 0
+    max: 1000
+    doc: Speed shown before the operator touches the slider. Nothing is sent when the panel loads.
+  max_speed:
+    type: number
+    default: 100
+    min: 1
+    max: 1000
+    doc: Highest speed the slider can request, in the chosen unit. The slider's right end is this value.
+  step:
+    type: number
+    default: 5
+    min: 0.1
+    max: 100
+    doc: Granularity of the slider, and the change per encoder detent or arrow key press.
+  presets:
+    type: list<number>
+    default: [0, 50, 100]
+    max_items: 4
+    doc: Preset speeds shown as buttons below the slider. Use an empty list to hide the row. A preset of 0 switches the fan off.
+  speed_key:
+    type: state_key
+    doc: State key that stores the requested speed as a number. Name it so other nodes can show or follow the speed; the default key is generated from the id.
+  actual:
+    type: number
+    bindable: true
+    doc: Measured speed from the machine, in the same unit. When it is bound, the panel shows it next to the requested speed. Leave it out when the machine cannot read the fan.
+  icon:
+    type: icon
+    doc: Icon asset shown before the name, for example icons/windmill.png.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the filled part of the slider and of the grip.
+    values: [accent, success, warning]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 28 px slider area and compact preset buttons for dense panels.
+      px: 28
+      grip: 8
+      line: 4
+      role: label
+      button: 36
+    medium:
+      doc: 40 px slider area and comfortable preset buttons. The default.
+      px: 40
+      grip: 11
+      line: 6
+      role: section
+      button: 44
+events:
+  change:
+    doc: Raised after the requested speed changed (finger lifted, encoder detent or preset tap) and the request was sent. Read the new speed from speed_key.
+state:
+  speed:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{speed_key|auto}}"
+    doc: The requested speed as a number in the chosen unit. Set it from your own actions to move the slider; setting it does not send a request.
+parts:
+  root:
+    doc: The column that holds the header, the slider and the presets.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  header:
+    doc: The row with the icon, the name and the speed.
+  icon:
+    doc: The optional icon before the name.
+    defaults: {foreground: muted}
+  title:
+    doc: The name of the fan.
+    defaults: {foreground: foreground, text_role: label}
+  readout:
+    doc: The requested speed, and the measured one when bound.
+    defaults: {foreground: "{{tone}}", text_role: "{{size_role}}"}
+  slider:
+    doc: The canvas that receives touch and encoder input and draws the slider.
+  track:
+    doc: The full-length line behind the grip.
+    defaults: {foreground: border}
+  fill:
+    doc: The part of the track between the start and the grip.
+    defaults: {foreground: "{{tone}}"}
+  grip:
+    doc: The round handle at the requested speed.
+    defaults: {foreground: "{{tone}}"}
+  actual_mark:
+    doc: The small tick that marks the measured speed on the track while actual is bound.
+    defaults: {foreground: muted}
+  focus:
+    doc: The ring around the grip while the slider is focused with the encoder or the keyboard.
+    defaults: {foreground: focus}
+  presets:
+    doc: The row that holds the preset buttons.
+  preset:
+    doc: One preset button; its text is the speed number.
+    defaults: {foreground: foreground, background: raised, text_role: label}
+a11y:
+  role: slider
+  label_from: label
+  keyboard: Left, Right, Up and Down or the rotary encoder change the speed by step and send it. Preset buttons are focusable and activate with Enter.
+panels:
+  round: Place the control in the safe square; the slider keeps the full width of its column, so leave the presets out on very small circles.
+  small: Use size small and two presets at most; the readout stays visible next to the name.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, gap: 6}
+      children:
+        - kind: icon
+          part: icon
+          if: "{{icon}} != unset"
+          asset: "{{icon}}"
+          layout: {width: 20, height: 20, shrink: 0}
+        - kind: text
+          part: title
+          text: "{{label}}"
+          layout: {grow: 1, basis: 0}
+        - kind: text
+          part: readout
+          text: "0"
+          bindings:
+            text: "concat(fmt({{state.speed}}, 0), {{unit}} == 'percent' ? '%' : concat(' ', {{unit}}))"
+    - kind: canvas
+      part: slider
+      a11y: {label: "{{label}}"}
+      layout: {height: "{{size_px}}", shrink: 0}
+      events:
+        press:
+          - {kind: set_state, scope: "{{state.speed.scope}}", key: "{{state.speed.key}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) * {{step}}, 0, {{max_speed}})"}}
+        drag:
+          - {kind: set_state, scope: "{{state.speed.scope}}", key: "{{state.speed.key}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) * {{step}}, 0, {{max_speed}})"}}
+        release:
+          - {kind: set_state, scope: "{{state.speed.scope}}", key: "{{state.speed.key}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) * {{step}}, 0, {{max_speed}})"}}
+          - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) * {{step}}, 0, {{max_speed}})"}, unit: "{{unit}}"}}
+          - {emit: change}
+        adjust:
+          - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "clamp({{state.speed}} + delta * {{step}}, 0, {{max_speed}})"}, unit: "{{unit}}"}}
+          - {kind: set_state, scope: "{{state.speed.scope}}", key: "{{state.speed.key}}", value: {expr: "clamp({{state.speed}} + delta * {{step}}, 0, {{max_speed}})"}}
+          - {emit: change}
+      draw:
+        - {kind: line, points: [{x: "{{size_grip}}", y: "=h / 2"}, {x: "=w - {{size_grip}}", y: "=h / 2"}], width: "{{size_line}}", cap: round, color: "part:track"}
+        - {kind: line, points: [{x: "{{size_grip}}", y: "=h / 2"}, {x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.speed}} / {{max_speed}}, 0, 1)", y: "=h / 2"}], width: "{{size_line}}", cap: round, color: "part:fill"}
+        - {kind: line, if: "=(({{actual}}) ?? -1) >= 0", points: [{x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp(({{actual}}) / {{max_speed}}, 0, 1)", y: "=h / 2 - {{size_grip}}"}, {x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp(({{actual}}) / {{max_speed}}, 0, 1)", y: "=h / 2 + {{size_grip}}"}], width: 2, color: "part:actual_mark"}
+        - {kind: circle, x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.speed}} / {{max_speed}}, 0, 1)", y: "=h / 2", radius: "{{size_grip}}", color: "part:grip"}
+        - {kind: ring, if: "=component.focused", x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.speed}} / {{max_speed}}, 0, 1)", y: "=h / 2", radius: "={{size_grip}} + 3", thickness: 2, color: "part:focus"}
+    - kind: container
+      part: presets
+      layout: {direction: row, gap: 6}
+      children:
+        - kind: button
+          part: preset
+          for: {each: presets, as: p}
+          text: "0"
+          a11y: {label: "{{label}} preset"}
+          bindings:
+            text: "fmt({{p}}, 0)"
+          layout: {grow: 1, basis: 0, min_height: "{{size_button}}"}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.speed.scope}}", key: "{{state.speed.key}}", value: "{{p}}"}
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: "{{p}}", unit: "{{unit}}"}}
+              - {emit: change}
+example:
+  caption: A plain fan at zero with the default presets, and a small part cooling fan with a named key, an icon, a measured speed and finer steps.
+  minimal:
+    id: fan
+    kind: fan_control
+  complete:
+    id: part_fan
+    kind: fan_control
+    label: Part fan
+    output_id: fan
+    unit: percent
+    initial: 30
+    max_speed: 100
+    step: 10
+    presets: [0, 50, 100]
+    speed_key: part_fan_speed
+    icon: icons/windmill.png
+    size: small
+    tone: success
+    bindings:
+      actual: "machine.outputs.fan.value ?? 0"
+    events:
+      change:
+        - {kind: set_state, scope: session, key: fan_changed, value: true}

@@ -1,0 +1,42 @@
+kind: pagination
+shots:
+  - id: sizes
+    title: The three numbered sizes
+    caption: Small buttons suit crowded small panels, medium is the default touch size, and large is for gloved use and desktop screens. Each shows seven pages with the third one current.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - {id: pg_small, kind: pagination, size: small, pages: 7, initial: 3, a11y: {label: Small file pages}}
+      - {id: pg_medium, kind: pagination, size: medium, pages: 7, initial: 3, a11y: {label: Medium file pages}}
+      - {id: pg_large, kind: pagination, size: large, pages: 7, initial: 3, a11y: {label: Large file pages}}
+  - id: long_list_light
+    title: A long list with a moving window
+    caption: With 40 pages the numbered window follows the current page, here page 20, and the label above names the entries on that page.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - {id: ll_label, kind: label, text: "Showing jobs 191 to 200 of 400", a11y: {label: Job range}}
+      - {id: ll_pages, kind: pagination, size: medium, pages: 40, initial: 20, select_key: job_page, a11y: {label: Job history pages}}
+  - id: compact_round
+    title: Compact pager on a round panel
+    caption: The compact variant shows only the buttons around the page count, so it fits inside the chord of a round display.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 20, gap: 8, justify: center, align: center}
+    content:
+      - {id: rd_pages, kind: pagination, variant: compact, size: medium, pages: 12, initial: 3, select_key: round_page, a11y: {label: Round file pages}}
+  - id: sd_panel
+    title: SD card files in a portrait panel
+    caption: Under a heading, a tonal panel holds the file count and the numbered pager at small size, which fits a phone-width screen with a little room to spare.
+    theme: blueprint-dark
+    viewport: {width: 390, height: 640, shape: rect}
+    content:
+      - {id: sd_heading, kind: heading, text: SD card files, a11y: {label: SD files heading}}
+      - id: sd_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: medium
+        children:
+          - {id: sd_chip, kind: chip, text: 74 files, tone: accent, variant: outlined, size: small}
+          - {id: sd_pages, kind: pagination, size: small, pages: 8, initial: 2, select_key: sd_page, a11y: {label: SD file pages}}

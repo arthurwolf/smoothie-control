@@ -1,0 +1,52 @@
+kind: key_value
+shots:
+  - id: inline_pairs
+    title: Inline pairs with monospace values in a card
+    caption: Inline pairs put the label at the start and the value at the end, and monospace values keep the digits of the axis positions lined up under a heading with a button below.
+    theme: light
+    viewport: {width: 360, height: 190}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - kind: panel
+        id: kv_pos_panel
+        layout: {direction: column, gap: 8, padding: 12}
+        children:
+          - {id: kv_pos_title, kind: label, text: Work position, layout: {shrink: 0}}
+          - {id: kv_x, kind: key_value, label: Position X, value: 12.40 mm, mono: true, a11y: {label: Position X}}
+          - {id: kv_y, kind: key_value, label: Position Y, value: -3.15 mm, mono: true, a11y: {label: Position Y}}
+          - {id: kv_z, kind: key_value, label: Position Z, value: 0.20 mm, mono: true, a11y: {label: Position Z}}
+  - id: stacked_narrow
+    title: Stacked pairs on a narrow panel
+    caption: The stacked layout puts the value under the label, so a long value such as a file name does not get pushed past the edge of a narrow screen.
+    theme: material-dark
+    viewport: {width: 240, height: 150}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: kv_file, kind: key_value, label: File, value: bracket_mount_v2.gcode, layout_mode: stacked, a11y: {label: Current file}}
+      - {id: kv_eta, kind: key_value, label: Time left, value: 00:42:10, layout_mode: stacked, mono: true, tone: accent, a11y: {label: Time left}}
+  - id: tones_cyber
+    title: Tones on the cyberpunk theme
+    caption: The tone sets the colour of the value, so a state such as Idle, a warning or an error can be read at a glance from the same kind of row.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 240}
+    container: {direction: column, padding: 14, gap: 8}
+    content:
+      - {id: kv_tone_muted, kind: key_value, label: Spindle, value: Off, tone: muted, a11y: {label: Spindle}}
+      - {id: kv_tone_accent, kind: key_value, label: Feed, value: 1000 mm/min, tone: accent, mono: true, a11y: {label: Feed}}
+      - {id: kv_tone_success, kind: key_value, label: Probe, value: Ok, tone: success, a11y: {label: Probe}}
+      - {id: kv_tone_warning, kind: key_value, label: Hotend, value: 212 C, tone: warning, mono: true, a11y: {label: Hotend}}
+      - {id: kv_tone_error, kind: key_value, label: Endstop, value: Triggered, tone: error, a11y: {label: Endstop}}
+  - id: panel_status_blueprint
+    title: Status list in a panel on a small screen
+    caption: A panel of pairs reads like a status list on a small controller, with one value that reads Waiting until the machine connects.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 170}
+    container: {direction: column, padding: 10, gap: 10}
+    content:
+      - kind: panel
+        id: kv_status_panel
+        layout: {direction: column, gap: 8, padding: 12}
+        children:
+          - {id: kv_status_state, kind: key_value, label: State, value: Idle, tone: success, a11y: {label: Machine state}}
+          - {id: kv_status_net, kind: key_value, label: Network, value: 192.168.1.40, mono: true, a11y: {label: Network address}}
+          - {id: kv_status_wait, kind: key_value, label: Tool, value: Waiting, tone: muted, layout_mode: stacked, a11y: {label: Tool state}}

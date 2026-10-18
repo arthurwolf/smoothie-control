@@ -1,0 +1,181 @@
+kind: tool_selector
+title: Tool selector
+category: machine
+summary: A row of tool buttons that asks for confirmation before sending the tool change command of the chosen tool.
+description: >-
+  A tool selector picks the tool of a machine with several: the extruders of a multi-tool printer, the tool slots of a
+  tool changer, the heads of a mill. You list the tools as items; each has a short text for the button and, in value,
+  the G-code line that selects it, for example T1. Tapping a tool button only marks it as chosen. A Change button then
+  appears with the tool name, and only its tap sends the line, so a brush against the screen can never start a tool
+  change. Cancel drops the choice. Bind active to the tool that is really loaded and the matching button gets a bar
+  under it. With mode line (the default) the widget sends the G-code line you gave in each item's value; with mode
+  number each item's value is a tool number and the widget sends a tool change request for it, which the machine service
+  encodes (T and the number on Smoothieware). Use a work offset selector for coordinate systems and an extruder
+  control for pushing filament.
+keywords: [tool, tool change, extruder, head, t0, t1, changer, select, toolhead, slot]
+actuates: true
+safety: >-
+  A tool change can move the machine to a tool rack, pick up or drop a tool and heat or cool tools. The first tap on a
+  tool never sends anything; the second tap on the Change button sends either the single G-code line you authored in the
+  item's value, as a console command (mode line), or one tool change request for the item's value as tool number (mode number,
+  accepted by the machine profile only when it claims the tool capability). The panel does not check that the machine
+  is idle, homed or that the tool is free, and it cannot undo a started change. Put such checks in your G-code or
+  macro, and keep the host's authorization port and the controller's own limits in charge of whether a request is
+  sent.
+props:
+  label:
+    type: text
+    default: Tool
+    max_length: 20
+    doc: Title shown above the buttons. Also the accessible name of the group.
+  items:
+    type: list<item>
+    required: true
+    max_items: 8
+    doc: The tools, in order. Each item needs key, text and value. text is the button label, value is the G-code line sent to select the tool (mode line) or the tool number from 0 to 255 of the tool change request (mode number), and enabled false greys that tool out. Keys must be unique.
+  mode:
+    type: enum
+    default: line
+    doc: What Change sends. line sends the G-code line in the item's value as a console command. number sends a tool change request for the tool number in the item's value, for machines whose profile claims the tool capability.
+    values:
+      line: {doc: "Each item has a value: the G-code line that selects the tool. The default."}
+      number: {doc: "Each item's value is a tool number from 0 to 255; Change sends a tool change request for it."}
+  active:
+    type: string
+    bindable: true
+    max_length: 40
+    doc: Key of the tool that is loaded now. The matching button gets a bar under it. Bind it to a machine or session value, for example the machine's current tool number turned into your key with concat('t', fmt(machine.tool.value)); leave it out when it is not known.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px buttons for dense panels.
+      px: 40
+      role: tiny_button
+    medium:
+      doc: 52 px buttons; comfortable for a finger. The default.
+      px: 52
+      role: button
+events:
+  tool_change_sent:
+    doc: Raised after Change was tapped and the tool change line was sent. Read the chosen tool from the chosen state.
+state:
+  chosen:
+    scope: screen
+    default: ""
+    doc: Key of the tool that waits for confirmation, or an empty text when nothing waits.
+parts:
+  root:
+    doc: The column that holds the title, the tool row and the confirmation row.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  tools:
+    doc: The row that holds the tool cells.
+  cell:
+    doc: One tool cell; it holds the marker and the button.
+  marker:
+    doc: The bar under the active tool. It floats over the cell, so it never shifts the button.
+    defaults: {background: accent, radius: none}
+  tool:
+    doc: The button of one tool. Its text is the item text.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  confirm_row:
+    doc: The row with the Change and Cancel buttons; it is hidden until a tool is chosen.
+  change:
+    doc: The Change button of one tool; it sends that tool's line.
+    defaults: {foreground: on_accent, background: warning, text_role: "{{size_role}}"}
+  cancel:
+    doc: The button that drops the chosen tool.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab moves between the tools; Enter on a tool chooses it, Enter on Change sends the line. Cancel drops the choice.
+panels:
+  round: Use size small and at most four tools in one row inside the safe square.
+  small: Use size small with up to four tools; longer lists wrap to a second row.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: text
+      part: title
+      text: "{{label}}"
+    - kind: container
+      part: tools
+      layout: {direction: row, gap: 6, wrap: false}
+      children:
+        - kind: container
+          part: cell
+          for: {each: items, as: opt}
+          layout: {direction: column, align: stretch, grow: 1, basis: 0}
+          children:
+            - kind: container
+              part: marker
+              layout: {position: absolute, left: 4, right: 4, bottom: 2, height: 3}
+              bindings:
+                visible: "({{active}}) == {{opt.key}}"
+            - kind: button
+              part: tool
+              text: "{{opt.text}}"
+              a11y: {label: "{{opt.text}}"}
+              enabled_when: "(({{opt.enabled}}) ?? true)"
+              layout: {grow: 1, min_height: "{{size_px}}"}
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.chosen.scope}}", key: "{{state.chosen.key}}", value: "{{opt.key}}"}
+    - kind: container
+      part: confirm_row
+      layout: {direction: row, gap: 6}
+      bindings:
+        visible: "{{state.chosen}} != ''"
+      children:
+        - kind: button
+          part: change
+          for: {each: items, as: opt}
+          text: "Change"
+          a11y: {label: "Change to {{opt.text}}"}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          bindings:
+            text: "concat('Change to ', {{opt.text}})"
+            visible: "{{state.chosen}} == {{opt.key}}"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: console_command, text: {expr: "{{opt.value}}"}}, if: "{{mode}} == 'line'"}
+              - {kind: machine_request, intent: {kind: set_tool, tool: {expr: "{{opt.value}}"}}, if: "{{mode}} == 'number'"}
+              - {kind: set_state, scope: "{{state.chosen.scope}}", key: "{{state.chosen.key}}", value: ""}
+              - {emit: tool_change_sent}
+        - kind: button
+          part: cancel
+          text: Cancel
+          a11y: {label: Cancel tool change}
+          layout: {min_height: "{{size_px}}", shrink: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.chosen.scope}}", key: "{{state.chosen.key}}", value: ""}
+example:
+  caption: A two-tool selector with nothing loaded, and a small four-tool selector with a loaded tool and a named hook.
+  minimal:
+    id: tools
+    kind: tool_selector
+    items:
+      - {key: t0, text: T0, value: T0}
+      - {key: t1, text: T1, value: T1}
+  complete:
+    id: head
+    kind: tool_selector
+    label: Toolhead
+    size: small
+    items:
+      - {key: t0, text: Left, value: T0}
+      - {key: t1, text: Right, value: T1}
+      - {key: t2, text: Laser, value: T2}
+      - {key: t3, text: Probe, value: T3, enabled: false}
+    bindings:
+      active: "session.active_tool ?? 't0'"
+    events:
+      tool_change_sent:
+        - {kind: set_state, scope: session, key: tool_change_requested, value: true}

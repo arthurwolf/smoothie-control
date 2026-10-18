@@ -1,0 +1,298 @@
+kind: laser_test_fire
+title: Laser test fire
+category: machine
+summary: A hold-to-fire pad for a low-power laser test pulse that needs arming, a closed interlock and a finger held down.
+description: >-
+  A laser test fire lets the operator check the beam: focus, alignment, the dot on the material. It is built so that it
+  cannot fire by accident. The pad is locked until the operator arms it with a separate Arm button and the interlock
+  input reports the enclosure closed. While the finger rests on the pad the laser output receives the test power; the
+  moment the finger lifts, or the touch is cancelled for any reason, the output receives zero. A short tap gives a short
+  pulse. A pulse is also cut off by a timer: once the finger has rested on the pad for max_pulse_ms the output receives
+  zero and the pad is spent even though the finger is still down, so a stuck touch or a sensor that never reports the
+  release cannot keep the beam on. The pad fires at the power you chose, but never above the test limit max_power, which is deliberately low.
+  Arming is spent by each use unless you turn rearm off. The keyboard and the encoder cannot fire the laser, because a
+  key press has no hold; use a touch screen or a hold button wired to a physical input. For the full laser panel with
+  power, mode and air assist use a laser control; for a spindle use a spindle control.
+keywords: [laser, test fire, pulse, hold, dead man, arm, interlock, dot, focus, fire]
+actuates: true
+safety: >-
+  Fires only while a finger rests on the pad. Every release, cancel and loss of the touch sends zero to the output, and
+  every touch while the pad is locked also sends zero rather than power. The pad is locked until Arm is pressed and
+  interlock_ok is true. The default for interlock_ok is false, so a panel nobody wired to a real interlock input stays
+  locked. Power is capped by max_power (default 5 percent) whatever the setpoint says, and arming is cleared after each
+  use. The pulse is cut off after max_pulse_ms by a timer of the panel runtime, which fires only while the panel keeps running its
+  main loop, so it is a second line of defence behind the release and not a replacement for the controller's own limits.
+  The widget cannot see the laser: the machine profile's
+  limits, the controller's own safety interlock and a physical key switch or door switch stay in charge. The interlock
+  indicator on the panel is advisory, not a safety function. Keyboard and encoder input do not fire the laser. Wear eye
+  protection for the wavelength of your laser.
+props:
+  label:
+    type: text
+    default: Test fire
+    max_length: 20
+    doc: Title shown at the top of the panel. Also the accessible name of the group.
+  output_id:
+    type: string
+    default: laser
+    max_length: 40
+    doc: Identifier of the laser output in the machine profile; the test power and the zero are sent to it. It is a fixed name from the profile, not a live value.
+  unit:
+    type: string
+    default: percent
+    max_length: 8
+    doc: Unit sent with the power, as defined by the output in the machine profile.
+  initial:
+    type: number
+    default: 1
+    min: 0
+    max: 100
+    doc: Test power before the operator changes it, as a percentage of full power. Keep it at 1 or 2; nothing fires without arming.
+  max_power:
+    type: number
+    default: 5
+    min: 0
+    max: 100
+    doc: The test limit. The pad never requests more than this percentage, and the plus button stops here. Raise it only for a laser whose lowest visible dot needs more.
+  max_pulse_ms:
+    type: integer
+    default: 3000
+    min: 0
+    max: 60000
+    doc: Longest time one touch may fire, in milliseconds. After it the output receives zero and the pad is spent until the finger lifts. 0 turns the cutoff off, which leaves the release as the only way to stop the beam.
+  step:
+    type: number
+    default: 1
+    min: 0.1
+    max: 10
+    doc: Change of the test power per tap on minus or plus.
+  rearm:
+    type: boolean
+    default: true
+    doc: Whether each use clears the arming, so the operator has to press Arm again before the next pulse. Leave it on unless the panel is used for a long alignment session.
+  power_key:
+    type: state_key
+    doc: State key that stores the test power as a number. Name the same key in a laser control to share one power setting; the default key is generated from the id.
+  interlock_ok:
+    type: boolean
+    bindable: true
+    default: false
+    doc: Whether the safety interlock reports safe, for example an enclosure door closed. Bind it to a machine value. The default is false, which keeps the pad locked until you wire a real input.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px controls and a 72 px pad for dense panels.
+      px: 40
+      pad: 72
+      role: tiny_button
+    medium:
+      doc: 52 px controls and a 104 px pad that is easy to hold. The default.
+      px: 52
+      pad: 104
+      role: button
+events:
+  fire_started:
+    doc: Raised when a finger touched the pad. It is raised on every touch, also while the pad is locked; read firing from the state to know whether power was requested.
+  fire_ended:
+    doc: Raised when the touch ended or was cancelled and zero was sent to the output. After a max_pulse_ms cutoff the output is already at zero, and this event is still raised only when the finger lifts.
+  armed_changed:
+    doc: Raised after the operator pressed Arm or Disarm. Read armed from the state.
+state:
+  power:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{power_key|auto}}"
+    doc: The test power as a percentage. Set it from your own actions to preselect a power; nothing is sent when it changes.
+  armed:
+    scope: screen
+    default: false
+    doc: True while the pad is armed. It is cleared by each use when rearm is on, and it never starts true.
+  firing:
+    scope: screen
+    default: false
+    doc: True from a touch on an unlocked pad until the touch ends. It is a record of what was requested, not of what the laser did.
+parts:
+  root:
+    doc: The column that holds the header, the power row, the Arm button and the pad.
+    defaults: {background: surface, border_color: warning, border_width: thin, radius: panel}
+  header:
+    doc: The row with the title and the interlock indicator.
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  interlock_ok:
+    doc: The indicator shown while the interlock reports safe.
+    defaults: {foreground: success, text_role: caption}
+  interlock_open:
+    doc: The indicator shown while the interlock reports open or unknown.
+    defaults: {foreground: error, text_role: caption}
+  power_row:
+    doc: The row with the minus button, the power and the plus button.
+  minus:
+    doc: The button that lowers the test power by one step.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  power_text:
+    doc: The test power with its limit.
+    defaults: {foreground: foreground, text_role: section}
+  plus:
+    doc: The button that raises the test power by one step, up to the limit.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  arm:
+    doc: The Arm and Disarm button.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  disarm:
+    doc: The button shown while the pad is armed; it clears the arming.
+    defaults: {foreground: on_accent, background: warning, text_role: "{{size_role}}"}
+  pad:
+    doc: The canvas that receives the touch and draws the pad.
+  pad_locked:
+    doc: The pad while it is locked.
+    defaults: {foreground: disabled}
+  pad_ready:
+    doc: The pad while it is armed and the interlock reports safe.
+    defaults: {foreground: warning}
+  pad_firing:
+    doc: The pad while a finger holds it and power is requested.
+    defaults: {foreground: error}
+  pad_text:
+    doc: The words on the pad.
+    defaults: {foreground: on_accent, text_role: "{{size_role}}"}
+  focus:
+    doc: The ring around the pad while it is focused.
+    defaults: {foreground: focus}
+a11y:
+  role: group
+  label_from: label
+  keyboard: The Arm button and the power buttons work from the keyboard. The pad needs a sustained touch; Enter and the encoder never fire the laser.
+panels:
+  round: Put the panel in the safe square and use size small, or place the pad alone in the middle of the circle.
+  small: Use size small. The pad stays at least 72 px high so a thumb can hold it.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: title
+          text: "{{label}}"
+        - kind: text
+          part: interlock_ok
+          text: Interlock closed
+          bindings:
+            visible: "{{interlock_ok}}"
+        - kind: text
+          part: interlock_open
+          text: Interlock open
+          bindings:
+            visible: "!({{interlock_ok}})"
+    - kind: container
+      part: power_row
+      layout: {direction: row, align: center, gap: 6}
+      children:
+        - kind: button
+          part: minus
+          text: "-"
+          a11y: {label: Lower test power}
+          layout: {min_width: "{{size_px}}", min_height: "{{size_px}}", shrink: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.power.scope}}", key: "{{state.power.key}}", value: {expr: "clamp({{state.power}} - {{step}}, 0, {{max_power}})"}}
+        - kind: text
+          part: power_text
+          text: "1%"
+          layout: {grow: 1, basis: 0}
+          bindings:
+            text: "concat(fmt(min({{state.power}}, {{max_power}}), 1), '% of max ', fmt({{max_power}}, 0), '%')"
+        - kind: button
+          part: plus
+          text: "+"
+          a11y: {label: Raise test power}
+          layout: {min_width: "{{size_px}}", min_height: "{{size_px}}", shrink: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.power.scope}}", key: "{{state.power.key}}", value: {expr: "clamp({{state.power}} + {{step}}, 0, {{max_power}})"}}
+    - kind: button
+      part: arm
+      text: Arm
+      a11y: {label: Arm the test fire pad}
+      layout: {min_height: "{{size_px}}", shrink: 0}
+      bindings:
+        visible: "!{{state.armed}}"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: true}
+          - {emit: armed_changed}
+    - kind: button
+      part: disarm
+      text: Disarm
+      a11y: {label: Disarm the test fire pad}
+      layout: {min_height: "{{size_px}}", shrink: 0}
+      bindings:
+        visible: "{{state.armed}}"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: false}
+          - {emit: armed_changed}
+    - kind: canvas
+      part: pad
+      a11y: {label: Hold to fire the test pulse}
+      layout: {height: "{{size_pad}}", shrink: 0}
+      events:
+        press:
+          - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "({{state.armed}} && {{interlock_ok}}) ? min(clamp({{state.power}}, 0, {{max_power}}), {{max_power}}) : 0"}, unit: "{{unit}}"}}
+          - {kind: set_state, scope: "{{state.firing.scope}}", key: "{{state.firing.key}}", value: {expr: "{{state.armed}} && {{interlock_ok}}"}}
+          - kind: start_timer
+            key: "{{id}}.pulse"
+            delay_ms: "{{= max(1, max_pulse_ms)}}"
+            if: "{{max_pulse_ms}} > 0 && {{state.firing}} == true"
+            then:
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: 0, unit: "{{unit}}"}}
+              - {kind: set_state, scope: "{{state.firing.scope}}", key: "{{state.firing.key}}", value: false}
+              - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: false}
+          - {emit: fire_started}
+        release:
+          - {kind: cancel_timer, key: "{{id}}.pulse"}
+          - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: 0, unit: "{{unit}}"}}
+          - {kind: set_state, scope: "{{state.firing.scope}}", key: "{{state.firing.key}}", value: false}
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "{{rearm}} ? false : {{state.armed}}"}}
+          - {emit: fire_ended}
+      draw:
+        - {kind: rounded_rect, if: "={{state.firing}}", x: 0, y: 0, width: "=w", height: "=h", radius: 6, color: "part:pad_firing"}
+        - {kind: rounded_rect, if: "=!{{state.firing}} && {{state.armed}} && {{interlock_ok}}", x: 0, y: 0, width: "=w", height: "=h", radius: 6, color: "part:pad_ready"}
+        - {kind: rounded_rect, if: "=!{{state.firing}} && !({{state.armed}} && {{interlock_ok}})", x: 0, y: 0, width: "=w", height: "=h", radius: 6, color: "part:pad_locked"}
+        - {kind: ring, if: "=component.focused", x: "=w / 2", y: "=h / 2", radius: "=max(0, min(w, h) / 2 - 2)", thickness: 2, color: "part:focus"}
+        - {kind: text, if: "={{state.firing}}", x: "=w / 2", y: "=h / 2", text: FIRING, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
+        - {kind: text, if: "=!{{state.firing}} && {{state.armed}} && {{interlock_ok}}", x: "=w / 2", y: "=h / 2", text: HOLD TO FIRE, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
+        - {kind: text, if: "=!{{state.armed}}", x: "=w / 2", y: "=h / 2", text: ARM FIRST, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
+        - {kind: text, if: "={{state.armed}} && !({{interlock_ok}})", x: "=w / 2", y: "=h / 2", text: INTERLOCK OPEN, text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:pad_text"}
+example:
+  caption: A test fire panel that stays locked because no interlock is bound, and a small one with an interlock bound to a machine value, a shared power key and no rearming.
+  minimal:
+    id: test_fire
+    kind: laser_test_fire
+  complete:
+    id: bench_test_fire
+    kind: laser_test_fire
+    label: Dot test
+    output_id: laser
+    unit: percent
+    initial: 2
+    max_power: 8
+    step: 0.5
+    rearm: false
+    power_key: laser_test_power
+    size: small
+    bindings:
+      interlock_ok: "session.door_closed ?? false"
+    events:
+      fire_started:
+        - {kind: set_state, scope: session, key: fire_touched, value: true}
+      fire_ended:
+        - {kind: set_state, scope: session, key: fire_released, value: true}
+      armed_changed:
+        - {kind: set_state, scope: session, key: arm_toggled, value: true}

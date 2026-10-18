@@ -1,0 +1,47 @@
+kind: step_selector
+shots:
+  - id: default_steps
+    title: The default 0.1, 1 and 10 steps
+    caption: The conservative default offers three jog steps in millimetres; the marker under the current step is the accent colour and the step starts at 1.
+    theme: light
+    viewport: {width: 420, height: 170, shape: rect}
+    container: {padding: 14, gap: 10}
+    content:
+      - {id: ss_default, kind: step_selector, unit: mm, initial: 1, step_key: jog_step, a11y: {label: Jog step}}
+  - id: variants_small_dark
+    title: Filled, tonal and outlined strips on the cyberpunk theme
+    caption: The three variants share the same four steps in the small size; the outlined strip has a thin border, the filled strip sits on the surface, and the tonal strip stands raised.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {padding: 14, gap: 12}
+    content:
+      - {id: vs_filled, kind: step_selector, variant: filled, size: small, steps: [0.01, 0.1, 1, 10], initial: 0.1, tone: success, unit: mm, a11y: {label: Filled step}}
+      - {id: vs_tonal, kind: step_selector, variant: tonal, size: small, steps: [0.01, 0.1, 1, 10], initial: 1, tone: accent, unit: mm, a11y: {label: Tonal step}}
+      - {id: vs_outlined, kind: step_selector, variant: outlined, size: small, steps: [0.01, 0.1, 1, 10], initial: 10, tone: warning, unit: mm, a11y: {label: Outlined step}}
+  - id: inch_portrait
+    title: Inch steps above a jog distance field
+    caption: A compact panel for an inch machine; the three fine steps fill the width, the red marker sits under 0.01, and the stepper input below shows the distance that step moves.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 230, shape: rect}
+    container: {padding: 14, gap: 12}
+    content:
+      - {id: ip_heading, kind: heading, text: Inch jog step, a11y: {label: Step heading}}
+      - {id: ip_selector, kind: step_selector, steps: [0.001, 0.01, 0.1], initial: 0.01, tone: error, size: medium, variant: outlined, unit: inch, a11y: {label: Inch step}}
+      - {id: ip_distance, kind: stepper_input, label: Distance, bind: ip_distance, initial: 0.5, step: 0.01, min: -8, max: 8, unit: " in", a11y: {label: Distance}}
+  - id: panel_context
+    title: Jog step shared with a stepper input
+    caption: The step selector and the stepper input share the same state key, so the value typed in the stepper follows the step chosen above. Use this pair for a jog panel that moves the axis by the chosen step.
+    theme: material-dark
+    viewport: {width: 390, height: 360, shape: rect}
+    state_defaults: {jog_step_shared: 1}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: ctx_heading, kind: heading, text: Jog the X axis, a11y: {label: Jog heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: ctx_steps, kind: step_selector, steps: [0.1, 1, 10, 50], initial: 1, step_key: jog_step_shared, unit: mm, tone: accent, a11y: {label: Jog step}}
+          - {id: ctx_distance, kind: stepper_input, label: Distance, bind: jog_distance, initial: 0, step: 1, min: -200, max: 200, unit: " mm", a11y: {label: Distance}}

@@ -1,0 +1,45 @@
+kind: icon_button
+shots:
+  - id: variants
+    title: The four variants
+    caption: Filled is the strongest, tonal is the default, outlined keeps a border and text has no face. Each button shows only its icon.
+    theme: light
+    viewport: {width: 520, height: 140}
+    content:
+      - {id: ib_filled, kind: icon_button, icon: icons/refresh.png, label: Refresh filled, variant: filled, a11y: {label: Refresh}}
+      - {id: ib_tonal, kind: icon_button, icon: icons/refresh.png, label: Refresh tonal, variant: tonal, a11y: {label: Refresh}}
+      - {id: ib_outlined, kind: icon_button, icon: icons/refresh.png, label: Refresh outlined, variant: outlined, a11y: {label: Refresh}}
+      - {id: ib_text, kind: icon_button, icon: icons/refresh.png, label: Refresh text, variant: text, a11y: {label: Refresh}}
+  - id: tones_circle
+    title: Tones on circular faces
+    caption: The tone picks the color family, and the circle shape turns the rounded square into a round button for a clean look on glass.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 110}
+    container: {direction: row, padding: 16, gap: 16, justify: center, align: center}
+    content:
+      - {id: ib_neutral, kind: icon_button, icon: icons/settings.png, label: Settings, tone: neutral, shape: circle, a11y: {label: Settings}}
+      - {id: ib_success, kind: icon_button, icon: icons/player-play.png, label: Start, tone: success, shape: circle, variant: filled, a11y: {label: Start}}
+      - {id: ib_warning, kind: icon_button, icon: icons/player-pause.png, label: Pause, tone: warning, shape: circle, a11y: {label: Pause}}
+      - {id: ib_error, kind: icon_button, icon: icons/player-stop.png, label: Stop, tone: error, shape: circle, variant: filled, a11y: {label: Stop}}
+  - id: round_row
+    title: Large circular controls on a round panel
+    caption: Large buttons sit in a centered row of four inside the safe circle, the usual placement for primary controls on round panels.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: row, padding: 12, gap: 10, justify: center, align: center}
+    content:
+      - {id: ib_round_home, kind: icon_button, icon: icons/home.png, label: Home, size: large, shape: circle, a11y: {label: Home}}
+      - {id: ib_round_pause, kind: icon_button, icon: icons/player-pause.png, label: Pause, size: large, shape: circle, tone: warning, a11y: {label: Pause}}
+      - {id: ib_round_stop, kind: icon_button, icon: icons/player-stop.png, label: Stop, size: large, shape: circle, tone: error, variant: filled, a11y: {label: Stop}}
+  - id: toolbar_states
+    title: Loading and disabled states in a toolbar
+    caption: A loading button shows an ellipsis instead of its icon and ignores input, while a disabled button is greyed out. Both sit beside a heading in a portrait panel.
+    theme: material-dark
+    viewport: {width: 360, height: 130}
+    content:
+      - {id: ib_tb_title, kind: text, text: Files toolbar, wrap: none, layout: {shrink: 0}}
+      - {id: ib_tb_row, kind: container, layout: {direction: row, gap: 8, shrink: 0}, children: [
+          {id: ib_tb_refresh, kind: icon_button, icon: icons/refresh.png, label: Refresh files, size: medium, loading: true, a11y: {label: Refresh files}},
+          {id: ib_tb_upload, kind: icon_button, icon: icons/upload.png, label: Upload file, size: medium, disabled: true, a11y: {label: Upload file}},
+          {id: ib_tb_folder, kind: icon_button, icon: icons/folder.png, label: New folder, size: medium, a11y: {label: New folder}}
+        ]}

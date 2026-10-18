@@ -1,0 +1,52 @@
+kind: filament_control
+shots:
+  - id: loaded_medium
+    title: Loaded spool with all three buttons
+    caption: The sensor sees filament, the material and the remaining length are shown, and each button sends the G-code line set for it after a confirming tap.
+    theme: light
+    viewport: {width: 420, height: 320}
+    content:
+      - {id: fil_loaded, kind: filament_control, label: "Filament", material: PLA, present: true, remaining: 812.5, load_command: "M701 S220", unload_command: "M702 S220", purge_command: "G1 E20 F300", a11y: {label: Loaded filament}}
+  - id: missing_small
+    title: No filament, small buttons
+    caption: With the sensor reporting no filament the panel says so in the error color, and the small size fits a dense side column.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 260}
+    content:
+      - {id: fil_missing, kind: filament_control, label: "Spool", size: small, present: false, load_command: "M701 S220", unload_command: "M702 S220", a11y: {label: Empty spool}}
+  - id: unknown_round
+    title: Sensor state unknown on a round display
+    caption: Without a present value the panel reads Sensor state unknown, and with no commands set it shows no buttons at all.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 360, shape: round}
+    content:
+      - {id: fil_unknown, kind: filament_control, label: "Filament", material: "", a11y: {label: Unknown filament state}}
+  - id: panel_context
+    title: Beside a gauge in a portrait panel
+    caption: The filament block sits under a temperature gauge in a tall panel, the way it sits on a printer screen.
+    theme: material-dark
+    viewport: {width: 320, height: 520}
+    content:
+      - {id: fil_gauge, kind: gauge, value: 212, min: 0, max: 300, label: "°C", a11y: {label: Hotend temperature}}
+      - {id: fil_ctx, kind: filament_control, label: "Filament", material: PETG, present: true, remaining: 240, size: small, load_command: "M701 S220", unload_command: "M702 S220", purge_command: "G1 E10 F300", a11y: {label: Panel filament}}
+  - id: change_card
+    title: Filament change inside a printer card
+    caption: A card with a heading and a switch holds the filament block; tapping Load turns the button into Confirm load and Cancel, and nothing is sent yet.
+    theme: light
+    viewport: {width: 440, height: 440}
+    content:
+      - {id: chg_card, kind: card, title: Filament change, subtitle: "Hotend 215 °C", variant: outlined, padding: medium, children: [{id: chg_head, kind: heading, text: Spool 1}, {id: chg_switch, kind: switch, label: Auto purge}, {id: chg_fil, kind: filament_control, label: "Filament", material: PLA, present: true, remaining: 420, load_command: "M701 S215", unload_command: "M702 S215", purge_command: "G1 E15 F300", a11y: {label: Card filament}}]}
+    after:
+      - {tap: chg_fil.load}
+      - {wait_ms: 300}
+  - id: confirm_purge_toolbar
+    title: Purge asked for confirmation under a toolbar
+    caption: After the first tap on Purge the row shows Confirm purge and Cancel; only a tap on Confirm purge would send the G-code line.
+    theme: blueprint-dark
+    viewport: {width: 480, height: 300}
+    content:
+      - {id: tb_row, kind: container, layout: {direction: row, gap: 8}, children: [{id: tb_home, kind: button, text: Home}, {id: tb_heat, kind: button, text: Heat}, {id: tb_label, kind: label, text: "Nozzle 205 °C", tone: warning}]}
+      - {id: tb_fil, kind: filament_control, label: "Filament", material: ABS, present: true, remaining: 95.5, purge_command: "G1 E10 F200", unload_command: "M702 S235", a11y: {label: Toolbar filament}}
+    after:
+      - {tap: tb_fil.purge}
+      - {wait_ms: 300}

@@ -1,0 +1,130 @@
+kind: rating_display
+title: Rating display
+category: display
+summary: A read-only row of stars (five by default) filled to a value between 0 and the number of stars, with an optional number and count.
+description: >-
+  A rating display shows a score as a row of stars, five by default, with partial fill so 3.5 draws three full stars
+  and half of the fourth. It is meant for quality figures such as a calibration grade, a file rating or a print review, next to
+  an optional number and the count of ratings. The stars cannot be tapped; there is no input component yet. The row
+  has as many stars as the stars prop says (1 to 10) and its width follows from the size and that number; values
+  above the number of stars or below 0 are clamped.
+keywords: [stars, score, review, grade, quality, stars display, rating]
+props:
+  value:
+    type: number
+    bindable: true
+    required: true
+    min: 0
+    max: 10
+    doc: The score from 0 to the number of stars; fractions fill part of a star. Bind it to live data.
+  stars:
+    type: integer
+    default: 5
+    min: 1
+    max: 10
+    doc: Number of stars in the row, which is also the highest score. A value of 10 at the large size is wider than a 320 px panel.
+  show_value:
+    type: boolean
+    default: false
+    doc: Whether the score is printed as a number after the stars.
+  count:
+    type: string
+    default: ""
+    max_length: 12
+    doc: Text after the stars that tells how many ratings it is based on, such as (128). Leave it out for none.
+  tone:
+    type: enum
+    default: warning
+    doc: Theme color token of the filled stars.
+    values: [warning, accent, success, error]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 16 px stars, 88 px wide for five.
+      px: 16
+      step: 18
+      role: caption
+    medium:
+      doc: 24 px stars, 136 px wide for five. The default.
+      px: 24
+      step: 28
+      role: label
+    large:
+      doc: 32 px stars, 176 px wide for five.
+      px: 32
+      step: 36
+      role: section
+parts:
+  root:
+    doc: The row that holds the stars, the number and the count.
+  stars:
+    doc: The canvas that draws the row of stars.
+  star_empty:
+    doc: The outline of a star that is not filled.
+    defaults: {foreground: border}
+  star_fill:
+    doc: The filled part of a star.
+    defaults: {foreground: "{{tone}}"}
+  number:
+    doc: The score as a number.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  count:
+    doc: The count of ratings after the stars.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: img
+  label_required: true
+panels:
+  round: Center the row and use size medium; the stars and number need about 190 px of width.
+  small: Use size small without the number; five 16 px stars fit in 88 px.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, gap: 6, shrink: 0}
+  children:
+    - kind: canvas
+      part: stars
+      view_box: [0, 0, "{{= (stars - 1) * size_step + size_px}}", "{{size_px}}"]
+      fit: meet
+      layout: {width: "{{= (stars - 1) * size_step + size_px}}", height: "{{size_px}}", shrink: 0}
+      draw:
+        - kind: repeat
+          count: "{{stars}}"
+          var: i
+          items:
+            - kind: group
+              transform: {translate: ["=i * {{size_step}}", 0], scale: "={{size_px}} / 24"}
+              draw:
+                - {kind: path, d: "M12 2l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.7 5.6 22.7l1.4-7.2-5.3-5 7.2-.9z", stroke: "part:star_empty", stroke_width: 1.6}
+                - kind: group
+                  clip: {x: 0, y: 0, width: "=max(0, 24 * clamp(({{value}}) - i, 0, 1))", height: 24}
+                  draw:
+                    - {kind: path, d: "M12 2l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.7 5.6 22.7l1.4-7.2-5.3-5 7.2-.9z", color: "part:star_fill"}
+    - kind: text
+      part: number
+      if: "{{show_value}} == true"
+      text: "0"
+      bindings:
+        text: "fmt({{value}}, 1)"
+    - kind: text
+      part: count
+      if: "{{count}} != ''"
+      text: "{{count}}"
+example:
+  caption: A static 3.5 star rating, and a large live rating with its number and the count of ratings.
+  minimal:
+    id: grade
+    kind: rating_display
+    value: 3.5
+    a11y: {label: Calibration grade}
+  complete:
+    id: file_rating
+    kind: rating_display
+    size: large
+    tone: accent
+    show_value: true
+    count: "(128)"
+    a11y: {label: File rating}
+    bindings:
+      value: "session.file_rating ?? 4"

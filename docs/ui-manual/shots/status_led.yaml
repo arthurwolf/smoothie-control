@@ -1,0 +1,51 @@
+kind: status_led
+shots:
+  - id: sizes
+    title: The three sizes
+    caption: Small is a 12 px lamp for captions, medium is the 16 px default, and large is a 24 px lamp for status panels read from a distance.
+    theme: light
+    viewport: {width: 420, height: 230, shape: rect}
+    container: {padding: 16, gap: 14}
+    content:
+      - {id: sz_small, kind: status_led, size: small, on: true, label: Small lamp, a11y: {label: Small lamp}}
+      - {id: sz_medium, kind: status_led, size: medium, on: true, label: Medium lamp, a11y: {label: Medium lamp}}
+      - {id: sz_large, kind: status_led, size: large, on: true, label: Large lamp, a11y: {label: Large lamp}}
+  - id: tones_blink_dark
+    title: Tones on the cyberpunk theme with a blinking lamp
+    caption: The tone sets the colour of a lit lamp; the warning lamp blinks once per second, lit for half of each period and dark for the other half, while the dark lamp stays dim.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: tn_success, kind: status_led, tone: success, on: true, label: Success, a11y: {label: Success lamp}}
+      - {id: tn_accent, kind: status_led, tone: accent, on: true, label: Accent, a11y: {label: Accent lamp}}
+      - {id: tn_warning, kind: status_led, tone: warning, on: true, blink_ms: 1000, label: Warning blinking, a11y: {label: Warning lamp}}
+      - {id: tn_dark, kind: status_led, tone: error, on: false, label: Error off, a11y: {label: Error lamp off}}
+  - id: round_centered
+    title: A large lamp centred on a round display
+    caption: On a round panel the large lamp and its label sit in the middle of the safe square, well away from the rim where they would be clipped.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, gap: 10, padding: 24}
+    content:
+      - {id: rd_heat, kind: status_led, size: large, on: true, tone: accent, label: Heater on, a11y: {label: Heater state}}
+  - id: panel_context
+    title: Machine status strip in a control panel
+    caption: The power switch drives the spindle lamp through screen state, so flipping the switch lights or darkens the lamp in the same frame; the door lamp stays on its fixed state.
+    theme: material-dark
+    viewport: {width: 360, height: 420, shape: rect}
+    state_defaults: {spindle_power: false}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: ctx_heading, kind: heading, text: Machine status, a11y: {label: Status heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: ctx_power, kind: switch, label: Spindle power, bind: spindle_power, a11y: {label: Spindle power}}
+          - {id: ctx_spindle_led, kind: status_led, size: medium, tone: success, label: Spindle on, bindings: {on: "screen.spindle_power ?? false"}, a11y: {label: Spindle state}}
+          - {id: ctx_door_led, kind: status_led, size: medium, tone: warning, on: true, label: Door closed, a11y: {label: Door state}}
+    after:
+      - {tap: ctx_power}

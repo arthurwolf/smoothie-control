@@ -1,0 +1,181 @@
+kind: rating
+title: Rating
+category: input
+summary: An interactive row of stars, hearts or dots that the operator taps to give a score from 0 to the number of symbols, optionally in half steps.
+description: >-
+  A rating lets the operator give a score by tapping the symbol that matches it, for example the quality of a finished
+  print, a calibration grade or how well a recorded macro worked. Tapping or dragging across the row sets the value;
+  with allow_half on, the left half of a symbol gives a half step. The rotary encoder and the arrow keys move the
+  value by one step (a whole symbol, or a half with allow_half), so the row can be used without a touch screen, and
+  they can also reach 0, which is the way to clear a score. Set readonly to show a score that cannot be changed, or
+  bind value to show a live figure; use a rating_display when only a read-only figure with a number and a count is needed. The
+  shape can be a star, a heart or a dot. The number of symbols is the highest score (1 to 10); a row of ten large
+  symbols is wider than a 320 px panel.
+keywords: [stars, score, review, grade, quality, hearts, feedback, v-rating, vote]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the quantity that is rated, for example "Print quality". It is the accessible name of the control and is not drawn.
+  value:
+    type: number
+    bindable: true
+    doc: Controlled score from 0 to max. When it is set or bound the row shows this value instead of its own state, and taps raise change without moving the row, so update your source from the change event. Leave it out for a self-contained rating.
+  initial:
+    type: number
+    default: 0
+    min: 0
+    max: 10
+    doc: Score before the operator touches the rating, when value is not set. It is clamped into the range.
+  max:
+    type: integer
+    default: 5
+    min: 1
+    max: 10
+    doc: Number of symbols in the row, which is also the highest score.
+  bind:
+    type: state_key
+    doc: State key that stores the score as a number. Name it to bind other nodes to the score or to set it from actions; the default key is generated from the id.
+  allow_half:
+    type: boolean
+    default: false
+    doc: When true the left half of a symbol gives a half step (3.5), and the encoder and arrow keys move by half a symbol. When false only whole scores are possible.
+  shape:
+    type: enum
+    default: star
+    doc: The symbol that is drawn for each point of the score.
+    values:
+      star:
+        doc: A five-pointed star. The default.
+        path: "M12 2l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.7 5.6 22.7l1.4-7.2-5.3-5 7.2-.9z"
+      heart:
+        doc: A heart; good for a favourite or a like score.
+        path: "M12 21C12 21 3 15 3 8.8 3 5.9 5.2 3.8 7.8 3.8 9.6 3.8 11.2 4.8 12 6.4 12.8 4.8 14.4 3.8 16.2 3.8 18.8 3.8 21 5.9 21 8.8 21 15 12 21 12 21z"
+      dot:
+        doc: A round dot; the calmest shape, good for a level from 1 to 5.
+        path: "M12 3.5A8.5 8.5 0 1 1 11.99 3.5z"
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the row shows the score but ignores touch, keys and the encoder, and it is not focusable. Use it for a score that is set elsewhere; it keeps the full colors, unlike disabled.
+  tone:
+    type: enum
+    default: warning
+    doc: Theme color token of the filled symbols.
+    values: [warning, accent, success, error]
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the row is greyed out and ignores touch, keys and the encoder.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Symbols that are not reached are drawn as outlines. The default.
+    tonal:
+      doc: Symbols that are not reached are drawn as solid muted shapes; calmer and easier to read at the small size.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 24 px symbols at 30 px spacing, 144 px wide for five; for dense forms. Smaller than the usual touch target.
+      px: 24
+      step: 30
+    medium:
+      doc: 32 px symbols at 38 px spacing, 182 px wide for five. The default.
+      px: 32
+      step: 38
+    large:
+      doc: 40 px symbols at 46 px spacing, 224 px wide for five; for primary controls on wide or round panels.
+      px: 40
+      step: 46
+events:
+  change:
+    doc: Raised while the score changes by tapping, dragging across the row, turning the encoder or pressing the arrow keys. Read the new value from the bind key. It fires repeatedly during a drag.
+  commit:
+    doc: Raised once when the operator lifts the finger after touching the row, and after each encoder detent or arrow key press. Use it for actions that should run once, such as saving the score.
+state:
+  v:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The current score as a number from 0 to max. Set it from your own actions to change the row.
+parts:
+  root:
+    doc: The canvas that receives touch and encoder input and holds the drawing of the row.
+  empty:
+    doc: The symbols (or the part of a symbol) that is not reached by the score. Outlined in the filled variant, solid in the tonal variant.
+    defaults: {foreground: border}
+  fill:
+    doc: The reached part of the symbols, in the tone color.
+    defaults: {foreground: "{{tone}}"}
+  fill_off:
+    doc: The reached part of the symbols while the row is disabled.
+    defaults: {foreground: disabled}
+  focus:
+    doc: The frame around the row while it is focused with the encoder or the keyboard.
+    defaults: {foreground: focus}
+a11y:
+  role: slider
+  label_from: label
+  keyboard: Focusable unless readonly or disabled. Left and Right (or the rotary encoder) move the score by one step, a whole symbol or a half with allow_half; Down at 0 stays at 0; Enter does nothing.
+panels:
+  round: Center the row at the widest part of the circle and use at most five symbols at size medium.
+  small: Use size small with five symbols, which is 144 px wide; the encoder alone can reach every score, so the row needs no touch.
+expand:
+  kind: canvas
+  part: root
+  enabled_when: "!({{disabled}}) && !({{readonly}})"
+  layout: {width: "{{= (max - 1) * size_step + size_px}}", height: "{{= size_px + 8}}", shrink: 0}
+  events:
+    press:
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "clamp(ceil(pointer.x / {{size_step}} * ({{allow_half}} == true ? 2 : 1)) / ({{allow_half}} == true ? 2 : 1), 1 / ({{allow_half}} == true ? 2 : 1), {{max}})"}}
+      - {emit: change}
+    drag:
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "clamp(ceil(pointer.x / {{size_step}} * ({{allow_half}} == true ? 2 : 1)) / ({{allow_half}} == true ? 2 : 1), 1 / ({{allow_half}} == true ? 2 : 1), {{max}})"}}
+      - {emit: change}
+    release:
+      - {emit: commit}
+    adjust:
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "clamp((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, 0, {{max}})) + delta / ({{allow_half}} == true ? 2 : 1), 0, {{max}})"}}
+      - {emit: change}
+      - {emit: commit}
+  draw:
+    - kind: repeat
+      count: "{{max}}"
+      var: i
+      items:
+        - kind: group
+          transform: {translate: ["=i * {{size_step}}", 4], scale: "={{size_px}} / 24"}
+          draw:
+            - {kind: path, when: "{{variant}} == 'filled'", d: "{{shape_path}}", stroke: "part:empty", stroke_width: 1.6}
+            - {kind: path, when: "{{variant}} == 'tonal'", d: "{{shape_path}}", color: "part:empty"}
+            - kind: group
+              clip: {x: 0, y: 0, width: "=max(0, 24 * clamp((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, 0, {{max}})) - i, 0, 1))", height: 24}
+              draw:
+                - {kind: path, if: "={{disabled}} == false", d: "{{shape_path}}", color: "part:fill"}
+                - {kind: path, if: "={{disabled}} == true", d: "{{shape_path}}", color: "part:fill_off"}
+    - {kind: rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", stroke: "part:focus", stroke_width: 2}
+example:
+  caption: A plain five star rating, and a large tonal heart rating with half steps that follows a session value and is saved when the finger lifts.
+  minimal:
+    id: print_quality
+    kind: rating
+    label: Print quality
+  complete:
+    id: favourite_level
+    kind: rating
+    label: Favourite level
+    shape: heart
+    variant: tonal
+    tone: error
+    size: large
+    max: 5
+    allow_half: true
+    initial: 3.5
+    bind: favourite_level_score
+    events:
+      commit:
+        - {kind: set_state, scope: session, key: favourite_saved, value: true}

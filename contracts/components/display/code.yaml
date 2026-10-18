@@ -1,0 +1,85 @@
+kind: code
+title: Code
+category: display
+summary: A monospace snippet, inline or as a block, for G-code, file names and configuration values.
+description: >-
+  Code shows machine-oriented text in the monospace face on a quiet background: a G-code line the operator is about
+  to send, a file path, a configuration key with its value. The inline variant fits a word inside a sentence and the
+  block variant shows several lines with padding and horizontal scrolling for long lines. The text is read-only
+  and can be bound to live data, for example the line the machine is currently executing. It is not a text editor
+  and has no syntax highlighting. For plain prose use a label.
+keywords: [monospace, gcode, snippet, preformatted, console line, path, command]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 400
+    doc: The snippet. Bind it to show live text such as the executing G-code line.
+  tone:
+    type: enum
+    default: foreground
+    doc: Theme color token used for the text.
+    values: [foreground, muted, accent, success, warning, error]
+variants:
+  default: inline
+  values:
+    inline:
+      doc: A short snippet with a tight background that sits inside a line. The default.
+    block:
+      doc: A full-width block with padding that scrolls sideways when a line is long.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Caption sized snippet for dense panels.
+      px: 20
+      pad: 4
+      role: micro
+    medium:
+      doc: Body sized snippet. The default.
+      px: 24
+      pad: 6
+      role: mono
+parts:
+  root:
+    doc: The background that holds the snippet.
+    defaults: {background: raised, radius: control, border_width: 0}
+    variants:
+      inline: {background: raised}
+      block: {background: surface, border_color: border, border_width: thin}
+  text:
+    doc: The snippet text in the monospace face.
+    defaults: {foreground: "{{tone}}", text_role: "{{size_role}}"}
+a11y:
+  role: generic
+panels:
+  round: Use the inline variant and keep lines under about 20 characters; a block near the rim is clipped by the circle.
+  small: Use size small and the block variant for a single G-code line, which then scrolls sideways.
+expand:
+  kind: container
+  part: root
+  layout:
+    direction: row
+    align: center
+    min_height: "{{size_px}}"
+    padding: "{{size_pad}}"
+    overflow: scroll
+    shrink: 0
+  children:
+    - kind: text
+      part: text
+      text: "{{text}}"
+example:
+  caption: An inline file name, and a block with a bound G-code line and an accent tone.
+  minimal:
+    id: file_code
+    kind: code
+    text: benchy.gcode
+  complete:
+    id: line_code
+    kind: code
+    variant: block
+    tone: accent
+    bindings:
+      text: 'session.gcode_line ?? "G1 X10 Y10 F3000"'

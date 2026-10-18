@@ -1,0 +1,103 @@
+kind: radio_group
+shots:
+  - id: three_sizes
+    title: The three sizes
+    caption: Small rows fit a dense form, medium is the default touch target, and large rows with bigger circles suit a primary choice on a wide panel.
+    theme: light
+    viewport: {width: 420, height: 380}
+    container: {direction: column, padding: 12, gap: 14}
+    content:
+      - {id: rg_small, kind: radio_group, label: Small choice, size: small, items: [{key: mm, text: Millimeters}, {key: inch, text: Inches}, {key: auto, text: Automatic}], initial: mm, a11y: {label: Small choice}}
+      - {id: rg_medium, kind: radio_group, label: Medium choice, size: medium, items: [{key: mm, text: Millimeters}, {key: inch, text: Inches}, {key: auto, text: Automatic}], initial: mm, a11y: {label: Medium choice}}
+      - {id: rg_large, kind: radio_group, label: Large choice, size: large, items: [{key: mm, text: Millimeters}, {key: inch, text: Inches}, {key: auto, text: Automatic}], initial: mm, a11y: {label: Large choice}}
+  - id: horizontal_tones
+    title: Three short options in a row
+    caption: Horizontal orientation shares the width equally between the options; the disabled Fast option is greyed out, and the success tone colors the selected dot. A heading and a readout show how it sits in a panel.
+    theme: cyberpunk-dark
+    viewport: {width: 400, height: 190}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: speed_heading, kind: label, text: Jog speed, role: label, layout: {shrink: 0}}
+      - id: speed_profile
+        kind: radio_group
+        label: Speed profile
+        orientation: horizontal
+        variant: outlined
+        tone: success
+        size: large
+        spacing: compact
+        initial: normal
+        layout: {shrink: 0, min_height: 70}
+        items:
+          - {key: slow, text: Slow}
+          - {key: normal, text: Normal}
+          - {key: fast, text: Fast, enabled: false}
+        a11y: {label: Speed profile}
+      - {id: speed_feed, kind: key_value, label: Feed rate, value: 1000 mm/min, mono: true, layout: {shrink: 0}, a11y: {label: Feed rate}}
+  - id: filled_warning_state
+    title: Filled circles with a risky choice
+    caption: The filled variant raises its circles, and the warning tone marks a choice that needs care, here an endstop mode that changes homing behaviour.
+    theme: material-dark
+    viewport: {width: 360, height: 300}
+    container: {direction: column, padding: 14, gap: 12}
+    state_defaults:
+      endstop_mode: normally_open
+    content:
+      - id: endstop_mode_group
+        kind: radio_group
+        label: Endstop type
+        variant: filled
+        tone: warning
+        spacing: spacious
+        bind: endstop_mode
+        items:
+          - {key: normally_open, text: Normally open}
+          - {key: normally_closed, text: Normally closed}
+          - {key: optical, text: Optical sensor}
+          - {key: unused, text: Not fitted, enabled: false}
+        a11y: {label: Endstop type}
+  - id: round_panel
+    title: Vertical options on a round panel
+    caption: Five options fit inside the safe square of a round panel at medium size, so the choice stays readable at the rim.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, padding: 0, gap: 0}
+    content:
+      - id: round_speed
+        kind: radio_group
+        label: Speed
+        variant: filled
+        tone: accent
+        size: medium
+        initial: fine
+        items:
+          - {key: fine, text: Fine}
+          - {key: normal, text: Normal}
+          - {key: coarse, text: Coarse}
+          - {key: max, text: Maximum}
+        a11y: {label: Speed}
+  - id: portrait_panel_context
+    title: A choice in a settings panel on a portrait screen
+    caption: The radio group sits between a heading and read-only key and value rows, the way a settings page on a small portrait controller groups its options.
+    theme: light
+    viewport: {width: 320, height: 330}
+    container: {direction: column, padding: 10, gap: 10}
+    content:
+      - kind: panel
+        id: units_panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - {id: units_heading, kind: label, text: Display units, role: label, layout: {shrink: 0}}
+          - id: units_choice
+            kind: radio_group
+            label: Display unit
+            size: medium
+            initial: mm
+            layout: {shrink: 0, min_height: 120}
+            items:
+              - {key: mm, text: Millimeters}
+              - {key: inch, text: Inches}
+              - {key: auto, text: Automatic}
+            a11y: {label: Display unit}
+          - {id: units_feed, kind: key_value, label: Feed rate, value: 1000 mm/min, mono: true, a11y: {label: Feed rate}}
+          - {id: units_range, kind: key_value, label: Range, value: 5.0 mm, layout_mode: stacked, a11y: {label: Range}}

@@ -1,0 +1,119 @@
+kind: sd_status
+title: SD card status
+category: machine
+summary: A lamp, word and usage line that show whether the SD card is ready, busy, missing or failed.
+description: >-
+  An SD card status shows the state of the card that holds the machine's files: a green lamp with Ready, an amber
+  lamp with Busy while the card is being read or written, a red lamp with Missing or Error, and a hollow ring with
+  Unknown when nothing is reported. A second line shows how full the card is when you bind used, as a percentage; a
+  card that is more than 90 percent full turns the line to the warning color. Card defaults to the
+  machine snapshot's card flag (machine.sd_present: present shows Ready, absent shows Missing); bind it to your own
+  value to show Busy or Error. The widget only reads and never
+  mounts or ejects anything. Use a job list to pick a file.
+keywords: [sd, sd card, storage, card, memory, files, ready, missing, status]
+props:
+  label:
+    type: text
+    default: SD card
+    max_length: 20
+    doc: Name shown next to the lamp. Also the accessible name of the indicator.
+  card:
+    type: string
+    bindable: true
+    doc: Card state, one of ready, busy, missing or error. While it is not bound the machine's card flag (machine.sd_present) is used, with present as ready and absent as missing; with neither the lamp is a hollow ring and the word reads Unknown.
+  used:
+    type: number
+    bindable: true
+    doc: Share of the card that is used, from 0 to 100. Leave it out to hide the usage line.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: A 14 px lamp and caption text for dense panels.
+      px: 14
+      role: caption
+    medium:
+      doc: An 18 px lamp and label text. The default.
+      px: 18
+      role: label
+parts:
+  root:
+    doc: The column that holds the indicator row and the detail line.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  row:
+    doc: The row with the lamp, the name and the status text.
+  lamp:
+    doc: The canvas that draws the lamp.
+  lamp_ok:
+    doc: The filled lamp when everything is fine.
+    defaults: {foreground: success}
+  lamp_warn:
+    doc: The filled lamp when attention is needed.
+    defaults: {foreground: warning}
+  lamp_bad:
+    doc: The filled lamp when something is wrong.
+    defaults: {foreground: error}
+  lamp_unknown:
+    doc: The hollow ring when the state is not known, so a missing report is never shown as fine.
+    defaults: {foreground: muted}
+  title:
+    doc: The name of the indicator.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  status:
+    doc: The status text next to the name.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  detail:
+    doc: The second line with the extra detail; it is hidden while it is empty.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: status
+  label_from: label
+panels:
+  round: Use size small; the lamp and text stay on one row inside the safe square.
+  small: Use size small and drop the detail line when the title is long.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 4, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: row
+      layout: {direction: row, align: center, gap: 8}
+      children:
+        - kind: canvas
+          part: lamp
+          a11y: {label: Indicator lamp}
+          layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+          draw:
+            - {kind: circle, if: "=((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) == 'ok'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_ok"}
+            - {kind: circle, if: "=((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) == 'warn'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_warn"}
+            - {kind: circle, if: "=((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) == 'bad'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_bad"}
+            - {kind: ring, if: "=((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) != 'ok' && ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) != 'warn' && ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) != 'bad'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", thickness: 2, color: "part:lamp_unknown"}
+        - kind: text
+          part: title
+          text: "{{label}}"
+          layout: {grow: 1, basis: 0}
+        - kind: text
+          part: status
+          text: "--"
+          bindings:
+            text: "(((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'Ready' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy' ? 'Busy' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' ? 'Missing' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error' ? 'Error' : 'Unknown')))"
+    - kind: text
+      part: detail
+      text: ""
+      bindings:
+        text: "(({{used}}) == null) ? '' : concat(fmt(clamp({{used}}, 0, 100), 0), '% used')"
+        visible: "((({{used}}) == null) ? '' : concat(fmt(clamp({{used}}, 0, 100), 0), '% used')) != ''"
+example:
+  caption: A card indicator with no data, and a small one with a usage line.
+  minimal:
+    id: card
+    kind: sd_status
+  complete:
+    id: sd
+    kind: sd_status
+    label: SD
+    size: small
+    bindings:
+      card: "session.card ?? 'ready'"
+      used: "session.card_used ?? 37"

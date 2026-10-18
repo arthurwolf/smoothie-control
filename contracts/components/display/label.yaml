@@ -1,0 +1,72 @@
+kind: label
+title: Label
+category: display
+summary: A line of themed text with an optional leading icon.
+description: >-
+  A label is the everyday way to show a piece of text with a role and a tone, such as a caption in muted gray or a
+  status word in the warning color. It adds the pieces a bare text node lacks: a closed set of roles and tones
+  taken from the theme, and an optional icon placed before the text. Use a value node for numbers that need unit
+  formatting and a button for anything the operator can activate.
+keywords: [text, caption, heading, status text, icon label]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 120
+    doc: The text to show. Bind it to display live machine data.
+  icon:
+    type: icon
+    doc: Optional icon asset placed before the text, for example icons/alert-triangle.png. It takes the tone color.
+  role:
+    type: enum
+    default: body
+    doc: Theme text role that selects font size and weight.
+    values: [body, title, section, label, caption, mono, metric]
+  tone:
+    type: enum
+    default: foreground
+    doc: Theme color token used for the text and the icon.
+    values: [foreground, muted, accent, success, warning, error]
+parts:
+  root:
+    doc: Row that holds the icon and the text.
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: "{{tone}}"}
+  text:
+    doc: The text itself.
+    defaults: {foreground: "{{tone}}", text_role: "{{role}}"}
+a11y:
+  role: generic
+panels:
+  round: Center short labels; long labels near the circle edge are clipped, so keep them under about 14 characters there.
+  small: Use role caption or label on small panels; section and title roles take a large share of the screen.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, gap: 6}
+  children:
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: 18, height: 18, shrink: 0}
+    - kind: text
+      part: text
+      text: "{{text}}"
+      layout: {grow: 1, basis: 0}
+example:
+  caption: A plain label and a warning label with an icon and a live text binding.
+  minimal:
+    id: status_line
+    kind: label
+    text: Ready
+  complete:
+    id: chamber_warning
+    kind: label
+    icon: icons/alert-triangle.png
+    role: label
+    tone: warning
+    bindings:
+      text: 'unit(session.chamber_temp ?? 0, "°C chamber", 0)'

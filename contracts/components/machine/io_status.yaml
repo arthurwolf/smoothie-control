@@ -1,0 +1,184 @@
+kind: io_status
+title: I/O status
+category: machine
+summary: A grid of up to eight named lamps that show whether inputs and outputs of the machine are on, off or unknown.
+description: >-
+  An I/O status shows a handful of digital inputs or outputs at a glance: a door switch, a vacuum pump, a probe, a
+  coolant valve, an air assist. Each channel is a lamp with a name; a lit lamp means on, an empty lamp means off and a
+  hollow ring means the value is not known, so a missing report is never shown as off. Name the channels you use with
+  label_1 to label_8 and bind on_1 to on_8 to their values, for example machine.outputs.vacuum.value; channels without
+  a name are not drawn. The first four channels fill the left column and the next four the right one. The widget only
+  reads and never switches anything; use a coolant control or a fan control to switch outputs. Use an endstop status for
+  limit switches.
+keywords: [io, input, output, digital, gpio, lamp, indicator, pin, relay, status, channels]
+props:
+  label:
+    type: text
+    default: I/O
+    max_length: 20
+    doc: Title shown above the lamps. Also the accessible name of the panel.
+  label_1:
+    type: string
+    max_length: 12
+    doc: Name of channel 1, for example Door or Vacuum. Leave it out to hide the channel.
+  on_1:
+    type: boolean
+    bindable: true
+    doc: Whether channel 1 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+  label_2:
+    type: string
+    max_length: 12
+    doc: Name of channel 2, for example Door or Vacuum. Leave it out to hide the channel.
+  on_2:
+    type: boolean
+    bindable: true
+    doc: Whether channel 2 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+  label_3:
+    type: string
+    max_length: 12
+    doc: Name of channel 3, for example Door or Vacuum. Leave it out to hide the channel.
+  on_3:
+    type: boolean
+    bindable: true
+    doc: Whether channel 3 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+  label_4:
+    type: string
+    max_length: 12
+    doc: Name of channel 4, for example Door or Vacuum. Leave it out to hide the channel.
+  on_4:
+    type: boolean
+    bindable: true
+    doc: Whether channel 4 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+  label_5:
+    type: string
+    max_length: 12
+    doc: Name of channel 5, for example Door or Vacuum. Leave it out to hide the channel.
+  on_5:
+    type: boolean
+    bindable: true
+    doc: Whether channel 5 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+  label_6:
+    type: string
+    max_length: 12
+    doc: Name of channel 6, for example Door or Vacuum. Leave it out to hide the channel.
+  on_6:
+    type: boolean
+    bindable: true
+    doc: Whether channel 6 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+  label_7:
+    type: string
+    max_length: 12
+    doc: Name of channel 7, for example Door or Vacuum. Leave it out to hide the channel.
+  on_7:
+    type: boolean
+    bindable: true
+    doc: Whether channel 7 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+  label_8:
+    type: string
+    max_length: 12
+    doc: Name of channel 8, for example Door or Vacuum. Leave it out to hide the channel.
+  on_8:
+    type: boolean
+    bindable: true
+    doc: Whether channel 8 is on. True shows a lit lamp, false an empty lamp and, while it is not bound, a hollow ring.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 20 px rows with caption text.
+      px: 20
+      h: 80
+      role: caption
+    medium:
+      doc: 26 px rows with label text. The default.
+      px: 26
+      h: 104
+      role: label
+parts:
+  root:
+    doc: The column that holds the title and the lamp grid.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  grid:
+    doc: The canvas that draws the lamps and their names.
+  lamp_on:
+    doc: The filled lamp of a channel that is on.
+    defaults: {foreground: success}
+  lamp_off:
+    doc: The lamp of a channel that is off.
+    defaults: {foreground: border}
+  lamp_unknown:
+    doc: The hollow ring of a channel whose value is not known.
+    defaults: {foreground: muted}
+  name:
+    doc: The channel names next to the lamps.
+    defaults: {foreground: foreground}
+a11y:
+  role: group
+  label_from: label
+panels:
+  round: Use size small and at most four channels so the left column fits the safe square.
+  small: Use size small; four channels use one column and leave the right half free.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: text
+      part: title
+      text: "{{label}}"
+    - kind: canvas
+      part: grid
+      a11y: {label: Channel states}
+      layout: {height: "{{size_h}}", shrink: 0}
+      draw:
+            - {kind: circle, when: "{{label_1}} != unset", if: "=({{on_1}}) == true", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_on"}
+            - {kind: circle, when: "{{label_1}} != unset", if: "=({{on_1}}) == false", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_off"}
+            - {kind: ring, when: "{{label_1}} != unset", if: "=({{on_1}}) != true && ({{on_1}}) != false", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", thickness: 2, color: "part:lamp_unknown"}
+            - {kind: text, when: "{{label_1}} != unset", x: "=w * 0 / 2 + {{size_px}} / 2 + {{size_px}} * 0.6", y: "=0 * {{size_px}} + {{size_px}} / 2", text: "{{label_1}}", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:name"}
+            - {kind: circle, when: "{{label_2}} != unset", if: "=({{on_2}}) == true", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_on"}
+            - {kind: circle, when: "{{label_2}} != unset", if: "=({{on_2}}) == false", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_off"}
+            - {kind: ring, when: "{{label_2}} != unset", if: "=({{on_2}}) != true && ({{on_2}}) != false", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", thickness: 2, color: "part:lamp_unknown"}
+            - {kind: text, when: "{{label_2}} != unset", x: "=w * 0 / 2 + {{size_px}} / 2 + {{size_px}} * 0.6", y: "=1 * {{size_px}} + {{size_px}} / 2", text: "{{label_2}}", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:name"}
+            - {kind: circle, when: "{{label_3}} != unset", if: "=({{on_3}}) == true", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=2 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_on"}
+            - {kind: circle, when: "{{label_3}} != unset", if: "=({{on_3}}) == false", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=2 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_off"}
+            - {kind: ring, when: "{{label_3}} != unset", if: "=({{on_3}}) != true && ({{on_3}}) != false", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=2 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", thickness: 2, color: "part:lamp_unknown"}
+            - {kind: text, when: "{{label_3}} != unset", x: "=w * 0 / 2 + {{size_px}} / 2 + {{size_px}} * 0.6", y: "=2 * {{size_px}} + {{size_px}} / 2", text: "{{label_3}}", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:name"}
+            - {kind: circle, when: "{{label_4}} != unset", if: "=({{on_4}}) == true", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=3 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_on"}
+            - {kind: circle, when: "{{label_4}} != unset", if: "=({{on_4}}) == false", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=3 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_off"}
+            - {kind: ring, when: "{{label_4}} != unset", if: "=({{on_4}}) != true && ({{on_4}}) != false", x: "=w * 0 / 2 + {{size_px}} / 2", y: "=3 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", thickness: 2, color: "part:lamp_unknown"}
+            - {kind: text, when: "{{label_4}} != unset", x: "=w * 0 / 2 + {{size_px}} / 2 + {{size_px}} * 0.6", y: "=3 * {{size_px}} + {{size_px}} / 2", text: "{{label_4}}", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:name"}
+            - {kind: circle, when: "{{label_5}} != unset", if: "=({{on_5}}) == true", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_on"}
+            - {kind: circle, when: "{{label_5}} != unset", if: "=({{on_5}}) == false", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_off"}
+            - {kind: ring, when: "{{label_5}} != unset", if: "=({{on_5}}) != true && ({{on_5}}) != false", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", thickness: 2, color: "part:lamp_unknown"}
+            - {kind: text, when: "{{label_5}} != unset", x: "=w * 1 / 2 + {{size_px}} / 2 + {{size_px}} * 0.6", y: "=0 * {{size_px}} + {{size_px}} / 2", text: "{{label_5}}", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:name"}
+            - {kind: circle, when: "{{label_6}} != unset", if: "=({{on_6}}) == true", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_on"}
+            - {kind: circle, when: "{{label_6}} != unset", if: "=({{on_6}}) == false", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_off"}
+            - {kind: ring, when: "{{label_6}} != unset", if: "=({{on_6}}) != true && ({{on_6}}) != false", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", thickness: 2, color: "part:lamp_unknown"}
+            - {kind: text, when: "{{label_6}} != unset", x: "=w * 1 / 2 + {{size_px}} / 2 + {{size_px}} * 0.6", y: "=1 * {{size_px}} + {{size_px}} / 2", text: "{{label_6}}", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:name"}
+            - {kind: circle, when: "{{label_7}} != unset", if: "=({{on_7}}) == true", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=2 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_on"}
+            - {kind: circle, when: "{{label_7}} != unset", if: "=({{on_7}}) == false", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=2 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_off"}
+            - {kind: ring, when: "{{label_7}} != unset", if: "=({{on_7}}) != true && ({{on_7}}) != false", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=2 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", thickness: 2, color: "part:lamp_unknown"}
+            - {kind: text, when: "{{label_7}} != unset", x: "=w * 1 / 2 + {{size_px}} / 2 + {{size_px}} * 0.6", y: "=2 * {{size_px}} + {{size_px}} / 2", text: "{{label_7}}", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:name"}
+            - {kind: circle, when: "{{label_8}} != unset", if: "=({{on_8}}) == true", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=3 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_on"}
+            - {kind: circle, when: "{{label_8}} != unset", if: "=({{on_8}}) == false", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=3 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", color: "part:lamp_off"}
+            - {kind: ring, when: "{{label_8}} != unset", if: "=({{on_8}}) != true && ({{on_8}}) != false", x: "=w * 1 / 2 + {{size_px}} / 2", y: "=3 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.3", thickness: 2, color: "part:lamp_unknown"}
+            - {kind: text, when: "{{label_8}} != unset", x: "=w * 1 / 2 + {{size_px}} / 2 + {{size_px}} * 0.6", y: "=3 * {{size_px}} + {{size_px}} / 2", text: "{{label_8}}", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:name"}
+example:
+  caption: An empty I/O panel, and a small one with three named channels bound to session values.
+  minimal:
+    id: io
+    kind: io_status
+  complete:
+    id: shop_io
+    kind: io_status
+    label: Shop
+    size: small
+    label_1: Door
+    label_2: Vacuum
+    label_3: Probe
+    bindings:
+      on_1: "session.door_closed ?? true"
+      on_2: "session.vacuum ?? false"

@@ -1,0 +1,74 @@
+kind: slide_to_confirm
+shots:
+  - id: resting_light
+    title: Resting state before the slide
+    caption: The handle sits at the left end of the warning track; nothing runs until the operator slides it to the end and taps Confirm.
+    theme: light
+    viewport: {width: 420, height: 200}
+    content:
+      - {id: spindle_hint, kind: label, text: Spindle is off, layout: {shrink: 0}}
+      - {id: start_spindle, kind: slide_to_confirm, label: Slide to start spindle, confirm_label: Start, cancel_label: Cancel, tone: warning, a11y: {label: Slide to start spindle}}
+  - id: armed_cyberpunk
+    title: Armed and waiting for Confirm
+    caption: Once the handle reached the end, the track gives way to Cancel and Confirm keys; the bind key is true while they are shown, which is when the machine action is allowed.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 240}
+    state_defaults:
+      run_armed: true
+    content:
+      - {id: run_hint, kind: label, text: Program ready, layout: {shrink: 0}}
+      - {id: run_program, kind: slide_to_confirm, label: Slide to run program, confirm_label: Run, cancel_label: Disarm, tone: error, bind: run_armed, a11y: {label: Slide to run program}}
+  - id: outlined_round_material
+    title: Outlined large control on a round panel
+    caption: The outlined track keeps a thin frame at large size, and on a round display the handle and label remain on the chord of the circle.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: home_slide, kind: slide_to_confirm, label: Slide to home, confirm_label: Home, cancel_label: Stop, variant: outlined, size: large, tone: success, a11y: {label: Slide to home all axes}}
+  - id: disabled_portrait_blueprint
+    title: Locked until the machine is idle
+    caption: The control is greyed out and ignores touch because its disabled binding is true; the note above explains which condition unlocks it.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 360}
+    content:
+      - {id: lock_note, kind: label, text: Unlocks when the machine is connected and idle, layout: {shrink: 0}}
+      - {id: locked_slide, kind: slide_to_confirm, label: Slide to start job, confirm_label: Start, size: medium, tone: warning, bindings: {disabled: "true"}, a11y: {label: Slide to start job}}
+  - id: spindle_card_context
+    title: Slide control inside a spindle card
+    caption: The card groups a heading, a key value, a switch and the guarded start control, so the operator reads the state before sliding.
+    theme: material-dark
+    viewport: {width: 460, height: 360}
+    content:
+      - id: spindle_panel
+        kind: card
+        title: Spindle
+        subtitle: Guarded start
+        variant: outlined
+        padding: medium
+        children:
+          - {id: spindle_speed_row, kind: key_value, label: Speed, value: 12000 rpm, mono: true, a11y: {label: Speed}}
+          - {id: coolant_switch, kind: switch, label: Coolant with spindle}
+          - {id: spindle_slide, kind: slide_to_confirm, label: Slide to start, confirm_label: Start, cancel_label: Back, size: small, tone: warning, a11y: {label: Slide to start spindle}}
+    after:
+      - {focus: spindle_slide}
+      - {adjust: 10}
+  - id: job_toolbar_context
+    title: Armed run control under a job toolbar
+    caption: After ten steps of the encoder the handle reaches the end and the keys replace the track, while the toolbar buttons and progress bar above stay usable.
+    theme: blueprint-dark
+    viewport: {width: 480, height: 300}
+    content:
+      - id: job_heading
+        kind: heading
+        text: Job 3 of 5
+      - id: job_toolbar
+        kind: container
+        layout: {direction: row, gap: 8, shrink: 0}
+        children:
+          - {id: pause_btn, kind: button, text: Pause, events: {activate: []}}
+          - {id: stop_btn, kind: button, text: Stop, events: {activate: []}}
+      - {id: job_bar, kind: progress, value: 0.42, layout: {shrink: 0}}
+      - {id: next_job_slide, kind: slide_to_confirm, label: Slide to run next, confirm_label: Run, cancel_label: Cancel, variant: outlined, tone: accent, a11y: {label: Slide to run next job}}
+    after:
+      - {focus: next_job_slide}
+      - {adjust: 10}

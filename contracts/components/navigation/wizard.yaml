@@ -1,0 +1,330 @@
+kind: wizard
+title: Wizard
+category: navigation
+summary: A guided multi-step flow with a step line, the content of the current step and back, next and finish buttons.
+description: >-
+  A wizard leads the operator through a fixed sequence of steps, for example Heat, Home, Probe and Print when setting
+  up a job. A line of numbered circles at the top shows the position, the content of the current step fills the middle
+  and a button row at the bottom moves one step back or forward. Put the content of each step into the slots step_1,
+  step_2 and so on; only the slot of the current step is shown. The next button becomes a finish button on the last
+  step, and the back button is greyed out on the first. Each button raises its event (back, next, finish) after the
+  position changed, where you attach your own actions such as sending a command or leaving the screen. The position is
+  a zero-based number in a state key, so other nodes can read it or jump to a step with a set_state action. For free
+  jumping between steps use a stepper; for views that are not a sequence use tabs.
+keywords: [guided flow, setup assistant, multi step, steps, next back, procedure, onboarding, calibration, wizard]
+props:
+  labels:
+    type: list<string>
+    required: true
+    max_items: 8
+    doc: One short name per step, in order. The names seed the labels state key once; the number of names is the number of steps.
+  labels_key:
+    type: state_key
+    doc: State key that holds the list of step names, for names that change at run time. Leave it out to use the fixed names from labels.
+  select_key:
+    type: state_key
+    doc: State key that stores the zero-based number of the current step. Name it to read the position or to jump from other nodes; the default is generated from the id.
+  initial:
+    type: integer
+    default: 0
+    min: 0
+    max: 7
+    doc: Zero-based number of the step that is current before any button is pressed. It also covers a named select_key that has no value yet.
+  failed:
+    type: boolean
+    default: false
+    doc: Whether the current step is shown as failed, in the error color with an exclamation mark. Bindable to a state value; use it when an action of the step reports an error.
+  show_numbers:
+    type: boolean
+    default: true
+    doc: Whether current and upcoming steps carry their number inside the circle.
+  show_labels:
+    type: boolean
+    default: true
+    doc: Whether the step names are printed under the circles. Turn it off on 320 px panels with more than four steps.
+  show_buttons:
+    type: boolean
+    default: true
+    doc: Whether the built-in back, next and finish buttons are shown. Turn it off when your own buttons move the position through select_key.
+  back_text:
+    type: text
+    default: Back
+    max_length: 16
+    doc: Label of the back button.
+  next_text:
+    type: text
+    default: Next
+    max_length: 16
+    doc: Label of the next button.
+  finish_text:
+    type: text
+    default: Finish
+    max_length: 16
+    doc: Label of the finish button on the last step.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Done steps are solid circles with a contrasting check mark. The default.
+      fill: 1
+    tonal:
+      doc: Done steps are outlined circles with a faint tint and an accent colored check; calmer on dark themes.
+      fill: 0.2
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Circles of 18 px diameter with the micro number; for crowded small panels.
+      px: 18
+      r: 9
+      role: micro
+      button_role: tiny_button
+      button_px: 32
+    medium:
+      doc: Circles of 24 px diameter; the default.
+      px: 24
+      r: 12
+      role: tiny_title
+      button_role: button
+      button_px: 40
+    large:
+      doc: Circles of 30 px diameter for desktop sizes and gloved use.
+      px: 30
+      r: 15
+      role: label
+      button_role: button
+      button_px: 48
+slots:
+  step_1:
+    doc: Content of the first step, shown while that step is current. Fill step_1 first.
+    max_items: 12
+  step_2:
+    doc: Content of the second step.
+    max_items: 12
+  step_3:
+    doc: Content of the third step.
+    max_items: 12
+  step_4:
+    doc: Content of the fourth step.
+    max_items: 12
+  step_5:
+    doc: Content of the fifth step.
+    max_items: 12
+  step_6:
+    doc: Content of the sixth step.
+    max_items: 12
+  step_7:
+    doc: Content of the seventh step.
+    max_items: 12
+  step_8:
+    doc: Content of the eighth step.
+    max_items: 12
+events:
+  back:
+    doc: Raised after the back button moved the wizard one step back. Read the new position from select_key.
+  next:
+    doc: Raised after the next button moved the wizard one step forward. Read the new position from select_key; use it to validate or send the settings of the step that was just left.
+  finish:
+    doc: Raised when the finish button on the last step is pressed. The position stays on the last step; attach the action that completes the flow, such as starting the job or navigating away.
+state:
+  current:
+    scope: screen
+    key: "{{select_key|auto}}"
+    default: "{{initial}}"
+    doc: Zero-based number of the current step. The key is seeded with initial, also when you name select_key yourself; a value in your screen's state_defaults wins.
+  names:
+    scope: screen
+    key: "{{labels_key|auto}}"
+    default: "{{labels}}"
+    doc: The list of step names. Write it only when the names change at run time.
+parts:
+  root:
+    doc: The column that holds the step line, the step content and the button row.
+  drawing:
+    doc: The canvas that draws the circles, the lines and the names.
+  panels:
+    doc: The box that holds the content of all steps.
+  panel:
+    doc: The content of one step; it is visible only while that step is current.
+  buttons:
+    doc: The row with the back button on the left and the next or finish button on the right.
+  back:
+    doc: The button that goes to the previous step; it is greyed out on the first step.
+    defaults: {foreground: foreground, background: surface_variant, text_role: "{{size_button_role}}", radius: control}
+  next:
+    doc: The button that goes to the next step.
+    defaults: {foreground: on_accent, background: accent, text_role: "{{size_button_role}}", radius: control}
+  finish:
+    doc: The button that replaces next on the last step and ends the wizard.
+    defaults: {foreground: on_accent, background: success, text_role: "{{size_button_role}}", radius: control}
+  track:
+    doc: The line between a step and its next step while the next step is not reached.
+    defaults: {foreground: border}
+  progress:
+    doc: The line between two steps that are both reached.
+    defaults: {foreground: accent}
+  done:
+    doc: The circle of a finished step.
+    defaults: {foreground: accent}
+  check:
+    doc: The check mark inside a finished step.
+    defaults: {foreground: on_accent}
+    variants:
+      tonal: {foreground: accent}
+  active:
+    doc: The ring and dot of the current step.
+    defaults: {foreground: accent}
+  failed:
+    doc: The ring and exclamation mark of the current step when failed is on.
+    defaults: {foreground: error}
+  pending:
+    doc: The outline of a step that is not reached yet.
+    defaults: {foreground: border}
+  number:
+    doc: The step number inside an active or pending circle.
+    defaults: {foreground: foreground}
+  label:
+    doc: The name of a step other than the current one.
+    defaults: {foreground: muted}
+  label_active:
+    doc: The name of the current step.
+    defaults: {foreground: foreground}
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 8, align: stretch, width: {percent: 100}}
+  children:
+    - kind: canvas
+      part: drawing
+      layout: {width: {percent: 100}, height: 56, shrink: 0}
+      draw:
+        - kind: repeat
+          count: "=max(clamp(len({{state.names}}), 0, 8) - 1, 0)"
+          var: i
+          items:
+            - {kind: line, if: "=i < {{state.current}}", points: [{x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))"}, {x: "=(true ? w * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0, 8)))"}], width: 3, cap: round, color: "part:progress"}
+        - kind: repeat
+          count: "=max(clamp(len({{state.names}}), 0, 8) - 1, 0)"
+          var: i
+          items:
+            - {kind: line, if: "=i >= {{state.current}}", points: [{x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))"}, {x: "=(true ? w * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0, 8)))"}], width: 3, cap: round, color: "part:track"}
+        - kind: repeat
+          count: "=clamp(len({{state.names}}), 0, 8)"
+          var: i
+          items:
+            - {kind: circle, if: "=i < {{state.current}}", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))", radius: "={{size_r}}", fill: "part:done", stroke: none, opacity: "{{variant_fill}}"}
+            - {kind: circle, if: "=i < {{state.current}}", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))", radius: "=max(0, {{size_r}} - 1)", fill: none, stroke: "part:done", stroke_width: 2}
+            - {kind: polyline, if: "=i < {{state.current}}", points: [{x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4) - {{size_r}} * 0.4", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))"}, {x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4) - {{size_r}} * 0.1", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) + {{size_r}} * 0.3"}, {x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4) + {{size_r}} * 0.45", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) - {{size_r}} * 0.3"}], width: 2, cap: round, join: round, color: "part:check"}
+            - {kind: circle, if: "=i == {{state.current}} && !({{failed}})", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))", radius: "={{size_r}}", fill: "part:active", stroke: none, opacity: 0.2}
+            - {kind: circle, if: "=i == {{state.current}} && !({{failed}})", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))", radius: "=max(0, {{size_r}} - 1)", fill: none, stroke: "part:active", stroke_width: 2.5}
+            - {kind: circle, when: "{{show_numbers}} == false", if: "=i == {{state.current}} && !({{failed}})", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))", radius: "={{size_r}} * 0.35", fill: "part:active", stroke: none}
+            - {kind: circle, if: "=i == {{state.current}} && ({{failed}})", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))", radius: "={{size_r}}", fill: "part:failed", stroke: none, opacity: 0.2}
+            - {kind: circle, if: "=i == {{state.current}} && ({{failed}})", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))", radius: "=max(0, {{size_r}} - 1)", fill: none, stroke: "part:failed", stroke_width: 2.5}
+            - {kind: line, if: "=i == {{state.current}} && ({{failed}})", points: [{x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) - {{size_r}} * 0.4"}, {x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) + {{size_r}} * 0.1"}], width: 2.5, cap: round, color: "part:failed"}
+            - {kind: circle, if: "=i == {{state.current}} && ({{failed}})", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) + {{size_r}} * 0.45", radius: 1.5, fill: "part:failed", stroke: none}
+            - {kind: circle, if: "=i > {{state.current}}", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))", radius: "=max(0, {{size_r}} - 1)", fill: none, stroke: "part:pending", stroke_width: 2}
+        - kind: repeat
+          count: "=clamp(len({{state.names}}), 0, 8)"
+          var: i
+          items:
+            - {kind: text, when: "{{show_numbers}} == true", if: "=i >= {{state.current}} && !(i == {{state.current}} && ({{failed}}))", x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)", y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))", text: "=fmt(i + 1)", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:number"}
+        - kind: repeat
+          when: "{{show_labels}} == true"
+          count: "=clamp(len({{state.names}}), 0, 8)"
+          var: i
+          items:
+            - {kind: text, if: "=i != {{state.current}}", x: "=w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))", y: "={{size_r}} * 2 + 10", text: "=at({{state.names}}, i) ?? ''", text_role: micro, anchor: middle, baseline: top, color: "part:label"}
+            - {kind: text, if: "=i == {{state.current}}", x: "=w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))", y: "={{size_r}} * 2 + 10", text: "=at({{state.names}}, i) ?? ''", text_role: micro, anchor: middle, baseline: top, color: "part:label_active"}
+    - kind: container
+      part: panels
+      if: "{{slots.step_1.count}} > 0"
+      layout: {direction: column, gap: 6, align: stretch, grow: 1, shrink: 1, min_height: 0, overflow: scroll}
+      children:
+        - kind: container
+          part: panel
+          for: {each: labels, as: step}
+          layout: {direction: column, gap: 6, align: stretch, shrink: 0}
+          bindings:
+            visible: "{{state.current}} == {{step.index}}"
+          children:
+            - {slot: step_1, if: "{{step.index}} == 0"}
+            - {slot: step_2, if: "{{step.index}} == 1"}
+            - {slot: step_3, if: "{{step.index}} == 2"}
+            - {slot: step_4, if: "{{step.index}} == 3"}
+            - {slot: step_5, if: "{{step.index}} == 4"}
+            - {slot: step_6, if: "{{step.index}} == 5"}
+            - {slot: step_7, if: "{{step.index}} == 6"}
+            - {slot: step_8, if: "{{step.index}} == 7"}
+    - kind: container
+      part: buttons
+      if: "{{show_buttons}} == true"
+      layout: {direction: row, justify: space_between, align: center, gap: 8, height: "{{size_button_px}}", shrink: 0}
+      children:
+        - kind: button
+          part: back
+          text: "{{back_text}}"
+          layout: {grow: 1, basis: 0, max_width: 140, height: "{{size_button_px}}"}
+          bindings:
+            enabled: "{{state.current}} > 0"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.current.scope}}", key: "{{state.current.key}}", value: {expr: "max({{state.current}} - 1, 0)"}}
+              - {emit: back}
+        - kind: button
+          part: next
+          text: "{{next_text}}"
+          layout: {grow: 1, basis: 0, max_width: 140, height: "{{size_button_px}}"}
+          bindings:
+            visible: "{{state.current}} < len({{state.names}}) - 1"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.current.scope}}", key: "{{state.current.key}}", value: {expr: "min({{state.current}} + 1, len({{state.names}}) - 1)"}}
+              - {emit: next}
+        - kind: button
+          part: finish
+          text: "{{finish_text}}"
+          layout: {grow: 1, basis: 0, max_width: 140, height: "{{size_button_px}}"}
+          bindings:
+            visible: "{{state.current}} >= len({{state.names}}) - 1"
+          events:
+            activate:
+              - {emit: finish}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Left and Right move between the back and next buttons; Enter or Select presses the focused button.
+panels:
+  round: Use at most four steps with show_labels on; keep the step content inside the safe square and short enough that the buttons stay clear of the bottom rim.
+  small: Use size small, at most four steps and one to three short lines of content per step.
+example:
+  caption: A minimal three-step flow without content, and a four-step job setup with content in each step and an action on finish.
+  minimal:
+    id: flow
+    kind: wizard
+    labels: [One, Two, Three]
+    a11y: {label: Setup assistant}
+  complete:
+    id: job_wizard
+    kind: wizard
+    variant: tonal
+    size: medium
+    labels: [Heat, Home, Probe, Print]
+    select_key: job_wizard_step
+    initial: 0
+    back_text: Back
+    next_text: Next
+    finish_text: Start
+    events:
+      next:
+        - {kind: set_state, scope: session, key: wizard_last, value: next}
+      finish:
+        - {kind: set_state, scope: session, key: wizard_last, value: finish}
+    a11y: {label: Job setup assistant}
+    step_1:
+      - {id: job_wizard_s1, kind: label, text: Heat the bed and hotend}
+    step_2:
+      - {id: job_wizard_s2, kind: label, text: Home all axes}
+    step_3:
+      - {id: job_wizard_s3, kind: label, text: Probe the bed}
+    step_4:
+      - {id: job_wizard_s4, kind: label, text: Ready to print}

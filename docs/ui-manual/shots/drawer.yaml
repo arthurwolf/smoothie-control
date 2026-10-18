@@ -1,0 +1,40 @@
+kind: drawer
+shots:
+  - id: opened_from_button
+    title: Opened from a button on the screen
+    caption: The drawer is closed at first; the Quick settings button sets its open key, so the panel slides in from the left over a dimmed scrim.
+    theme: light
+    viewport: {width: 420, height: 300}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: quick_button, kind: button, text: Quick settings, layout: {height: 48}, a11y: {label: Open quick settings}, events: {activate: [{kind: set_state, scope: screen, key: quick_open, value: true}]}}
+      - {id: quick, kind: drawer, title: Quick settings, open_key: quick_open, size: medium, children: [{id: quick_light, kind: label, text: Light on}, {id: quick_fan, kind: label, text: Fan 50 %}]}
+    after:
+      - {tap: quick_button}
+      - {wait_ms: 300}
+  - id: right_outlined
+    title: Right edge, outlined and small
+    caption: The small outlined drawer hugs the right edge and leaves the scrim tap off, so only its close button dismisses it.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260}
+    content:
+      - {id: axis_drawer, kind: drawer, title: Axis limits, open: true, side: right, size: small, variant: outlined, dismiss_on_scrim: false, children: [{id: axis_x, kind: label, text: X max 300 mm}, {id: axis_y, kind: label, text: Y max 200 mm}, {id: axis_z, kind: label, text: Z max 80 mm}]}
+  - id: round_tonal
+    title: Tonal drawer on a round panel
+    caption: On a round display the tonal panel keeps its title inside the circle, with the content scrolling when it is taller than the space.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: round_drawer, kind: drawer, title: Probe, open: true, variant: tonal, size: medium, children: [{id: probe_z, kind: label, text: Z offset 0.12 mm}, {id: probe_last, kind: label, text: Last probe 14:02}]}
+  - id: settings_in_panel
+    title: Settings drawer over a live screen
+    caption: On a tall panel the drawer opens from a Settings button placed under the spindle readout, and its large size fills most of the width.
+    theme: material-dark
+    viewport: {width: 320, height: 520}
+    content:
+      - {id: spindle_readout, kind: label, text: Spindle 12000 rpm}
+      - {id: settings_button, kind: button, text: Settings, layout: {height: 48}, a11y: {label: Open settings}, events: {activate: [{kind: set_state, scope: screen, key: settings_open, value: true}]}}
+      - {id: settings_drawer, kind: drawer, title: Settings, open_key: settings_open, side: left, size: large, variant: filled, children: [{id: set_units, kind: label, text: Units mm}, {id: set_feed, kind: label, text: Feed limit 3000 mm/min}, {id: set_sound, kind: label, text: Sound on}]}
+    after:
+      - {tap: settings_button}
+      - {wait_ms: 300}

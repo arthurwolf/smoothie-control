@@ -1,0 +1,123 @@
+kind: time_remaining
+title: Time remaining
+category: machine
+summary: A countdown of the time left in a job, written as hours, minutes and seconds or as short words.
+description: >-
+  A time remaining shows how long the running job still needs, the most looked-at number of a 3D printer or laser
+  panel. Give remaining in seconds and the widget writes it as 1:05:09 (clock style) or as 1h 5m (words style);
+  under an hour the words style switches to minutes and seconds, so the number always has the most useful unit. Remaining
+  and elapsed default to the times the machine reports (machine.job.remaining_s and elapsed_s, from the progress query
+  or the host); bind remaining to a slicer estimate or a host service to override it. When nothing is known the
+  widget shows dashes, never zero. A second line shows the elapsed time
+  when you bind it, and a third the finish time as text when you bind eta. The widget only reads and counts nothing
+  by itself: it does not tick, so the shown value only changes when the bound value changes. Use a job progress for
+  the bar and a print status for the whole summary.
+keywords: [time, remaining, countdown, eta, duration, elapsed, print, job, timer, left]
+props:
+  label:
+    type: text
+    default: Remaining
+    max_length: 20
+    doc: Caption above the time. Also the accessible name of the indicator.
+  remaining:
+    type: number
+    bindable: true
+    doc: Time left in seconds. While it is not bound the machine's remaining time (machine.job.remaining_s) is used; bind it to a value from your host or file list to override it. With neither the time reads two dashes.
+  elapsed:
+    type: number
+    bindable: true
+    doc: Time already spent in seconds. While it is not bound the machine's elapsed time (machine.job.elapsed_s) is used. With neither the elapsed line is hidden.
+  eta:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 24
+    doc: Expected finish time as text, for example 14:35. Leave it empty to hide the finish line.
+  format:
+    type: enum
+    default: clock
+    doc: How the remaining time is written. Clock writes 1:05:09; words writes 1h 5m, or 5m 9s under one hour.
+    values: [clock, words]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Caption text for the time, for dense panels.
+      px: 24
+      role: section
+    medium:
+      doc: Metric text for the time. The default.
+      px: 32
+      role: metric
+parts:
+  root:
+    doc: The column that holds the caption, the time and the detail lines.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  caption:
+    doc: The caption above the time.
+    defaults: {foreground: muted, text_role: caption}
+  time_clock:
+    doc: The time in clock style.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  time_words:
+    doc: The time in words style.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  elapsed:
+    doc: The elapsed time line; it is hidden while elapsed is not given.
+    defaults: {foreground: muted, text_role: caption}
+  eta:
+    doc: The finish time line; it is hidden while eta is empty.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: status
+  label_from: label
+panels:
+  round: Use size small in the middle of the circle; the time is centered and short.
+  small: Use size small and drop elapsed and eta.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: center, gap: 2, padding: 8, shrink: 0}
+  children:
+    - kind: text
+      part: caption
+      text: "{{label}}"
+    - kind: text
+      part: time_clock
+      if: "{{format}} == 'clock'"
+      text: "--:--:--"
+      bindings:
+        text: "(((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ? '--:--:--' : concat(floor((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) / 3600), ':', (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60), ':', (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60))) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60)))"
+    - kind: text
+      part: time_words
+      if: "{{format}} == 'words'"
+      text: "--"
+      bindings:
+        text: "(((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ? '--' : ((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) >= 3600) ? concat(floor((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) / 3600), 'h ', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60), 'm') : (((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) >= 60) ? concat(floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60), 'm ', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60)), 's') : concat(floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60)), 's'))"
+    - kind: text
+      part: elapsed
+      text: ""
+      bindings:
+        text: "(((({{elapsed}}) ?? machine.job.elapsed_s.value ?? null)) == null) ? '' : concat('Elapsed ', concat(floor((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)) / 3600), ':', (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 3600) / 60), ':', (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 60))) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 60))))"
+        visible: "((({{elapsed}}) ?? machine.job.elapsed_s.value ?? null)) != null"
+    - kind: text
+      part: eta
+      text: ""
+      bindings:
+        text: "(({{eta}}) ?? '') == '' ? '' : concat('Done ', {{eta}})"
+        visible: "(({{eta}}) ?? '') != ''"
+example:
+  caption: A countdown waiting for a value, and a small words-style countdown with elapsed time and a finish time.
+  minimal:
+    id: remaining
+    kind: time_remaining
+  complete:
+    id: job_left
+    kind: time_remaining
+    label: Left
+    format: words
+    size: small
+    bindings:
+      remaining: "session.time_left ?? 3909"
+      elapsed: "session.time_done ?? 1800"
+      eta: "session.finish_time ?? '14:35'"

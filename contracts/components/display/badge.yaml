@@ -1,0 +1,131 @@
+kind: badge
+title: Badge
+category: display
+summary: A small pill with a short count or word, or a plain status dot.
+description: >-
+  A badge draws attention to a count ("3"), a short status ("New") or, as a dot, to the mere presence of
+  something. It is meant to sit next to another element, for example inside a row beside a menu entry. The
+  text is kept to a few characters. Do not rely on color alone: pair the tone with a word, or put an
+  accessible label on the badge.
+keywords: [count, notification, pill, status dot, indicator]
+props:
+  value:
+    type: text
+    bindable: true
+    max_length: 8
+    doc: Short text or count shown in the pill. Ignored when dot is true. Bind it to a live count.
+  dot:
+    type: boolean
+    default: false
+    doc: When true the badge is a small round dot without text.
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the badge.
+    values:
+      neutral:
+        doc: Muted gray for plain information.
+        color: muted
+        on: background
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+        on: on_accent
+      success:
+        doc: Something completed or is healthy.
+        color: success
+        on: background
+      warning:
+        doc: Something needs attention soon.
+        color: warning
+        on: background
+      error:
+        doc: Something is wrong or blocked.
+        color: error
+        on: background
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid tone color with contrasting text. The default.
+    outlined:
+      doc: Transparent with a tone-colored border and text.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 16 px high; for dense lists on small panels.
+      px: 16
+      pad: 5
+      radius: 8
+      role: micro
+      dot_px: 8
+      dot_radius: 4
+    medium:
+      doc: 20 px high.
+      px: 20
+      pad: 7
+      radius: 10
+      role: caption
+      dot_px: 10
+      dot_radius: 5
+parts:
+  root:
+    doc: Invisible row that holds the pill or the dot.
+  pill:
+    doc: The rounded background of a badge with text.
+    defaults: {background: "{{tone_color}}", radius: "{{size_radius}}", border_width: 0}
+    variants:
+      filled: {background: "{{tone_color}}", border_width: 0}
+      outlined: {background: transparent, border_color: "{{tone_color}}", border_width: thin}
+  label:
+    doc: The text inside the pill.
+    defaults: {foreground: "{{tone_on}}", text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: "{{tone_on}}"}
+      outlined: {foreground: "{{tone_color}}"}
+  dot:
+    doc: The round dot shown when dot is true.
+    defaults: {background: "{{tone_color}}", radius: "{{size_dot_radius}}"}
+a11y:
+  role: status
+panels:
+  round: Place badges well inside the circle; one near the rim may be clipped. A dot is safer than a text pill there.
+  small: Use size small and at most three characters.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: center, shrink: 0}
+  children:
+    - kind: container
+      part: pill
+      if: "{{dot}} == false && {{value}} != unset"
+      layout:
+        direction: row
+        align: center
+        justify: center
+        height: "{{size_px}}"
+        min_width: "{{size_px}}"
+        padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}
+      children:
+        - kind: text
+          part: label
+          text: "{{value}}"
+    - kind: container
+      part: dot
+      if: "{{dot}} == true"
+      layout: {width: "{{size_dot_px}}", height: "{{size_dot_px}}", shrink: 0}
+example:
+  caption: A count badge on the alert tone and a status dot with an accessible label.
+  minimal:
+    id: unread
+    kind: badge
+    value: "3"
+  complete:
+    id: connection_dot
+    kind: badge
+    dot: true
+    tone: success
+    size: small
+    a11y:
+      label: Connected

@@ -1,0 +1,114 @@
+kind: wizard
+shots:
+  - id: default_light
+    title: Four steps with the default look
+    caption: The circles show the done, current and upcoming steps. The back button is greyed out on the first step, and the next button carries the action.
+    theme: light
+    viewport: {width: 420, height: 300}
+    content:
+      - id: setup_wizard
+        kind: wizard
+        labels: [Heat, Home, Probe, Print]
+        select_key: setup_step
+        a11y: {label: Job setup assistant}
+        step_1:
+          - {id: setup_s1, kind: label, text: Heat the bed and hotend to the job temperatures}
+        step_2:
+          - {id: setup_s2, kind: label, text: Home all axes}
+        step_3:
+          - {id: setup_s3, kind: label, text: Probe the bed}
+        step_4:
+          - {id: setup_s4, kind: label, text: Ready to print}
+  - id: tonal_small_cyberpunk
+    title: Tonal variant on a dense panel
+    caption: The tonal variant outlines the done steps instead of filling them, which reads more calmly on a dark theme. Small circles keep four steps on a dense panel.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 200}
+    state_defaults:
+      probe_step: 2
+    content:
+      - id: probe_wizard
+        kind: wizard
+        variant: tonal
+        size: small
+        labels: [Heat, Home, Probe, Print]
+        select_key: probe_step
+        a11y: {label: Probe assistant}
+        step_1:
+          - {id: probe_s1, kind: label, text: Heat finished}
+        step_2:
+          - {id: probe_s2, kind: label, text: Home finished}
+        step_3:
+          - {id: probe_s3, kind: label, text: Touch the probe to the bed}
+        step_4:
+          - {id: probe_s4, kind: label, text: Ready}
+  - id: failed_round_material
+    title: A failed step on a round display
+    caption: When the current step reports an error, its circle turns red with an exclamation mark. Four steps with large circles stay inside the round display.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    state_defaults:
+      home_step: 1
+    content:
+      - id: home_wizard
+        kind: wizard
+        size: large
+        labels: [Heat, Home, Probe, Print]
+        select_key: home_step
+        failed: true
+        show_labels: false
+        a11y: {label: Homing assistant}
+        step_1:
+          - {id: home_s1, kind: label, text: Heated}
+        step_2:
+          - {id: home_s2, kind: label, text: Homing failed, tone: error}
+        step_3:
+          - {id: home_s3, kind: label, text: Probe}
+        step_4:
+          - {id: home_s4, kind: label, text: Print}
+  - id: last_step_portrait_blueprint
+    title: Finish button on the last step
+    caption: On the last step the next button becomes a finish button in the success color, and the back button stays available.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 560}
+    state_defaults:
+      print_step: 3
+    content:
+      - id: print_wizard
+        kind: wizard
+        labels: [Heat, Home, Probe, Print]
+        select_key: print_step
+        finish_text: Start
+        a11y: {label: Print start assistant}
+        step_1:
+          - {id: print_s1, kind: label, text: Heat finished}
+        step_2:
+          - {id: print_s2, kind: label, text: Home finished}
+        step_3:
+          - {id: print_s3, kind: label, text: Probe finished}
+        step_4:
+          - {id: print_s4, kind: label, text: Ready to print the first layer, tone: success}
+  - id: panel_context_light
+    title: Inside a job panel
+    caption: Beside a heading and a status line in a panel, the wizard keeps its steps and the content of the current step readable.
+    theme: light
+    viewport: {width: 420, height: 420}
+    content:
+      - id: job_panel
+        kind: panel
+        children:
+          - {id: job_heading, kind: heading, text: Job setup}
+          - id: job_wizard
+            kind: wizard
+            labels: [Heat, Home, Probe]
+            select_key: job_step
+            initial: 1
+            show_labels: true
+            a11y: {label: Job setup in a panel}
+            step_1:
+              - {id: job_s1, kind: label, text: Heat finished}
+            step_2:
+              - {id: job_s2, kind: label, text: Home all axes before the probe}
+            step_3:
+              - {id: job_s3, kind: label, text: Probe the bed}
+          - {id: job_status, kind: label, text: "Step 2 of 3, about two minutes left", role: caption, tone: muted}

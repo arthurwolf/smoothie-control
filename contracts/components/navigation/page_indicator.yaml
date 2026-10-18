@@ -1,0 +1,110 @@
+kind: page_indicator
+title: Page indicator
+category: navigation
+summary: A row or column of small dots, or pills, that shows which of several pages is current.
+description: >-
+  A page indicator is the small row of dots under a swipeable or stepped area that tells the operator how many pages
+  there are and which one is showing. It is a pure display: bind current to the position of a carousel, a wizard, a
+  tab control or any state number (zero-based), and bind count to the number of pages when it can change. The dots
+  variant draws one circle per page and enlarges the current one; the pills variant draws the current page as a longer
+  pill. It takes no input and no focus, so put it next to a control that does, such as the carousel arrows. It draws no
+  text; the accessibility label carries the meaning, for example "Page 3 of 5". Use pagination when the operator should
+  choose a page number, and a progress_steps for named phases of a job.
+keywords: [dots, pager dots, carousel dots, position, pages, step dots, slider indicator, page control]
+props:
+  count:
+    type: integer
+    bindable: true
+    required: true
+    min: 1
+    max: 24
+    doc: Number of pages, one dot each. Bindable to a state value when the number of pages can change.
+  current:
+    type: integer
+    bindable: true
+    default: 0
+    min: 0
+    max: 23
+    doc: Zero-based number of the current page. Bindable to the state key of the control that changes pages; a value beyond the last page marks the last page.
+  orientation:
+    type: enum
+    default: horizontal
+    doc: Direction of the row of dots.
+    values:
+      horizontal:
+        doc: Dots side by side, centered in the width. The default.
+        h: true
+        length: 0
+      vertical:
+        doc: Dots stacked, for the side of a tall area; the control is 120 px high.
+        h: false
+        length: 120
+variants:
+  default: dots
+  values:
+    dots:
+      doc: One circle per page; the current page is slightly larger and in the accent color. The default.
+    pills:
+      doc: Small round markers with the current page drawn as a longer pill; reads well at a distance.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 6 px dots with 6 px gaps in a 16 px high control; for crowded small panels.
+      px: 16
+      d: 6
+      gap: 6
+    medium:
+      doc: 8 px dots with 8 px gaps in a 24 px high control; the default.
+      px: 24
+      d: 8
+      gap: 8
+    large:
+      doc: 12 px dots with 10 px gaps in a 32 px high control, for desktop sizes.
+      px: 32
+      d: 12
+      gap: 10
+parts:
+  root:
+    doc: The canvas that draws all markers.
+  dot:
+    doc: The marker of a page that is not current.
+    defaults: {foreground: border}
+  dot_current:
+    doc: The marker of the current page.
+    defaults: {foreground: accent}
+a11y:
+  role: img
+  label_required: true
+panels:
+  round: Place it inside the safe square, for example under the content; avoid the bottom rim where the dots would be clipped.
+  small: Use size small and at most eight pages; beyond that use a compact pagination.
+expand:
+  kind: canvas
+  part: root
+  layout: {width: {percent: 100}, height: "{{size_px}}", min_height: "{{orientation_length}}", shrink: 0}
+  draw:
+    - kind: repeat
+      count: "=clamp({{count}}, 1, 24)"
+      var: i
+      items:
+        - {kind: circle, when: "{{variant}} == 'dots'", if: "=i != clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)", x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i * ({{size_d}} + {{size_gap}}) : w / 2)", y: "=(({{orientation_h}}) ? h / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i * ({{size_d}} + {{size_gap}}))", radius: "={{size_d}} / 2", fill: "part:dot", stroke: none}
+        - {kind: circle, when: "{{variant}} == 'dots'", if: "=i == clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)", x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i * ({{size_d}} + {{size_gap}}) : w / 2)", y: "=(({{orientation_h}}) ? h / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i * ({{size_d}} + {{size_gap}}))", radius: "={{size_d}} / 2 + 1", fill: "part:dot_current", stroke: none}
+        - {kind: rounded_rect, when: "{{variant}} == 'pills'", if: "=i != clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)", x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0) : w / 2 - {{size_d}} / 2)", y: "=(({{orientation_h}}) ? h / 2 - {{size_d}} / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0))", width: "=(({{orientation_h}}) ? {{size_d}} : {{size_d}})", height: "=(({{orientation_h}}) ? {{size_d}} : {{size_d}})", radius: "={{size_d}} / 2", color: "part:dot"}
+        - {kind: rounded_rect, when: "{{variant}} == 'pills'", if: "=i == clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)", x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0) : w / 2 - {{size_d}} / 2)", y: "=(({{orientation_h}}) ? h / 2 - {{size_d}} / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0))", width: "=(({{orientation_h}}) ? {{size_d}} * 2.5 : {{size_d}})", height: "=(({{orientation_h}}) ? {{size_d}} : {{size_d}} * 2.5)", radius: "={{size_d}} / 2", color: "part:dot_current"}
+example:
+  caption: A minimal five-dot indicator, and a vertical pill indicator on the fourth of seven pages.
+  minimal:
+    id: dots
+    kind: page_indicator
+    count: 5
+    a11y: {label: Page 1 of 5}
+  complete:
+    id: side_dots
+    kind: page_indicator
+    variant: pills
+    size: medium
+    orientation: vertical
+    count: 7
+    current: 3
+    a11y: {label: Page 4 of 7}

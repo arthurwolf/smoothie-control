@@ -1,0 +1,95 @@
+kind: menu
+shots:
+  - id: triggers_variants
+    title: Four trigger looks in a row
+    caption: The trigger is only an icon button, so compare the filled, tonal, outlined and text variants with the list still closed.
+    theme: light
+    viewport: {width: 420, height: 120}
+    container: {direction: row, align: center, gap: 14}
+    content:
+      - {id: menu_filled, kind: menu, title: Actions, variant: filled, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+      - {id: menu_tonal, kind: menu, title: Actions, variant: tonal, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+      - {id: menu_outlined, kind: menu, title: Actions, variant: outlined, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+      - {id: menu_text, kind: menu, title: Actions, variant: text, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+  - id: open_center
+    title: Command list open in the middle
+    caption: The list is centered over a dimmed scrim; the Archive command is greyed out because it is disabled.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 380}
+    content:
+      - id: job_menu_center
+        kind: menu
+        title: Job actions
+        variant: filled
+        tone: warning
+        size: medium
+        bind: job_menu_pick_center
+        open: true
+        items:
+          - {key: preview, text: Preview path}
+          - {key: restart, text: Restart job}
+          - {key: archive, text: Archive, enabled: false}
+  - id: open_bottom_portrait
+    title: Sheet pinned to the bottom edge
+    caption: On a narrow panel the list is pinned to the bottom edge, close to the thumb; the small trigger stays in the header beside the file name.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 280}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: file_header_row
+        kind: container
+        layout: {direction: row, align: center, gap: 8}
+        children:
+          - {id: file_title_label, kind: label, text: "part_a.gcode", role: body, layout: {shrink: 0}}
+          - id: file_menu_bottom
+            kind: menu
+            title: File actions
+            size: small
+            tone: neutral
+            placement: bottom
+            items:
+              - {key: rename, text: Rename}
+              - {key: duplicate, text: Duplicate}
+              - {key: delete, text: Delete}
+      - {id: file_size_label, kind: label, text: "Size 1.2 MB", role: caption, layout: {shrink: 0}}
+    after:
+      - {tap: file_menu_bottom}
+  - id: round_center
+    title: Menu on a round display
+    caption: Keep the trigger inside the safe circle; the centered list is capped to most of the screen width.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_menu
+        kind: menu
+        title: Quick actions
+        size: medium
+        open: true
+        items:
+          - {key: home, text: Home}
+          - {key: probe, text: Probe}
+          - {key: stop, text: Stop}
+  - id: panel_context
+    title: Beside a file row
+    caption: Each file row carries its own menu button at the end; tapping one opens its Rename and Delete list without leaving the file list.
+    theme: material-dark
+    viewport: {width: 420, height: 260}
+    content:
+      - id: files_panel
+        kind: panel
+        children:
+          - {id: files_heading, kind: heading, text: SD files, layout: {shrink: 0}}
+          - id: file_row_1
+            kind: container
+            layout: {direction: row, align: center, gap: 8}
+            children:
+              - {id: file_name_1, kind: label, text: "benchy.gcode", role: body, layout: {shrink: 0}}
+              - {id: file_menu_1, kind: menu, title: benchy.gcode, variant: text, size: small, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+          - id: file_row_2
+            kind: container
+            layout: {direction: row, align: center, gap: 8}
+            children:
+              - {id: file_name_2, kind: label, text: "bracket_v2.gcode", role: body, layout: {shrink: 0}}
+              - {id: file_menu_2, kind: menu, title: bracket_v2.gcode, variant: text, size: small, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+    after:
+      - {tap: file_menu_1}

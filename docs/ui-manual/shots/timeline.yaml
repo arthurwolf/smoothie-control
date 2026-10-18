@@ -1,0 +1,149 @@
+kind: timeline
+shots:
+  - id: progress_states
+    title: Done, current and upcoming entries
+    caption: Entries before the current position are filled with a check, the current entry is ringed, and later entries are hollow.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - id: job_steps
+        kind: timeline
+        current: 2
+        items:
+          - {key: "10:02", text: Heat bed, value: "60 C reached"}
+          - {key: "10:09", text: Home axes}
+          - {key: "10:11", text: Printing, value: Layer 12 of 240}
+          - {key: "12:40", text: Cool down}
+        a11y: {label: Print job phases}
+  - id: sizes_dark
+    title: The three sizes on the blueprint theme
+    caption: Small suits a crowded panel, medium is the default, and large uses bigger titles for desktop and gloved use.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 460, shape: rect}
+    content:
+      - id: t_small
+        kind: timeline
+        size: small
+        current: 1
+        items:
+          - {key: "08:00", text: Warm up}
+          - {key: "08:05", text: Probe bed}
+          - {key: "08:12", text: Print}
+        a11y: {label: Small timeline}
+      - id: t_medium
+        kind: timeline
+        size: medium
+        current: 1
+        items:
+          - {key: "08:00", text: Warm up}
+          - {key: "08:05", text: Probe bed}
+          - {key: "08:12", text: Print}
+        a11y: {label: Medium timeline}
+      - id: t_large
+        kind: timeline
+        size: large
+        current: 1
+        items:
+          - {key: "08:00", text: Warm up}
+          - {key: "08:05", text: Probe bed}
+          - {key: "08:12", text: Print}
+        a11y: {label: Large timeline}
+  - id: cards_selectable
+    title: Cards you can tap to select
+    caption: With cards and selectable on, each entry is a raised card that stores the tapped position for the details below.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 380, shape: rect}
+    state_defaults:
+      job_pick: 0
+    content:
+      - id: job_cards
+        kind: timeline
+        variant: cards
+        selectable: true
+        select_key: job_pick
+        current: 2
+        items:
+          - {key: "10:02", text: Heat bed, value: "60 C reached"}
+          - {key: "10:09", text: Home axes}
+          - {key: "10:11", text: Printing, value: Layer 12 of 240}
+          - {key: "12:40", text: Cool down, enabled: false}
+        events:
+          select:
+            - {kind: set_state, scope: session, key: job_timeline_picked, value: true}
+        a11y: {label: Print job timeline}
+  - id: portrait_panel
+    title: Timeline in a portrait side panel
+    caption: A portrait panel holds a title, the timeline and a status line in one column, with the timeline entries stacked top to bottom.
+    theme: material-dark
+    viewport: {width: 240, height: 420, shape: rect}
+    content:
+      - id: panel_title
+        kind: text
+        text: Print history
+        wrap: none
+        layout: {shrink: 0}
+      - id: panel_timeline
+        kind: timeline
+        size: small
+        current: 3
+        items:
+          - {key: "09:00", text: Start}
+          - {key: "09:04", text: Heat}
+          - {key: "09:10", text: Print}
+          - {key: "11:30", text: Cool}
+          - {key: "11:50", text: Done}
+        a11y: {label: Print history in the side panel}
+      - id: panel_status
+        kind: text
+        text: Step 4 of 5
+        wrap: none
+        layout: {shrink: 0}
+  - id: round_panel
+    title: Timeline on a round display
+    caption: On a round display the timeline sits inside the safe square with short titles, clear of the rim.
+    theme: light
+    viewport: {width: 360, height: 360, shape: round}
+    content:
+      - id: round_timeline
+        kind: timeline
+        size: small
+        current: 1
+        items:
+          - {key: "14:00", text: Start}
+          - {key: "14:20", text: Probe}
+          - {key: "14:45", text: Finish}
+        a11y: {label: Round panel timeline}
+  - id: job_card_context
+    title: Timeline inside a job card with controls
+    caption: A card groups a heading, a progress readout, a switch and a pause button above the selectable timeline; tapping Home axes changes the picked entry.
+    theme: material-dark
+    viewport: {width: 440, height: 520, shape: rect}
+    state_defaults:
+      step_pick: 0
+      auto_cool: true
+    content:
+      - id: job_card
+        kind: card
+        title: Print job
+        subtitle: "Layer 12 of 240"
+        variant: outlined
+        padding: medium
+        children:
+          - {id: job_bar, kind: job_progress, label: Printing, percent: 42, job_state: running, a11y: {label: Print progress}}
+          - {id: cool_switch, kind: switch, label: Cool down when finished, initial: true, bind: auto_cool, a11y: {label: Cool down when finished}}
+          - id: step_timeline
+            kind: timeline
+            size: small
+            selectable: true
+            select_key: step_pick
+            current: 2
+            items:
+              - {key: "10:02", text: Heat bed}
+              - {key: "10:09", text: Home axes}
+              - {key: "10:11", text: Printing}
+              - {key: "12:40", text: Cool down}
+            a11y: {label: Print job steps}
+        actions:
+          - {id: pause_job, kind: button, text: Pause}
+    after:
+      - {tap: step_timeline}

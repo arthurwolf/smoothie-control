@@ -1,0 +1,225 @@
+kind: snackbar
+title: Snackbar
+category: display
+summary: A short message bar that floats at the bottom of the screen, with an optional action and close control.
+description: >-
+  A snackbar reports the result of something the operator just did, such as "Job paused" or "Probe saved", without
+  taking over the screen. It floats above the content at the bottom edge, never moves the layout underneath, and
+  can carry one text action such as Undo. It is shown while the open prop is true and it has not been dismissed.
+  With duration_ms above 0 the bar also hides itself that long after the time you stored in shown_key: the action
+  that makes the bar appear writes the panel clock (the expression time.ms) to that key, and a quiet
+  two-frames-per-second animation, running only while the bar is visible, takes it away when the time is up. The
+  bar cannot start its own clock when open turns true, because the language has no on-show hook; storing the time is
+  the job of your showing action, which must also set dismiss_key back to false when the bar was closed before.
+  Without duration_ms it is dismissed by the close control, by an action of yours that sets open to false, or by
+  navigating away. Use a toast for a
+  centered notice and an alert for a message that stays in the page flow.
+keywords: [message bar, notification, undo, feedback, transient, bottom bar, flash]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 120
+    doc: The message. Bind it to show a live outcome such as the last command result.
+  open:
+    type: boolean
+    bindable: true
+    default: true
+    doc: Whether the snackbar is shown. Bind it to a state flag that your actions set to true when something happened.
+  icon:
+    type: icon
+    doc: Optional icon asset before the message, for example icons/check.png.
+  action_text:
+    type: text
+    max_length: 16
+    doc: Label of the single text action at the end of the bar, such as Undo. Leave it out for a message without action.
+  closable:
+    type: boolean
+    default: false
+    doc: When true the bar shows a close control that dismisses it and raises the close event.
+  duration_ms:
+    type: integer
+    default: 0
+    min: 0
+    max: 600000
+    doc: Milliseconds the bar stays visible after the time stored in shown_key. 0 keeps it until it is closed or open turns false. Without a stored time the bar does not hide itself.
+  shown_key:
+    type: state_key
+    doc: State key that holds the panel time, in milliseconds, at which the bar was shown. Your showing action sets it to the expression time.ms. The default key is generated from the id.
+  dismiss_key:
+    type: state_key
+    doc: State key that holds the dismissed flag. Give it a name to reset it from another screen or action; the default is generated from the id.
+  tone:
+    type: enum
+    default: neutral
+    doc: Color family of the bar.
+    values:
+      neutral:
+        doc: Foreground color on a raised surface. The default.
+        color: foreground
+      accent:
+        doc: The theme accent.
+        color: accent
+      success:
+        doc: The operation worked.
+        color: success
+      warning:
+        doc: The operation needs attention.
+        color: warning
+      error:
+        doc: The operation failed.
+        color: error
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid tone color with contrasting text.
+    tonal:
+      doc: Raised surface with tone-colored text and icon. The default.
+    outlined:
+      doc: Transparent with a tone-colored border; best over busy content.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high; one short line on dense panels.
+      px: 32
+      gap: 6
+      pad: 8
+      icon: 16
+      role: caption
+    medium:
+      doc: 44 px high; the default touch size.
+      px: 44
+      gap: 8
+      pad: 12
+      icon: 20
+      role: label
+events:
+  action:
+    doc: Raised when the operator taps the text action. The bar stays open; add a set_state action that closes it if the action should dismiss.
+  close:
+    doc: Raised when the operator taps the close control, after the bar has been hidden.
+state:
+  dismissed:
+    scope: screen
+    default: false
+    key: "{{dismiss_key|auto}}"
+    doc: True after the operator closed the snackbar. The bar hides itself while it is true. Set it back to false to show the bar again.
+  shown_at:
+    scope: screen
+    default: -1
+    key: "{{shown_key|auto}}"
+    doc: Panel time in milliseconds at which your action showed the bar, or -1 when none was stored. Set it from your showing action with the expression time.ms.
+parts:
+  root:
+    doc: The floating bar that holds the icon, the message and the buttons.
+    defaults: {background: raised, radius: control, border_width: 0}
+    variants:
+      filled: {background: "{{tone_color}}", border_width: 0}
+      tonal: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: "{{tone_color}}", border_width: thin}
+  clock:
+    doc: A zero-size node that asks for two frames per second while the bar is visible and duration_ms is above 0, so the countdown can end. It is invisible and has no look.
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: "{{tone_color}}"}
+    variants:
+      filled: {foreground: on_accent}
+  message:
+    doc: The message text.
+    defaults: {foreground: "{{tone_color}}", text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+  action:
+    doc: The text action button.
+    defaults: {foreground: accent, background: transparent, text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+  close:
+    doc: The close button showing a multiplication sign.
+    defaults: {foreground: "{{tone_color}}", background: transparent, text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+a11y:
+  role: status
+  keyboard: The action and the close control are focusable and activate with Enter or Select; the message itself is skipped by focus.
+panels:
+  round: The bar is placed inside the safe square, so it never touches the rim; the message wraps over two lines, so about 28 characters per line fit on a 466 px panel.
+  small: Use size small with a message of one short line; leave out the icon when the action text is present.
+expand:
+  kind: container
+  part: root
+  bindings: {visible: "({{open}}) && !{{state.dismissed}} && ({{duration_ms}} == 0 || {{state.shown_at}} < 0 || (time.ms ?? 0) - {{state.shown_at}} < {{duration_ms}})"}
+  layout:
+    position: absolute
+    overlay: true
+    left: 8
+    right: 8
+    bottom: 8
+    z: 20
+    direction: row
+    align: center
+    gap: "{{size_gap}}"
+    min_height: "{{size_px}}"
+    padding: {top: 4, right: "{{size_pad}}", bottom: 4, left: "{{size_pad}}"}
+  children:
+    - kind: container
+      part: clock
+      if: "{{duration_ms}} > 0"
+      animate: {fps: 2}
+      layout: {position: absolute, left: 0, top: 0, width: 0, height: 0}
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: "{{size_icon}}", height: "{{size_icon}}", shrink: 0}
+    - kind: text
+      part: message
+      text: "{{text}}"
+      wrap: word
+      max_lines: 2
+      overflow: ellipsis
+      layout: {grow: 1, basis: 0}
+    - kind: button
+      part: action
+      if: "{{action_text}} != unset"
+      text: "{{action_text}}"
+      layout: {shrink: 0}
+      events:
+        activate:
+          - {emit: action}
+    - kind: button
+      part: close
+      if: "{{closable}} == true"
+      text: "×"
+      a11y: {label: Dismiss}
+      layout: {shrink: 0}
+      events:
+        activate:
+          - {emit: close}
+          - {kind: set_state, scope: "{{state.dismissed.scope}}", key: "{{state.dismissed.key}}", value: true}
+example:
+  caption: A plain message bar and a success bar with an Undo action and a close control, shown while a session flag is set.
+  minimal:
+    id: saved
+    kind: snackbar
+    text: Settings saved
+  complete:
+    id: probe_saved
+    kind: snackbar
+    text: Probe point saved
+    icon: icons/check.png
+    tone: success
+    variant: tonal
+    size: medium
+    action_text: Undo
+    closable: true
+    bindings:
+      open: "session.probe_saved ?? true"
+    events:
+      action:
+        - {kind: set_state, scope: session, key: probe_saved, value: false}
+      close:
+        - {kind: set_state, scope: session, key: probe_saved, value: false}

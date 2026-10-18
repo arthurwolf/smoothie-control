@@ -1,0 +1,198 @@
+kind: progress_steps
+title: Progress steps
+category: data
+summary: A row or column of numbered steps that shows how far a multi-phase job has come, with done, current, failed and pending states.
+description: >-
+  Progress steps show the position of a job in a known sequence of phases: Heat, Print, Cool, or Home, Probe, Cut.
+  Finished steps carry a check mark, the current step is ringed in the accent color, upcoming steps are outlined, and
+  the lines between steps fill as the job advances. It is a display only; use a stepper when the operator moves
+  between the steps. Give the step names as labels (they seed a state key, so a plugin can rename them at run time),
+  or only a number of steps in steps for a compact numbered line. Bind current, the zero-based index of the active
+  step, to a state value; a value equal to the step count marks every step as done. Setting failed marks the current
+  step as failed in the error color. Up to ten steps are supported; on a 320 px panel keep names to about six
+  characters or use the vertical orientation.
+keywords: [phases, stages, job progress, sequence, checklist, step indicator, status, pipeline]
+props:
+  labels:
+    type: list<string>
+    max_items: 10
+    doc: One short name per step, in order. The names seed the labels state key once; the number of names is the number of steps unless steps is set.
+  labels_key:
+    type: state_key
+    doc: State key that holds the list of step names, for names that change at run time. Leave it out to use fixed names from labels.
+  steps:
+    type: integer
+    min: 2
+    max: 10
+    doc: Number of steps. Leave it out to use the number of labels. Set it with show_labels off for a compact numbered line without names.
+  current:
+    type: integer
+    bindable: true
+    default: 0
+    min: 0
+    max: 10
+    doc: Zero-based index of the active step. Steps before it are done, steps after it are pending; a value equal to the step count marks all steps as done. Bindable to a state value.
+  failed:
+    type: boolean
+    bindable: true
+    default: false
+    doc: Whether the active step is shown as failed, in the error color with an exclamation mark. Bindable.
+  show_numbers:
+    type: boolean
+    default: true
+    doc: Whether active and pending steps carry their number inside the circle.
+  show_labels:
+    type: boolean
+    default: true
+    doc: Whether the step names are printed next to the circles.
+  orientation:
+    type: enum
+    default: horizontal
+    doc: Direction of the step line.
+    values:
+      horizontal:
+        doc: Steps side by side with names under the circles; the chart is 56 px high and uses the full width. The default.
+        h: true
+        height: 56
+      vertical:
+        doc: Steps stacked with names at the right; the chart is 168 px high. Use it for four to eight steps or long names.
+        h: false
+        height: 168
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Done steps are solid circles with a contrasting check mark. The default.
+      fill: 1
+    tonal:
+      doc: Done steps are outlined circles with a faint tint and an accent colored check; calmer on dark themes.
+      fill: 0.2
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Circles of 18 px diameter with the micro number; for crowded small panels.
+      px: 18
+      r: 9
+      role: micro
+    medium:
+      doc: Circles of 24 px diameter; the default.
+      px: 24
+      r: 12
+      role: tiny_title
+    large:
+      doc: Circles of 30 px diameter for desktop sizes and gloved use.
+      px: 30
+      r: 15
+      role: label
+state:
+  names:
+    scope: screen
+    key: "{{labels_key|auto}}"
+    default: "{{labels}}"
+    doc: The list of step names. Write it only when the names change at run time.
+parts:
+  root:
+    doc: The canvas that draws the circles, the lines and the names.
+  track:
+    doc: The line between a step and its next step while the next step is not reached.
+    defaults: {foreground: border}
+  progress:
+    doc: The line between two steps that are both reached.
+    defaults: {foreground: accent}
+  done:
+    doc: The circle of a finished step.
+    defaults: {foreground: accent}
+  check:
+    doc: The check mark inside a finished step.
+    defaults: {foreground: on_accent}
+    variants:
+      tonal: {foreground: accent}
+  active:
+    doc: The ring and dot of the current step.
+    defaults: {foreground: accent}
+  failed:
+    doc: The ring and exclamation mark of the current step when failed is on.
+    defaults: {foreground: error}
+  pending:
+    doc: The outline of a step that is not reached yet.
+    defaults: {foreground: border}
+  number:
+    doc: The step number inside an active or pending circle.
+    defaults: {foreground: foreground}
+  label:
+    doc: The name of a step other than the current one.
+    defaults: {foreground: muted}
+  label_active:
+    doc: The name of the current step.
+    defaults: {foreground: foreground}
+a11y:
+  role: progressbar
+  label_required: true
+panels:
+  round: Use the horizontal orientation across the middle band with at most four steps, or vertical with three or four short names inside the safe square.
+  small: Use size small with at most four steps and names of about six characters, or turn show_labels off for a compact numbered line.
+expand:
+  kind: canvas
+  part: root
+  layout: {width: {percent: 100}, height: "{{orientation_height}}", shrink: 0}
+  draw:
+    - kind: repeat
+      count: "=max(clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10) - 1, 0)"
+      var: i
+      items:
+        - {kind: line, if: "=i < {{current}}", points: [{x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"}, {x: "=(({{orientation_h}}) ? w * (i + 1 + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 1 + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"}], width: 3, cap: round, color: "part:progress"}
+    - kind: repeat
+      count: "=max(clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10) - 1, 0)"
+      var: i
+      items:
+        - {kind: line, if: "=i >= {{current}}", points: [{x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"}, {x: "=(({{orientation_h}}) ? w * (i + 1 + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 1 + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"}], width: 3, cap: round, color: "part:track"}
+    - kind: repeat
+      count: "=clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)"
+      var: i
+      items:
+        - {kind: circle, if: "=i < {{current}}", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))", radius: "={{size_r}}", fill: "part:done", stroke: none, opacity: "{{variant_fill}}"}
+        - {kind: circle, if: "=i < {{current}}", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))", radius: "=max(0, {{size_r}} - 1)", fill: none, stroke: "part:done", stroke_width: 2}
+        - {kind: polyline, if: "=i < {{current}}", points: [{x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4) - {{size_r}} * 0.4", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"}, {x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4) - {{size_r}} * 0.1", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) + {{size_r}} * 0.3"}, {x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4) + {{size_r}} * 0.45", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) - {{size_r}} * 0.3"}], width: 2, cap: round, join: round, color: "part:check"}
+        - {kind: circle, if: "=i == {{current}} && !({{failed}})", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))", radius: "={{size_r}}", fill: "part:active", stroke: none, opacity: 0.2}
+        - {kind: circle, if: "=i == {{current}} && !({{failed}})", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))", radius: "=max(0, {{size_r}} - 1)", fill: none, stroke: "part:active", stroke_width: 2.5}
+        - {kind: circle, when: "{{show_numbers}} == false", if: "=i == {{current}} && !({{failed}})", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))", radius: "={{size_r}} * 0.35", fill: "part:active", stroke: none}
+        - {kind: circle, if: "=i == {{current}} && ({{failed}})", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))", radius: "={{size_r}}", fill: "part:failed", stroke: none, opacity: 0.2}
+        - {kind: circle, if: "=i == {{current}} && ({{failed}})", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))", radius: "=max(0, {{size_r}} - 1)", fill: none, stroke: "part:failed", stroke_width: 2.5}
+        - {kind: line, if: "=i == {{current}} && ({{failed}})", points: [{x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) - {{size_r}} * 0.4"}, {x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) + {{size_r}} * 0.1"}], width: 2.5, cap: round, color: "part:failed"}
+        - {kind: circle, if: "=i == {{current}} && ({{failed}})", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) + {{size_r}} * 0.45", radius: 1.5, fill: "part:failed", stroke: none}
+        - {kind: circle, if: "=i > {{current}}", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))", radius: "=max(0, {{size_r}} - 1)", fill: none, stroke: "part:pending", stroke_width: 2}
+    - kind: repeat
+      count: "=clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)"
+      var: i
+      items:
+        - {kind: text, when: "{{show_numbers}} == true", if: "=i >= {{current}} && !(i == {{current}} && ({{failed}}))", x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)", y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))", text: "=fmt(i + 1)", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:number"}
+    - kind: repeat
+      when: "{{show_labels}} == true"
+      count: "=clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)"
+      var: i
+      items:
+        - {kind: text, when: "{{orientation}} == 'horizontal'", if: "=i != {{current}}", x: "=w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))", y: "={{size_r}} * 2 + 10", text: "=at(({{state.names}}) ?? '', i) ?? ''", text_role: micro, anchor: middle, baseline: top, color: "part:label"}
+        - {kind: text, when: "{{orientation}} == 'horizontal'", if: "=i == {{current}}", x: "=w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))", y: "={{size_r}} * 2 + 10", text: "=at(({{state.names}}) ?? '', i) ?? ''", text_role: micro, anchor: middle, baseline: top, color: "part:label_active"}
+        - {kind: text, when: "{{orientation}} == 'vertical'", if: "=i != {{current}}", x: "={{size_r}} * 2 + 14", y: "=h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))", text: "=at(({{state.names}}) ?? '', i) ?? ''", text_role: micro, anchor: start, baseline: middle, color: "part:label"}
+        - {kind: text, when: "{{orientation}} == 'vertical'", if: "=i == {{current}}", x: "={{size_r}} * 2 + 14", y: "=h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))", text: "=at(({{state.names}}) ?? '', i) ?? ''", text_role: micro, anchor: start, baseline: middle, color: "part:label_active"}
+example:
+  caption: A minimal numbered line of four steps without names, and a labelled print job with the second step current.
+  minimal:
+    id: phases
+    kind: progress_steps
+    steps: 4
+    current: 1
+    show_labels: false
+    a11y: {label: Job phase}
+  complete:
+    id: job_phases
+    kind: progress_steps
+    variant: tonal
+    size: medium
+    labels: [Heat, Home, Print, Cool]
+    current: 2
+    failed: false
+    show_numbers: true
+    orientation: horizontal
+    a11y: {label: "Job phases: Heat, Home, Print, Cool"}

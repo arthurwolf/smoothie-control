@@ -1,0 +1,187 @@
+kind: hold_button
+title: Hold button
+category: input
+summary: A button that is active only while a finger rests on it, for actions that must stop the moment the operator lets go.
+description: >-
+  A hold button is the dead-man control of the panel: its hold_start event fires when the finger goes down and its
+  hold_end event fires when the finger lifts, wherever the finger is by then. It is meant for actions that energise
+  a machine only while the operator is present, such as laser test fire, spindle jog or a continuous axis move, and
+  the author wires hold_start to the request that starts the action and hold_end to the request that stops it. While
+  held the face fills with the tone color and shows held_label; a quick tap that is too short to count as a hold shows the
+  hint text instead, so the operator learns to keep the finger down. The button works by touch only, because a hold
+  cannot be made with a key press or an encoder click; those only show the hint. With min_hold_ms the button also
+  measures the hold on the panel clock and raises hold_complete on release only when the finger stayed down long
+  enough, so a confirming action can require a deliberate hold. Use a button for an action that runs once, a
+  slide_to_confirm for a one-shot action that needs a deliberate gesture, and a toggle_button for a state that stays on.
+keywords: [hold, dead man, press and hold, test fire, momentary, safety, continuous jog]
+actuates: true
+safety: >-
+  The component never sends a machine request by itself; the author wires hold_start and hold_end to machine_request intents,
+  for example set_output with a small power on hold_start and 0 on hold_end. A touch that is too short to count as a hold
+  still runs hold_start and then hold_end, so every hold_start request must be safe to run for an instant. min_hold_ms
+  only gates hold_complete, which is raised on release: it cannot delay hold_start, so never put the energising request
+  on hold_complete. A timer cannot raise hold_end, so the panel cannot end a hold by itself when the finger is lost;
+  hold_end runs on every finger lift even when the finger has slid off the button, but the author must also stop the
+  output when the connection drops or the machine alarms. Keyboard and encoder activation cannot hold. The default tone is warning and the
+  button starts enabled only for the author's disabled expression, so bind disabled to an interlock such as the machine
+  being connected and idle.
+props:
+  label:
+    type: string
+    required: true
+    max_length: 24
+    doc: Text on the face and accessible name, for example "Hold to fire".
+  held_label:
+    type: string
+    default: ""
+    max_length: 24
+    doc: Text shown on the face while the button is held, for example "Firing". Leave it empty to keep the label.
+  hint:
+    type: string
+    default: Press and hold
+    max_length: 24
+    doc: Text shown after a tap that was too short to count as a hold, until the next touch.
+  min_hold_ms:
+    type: integer
+    default: 0
+    min: 0
+    max: 60000
+    doc: Shortest hold in milliseconds, measured from the finger going down to the lift on the panel clock, that raises hold_complete. 0 raises it on every lift. A shorter hold shows the hint instead. It never delays hold_start or hold_end.
+  bind:
+    type: state_key
+    doc: State key that is true while the button is held and false otherwise. Name it to show the held state elsewhere, for example in a status light; the default key is generated from the id.
+  tone:
+    type: enum
+    default: warning
+    doc: Theme color token of the face while the button is held and of the outline.
+    values: [accent, success, warning, error]
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the button is greyed out and ignores touch. Bind it to the conditions that make the action safe, such as the machine being connected and idle.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: A raised face with tone-colored text that fills with the tone color while held. The default.
+      edge: 0
+    outlined:
+      doc: A transparent face with a tone-colored outline that fills with the tone color while held.
+      edge: 2
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 44 px high; the smallest comfortable touch target.
+      px: 44
+      role: button
+    medium:
+      doc: 56 px high; a comfortable target that a gloved finger can keep pressed. The default.
+      px: 56
+      role: button
+    large:
+      doc: 72 px high; for primary controls on wide or round panels.
+      px: 72
+      role: title
+events:
+  hold_start:
+    doc: Raised when the finger goes down on the button. Start the action here, for example with a machine_request that switches an output on at a low value.
+  hold_end:
+    doc: Raised when the finger lifts, wherever it is, including after sliding off the button. Stop the action here, for example with a machine_request that sets the output to 0. It also runs after a tap too short to count as a hold.
+  hold_complete:
+    doc: Raised right after hold_end when the finger stayed down for at least min_hold_ms (every lift when min_hold_ms is 0). Use it for a result that must follow a deliberate hold, for example a confirmed action. It is not raised when the panel clock is not available and min_hold_ms is above 0.
+state:
+  held:
+    scope: screen
+    default: false
+    key: "{{bind|auto}}"
+    doc: True from the finger going down until it lifts. Do not set it from your own actions.
+  since:
+    scope: screen
+    default: 0
+    doc: Panel clock time in milliseconds when the finger went down. Do not set it.
+  hint:
+    scope: screen
+    default: false
+    doc: True after a tap that was too short to count as a hold or after a key press, until the next touch. Do not set it.
+parts:
+  root:
+    doc: The canvas that receives touch input and holds the drawing.
+  face:
+    doc: The resting face of the button.
+    defaults: {foreground: raised}
+  held:
+    doc: The face while the button is held.
+    defaults: {foreground: "{{tone}}"}
+  edge:
+    doc: The outline of the outlined variant and of the held face.
+    defaults: {foreground: "{{tone}}"}
+  text:
+    doc: The label while the button rests.
+    defaults: {foreground: "{{tone}}"}
+  held_text:
+    doc: The label while the button is held.
+    defaults: {foreground: on_accent}
+  focus:
+    doc: The frame drawn around the button while it has keyboard focus.
+    defaults: {foreground: accent}
+a11y:
+  role: button
+  label_from: label
+  keyboard: Focusable, but a hold cannot be made from the keyboard or the encoder; Enter or an encoder click only shows the hint.
+panels:
+  round: Place the button in the middle band of the safe circle; it stretches to the available width, so keep the label short.
+  small: Use size medium or larger for anything the operator holds while watching the machine.
+expand:
+  kind: canvas
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {min_width: 96, min_height: "{{size_px}}", shrink: 0}
+  events:
+    press:
+      - {kind: set_state, scope: "{{state.held.scope}}", key: "{{state.held.key}}", value: true}
+      - {kind: set_state, scope: "{{state.hint.scope}}", key: "{{state.hint.key}}", value: false}
+      - {kind: set_state, scope: "{{state.since.scope}}", key: "{{state.since.key}}", value: {expr: "time.ms ?? 0"}}
+      - {emit: hold_start}
+    release:
+      - {kind: set_state, scope: "{{state.held.scope}}", key: "{{state.held.key}}", value: false}
+      - {kind: set_state, scope: "{{state.hint.scope}}", key: "{{state.hint.key}}", value: true, if: "{{min_hold_ms}} > 0 && (time.ms ?? 0) - {{state.since}} < {{min_hold_ms}}"}
+      - {emit: hold_end}
+      - {emit: hold_complete, if: "(time.ms ?? 0) - {{state.since}} >= {{min_hold_ms}}"}
+    activate:
+      - {kind: set_state, scope: "{{state.hint.scope}}", key: "{{state.hint.key}}", value: true}
+  draw:
+    - {kind: rounded_rect, when: "{{variant}} == 'filled'", if: "={{state.held}} == false", x: 0, y: 0, width: "=w", height: "=h", radius: 12, color: "part:face"}
+    - {kind: rounded_rect, if: "={{state.held}} == true", x: 0, y: 0, width: "=w", height: "=h", radius: 12, color: "part:held"}
+    - {kind: rounded_rect, when: "{{variant}} == 'outlined'", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", radius: 12, stroke: "part:edge", stroke_width: 2}
+    - {kind: text, if: "={{state.held}} == false && w >= 300", x: "=w / 2", y: "=h / 2", text: "={{state.held}} == true ? ({{held_label}} == '' ? {{label}} : {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:text"}
+    - {kind: text, if: "={{state.held}} == false && w < 300", x: "=w / 2", y: "=h / 2", text: "={{state.held}} == true ? ({{held_label}} == '' ? {{label}} : {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})", text_role: caption, anchor: middle, baseline: middle, color: "part:text"}
+    - {kind: text, if: "={{state.held}} == true && w >= 300", x: "=w / 2", y: "=h / 2", text: "={{state.held}} == true ? ({{held_label}} == '' ? {{label}} : {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:held_text"}
+    - {kind: text, if: "={{state.held}} == true && w < 300", x: "=w / 2", y: "=h / 2", text: "={{state.held}} == true ? ({{held_label}} == '' ? {{label}} : {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})", text_role: caption, anchor: middle, baseline: middle, color: "part:held_text"}
+    - {kind: rect, if: "=component.focused", x: 1, y: 1, width: "=max(0, w - 2)", height: "=max(0, h - 2)", stroke: "part:focus", stroke_width: 2}
+example:
+  caption: A plain hold button, and a large outlined error button that holds a 5 percent laser test fire only while the finger is down and only while the machine is connected.
+  minimal:
+    id: jog_hold
+    kind: hold_button
+    label: Hold to move
+  complete:
+    id: test_fire
+    kind: hold_button
+    label: Hold to test fire
+    held_label: Firing 5 percent
+    hint: Keep holding
+    variant: outlined
+    tone: error
+    size: large
+    bind: test_fire_held
+    bindings:
+      disabled: "machine.connection_state != 'connected'"
+    events:
+      hold_start:
+        - kind: machine_request
+          intent: {kind: set_output, output_id: laser, value: 5, unit: percent}
+      hold_end:
+        - kind: machine_request
+          intent: {kind: set_output, output_id: laser, value: 0, unit: percent}

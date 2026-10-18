@@ -1,0 +1,45 @@
+kind: axis_position
+shots:
+  - id: vertical_default
+    title: The default readout
+    caption: Three axes stacked with a homed dot in front of each name. Without a connected machine each position shows two dashes, never an invented number.
+    theme: light
+    viewport: {width: 240, height: 180}
+    content:
+      - {id: dro_default, kind: axis_position, a11y: {label: Axis positions}}
+  - id: horizontal_blueprint
+    title: Horizontal readout in a short strip
+    caption: Horizontal orientation puts one column per axis side by side, here in small size on the blueprint theme, for a wide and short area.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 120}
+    content:
+      - {id: dro_horizontal, kind: axis_position, axes: [X, Y, Z], orientation: horizontal, size: small, variant: outlined, decimals: 3, a11y: {label: Axis positions}}
+  - id: machine_space_round
+    title: Machine coordinates with a rotary axis on a round panel
+    caption: Machine coordinates read the controller's own zero, here with an A axis, shown on a round panel within the inner safe square.
+    theme: cyberpunk-dark
+    viewport: {width: 260, height: 260, shape: round}
+    container: {align: center, justify: center}
+    content:
+      - {id: dro_machine, kind: axis_position, axes: [X, Y, Z, A], space: machine, decimals: 3, variant: tonal, size: medium, a11y: {label: Machine coordinates}}
+  - id: filled_material
+    title: Large readout on a filled card
+    caption: Three axes fill the card in the large size (metric role, 52 px per line) with the filled variant on a solid card in the Material theme, in inches with four decimals.
+    theme: material-dark
+    viewport: {width: 340, height: 230}
+    container: {direction: column, padding: 8, gap: 8}
+    content:
+      - {id: dro_large, kind: axis_position, axes: [X, Y, Z], size: large, variant: filled, unit: inch, decimals: 4, a11y: {label: Axis positions}}
+  - id: panel_context
+    title: Readout beside an axis control on a portrait panel
+    caption: The readout sits above an axis control for the same axis in a status panel, so the operator sees the live position while jogging.
+    theme: light
+    viewport: {width: 320, height: 460}
+    container: {direction: column, padding: 10, gap: 10}
+    content:
+      - kind: panel
+        id: status_panel
+        layout: {direction: column, gap: 8, padding: 8}
+        children:
+          - {id: ctx_dro, kind: axis_position, axes: [X, Y, Z], variant: tonal, size: medium, a11y: {label: Axis positions}}
+          - {id: ctx_x_control, kind: axis_control, axis: x, label: X, value: 0, show_steps: true, steps: [0.1, 1, 10], a11y: {label: X axis control}}

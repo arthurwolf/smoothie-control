@@ -1,0 +1,61 @@
+kind: stepper_input
+shots:
+  - id: sizes
+    title: The three sizes
+    caption: Small is 32 px high for dense forms, medium is the 44 px touch default, and large is 56 px for primary values; the value box widens with the size.
+    theme: light
+    viewport: {width: 420, height: 260, shape: rect}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: sz_small, kind: stepper_input, label: Copies, initial: 2, max: 10, size: small, bind: sz_small_v, a11y: {label: Copies}}
+      - {id: sz_medium, kind: stepper_input, label: Speed, initial: 40, min: 0, max: 200, step: 5, unit: " mm/s", size: medium, bind: sz_medium_v, a11y: {label: Speed}}
+      - {id: sz_large, kind: stepper_input, label: Temperature, initial: 210, min: 150, max: 260, step: 5, unit: " C", size: large, bind: sz_large_v, a11y: {label: Temperature}}
+  - id: tones_dark
+    title: Five tones on the cyberpunk theme
+    caption: The tone colours the buttons and symbols; neutral is for secondary values, success and warning mark values that start or need care, and error marks risky values.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 340, shape: rect}
+    container: {padding: 14, gap: 10}
+    content:
+      - {id: tn_neutral, kind: stepper_input, label: Neutral, tone: neutral, initial: 5, bind: tn_neutral_v, a11y: {label: Neutral value}}
+      - {id: tn_accent, kind: stepper_input, label: Accent, tone: accent, initial: 10, bind: tn_accent_v, a11y: {label: Accent value}}
+      - {id: tn_success, kind: stepper_input, label: Success, tone: success, initial: 20, bind: tn_success_v, a11y: {label: Success value}}
+      - {id: tn_warning, kind: stepper_input, label: Warning, tone: warning, initial: 30, bind: tn_warning_v, a11y: {label: Warning value}}
+      - {id: tn_error, kind: stepper_input, label: Error, tone: error, initial: 40, bind: tn_error_v, a11y: {label: Error value}}
+  - id: variants_material
+    title: Four variants on the material theme
+    caption: Filled uses solid buttons, tonal keeps raised buttons with coloured symbols, outlined draws a border around each button, and text drops the button surfaces altogether.
+    theme: material-dark
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {padding: 14, gap: 12}
+    content:
+      - {id: vr_filled, kind: stepper_input, label: Filled, variant: filled, initial: 3, max: 9, wrap: true, bind: vr_filled_v, a11y: {label: Filled count}}
+      - {id: vr_tonal, kind: stepper_input, label: Tonal, variant: tonal, initial: 3, max: 9, bind: vr_tonal_v, a11y: {label: Tonal count}}
+      - {id: vr_outlined, kind: stepper_input, label: Outlined, variant: outlined, initial: 3, max: 9, bind: vr_outlined_v, a11y: {label: Outlined count}}
+      - {id: vr_text, kind: stepper_input, label: Text, variant: text, initial: 3, max: 9, bind: vr_text_v, a11y: {label: Text count}}
+  - id: round_states
+    title: Readonly and disabled on a round display
+    caption: On a round panel the large stepper stays inside the safe square; the readonly value is shown flat while the disabled one is greyed out and ignores taps.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: column, align: center, justify: center, gap: 14, padding: 24}
+    content:
+      - {id: rd_readonly, kind: stepper_input, label: Level, size: large, initial: 4, readonly: true, show_label: false, bind: rd_readonly_v, a11y: {label: "Fan level, read only"}}
+      - {id: rd_disabled, kind: stepper_input, label: Hold, size: small, initial: 0, disabled: true, bind: rd_disabled_v, a11y: {label: "Hold value, disabled"}}
+  - id: panel_context
+    title: Feed rate beside a switch in a panel
+    caption: The stepper sits under a heading next to a switch; the switch enables the value and turns the stepper on or off, and the value shows two decimals. Use this layout for a tuning panel that sets a rate and a switch that arms it.
+    theme: light
+    viewport: {width: 360, height: 360, shape: rect}
+    state_defaults: {feed_armed: true}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: ctx_heading, kind: heading, text: Feed rate, a11y: {label: Feed heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: ctx_arm, kind: switch, label: Arm feed override, bind: feed_armed, a11y: {label: Arm feed override}}
+          - {id: ctx_feed, kind: stepper_input, label: Feed rate, initial: 1, min: 0, max: 2, step: 0.05, decimals: 2, unit: " x", tone: accent, bindings: {disabled: "screen.feed_armed != true"}, bind: feed_rate, a11y: {label: Feed rate multiplier}}

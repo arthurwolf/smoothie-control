@@ -1,0 +1,41 @@
+kind: home_buttons
+shots:
+  - id: default_row
+    title: The default Home row
+    caption: Home All, Home X, Home Y and Home Z sit in one row. The dot after an axis name appears only once the machine reports that axis as homed.
+    theme: light
+    viewport: {width: 520, height: 140}
+    content:
+      - {id: hb_default, kind: home_buttons, a11y: {label: Homing}}
+  - id: armed_confirm
+    title: Armed state waits for Confirm
+    caption: After the first press the Confirm all, Confirm and Cancel row appears. Nothing is sent to the machine until Confirm is pressed.
+    theme: cyberpunk-dark
+    viewport: {width: 520, height: 200}
+    state_defaults:
+      homing_armed: all
+    content:
+      - {id: hb_armed, kind: home_buttons, armed_key: homing_armed, tone: warning, a11y: {label: Homing armed}}
+  - id: round_vertical
+    title: Vertical strip on a round panel
+    caption: On a round panel the buttons stack vertically, with only Home All and Home Z kept, so each stays inside the safe square.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: hb_round, kind: home_buttons, orientation: vertical, show_x: false, show_y: false, variant: outlined, size: small, tone: error, a11y: {label: Homing of the lift axis}}
+  - id: disabled_during_job
+    title: Disabled while a job runs, beside job progress
+    caption: The buttons are greyed out while the job bar above them reports a running file, so a home cannot start mid-print.
+    theme: material-dark
+    viewport: {width: 420, height: 300}
+    content:
+      - {id: hb_panel_title, kind: text, text: Machine homing, wrap: none, layout: {shrink: 0}}
+      - {id: hb_panel_job, kind: job_progress, label: Printing, percent: 42, job_state: running, file: gcode/benchy.gcode, a11y: {label: Print job}}
+      - {id: hb_panel_home, kind: home_buttons, disabled: true, axis_x: linear, axis_y: cross, axis_z: lift, show_status: true, a11y: {label: Homing of the named axes}}
+  - id: small_text_axes
+    title: Small text variant on a 320 px panel
+    caption: The small size with the text variant gives four buttons in one row without a card behind them, for dense side panels.
+    theme: light
+    viewport: {width: 320, height: 120}
+    content:
+      - {id: hb_small_text, kind: home_buttons, size: small, variant: text, show_status: false, a11y: {label: Compact homing}}

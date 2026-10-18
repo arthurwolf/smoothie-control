@@ -1,0 +1,467 @@
+kind: multiselect
+title: Multiselect
+category: input
+summary: A field that shows how many options are ticked and opens a list where several can be ticked at once.
+description: >-
+  A multiselect is the compact way to choose any number of options out of many, such as the axes to home, the tools a
+  job may use or the layers to preview. It looks like a text field that shows either a count ("3 selected") or one chip
+  per ticked option, with a caret; tapping it, or pressing Enter or the encoder while it has focus, opens a list of
+  options with a tick box in front of each, and tapping a row ticks or clears it without closing the list. The Done key
+  closes the list and the Clear key unticks everything. Because a small panel has no room for an anchored drop-down, the
+  list is centered on the screen or pinned to an edge (see placement) and scrolls when it has many options. The
+  selection lives in one state key as a number with one bit per option (the first option is worth 1, the second 2, the
+  third 4, and so on, added together; 0 means nothing is ticked), the same encoding the accordion uses, so other nodes
+  can read it or tick options from a set_state action. Bind value instead when the truth lives elsewhere and update that
+  source from the change event. max_selected stops further ticks once that many options are ticked. Use a checkbox for
+  one independent option, a select when exactly one option must be chosen and a tag_input when the operator may type
+  values of their own.
+keywords: [multi select, multiple choice, checklist, dropdown, tick list, v-select multiple, tags, filter]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the field. It is drawn above the field when show_label is on, shown as the title of the option list and used as the accessible name.
+  items:
+    type: list<item>
+    required: true
+    max_items: 12
+    doc: The options, in order; the position of an option decides its bit in the selection number. Each item needs key and text; enabled false greys that option out. Keys must be unique. More than about six options are scrolled.
+  placeholder:
+    type: string
+    default: Select options
+    max_length: 40
+    doc: Hint shown in the field while nothing is ticked.
+  bind:
+    type: state_key
+    doc: State key that stores the selection as one number, with one bit per option (first option 1, second 2, third 4, ...; 0 for none). Name it to read the selection from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: integer
+    default: 0
+    min: 0
+    max: 4095
+    doc: Selection before the operator ticks anything, as the sum of the option bits (5 ticks the first and third option). Bits above the number of options are ignored. It also covers a shared bind key that has no value yet.
+  value:
+    type: integer
+    bindable: true
+    min: 0
+    max: 4095
+    doc: Controlled selection, in the same bit encoding as bind. When it is set or bound the control shows this selection instead of its own state, and taps raise change without changing what is shown, so update your source from the change event.
+  max_selected:
+    type: integer
+    default: 12
+    min: 1
+    max: 12
+    doc: Most options that can be ticked at once. Once that many are ticked, further ticks are ignored until one is cleared; clearing is always allowed.
+  summary:
+    type: enum
+    default: count
+    doc: What the field shows while something is ticked.
+    values:
+      count:
+        doc: A short text such as "3 selected". The default; it always fits.
+      chips:
+        doc: One chip per ticked option, wrapped over as many lines as needed. Keep option names short; the field grows taller with the chips.
+  open:
+    type: boolean
+    default: false
+    doc: Whether the option list starts open. Later changes go through open_key.
+  open_key:
+    type: state_key
+    doc: State key that stores the open flag. Name it so a button elsewhere can open the list with a set_state action.
+  placement:
+    type: enum
+    default: center
+    doc: Where the option list appears on the screen. It cannot attach to the control itself, so it is centered or pinned to an edge of the safe area.
+    values:
+      center:
+        doc: The list sits in the middle of the screen. The default; best on round panels.
+        justify: center
+      top:
+        doc: The list is pinned to the top edge, under the status area.
+        justify: start
+      bottom:
+        doc: The list is pinned to the bottom edge, like a sheet; easy to reach with a thumb.
+        justify: end
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the label is drawn above the field. Turn it off when a heading already names the field.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the ticked boxes and the chips.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces; for secondary controls.
+        color: foreground
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming selection.
+        color: success
+      warning:
+        doc: A selection that needs care.
+        color: warning
+      error:
+        doc: A risky selection.
+        color: error
+  spacing:
+    type: enum
+    default: comfortable
+    doc: Row spacing in the option list; compact fits more options onto a small panel at the cost of a smaller touch area.
+    values:
+      compact:
+        doc: Tight rows for long lists.
+        gap: 8
+        pad: 6
+      comfortable:
+        doc: Standard rows. The default.
+        gap: 10
+        pad: 10
+      spacious:
+        doc: Roomy rows for glove use.
+        gap: 14
+        pad: 14
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the control shows its selection but cannot be opened. Unlike disabled it is not greyed out.
+  invalid:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the field border uses the error color, for a required selection that was left empty.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the control is greyed out and ignores taps, keys and encoder clicks.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Raised surface without a border. The default.
+    outlined:
+      doc: Transparent with a thin border.
+    plain:
+      doc: Transparent without a border; only the text and the caret are visible.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high rows and field with an 18 px tick box; for dense panels. Smaller than the usual touch target.
+      px: 32
+      role: label
+      box: 18
+      inset: 3
+    medium:
+      doc: 44 px high rows and field with a 24 px tick box; a comfortable touch target. The default.
+      px: 44
+      role: body
+      box: 24
+      inset: 4
+    large:
+      doc: 56 px high rows and field with a 32 px tick box; for primary choices on wide or round panels.
+      px: 56
+      role: title
+      box: 32
+      inset: 5
+events:
+  change:
+    doc: Raised after the operator ticked or cleared an option, or pressed Clear. A tick refused by max_selected does not raise it. Read the new selection from the bind key.
+  open:
+    doc: Raised when the option list opens.
+  close:
+    doc: Raised when the option list closes, whether by Done, the dimmed area or Back.
+state:
+  picked:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The ticked options as one number (the sum of 1, 2, 4, 8, ... for options 1, 2, 3, 4, ...), or 0 for none. Set it from your own actions to change the selection.
+  open:
+    scope: screen
+    default: "{{open}}"
+    key: "{{open_key|auto}}"
+    doc: True while the option list is shown. Set it to true to open the list and to false to close it.
+parts:
+  root:
+    doc: The column that holds the label, the field and the (invisible until opened) option list. It has no look of its own.
+    defaults: {background: transparent}
+  field:
+    doc: The box that shows the selection summary and the caret. Its look changes with the variant.
+    defaults: {background: raised, border_color: border, border_width: 0, radius: control}
+    variants:
+      filled: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: border, border_width: thin}
+      plain: {background: transparent, border_width: 0}
+  invalid_ring:
+    doc: The error-colored border drawn over the field while invalid is on.
+    defaults: {background: transparent, border_color: error, border_width: strong, radius: control}
+  label:
+    doc: The name of the field above it.
+    defaults: {foreground: muted, text_role: label}
+  summary:
+    doc: The wrapping area inside the field that holds the placeholder, the count or the chips. It has no look of its own.
+    defaults: {background: transparent}
+  placeholder:
+    doc: The hint shown while nothing is ticked.
+    defaults: {foreground: muted, text_role: "{{size_role}}"}
+  count_text:
+    doc: The "3 selected" text.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  chip:
+    doc: The pill of one ticked option in the chips summary.
+    defaults: {background: "{{tone_color}}", radius: 999}
+  chip_text:
+    doc: The name inside one chip.
+    defaults: {foreground: on_accent, text_role: label}
+  caret:
+    doc: The downward triangle at the end of the field.
+    defaults: {foreground: muted, text_role: body}
+  trigger:
+    doc: The transparent button over the field that opens the option list.
+    defaults: {background: transparent, foreground: foreground}
+  popup:
+    doc: The full-screen overlay that holds the scrim and the option list. It has no look of its own.
+    defaults: {background: transparent}
+  scrim:
+    doc: The dimmed area behind the option list; a tap on it closes the list.
+    defaults: {background: "#00000099"}
+  panel:
+    doc: The surface that holds the title, the options and the Clear and Done keys.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  popup_title:
+    doc: The title at the top of the option list.
+    defaults: {foreground: muted, text_role: label}
+  list:
+    doc: The scrolling area that holds the options.
+    defaults: {background: transparent}
+  content:
+    doc: The column inside the scrolling area that holds all option rows at their natural height.
+    defaults: {background: transparent}
+  row:
+    doc: The row of one option. It has no look of its own; the tick box and the text sit on it.
+    defaults: {background: transparent}
+  box:
+    doc: The square frame of an option's tick box.
+    defaults: {background: transparent, border_color: border, border_width: strong, radius: control}
+  fill:
+    doc: The solid tone-colored square that appears inside the tick box while the option is ticked.
+    defaults: {background: "{{tone_color}}", radius: control}
+  row_text:
+    doc: The text of one option.
+    defaults: {foreground: foreground, text_role: body}
+  hit:
+    doc: The transparent button over one option row that takes the tap and the focus.
+    defaults: {background: transparent, foreground: foreground}
+  actions:
+    doc: The row at the bottom of the option list that holds the Clear and Done keys. It has no look of its own.
+    defaults: {background: transparent}
+  clear:
+    doc: The key that unticks every option.
+    defaults: {background: raised, foreground: foreground, radius: control, text_role: button}
+  done:
+    doc: The key that closes the option list.
+    defaults: {background: accent, foreground: on_accent, radius: control, text_role: button}
+a11y:
+  role: combobox
+  label_from: label
+  keyboard: The trigger and every option are focusable. Enter, Select or an encoder click opens the list and ticks or clears the focused option; Back closes it.
+panels:
+  round: Use placement center, size medium and summary count; the list is capped to 80 percent of the screen width, which fits the safe circle.
+  small: Use size small, spacing compact and summary count; the list scrolls, so many options are fine, but a few checkboxes are quicker for three short ones.
+expand:
+  kind: container
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {direction: column, gap: 4, align: stretch, shrink: 0}
+  children:
+    - kind: text
+      part: label
+      if: "{{show_label}} == true"
+      text: "{{label}}"
+      layout: {shrink: 0}
+    - kind: container
+      part: field
+      layout: {direction: row, align: center, gap: 8, padding: 10, min_height: "{{size_px}}", shrink: 0}
+      children:
+        - kind: container
+          part: summary
+          layout: {direction: row, wrap: true, align: center, gap: 4, grow: 1, shrink: 1, min_width: 0}
+          children:
+            - kind: text
+              part: placeholder
+              text: "{{placeholder}}"
+              wrap: none
+              layout: {shrink: 0}
+              bindings:
+                visible: "mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) == 0"
+            - kind: text
+              part: count_text
+              if: "{{summary}} == 'count'"
+              text: ""
+              wrap: none
+              layout: {shrink: 0}
+              bindings:
+                text: "concat(fmt(mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 4), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 8), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 16), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 32), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 64), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 128), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 256), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 512), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1024), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2048), 2), 0), ' selected')"
+                visible: "mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) != 0"
+            - kind: container
+              part: chip
+              if: "{{summary}} == 'chips'"
+              for: {each: items, as: opt}
+              layout: {direction: row, align: center, padding: 6, shrink: 0}
+              bindings:
+                visible: "mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1"
+              children:
+                - kind: text
+                  part: chip_text
+                  text: "{{opt.text}}"
+                  wrap: none
+                  layout: {shrink: 0}
+        - kind: text
+          part: caret
+          text: "▾"
+          layout: {shrink: 0}
+        - kind: container
+          part: invalid_ring
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          bindings:
+            visible: "({{invalid}}) == true"
+        - kind: button
+          part: trigger
+          if: "{{readonly}} == false"
+          text: ""
+          a11y: {label: "{{label}}", role: combobox}
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: true}
+              - {emit: open}
+    - kind: container
+      part: popup
+      bindings: {visible: "({{state.open}}) ?? false"}
+      layout:
+        position: absolute
+        overlay: true
+        left: 0
+        right: 0
+        top: 0
+        bottom: 0
+        z: 50
+        direction: column
+        justify: "{{placement_justify}}"
+        align: center
+      children:
+        - kind: button
+          part: scrim
+          text: ""
+          a11y: {label: Close}
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+              - {emit: close}
+        - kind: container
+          part: panel
+          layout: {direction: column, width: {percent: 80}, max_width: 360, padding: 8, gap: 4, align: stretch, shrink: 1, min_height: 0}
+          children:
+            - kind: text
+              part: popup_title
+              text: "{{label}}"
+              layout: {shrink: 0}
+            - kind: container
+              part: list
+              layout: {direction: column, align: stretch, overflow: scroll, shrink: 1, min_height: 0}
+              children:
+                - kind: container
+                  part: content
+                  layout: {direction: column, gap: 2, align: stretch, shrink: 0}
+                  children:
+                    - kind: container
+                      part: row
+                      for: {each: items, as: opt}
+                      layout: {direction: row, align: center, gap: "{{spacing_gap}}", padding: "{{spacing_pad}}", min_height: "{{size_px}}", shrink: 0}
+                      children:
+                        - kind: container
+                          part: box
+                          layout: {width: "{{size_box}}", height: "{{size_box}}", shrink: 0}
+                          children:
+                            - kind: container
+                              part: fill
+                              layout: {position: absolute, left: "{{size_inset}}", right: "{{size_inset}}", top: "{{size_inset}}", bottom: "{{size_inset}}"}
+                              bindings:
+                                visible: "mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1"
+                        - kind: text
+                          part: row_text
+                          text: "{{opt.text}}"
+                          layout: {grow: 1, shrink: 1}
+                        - kind: button
+                          part: hit
+                          text: ""
+                          a11y: {label: "{{opt.text}}", role: checkbox}
+                          enabled_when: "(({{opt.enabled}}) ?? true)"
+                          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+                          events:
+                            activate:
+                              - {kind: set_state, scope: "{{state.picked.scope}}", key: "{{state.picked.key}}", value: {expr: "(mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1 || (mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 4), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 8), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 16), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 32), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 64), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 128), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 256), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 512), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1024), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2048), 2)) < {{max_selected}}) ? (mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1 ? (({{value}}) ?? ({{state.picked}}) ?? {{initial}}) - pow(2, {{opt.index}}) : (({{value}}) ?? ({{state.picked}}) ?? {{initial}}) + pow(2, {{opt.index}})) : (({{value}}) ?? ({{state.picked}}) ?? {{initial}})"}}
+                              - {emit: change, if: "mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1 || (mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 4), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 8), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 16), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 32), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 64), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 128), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 256), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 512), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1024), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2048), 2)) < {{max_selected}}"}
+            - kind: container
+              part: actions
+              layout: {direction: row, gap: 8, align: center, shrink: 0}
+              children:
+                - kind: button
+                  part: clear
+                  if: "{{readonly}} == false"
+                  text: Clear
+                  a11y: {label: "Clear {{label}}", role: button}
+                  layout: {grow: 1, shrink: 1, min_height: "{{size_px}}"}
+                  events:
+                    activate:
+                      - {kind: set_state, scope: "{{state.picked.scope}}", key: "{{state.picked.key}}", value: 0}
+                      - {emit: change}
+                - kind: button
+                  part: done
+                  text: Done
+                  a11y: {label: Done, role: button}
+                  layout: {grow: 1, shrink: 1, min_height: "{{size_px}}"}
+                  events:
+                    activate:
+                      - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: false}
+                      - {emit: close}
+example:
+  caption: A plain three-option multiselect, and a large outlined success multiselect of axes with chips, a limit of three, a disabled option, two options ticked at the start and a state key.
+  minimal:
+    id: materials
+    kind: multiselect
+    label: Materials
+    items:
+      - {key: pla, text: PLA}
+      - {key: petg, text: PETG}
+      - {key: abs, text: ABS}
+  complete:
+    id: home_axes
+    kind: multiselect
+    label: Axes to home
+    variant: outlined
+    tone: success
+    size: large
+    spacing: compact
+    summary: chips
+    placement: bottom
+    placeholder: Pick axes
+    max_selected: 3
+    bind: home_axes_mask
+    initial: 3
+    items:
+      - {key: x, text: X}
+      - {key: y, text: Y}
+      - {key: z, text: Z}
+      - {key: a, text: A, enabled: false}
+    bindings:
+      invalid: "!(machine.connection_state == 'connected')"
+    events:
+      change:
+        - {kind: set_state, scope: session, key: axes_changed, value: true}

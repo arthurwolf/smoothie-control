@@ -1,0 +1,320 @@
+kind: spindle_control
+title: Spindle control
+category: machine
+summary: A spindle panel with an RPM setpoint stepper, a two-step Start, an always-ready Stop and an optional reverse direction.
+description: >-
+  A spindle control is the spindle block of a mill or router panel. The operator sets the speed with the minus and plus
+  buttons, which change a setpoint in steps and never move the spindle. Starting is deliberate: the first tap on Start
+  only asks "Start at 12000 rpm?", and the spindle receives its speed after a second tap on Confirm; Cancel, or changing the
+  speed, drops the question. Stop is always one tap and sends zero. If the machine has a second output for the reverse
+  direction, name it in reverse_output_id and the panel offers a second Start for the other direction. Speed requests go
+  to the output named by output_id, using the machine profile's output mapping, so the same panel drives a PWM spindle on a
+  Smoothieboard or a relay-switched one. The panel cannot read the real speed; bind running to a machine value, or show
+  the real speed with a spindle gauge. Use a laser control for a laser and a fan control for a fan.
+keywords: [spindle, rpm, router, mill, cnc, start, stop, speed, direction, m3, m4, s value]
+actuates: true
+safety: >-
+  Start always needs two taps (Start, then Confirm) and is disabled while the setpoint is zero. The default setpoint is
+  zero, and changing the setpoint cancels a pending confirmation, so the speed the operator confirmed is the speed shown.
+  Stop sends zero to the output at once with no confirmation, and sends zero to the reverse output as well when one is
+  configured. The component only emits set_output requests for the named outputs; the host's authorization port and the
+  machine profile's limits still decide whether the request is sent. The component does not know whether the spindle
+  obeys: confirm the real state with a spindle gauge or a machine value bound to running.
+props:
+  label:
+    type: text
+    default: Spindle
+    max_length: 20
+    doc: Title shown at the top of the panel.
+  output_id:
+    type: string
+    default: spindle
+    max_length: 40
+    doc: Identifier of the spindle output in the machine profile; the speed requests are sent to it. It is a fixed name from the profile, not a live value.
+  reverse_output_id:
+    type: string
+    max_length: 40
+    doc: Identifier of the output for the reverse direction. Leave it out when the spindle runs only one way; the panel then offers a single Start.
+  unit:
+    type: string
+    default: rpm
+    max_length: 8
+    doc: Unit sent with the speed, as defined by the output in the machine profile, for example rpm or percent. It is also printed after the setpoint.
+  initial:
+    type: number
+    default: 0
+    min: 0
+    max: 1000000
+    doc: Setpoint shown before the operator changes it. Keep it at 0 so a fresh panel can never start the spindle without a deliberate speed choice.
+  max_speed:
+    type: number
+    default: 24000
+    min: 1
+    max: 1000000
+    doc: Highest setpoint the plus button can reach, in the chosen unit. Set it to the real limit of your spindle.
+  step:
+    type: number
+    default: 500
+    min: 1
+    max: 100000
+    doc: Change of the setpoint per tap on minus or plus.
+  speed_key:
+    type: state_key
+    doc: State key that stores the setpoint as a number. Name it so a spindle gauge or a job screen can read the chosen speed; the default key is generated from the id.
+  running:
+    type: boolean
+    bindable: true
+    doc: Whether the spindle is really running. Bind it to a machine value you trust, for example a comparison on a spindle output. When it is left out, the status line says the start was requested, because the panel cannot know.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the Start and Confirm buttons.
+    values: [accent, success, warning]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px high controls for dense panels.
+      px: 40
+      role: tiny_button
+      value_role: label
+    medium:
+      doc: 52 px high controls; comfortable for a finger. The default.
+      px: 52
+      role: button
+      value_role: section
+events:
+  start_requested:
+    doc: Raised after Confirm sent the speed request to the output. Attach your own actions, for example a sound.
+  stopped:
+    doc: Raised after Stop sent zero to the output.
+  speed_changed:
+    doc: Raised after the operator changed the setpoint with minus or plus. Nothing was sent to the machine.
+state:
+  setpoint:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{speed_key|auto}}"
+    doc: The chosen speed as a number in the chosen unit. Set it from your own actions to preselect a speed; it is not sent until the operator confirms.
+  pending:
+    scope: screen
+    default: ""
+    doc: Empty, or the direction (cw or ccw) the operator asked to start and has not confirmed yet.
+  commanded:
+    scope: screen
+    default: false
+    doc: True after a start request was sent and until Stop was sent. It is a record of the requests, not of the real spindle.
+parts:
+  root:
+    doc: The column that holds the header, the setpoint row and the action row.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  header:
+    doc: The row with the title and the status.
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  status:
+    doc: The status text, Stopped, Start requested or Running.
+    defaults: {foreground: muted, text_role: caption}
+  setpoint_row:
+    doc: The row with the minus button, the speed and the plus button.
+  minus:
+    doc: The button that lowers the setpoint by one step.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  value:
+    doc: The setpoint with its unit.
+    defaults: {foreground: foreground, text_role: "{{size_value_role}}"}
+  plus:
+    doc: The button that raises the setpoint by one step.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  actions:
+    doc: The row with Start, Confirm, Cancel and Stop.
+  start:
+    doc: The Start button of one direction; it only asks for confirmation.
+    defaults: {foreground: on_accent, background: "{{tone}}", text_role: "{{size_role}}"}
+  confirm:
+    doc: The Confirm button that appears after Start and sends the speed.
+    defaults: {foreground: on_accent, background: warning, text_role: "{{size_role}}"}
+  start_reverse:
+    doc: The Start button for the reverse direction; it only exists when reverse_output_id is set.
+    defaults: {foreground: on_accent, background: "{{tone}}", text_role: "{{size_role}}"}
+  confirm_reverse:
+    doc: The Confirm button for a pending reverse start; it sends the speed to the reverse output.
+    defaults: {foreground: on_accent, background: warning, text_role: "{{size_role}}"}
+  cancel:
+    doc: The button that drops a pending start.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  stop:
+    doc: The Stop button; it sends zero at once.
+    defaults: {foreground: on_accent, background: error, text_role: "{{size_role}}"}
+  stop_both:
+    doc: The Stop button used when a reverse output exists; it sends zero to both outputs.
+    defaults: {foreground: on_accent, background: error, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab moves between the buttons. Enter on Start shows Confirm; Enter on Confirm sends the speed. Enter on Stop sends zero immediately.
+panels:
+  round: Put the panel in the safe square and use size small; four buttons in a row fit a 320 px chord. With a reverse output use two lines of buttons.
+  small: Use size small and leave the title short; the setpoint row keeps its minus and plus buttons at least 40 px wide.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: title
+          text: "{{label}}"
+        - kind: text
+          part: status
+          text: Stopped
+          bindings:
+            text: "({{running}}) == true ? 'Running' : (({{running}}) == false ? 'Stopped' : ({{state.commanded}} ? 'Start requested' : 'Stopped'))"
+    - kind: container
+      part: setpoint_row
+      layout: {direction: row, align: center, gap: 6}
+      children:
+        - kind: button
+          part: minus
+          text: "-"
+          a11y: {label: Lower speed}
+          layout: {min_width: "{{size_px}}", min_height: "{{size_px}}", shrink: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.setpoint.scope}}", key: "{{state.setpoint.key}}", value: {expr: "clamp({{state.setpoint}} - {{step}}, 0, {{max_speed}})"}}
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+              - {emit: speed_changed}
+        - kind: text
+          part: value
+          text: "0"
+          layout: {grow: 1, basis: 0}
+          bindings:
+            text: "concat(fmt({{state.setpoint}}, 0), ' ', {{unit}})"
+        - kind: button
+          part: plus
+          text: "+"
+          a11y: {label: Raise speed}
+          layout: {min_width: "{{size_px}}", min_height: "{{size_px}}", shrink: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.setpoint.scope}}", key: "{{state.setpoint.key}}", value: {expr: "clamp({{state.setpoint}} + {{step}}, 0, {{max_speed}})"}}
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+              - {emit: speed_changed}
+    - kind: container
+      part: actions
+      layout: {direction: row, align: center, gap: 6, wrap: true}
+      children:
+        - kind: button
+          part: start
+          text: Start
+          a11y: {label: Start spindle}
+          layout: {min_height: "{{size_px}}", grow: 1, basis: 0}
+          bindings:
+            visible: "{{state.pending}} == ''"
+            enabled: "{{state.setpoint}} > 0"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: cw}
+        - kind: button
+          part: start_reverse
+          if: "{{reverse_output_id}} != unset"
+          text: Reverse
+          a11y: {label: Start spindle in reverse}
+          layout: {min_height: "{{size_px}}", grow: 1, basis: 0}
+          bindings:
+            visible: "{{state.pending}} == ''"
+            enabled: "{{state.setpoint}} > 0"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ccw}
+        - kind: button
+          part: confirm
+          text: Confirm
+          a11y: {label: Confirm spindle start}
+          layout: {min_height: "{{size_px}}", grow: 1, basis: 0}
+          bindings:
+            visible: "{{state.pending}} == 'cw'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: {expr: "{{state.setpoint}}"}, unit: "{{unit}}"}}
+              - {kind: set_state, scope: "{{state.commanded.scope}}", key: "{{state.commanded.key}}", value: true}
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+              - {emit: start_requested}
+        - kind: button
+          part: confirm_reverse
+          if: "{{reverse_output_id}} != unset"
+          text: Confirm reverse
+          a11y: {label: Confirm reverse spindle start}
+          layout: {min_height: "{{size_px}}", grow: 1, basis: 0}
+          bindings:
+            visible: "{{state.pending}} == 'ccw'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{reverse_output_id}}", value: {expr: "{{state.setpoint}}"}, unit: "{{unit}}"}}
+              - {kind: set_state, scope: "{{state.commanded.scope}}", key: "{{state.commanded.key}}", value: true}
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+              - {emit: start_requested}
+        - kind: button
+          part: cancel
+          text: Cancel
+          a11y: {label: Cancel spindle start}
+          layout: {min_height: "{{size_px}}", shrink: 0}
+          bindings:
+            visible: "{{state.pending}} != ''"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+        - kind: button
+          part: stop
+          if: "{{reverse_output_id}} == unset"
+          text: Stop
+          a11y: {label: Stop spindle}
+          layout: {min_height: "{{size_px}}", grow: 1, basis: 0}
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: 0, unit: "{{unit}}"}}
+              - {kind: set_state, scope: "{{state.commanded.scope}}", key: "{{state.commanded.key}}", value: false}
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+              - {emit: stopped}
+        - kind: button
+          part: stop_both
+          if: "{{reverse_output_id}} != unset"
+          text: Stop
+          a11y: {label: Stop spindle}
+          layout: {min_height: "{{size_px}}", grow: 1, basis: 0}
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{output_id}}", value: 0, unit: "{{unit}}"}}
+              - {kind: machine_request, intent: {kind: set_output, output_id: "{{reverse_output_id}}", value: 0, unit: "{{unit}}"}}
+              - {kind: set_state, scope: "{{state.commanded.scope}}", key: "{{state.commanded.key}}", value: false}
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+              - {emit: stopped}
+example:
+  caption: A one-way spindle at zero speed, and a reversible router spindle with a preset speed, a named key and a running flag bound to a machine value.
+  minimal:
+    id: spindle
+    kind: spindle_control
+  complete:
+    id: router_spindle
+    kind: spindle_control
+    label: Router
+    output_id: spindle
+    reverse_output_id: spindle_reverse
+    unit: rpm
+    initial: 12000
+    max_speed: 24000
+    step: 1000
+    speed_key: router_rpm
+    size: small
+    tone: success
+    bindings:
+      running: "(machine.outputs.spindle.value ?? 0) > 0"
+    events:
+      start_requested:
+        - {kind: set_state, scope: session, key: spindle_started, value: true}
+      stopped:
+        - {kind: set_state, scope: session, key: spindle_stopped, value: true}

@@ -1,0 +1,98 @@
+kind: definition_list
+shots:
+  - id: side_plain_light
+    title: Side orientation, plain
+    caption: Each term sits on the left and its value on the right of the same row; the thin dividers separate the four facts.
+    theme: light
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - id: firmware_info
+        kind: definition_list
+        variant: plain
+        size: medium
+        orientation: side
+        items:
+          - {key: fw, text: Firmware, value: "1.1.4"}
+          - {key: up, text: Uptime, value: "3 h 12 min"}
+          - {key: bed, text: Bed, value: "60 °C"}
+          - {key: board, text: Board, value: "Smoothieboard 5X"}
+        dividers: true
+        a11y: {label: Firmware details}
+  - id: stacked_boxed_round
+    title: Stacked values on a round panel
+    caption: The stacked orientation puts each value under its term, which keeps centred text inside the circle; the boxed frame ties the list together.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_summary
+        kind: definition_list
+        variant: boxed
+        size: small
+        orientation: stacked
+        tone: accent
+        items:
+          - {key: state, text: State, value: Idle}
+          - {key: temp, text: Hotend, value: "24 °C"}
+          - {key: time, text: Time, value: "0 min"}
+        dividers: true
+        a11y: {label: Machine summary}
+  - id: striped_large_live
+    title: Striped large rows with live values
+    caption: The values come from a live list, so the uptime and bed readings update when an action writes them; striping replaces the dividers.
+    theme: cyberpunk-dark
+    viewport: {width: 460, height: 300, shape: rect}
+    content:
+      - id: live_report
+        kind: definition_list
+        variant: striped
+        size: large
+        orientation: side
+        live_key: report_values
+        items:
+          - {key: up, text: Uptime, value: "0 h"}
+          - {key: bed, text: Bed, value: "0 °C"}
+          - {key: job, text: Job, value: none}
+          - {key: layer, text: Layer, value: "0 of 0"}
+        a11y: {label: Live report}
+    state_defaults:
+      report_values: ["3 h 12 min", "60 °C", "benchy.gcode", "42 of 120"]
+  - id: warning_small_in_panel
+    title: Warning tone in a settings panel
+    caption: Setting the tone to warning colours every value, which flags the whole list; the divider and title show it sits inside a larger panel.
+    theme: light
+    viewport: {width: 320, height: 400, shape: rect}
+    container: {direction: column, padding: 14, gap: 10}
+    content:
+      - {id: panel_head, kind: text, text: Heater status, wrap: none, layout: {shrink: 0}}
+      - id: heater_list
+        kind: definition_list
+        variant: boxed
+        size: small
+        orientation: side
+        tone: warning
+        items:
+          - {key: hot, text: Hotend, value: "212 °C"}
+          - {key: bed, text: Bed, value: "65 °C"}
+          - {key: fan, text: Fan, value: "40 %"}
+        a11y: {label: Heater status}
+      - {id: panel_split, kind: divider, label: Limits, size: medium}
+      - {id: limits_list, kind: definition_list, size: small, orientation: side, items: [{key: maxhot, text: Max hotend, value: "260 °C"}], a11y: {label: Heater limits}}
+  - id: stacked_blueprint_long
+    title: Long values stacked under their terms
+    caption: Long values such as file names wrap under the term instead of squeezing the term into a narrow column on a tall panel.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 360, shape: rect}
+    container: {direction: column, padding: 12, gap: 8}
+    content:
+      - {id: file_title, kind: text, text: Current job, wrap: none, layout: {shrink: 0}}
+      - id: job_details
+        kind: definition_list
+        variant: plain
+        size: medium
+        orientation: stacked
+        items:
+          - {key: file, text: File, value: "benchy_v3_calibration_cube.gcode"}
+          - {key: start, text: Started, value: "2026-10-16 14:02:00"}
+          - {key: eta, text: Remaining, value: "1 h 05 min"}
+        a11y: {label: Current job details}
+      - {id: job_open, kind: button, text: Open job}

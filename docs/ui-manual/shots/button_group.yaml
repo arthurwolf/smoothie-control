@@ -1,0 +1,41 @@
+kind: button_group
+shots:
+  - id: plain_axis_actions
+    title: Plain axis buttons
+    caption: With selectable off the four buttons are plain actions, and none stays highlighted after a tap.
+    theme: light
+    viewport: {width: 360, height: 150, shape: rect}
+    content:
+      - {id: axis_title, kind: label, text: "Home axis", layout: {shrink: 0}}
+      - {id: axis_buttons, kind: button_group, label: Axis, variant: outlined, size: large, items: [{key: x, text: X}, {key: y, text: Y}, {key: z, text: Z}, {key: all, text: All}]}
+      - {id: axis_hint, kind: label, text: "Tap an axis to home it", layout: {shrink: 0}}
+  - id: step_picker_success
+    title: Jog step picker with a highlight
+    caption: With selectable on, the last tapped step stays highlighted; the 100 step is greyed out and cannot be chosen.
+    theme: cyberpunk-dark
+    viewport: {width: 480, height: 150, shape: rect}
+    state_defaults:
+      jog_step_choice: one
+    content:
+      - {id: step_picker, kind: button_group, label: Jog step size, selectable: true, variant: filled, tone: success, size: large, bind: jog_step_choice, items: [{key: tenth, text: "0.1"}, {key: one, text: "1"}, {key: ten, text: "10"}, {key: hundred, text: "100", enabled: false}]}
+  - id: vertical_tonal_error
+    title: Vertical tonal group with a destructive tone
+    caption: The vertical orientation stacks the buttons, and the error tone marks the delete action in red so it reads as a risky choice.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: file_actions, kind: button_group, label: File actions, orientation: vertical, variant: tonal, tone: error, size: medium, items: [{key: rename, text: Rename}, {key: copy, text: Copy}, {key: delete, text: Delete}]}
+  - id: portrait_panel_actions
+    title: Button group in a portrait panel
+    caption: A portrait panel holds a tall status label and the small group of step buttons beneath it, so the actions stay within thumb reach.
+    theme: material-dark
+    viewport: {width: 240, height: 340, shape: rect}
+    state_defaults:
+      portrait_step: ten
+    content:
+      - id: portrait_column
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch}
+        children:
+          - {id: portrait_status, kind: label, text: "Jog step"}
+          - {id: portrait_steps, kind: button_group, label: Jog step size, selectable: true, variant: outlined, size: small, bind: portrait_step, items: [{key: one, text: "1"}, {key: ten, text: "10"}, {key: hundred, text: "100"}]}

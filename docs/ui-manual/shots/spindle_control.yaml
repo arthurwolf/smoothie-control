@@ -1,0 +1,79 @@
+kind: spindle_control
+shots:
+  - id: one_way_stopped_light
+    title: One way spindle at zero speed
+    caption: The default panel shows the spindle as Stopped at zero rpm, and Start stays disabled until the operator raises the setpoint.
+    theme: light
+    viewport: {width: 420, height: 230, shape: rect}
+    content:
+      - {id: spindle_default, kind: spindle_control, a11y: {label: Spindle control}}
+  - id: preset_speed_cyber
+    title: Preset router speed with a step of 1000 rpm
+    caption: The setpoint starts at 12000 rpm and each minus or plus tap moves it by 1000 rpm, while the spindle itself stays stopped until Start and Confirm are tapped.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 250, shape: rect}
+    state_defaults:
+      router_rpm: 12000
+    content:
+      - id: router_spindle
+        kind: spindle_control
+        label: Router
+        output_id: spindle
+        unit: rpm
+        initial: 12000
+        max_speed: 24000
+        step: 1000
+        speed_key: router_rpm
+        a11y: {label: Router spindle}
+  - id: reversible_running_material
+    title: Reversible spindle that reports running
+    caption: With a reverse output the panel offers a Start for each direction, and the status line reads Running because the running flag is bound to a true value here.
+    theme: material-dark
+    viewport: {width: 400, height: 250, shape: rect}
+    content:
+      - id: rev_spindle
+        kind: spindle_control
+        label: Spindle
+        output_id: spindle
+        reverse_output_id: spindle_reverse
+        unit: rpm
+        initial: 8000
+        max_speed: 18000
+        step: 500
+        size: small
+        tone: success
+        running: true
+        a11y: {label: Reversible spindle}
+  - id: round_small_blueprint
+    title: Compact spindle inside a round panel
+    caption: On a round panel the small size keeps the four buttons of the actions row on the chord, with the title short enough to stay inside the safe circle.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - id: round_spindle
+        kind: spindle_control
+        label: Spindle
+        unit: rpm
+        initial: 0
+        max_speed: 12000
+        step: 500
+        size: small
+        a11y: {label: Round spindle}
+  - id: panel_portrait_light
+    title: Spindle above a speed override on a portrait panel
+    caption: In a portrait mill panel the spindle block sits above the speed override, and both share the same spindle speed in the job view.
+    theme: light
+    viewport: {width: 300, height: 420, shape: rect}
+    content:
+      - {id: panel_title, kind: text, text: Mill panel, wrap: none, layout: {shrink: 0}}
+      - id: panel_spindle
+        kind: spindle_control
+        label: Spindle
+        unit: rpm
+        initial: 10000
+        max_speed: 24000
+        step: 1000
+        size: small
+        tone: accent
+        a11y: {label: Mill spindle}
+      - {id: panel_speed, kind: speed_override, size: small, label: Speed, initial: 100, send: false, a11y: {label: Spindle speed override}}

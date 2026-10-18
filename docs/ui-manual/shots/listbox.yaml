@@ -1,0 +1,106 @@
+kind: listbox
+shots:
+  - id: profile_choice_light
+    title: Choosing a print profile
+    caption: The chosen option carries an accent dot and is stored under the bind key; the list is medium height, so about four rows show before it scrolls.
+    theme: light
+    viewport: {width: 420, height: 270}
+    content:
+      - id: profile_list
+        kind: listbox
+        label: Print profile
+        bind: profile_choice
+        initial: fine
+        items:
+          - {key: draft, text: Draft}
+          - {key: fine, text: Fine}
+          - {key: fast, text: Fast}
+          - {key: strong, text: Strong}
+        a11y: {label: Print profile}
+  - id: disabled_option_cyberpunk
+    title: Greyed-out options on the cyberpunk theme
+    caption: A disabled option is greyed out and cannot be picked, here the high-speed profile that needs a homed machine; the small height keeps the list compact.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 220}
+    content:
+      - id: speed_list
+        kind: listbox
+        label: Speed preset
+        variant: outlined
+        list_height: small
+        tone: success
+        bind: speed_choice
+        initial: normal
+        items:
+          - {key: slow, text: Slow}
+          - {key: normal, text: Normal}
+          - {key: fast, text: Fast, enabled: false}
+        a11y: {label: Speed preset}
+  - id: controlled_material_panel
+    title: Controlled choice in a panel
+    caption: The value prop is bound to the state key active_offset, so the list shows whatever offset the machine uses and a tap only raises the change event until the source is updated.
+    theme: material-dark
+    viewport: {width: 390, height: 430}
+    state_defaults:
+      active_offset: g55
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: offset_heading, kind: heading, text: Work offset, a11y: {label: Work offset heading}}
+      - id: offset_panel
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        children:
+          - id: offset_list
+            kind: listbox
+            label: Work coordinate system
+            show_label: false
+            list_height: large
+            variant: plain
+            size: large
+            bindings: {value: "screen.active_offset ?? 'g54'"}
+            items:
+              - {key: g54, text: G54}
+              - {key: g55, text: G55}
+              - {key: g56, text: G56}
+              - {key: g57, text: G57}
+              - {key: g58, text: G58}
+            a11y: {label: Work coordinate system}
+  - id: round_plain_blueprint
+    title: Plain list on a round panel
+    caption: On a round panel the plain variant drops the box so only the rows show, and the medium rows stay clear of the rim.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    container: {padding: 40, gap: 10, direction: column}
+    content:
+      - id: round_mode_list
+        kind: listbox
+        label: Mode
+        variant: plain
+        size: medium
+        list_height: small
+        tone: warning
+        bind: mode_choice
+        initial: auto
+        items:
+          - {key: auto, text: Auto}
+          - {key: manual, text: Manual}
+          - {key: dry, text: Dry run}
+        a11y: {label: Mode}
+  - id: readonly_tonal_light
+    title: Readonly list keeps its choice
+    caption: With readonly on, the list keeps the chosen row and ignores taps without looking greyed out, which suits a log of the last selected source.
+    theme: light
+    viewport: {width: 420, height: 230}
+    content:
+      - id: source_list
+        kind: listbox
+        label: Last source
+        readonly: true
+        initial: sd
+        items:
+          - {key: sd, text: SD card}
+          - {key: usb, text: USB serial}
+          - {key: net, text: Network}
+        a11y: {label: "Last source, read only"}

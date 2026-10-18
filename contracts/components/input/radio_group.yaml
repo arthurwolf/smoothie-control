@@ -1,0 +1,213 @@
+kind: radio_group
+title: Radio group
+category: input
+summary: A list of round options of which exactly one is selected, written from one list of items.
+description: >-
+  A radio group shows a one-of-many choice from a list of items, for example the unit of a measurement, the work
+  plane or the speed profile. Each item has a key, a text and optionally enabled false to grey that option out. The
+  selected key is stored in a state key; tapping an option writes its key there and raises the select event. Nothing
+  is selected until the operator taps or you set initial. Items run down the screen by default; use the horizontal
+  orientation for two to three short options in a row. Use a segmented_control for two to four short options that
+  fit as a single bar, a select for long lists, and a single radio when each option needs its own settings.
+keywords: [choice, options, one of many, exclusive, form, single select, group]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Accessible name of the whole group, for example "Display unit". It is read by assistive output and is never drawn.
+  items:
+    type: list<item>
+    required: true
+    max_items: 8
+    doc: The options, in order. Each item needs key and text; enabled false greys that option out. Keys must be unique.
+  bind:
+    type: state_key
+    doc: State key that stores the key of the selected option as text. Name it to read the choice from other nodes or to set it from actions; the default key is generated from the id.
+  initial:
+    type: string
+    default: ""
+    max_length: 40
+    doc: Key of the option selected before the operator taps anything. Leave it empty to start with no selection. It also covers a shared bind key that has no value yet.
+  value:
+    type: string
+    bindable: true
+    max_length: 40
+    doc: Controlled selection. When it is set or bound the group shows this key as selected instead of its own state, and taps raise select without changing what is shown, so update your source from the select event.
+  orientation:
+    type: enum
+    default: vertical
+    doc: Direction in which the options are laid out.
+    values:
+      vertical:
+        doc: Options run down the screen, one per row. The default.
+        direction: column
+        grow: 0
+      horizontal:
+        doc: Options sit side by side and share the width equally; use for two to three short options.
+        direction: row
+        grow: 1
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the selected dot.
+    values:
+      accent:
+        doc: The theme accent. The default.
+        color: accent
+      success:
+        doc: A confirming choice.
+        color: success
+      warning:
+        doc: A choice that needs care.
+        color: warning
+      error:
+        doc: A risky choice.
+        color: error
+  spacing:
+    type: enum
+    default: comfortable
+    doc: Space between the circle and the label of each option.
+    values:
+      compact:
+        doc: Tight spacing for dense lists.
+        gap: 8
+      comfortable:
+        doc: Standard spacing. The default.
+        gap: 10
+      spacious:
+        doc: Roomy spacing for glove use.
+        gap: 14
+  readonly:
+    type: boolean
+    default: false
+    doc: When true the group shows its selection but ignores input and its options cannot be focused. Unlike disabled it is not greyed out.
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true all options are greyed out and ignore taps, keys and encoder clicks.
+variants:
+  default: outlined
+  values:
+    outlined:
+      doc: Transparent circles with a border; the selected option adds a dot. The default.
+    filled:
+      doc: Raised circles without a border; the selected option adds a dot.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px rows with 18 px circles; for dense forms.
+      px: 32
+      circle: 18
+      dot: 8
+    medium:
+      doc: 44 px rows with 24 px circles; a comfortable touch target. The default.
+      px: 44
+      circle: 24
+      dot: 12
+    large:
+      doc: 56 px rows with 32 px circles; for primary choices on wide or round panels.
+      px: 56
+      circle: 32
+      dot: 16
+events:
+  select:
+    doc: Raised after the operator picked an option and its key was stored in the bind key. Read the key from the bind key. Not raised while the group is disabled or read-only, or for an option with enabled false.
+state:
+  choice:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: Key of the selected option, or an empty text for no selection. Set it from your own actions to change the selection.
+parts:
+  root:
+    doc: The container that lays out all options. It has no look of its own.
+    defaults: {background: transparent}
+  option:
+    doc: The row of one option that holds its circle and its label.
+    defaults: {background: transparent}
+  circle:
+    doc: The round frame of an option in its unselected look.
+    defaults: {background: transparent, border_color: border, border_width: strong, radius: 999}
+    variants:
+      outlined: {background: transparent, border_color: border, border_width: strong}
+      filled: {background: raised, border_width: 0}
+  dot:
+    doc: The solid tone-colored dot inside the circle of the selected option.
+    defaults: {background: "{{tone_color}}", radius: 999}
+  label:
+    doc: The text of one option.
+    defaults: {foreground: foreground, text_role: body}
+  hit:
+    doc: The transparent button over one option row that takes the tap and the focus.
+    defaults: {background: transparent, foreground: foreground}
+a11y:
+  role: radiogroup
+  label_from: label
+  keyboard: Each option is focusable in order. Enter, Select or an encoder click selects the focused option.
+panels:
+  round: Use the vertical orientation with at most five options inside the safe square; horizontal groups of three short options also fit.
+  small: Use size small or spacing compact for up to eight options, or a segmented_control when the options are short.
+expand:
+  kind: container
+  part: root
+  layout: {direction: "{{orientation_direction}}", align: stretch, shrink: 0}
+  children:
+    - kind: container
+      part: option
+      for: {each: items, as: opt}
+      layout: {direction: row, align: center, gap: "{{spacing_gap}}", min_height: "{{size_px}}", grow: "{{orientation_grow}}", basis: auto, shrink: 1}
+      children:
+        - kind: container
+          part: circle
+          layout: {width: "{{size_circle}}", height: "{{size_circle}}", shrink: 0, align: center, justify: center}
+          children:
+            - kind: container
+              part: dot
+              layout: {width: "{{size_dot}}", height: "{{size_dot}}", shrink: 0}
+              bindings:
+                visible: "(({{value}}) ?? ({{state.choice}}) ?? {{initial}}) == {{opt.key}}"
+        - kind: text
+          part: label
+          text: "{{opt.text}}"
+          layout: {grow: 1, shrink: 1}
+        - kind: button
+          part: hit
+          if: "{{readonly}} == false"
+          text: ""
+          a11y: {label: "{{opt.text}}", role: radio}
+          enabled_when: "!({{disabled}}) && (({{opt.enabled}}) ?? true)"
+          layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.choice.scope}}", key: "{{state.choice.key}}", value: "{{opt.key}}"}
+              - {emit: select}
+example:
+  caption: A plain two-option group, and a horizontal large success group of three profiles that starts on the middle one.
+  minimal:
+    id: unit_choice
+    kind: radio_group
+    label: Display unit
+    items:
+      - {key: mm, text: Millimeters}
+      - {key: inch, text: Inches}
+  complete:
+    id: speed_profile
+    kind: radio_group
+    label: Speed profile
+    orientation: horizontal
+    variant: filled
+    tone: success
+    size: large
+    spacing: compact
+    bind: speed_profile_key
+    initial: normal
+    items:
+      - {key: slow, text: Slow}
+      - {key: normal, text: Normal}
+      - {key: fast, text: Fast, enabled: false}
+    events:
+      select:
+        - {kind: set_state, scope: session, key: profile_changed, value: true}

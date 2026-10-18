@@ -1,0 +1,133 @@
+kind: progress_circular
+title: Circular progress
+category: display
+summary: A ring that fills clockwise to show progress, or a spinner arc when the value is unknown.
+description: >-
+  A circular progress indicator for a bounded task such as a print, a heat-up or a file transfer. The ring fills
+  clockwise from the top between min and max. When value is not supplied it shows a quarter arc to say the
+  amount is unknown, rather than an invented number. A percentage is printed in the center unless show_label is
+  false or you supply your own label. Requires the extended canvas vocabulary (the ring draw item and expression
+  fields from the component library spec, sections 3 and 4), which the cores add alongside this registry.
+keywords: [ring, gauge, spinner, loading, percent, donut]
+props:
+  value:
+    type: number
+    bindable: true
+    doc: Current progress between min and max. Leave it out for the unknown state. Bind it to live data such as session.progress.
+  min:
+    type: number
+    default: 0
+    doc: Value at which the ring is empty.
+  max:
+    type: number
+    default: 100
+    doc: Value at which the ring is full. It must differ from min.
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether to print text in the center of the ring.
+  label:
+    type: text
+    max_length: 12
+    doc: Fixed text for the center, such as "Heating". When absent the center shows the percentage of the range.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token used for the filled part of the ring.
+    values: [accent, success, warning, error]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px; no room for text, so use it with show_label false.
+      px: 32
+      thickness: 14
+      role: micro
+    medium:
+      doc: 48 px; the default size.
+      px: 48
+      thickness: 10
+      role: caption
+    large:
+      doc: 72 px; for hero use.
+      px: 72
+      thickness: 8
+      role: label
+parts:
+  root:
+    doc: The canvas that holds the drawing.
+  track:
+    doc: The full background ring.
+    defaults: {foreground: border}
+  indicator:
+    doc: The filled part of the ring, or the quarter arc of the unknown state.
+    defaults: {foreground: "{{tone}}"}
+  label:
+    doc: The text in the center.
+    defaults: {foreground: foreground}
+a11y:
+  role: progressbar
+  label_required: true
+panels:
+  round: Works well as the single hero element of a round panel; use size large and leave the label on.
+  small: Use size small with show_label false next to a text label, or size medium alone.
+expand:
+  kind: canvas
+  part: root
+  view_box: [0, 0, 100, 100]
+  fit: meet
+  layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+  draw:
+    - {kind: ring, x: 50, y: 50, radius: 48, thickness: "{{size_thickness}}", start_angle: 0, end_angle: 360, color: "part:track"}
+    - kind: ring
+      when: "{{value}} != unset"
+      x: 50
+      y: 50
+      radius: 48
+      thickness: "{{size_thickness}}"
+      start_angle: -90
+      end_angle: "=-90 + 360 * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+      color: "part:indicator"
+    - kind: ring
+      when: "{{value}} == unset"
+      x: 50
+      y: 50
+      radius: 48
+      thickness: "{{size_thickness}}"
+      start_angle: -90
+      end_angle: 0
+      color: "part:indicator"
+    - kind: text
+      when: "{{show_label}} == true && {{label}} != unset"
+      x: 50
+      y: 54
+      anchor: middle
+      baseline: middle
+      text: "{{label}}"
+      text_role: "{{size_role}}"
+      color: "part:label"
+    - kind: text
+      when: "{{show_label}} == true && {{label}} == unset && {{value}} != unset"
+      x: 50
+      y: 54
+      anchor: middle
+      baseline: middle
+      text: "=concat(fmt(100 * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1), 0), '%')"
+      text_role: "{{size_role}}"
+      color: "part:label"
+example:
+  caption: An unknown-state spinner arc and a large print-progress ring bound to the session progress.
+  minimal:
+    id: loading
+    kind: progress_circular
+    a11y: {label: Loading}
+  complete:
+    id: print_progress
+    kind: progress_circular
+    size: large
+    tone: success
+    min: 0
+    max: 100
+    bindings:
+      value: "session.progress ?? 0"
+    a11y: {label: Print progress}

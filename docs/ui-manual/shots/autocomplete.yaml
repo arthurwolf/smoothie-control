@@ -1,0 +1,127 @@
+kind: autocomplete
+shots:
+  - id: closed_field_light
+    title: Closed field with a starting text
+    caption: The closed field shows its label and the current text; the list stays hidden until the operator opens it.
+    theme: light
+    viewport: {width: 420, height: 200}
+    content:
+      - id: preset_field
+        kind: autocomplete
+        label: Preset
+        placeholder: Choose a preset
+        initial: Draft
+        bind: preset_text
+        items:
+          - {key: draft, text: Draft}
+          - {key: fine, text: Fine}
+          - {key: fast, text: Fast}
+        a11y: {label: Preset}
+  - id: open_list_cyberpunk
+    title: Open suggestion list pinned to the top
+    caption: With placement top the suggestions sit under the status area, and a disabled suggestion is greyed out and cannot be picked.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 420}
+    content:
+      - id: file_picker
+        kind: autocomplete
+        label: File name
+        variant: outlined
+        tone: success
+        size: medium
+        placement: top
+        open: true
+        placeholder: Choose a file
+        entry_hint: Or type a name
+        max_length: 32
+        bind: file_name_text
+        initial: part_01.gcode
+        items:
+          - {key: f1, text: part_01.gcode}
+          - {key: f2, text: part_02.gcode}
+          - {key: f3, text: bracket.gcode, enabled: false}
+          - {key: f4, text: lid.gcode}
+        a11y: {label: File name}
+  - id: plain_small_material
+    title: Plain small field for a dense panel
+    caption: The plain variant has no frame, only the text and the caret; the small size keeps each row compact, so two fields and the open list fit one dense panel.
+    theme: material-dark
+    viewport: {width: 300, height: 260}
+    content:
+      - id: dense_title
+        kind: label
+        text: Machine settings
+      - id: mode_field
+        kind: autocomplete
+        label: Mode
+        variant: plain
+        tone: neutral
+        size: small
+        open: true
+        initial: Normal
+        bind: mode_text
+        items:
+          - {key: normal, text: Normal}
+          - {key: eco, text: Eco}
+          - {key: turbo, text: Turbo}
+          - {key: quiet, text: Quiet}
+        a11y: {label: Mode}
+      - id: axis_field
+        kind: autocomplete
+        label: Axis
+        variant: plain
+        tone: neutral
+        size: small
+        initial: X
+        bind: axis_text
+        items:
+          - {key: x, text: X}
+          - {key: y, text: Y}
+        a11y: {label: Axis}
+      - id: dense_apply
+        kind: button
+        text: Apply
+  - id: large_round_blueprint
+    title: Large field on a round panel
+    caption: On a round panel use the large size with the list centered, which is the easiest place to reach and read.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_speed_field
+        kind: autocomplete
+        label: Speed
+        size: large
+        placement: center
+        initial: Fine
+        bind: round_speed_text
+        items:
+          - {key: fine, text: Fine}
+          - {key: normal, text: Normal}
+          - {key: fast, text: Fast}
+        a11y: {label: Speed}
+  - id: panel_context_portrait
+    title: Read-only field in a job panel
+    caption: A read-only field still shows its text but cannot be opened, so the operator sees the file a job uses without changing it.
+    theme: light
+    viewport: {width: 300, height: 380}
+    content:
+      - id: job_title
+        kind: label
+        text: Current job
+      - id: job_file
+        kind: autocomplete
+        label: File
+        readonly: true
+        initial: part_01.gcode
+        bind: job_file_text
+        items:
+          - {key: f1, text: part_01.gcode}
+          - {key: f2, text: part_02.gcode}
+        a11y: {label: Job file}
+      - id: job_qty
+        kind: key_value
+        label: Copies
+        value: "4"
+      - id: job_start
+        kind: button
+        text: Start job

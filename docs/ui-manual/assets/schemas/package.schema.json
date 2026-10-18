@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoothie-control.invalid/schema/0.1/package.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "package_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "package_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16384
+    },
+    "entry_screen": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?!.*[\\\\\\u0000-\\u001f\\u007f:?#])(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^(?!/)(?!.*[\\\\\\u0000-\\u001f\\u007f:?#])(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$"
+          },
+          "byte_length": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384
+          }
+        },
+        "required": [
+          "path",
+          "byte_length",
+          "sha256",
+          "media_type"
+        ],
+        "additionalProperties": false,
+        "maxProperties": 256
+      },
+      "maxItems": 4096,
+      "minItems": 1
+    },
+    "theme": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?!.*[\\\\\\u0000-\\u001f\\u007f:?#])(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$"
+    },
+    "required_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 16384
+      },
+      "maxItems": 4096,
+      "uniqueItems": true
+    },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384
+          },
+          "wasm_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^(?!/)(?!.*[\\\\\\u0000-\\u001f\\u007f:?#])(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "scene",
+                "navigation",
+                "dialogs",
+                "state",
+                "assets",
+                "sound",
+                "machine.observe",
+                "machine.movement",
+                "machine.homing",
+                "machine.output",
+                "machine.console",
+                "machine.job",
+                "machine.connection"
+              ]
+            },
+            "maxItems": 13,
+            "uniqueItems": true
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "max_module_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "max_memory_pages": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "max_stack_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "max_guest_calls": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "max_event_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "max_queue_depth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "max_handles": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "max_asset_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "max_scene_nodes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "execution_timeout_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "wasm_path",
+          "permissions"
+        ],
+        "additionalProperties": false,
+        "maxProperties": 256
+      },
+      "maxItems": 4096
+    }
+  },
+  "required": [
+    "schema_version",
+    "package_id",
+    "package_version",
+    "entry_screen",
+    "files"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 256
+}

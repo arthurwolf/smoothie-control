@@ -1,0 +1,41 @@
+kind: jog_cluster
+shots:
+  - id: default_cross
+    title: The default jog cross
+    caption: Y plus is on top, X minus, Home and X plus sit in the middle row, Y minus is below, and Z plus and Z minus stand on the right, all following one step selector.
+    theme: light
+    viewport: {width: 420, height: 320}
+    content:
+      - {id: jc_default, kind: jog_cluster, min_z: -50, a11y: {label: Jog cluster}}
+  - id: large_step_confirm
+    title: A large step needs a second press
+    caption: With the step at 20 mm, above the confirm limit of 10, each button first shows Sure? and only the second press of the same button jogs the machine.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 320}
+    state_defaults:
+      cluster_step: 20
+    content:
+      - {id: jc_large, kind: jog_cluster, step_key: cluster_step, steps: [0.1, 1, 10, 20], initial_step: 20, confirm_above: 10, max_step: 100, min_z: -50, tone: warning, a11y: {label: Jog cluster with large step}}
+  - id: round_small
+    title: Small cluster on a round panel
+    caption: The small size keeps the cross inside the safe square of a round panel, with a three-step selector above it.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: jc_round, kind: jog_cluster, size: small, steps: [0.1, 1, 10], initial_step: 1, confirm_above: 10, min_z: -50, variant: outlined, a11y: {label: Round jog cluster}}
+  - id: panel_disabled_job
+    title: Greyed out while a job runs
+    caption: While the job bar reports a running file, the disabled cluster ignores every press, so the head cannot move under the operator.
+    theme: material-dark
+    viewport: {width: 420, height: 380}
+    content:
+      - {id: jc_panel_title, kind: text, text: Head control, wrap: none, layout: {shrink: 0}}
+      - {id: jc_panel_job, kind: job_progress, label: Printing, percent: 42, job_state: running, file: gcode/benchy.gcode, a11y: {label: Print job}}
+      - {id: jc_panel_jog, kind: jog_cluster, size: small, disabled: true, steps: [0.1, 1, 10], initial_step: 1, confirm_above: 10, min_z: -50, feed_rate: 1000, z_feed_rate: 300, a11y: {label: Disabled jog cluster}}
+  - id: portrait_named_axes
+    title: Named axes with a slow feed
+    caption: Named axes a, b and c with a short step list, a floor under zero and a slow feed for a machine whose head moves into material.
+    theme: light
+    viewport: {width: 320, height: 420}
+    content:
+      - {id: jc_named, kind: jog_cluster, axis_x: a, axis_y: b, axis_z: c, step_key: cluster_step, steps: [0.1, 0.5, 2, 5], initial_step: 0.1, confirm_above: 2, max_step: 20, min_z: -2, feed_rate: 500, z_feed_rate: 120, variant: outlined, size: small, tone: warning, a11y: {label: Slow jog cluster}}

@@ -1,0 +1,101 @@
+kind: histogram
+shots:
+  - id: probe_heights_outline
+    title: Bed probe heights as outlined bins
+    caption: Each bin counts the probe points whose height fell in its range, the dashed line marks zero, and the bins at 10 and above turn to the warning color.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - id: probe_heights
+        kind: histogram
+        variant: outline
+        size: medium
+        counts: [1, 2, 5, 9, 12, 8, 4, 2, 1]
+        max: 12
+        x_start: -0.2
+        x_end: 0.2
+        decimals: 1
+        unit: mm
+        marker: 0
+        warn_at: 10
+        error_at: 12
+        show_values: true
+        a11y: {label: Bed probe heights in millimetres}
+  - id: three_sizes_cyber
+    title: The three sizes on the cyberpunk theme
+    caption: Small, medium and large differ only in plot height and the gap between bins, so a dense panel and a dedicated chart area use the same component.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 480, shape: rect}
+    content:
+      - id: hist_small
+        kind: histogram
+        size: small
+        counts: [2, 4, 7, 10, 6, 3, 1, 0]
+        max: 10
+        x_start: 0
+        x_end: 80
+        unit: C
+        a11y: {label: Small histogram}
+      - id: hist_medium
+        kind: histogram
+        size: medium
+        counts: [2, 4, 7, 10, 6, 3, 1, 0]
+        max: 10
+        x_start: 0
+        x_end: 80
+        unit: C
+        a11y: {label: Medium histogram}
+      - id: hist_large
+        kind: histogram
+        size: large
+        counts: [2, 4, 7, 10, 6, 3, 1, 0]
+        max: 10
+        x_start: 0
+        x_end: 80
+        unit: C
+        tone: success
+        a11y: {label: Large histogram}
+  - id: temp_error_portrait
+    title: Live temperature error on a portrait screen
+    caption: The bins come from a state list the actions keep up to date, so the histogram shows the last minutes of temperature error next to its heading.
+    theme: material-dark
+    viewport: {width: 240, height: 380, shape: rect}
+    state_defaults:
+      temp_error: [0, 1, 3, 6, 9, 7, 3, 1]
+    content:
+      - id: temp_stack
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch}
+        children:
+          - {id: temp_label, kind: label, text: "Last 10 minutes"}
+          - id: temp_error_hist
+            kind: histogram
+            size: small
+            series_key: temp_error
+            max: 10
+            x_start: -2
+            x_end: 2
+            decimals: 1
+            unit: C
+            tone: success
+            warn_at: 8
+            a11y: {label: Temperature error histogram}
+  - id: round_empty_blueprint
+    title: Empty histogram on a round panel
+    caption: Until the first moves are recorded the plot shows its placeholder text in the middle, and the round panel keeps the bins inside the rim.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    state_defaults:
+      move_lengths: []
+    content:
+      - id: move_hist
+        kind: histogram
+        size: small
+        series_key: move_lengths
+        max: 10
+        x_start: 0
+        x_end: 50
+        unit: mm
+        empty_text: Waiting for moves
+        show_range: false
+        a11y: {label: Move length histogram}

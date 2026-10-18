@@ -1,0 +1,42 @@
+kind: probe_status
+shots:
+  - id: three_readings
+    title: Open, triggered and unknown readings
+    caption: An open probe shows a green lamp, a triggered probe an amber lamp, and an unknown reading a hollow ring so a missing report is never shown as fine. The result line shows the last measured height.
+    theme: light
+    viewport: {width: 420, height: 260}
+    content:
+      - {id: pr_open, kind: probe_status, label: Z probe, reading: open, result: 12.345, a11y: {label: Z probe open}}
+      - {id: pr_triggered, kind: probe_status, label: Bed probe, reading: triggered, result: 0.5, a11y: {label: Bed probe triggered}}
+      - {id: pr_unknown, kind: probe_status, label: Tool setter, reading: unknown, a11y: {label: Tool setter unknown}}
+  - id: small_dark
+    title: Small lamps on the cyberpunk theme
+    caption: Small lamps use a 14 px lamp with caption text for dense panels. Without a result the detail line is hidden, and with a result it shows the value and unit.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 180}
+    content:
+      - {id: pr_small_ok, kind: probe_status, label: Probe, size: small, reading: open, a11y: {label: Probe open}}
+      - {id: pr_small_result, kind: probe_status, label: Tool setter, size: small, reading: open, result: 4.2, unit: mm, a11y: {label: Tool setter result}}
+  - id: round_small
+    title: Probe lamp on a round panel
+    caption: On a round panel the small lamp and its status stay on one row inside the safe square, with the probe result shown beneath.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 24, gap: 12, justify: center}
+    content:
+      - {id: pr_round, kind: probe_status, label: Z probe, size: small, reading: open, result: 12.345, a11y: {label: Z probe on round panel}}
+  - id: panel_context
+    title: Probe check above a probing move
+    caption: The lamps sit in a tonal panel under a heading. The amber lamp warns that the probe already reads triggered, so the operator checks it before starting a probing move.
+    theme: material-dark
+    viewport: {width: 360, height: 420}
+    content:
+      - {id: pr_panel_heading, kind: heading, text: Before probing, a11y: {label: Probing heading}}
+      - id: pr_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: pr_panel_z, kind: probe_status, label: Z probe, reading: triggered, result: 0.12, a11y: {label: Z probe triggered}}
+          - {id: pr_panel_tool, kind: probe_status, label: Tool setter, reading: open, result: 25.0, unit: mm, a11y: {label: Tool setter open}}

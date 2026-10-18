@@ -1,0 +1,319 @@
+kind: axis_pad
+title: Axis pad
+category: machine
+summary: A circular XY jog pad of concentric step rings in four directions with a Home hub in the middle, like the pad of Pronterface.
+description: >-
+  An axis pad is the classic XY jog control of 3D printer hosts: a circle cut into four directions (right and left are
+  plus and minus on the first axis, up and down are plus and minus on the second) and into concentric rings, one ring per
+  step size. Touching a segment sends one jog request of that ring's step in that direction: the innermost ring is the
+  smallest step, the outer rings are larger. The centre is a Home hub that homes both axes after a confirmation press.
+  A step above confirm_above is a large motion, so the first touch of its segment only arms it (the segment lights up)
+  and a second touch of the same segment moves. Corner buttons choose which axis a rotary encoder jogs: turning the
+  encoder (or the keyboard step input) while the pad is focused jogs the selected axis by encoder_step per detent, up to
+  five detents per input. The buttons and the segments are inactive unless the machine is connected and Idle. The pad
+  reads no machine value; show positions with axis_position beside it. Use jog_pad for three axes and joystick for an
+  analog drag.
+keywords: [jog, xy pad, axis pad, pronterface, directional pad, move, home, cross, step rings, d-pad]
+actuates: true
+safety: >-
+  Each touch of a segment moves the machine by exactly the step printed in that segment, at feed_rate. Steps larger than
+  confirm_above need two touches of the same segment, the first only arms it and a touch elsewhere disarms it; steps
+  above max_step are never sent. The Home hub needs two touches (Home, then Sure) because homing drives the axes into
+  their endstops. Encoder motion is limited to five detents of encoder_step per input. Nothing is sent unless the
+  machine is connected, Idle, and the pad is not disabled. The machine service applies its own limits (axis limits,
+  maximum feed rate, state checks) and may refuse a request; the pad never assumes the move happened. Keep the rings small
+  and feed_rate conservative.
+props:
+  axis_x:
+    type: string
+    default: x
+    max_length: 8
+    doc: Identifier of the axis that the left and right segments move, as named in the machine profile. The default Smoothieware profile uses x, but a profile may name its axes differently, so check the axis map.
+  axis_y:
+    type: string
+    default: y
+    max_length: 8
+    doc: Identifier of the axis that the up and down segments move, as named in the machine profile. The default Smoothieware profile uses y.
+  step_1:
+    type: number
+    default: 0.1
+    min: 0.001
+    doc: Step of the innermost ring in the unit of the machine, usually millimetres. The finest and safest step.
+  step_2:
+    type: number
+    default: 1
+    min: 0.001
+    doc: Step of the second ring.
+  step_3:
+    type: number
+    default: 10
+    min: 0.001
+    doc: Step of the third ring. At the default confirm_above this step already needs two touches.
+  step_4:
+    type: number
+    min: 0.001
+    doc: Step of an optional fourth, outermost ring, for example 100. Leave it out for a pad with three rings.
+  confirm_above:
+    type: number
+    default: 10
+    min: 0
+    doc: Steps larger than this need two touches of the same segment. Set it to the largest step that is safe to run unconfirmed.
+  max_step:
+    type: number
+    default: 100
+    min: 0.001
+    doc: Largest step the pad ever sends. Segments whose step is larger do nothing.
+  feed_rate:
+    type: number
+    default: 1000
+    min: 1
+    max: 100000
+    doc: Feed rate of every jog in millimetres per minute. The machine service also enforces its maximum feed rate.
+  encoder_step:
+    type: number
+    default: 0.1
+    min: 0.001
+    doc: Distance in one detent of the encoder or keyboard step input. Keep it at or below confirm_above, because encoder moves are never confirmed.
+  show_labels:
+    type: boolean
+    default: true
+    doc: Whether each segment prints its signed step, for example +1 or -10.
+  show_home:
+    type: boolean
+    default: true
+    doc: Whether the Home hub is shown in the middle. Without it the middle is an empty ring.
+  disabled:
+    type: boolean
+    default: false
+    doc: Whether the pad ignores every touch and encoder input, for example while a job runs.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the segments and of the armed Confirm look.
+    values: [accent, success, warning, error]
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Segments in solid color.
+      sector_opacity: 1
+    tonal:
+      doc: Segments tinted by their ring, darker toward the outside. The default.
+      sector_opacity: 0.6
+    outlined:
+      doc: Light segments with a visible edge, for panels where a heavy pad is too dominant.
+      sector_opacity: 0.3
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 150 px square for small panels.
+      px: 150
+    medium:
+      doc: 200 px square; the default, it fits a 320x240 panel with margins.
+      px: 200
+    large:
+      doc: 260 px square for round panels and desktop sizes.
+      px: 260
+events:
+  press:
+    doc: Raised on every touch of the pad, also on a touch that only arms a large step or lands on no segment. Attach your own actions, for example a click sound. It does not mean the machine moved.
+  home:
+    doc: Raised after the Sure press of the Home hub, when the home request for both axes was sent.
+state:
+  sel:
+    scope: screen
+    default: -1
+    doc: Index of the segment touched last (ring times four plus direction, 0 right, 1 down, 2 left, 3 up), or -1 outside the segments.
+  step_used:
+    scope: screen
+    default: 0
+    doc: Step of the segment touched last, in the unit of the machine.
+  go:
+    scope: screen
+    default: 0
+    doc: 1 when the last touch was allowed to jog, 0 when it only armed, was refused or missed.
+  armed:
+    scope: screen
+    default: -1
+    doc: Index of the large-step segment that the next touch will confirm, or -1.
+  home_armed:
+    scope: screen
+    default: false
+    doc: True after the Home hub was touched once, until Sure or a touch elsewhere.
+  axis_sel:
+    scope: screen
+    default: 0
+    doc: Axis that the encoder jogs, 0 for the first axis and 1 for the second.
+parts:
+  root:
+    doc: The square that holds the pad, the hub and the corner buttons.
+  pad:
+    doc: The canvas that draws the segments and receives touches and encoder input.
+  sector:
+    doc: One segment of a ring, tinted darker toward the outside.
+    defaults: {foreground: "{{tone}}"}
+  armed:
+    doc: The segment that is armed for a second, confirming touch.
+    defaults: {foreground: warning}
+  label:
+    doc: The signed step printed in a segment.
+    defaults: {foreground: foreground}
+  focus:
+    doc: The ring around the pad while it has keyboard or encoder focus.
+    defaults: {foreground: focus}
+  hub:
+    doc: The Home button in the middle of the pad.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: tiny_button}
+  hub_confirm:
+    doc: The Sure button that replaces the hub after the first touch; it sends the home request.
+    defaults: {background: "{{tone}}", foreground: on_accent, radius: control, text_role: tiny_button}
+  encoder_x:
+    doc: The corner button that makes the encoder jog the first axis.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: micro}
+  encoder_y:
+    doc: The corner button that makes the encoder jog the second axis.
+    defaults: {background: surface, foreground: foreground, radius: control, text_role: micro}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Tab or the encoder focuses the pad; turning the encoder or the step input jogs the selected axis. The corner buttons and the hub are separate focus stops.
+panels:
+  round: Use size medium or large; the corner buttons sit outside the circle, so a round panel clips them away with the rim only at the very edge.
+  small: Use size medium on a 320x240 panel and leave nothing else in the column; size small leaves room for a step_selector beside it.
+expand:
+  kind: container
+  part: root
+  layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0, align: stretch}
+  a11y: {role: group}
+  children:
+    - kind: canvas
+      part: pad
+      view_box: [0, 0, 100, 100]
+      fit: meet
+      a11y: {label: Jog segments}
+      layout: {grow: 1}
+      events:
+        press:
+          - {kind: set_state, scope: "{{state.sel.scope}}", key: "{{state.sel.key}}", value: {expr: "(sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2)) >= 18 && sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2)) < 48) ? floor((sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2)) - 18) / (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3))) * 4 + mod(floor((atan2(pointer.v * 100 - 50, pointer.u * 100 - 50) + 45) / 90), 4) : -1"}}
+          - {kind: set_state, scope: "{{state.step_used.scope}}", key: "{{state.step_used.key}}", value: {expr: "{{state.sel}} < 0 ? 0 : (floor({{state.sel}} / 4) == 0 ? {{step_1}} : floor({{state.sel}} / 4) == 1 ? {{step_2}} : floor({{state.sel}} / 4) == 2 ? {{step_3}} : {{step_4}})"}}
+          - {kind: set_state, scope: "{{state.go.scope}}", key: "{{state.go.key}}", value: {expr: "({{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.sel}} >= 0 && {{state.step_used}} <= {{max_step}} && ({{state.step_used}} <= {{confirm_above}} || {{state.armed}} == {{state.sel}})) ? 1 : 0"}}
+          - kind: machine_request
+            if: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) || ({{state.go}} == 1 && mod({{state.sel}}, 4) == 2)"
+            intent:
+              kind: jog
+              axis: "{{axis_x}}"
+              delta: {expr: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) ? {{state.step_used}} : -{{state.step_used}}"}
+              feed_rate: {expr: "{{feed_rate}}"}
+          - kind: machine_request
+            if: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) || ({{state.go}} == 1 && mod({{state.sel}}, 4) == 1)"
+            intent:
+              kind: jog
+              axis: "{{axis_y}}"
+              delta: {expr: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) ? {{state.step_used}} : -{{state.step_used}}"}
+              feed_rate: {expr: "{{feed_rate}}"}
+          - {kind: set_state, scope: "{{state.armed.scope}}", key: "{{state.armed.key}}", value: {expr: "({{state.sel}} >= 0 && {{state.step_used}} > {{confirm_above}} && {{state.armed}} != {{state.sel}}) ? {{state.sel}} : -1"}}
+          - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: false}
+          - {emit: press}
+        adjust:
+          - kind: machine_request
+            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.axis_sel}} == 0"
+            intent:
+              kind: jog
+              axis: "{{axis_x}}"
+              delta: {expr: "clamp(delta, -5, 5) * {{encoder_step}}"}
+              feed_rate: {expr: "{{feed_rate}}"}
+          - kind: machine_request
+            if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.axis_sel}} == 1"
+            intent:
+              kind: jog
+              axis: "{{axis_y}}"
+              delta: {expr: "clamp(delta, -5, 5) * {{encoder_step}}"}
+              feed_rate: {expr: "{{feed_rate}}"}
+      draw:
+        - kind: repeat
+          count: "=(({{step_4}} ?? 0) > 0 ? 4 : 3)"
+          var: i
+          items:
+            - kind: repeat
+              count: 4
+              var: j
+              items:
+                - {kind: ring, x: 50, y: 50, radius: "=18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)", thickness: "=30 / (({{step_4}} ?? 0) > 0 ? 4 : 3) - 1.5", start_angle: "=-45 + 90 * j + 1.5", end_angle: "=45 + 90 * j - 1.5", color: "part:sector", opacity: "=({{variant_sector_opacity}}) * (0.5 + 0.5 * (i + 1) / (({{step_4}} ?? 0) > 0 ? 4 : 3))"}
+                - {kind: ring, if: "={{state.armed}} == i * 4 + j", x: 50, y: 50, radius: "=18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)", thickness: "=30 / (({{step_4}} ?? 0) > 0 ? 4 : 3) - 1.5", start_angle: "=-45 + 90 * j + 1.5", end_angle: "=45 + 90 * j - 1.5", color: "part:armed"}
+                - {kind: text, when: "{{show_labels}} == true", x: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * cos(90 * j)", y: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * sin(90 * j)", text: "=concat((j == 0 || j == 3) ? '+' : '-', fmt(i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}))", text_role: micro, anchor: middle, baseline: middle, color: "part:label"}
+        - {kind: ring, if: "=component.focused", x: 50, y: 50, radius: 49, thickness: 2, color: "part:focus"}
+    - kind: button
+      part: hub
+      if: "{{show_home}} == true"
+      text: Home
+      a11y: {label: Home both axes}
+      layout: {position: absolute, left: {percent: 36}, top: {percent: 36}, width: {percent: 28}, height: {percent: 28}, z: 2}
+      enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+      bindings:
+        visible: "{{state.home_armed}} == false"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: true}
+    - kind: button
+      part: hub_confirm
+      if: "{{show_home}} == true"
+      text: Sure?
+      a11y: {label: Confirm homing both axes}
+      layout: {position: absolute, left: {percent: 36}, top: {percent: 36}, width: {percent: 28}, height: {percent: 28}, z: 2}
+      enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+      bindings:
+        visible: "{{state.home_armed}} == true"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.home_armed.scope}}", key: "{{state.home_armed.key}}", value: false}
+          - {kind: machine_request, intent: {kind: home, axes: ["{{axis_x}}", "{{axis_y}}"]}}
+          - {emit: home}
+    - kind: button
+      part: encoder_x
+      text: X
+      a11y: {label: Encoder jogs the first axis}
+      layout: {position: absolute, left: 0, top: 0, width: {percent: 14}, height: {percent: 14}, z: 2}
+      bindings:
+        text: "{{state.axis_sel}} == 0 ? '[X]' : 'X'"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.axis_sel.scope}}", key: "{{state.axis_sel.key}}", value: 0}
+    - kind: button
+      part: encoder_y
+      text: Y
+      a11y: {label: Encoder jogs the second axis}
+      layout: {position: absolute, right: 0, top: 0, width: {percent: 14}, height: {percent: 14}, z: 2}
+      bindings:
+        text: "{{state.axis_sel}} == 1 ? '[Y]' : 'Y'"
+      events:
+        activate:
+          - {kind: set_state, scope: "{{state.axis_sel.scope}}", key: "{{state.axis_sel.key}}", value: 1}
+example:
+  caption: The default three-ring XY pad, and a four-ring pad on a profile with axes named linear and cross, a 100 step outer ring, slower feed and no labels.
+  minimal:
+    id: xy_jog
+    kind: axis_pad
+    a11y: {label: XY jog pad}
+  complete:
+    id: xy_jog_wide
+    kind: axis_pad
+    axis_x: linear
+    axis_y: cross
+    step_1: 0.1
+    step_2: 1
+    step_3: 10
+    step_4: 100
+    confirm_above: 10
+    max_step: 100
+    feed_rate: 600
+    encoder_step: 0.1
+    show_labels: true
+    show_home: true
+    variant: tonal
+    size: medium
+    tone: accent
+    a11y: {label: XY jog pad for the table}
+    events:
+      home:
+        - {kind: set_state, scope: session, key: pad_homed, value: true}

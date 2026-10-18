@@ -1,0 +1,47 @@
+kind: babystep_control
+shots:
+  - id: default_light
+    title: Default babystep on the light theme
+    caption: Four step buttons sit around the running total; the small pair moves 0.01 mm and the large pair 0.05 mm, and Reset returns the total to zero.
+    theme: light
+    viewport: {width: 420, height: 260, shape: rect}
+    state_defaults:
+      z_offset: 0
+    content:
+      - {id: heading, kind: heading, text: Live Z}
+      - {id: babystep, kind: babystep_control, offset_key: z_offset, a11y: {label: Babystep}}
+  - id: offset_cyberpunk
+    title: A running offset on the cyberpunk theme
+    caption: The total takes the warning tone while it is not zero; here the first layer is lowered by minus 0.12 mm with the outlined style.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - {id: babystep, kind: babystep_control, initial: -0.12, label: Live Z, tone: warning, variant: outlined, step_small: 0.01, step_large: 0.05, max_offset: 0.5, a11y: {label: Live Z babystep}}
+  - id: small_blueprint
+    title: Small buttons on a dense blueprint panel
+    caption: The small size and a three-digit total fit beside a status label on a compact panel, with the Reset control hidden.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 180, shape: rect}
+    content:
+      - {id: row, kind: container, layout: {direction: row, gap: 8, align: center}, children: [
+          {id: status, kind: label, text: First layer},
+          {id: babystep, kind: babystep_control, size: small, decimals: 3, show_reset: false, initial: 0.035, label: Z, a11y: {label: Compact babystep}}
+        ]}
+  - id: round_material
+    title: Babystep on a round panel
+    caption: The same control on a round panel, using the millimetre unit and the Z axis name.
+    theme: material-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: babystep, kind: babystep_control, label: Babystep, unit: mm, axis: z, a11y: {label: Round babystep}}
+  - id: panel_portrait
+    title: Babystep in a portrait print panel
+    caption: Beside the job progress and a print status label, the babystep control stays within the panel gutter and the total shows two decimals.
+    theme: material-dark
+    viewport: {width: 390, height: 560, shape: rect}
+    content:
+      - {id: title, kind: heading, text: Printing}
+      - {id: status, kind: label, text: Layer 1 of 120}
+      - {id: panel, kind: panel, direction: column, gap: medium, padding: medium, children: [
+          {id: babystep, kind: babystep_control, label: Live Z, variant: tonal, send: true, last_key: z_last, offset_key: z_offset, max_offset: 0.5, a11y: {label: Live Z babystep}}
+        ]}

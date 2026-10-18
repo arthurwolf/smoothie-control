@@ -1,0 +1,75 @@
+kind: context_menu
+shots:
+  - id: closed_light
+    title: Closed beside a file name
+    caption: The gear button sits next to the file name it acts on. The list stays shut until the button is tapped.
+    theme: light
+    viewport: {width: 420, height: 180}
+    content:
+      - id: file_row
+        kind: stack
+        gap: none
+        children:
+          - {id: file_name, kind: label, text: part_a_rev_c.gcode, role: body}
+          - id: file_menu
+            kind: context_menu
+            title: File actions
+            items:
+              - {key: open, text: Open}
+              - {key: rename, text: Rename}
+              - {key: duplicate, text: Duplicate}
+              - {key: delete, text: Delete}
+  - id: open_filled_cyberpunk
+    title: Open list with a disabled command
+    caption: The filled trigger takes the error tone for a risky command. The greyed-out Resume stays visible but cannot be picked.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 300}
+    content:
+      - {id: job_heading, kind: heading, text: Running job}
+      - {id: job_file, kind: label, text: part_a_rev_c.gcode, role: body}
+      - id: job_menu
+        kind: context_menu
+        title: Job actions
+        variant: filled
+        tone: error
+        open: true
+        items:
+          - {key: pause, text: Pause}
+          - {key: resume, text: Resume, enabled: false}
+          - {key: abort, text: Abort job}
+  - id: round_text_blueprint
+    title: Text variant on a round display
+    caption: On a round panel the list opens in the middle of the circle. The text variant keeps only the icon on the trigger, for dense toolbars.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_menu
+        kind: context_menu
+        title: Axis
+        variant: text
+        size: small
+        open: true
+        items:
+          - {key: home_x, text: Home X}
+          - {key: zero, text: Zero}
+          - {key: probe, text: Probe}
+  - id: portrait_outlined_material
+    title: Portrait list pinned to the bottom
+    caption: Bottom placement pins the list to the lower edge, where a thumb reaches it. The outlined trigger keeps its frame on the dark theme.
+    theme: material-dark
+    viewport: {width: 320, height: 560}
+    content:
+      - {id: display_heading, kind: heading, text: Display}
+      - id: view_menu
+        kind: context_menu
+        title: View options
+        variant: outlined
+        placement: bottom
+        open: true
+        items:
+          - {key: grid, text: Show grid}
+          - {key: toolpath, text: Show toolpath}
+          - {key: bounds, text: Show bounds}
+          - {key: fit, text: Fit to view}
+          - {key: reset, text: Reset camera}
+          - {key: metric, text: Metric units, enabled: false}

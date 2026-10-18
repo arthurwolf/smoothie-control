@@ -1,0 +1,49 @@
+kind: pie_chart
+shots:
+  - id: legend_share
+    title: Share of job time with a percent legend
+    caption: Each slice runs clockwise from the top and the legend shows its name and its share of the whole in percent.
+    theme: light
+    viewport: {width: 460, height: 260, shape: rect}
+    content:
+      - {id: time_shares, kind: pie_chart, variant: solid, size: medium, values: [48, 27, 15, 10], labels: [Printing, Heating, Travel, Idle], legend: right, legend_detail: percent, a11y: {label: "Share of the job time per phase, percent"}}
+  - id: soft_values
+    title: Soft slices with raw values
+    caption: The soft variant lowers the opacity of the slices, and the legend prints the raw slice sizes with one decimal digit.
+    theme: cyberpunk-dark
+    viewport: {width: 460, height: 260, shape: rect}
+    content:
+      - {id: filament_left, kind: pie_chart, variant: soft, size: medium, values: [62.5, 21.0, 16.5], labels: [PLA, PETG, ABS], legend: right, legend_detail: value, decimals: 1, start_angle: 0, a11y: {label: "Grams of filament left per spool"}}
+  - id: round_hero
+    title: Round panel hero chart
+    caption: On a round panel the legend is removed and the large pie sits in the centre so the rim does not cut the names.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: hero_pie, kind: pie_chart, variant: solid, size: large, values: [40, 35, 25], legend: none, separator: true, a11y: {label: "Time spent per machine state"}}
+  - id: live_sizes
+    title: Slices written by state, with a panel around them
+    caption: The slice sizes come from a state key; the heading, the pie and the status line sit together as they would on a machine screen.
+    theme: material-dark
+    viewport: {width: 300, height: 360, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    state_defaults:
+      heat_series: [30, 45, 25]
+    content:
+      - {id: pie_heading, kind: heading, text: Heat-up phases, a11y: {label: Phase heading}}
+      - {id: heat_pie, kind: pie_chart, series_key: heat_series, size: small, labels: [Warm up, Hold, Cool down], legend: right, legend_detail: percent, a11y: {label: "Heat-up phases in percent"}}
+      - {id: pie_note, kind: label, text: "Figures are the share of the heat cycle.", layout: {shrink: 0}}
+  - id: empty_portrait
+    title: Filled and empty pies on a portrait screen
+    caption: A pie with slice sizes shows its legend; the same pie with no sizes shows the empty text, so an operator never reads an empty pie as a zero reading.
+    theme: light
+    viewport: {width: 300, height: 340, shape: rect}
+    container: {direction: column, padding: 12, gap: 8}
+    state_defaults:
+      spool_series: [55, 30, 15]
+      no_data_series: []
+    content:
+      - {id: empty_heading, kind: heading, text: Spool use, a11y: {label: Spool heading}}
+      - {id: spool_pie, kind: pie_chart, series_key: spool_series, size: small, labels: [PLA, PETG, ABS], legend: right, legend_detail: percent, a11y: {label: "Spool use in percent"}}
+      - {id: empty_note, kind: label, text: "Spare shelf, nothing logged yet:", layout: {shrink: 0}}
+      - {id: empty_pie, kind: pie_chart, series_key: no_data_series, size: small, labels: [PLA, PETG], legend: right, empty_text: "No spool data", a11y: {label: "Spare shelf spool use, no data yet"}}

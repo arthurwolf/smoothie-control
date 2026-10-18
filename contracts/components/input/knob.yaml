@@ -1,0 +1,213 @@
+kind: knob
+title: Knob
+category: input
+summary: A round dial that sets a number by dragging around its center or by turning the rotary encoder.
+description: >-
+  A knob looks and feels like the dial of an instrument: the operator drags a finger around its center, taps a spot
+  on its dial, or turns the rotary encoder while it is focused. The filled arc and the pointer show where the value
+  sits within a 270 degree sweep that starts at the lower left and ends at the lower right. It is the natural
+  control for a value that is adjusted often and by feel, such as a spindle speed override or a laser power, and it
+  works well with the encoder because one detent moves the value by one step. The value lives in a state key; bind
+  value instead when the truth lives elsewhere and update that source from the change event. The change event fires
+  while the dial moves, the commit event when the finger lifts and after each encoder detent. Use a slider for a
+  value on a straight track and a stepper_input for exact numbers.
+keywords: [dial, rotary, potentiometer, spindle override, power, encoder, round control]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 24
+    doc: Name of the quantity, for example "Spindle". It is drawn under the dial when show_label is on and it is also the accessible name.
+  value:
+    type: number
+    bindable: true
+    doc: Controlled value. When it is set or bound the dial shows this value instead of its own state, and drags raise change without moving the dial, so update your source from the change event. Leave it out for a self-contained knob.
+  initial:
+    type: number
+    default: 0
+    min: -1000000
+    max: 1000000
+    doc: Value before the operator touches the knob, when value is not set. It is clamped into the range.
+  min:
+    type: number
+    default: 0
+    min: -1000000
+    max: 1000000
+    doc: Value at the start of the sweep (lower left).
+  max:
+    type: number
+    default: 100
+    min: -1000000
+    max: 1000000
+    doc: Value at the end of the sweep (lower right). It must be greater than min.
+  step:
+    type: number
+    default: 1
+    min: 0.000001
+    max: 1000000
+    doc: Smallest change of the value. Dragging snaps to multiples of step counted from min, and one encoder detent or arrow key press moves the dial by one step.
+  bind:
+    type: state_key
+    doc: State key that stores the value as a number. Name it to bind other nodes to the value or to set it from actions; the default key is generated from the id.
+  unit:
+    type: string
+    default: ""
+    max_length: 8
+    doc: Unit text printed after the value, for example "%" or " rpm". Leave it empty for a plain number.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 6
+    doc: Number of decimals shown in the printed value. It does not change the stored value.
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the label is printed under the dial. When the value is printed too, both share one line.
+  show_value:
+    type: boolean
+    default: true
+    doc: Whether the current value is printed under the dial.
+  ticks:
+    type: integer
+    default: 0
+    min: 0
+    max: 20
+    doc: Number of equal intervals marked by small ticks outside the arc. 0 draws no ticks.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the filled arc and of the pointer.
+    values: [accent, success, warning, error]
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the knob is greyed out and ignores touch, keys and the encoder.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Thin arc around a solid raised dial with a pointer. The default.
+      track_k: 1
+    tonal:
+      doc: Thick arc around a solid raised dial; reads from further away.
+      track_k: 2
+    outlined:
+      doc: Thin arc around a hollow dial drawn as a ring with a pointer.
+      track_k: 1
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 72 px square dial area plus the text line; for dense panels.
+      px: 90
+      w: 72
+      track: 4
+    medium:
+      doc: 104 px square dial area plus the text line; comfortable for a finger. The default.
+      px: 122
+      w: 104
+      track: 5
+    large:
+      doc: 140 px square dial area plus the text line; for the main control of a screen.
+      px: 158
+      w: 140
+      track: 7
+events:
+  change:
+    doc: Raised while the value changes by touching the dial, dragging around it, turning the encoder or pressing the arrow keys. Read the new value from the bind key. It fires repeatedly during a drag.
+  commit:
+    doc: Raised once when the operator lifts the finger after touching the dial, and after each encoder detent. Use it for actions that should not run on every drag step, such as sending a value to the machine.
+state:
+  v:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The current value as a number. Set it from your own actions to turn the dial.
+parts:
+  root:
+    doc: The canvas that receives touch and encoder input and holds the drawing.
+  track:
+    doc: The full 270 degree arc behind the value.
+    defaults: {foreground: border}
+  fill:
+    doc: The part of the arc from the start to the current value.
+    defaults: {foreground: "{{tone}}"}
+  body:
+    doc: The face of the dial. The outlined variant draws only its edge.
+    defaults: {foreground: raised}
+  pointer:
+    doc: The short line on the dial that points at the current value.
+    defaults: {foreground: "{{tone}}"}
+  focus:
+    doc: The ring around the dial while the knob is focused with the encoder or the keyboard.
+    defaults: {foreground: focus}
+  tick:
+    doc: The small marks outside the arc drawn when ticks is above 0.
+    defaults: {foreground: border}
+  text:
+    doc: The label and the value printed under the dial.
+    defaults: {foreground: foreground, text_role: label}
+a11y:
+  role: slider
+  label_from: label
+  keyboard: Focusable. Left and Right (or Up and Down) or the rotary encoder turn the dial by one step.
+panels:
+  round: A medium knob fits the center of a round panel; keep the label short because the text line sits low where the chord is narrow.
+  small: Use size small, and give it an encoder step that covers the range in about twenty detents.
+expand:
+  kind: canvas
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {min_width: "{{size_w}}", min_height: "{{size_px}}", shrink: 0}
+  events:
+    press:
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "clamp(round(round(((mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) <= 270 ? mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) / 270 : (mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) < 315 ? 1 : 0))) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})"}}
+      - {emit: change}
+    drag:
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "clamp(round(round(((mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) <= 270 ? mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) / 270 : (mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) < 315 ? 1 : 0))) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})"}}
+      - {emit: change}
+    release:
+      - {emit: commit}
+    adjust:
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "clamp(round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + delta * {{step}}) * 1000000) / 1000000, {{min}}, {{max}})"}}
+      - {emit: change}
+      - {emit: commit}
+  draw:
+    - {kind: ring, x: "=(w / 2)", y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)", radius: "=max(0, (min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10))", thickness: "={{size_track}} * {{variant_track_k}}", start_angle: 135, end_angle: 405, color: "part:track"}
+    - {kind: ring, if: "=((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})) > 0.002", x: "=(w / 2)", y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)", radius: "=max(0, (min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10))", thickness: "={{size_track}} * {{variant_track_k}}", start_angle: 135, end_angle: "=(135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})))", color: "part:fill"}
+    - kind: repeat
+      when: "{{ticks}} > 0"
+      count: "=({{ticks}}) + 1"
+      var: i
+      items:
+        - {kind: line, points: [{x: "=(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 3) * cos(135 + 270 * i / {{ticks}})", y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 3) * sin(135 + 270 * i / {{ticks}})"}, {x: "=(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 7) * cos(135 + 270 * i / {{ticks}})", y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 7) * sin(135 + 270 * i / {{ticks}})"}], width: 1, color: "part:tick"}
+    - {kind: circle, when: "{{variant}} != 'outlined'", x: "=(w / 2)", y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)", radius: "=max(0, ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4))", color: "part:body"}
+    - {kind: ring, when: "{{variant}} == 'outlined'", x: "=(w / 2)", y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)", radius: "=max(0, ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4))", thickness: 2, color: "part:body"}
+    - {kind: line, points: [{x: "=(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) * 0.45 * cos((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))", y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) * 0.45 * sin((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))"}, {x: "=(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) * 0.9 * cos((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))", y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) * 0.9 * sin((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))"}], width: 3, cap: round, color: "part:pointer"}
+    - {kind: ring, if: "=component.focused", x: "=(w / 2)", y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)", radius: "=max(0, (min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 12)", thickness: 2, color: "part:focus"}
+    - {kind: text, when: "{{show_label}} == true || {{show_value}} == true", x: "=(w / 2)", y: "=h - 9", text: "=({{show_label}} == true && {{show_value}} == true ? concat({{label}}, '  ', fmt(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}), {{decimals}}), {{unit}}) : ({{show_value}} == true ? concat(fmt(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}), {{decimals}}), {{unit}}) : {{label}}))", text_role: label, anchor: middle, baseline: middle, color: "part:text"}
+example:
+  caption: A plain 0 to 100 knob, and a large tonal success knob for a spindle speed override with ticks, a unit and a state key.
+  minimal:
+    id: power
+    kind: knob
+    label: Power
+  complete:
+    id: spindle_override
+    kind: knob
+    label: Spindle
+    variant: tonal
+    tone: success
+    size: large
+    min: 50
+    max: 150
+    step: 5
+    initial: 100
+    ticks: 5
+    unit: "%"
+    bind: spindle_override_percent
+    events:
+      commit:
+        - {kind: set_state, scope: session, key: spindle_committed, value: true}

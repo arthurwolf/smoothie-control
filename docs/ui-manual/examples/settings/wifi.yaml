@@ -1,0 +1,72 @@
+schema_version: "0.1"
+id: settings_wifi
+title: Wi-Fi example
+root:
+  id: page
+  kind: container
+  layout: {direction: column, padding: 12, gap: 8}
+  children:
+    - id: state
+      kind: text
+      text: Wi-Fi is off
+      style: {text_role: title}
+      bindings: {text: '(network.state ?? "off") == "connected" ? concat("Connected to ", network.ssid ?? "") : (network.state ?? "off") == "connecting" ? "Connecting..." : (network.state ?? "off") == "failed" ? concat("Failed: ", network.error ?? "") : (network.state ?? "off") == "no_credentials" ? "Choose a network" : "Wi-Fi is off"'}
+    - id: entry_row
+      kind: container
+      layout: {direction: row, gap: 8, shrink: 0}
+      children:
+        - id: ssid
+          kind: text_input
+          placeholder: Network name
+          max_length: 32
+          charset: ssid
+          layout: {height: 44, grow: 1, basis: 0}
+          bindings: {value: 'settings.wifi.ssid ?? ""'}
+          a11y: {label: Network name}
+          events:
+            change:
+              - {kind: set_setting, key: wifi.ssid, value_expr: screen.draft_ssid}
+        - id: password
+          kind: text_input
+          placeholder: Password
+          max_length: 63
+          charset: password
+          secret: true
+          layout: {height: 44, grow: 1, basis: 0}
+          bindings: {value: 'settings.wifi.password ?? ""'}
+          a11y: {label: Password}
+          events:
+            change:
+              - {kind: set_setting, key: wifi.password, value_expr: screen.draft_password}
+    - id: action_row
+      kind: container
+      layout: {direction: row, gap: 8, shrink: 0}
+      children:
+        - id: enabled
+          kind: button
+          text: Wi-Fi
+          layout: {height: 44, grow: 1, basis: 0}
+          bindings: {text: '(settings.wifi.enabled ?? true) ? "Wi-Fi: on" : "Wi-Fi: off"'}
+          a11y: {label: Wi-Fi on or off}
+          events:
+            activate:
+              - {kind: set_setting, key: wifi.enabled, value_expr: '!(settings.wifi.enabled ?? true)'}
+        - id: scan
+          kind: button
+          text: Scan
+          layout: {height: 44, grow: 1, basis: 0}
+          a11y: {label: Scan for networks}
+          events:
+            activate:
+              - {kind: set_setting, key: network.scan, value: true}
+    - id: details
+      kind: text
+      text: "Address: -"
+      bindings: {text: 'concat("Address: ", network.ip ?? "-", "   Internet: ", network.internet ?? "unknown")'}
+    - id: back
+      kind: button
+      text: Back
+      layout: {height: 44, shrink: 0}
+      events:
+        activate:
+          - {kind: back}

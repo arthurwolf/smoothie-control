@@ -1,0 +1,111 @@
+kind: clock
+title: Clock
+category: machine
+summary: A large time of day with an optional date line, for idle screens and job panels.
+description: >-
+  A clock shows the time of day in the middle of an idle screen or in the corner of a job panel. The panel clock only
+  counts milliseconds from an arbitrary start and knows no time of day, so in the default mode text bind time to the
+  text your host provides, for example 14:35, and date to a date line such as 2026-10-14; the widget only draws what
+  it is given. While time is not bound it reads two dashes, never a plausible but wrong hour. In mode elapsed it counts
+  by itself instead: it shows hours, minutes and seconds since the time you give in since (0, the start of the panel
+  clock, when you leave it out), updated twice a second while it is on screen, which suits an uptime or a stopwatch
+  started by your action; it is never a time of day. The text is written in the monospace role so the width does
+  not jump when the digits change. Use a time remaining for a countdown and a job progress for a running job.
+keywords: [clock, time, date, hour, minute, idle, screensaver, watch, display]
+props:
+  label:
+    type: text
+    default: Clock
+    max_length: 20
+    doc: Accessible name of the clock. It is not drawn.
+  time:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 12
+    doc: The time to show, for example 14:35 or 14:35:08. While it is empty the clock shows two dashes.
+  mode:
+    type: enum
+    default: text
+    doc: Where the time comes from.
+    values:
+      text: {doc: "The time prop supplies the text. The default."}
+      elapsed: {doc: "The clock shows H:MM:SS counted from since on the panel clock and ignores time."}
+  since:
+    type: number
+    bindable: true
+    default: 0
+    doc: In mode elapsed, the panel clock reading in milliseconds the count starts from, for example a state value your action filled with the expression time.ms. A later value than the panel clock shows 0:00:00.
+  date:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 24
+    doc: The date line under the time, for example 2026-10-14. Leave it empty to hide it.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: Section-size text for corners of a job panel.
+      px: 20
+      role: section
+    medium:
+      doc: Metric-size text. The default.
+      px: 32
+      role: metric
+    large:
+      doc: Title-size text for idle screens.
+      px: 28
+      role: title
+parts:
+  root:
+    doc: The column that holds the time and the date.
+    defaults: {background: transparent}
+  ticker:
+    doc: A zero-size node that asks for two frames per second while the clock is on screen in mode elapsed. It is invisible and has no look.
+  time:
+    doc: The time text.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  date:
+    doc: The date text; it is hidden while date is empty.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: status
+  label_from: label
+panels:
+  round: Use size large in the middle of the circle; the text stays short and centered.
+  small: Use size small and leave the date out.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: center, gap: 2, shrink: 0}
+  children:
+    - kind: container
+      part: ticker
+      if: "{{mode}} == 'elapsed'"
+      animate: {fps: 2}
+      layout: {position: absolute, left: 0, top: 0, width: 0, height: 0}
+    - kind: text
+      part: time
+      text: "--:--"
+      bindings:
+        text: "{{mode}} == 'elapsed' ? concat(fmt(floor(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)) / 3600000)), ':', substr(concat('00', fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 3600000) / 60000))), len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 3600000) / 60000)))), ':', substr(concat('00', fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 60000) / 1000))), len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 60000) / 1000))))) : ((({{time}}) ?? '') == '' ? '--:--' : {{time}})"
+    - kind: text
+      part: date
+      text: ""
+      bindings:
+        text: "({{date}}) ?? ''"
+        visible: "(({{date}}) ?? '') != ''"
+example:
+  caption: A clock with no source, and a large clock with a date line from session values.
+  minimal:
+    id: clock
+    kind: clock
+  complete:
+    id: wall_clock
+    kind: clock
+    label: Shop clock
+    size: large
+    bindings:
+      time: "session.time ?? '14:35'"
+      date: "session.date ?? '2026-10-14'"

@@ -1,0 +1,61 @@
+kind: line_chart
+shots:
+  - id: two_heaters_light
+    title: Hotend and bed on the light theme
+    caption: Two series share one scale from 0 to 260 degrees, with a legend naming each line and a dot on the latest sample of both.
+    theme: light
+    viewport: {width: 420, height: 260}
+    content:
+      - id: heat_trend
+        kind: line_chart
+        values: [20, 34, 61, 92, 120, 150, 178, 196, 210, 214]
+        values_2: [20, 27, 39, 52, 66, 79, 91, 102, 110, 116]
+        legend: [Hotend, Bed]
+        labels: [0 s, 30 s, 60 s, 90 s, 120 s]
+        min: 0
+        max: 260
+        show_axis: true
+        a11y: {label: "Hotend and bed temperature, degrees"}
+  - id: setpoint_step_cyberpunk
+    title: A set point as stair steps
+    caption: The step variant holds each reading flat until the next sample jumps, which suits a target that changes only now and then; the state key feeds the series.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 170}
+    state_defaults:
+      feed_setpoint: [100, 100, 100, 120, 120, 120, 90, 90, 100, 100]
+    content:
+      - {id: feed_steps, kind: line_chart, variant: step, size: small, series_key: feed_setpoint, min: 50, max: 150, show_grid: false, a11y: {label: "Feed override percent"}}
+      - {id: feed_note, kind: label, text: "Feed override, percent, last ten readings", role: caption, tone: muted}
+  - id: load_area_blueprint
+    title: Spindle load as a filled area
+    caption: The area variant tints the space under the first series; the large size gives a dedicated chart area with axis numbers and a thicker line.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 300}
+    state_defaults:
+      spindle_load: [12, 18, 25, 41, 58, 63, 49, 44, 52, 70, 66, 61]
+    content:
+      - {id: load_area, kind: line_chart, variant: area, size: large, series_key: spindle_load, min: 0, max: 100, decimals: 0, show_axis: true, labels: ["1", "3", "5", "7", "9", "11"], a11y: {label: "Spindle load percent per pass"}}
+  - id: portrait_material_panel
+    title: Temperatures in a portrait panel
+    caption: Inside a tonal panel under a heading, the chart keeps its legend and the latest-sample dots while the rest of the screen stays readable.
+    theme: material-dark
+    viewport: {width: 390, height: 520}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: temp_heading, kind: heading, text: Temperatures, a11y: {label: Temperatures heading}}
+      - id: temp_panel
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        children:
+          - {id: temp_chart, kind: line_chart, size: medium, values: [22, 45, 80, 121, 160, 188, 204, 209], values_2: [21, 30, 41, 49, 55, 58, 60, 61], legend: [Hotend, Bed], min: 0, max: 240, show_grid: true, show_dots: true, a11y: {label: "Hotend and bed temperature trend"}}
+          - {id: temp_led, kind: status_led, on: true, label: Heating, tone: warning, a11y: {label: Heating on}}
+  - id: empty_round_blueprint
+    title: No samples yet on a round panel
+    caption: Before any reading arrives the plot shows its short placeholder in the middle, and the round panel keeps the text inside the circle.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    container: {padding: 40, gap: 10, direction: column}
+    content:
+      - {id: empty_chart, kind: line_chart, size: small, min: 0, max: 100, empty_text: Waiting for data, show_grid: false, a11y: {label: Trend with no samples yet}}

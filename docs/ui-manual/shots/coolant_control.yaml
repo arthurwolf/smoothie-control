@@ -1,0 +1,35 @@
+kind: coolant_control
+shots:
+  - id: both_light
+    title: Flood and mist with the all-off button
+    caption: Each switch shows whether its output is on. The all-off button sends zero to both outputs at once.
+    theme: light
+    viewport: {width: 420, height: 260}
+    content:
+      - {id: coolant_both, kind: coolant_control, label: Coolant, mist_output_id: coolant_mist, flood_on: true, mist_on: false}
+  - id: flood_only_cyberpunk
+    title: Flood only on a dense panel
+    caption: A machine with only flood coolant shows one switch and no mist switch. The small controls fit a dense panel.
+    theme: cyberpunk-dark
+    viewport: {width: 380, height: 220}
+    content:
+      - {id: coolant_flood_only, kind: coolant_control, label: Coolant, size: small, flood_on: false}
+  - id: panel_blueprint
+    title: Inside a spindle panel
+    caption: Beside a heading and a status line, the coolant card keeps its switches and the all-off button readable.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 400}
+    content:
+      - id: spindle_panel
+        kind: panel
+        children:
+          - {id: spindle_heading, kind: heading, text: Spindle}
+          - {id: spindle_cool, kind: coolant_control, label: Coolant, mist_output_id: coolant_mist, flood_on: true, mist_on: true}
+          - {id: spindle_status, kind: label, text: "Spindle stopped, coolant still on", role: caption, tone: muted}
+  - id: round_material
+    title: Small size on a round display
+    caption: The small size keeps both switches and the all-off button inside a round display.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: round_coolant, kind: coolant_control, label: Coolant, size: small, mist_output_id: coolant_mist, flood_on: false, mist_on: true}

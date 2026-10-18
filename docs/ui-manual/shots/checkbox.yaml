@@ -1,0 +1,69 @@
+kind: checkbox
+shots:
+  - id: variants
+    title: Outlined and filled, three sizes
+    caption: Outlined draws an empty box with a border, filled draws a raised box, and each variant is shown small, medium and large. Ticked boxes show the accent colour.
+    theme: light
+    viewport: {width: 380, height: 330, shape: rect}
+    content:
+      - {id: var_os, kind: checkbox, label: Outlined small, variant: outlined, size: small, initial: true, bind: var_os_on, a11y: {label: Outlined small}}
+      - {id: var_om, kind: checkbox, label: Outlined medium, variant: outlined, size: medium, initial: true, bind: var_om_on, a11y: {label: Outlined medium}}
+      - {id: var_ol, kind: checkbox, label: Outlined large, variant: outlined, size: large, bind: var_ol_on, a11y: {label: Outlined large}}
+      - {id: var_fs, kind: checkbox, label: Filled small, variant: filled, size: small, initial: true, bind: var_fs_on, a11y: {label: Filled small}}
+      - {id: var_fm, kind: checkbox, label: Filled medium, variant: filled, size: medium, bind: var_fm_on, a11y: {label: Filled medium}}
+      - {id: var_fl, kind: checkbox, label: Filled large, variant: filled, size: large, initial: true, bind: var_fl_on, a11y: {label: Filled large}}
+  - id: tones_states
+    title: Tones and states on the cyberpunk theme
+    caption: Each tone colours the ticked box. Indeterminate shows a dash for a partly ticked parent, invalid uses the error colour for a required option, and disabled and read-only are greyed or flat.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 520, shape: rect}
+    content:
+      - {id: tone_accent, kind: checkbox, label: Accent option, tone: accent, initial: true, bind: tone_accent_on, a11y: {label: Accent option}}
+      - {id: tone_success, kind: checkbox, label: Success option, tone: success, initial: true, bind: tone_success_on, a11y: {label: Success option}}
+      - {id: tone_warning, kind: checkbox, label: Warning option, tone: warning, initial: true, bind: tone_warning_on, a11y: {label: Warning option}}
+      - {id: tone_error, kind: checkbox, label: Risky option, tone: error, initial: true, bind: tone_error_on, a11y: {label: Risky option}}
+      - {id: state_parent, kind: checkbox, label: All axes, indeterminate: true, bind: state_parent_on, a11y: {label: All axes}}
+      - {id: state_required, kind: checkbox, label: Confirm filament loaded, invalid: true, bind: state_required_on, a11y: {label: Confirm filament loaded}}
+      - {id: state_disabled, kind: checkbox, label: Probe until the bed is hot, disabled: true, bind: state_disabled_on, a11y: {label: Probe until the bed is hot}}
+      - {id: state_readonly, kind: checkbox, label: Door is closed, readonly: true, initial: true, bind: state_readonly_on, a11y: {label: Door is closed}}
+  - id: spacing_compact
+    title: Compact and spacious rows on the material theme
+    caption: Compact rows fit a dense list of options on a small panel. Spacious rows give a larger touch area for gloved use, shown under their own headings.
+    theme: material-dark
+    viewport: {width: 340, height: 420, shape: rect}
+    content:
+      - {id: sp_head_a, kind: heading, text: "Compact", a11y: {label: Compact heading}}
+      - {id: sp_compact_a, kind: checkbox, label: Level the bed, spacing: compact, size: small, initial: true, bind: sp_a, a11y: {label: Level the bed}}
+      - {id: sp_compact_b, kind: checkbox, label: Clean the nozzle, spacing: compact, size: small, bind: sp_b, a11y: {label: Clean the nozzle}}
+      - {id: sp_compact_c, kind: checkbox, label: Check the belts, spacing: compact, size: small, initial: true, bind: sp_c, a11y: {label: Check the belts}}
+      - {id: sp_head_b, kind: heading, text: "Spacious", a11y: {label: Spacious heading}}
+      - {id: sp_spacious_a, kind: checkbox, label: Glove friendly option, spacing: spacious, size: large, initial: true, bind: sp_d, a11y: {label: Glove friendly option}}
+      - {id: sp_spacious_b, kind: checkbox, label: Large touch target, spacing: spacious, size: large, bind: sp_e, a11y: {label: Large touch target}}
+      - {id: sp_spacious_c, kind: checkbox, label: Easy to hit, spacing: spacious, size: large, initial: true, bind: sp_f, a11y: {label: Easy to hit}}
+  - id: round_pair
+    title: Two large options on a round panel
+    caption: On a round display the large boxes keep their labels inside the circle. The first box is ticked by the operator and shown in the same frame.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 24, gap: 12, justify: center}
+    after:
+      - {tap: round_park}
+    content:
+      - {id: round_park, kind: checkbox, label: Park the head, size: large, bind: round_park_on, a11y: {label: Park the head}}
+      - {id: round_home, kind: checkbox, label: Home first, size: large, initial: true, bind: round_home_on, a11y: {label: Home first}}
+  - id: panel_context
+    title: Pre-print checklist in a panel
+    caption: The checkboxes sit in a tonal panel under a heading, with one left unticked and marked invalid as a required step. Use this layout for a checklist that gates a start button.
+    theme: light
+    viewport: {width: 390, height: 520, shape: rect}
+    content:
+      - {id: ctx_heading, kind: heading, text: "Before you print", a11y: {label: Checklist heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        children:
+          - {id: ctx_heat, kind: checkbox, label: Heat the bed before starting, tone: success, initial: true, bind: ctx_heat_on, a11y: {label: Heat the bed before starting}}
+          - {id: ctx_level, kind: checkbox, label: Bed levelled this week, tone: success, initial: true, bind: ctx_level_on, a11y: {label: Bed levelled this week}}
+          - {id: ctx_filament, kind: checkbox, label: Filament loaded and dry, tone: warning, invalid: true, bind: ctx_filament_on, a11y: {label: Filament loaded and dry}}

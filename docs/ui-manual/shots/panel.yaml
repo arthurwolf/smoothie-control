@@ -1,0 +1,93 @@
+kind: panel
+shots:
+  - id: variants
+    title: The four surface variants
+    caption: Plain has no surface, filled uses a solid surface, tonal is raised to set a region apart, and outlined has a thin border. Each panel holds one label and fills its share of the height.
+    theme: light
+    viewport: {width: 420, height: 380, shape: rect}
+    content:
+      - {id: pv_plain, kind: panel, variant: plain, padding: small, children: [{id: pv_plain_text, kind: label, text: Plain panel, a11y: {label: Plain panel text}}]}
+      - {id: pv_filled, kind: panel, variant: filled, padding: small, children: [{id: pv_filled_text, kind: label, text: Filled panel, a11y: {label: Filled panel text}}]}
+      - {id: pv_tonal, kind: panel, variant: tonal, padding: small, children: [{id: pv_tonal_text, kind: label, text: Tonal panel, a11y: {label: Tonal panel text}}]}
+      - {id: pv_outlined, kind: panel, variant: outlined, padding: small, children: [{id: pv_outlined_text, kind: label, text: Outlined panel, a11y: {label: Outlined panel text}}]}
+  - id: material_chips
+    title: Wrapping a chip grid on cyberpunk
+    caption: With wrap on, the children flow onto the next line when they do not fit, which builds a simple button or chip grid without nesting rows.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - {id: mc_heading, kind: heading, text: Filament, a11y: {label: Filament heading}}
+      - id: mc_grid
+        kind: panel
+        variant: tonal
+        direction: row
+        wrap: true
+        justify: center
+        padding: small
+        gap: small
+        children:
+          - {id: mc_pla, kind: chip, text: PLA, variant: outlined, size: small}
+          - {id: mc_petg, kind: chip, text: PETG, variant: outlined, size: small}
+          - {id: mc_abs, kind: chip, text: ABS, variant: outlined, size: small}
+          - {id: mc_tpu, kind: chip, text: TPU, variant: outlined, size: small}
+          - {id: mc_nylon, kind: chip, text: Nylon, variant: outlined, size: small}
+  - id: scroll_log
+    title: A scrolling list in a portrait panel
+    caption: With overflow set to scroll the panel keeps its children at full size and scrolls along its column when the list is longer than the room, so the heading stays fixed above it.
+    theme: blueprint-dark
+    viewport: {width: 390, height: 480, shape: rect}
+    content:
+      - {id: sl_heading, kind: heading, text: Recent events, a11y: {label: Events heading}}
+      - id: sl_scroll
+        kind: panel
+        variant: outlined
+        padding: small
+        gap: small
+        overflow: scroll
+        children:
+          - {id: sl_1, kind: label, text: "08:12 Heater on", a11y: {label: Event 1}}
+          - {id: sl_2, kind: label, text: "08:14 Bed at 60 C", a11y: {label: Event 2}}
+          - {id: sl_3, kind: label, text: "08:20 Homing X", a11y: {label: Event 3}}
+          - {id: sl_4, kind: label, text: "08:21 Homing Y", a11y: {label: Event 4}}
+          - {id: sl_5, kind: label, text: "08:23 Homing Z", a11y: {label: Event 5}}
+          - {id: sl_6, kind: label, text: "08:31 Probe started", a11y: {label: Event 6}}
+          - {id: sl_7, kind: label, text: "08:33 Probe complete", a11y: {label: Event 7}}
+          - {id: sl_8, kind: label, text: "08:40 Job queued", a11y: {label: Event 8}}
+          - {id: sl_9, kind: label, text: "08:41 Job started", a11y: {label: Event 9}}
+          - {id: sl_10, kind: label, text: "08:55 Layer 10 of 80", a11y: {label: Event 10}}
+  - id: grow_split
+    title: Two panels sharing a row
+    caption: The wide panel takes two shares of the free space and the narrow one takes one, so the split follows the grow values rather than fixed widths.
+    theme: material-dark
+    viewport: {width: 420, height: 240, shape: rect}
+    container: {direction: row, padding: 8, gap: 8}
+    content:
+      - id: gs_wide
+        kind: panel
+        variant: tonal
+        grow: 2
+        padding: small
+        children: [{id: gs_wide_text, kind: label, text: "Job progress 42 %", a11y: {label: Wide panel text}}]
+      - id: gs_narrow
+        kind: panel
+        variant: filled
+        grow: 1
+        padding: small
+        children: [{id: gs_narrow_text, kind: label, text: "Layer 12", a11y: {label: Narrow panel text}}]
+  - id: round_panel
+    title: Panel on a round display
+    caption: A tonal panel keeps medium padding so its content stays inside the safe circle of the round display; the panel itself does not clip to the circle.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 20, justify: center}
+    content:
+      - id: rp_panel
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        align: center
+        justify: center
+        children:
+          - {id: rp_feed, kind: label, text: Feed 100 %, a11y: {label: Round feed text}}
+          - {id: rp_status, kind: label, text: Printing, a11y: {label: Round status text}}

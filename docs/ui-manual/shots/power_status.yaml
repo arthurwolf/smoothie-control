@@ -1,0 +1,39 @@
+kind: power_status
+shots:
+  - id: lamp_states
+    title: Ok, warning, fault and unknown lamps
+    caption: The lamp is green at 24.1 V, amber at 21.0 V, red at 18.5 V, and shows a hollow ring with dashes when no voltage is reported.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {direction: column, padding: 12, gap: 8}
+    content:
+      - {id: psu_ok, kind: power_status, label: Supply ok, voltage: 24.1, current: 3.25, warn_below: 22, fault_below: 20}
+      - {id: psu_warn, kind: power_status, label: Supply low, voltage: 21.0, current: 3.25, warn_below: 22, fault_below: 20}
+      - {id: psu_bad, kind: power_status, label: Supply fault, voltage: 18.5, current: 3.25, warn_below: 22, fault_below: 20}
+      - {id: psu_unknown, kind: power_status, label: No report, warn_below: 22, fault_below: 20}
+  - id: small_dense
+    title: Small size beside a heater readout
+    caption: The small size fits a dense row; the detail line is dropped so the status text stays on one line.
+    theme: material-dark
+    viewport: {width: 300, height: 120, shape: rect}
+    container: {direction: column, padding: 10, gap: 8}
+    content:
+      - {id: psu_small, kind: power_status, label: PSU, size: small, voltage: 23.6, warn_below: 22, fault_below: 20}
+      - {id: hotend_readout, kind: label, text: "Hotend 214 C", layout: {shrink: 0}}
+  - id: round_panel
+    title: Round panel with a centred supply
+    caption: On a round panel the small lamp and its text stay on one row inside the safe circle.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: psu_round, kind: power_status, label: Supply, size: small, voltage: 24.0, current: 2.8, warn_below: 22, fault_below: 20}
+  - id: portrait_panel
+    title: Supply tile on a portrait machine screen
+    caption: The supply tile sits above the machine heading and its status line, the way it would on a 24 volt machine screen.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 480, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: machine_heading, kind: heading, text: Machine, a11y: {label: Machine heading}}
+      - {id: psu_panel, kind: power_status, label: 24 V supply, size: medium, voltage: 21.4, current: 4.10, warn_below: 22, fault_below: 20}
+      - {id: machine_note, kind: label, text: "Amber means check the supply before a long job.", layout: {shrink: 0}}

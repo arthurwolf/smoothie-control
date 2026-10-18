@@ -1,0 +1,201 @@
+kind: avatar_group
+title: Avatar group
+category: display
+summary: An overlapping row of avatar discs with a +N badge for the people or machines that do not fit.
+description: >-
+  An avatar group shows who or what is involved in one compact line: the operators logged in to a shared panel, the
+  controllers on a bus, the tools a job needs. Each member is drawn as a disc with two initials (or a picture from the SD
+  card) and the discs overlap, so six members take about as much width as three separate avatars. Only the first max
+  members are drawn; when more exist, a last disc shows how many are hidden, as +3. Give count when the full group is
+  larger than the list you send, for example when a machine reports 12 connected clients but you only list four. The
+  group is read-only and its size is fixed when the screen is decoded, so it does not follow a live list. Wrap it in a
+  button when tapping it should open the full list. Use a single avatar for one identity, a chip for a labeled
+  attribute and a status_led for a plain on or off state.
+keywords: [stacked avatars, face pile, participants, members, users, overlap, collaborators, overflow count]
+props:
+  items:
+    type: list<member>
+    required: true
+    max_items: 12
+    doc: The members, first to last. Each needs a name (the accessible name); initials (one to three letters) are drawn on the disc, and image replaces them with a picture. The first max members are drawn.
+  count:
+    type: integer
+    default: 0
+    min: 0
+    max: 9999
+    doc: Total size of the group when it is larger than the list in items. The +N badge shows this total minus the members drawn. Leave it at 0 to use the length of items.
+  max:
+    type: integer
+    default: 4
+    min: 1
+    max: 8
+    doc: Most members drawn as discs. Members beyond it are counted in the +N badge, which takes one extra disc of width.
+  label:
+    type: string
+    default: Members
+    max_length: 40
+    doc: The accessible name of the whole group, for example "Operators on this panel".
+  shape:
+    type: enum
+    default: circle
+    doc: Outline of every disc.
+    values:
+      circle:
+        doc: Full discs. The default.
+        outer: 50
+        inner: 45
+      rounded:
+        doc: Squares with rounded corners; use it for pictures, which are not cut to a circle.
+        outer: 18
+        inner: 14
+  overlap:
+    type: enum
+    default: normal
+    doc: How far each disc covers the one before it. More overlap saves width but hides more of the earlier initials.
+    values:
+      none:
+        doc: Discs sit side by side with a thin ring between them.
+        pct: 0
+      light:
+        doc: A fifth of each disc is covered.
+        pct: 20
+      normal:
+        doc: Close to a third is covered. The default.
+        pct: 30
+      tight:
+        doc: Nearly half is covered; the initials of all but the last disc are partly hidden.
+        pct: 45
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the discs behind the initials.
+    values: [accent, success, warning, error]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px discs with the initials in the label role; for dense panels.
+      px: 32
+      role: label
+    medium:
+      doc: 44 px discs; the default.
+      px: 44
+      role: section
+    large:
+      doc: 56 px discs with large initials, for primary identity rows on wide or round panels.
+      px: 56
+      role: title
+types:
+  member:
+    name:
+      type: string
+      required: true
+      max_length: 40
+      doc: Full name of the person or machine. It is the accessible name and is not drawn.
+    initials:
+      type: string
+      default: ""
+      max_length: 3
+      doc: One to three letters drawn on the disc, such as AW. Ignored when image is set.
+    image:
+      type: icon
+      doc: Picture asset drawn instead of the initials, for example images/operator.png. It is stretched to the disc square.
+parts:
+  root:
+    doc: The fixed-size frame that holds all discs and the badge. It has no look of its own.
+    defaults: {background: transparent}
+  member:
+    doc: The canvas of one member disc. It has no look of its own; the ring, the disc and the initials are drawn on it.
+  overflow:
+    doc: The canvas of the +N badge disc. It has no look of its own.
+  ring:
+    doc: The ring in the background color that separates overlapping discs.
+    defaults: {foreground: background}
+  disc:
+    doc: The filled disc or square behind the initials of a member.
+    defaults: {foreground: "{{tone}}"}
+  initials:
+    doc: The initials text of a member.
+    defaults: {foreground: on_accent}
+  badge:
+    doc: The disc of the +N badge.
+    defaults: {foreground: raised}
+  badge_text:
+    doc: The +N text inside the badge.
+    defaults: {foreground: foreground}
+a11y:
+  role: group
+  label_from: label
+panels:
+  round: Keep the group in the inner safe square or in a centered row; with size small and max 3 it is under 100 px wide.
+  small: Use size small and overlap tight with max 3 or 4 so the whole group stays under 120 px wide.
+expand:
+  kind: container
+  part: root
+  layout:
+    width: "{{= (min(max, len(items)) + if(max(count, len(items)) > min(max, len(items)), 1, 0) - 1) * round(size_px * (100 - overlap_pct) / 100) + size_px}}"
+    height: "{{size_px}}"
+    shrink: 0
+  children:
+    - kind: canvas
+      part: member
+      for: {each: items, as: who}
+      view_box: [0, 0, 100, 100]
+      fit: meet
+      layout:
+        position: absolute
+        left: "{{= who.index * round(size_px * (100 - overlap_pct) / 100)}}"
+        top: 0
+        width: "{{size_px}}"
+        height: "{{size_px}}"
+        shrink: 0
+      bindings:
+        visible: "{{who.index}} < {{max}}"
+      draw:
+        - {kind: rounded_rect, x: 0, y: 0, width: 100, height: 100, radius: "{{shape_outer}}", color: "part:ring"}
+        - {kind: rounded_rect, when: "{{who.image}} == unset", x: 5, y: 5, width: 90, height: 90, radius: "{{shape_inner}}", color: "part:disc"}
+        - {kind: image, when: "{{who.image}} != unset", x: 5, y: 5, width: 90, height: 90, asset: "{{who.image}}"}
+        - {kind: text, when: "{{who.image}} == unset && {{who.initials}} != ''", x: 50, y: 50, text: "{{who.initials}}", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:initials"}
+    - kind: canvas
+      part: overflow
+      if: "{{= max(count, len(items)) - min(max, len(items))}} > 0"
+      view_box: [0, 0, 100, 100]
+      fit: meet
+      layout:
+        position: absolute
+        left: "{{= min(max, len(items)) * round(size_px * (100 - overlap_pct) / 100)}}"
+        top: 0
+        width: "{{size_px}}"
+        height: "{{size_px}}"
+        shrink: 0
+      draw:
+        - {kind: rounded_rect, x: 0, y: 0, width: 100, height: 100, radius: "{{shape_outer}}", color: "part:ring"}
+        - {kind: rounded_rect, x: 5, y: 5, width: 90, height: 90, radius: "{{shape_inner}}", color: "part:badge"}
+        - {kind: text, when: "{{= max(count, len(items)) - min(max, len(items))}} < 10", x: 50, y: 50, text: "{{= '+' + (max(count, len(items)) - min(max, len(items)))}}", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:badge_text"}
+        - {kind: text, when: "{{= max(count, len(items)) - min(max, len(items))}} >= 10 && {{= max(count, len(items)) - min(max, len(items))}} < 100", x: 50, y: 50, text: "{{= '+' + (max(count, len(items)) - min(max, len(items)))}}", text_role: micro, anchor: middle, baseline: middle, color: "part:badge_text"}
+        - {kind: text, when: "{{= max(count, len(items)) - min(max, len(items))}} >= 100", x: 50, y: 50, text: "99+", text_role: micro, anchor: middle, baseline: middle, color: "part:badge_text"}
+example:
+  caption: A three-member group with initials, and a large rounded group of five machines with a picture, a total of nine and tight overlap.
+  minimal:
+    id: operators
+    kind: avatar_group
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+  complete:
+    id: bus_members
+    kind: avatar_group
+    label: Controllers on the bus
+    shape: rounded
+    size: large
+    overlap: tight
+    tone: success
+    max: 4
+    count: 9
+    items:
+      - {name: Lathe controller, image: images/lathe.png}
+      - {name: Mill controller, initials: ML}
+      - {name: Laser controller, initials: LS}
+      - {name: Printer controller, initials: PR}
+      - {name: Router controller, initials: RT}

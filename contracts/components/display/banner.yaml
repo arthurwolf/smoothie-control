@@ -1,0 +1,186 @@
+kind: banner
+title: Banner
+category: display
+summary: A full-width strip across the top of a screen for a persistent status, with an optional action.
+description: >-
+  A banner announces a state of the whole machine or screen that outlasts any single operation: "Offline mode",
+  "Emergency stop active", "Update ready". It is an edge-to-edge strip without rounded corners and without a
+  title, with an icon, a short message that wraps over up to three lines, one optional action and an optional close control. It takes part in the
+  layout, so put it first in a column. Unlike an alert it belongs to the whole page rather than to one block of
+  content, and unlike a snackbar it does not float. The close control hides it until the dismissed state is reset.
+keywords: [announcement, status strip, top bar message, system notice, persistent notice, offline bar]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 100
+    doc: The one-line message. Bind it to show a live status such as the connection state.
+  icon:
+    type: icon
+    doc: Optional icon asset before the message, for example icons/wifi-off.png.
+  action_text:
+    type: text
+    max_length: 16
+    doc: Label of the single text action at the end of the strip, such as Retry. Leave it out for none.
+  closable:
+    type: boolean
+    default: false
+    doc: When true the banner shows a close control that hides it and raises the close event.
+  dismiss_key:
+    type: state_key
+    doc: State key that holds the dismissed flag. Give it a name to reset it from another screen or action; the default is generated from the id.
+  tone:
+    type: enum
+    default: accent
+    doc: Color family of the strip.
+    values:
+      neutral:
+        doc: Foreground color on a raised surface.
+        color: foreground
+      accent:
+        doc: The theme accent, for information. The default.
+        color: accent
+      success:
+        doc: A good persistent state.
+        color: success
+      warning:
+        doc: A degraded state.
+        color: warning
+      error:
+        doc: A blocked or unsafe state.
+        color: error
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid tone color with contrasting text. The default.
+    tonal:
+      doc: Raised surface with tone-colored text and icon.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 28 px high strip with caption text.
+      px: 28
+      gap: 6
+      pad: 8
+      icon: 14
+      role: caption
+    medium:
+      doc: 40 px high strip with label text. The default.
+      px: 40
+      gap: 8
+      pad: 12
+      icon: 20
+      role: label
+events:
+  action:
+    doc: Raised when the operator taps the text action. The banner stays visible.
+  close:
+    doc: Raised when the operator taps the close control, after the banner has been hidden.
+state:
+  dismissed:
+    scope: screen
+    default: false
+    key: "{{dismiss_key|auto}}"
+    doc: True after the operator closed the banner. The banner hides itself while it is true.
+parts:
+  root:
+    doc: The strip that holds the icon, the message and the controls.
+    defaults: {background: "{{tone_color}}", radius: none, border_width: 0}
+    variants:
+      filled: {background: "{{tone_color}}"}
+      tonal: {background: raised, border_color: "{{tone_color}}", border_width: thin}
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: on_accent}
+    variants:
+      tonal: {foreground: "{{tone_color}}"}
+  message:
+    doc: The one-line message.
+    defaults: {foreground: on_accent, text_role: "{{size_role}}"}
+    variants:
+      tonal: {foreground: foreground}
+  action:
+    doc: The text action button.
+    defaults: {foreground: on_accent, background: transparent, text_role: "{{size_role}}"}
+    variants:
+      tonal: {foreground: "{{tone_color}}"}
+  close:
+    doc: The close button showing a multiplication sign.
+    defaults: {foreground: on_accent, background: transparent, text_role: "{{size_role}}"}
+    variants:
+      tonal: {foreground: "{{tone_color}}"}
+a11y:
+  role: region
+  label_required: true
+  keyboard: The action and the close control are focusable and activate with Enter or Select.
+panels:
+  round: A full-width strip is cut by the circle; place it inside a column in the safe square and keep the message under about 22 characters.
+  small: Use size small and drop the icon; the message wraps over up to three lines and is cut with an ellipsis after that, so keep it short.
+expand:
+  kind: container
+  part: root
+  bindings: {visible: "!{{state.dismissed}}"}
+  layout:
+    direction: row
+    align: center
+    gap: "{{size_gap}}"
+    width: {percent: 100}
+    min_height: "{{size_px}}"
+    padding: {top: 2, right: "{{size_pad}}", bottom: 2, left: "{{size_pad}}"}
+    shrink: 0
+  children:
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: "{{size_icon}}", height: "{{size_icon}}", shrink: 0}
+    - kind: text
+      part: message
+      text: "{{text}}"
+      wrap: word
+      max_lines: 3
+      overflow: ellipsis
+      layout: {grow: 1, basis: 0}
+    - kind: button
+      part: action
+      if: "{{action_text}} != unset"
+      text: "{{action_text}}"
+      layout: {shrink: 0}
+      events:
+        activate:
+          - {emit: action}
+    - kind: button
+      part: close
+      if: "{{closable}} == true"
+      text: "×"
+      a11y: {label: Dismiss}
+      layout: {shrink: 0}
+      events:
+        activate:
+          - {emit: close}
+          - {kind: set_state, scope: "{{state.dismissed.scope}}", key: "{{state.dismissed.key}}", value: true}
+example:
+  caption: A plain information banner, and a closable error banner with an icon, a Retry action and a live text.
+  minimal:
+    id: offline_banner
+    kind: banner
+    text: Offline mode
+    a11y: {label: Connection status}
+  complete:
+    id: link_banner
+    kind: banner
+    tone: error
+    variant: tonal
+    size: medium
+    icon: icons/wifi-off.png
+    action_text: Retry
+    closable: true
+    a11y: {label: Link status}
+    bindings:
+      text: 'session.link_message ?? "Smoothieboard not reachable"'
+    events:
+      action:
+        - {kind: set_state, scope: session, key: link_retry, value: true}

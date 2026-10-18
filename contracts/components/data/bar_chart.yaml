@@ -1,0 +1,262 @@
+kind: bar_chart
+title: Bar chart
+category: data
+summary: Vertical bars for a short series of readings, such as layer times or the load of each axis, from a literal list or a live state list.
+description: >-
+  A bar chart compares a handful of values side by side: the temperature of four heaters, the motor load of each axis,
+  the print time of the last eight jobs. Give the numbers as a literal list in values, or name a series_key and let your
+  actions and plugins write a list of numbers into that state key; the chart redraws whenever the list changes. The
+  scale is fixed by min and max so bars stay comparable between updates, and values outside the range are clamped.
+  Bars from warn_at upward take the warning color and bars from error_at upward the error color. Optional labels sit
+  under the bars as one short text per bar, optional value numbers sit on top, and faint grid lines mark the bottom,
+  the middle and the top. With no data the chart shows a short placeholder text. For a trend over time use a
+  line_chart, for shares of a total a pie_chart or donut_chart, and for a single reading a gauge or meter.
+keywords: [bar graph, columns, histogram, compare, readings, loads, vertical bars, chart]
+props:
+  values:
+    type: list<number>
+    max_items: 32
+    doc: The numbers to draw, left to right. They seed the series state key once; later changes come from writing the state key (series_key). Leave it out when your actions provide the series.
+  labels:
+    type: list<string>
+    max_items: 32
+    doc: One short text under each bar, left to right; give as many labels as there are bars. Labels are fixed texts and are not live. Leave it out for no label row.
+  series_key:
+    type: state_key
+    doc: State key that holds the list of numbers to draw. Name it to write the series from your own actions or plugins; the screen then owns the first value (put it into state_defaults), values is ignored. The default key is generated from the id and seeded from values.
+  min:
+    type: number
+    default: 0
+    doc: Reading drawn at the bottom of the plot.
+  max:
+    type: number
+    default: 100
+    doc: Reading drawn at the top of the plot. It must differ from min.
+  warn_at:
+    type: number
+    doc: Reading from which a bar takes the warning color. Leave it out for no warning zone.
+  error_at:
+    type: number
+    doc: Reading from which a bar takes the error color. It wins over warn_at. Leave it out for no error zone.
+  show_grid:
+    type: boolean
+    default: true
+    doc: Whether faint lines mark the bottom, the middle and the top of the plot.
+  show_values:
+    type: boolean
+    default: false
+    doc: Whether each bar carries its number on top. Use it with at most 8 bars on a small panel.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 3
+    doc: Digits printed after the decimal point in the value numbers.
+  rounded:
+    type: boolean
+    default: true
+    doc: Whether the bars have rounded corners.
+  empty_text:
+    type: text
+    default: No data
+    max_length: 24
+    doc: Text shown in the middle of the plot while the series holds no numbers.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the bars below any threshold.
+    values: [accent, success, warning, error]
+variants:
+  default: solid
+  values:
+    solid:
+      doc: Bars are filled with the full color. The default.
+      fill_opacity: 1
+      stroke_width: 0
+    outline:
+      doc: Bars are drawn as an outline with a faint tint inside; calm on dark themes and readable in sunlight.
+      fill_opacity: 0.18
+      stroke_width: 1.5
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 64 px high plot area with thin gaps; fits beside a few lines of text.
+      px: 64
+      gap: 2
+    medium:
+      doc: 96 px high; the default.
+      px: 96
+      gap: 4
+    large:
+      doc: 160 px high with wide gaps, for a dedicated chart area on desktop or a round panel.
+      px: 160
+      gap: 6
+state:
+  series:
+    scope: screen
+    key: "{{series_key|auto}}"
+    default: "{{values}}"
+    doc: The list of numbers drawn as bars, left to right. Write it from your own actions or a plugin; replace the whole list to update the chart.
+parts:
+  root:
+    doc: The column that holds the plot and the label row.
+  chart:
+    doc: The canvas that draws the grid, the bars and the value numbers.
+  grid:
+    doc: The faint grid lines and the bottom axis.
+    defaults: {foreground: border}
+  bar:
+    doc: A bar below the warning threshold.
+    defaults: {foreground: "{{tone}}"}
+  warn_bar:
+    doc: A bar from warn_at upward.
+    defaults: {foreground: warning}
+  error_bar:
+    doc: A bar from error_at upward.
+    defaults: {foreground: error}
+  value_text:
+    doc: The number on top of a bar.
+    defaults: {foreground: foreground}
+  empty:
+    doc: The placeholder text shown while there is no data.
+    defaults: {foreground: muted}
+  labels:
+    doc: The row that holds the bar labels.
+  label_cell:
+    doc: The cell under one bar that centers its label.
+  label:
+    doc: The text under one bar.
+    defaults: {foreground: muted, text_role: micro}
+a11y:
+  role: img
+  label_required: true
+panels:
+  round: Keep the chart in the middle band of the circle with at most six bars; the rim cuts the outer bars of a wide chart.
+  small: Use size small with up to eight bars and labels of at most four characters; turn show_values off beyond six bars.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 2, align: stretch}
+  children:
+    - kind: canvas
+      part: chart
+      layout: {width: {percent: 100}, height: "{{size_px}}", shrink: 0}
+      draw:
+        - {kind: line, when: "{{show_grid}} == true", points: [{x: 0, y: "=h - 0.5"}, {x: "=w", y: "=h - 0.5"}], width: 1, color: "part:grid"}
+        - {kind: line, when: "{{show_grid}} == true", points: [{x: 0, y: "=(h - ({{show_values}} ? 14 : 2)) / 2 + ({{show_values}} ? 14 : 2)"}, {x: "=w", y: "=(h - ({{show_values}} ? 14 : 2)) / 2 + ({{show_values}} ? 14 : 2)"}], width: 1, color: "part:grid", opacity: 0.5}
+        - {kind: line, when: "{{show_grid}} == true", points: [{x: 0, y: "={{show_values}} ? 14 : 2"}, {x: "=w", y: "={{show_values}} ? 14 : 2"}], width: 1, color: "part:grid", opacity: 0.5}
+        - {kind: text, if: "=len({{state.series}} ?? '') == 0", x: "=w / 2", y: "=h / 2", text: "{{empty_text}}", text_role: label, anchor: middle, baseline: middle, color: "part:empty"}
+        - kind: repeat
+          count: "=clamp(len({{state.series}} ?? ''), 0, 32)"
+          var: i
+          items:
+            - kind: rounded_rect
+              if: "=at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+              radius: "=({{rounded}}) ? 3 : 0"
+              fill: "part:bar"
+              opacity: "{{variant_fill_opacity}}"
+            - kind: rounded_rect
+              when: "{{variant}} == 'outline'"
+              if: "=at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+              radius: "=({{rounded}}) ? 3 : 0"
+              fill: none
+              stroke: "part:bar"
+              stroke_width: "{{variant_stroke_width}}"
+            - kind: rounded_rect
+              if: "=at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+              radius: "=({{rounded}}) ? 3 : 0"
+              fill: "part:warn_bar"
+              opacity: "{{variant_fill_opacity}}"
+            - kind: rounded_rect
+              when: "{{variant}} == 'outline'"
+              if: "=at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+              radius: "=({{rounded}}) ? 3 : 0"
+              fill: none
+              stroke: "part:warn_bar"
+              stroke_width: "{{variant_stroke_width}}"
+            - kind: rounded_rect
+              if: "=at({{state.series}}, i) >= (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+              radius: "=({{rounded}}) ? 3 : 0"
+              fill: "part:error_bar"
+              opacity: "{{variant_fill_opacity}}"
+            - kind: rounded_rect
+              when: "{{variant}} == 'outline'"
+              if: "=at({{state.series}}, i) >= (({{error_at}}) ?? 1000000000)"
+              x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
+              y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
+              height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+              radius: "=({{rounded}}) ? 3 : 0"
+              fill: none
+              stroke: "part:error_bar"
+              stroke_width: "{{variant_stroke_width}}"
+        - kind: repeat
+          when: "{{show_values}} == true"
+          count: "=clamp(len({{state.series}} ?? ''), 0, 32)"
+          var: i
+          items:
+            - kind: text
+              x: "=w * (i + 0.5) / len({{state.series}})"
+              y: "=h - 3 - (h - 1 - 14) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              text: "=fmt(at({{state.series}}, i), {{decimals}})"
+              text_role: micro
+              anchor: middle
+              baseline: bottom
+              color: "part:value_text"
+    - kind: container
+      part: labels
+      if: "{{labels}} != unset"
+      layout: {direction: row, align: center, shrink: 0}
+      children:
+        - kind: container
+          part: label_cell
+          for: {each: labels, as: caption}
+          layout: {direction: column, grow: 1, basis: 0, min_width: 0, align: center}
+          children:
+            - kind: text
+              part: label
+              text: "{{caption}}"
+example:
+  caption: A minimal bar chart of four fixed values, and a labelled chart of axis loads with value numbers and warning zones.
+  minimal:
+    id: loads
+    kind: bar_chart
+    values: [20, 45, 70, 35]
+    a11y: {label: Axis loads}
+  complete:
+    id: axis_load
+    kind: bar_chart
+    variant: outline
+    size: medium
+    tone: success
+    values: [32, 48, 91, 64, 78]
+    labels: [X, Y, Z, E, S]
+    min: 0
+    max: 100
+    warn_at: 70
+    error_at: 90
+    show_values: true
+    show_grid: true
+    rounded: true
+    a11y: {label: "Motor load per axis, percent"}

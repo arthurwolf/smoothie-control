@@ -1,0 +1,40 @@
+kind: keyboard
+shots:
+  - id: default_light
+    title: The default keyboard
+    caption: Four rows of keys, a Shift key, a space bar, a backspace key and an OK key, with the typed text shown in the field above the keys.
+    theme: light
+    viewport: {width: 420, height: 340}
+    container: {direction: column, padding: 10, gap: 8}
+    content:
+      - {id: kb_default, kind: keyboard, label: Name keyboard, initial: Ilium, a11y: {label: Name keyboard}}
+  - id: hex_outlined_material
+    title: Hex pad with replaced rows
+    caption: The rows are replaced with hexadecimal digits and the display is hidden, so a separate text node shows the value and the keyboard only enters digits.
+    theme: material-dark
+    viewport: {width: 480, height: 360}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: kb_hex_value, kind: key_value, label: Value, value: 1F, mono: true, tone: accent, a11y: {label: Hex value}}
+      - {id: kb_hex, kind: keyboard, label: Hex value keyboard, variant: outlined, tone: success, size: small, max_length: 8, show_display: false, ok_label: Set, initial: 1F, row1: [{key: "1", text: "1"}, {key: "2", text: "2"}, {key: "3", text: "3"}, {key: "4", text: "4"}, {key: "5", text: "5"}, {key: "6", text: "6"}, {key: "7", text: "7"}, {key: "8", text: "8"}], row2: [{key: "9", text: "9"}, {key: "0", text: "0"}, {key: A, text: A}, {key: B, text: B}, {key: C, text: C}, {key: D, text: D}, {key: E, text: E}, {key: F, text: F}], row3: [{key: x, text: x}, {key: "-", text: "-"}, {key: ".", text: "."}], row4: [{key: "#", text: "#"}], a11y: {label: Hex keyboard}}
+  - id: medium_cyber_desktop
+    title: Medium keys on a desktop-size screen
+    caption: Medium keys are a comfortable touch target and the whole block is about 280 pixels high, so the keyboard needs a tall or desktop screen.
+    theme: cyberpunk-dark
+    viewport: {width: 640, height: 420}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: kb_medium, kind: keyboard, label: Wi-Fi password keyboard, size: medium, variant: tonal, tone: accent, initial: smoothie, max_length: 16, ok_label: Join, a11y: {label: Wi-Fi keyboard}}
+  - id: portrait_small_blueprint
+    title: Small keyboard in a sheet on a portrait panel
+    caption: At the small size the default rows fit a 320 pixel wide panel, so the keyboard sits in a sheet under a single name field.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 520}
+    container: {direction: column, padding: 8, gap: 8}
+    content:
+      - kind: panel
+        id: kb_sheet_panel
+        layout: {direction: column, gap: 6, padding: 8}
+        children:
+          - {id: kb_sheet_name, kind: key_value, label: Name, value: Printer 1, a11y: {label: Printer name}}
+      - {id: kb_portrait, kind: keyboard, label: Name keyboard, size: small, variant: filled, initial: Printer 1, max_length: 12, a11y: {label: Name keyboard portrait}}

@@ -1,0 +1,159 @@
+kind: chip
+title: Chip
+category: display
+summary: A compact pill for a tag, filter or attribute, with an optional icon and close control.
+description: >-
+  A chip shows one short attribute such as a material ("PLA"), an active filter or a selected option. With
+  closable set it grows a close control; activating it hides the chip and raises the close event, so the
+  screen can also update its own state, for example to drop a filter. A chip is not a button: its body
+  does nothing when tapped. Use a button for anything the operator must trigger.
+keywords: [tag, filter, pill, token, attribute, removable]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 40
+    doc: The chip text. Bind it to show a live attribute.
+  icon:
+    type: icon
+    doc: Optional icon asset shown before the text, for example icons/flame.png.
+  tone:
+    type: enum
+    default: neutral
+    doc: Color family of the chip.
+    values:
+      neutral:
+        doc: Foreground color on neutral surfaces. The default.
+        color: foreground
+      accent:
+        doc: The theme accent.
+        color: accent
+      success:
+        doc: Healthy or confirmed.
+        color: success
+      warning:
+        doc: Needs attention.
+        color: warning
+      error:
+        doc: Blocked or wrong.
+        color: error
+  closable:
+    type: boolean
+    default: false
+    doc: When true the chip shows a close control and can be dismissed by the operator.
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid tone color with contrasting text.
+    tonal:
+      doc: Raised surface with tone-colored text. The default.
+    outlined:
+      doc: Transparent with a tone-colored border and text.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 24 px high; for dense rows.
+      px: 24
+      gap: 4
+      pad: 8
+      radius: 12
+      icon: 14
+      role: caption
+    medium:
+      doc: 32 px high; comfortable touch size on small panels.
+      px: 32
+      gap: 6
+      pad: 12
+      radius: 16
+      icon: 18
+      role: label
+events:
+  close:
+    doc: Raised when the operator activates the close control, after the chip has been hidden. Attach your own actions under events.close.
+state:
+  dismissed:
+    scope: screen
+    default: false
+    doc: True after the operator dismissed the chip. The chip hides itself while it is true; set it back to false to show the chip again.
+parts:
+  root:
+    doc: The pill that holds the icon, the text and the close control.
+    defaults: {background: raised, radius: "{{size_radius}}", border_width: 0}
+    variants:
+      filled: {background: "{{tone_color}}", border_width: 0}
+      tonal: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: "{{tone_color}}", border_width: thin}
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: "{{tone_color}}"}
+    variants:
+      filled: {foreground: on_accent}
+  label:
+    doc: The chip text.
+    defaults: {foreground: "{{tone_color}}", text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+  close:
+    doc: The close control, a small text button showing a multiplication sign.
+    defaults: {foreground: "{{tone_color}}", background: transparent, text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+a11y:
+  role: group
+  keyboard: The close control is focusable and activates with Enter or Select; the chip body is skipped by focus.
+panels:
+  round: Keep chips in a centered wrapping row so none lands on the rim of the circle.
+  small: Use size small with short texts; closable chips need the full medium height to be touchable.
+expand:
+  kind: container
+  part: root
+  bindings: {visible: "!{{state.dismissed}}"}
+  layout:
+    direction: row
+    align: center
+    gap: "{{size_gap}}"
+    height: "{{size_px}}"
+    shrink: 0
+    padding: {top: 0, right: "{{size_pad}}", bottom: 0, left: "{{size_pad}}"}
+  children:
+    - kind: icon
+      part: icon
+      if: "{{icon}} != unset"
+      asset: "{{icon}}"
+      layout: {width: "{{size_icon}}", height: "{{size_icon}}", shrink: 0}
+    - kind: text
+      part: label
+      text: "{{text}}"
+      wrap: none
+      layout: {shrink: 0}
+    - kind: button
+      part: close
+      if: "{{closable}} == true"
+      text: "×"
+      a11y: {label: Remove}
+      layout: {shrink: 0}
+      events:
+        activate:
+          - {emit: close}
+          - {kind: set_state, scope: "{{state.dismissed.scope}}", key: "{{state.dismissed.key}}", value: true}
+example:
+  caption: A plain attribute chip and a dismissible success chip that reports its dismissal.
+  minimal:
+    id: material
+    kind: chip
+    text: PLA
+  complete:
+    id: filter_ready
+    kind: chip
+    text: Ready to print
+    icon: icons/check.png
+    tone: success
+    variant: outlined
+    size: medium
+    closable: true
+    events:
+      close:
+        - {kind: set_state, scope: session, key: filter_ready_hidden, value: true}

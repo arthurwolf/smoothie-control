@@ -1,0 +1,43 @@
+kind: skeleton
+shots:
+  - id: variants_light
+    title: The four shapes side by side
+    caption: Text is three lines of decreasing length, block is a picture-sized rectangle, circle is an avatar disc, and list is three rows with a disc and two lines each.
+    theme: light
+    viewport: {width: 420, height: 560}
+    content:
+      - {id: lbl_text, kind: label, text: Text, layout: {shrink: 0}}
+      - {id: sk_text, kind: skeleton, variant: text, size: medium, a11y: {label: Loading text}}
+      - {id: lbl_block, kind: label, text: Block, layout: {shrink: 0}}
+      - {id: sk_block, kind: skeleton, variant: block, size: small, a11y: {label: Loading picture}}
+      - {id: lbl_circle, kind: label, text: Circle, layout: {shrink: 0}}
+      - {id: sk_circle, kind: skeleton, variant: circle, size: small, a11y: {label: Loading avatar}}
+      - {id: lbl_list, kind: label, text: List, layout: {shrink: 0}}
+      - {id: sk_list, kind: skeleton, variant: list, size: medium, a11y: {label: Loading list}}
+  - id: sizes_cyberpunk
+    title: Small, medium and large blocks
+    caption: Each block keeps the height of the content it stands for, so a 120 px picture placeholder does not push the controls below it when the real image arrives.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 380}
+    content:
+      - {id: sk_small, kind: skeleton, variant: block, size: small, a11y: {label: Small loading block}}
+      - {id: sk_medium, kind: skeleton, variant: block, size: medium, a11y: {label: Medium loading block}}
+      - {id: sk_large, kind: skeleton, variant: block, size: large, a11y: {label: Large loading block}}
+  - id: round_avatar_material
+    title: Avatar placeholder on a round panel
+    caption: A loading disc and two text lines stay inside the circle, so the contact card keeps its place while the name is fetched.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: sk_contact_avatar, kind: skeleton, variant: circle, size: medium, a11y: {label: Loading contact photo}}
+      - {id: sk_contact_name, kind: skeleton, variant: text, size: small, a11y: {label: Loading contact name}}
+  - id: job_panel_portrait
+    title: Loading job list on a tall panel
+    caption: While the job list is unknown, a list skeleton holds the place of the rows and a block skeleton stands in for the preview, next to a real heading.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 520}
+    content:
+      - {id: jobs_heading, kind: heading, text: Recent jobs, layout: {shrink: 0}}
+      - {id: sk_jobs, kind: skeleton, variant: list, size: large, a11y: {label: Loading job list}}
+      - {id: sk_preview, kind: skeleton, variant: block, size: medium, a11y: {label: Loading job preview}}
+      - {id: jobs_status, kind: label, text: Fetching from the machine, layout: {shrink: 0}}

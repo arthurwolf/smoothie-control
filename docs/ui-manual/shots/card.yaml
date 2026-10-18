@@ -1,0 +1,47 @@
+kind: card
+shots:
+  - id: filled_with_subtitle
+    title: Filled card with a subtitle
+    caption: The title sits in the header with a live subtitle under it, and the body holds one status label; the filled surface has no border.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - {id: heater_card, kind: card, title: Heated bed, subtitle: "Target 60 °C", variant: filled, padding: medium, children: [{id: bed_state, kind: label, text: Heating, tone: warning}]}
+  - id: outlined_with_actions
+    title: Outlined card with an action row
+    caption: The outlined card has a thin border for busy backgrounds, and its action row holds the two buttons aligned to the end.
+    theme: cyberpunk-dark
+    viewport: {width: 480, height: 220, shape: rect}
+    state_defaults:
+      bed_target: 0
+    content:
+      - id: bed_card
+        kind: card
+        title: Heated bed
+        subtitle: "Target 0 °C"
+        variant: outlined
+        padding: large
+        children:
+          - {id: bed_state_outlined, kind: label, text: Idle}
+        actions:
+          - {id: bed_off, kind: button, text: "Off", events: {activate: [{kind: set_state, scope: session, key: bed_target, value: 0}]}}
+          - {id: bed_on, kind: button, text: "60 °C", events: {activate: [{kind: set_state, scope: session, key: bed_target, value: 60}]}}
+  - id: tonal_small_round
+    title: Tonal card on a round panel
+    caption: On a round panel the small padding keeps the title and the two rows inside the safe circle, with the tonal surface lifting the card off the background.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: spindle_card, kind: card, title: Spindle, variant: tonal, padding: small, children: [{id: spindle_speed, kind: label, text: "12000 rpm"}, {id: spindle_load, kind: label, text: "Load 18 %"}]}
+  - id: portrait_panel_context
+    title: Card beside a jog panel on a portrait screen
+    caption: A card holds the heater status above the jog controls of a portrait panel, so the reading and the buttons that change it are grouped together.
+    theme: material-dark
+    viewport: {width: 240, height: 380, shape: rect}
+    content:
+      - id: portrait_stack
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch}
+        children:
+          - {id: nozzle_card, kind: card, title: Nozzle, subtitle: "Target 210 °C", variant: tonal, padding: small, children: [{id: nozzle_state, kind: label, text: Heating}]}
+          - {id: jog_row, kind: button_group, label: Jog step size, selectable: true, variant: filled, size: small, items: [{key: one, text: "1"}, {key: ten, text: "10"}]}

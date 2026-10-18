@@ -1,0 +1,60 @@
+kind: chip
+shots:
+  - id: variants
+    title: Tonal, filled and outlined chips
+    caption: Tonal is the default raised pill with coloured text, filled is a solid tone with contrasting text, and outlined has only a tone-coloured border.
+    theme: light
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - {id: var_tonal, kind: chip, text: Tonal PLA, tone: accent, variant: tonal, a11y: {label: Tonal chip}}
+      - {id: var_filled, kind: chip, text: Filled ready, tone: success, variant: filled, a11y: {label: Filled chip}}
+      - {id: var_outlined, kind: chip, text: Outlined warning, tone: warning, variant: outlined, a11y: {label: Outlined chip}}
+      - {id: var_error, kind: chip, text: Filled error, tone: error, variant: filled, a11y: {label: Error chip}}
+      - {id: var_neutral, kind: chip, text: Neutral default, a11y: {label: Neutral chip}}
+  - id: sizes_closable
+    title: Small and medium, closable
+    caption: Small chips fit dense rows of a 24 px height, medium chips are a comfortable 32 px touch size. A closable chip shows a close control on its right edge.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 240, shape: rect}
+    content:
+      - {id: sz_small, kind: chip, text: Small tag, tone: accent, size: small, variant: outlined, closable: true, a11y: {label: Small closable chip}}
+      - {id: sz_medium, kind: chip, text: Medium tag, tone: success, size: medium, variant: tonal, closable: true, a11y: {label: Medium closable chip}}
+      - {id: sz_plain, kind: chip, text: Plain attribute, tone: neutral, size: medium, variant: filled, a11y: {label: Plain chip}}
+  - id: icons_round
+    title: Icon chips on a round panel
+    caption: On a round display the chips keep their text inside the chord. The leading icon uses the same tone as the label.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {padding: 24, gap: 10, justify: center, align: center}
+    content:
+      - {id: rnd_ready, kind: chip, text: Ready, icon: icons/check.png, tone: success, variant: tonal, a11y: {label: Ready chip}}
+      - {id: rnd_hot, kind: chip, text: Hot bed, icon: icons/flame.png, tone: warning, variant: outlined, a11y: {label: Hot bed chip}}
+      - {id: rnd_stop, kind: chip, text: Halted, tone: error, variant: filled, a11y: {label: Halted chip}}
+  - id: panel_context
+    title: Status chips in a job panel
+    caption: Chips summarise a print job inside a tonal panel on a phone-width portrait screen, next to a heading. Each chip reads one attribute at a glance.
+    theme: blueprint-dark
+    viewport: {width: 390, height: 420, shape: rect}
+    content:
+      - {id: ctx_heading, kind: heading, text: "Job status", a11y: {label: Job status heading}}
+      - id: ctx_panel
+        kind: panel
+        variant: tonal
+        padding: small
+        gap: small
+        direction: row
+        wrap: true
+        children:
+          - {id: ctx_conn, kind: chip, text: Connected, tone: success, variant: tonal, size: small, a11y: {label: Connected chip}}
+          - {id: ctx_mat, kind: chip, text: PLA, tone: accent, variant: outlined, a11y: {label: Material chip}}
+          - {id: ctx_warn, kind: chip, text: Filament low, tone: warning, variant: filled, closable: true, a11y: {label: Filament low chip}}
+          - {id: ctx_err, kind: chip, text: Door open, tone: error, variant: tonal, a11y: {label: Door open chip}}
+  - id: dismissed_state
+    title: Dismissable note with a value bound from state
+    caption: The text of this chip is bound to a session value, and its close control dismisses it. The chip hides itself after dismissal.
+    theme: light
+    viewport: {width: 420, height: 180, shape: rect}
+    container: {padding: 16, gap: 10, justify: center}
+    content:
+      - {id: bound_chip, kind: chip, tone: success, variant: outlined, closable: true, bindings: {text: "session.chip_text ?? 'Ready to print'"}, a11y: {label: Bound chip}}
+      - {id: bound_note, kind: label, text: "Close the chip to hide it", a11y: {label: Hint}}

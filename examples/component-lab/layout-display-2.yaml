@@ -1,0 +1,153 @@
+# Component lab, screen 2 of 2: the display components of the library, composed into one working screen.
+# The toast and the snackbar are overlays; the two buttons at the end show them. The sparkline reads a series from state.
+schema_version: "0.1"
+id: display_lab
+initial_focus: lab_show_toast
+state_defaults:
+  lab_series: [12, 30, 22, 48, 60, 54, 78, 90]
+  lab_toast_open: false
+  lab_snack_open: false
+root:
+  id: root
+  kind: container
+  layout: {direction: column}
+  children:
+    - id: lab_head
+      kind: heading
+      text: Display lab
+      level: h2
+      icon: icons/printer.png
+      rule: true
+      bindings:
+        subtitle: 'screen.lab_subtitle ?? "Components"'
+    - id: lab_scroll
+      kind: scroll_area
+      gap: small
+      padding: 4
+      a11y: {label: Display content}
+      children:
+        - id: lab_banner
+          kind: banner
+          text: Offline mode
+          tone: warning
+          size: small
+          closable: true
+          a11y: {label: Connection banner}
+        - id: lab_alert
+          kind: alert
+          text: Door is open
+          tone: error
+          size: small
+          closable: true
+        - id: lab_chips
+          kind: stack
+          direction: row
+          gap: small
+          align: center
+          wrap: true
+          children:
+            - {id: lab_tag, kind: tag, text: Beta, dot: true, tone: success, size: small}
+            - {id: lab_kbd, kind: kbd, text: Enter, size: small}
+            - {id: lab_code, kind: code, text: G28, size: small}
+            - {id: lab_avatar, kind: avatar, name: Arthur Wolf, initials: AW, size: small, presence: online}
+        - id: lab_pair
+          kind: key_value
+          label: Firmware
+          value: "1.1.5"
+          icon: icons/info-circle.png
+        - id: lab_stat
+          kind: stat
+          caption: Hotend
+          value: 215
+          unit: "°C"
+          trend: down_good
+          delta: -3
+          size: small
+        - id: lab_gauge
+          kind: gauge
+          label: Load
+          value: 64
+          warn_at: 70
+          size: small
+          a11y: {label: Spindle load}
+        - id: lab_meter
+          kind: meter
+          label: Fill
+          value: 35
+          warn_at: 70
+          show_value: true
+          unit: "%"
+        - id: lab_led
+          kind: status_led
+          label: Spindle on
+          on: true
+          tone: warning
+          size: small
+          a11y: {label: Spindle state}
+        - id: lab_rating
+          kind: rating_display
+          value: 3.5
+          size: small
+          show_value: true
+          a11y: {label: Quality grade}
+        - id: lab_tip
+          kind: tooltip
+          text: Heated bed temperature
+          size: small
+          clearance: 36
+          children:
+            - {id: lab_tip_label, kind: label, text: Bed 60 C}
+        - id: lab_pop
+          kind: popover
+          title: Mesh leveling
+          size: small
+          clearance: 100
+          children:
+            - {id: lab_pop_label, kind: label, text: Leveling data}
+          body:
+            - {id: lab_pop_text, kind: label, text: Probe the bed before a long print}
+        - id: lab_spark
+          kind: sparkline
+          series_key: lab_series
+          fill: true
+          size: small
+          a11y: {label: Load history}
+        - id: lab_skeleton
+          kind: skeleton
+          variant: list
+          size: medium
+        - id: lab_empty
+          kind: empty_state
+          title: Nothing here
+          description: Add a file
+          icon: icons/file.png
+          size: small
+          action_text: Add
+        - id: lab_show_toast
+          kind: button
+          text: Show toast
+          events:
+            activate:
+              - {kind: set_state, scope: screen, key: lab_toast_open, value: true}
+        - id: lab_show_snack
+          kind: button
+          text: Show snackbar
+          events:
+            activate:
+              - {kind: set_state, scope: screen, key: lab_snack_open, value: true}
+    - id: lab_toast
+      kind: toast
+      text: Copied
+      tone: success
+      position: center
+      icon: icons/check.png
+      bindings:
+        open: "screen.lab_toast_open ?? false"
+    - id: lab_snack
+      kind: snackbar
+      text: Settings saved
+      closable: true
+      action_text: Undo
+      size: small
+      bindings:
+        open: "screen.lab_snack_open ?? false"

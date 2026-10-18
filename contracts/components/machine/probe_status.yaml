@@ -1,0 +1,125 @@
+kind: probe_status
+title: Probe status
+category: machine
+summary: A lamp that shows whether the touch probe is in contact, with the last probing result.
+description: >-
+  A probe status shows the state of the touch probe or tool setter of a CNC machine: a green lamp while the probe is
+  open and ready, an amber lamp while it is triggered (in contact or wired wrong) and a hollow ring when nothing is
+  known. Reading defaults to the probe state in the machine snapshot (machine.probe, reported by the host
+  platform); bind it to your own value when the machine does not report one. The last probing result, for example the Z height of the last
+  contact, can be shown under the lamp by binding result. The widget only reads and never starts a probe cycle; use
+  an axis control or a G-code macro of your own to run one. Check the lamp before every probing move: a probe that already reads
+  triggered will stop the move at once or, worse, not stop it at all.
+keywords: [probe, touch probe, tool setter, z probe, bltouch, contact, probing, triggered, status]
+props:
+  label:
+    type: text
+    default: Probe
+    max_length: 20
+    doc: Name shown next to the lamp. Also the accessible name of the indicator.
+  reading:
+    type: string
+    bindable: true
+    doc: State of the probe input, one of triggered, open or unknown. While it is not bound the machine's probe state (machine.probe) is used; with neither the lamp is a hollow ring.
+  result:
+    type: number
+    bindable: true
+    doc: Last probing result, for example the measured Z height. Leave it out to hide the detail line.
+  unit:
+    type: string
+    default: mm
+    max_length: 8
+    doc: Unit printed after the result.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: A 14 px lamp and caption text for dense panels.
+      px: 14
+      role: caption
+    medium:
+      doc: An 18 px lamp and label text. The default.
+      px: 18
+      role: label
+parts:
+  root:
+    doc: The column that holds the indicator row and the detail line.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  row:
+    doc: The row with the lamp, the name and the status text.
+  lamp:
+    doc: The canvas that draws the lamp.
+  lamp_ok:
+    doc: The filled lamp when everything is fine.
+    defaults: {foreground: success}
+  lamp_warn:
+    doc: The filled lamp when attention is needed.
+    defaults: {foreground: warning}
+  lamp_bad:
+    doc: The filled lamp when something is wrong.
+    defaults: {foreground: error}
+  lamp_unknown:
+    doc: The hollow ring when the state is not known, so a missing report is never shown as fine.
+    defaults: {foreground: muted}
+  title:
+    doc: The name of the indicator.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  status:
+    doc: The status text next to the name.
+    defaults: {foreground: foreground, text_role: "{{size_role}}"}
+  detail:
+    doc: The second line with the extra detail; it is hidden while it is empty.
+    defaults: {foreground: muted, text_role: caption}
+a11y:
+  role: status
+  label_from: label
+panels:
+  round: Use size small; the lamp and text stay on one row inside the safe square.
+  small: Use size small and drop the detail line when the title is long.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 4, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: row
+      layout: {direction: row, align: center, gap: 8}
+      children:
+        - kind: canvas
+          part: lamp
+          a11y: {label: Indicator lamp}
+          layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+          draw:
+            - {kind: circle, if: "=((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) == 'ok'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_ok"}
+            - {kind: circle, if: "=((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) == 'warn'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_warn"}
+            - {kind: circle, if: "=((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) == 'bad'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", color: "part:lamp_bad"}
+            - {kind: ring, if: "=((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) != 'ok' && ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) != 'warn' && ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) != 'bad'", x: "=w / 2", y: "=h / 2", radius: "={{size_px}} * 0.4", thickness: 2, color: "part:lamp_unknown"}
+        - kind: text
+          part: title
+          text: "{{label}}"
+          layout: {grow: 1, basis: 0}
+        - kind: text
+          part: status
+          text: "--"
+          bindings:
+            text: "(((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'Open' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'Triggered' : 'Unknown')"
+    - kind: text
+      part: detail
+      text: ""
+      bindings:
+        text: "(({{result}}) == null) ? '' : concat('Last result ', fmt({{result}}, 3), ' ', {{unit}})"
+        visible: "((({{result}}) == null) ? '' : concat('Last result ', fmt({{result}}, 3), ' ', {{unit}})) != ''"
+example:
+  caption: A probe indicator with no data, and a small one bound to a session value with the last result.
+  minimal:
+    id: probe
+    kind: probe_status
+  complete:
+    id: z_probe
+    kind: probe_status
+    label: Z probe
+    unit: mm
+    size: small
+    bindings:
+      reading: "session.probe_reading ?? 'open'"
+      result: "session.probe_result ?? 12.345"

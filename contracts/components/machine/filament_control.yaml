@@ -1,0 +1,276 @@
+kind: filament_control
+title: Filament control
+category: machine
+summary: Load, unload and purge buttons that run your own G-code after a confirming second tap, with a filament sensor and material readout.
+description: >-
+  A filament control is the filament block of a printer panel, like the ones of Mainsail, PrusaLink and Bambu Handy. It
+  shows which material is loaded, whether the filament sensor sees filament and how much is left, and offers Load,
+  Unload and Purge buttons. The panel does not know how your printer changes filament, so you give each button the
+  G-code line it should send in load_command, unload_command or purge_command; a button without a command is not
+  shown. Pressing a button never sends anything at once: the first tap turns it into a Confirm button, and only the
+  second tap sends the line. Cancel drops the question. Use an extruder control for short manual pushes.
+keywords: [filament, load, unload, purge, change, material, sensor, runout, spool, ams, g-code]
+actuates: true
+safety: >-
+  Every button needs two taps: the first only asks, the second (Confirm) sends the one G-code line you authored for
+  it. The widget sends that line as a console command and nothing else; whether the hotend is hot, whether a macro is
+  safe on this machine and whether the request is allowed stays with your G-code, the controller and the host's
+  authorization port. Authors are responsible for the lines they place here: keep them to short, bounded moves and
+  never put motion that can crash into the machine behind a single confirmation without a temperature check in the
+  G-code itself. With no command set, the panel sends nothing.
+props:
+  label:
+    type: text
+    default: Filament
+    max_length: 20
+    doc: Title shown at the top of the panel. Also the accessible name of the group.
+  material:
+    type: string
+    bindable: true
+    default: ""
+    max_length: 16
+    doc: Name of the loaded material, for example PLA. Bind it to a state value of your own. Leave it empty to hide it.
+  present:
+    type: boolean
+    bindable: true
+    doc: Whether the filament sensor sees filament. True shows Filament present, false shows No filament, and while it is not bound the panel says the sensor state is unknown.
+  remaining:
+    type: number
+    bindable: true
+    doc: Filament left on the spool in metres. Leave it out when it is not known.
+  load_command:
+    type: string
+    max_length: 64
+    doc: The G-code line the Load button sends after confirmation. Leave it out to hide the button.
+  unload_command:
+    type: string
+    max_length: 64
+    doc: The G-code line the Unload button sends after confirmation. Leave it out to hide the button.
+  purge_command:
+    type: string
+    max_length: 64
+    doc: The G-code line the Purge button sends after confirmation. Leave it out to hide the button.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px buttons for dense panels.
+      px: 40
+      role: tiny_button
+    medium:
+      doc: 52 px buttons; comfortable for a finger. The default.
+      px: 52
+      role: button
+events:
+  load_sent:
+    doc: Raised after Load was confirmed and its G-code line was sent.
+  unload_sent:
+    doc: Raised after Unload was confirmed and its G-code line was sent.
+  purge_sent:
+    doc: Raised after Purge was confirmed and its G-code line was sent.
+state:
+  pending:
+    scope: screen
+    default: ""
+    doc: Empty, or the name (load, unload or purge) of the button that asked for confirmation.
+parts:
+  root:
+    doc: The column that holds the status and the buttons.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  header:
+    doc: The row with the title and the material.
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  material:
+    doc: The material name.
+    defaults: {foreground: accent, text_role: label}
+  sensor_present:
+    doc: The sensor line while filament is detected.
+    defaults: {foreground: success, text_role: caption}
+  sensor_missing:
+    doc: The sensor line while no filament is detected.
+    defaults: {foreground: error, text_role: caption}
+  sensor_unknown:
+    doc: The sensor line while the sensor state is not known.
+    defaults: {foreground: muted, text_role: caption}
+  remaining:
+    doc: The remaining length text.
+    defaults: {foreground: muted, text_role: caption}
+  actions:
+    doc: The row with the buttons.
+  load:
+    doc: The Load button; its first tap asks for confirmation.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  unload:
+    doc: The Unload button; its first tap asks for confirmation.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  purge:
+    doc: The Purge button; its first tap asks for confirmation.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+  confirm_load:
+    doc: The Confirm button of Load; it sends the load line.
+    defaults: {foreground: on_accent, background: warning, text_role: "{{size_role}}"}
+  confirm_unload:
+    doc: The Confirm button of Unload; it sends the unload line.
+    defaults: {foreground: on_accent, background: warning, text_role: "{{size_role}}"}
+  confirm_purge:
+    doc: The Confirm button of Purge; it sends the purge line.
+    defaults: {foreground: on_accent, background: warning, text_role: "{{size_role}}"}
+  cancel:
+    doc: The button that drops the pending question.
+    defaults: {foreground: foreground, background: raised, text_role: "{{size_role}}"}
+a11y:
+  role: group
+  label_from: label
+  keyboard: Tab moves between the buttons; Enter on a button asks, Enter on Confirm sends. Cancel drops the question.
+panels:
+  round: Use size small in the safe square and give the panel at most two commands.
+  small: Use size small and leave out remaining and material if the title row gets crowded.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: container
+      part: header
+      layout: {direction: row, align: center, justify: space_between, gap: 6}
+      children:
+        - kind: text
+          part: title
+          text: "{{label}}"
+        - kind: text
+          part: material
+          text: ""
+          bindings:
+            text: "{{material}}"
+    - kind: text
+      part: sensor_present
+      text: Filament present
+      bindings:
+        visible: "({{present}}) == true"
+    - kind: text
+      part: sensor_missing
+      text: No filament
+      bindings:
+        visible: "({{present}}) == false"
+    - kind: text
+      part: sensor_unknown
+      text: Sensor state unknown
+      bindings:
+        visible: "({{present}}) == null"
+    - kind: text
+      part: remaining
+      text: ""
+      bindings:
+        text: "(({{remaining}}) == null) ? '' : concat(fmt({{remaining}}, 1), ' m left')"
+    - kind: container
+      part: actions
+      layout: {direction: row, gap: 6, wrap: true}
+      children:
+        - kind: button
+          part: load
+          if: "{{load_command}} != unset"
+          text: Load
+          a11y: {label: Load filament}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          bindings:
+            visible: "{{state.pending}} == ''"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: load}
+        - kind: button
+          part: unload
+          if: "{{unload_command}} != unset"
+          text: Unload
+          a11y: {label: Unload filament}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          bindings:
+            visible: "{{state.pending}} == ''"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: unload}
+        - kind: button
+          part: purge
+          if: "{{purge_command}} != unset"
+          text: Purge
+          a11y: {label: Purge filament}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          bindings:
+            visible: "{{state.pending}} == ''"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: purge}
+        - kind: button
+          part: confirm_load
+          if: "{{load_command}} != unset"
+          text: Confirm load
+          a11y: {label: Confirm filament load}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          bindings:
+            visible: "{{state.pending}} == 'load'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: console_command, text: "{{load_command}}"}}
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+              - {emit: load_sent}
+        - kind: button
+          part: confirm_unload
+          if: "{{unload_command}} != unset"
+          text: Confirm unload
+          a11y: {label: Confirm filament unload}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          bindings:
+            visible: "{{state.pending}} == 'unload'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: console_command, text: "{{unload_command}}"}}
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+              - {emit: unload_sent}
+        - kind: button
+          part: confirm_purge
+          if: "{{purge_command}} != unset"
+          text: Confirm purge
+          a11y: {label: Confirm filament purge}
+          layout: {grow: 1, basis: 0, min_height: "{{size_px}}"}
+          bindings:
+            visible: "{{state.pending}} == 'purge'"
+          events:
+            activate:
+              - {kind: machine_request, intent: {kind: console_command, text: "{{purge_command}}"}}
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+              - {emit: purge_sent}
+        - kind: button
+          part: cancel
+          text: Cancel
+          a11y: {label: Cancel filament action}
+          layout: {min_height: "{{size_px}}", shrink: 0}
+          bindings:
+            visible: "{{state.pending}} != ''"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.pending.scope}}", key: "{{state.pending.key}}", value: ""}
+example:
+  caption: A status-only filament panel without commands, and a small panel with load, unload and purge lines, a sensor and a material name from session values.
+  minimal:
+    id: filament
+    kind: filament_control
+  complete:
+    id: spool_one
+    kind: filament_control
+    label: Spool 1
+    load_command: M701
+    unload_command: M702
+    purge_command: G1 E20 F120
+    size: small
+    bindings:
+      material: "session.material ?? 'PLA'"
+      present: "session.filament_present ?? false"
+      remaining: "session.filament_left ?? 0"
+    events:
+      load_sent:
+        - {kind: set_state, scope: session, key: load_sent, value: true}
+      unload_sent:
+        - {kind: set_state, scope: session, key: unload_sent, value: true}
+      purge_sent:
+        - {kind: set_state, scope: session, key: purge_sent, value: true}

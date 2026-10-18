@@ -1,0 +1,139 @@
+kind: bottom_nav
+title: Bottom navigation
+category: layout
+summary: A bar of two to six destinations along the bottom edge, with the current one marked.
+description: >-
+  A bottom navigation bar gives the operator one-tap access to the top-level areas of the interface, for example
+  Home, Jog, Files and Settings. Each destination is an icon with a short label; the current destination shows an
+  accent indicator above its button. Tapping a destination stores its key in a state key and raises the select
+  event, where you run the navigate action that switches screens. The component keeps no notion of screens itself,
+  so the same bar can be pasted on every top-level screen and stay in step by sharing select_key. Use a
+  navigation_rail on the side of wide panels, and a tab control for switching views inside one screen.
+keywords: [tabs, navigation, menu, destinations, footer nav, tab bar]
+props:
+  items:
+    type: list<item>
+    required: true
+    max_items: 6
+    doc: The destinations, in order. Each item needs key and text; icon is optional and enabled false greys the destination out.
+  select_key:
+    type: state_key
+    doc: State key that stores the key of the current destination. Use the same key on every screen that shows the bar so the marker follows.
+  initial:
+    type: string
+    default: ""
+    max_length: 40
+    doc: Key of the destination marked before the operator taps anything. Leave it out to mark the first destination. It also covers a shared select_key that has no value yet.
+  show_labels:
+    type: boolean
+    default: true
+    doc: Whether the text labels are printed under the icons. Turn it off on very small panels where only icons fit.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the current-destination indicator.
+    values: [accent, success, warning, error]
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Solid surface bar. The default.
+    tonal:
+      doc: Raised surface bar to separate it from a surface behind it.
+    outlined:
+      doc: Transparent bar with a thin top border.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px high; icon-only or short labels on small panels.
+      px: 40
+      icon: 18
+      role: micro
+    medium:
+      doc: 56 px high; the default touch size with icon and label.
+      px: 56
+      icon: 22
+      role: caption
+events:
+  select:
+    doc: Raised after a destination was tapped and its key stored. Attach navigate actions here; read the chosen key from select_key.
+state:
+  selected:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{select_key|auto}}"
+    doc: Key of the current destination. The key is seeded with initial, also when you name select_key yourself; a value in your screen's state_defaults wins.
+parts:
+  root:
+    doc: The bar that holds all destinations.
+    defaults: {background: surface, border_width: 0, radius: none}
+    variants:
+      filled: {background: surface}
+      tonal: {background: raised}
+      outlined: {background: transparent, border_color: border, border_width: thin}
+  item:
+    doc: One destination cell; it holds the indicator and the button.
+  indicator:
+    doc: The accent bar on the top edge of the current destination. It floats over the cell, so it never shifts the button.
+    defaults: {background: "{{tone}}", radius: none}
+  destination:
+    doc: The button of one destination, with icon and label.
+    defaults: {foreground: foreground, background: transparent, text_role: "{{size_role}}"}
+a11y:
+  role: navigation
+  label_required: true
+  keyboard: Left and Right move between destinations; Enter or Select opens the focused one.
+panels:
+  round: Place the bar inside the safe square and use at most four destinations; on a 466 px panel each cell is then 80 px wide.
+  small: Use size small with show_labels false for five or six destinations, or size medium with four short labels.
+expand:
+  kind: container
+  part: root
+  layout: {direction: row, align: stretch, width: {percent: 100}, height: "{{size_px}}", shrink: 0}
+  children:
+    - kind: container
+      part: item
+      for: {each: items, as: nav}
+      layout: {direction: column, grow: 1, basis: 0, align: stretch}
+      children:
+        - kind: container
+          part: indicator
+          layout: {position: absolute, left: 0, right: 0, top: 0, height: 3}
+          bindings:
+            visible: "{{state.selected}} == {{nav.key}} || ({{state.selected}} == '' && {{nav.index}} == 0)"
+        - kind: button
+          part: destination
+          text: "{{nav.text}}"
+          asset: "{{nav.icon}}"
+          enabled_when: "({{nav.enabled}}) ?? true"
+          layout: {grow: 1}
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.selected.scope}}", key: "{{state.selected.key}}", value: "{{nav.key}}"}
+              - {emit: select}
+example:
+  caption: A four-destination bar sharing its state key with the other top-level screens, and a minimal two-destination bar.
+  minimal:
+    id: nav
+    kind: bottom_nav
+    items:
+      - {key: home, text: Home}
+      - {key: files, text: Files}
+    a11y: {label: Main navigation}
+  complete:
+    id: main_nav
+    kind: bottom_nav
+    select_key: main_nav_current
+    initial: home
+    variant: tonal
+    tone: accent
+    items:
+      - {key: home, text: Home, icon: icons/home.png}
+      - {key: jog, text: Jog, icon: icons/arrows-move.png}
+      - {key: files, text: Files, icon: icons/folder.png}
+      - {key: settings, text: Settings, icon: icons/settings.png, enabled: false}
+    events:
+      select:
+        - {kind: navigate, target: home.yaml}
+    a11y: {label: Main navigation}

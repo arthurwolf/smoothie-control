@@ -1,0 +1,129 @@
+kind: splitter
+title: Splitter
+category: layout
+summary: A draggable divider track with a grip that stores a split position between 0 and 1.
+description: >-
+  A splitter lets the operator choose how much of a screen goes to one side of a division, for example the share of
+  a split view between a preview and its controls. It draws a track with a grip; dragging on the track, or turning
+  the encoder while it is focused, moves the grip and stores the position as a number between 0 and 1 in a state
+  key. Layout sizes can follow the stored value: give the two neighbouring panes a basis of 0 and bind their grow, for
+  example grow to screen.pane_split_position on the first pane and to 1 - screen.pane_split_position on the second,
+  and they share the space in that ratio while the grip moves. The position can equally drive a value readout, a
+  progress bar or a visible flag. Place the splitter in a parent that stretches it along its axis. For a plain visual rule use a divider.
+keywords: [resizer, divider handle, split view, drag handle, pane size, slider track]
+props:
+  orientation:
+    type: enum
+    default: horizontal
+    doc: Direction of the track. A horizontal track sits between a left and a right side and reads positions from left to right.
+    values:
+      horizontal:
+        doc: The track runs left to right and the position follows the x coordinate. The default.
+      vertical:
+        doc: The track runs top to bottom and the position follows the y coordinate.
+  initial:
+    type: number
+    default: 0.5
+    min: 0
+    max: 1
+    doc: Position of the grip before the operator moves it, from 0 (start) to 1 (end).
+  step:
+    type: number
+    default: 0.05
+    min: 0.001
+    max: 0.5
+    doc: Change of the position per encoder detent or arrow key press.
+  split_key:
+    type: state_key
+    doc: State key that stores the position as a number from 0 to 1. Name it to bind other nodes to it; the default is generated from the id.
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the filled part of the track and of the grip.
+    values: [accent, success, warning, error]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 24 px thick track area with a 14 px grip.
+      px: 24
+      grip: 7
+      line: 3
+    medium:
+      doc: 36 px thick track area with an 18 px grip; comfortable for a finger. The default.
+      px: 36
+      grip: 9
+      line: 4
+events:
+  change:
+    doc: Raised after the position changed by dragging, tapping or turning the encoder. Read the new value from split_key.
+state:
+  ratio:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{split_key|auto}}"
+    doc: The position of the grip between 0 and 1. Set it from your own actions to move the grip.
+parts:
+  root:
+    doc: The canvas that receives touch and encoder input and holds the drawing.
+  track:
+    doc: The full-length line behind the grip.
+    defaults: {foreground: border}
+  fill:
+    doc: The part of the track between the start and the grip.
+    defaults: {foreground: "{{tone}}"}
+  grip:
+    doc: The round handle that marks the position.
+    defaults: {foreground: "{{tone}}"}
+  focus:
+    doc: The ring around the grip while the splitter is focused with the encoder or the keyboard.
+    defaults: {foreground: focus}
+a11y:
+  role: slider
+  label_required: true
+  keyboard: Left and Right (Up and Down when vertical) or the rotary encoder move the grip by step.
+panels:
+  round: Place a horizontal splitter near the middle of the circle where the chord is longest, and keep the thick size.
+  small: Use size small and a step of 0.1 so the encoder reaches both ends in ten detents.
+expand:
+  kind: canvas
+  part: root
+  layout: {min_width: "{{size_px}}", min_height: "{{size_px}}", shrink: 0}
+  events:
+    press:
+      - {kind: set_state, scope: "{{state.ratio.scope}}", key: "{{state.ratio.key}}", value: {expr: "clamp({{orientation}} == 'horizontal' ? pointer.u : pointer.v, 0, 1)"}}
+      - {emit: change}
+    drag:
+      - {kind: set_state, scope: "{{state.ratio.scope}}", key: "{{state.ratio.key}}", value: {expr: "clamp({{orientation}} == 'horizontal' ? pointer.u : pointer.v, 0, 1)"}}
+      - {emit: change}
+    adjust:
+      - {kind: set_state, scope: "{{state.ratio.scope}}", key: "{{state.ratio.key}}", value: {expr: "clamp({{state.ratio}} + delta * {{step}}, 0, 1)"}}
+      - {emit: change}
+  draw:
+    - {kind: line, when: "{{orientation}} == 'horizontal'", points: [{x: "{{size_grip}}", y: "=h / 2"}, {x: "=w - {{size_grip}}", y: "=h / 2"}], width: "{{size_line}}", cap: round, color: "part:track"}
+    - {kind: line, when: "{{orientation}} == 'horizontal'", points: [{x: "{{size_grip}}", y: "=h / 2"}, {x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.ratio}}, 0, 1)", y: "=h / 2"}], width: "{{size_line}}", cap: round, color: "part:fill"}
+    - {kind: circle, when: "{{orientation}} == 'horizontal'", x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.ratio}}, 0, 1)", y: "=h / 2", radius: "{{size_grip}}", color: "part:grip"}
+    - {kind: ring, when: "{{orientation}} == 'horizontal'", if: "=component.focused", x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.ratio}}, 0, 1)", y: "=h / 2", radius: "={{size_grip}} + 3", thickness: 2, color: "part:focus"}
+    - {kind: line, when: "{{orientation}} == 'vertical'", points: [{x: "=w / 2", y: "{{size_grip}}"}, {x: "=w / 2", y: "=h - {{size_grip}}"}], width: "{{size_line}}", cap: round, color: "part:track"}
+    - {kind: line, when: "{{orientation}} == 'vertical'", points: [{x: "=w / 2", y: "{{size_grip}}"}, {x: "=w / 2", y: "={{size_grip}} + (h - 2 * {{size_grip}}) * clamp({{state.ratio}}, 0, 1)"}], width: "{{size_line}}", cap: round, color: "part:fill"}
+    - {kind: circle, when: "{{orientation}} == 'vertical'", x: "=w / 2", y: "={{size_grip}} + (h - 2 * {{size_grip}}) * clamp({{state.ratio}}, 0, 1)", radius: "{{size_grip}}", color: "part:grip"}
+    - {kind: ring, when: "{{orientation}} == 'vertical'", if: "=component.focused", x: "=w / 2", y: "={{size_grip}} + (h - 2 * {{size_grip}}) * clamp({{state.ratio}}, 0, 1)", radius: "={{size_grip}} + 3", thickness: 2, color: "part:focus"}
+example:
+  caption: A horizontal splitter at the middle, and a small vertical splitter with a named key that starts at 30 percent. Bind the grow of the neighbouring panes to the key to let the position resize them.
+  minimal:
+    id: split
+    kind: splitter
+    a11y: {label: Split position}
+  complete:
+    id: pane_split
+    kind: splitter
+    orientation: vertical
+    size: small
+    initial: 0.3
+    step: 0.1
+    tone: success
+    split_key: pane_split_position
+    a11y: {label: Pane size}
+    events:
+      change:
+        - {kind: set_state, scope: session, key: pane_split_changed, value: true}

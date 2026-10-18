@@ -1,0 +1,124 @@
+kind: avatar
+title: Avatar
+category: display
+summary: A round or rounded-square identity mark with initials or an image and an optional presence dot.
+description: >-
+  An avatar identifies a person, a machine or a tool with a compact mark: two initials on a colored disc, or a
+  picture from the SD card. A small presence dot at the lower end can show a state such as online, busy or away,
+  which makes the avatar suitable for a list of connected controllers or operators. Images are drawn into a square
+  and are not cut to the circle, so choose the rounded shape for pictures. The avatar is read-only; wrap it in a
+  button when the operator can open a profile from it.
+keywords: [profile picture, initials, user icon, identity, machine icon, presence]
+props:
+  name:
+    type: string
+    required: true
+    max_length: 40
+    doc: Full name of the person or machine. It is the accessible name; when no initials are given it is not drawn.
+  initials:
+    type: string
+    default: ""
+    max_length: 3
+    doc: One to three letters drawn in the middle of the mark, such as AW. Ignored when an image is set.
+  image:
+    type: icon
+    doc: Picture asset drawn instead of the initials, for example images/operator.png. It is stretched to the square mark.
+  shape:
+    type: enum
+    default: circle
+    doc: Outline of the mark.
+    values:
+      circle:
+        doc: A full disc. The default.
+        radius: 50
+      rounded:
+        doc: A square with rounded corners; use it for pictures.
+        radius: 16
+  presence:
+    type: enum
+    default: none
+    doc: State dot drawn at the lower end of the mark.
+    values:
+      none:
+        doc: No dot. The default.
+        color: border
+      online:
+        doc: The person or machine is connected and ready.
+        color: success
+      busy:
+        doc: The person or machine is occupied and should not be disturbed.
+        color: error
+      away:
+        doc: The person or machine is idle or waiting.
+        color: warning
+      offline:
+        doc: The person or machine is not connected.
+        color: muted
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the disc behind the initials.
+    values: [accent, success, warning, error]
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px mark with the initials in the label role.
+      px: 32
+      role: label
+    medium:
+      doc: 48 px mark; the default.
+      px: 48
+      role: section
+    large:
+      doc: 72 px mark with large initials.
+      px: 72
+      role: title
+parts:
+  root:
+    doc: The canvas that holds the mark and the presence dot.
+  disc:
+    doc: The filled disc or square behind the initials.
+    defaults: {foreground: "{{tone}}"}
+  initials:
+    doc: The initials text.
+    defaults: {foreground: on_accent}
+  presence:
+    doc: The presence dot.
+    defaults: {foreground: "{{presence_color}}"}
+  presence_ring:
+    doc: The ring in the background color that separates the dot from the mark.
+    defaults: {foreground: background}
+a11y:
+  role: img
+  label_from: name
+panels:
+  round: Avatars on the rim of a round panel are clipped; keep them in the inner safe square or use size small in a centered row.
+  small: Use size small with initials only; images need an SD file and a decoder pass for every avatar.
+expand:
+  kind: canvas
+  part: root
+  view_box: [0, 0, 100, 100]
+  fit: meet
+  layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+  draw:
+    - {kind: rounded_rect, when: "{{image}} == unset", x: 0, y: 0, width: 100, height: 100, radius: "{{shape_radius}}", color: "part:disc"}
+    - {kind: image, when: "{{image}} != unset", x: 0, y: 0, width: 100, height: 100, asset: "{{image}}"}
+    - {kind: text, when: "{{image}} == unset && {{initials}} != ''", x: 50, y: 50, text: "{{initials}}", text_role: "{{size_role}}", anchor: middle, baseline: middle, color: "part:initials"}
+    - {kind: circle, when: "{{presence}} != 'none'", x: 82, y: 82, radius: 17, color: "part:presence_ring"}
+    - {kind: circle, when: "{{presence}} != 'none'", x: 82, y: 82, radius: 12, color: "part:presence"}
+example:
+  caption: An initials avatar, and a rounded picture avatar with an online dot.
+  minimal:
+    id: operator
+    kind: avatar
+    name: Arthur Wolf
+    initials: AW
+  complete:
+    id: machine_avatar
+    kind: avatar
+    name: Lathe controller
+    image: images/lathe.png
+    shape: rounded
+    size: large
+    presence: online

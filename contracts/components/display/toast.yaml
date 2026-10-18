@@ -1,0 +1,202 @@
+kind: toast
+title: Toast
+category: display
+summary: A small floating notice pill, placed at the top, center or bottom of the screen, dismissed by a tap.
+description: >-
+  A toast tells the operator something short happened: "Copied", "Layer 42 reached", "Tool changed". It is a
+  rounded pill that floats above the content without moving it. Unlike a snackbar it is centered, narrower and has
+  no action; the operator dismisses it by tapping its text. With duration_ms above 0 the toast also hides itself that
+  long after the time you stored in shown_key: the action that makes the toast appear writes the panel clock
+  (the expression time.ms) to that key, and a quiet two-frames-per-second animation, running only while the
+  toast is visible, takes it away when the time is up. Without duration_ms it stays until it is tapped, until your
+  action sets open to false, or until the screen is left. The toast cannot start its own clock when open turns true,
+  because the language has no on-show hook; storing the time is the job of your showing action. Showing a toast
+  again also needs dismiss_key set back to false. Put it as the last child of the screen so it paints on top.
+keywords: [notice, popup, transient message, pill, flash message, notification]
+props:
+  text:
+    type: text
+    bindable: true
+    required: true
+    max_length: 60
+    doc: The message. Bind it to show a live notice such as the last tool change.
+  open:
+    type: boolean
+    bindable: true
+    default: true
+    doc: Whether the toast is shown. Bind it to a state flag that your actions set to true when something happened.
+  icon:
+    type: icon
+    doc: Optional icon asset before the message, for example icons/check.png.
+  position:
+    type: enum
+    default: bottom
+    doc: Where the toast floats on the screen.
+    values:
+      top:
+        doc: Near the top edge.
+        pct: 3
+      center:
+        doc: In the middle of the screen.
+        pct: 44
+      bottom:
+        doc: Near the bottom edge. The default.
+        pct: 80
+  duration_ms:
+    type: integer
+    default: 0
+    min: 0
+    max: 600000
+    doc: Milliseconds the toast stays visible after the time stored in shown_key. 0 keeps it until it is tapped or open turns false. Without a stored time the toast does not hide itself.
+  shown_key:
+    type: state_key
+    doc: State key that holds the panel time, in milliseconds, at which the toast was shown. Your showing action sets it to the expression time.ms. The default key is generated from the id.
+  dismiss_key:
+    type: state_key
+    doc: State key that holds the dismissed flag. Give it a name to reset it from another screen or action; the default is generated from the id.
+  tone:
+    type: enum
+    default: neutral
+    doc: Color family of the toast.
+    values:
+      neutral:
+        doc: Foreground color on a raised surface. The default.
+        color: foreground
+      accent:
+        doc: The theme accent.
+        color: accent
+      success:
+        doc: The operation worked.
+        color: success
+      warning:
+        doc: The operation needs attention.
+        color: warning
+      error:
+        doc: The operation failed.
+        color: error
+variants:
+  default: tonal
+  values:
+    filled:
+      doc: Solid tone color with contrasting text.
+    tonal:
+      doc: Raised surface with tone-colored text and icon. The default.
+    outlined:
+      doc: Transparent with a tone-colored border; best over busy content.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high pill with caption text.
+      px: 32
+      icon: 16
+      role: caption
+    medium:
+      doc: 40 px high pill with label text. The default.
+      px: 40
+      icon: 20
+      role: label
+events:
+  close:
+    doc: Raised when the operator taps the toast to dismiss it, after it has been hidden.
+state:
+  dismissed:
+    scope: screen
+    default: false
+    key: "{{dismiss_key|auto}}"
+    doc: True after the operator tapped the toast. The toast hides itself while it is true. Set it back to false to show the toast again.
+  shown_at:
+    scope: screen
+    default: -1
+    key: "{{shown_key|auto}}"
+    doc: Panel time in milliseconds at which your action showed the toast, or -1 when none was stored. Set it from your showing action with the expression time.ms.
+parts:
+  root:
+    doc: The transparent overlay row that centers the pill; it does not receive touches.
+  clock:
+    doc: A zero-size node that asks for two frames per second while the toast is visible and duration_ms is above 0, so the countdown can end. It is invisible and has no look.
+  pill:
+    doc: The rounded pill that holds the icon and the message button.
+    defaults: {background: raised, radius: control, border_width: 0}
+    variants:
+      filled: {background: "{{tone_color}}", border_width: 0}
+      tonal: {background: raised, border_width: 0}
+      outlined: {background: transparent, border_color: "{{tone_color}}", border_width: thin}
+  icon:
+    doc: The leading icon.
+    defaults: {foreground: "{{tone_color}}"}
+    variants:
+      filled: {foreground: on_accent}
+  message:
+    doc: The message, drawn as a transparent button so that a tap anywhere on the text dismisses the toast.
+    defaults: {foreground: "{{tone_color}}", background: transparent, text_role: "{{size_role}}"}
+    variants:
+      filled: {foreground: on_accent}
+a11y:
+  role: status
+  keyboard: The message is focusable and dismisses with Enter or Select; the icon is skipped by focus.
+panels:
+  round: The toast is placed inside the safe square; keep the message under about 22 characters and prefer the bottom or center position.
+  small: Use size small with a message of one short word group and no icon.
+expand:
+  kind: container
+  part: root
+  bindings: {visible: "({{open}}) && !{{state.dismissed}} && ({{duration_ms}} == 0 || {{state.shown_at}} < 0 || (time.ms ?? 0) - {{state.shown_at}} < {{duration_ms}})"}
+  layout:
+    position: absolute
+    overlay: true
+    left: 16
+    right: 16
+    top: {percent: "{{position_pct}}"}
+    z: 30
+    direction: column
+    align: center
+  children:
+    - kind: container
+      part: clock
+      if: "{{duration_ms}} > 0"
+      animate: {fps: 2}
+      layout: {width: 0, height: 0, shrink: 0}
+    - kind: container
+      part: pill
+      layout:
+        direction: row
+        align: center
+        gap: 6
+        min_height: "{{size_px}}"
+        padding: {top: 0, right: 6, bottom: 0, left: 14}
+      children:
+        - kind: icon
+          part: icon
+          if: "{{icon}} != unset"
+          asset: "{{icon}}"
+          layout: {width: "{{size_icon}}", height: "{{size_icon}}", shrink: 0}
+        - kind: button
+          part: message
+          text: "{{text}}"
+          a11y: {label: Dismiss notice}
+          layout: {min_height: "{{size_px}}", padding: {top: 0, right: 8, bottom: 0, left: 0}}
+          events:
+            activate:
+              - {emit: close}
+              - {kind: set_state, scope: "{{state.dismissed.scope}}", key: "{{state.dismissed.key}}", value: true}
+example:
+  caption: A plain notice at the bottom, and a centered success toast with an icon that follows a session flag.
+  minimal:
+    id: copied
+    kind: toast
+    text: Copied
+  complete:
+    id: layer_toast
+    kind: toast
+    text: Layer 42 reached
+    icon: icons/check.png
+    tone: success
+    variant: filled
+    size: medium
+    position: center
+    bindings:
+      open: "session.layer_reached ?? true"
+    events:
+      close:
+        - {kind: set_state, scope: session, key: layer_reached, value: false}

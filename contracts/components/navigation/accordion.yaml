@@ -1,0 +1,203 @@
+kind: accordion
+title: Accordion
+category: navigation
+summary: A stack of section headers of which one or several can be opened to reveal their content.
+description: >-
+  An accordion stacks a few sections under tappable headers and shows the content of the open ones only, which keeps a
+  long settings or help screen short on a small panel. Each header shows a triangle that points down while its section
+  is open and right while it is closed, and an accent bar marks the open headers. Put the content of each section into
+  the slots panel_1, panel_2 and so on, in the order of items. By default opening a section closes the others; set
+  multiple to let several stay open. The open sections are stored as one number in a state key (section 1 is worth 1,
+  section 2 is worth 2, section 3 is worth 4 and so on, added together), so other nodes can read or set them, for
+  example 3 means the first two sections are open. Use tabs when exactly one view must always be visible, and a section
+  when a part should simply be shown with a title.
+keywords: [collapsible, expandable, disclosure, sections, fold, collapse, details, faq, settings groups]
+props:
+  items:
+    type: list<item>
+    required: true
+    max_items: 6
+    doc: The sections, top to bottom. Each item needs text for the header; key is optional and only used as the label for assistive tools, icon is optional and enabled false greys the header out.
+  select_key:
+    type: state_key
+    doc: State key that stores the open sections as one number (1 for the first section, 2 for the second, 4 for the third, 8 for the fourth, 16 for the fifth and 32 for the sixth, added together; 0 means all closed). The default is generated from the id.
+  initial:
+    type: enum
+    default: first
+    doc: Which sections are open before the operator taps anything. It also covers a named select_key that has no value yet.
+    values:
+      none:
+        doc: All sections are closed.
+        mask: 0
+      first:
+        doc: The first section is open. The default.
+        mask: 1
+      all:
+        doc: All six possible sections are open; only useful together with multiple.
+        mask: 63
+  multiple:
+    type: boolean
+    default: false
+    doc: Whether several sections may be open at the same time. When off, opening a section closes the others and tapping the open section closes it.
+variants:
+  default: plain
+  values:
+    plain:
+      doc: Headers separated by thin lines; no frame. The default.
+    outlined:
+      doc: A thin frame with rounded corners around the whole accordion.
+    filled:
+      doc: Headers on a raised band, content on the plain surface; the strongest grouping on small panels.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 32 px high headers with the tiny button text; for crowded small panels.
+      px: 32
+      role: tiny_button
+    medium:
+      doc: 40 px high headers; the default touch size.
+      px: 40
+      role: button
+    large:
+      doc: 48 px high headers for desktop sizes and gloved use.
+      px: 48
+      role: button
+slots:
+  panel_1:
+    doc: Content of the first section, shown while that section is open. Fill panel_1 first.
+    max_items: 16
+  panel_2:
+    doc: Content of the second section.
+    max_items: 16
+  panel_3:
+    doc: Content of the third section.
+    max_items: 16
+  panel_4:
+    doc: Content of the fourth section.
+    max_items: 16
+  panel_5:
+    doc: Content of the fifth section.
+    max_items: 16
+  panel_6:
+    doc: Content of the sixth section.
+    max_items: 16
+events:
+  toggle:
+    doc: Raised after a header was tapped and the open sections stored. Read the new state from select_key; use it for work that must happen when a section opens, such as asking the machine for fresh values.
+state:
+  open:
+    scope: screen
+    key: "{{select_key|auto}}"
+    default: "{{initial_mask}}"
+    doc: The open sections as one number (the sum of 1, 2, 4, 8, 16, 32 for sections 1 to 6). When you name select_key yourself the screen owns the default value.
+parts:
+  root:
+    doc: The column that holds all sections.
+    variants:
+      outlined: {border_width: thin, border_color: border, radius: control}
+  section:
+    doc: One section; it holds the header row, the content and a divider.
+  head:
+    doc: The row of one header; it holds the open marker and the header button.
+    variants:
+      filled: {background: raised}
+  marker:
+    doc: The accent bar at the left edge of an open header. It floats over the row and never shifts the button.
+    defaults: {background: accent, radius: none}
+  header:
+    doc: The button of a section header, with a triangle, the optional icon and the title.
+    defaults: {foreground: foreground, background: transparent, text_role: "{{size_role}}", radius: none}
+  body:
+    doc: The content of one section; it is visible only while the section is open.
+  divider:
+    doc: The thin line under a section.
+    defaults: {background: border}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Up and Down move between the headers; Enter or Select opens or closes the focused section.
+panels:
+  round: Use at most four sections, keep the content inside the safe square and do not let a long open section reach the top or bottom rim.
+  small: Use size small and keep each section to one or two short lines.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: stretch, gap: 0, width: {percent: 100}}
+  children:
+    - kind: container
+      part: section
+      for: {each: items, as: sec}
+      layout: {direction: column, align: stretch, gap: 0, shrink: 0}
+      children:
+        - kind: container
+          part: head
+          layout: {direction: row, align: stretch, height: "{{size_px}}", shrink: 0}
+          children:
+            - kind: container
+              part: marker
+              layout: {position: absolute, left: 0, top: 4, bottom: 4, width: 3}
+              bindings:
+                visible: "mod(floor({{state.open}} / pow(2, {{sec.index}})), 2) == 1"
+            - kind: button
+              part: header
+              text: "{{sec.text}}"
+              asset: "{{sec.icon}}"
+              enabled_when: "({{sec.enabled}}) ?? true"
+              layout: {grow: 1}
+              bindings:
+                text: "concat(mod(floor({{state.open}} / pow(2, {{sec.index}})), 2) == 1 ? '\u25be  ' : '\u25b8  ', {{sec.text}})"
+              events:
+                activate:
+                  - {kind: set_state, scope: "{{state.open.scope}}", key: "{{state.open.key}}", value: {expr: "mod(floor({{state.open}} / pow(2, {{sec.index}})), 2) == 1 ? ({{multiple}} == true ? {{state.open}} - pow(2, {{sec.index}}) : 0) : ({{multiple}} == true ? {{state.open}} + pow(2, {{sec.index}}) : pow(2, {{sec.index}}))"}}
+                  - {emit: toggle}
+        - kind: container
+          part: body
+          layout: {direction: column, gap: 6, align: stretch, padding: {top: 6, right: 8, bottom: 8, left: 8}}
+          bindings:
+            visible: "mod(floor({{state.open}} / pow(2, {{sec.index}})), 2) == 1"
+          children:
+            - {slot: panel_1, if: "{{sec.index}} == 0"}
+            - {slot: panel_2, if: "{{sec.index}} == 1"}
+            - {slot: panel_3, if: "{{sec.index}} == 2"}
+            - {slot: panel_4, if: "{{sec.index}} == 3"}
+            - {slot: panel_5, if: "{{sec.index}} == 4"}
+            - {slot: panel_6, if: "{{sec.index}} == 5"}
+        - kind: container
+          part: divider
+          layout: {height: 1, shrink: 0}
+example:
+  caption: A minimal two-section accordion, and a three-section settings accordion that lets several sections stay open and starts with all of them closed.
+  minimal:
+    id: help
+    kind: accordion
+    items:
+      - {text: Homing}
+      - {text: Probing}
+    a11y: {label: Help topics}
+    panel_1:
+      - {id: help_homing, kind: label, text: Press Home to find the limits.}
+    panel_2:
+      - {id: help_probing, kind: label, text: Probe after homing.}
+  complete:
+    id: settings_groups
+    kind: accordion
+    variant: outlined
+    size: medium
+    multiple: true
+    initial: none
+    select_key: settings_open
+    items:
+      - {key: motion, text: Motion}
+      - {key: heat, text: Heating}
+      - {key: net, text: Network, enabled: false}
+    events:
+      toggle:
+        - {kind: set_state, scope: session, key: settings_toggled, value: true}
+    a11y: {label: Settings groups}
+    panel_1:
+      - {id: settings_groups_motion, kind: label, text: Speed 120 mm/s}
+    panel_2:
+      - {id: settings_groups_heat, kind: label, text: Bed 60 C}
+    panel_3:
+      - {id: settings_groups_net, kind: label, text: Ethernet}

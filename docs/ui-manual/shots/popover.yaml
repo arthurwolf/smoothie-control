@@ -1,0 +1,124 @@
+kind: popover
+shots:
+  - id: edges_light
+    title: Bottom and top placements
+    caption: The panel opens along the edge named by placement; a clearance strip keeps the wrapped label visible beside the panel.
+    theme: light
+    viewport: {width: 420, height: 320, shape: rect}
+    container: {direction: column, padding: 12, gap: 16}
+    content:
+      - id: bed_pop
+        kind: popover
+        title: Heated bed
+        placement: bottom
+        open: true
+        clearance: 90
+        children:
+          - {id: bed_label, kind: label, text: "Bed 60 C", layout: {shrink: 0}}
+        body:
+          - {id: bed_text, kind: label, text: "Target 60 C, stable for 2 minutes", layout: {shrink: 0}}
+      - id: hotend_pop
+        kind: popover
+        title: Hotend
+        placement: top
+        trigger: none
+        open: false
+        clearance: 90
+        children:
+          - {id: hotend_label, kind: label, text: "Hotend 215 C", layout: {shrink: 0}}
+        body:
+          - {id: hotend_text, kind: label, text: "Target 215 C", layout: {shrink: 0}}
+  - id: start_end_sizes
+    title: Side placements at three sizes
+    caption: Start and end open the panel to the side of a narrow region; the three sizes set the panel width, which is limited by the wrapper.
+    theme: material-dark
+    viewport: {width: 560, height: 260, shape: rect}
+    container: {direction: row, padding: 12, gap: 12}
+    content:
+      - id: fan_pop_small
+        kind: popover
+        title: Fan
+        placement: start
+        size: small
+        open: true
+        clearance: 170
+        min_width: 170
+        children:
+          - {id: fan_label, kind: label, text: "Fan 80%", layout: {shrink: 0}}
+        body:
+          - {id: fan_text, kind: label, text: "Speed 80%", layout: {shrink: 0}}
+      - id: flow_pop_medium
+        kind: popover
+        title: Flow
+        placement: end
+        size: medium
+        open: true
+        clearance: 230
+        min_width: 230
+        children:
+          - {id: flow_label, kind: label, text: "Flow 100%", layout: {shrink: 0}}
+        body:
+          - {id: flow_text, kind: label, text: "Flow override 100%", layout: {shrink: 0}}
+  - id: outlined_warning
+    title: Outlined warning on a dark theme
+    caption: The outlined variant keeps the panel transparent with a warning border, so the content under it stays readable.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 300, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - id: supply_pop
+        kind: popover
+        title: Supply warning
+        placement: bottom
+        variant: outlined
+        tone: warning
+        open: true
+        clearance: 80
+        children:
+          - {id: supply_label, kind: label, text: "Supply 22.1 V", layout: {shrink: 0}}
+        body:
+          - {id: supply_text, kind: label, text: "Below the 24 V target", layout: {shrink: 0}}
+  - id: round_manual_open
+    title: Opened from a button on a round panel
+    caption: With trigger none the wrapped region keeps its touches and a button elsewhere sets the open key; the panel sits at the top of the circle.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    state_defaults:
+      info_open: true
+    content:
+      - id: info_pop
+        kind: popover
+        title: Probe
+        placement: top
+        trigger: none
+        open_key: info_open
+        size: small
+        tone: accent
+        clearance: 110
+        children:
+          - {id: probe_label, kind: label, text: "Probe ready", layout: {shrink: 0}}
+        body:
+          - {id: probe_text, kind: label, text: "Z offset 0.10 mm", layout: {shrink: 0}}
+  - id: panel_context
+    title: Tapped status reading beside other components
+    caption: Tapping the PSU reading opens its tonal popover below it; the heading, a second reading and a note show how the panel sits in a machine screen.
+    theme: light
+    viewport: {width: 360, height: 360, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: tile_heading, kind: heading, text: Status, a11y: {label: Status heading}}
+      - id: power_pop
+        kind: popover
+        title: Power
+        placement: bottom
+        variant: tonal
+        open: false
+        clearance: 110
+        children:
+          - {id: power_label, kind: label, text: "PSU 24.1 V", layout: {shrink: 0}}
+        body:
+          - {id: power_text, kind: label, text: "Supply is within range", layout: {shrink: 0}}
+      - {id: temp_label, kind: label, text: "Bed 60 C, hotend 215 C", layout: {shrink: 0}}
+      - {id: status_note, kind: label, text: "Tap the reading to see its detail.", layout: {shrink: 0}}
+    after:
+      - {tap: power_pop}

@@ -1,0 +1,239 @@
+kind: carousel
+title: Carousel
+category: navigation
+summary: A stage that shows one slide at a time, with previous and next arrows and a row of position dots.
+description: >-
+  A carousel shows a handful of equal-weight pages one at a time, such as the photos of a calibration guide, the pages
+  of a quick-start card or the machine cameras. Put the content of each slide into the slots slide_1, slide_2 and so
+  on and tell the carousel how many slides there are in count; the arrows beside the stage move to the previous and
+  next slide and the dots below show the position. With loop on, the arrows wrap from the last slide to the first;
+  with loop off, the arrow at either end is greyed out. The position is a zero-based number in a state key, so other
+  nodes can read it or jump to a slide with a set_state action, and the change event fires after every move. Use tabs
+  when the pages have names, a wizard for a sequence that ends, and a pagination for pages of a list.
+keywords: [slider, gallery, slideshow, swipe, pager, cards, images, onboarding, slides]
+props:
+  count:
+    type: integer
+    required: true
+    min: 2
+    max: 6
+    doc: Number of slides. It must match the number of slide slots that are filled.
+  select_key:
+    type: state_key
+    doc: State key that stores the zero-based number of the current slide. Name it to read the position or to jump from other nodes; the default is generated from the id.
+  initial:
+    type: integer
+    default: 0
+    min: 0
+    max: 5
+    doc: Zero-based number of the slide shown before any arrow is pressed. It also covers a named select_key that has no value yet.
+  loop:
+    type: boolean
+    default: false
+    doc: Whether the arrows wrap around at the ends. When off, the previous arrow is greyed out on the first slide and the next arrow on the last.
+  show_arrows:
+    type: boolean
+    default: true
+    doc: Whether the previous and next arrows are shown. Turn them off when your own buttons or an encoder move the position through select_key.
+  show_dots:
+    type: boolean
+    default: true
+    doc: Whether the row of position dots is shown under the stage.
+  prev_text:
+    type: text
+    default: "\u2039"
+    max_length: 8
+    doc: Label of the previous arrow. The default is a left pointing angle bracket.
+  next_text:
+    type: text
+    default: "\u203a"
+    max_length: 8
+    doc: Label of the next arrow. The default is a right pointing angle bracket.
+  positions:
+    type: list<number>
+    max_items: 6
+    default: [0, 1, 2, 3, 4, 5]
+    doc: Internal list of the six slide positions. Leave it at its default.
+variants:
+  default: plain
+  values:
+    plain:
+      doc: Slides directly on the surface behind. The default.
+    framed:
+      doc: A thin border and rounded corners around the stage.
+    filled:
+      doc: The stage sits on a raised rounded panel.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 96 px high stage, 32 px arrows; for crowded small panels.
+      px: 32
+      stage: 96
+      role: tiny_button
+    medium:
+      doc: 128 px high stage, 40 px arrows; the default.
+      px: 40
+      stage: 128
+      role: button
+    large:
+      doc: 200 px high stage, 48 px arrows, for desktop sizes.
+      px: 48
+      stage: 200
+      role: button
+slots:
+  slide_1:
+    doc: Content of the first slide. Fill slide_1 first.
+    max_items: 12
+  slide_2:
+    doc: Content of the second slide.
+    max_items: 12
+  slide_3:
+    doc: Content of the third slide.
+    max_items: 12
+  slide_4:
+    doc: Content of the fourth slide.
+    max_items: 12
+  slide_5:
+    doc: Content of the fifth slide.
+    max_items: 12
+  slide_6:
+    doc: Content of the sixth slide.
+    max_items: 12
+events:
+  change:
+    doc: Raised after an arrow moved the carousel to another slide. Read the new position from select_key; use it for work that must happen when a slide appears, such as refreshing a camera image.
+state:
+  index:
+    scope: screen
+    key: "{{select_key|auto}}"
+    default: "{{initial}}"
+    doc: Zero-based number of the current slide. The key is seeded with initial, also when you name select_key yourself; a value in your screen's state_defaults wins.
+parts:
+  root:
+    doc: The column that holds the stage and the dots.
+  stage:
+    doc: The row that holds the previous arrow, the slides and the next arrow.
+    variants:
+      framed: {border_width: thin, border_color: border, radius: control}
+      filled: {background: raised, radius: control}
+  prev:
+    doc: The arrow button that goes to the previous slide.
+    defaults: {foreground: foreground, background: transparent, text_role: "{{size_role}}", radius: control}
+  next:
+    doc: The arrow button that goes to the next slide.
+    defaults: {foreground: foreground, background: transparent, text_role: "{{size_role}}", radius: control}
+  slides:
+    doc: The box that holds all slides on top of each other; its height is fixed by the size.
+  slide:
+    doc: The content of one slide; it is visible only while that slide is current.
+  dots:
+    doc: The canvas that draws one dot per slide.
+  dot:
+    doc: A position dot of a slide that is not current.
+    defaults: {foreground: border}
+  dot_current:
+    doc: The position dot of the current slide.
+    defaults: {foreground: accent}
+a11y:
+  role: group
+  label_required: true
+  keyboard: Left and Right move between the arrows; Enter or Select shows the previous or next slide.
+panels:
+  round: Use at most four slides with short content inside the safe square; the arrows then sit about 40 px inside the rim.
+  small: Use size small, one short line of content per slide, and turn the dots off beyond five slides.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, align: stretch, gap: 6, width: {percent: 100}}
+  children:
+    - kind: container
+      part: stage
+      layout: {direction: row, align: center, gap: 4, shrink: 0}
+      children:
+        - kind: button
+          part: prev
+          if: "{{show_arrows}} == true"
+          text: "{{prev_text}}"
+          a11y: {label: Previous slide}
+          layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+          bindings:
+            enabled: "{{loop}} == true || {{state.index}} > 0"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.index.scope}}", key: "{{state.index.key}}", value: {expr: "{{state.index}} <= 0 ? ({{loop}} == true ? {{count}} - 1 : 0) : {{state.index}} - 1"}}
+              - {emit: change}
+        - kind: container
+          part: slides
+          layout: {grow: 1, basis: 0, min_width: 0, height: "{{size_stage}}", direction: column, align: stretch, overflow: scroll}
+          children:
+            - kind: container
+              part: slide
+              for: {each: positions, as: pos}
+              layout: {direction: column, gap: 6, align: stretch, shrink: 0}
+              bindings:
+                visible: "{{pos}} == {{state.index}}"
+              children:
+                - {slot: slide_1, if: "{{pos}} == 0"}
+                - {slot: slide_2, if: "{{pos}} == 1"}
+                - {slot: slide_3, if: "{{pos}} == 2"}
+                - {slot: slide_4, if: "{{pos}} == 3"}
+                - {slot: slide_5, if: "{{pos}} == 4"}
+                - {slot: slide_6, if: "{{pos}} == 5"}
+        - kind: button
+          part: next
+          if: "{{show_arrows}} == true"
+          text: "{{next_text}}"
+          a11y: {label: Next slide}
+          layout: {min_width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
+          bindings:
+            enabled: "{{loop}} == true || {{state.index}} < {{count}} - 1"
+          events:
+            activate:
+              - {kind: set_state, scope: "{{state.index.scope}}", key: "{{state.index.key}}", value: {expr: "{{state.index}} >= {{count}} - 1 ? ({{loop}} == true ? 0 : {{count}} - 1) : {{state.index}} + 1"}}
+              - {emit: change}
+    - kind: canvas
+      part: dots
+      if: "{{show_dots}} == true"
+      view_box: [0, 0, 100, 10]
+      fit: stretch
+      layout: {width: {percent: 100}, height: 12, shrink: 0}
+      draw:
+        - kind: repeat
+          count: "={{count}}"
+          var: i
+          items:
+            - {kind: circle, if: "=i != {{state.index}}", x: "=w / 2 + (i - ({{count}} - 1) / 2) * 16", y: "=h / 2", radius: 3.5, fill: "part:dot", stroke: none}
+            - {kind: circle, if: "=i == {{state.index}}", x: "=w / 2 + (i - ({{count}} - 1) / 2) * 16", y: "=h / 2", radius: 4.5, fill: "part:dot_current", stroke: none}
+example:
+  caption: A minimal two-slide carousel, and a looping quick-start card of four slides that starts on the second one.
+  minimal:
+    id: tour
+    kind: carousel
+    count: 2
+    a11y: {label: Quick tips}
+    slide_1:
+      - {id: tour_one, kind: label, text: Home before you jog}
+    slide_2:
+      - {id: tour_two, kind: label, text: Probe the bed once a day}
+  complete:
+    id: quick_start
+    kind: carousel
+    variant: framed
+    size: medium
+    count: 4
+    loop: true
+    initial: 1
+    select_key: quick_start_slide
+    events:
+      change:
+        - {kind: set_state, scope: session, key: quick_start_changed, value: true}
+    a11y: {label: Quick start cards}
+    slide_1:
+      - {id: quick_start_a, kind: label, text: Level the bed}
+    slide_2:
+      - {id: quick_start_b, kind: label, text: Heat the nozzle}
+    slide_3:
+      - {id: quick_start_c, kind: label, text: Load the filament}
+    slide_4:
+      - {id: quick_start_d, kind: label, text: Start the print}

@@ -1,0 +1,111 @@
+kind: console_log
+shots:
+  - id: status_log
+    title: Log with quick commands
+    caption: The newest line is last. The three quick buttons send read-only commands to the machine when tapped.
+    theme: light
+    viewport: {width: 420, height: 380}
+    content:
+      - id: serial_console
+        kind: console_log
+        label: Machine console
+        text: "ok\nT:21.4 /0.0 B:20.1 /0.0\nX:0.00 Y:0.00 Z:12.50 E:0.00\nok"
+        max_lines: 6
+        height: 150
+        commands:
+          - {key: pos, text: Position, value: M114}
+          - {key: temp, text: Temps, value: M105}
+          - {key: endstops, text: Endstops, value: M119}
+  - id: wrapped_long_cyberpunk
+    title: Long lines wrap at the box edge
+    caption: A long file path wraps inside the box instead of running off it. The small size keeps the quick buttons compact on a dense panel.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 300}
+    content:
+      - id: job_console
+        kind: console_log
+        label: Job log
+        size: small
+        height: 140
+        max_lines: 6
+        text: "open /sd/jobs/bracket_rev_c_final_v2_with_long_name.gcode\nstart 1 of 4\nM117 probe then home all axes\nerror: none"
+        commands:
+          - {key: fw, text: Firmware, value: M115}
+          - {key: endstops, text: Endstops, value: M119}
+  - id: empty_portrait_blueprint
+    title: Empty log on a portrait panel
+    caption: With no text the box shows a quiet placeholder instead of looking broken. With no quick buttons the log is read-only.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 420}
+    content:
+      - {id: idle_heading, kind: heading, text: Diagnostics}
+      - {id: idle_console, kind: console_log, label: Console, height: 160}
+  - id: round_material
+    title: Short log on a round display
+    caption: On a round panel a short log stays inside the circle, with its quick button below it.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_log
+        kind: console_log
+        label: Log
+        height: 110
+        max_lines: 4
+        text: "ok\nT:60.2 /60.0"
+        commands:
+          - {key: pos, text: Pos, value: M114}
+  - id: job_card_context
+    title: Inside a job card with progress and a toolbar
+    caption: The log sits in a card under the file name and a progress bar, so the machine replies stay beside the job they belong to. A toolbar above holds the page tools.
+    theme: material-dark
+    viewport: {width: 460, height: 420}
+    content:
+      - id: job_tools
+        kind: toolbar
+        a11y: {label: Job tools}
+        layout: {shrink: 0}
+        children:
+          - {id: job_pause, kind: button, text: Pause, a11y: {label: Pause}}
+          - {id: job_files, kind: button, text: Files, a11y: {label: Files}}
+      - id: job_card
+        kind: card
+        title: Bracket job
+        subtitle: "Layer 14 of 40"
+        variant: outlined
+        padding: medium
+        layout: {shrink: 0}
+        children:
+          - {id: job_progress, kind: progress, value: 0.35, a11y: {label: Job progress}, layout: {shrink: 0}}
+          - id: job_log
+            kind: console_log
+            label: Replies
+            size: small
+            height: 120
+            max_lines: 5
+            text: "ok\nT:208.0 /210.0\nok\nX:42.10 Y:18.30 Z:2.80"
+            commands:
+              - {key: temp, text: Temps, value: M105}
+              - {key: pos, text: Position, value: M114}
+  - id: tap_updates_log
+    title: A quick button adds the reply to the log
+    caption: After the Position button is tapped the host appends its reply, so the new line appears last..
+    theme: blueprint-dark
+    viewport: {width: 420, height: 330}
+    state_defaults:
+      console: "ok\nT:21.4 /0.0"
+    content:
+      - {id: log_heading, kind: heading, text: Console, layout: {shrink: 0}}
+      - id: reply_console
+        kind: console_log
+        label: Replies
+        height: 130
+        max_lines: 6
+        bindings: {text: "session.console ?? ''"}
+        commands:
+          - {key: pos, text: Position, value: M114}
+          - {key: temp, text: Temps, value: M105}
+        events:
+          command_sent:
+            - {kind: set_state, scope: session, key: console, value: "ok\nT:21.4 /0.0\nX:0.00 Y:0.00 Z:12.50\nok"}
+    after:
+      - {tap: reply_console.command.0}

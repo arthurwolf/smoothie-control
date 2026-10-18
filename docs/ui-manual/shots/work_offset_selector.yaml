@@ -1,0 +1,74 @@
+kind: work_offset_selector
+shots:
+  - id: default_light
+    title: Default G54 to G59 offsets
+    caption: With no items given, the bar offers G54 to G59. The bar under G55 shows the offset the machine reports as active.
+    theme: light
+    viewport: {width: 420, height: 180}
+    content:
+      - {id: mill_offsets, kind: work_offset_selector, active: g55, a11y: {label: Work offset}}
+  - id: number_mode_cyberpunk
+    title: Six offsets sent as numbers
+    caption: In number mode each tap sends a work offset request for the number 1 to 6. The six buttons wrap to two rows on a small panel.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 200}
+    content:
+      - id: router_offsets
+        kind: work_offset_selector
+        label: Fixture
+        mode: number
+        size: small
+        active: g54
+        items:
+          - {key: f1, text: G54, value: 1}
+          - {key: f2, text: G55, value: 2}
+          - {key: f3, text: G56, value: 3}
+          - {key: f4, text: G57, value: 4}
+          - {key: f5, text: G58, value: 5}
+          - {key: f6, text: G59, value: 6}
+        a11y: {label: Fixture offset}
+  - id: disabled_entry_blueprint
+    title: Entry greyed out for an unused fixture
+    caption: An entry with enabled off stays visible but cannot be tapped, so an unused fixture is not selected by mistake.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 180}
+    content:
+      - id: laser_offsets
+        kind: work_offset_selector
+        label: Laser work offset
+        active: g54
+        items:
+          - {key: g54, text: G54, value: G54}
+          - {key: g55, text: G55, value: G55, enabled: false}
+          - {key: g56, text: G56, value: G56}
+        a11y: {label: Laser work offset}
+  - id: round_small_material
+    title: Four offsets on a round display
+    caption: Four small buttons with a short title sit well inside a round display, with the active offset marked by its bar.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_offsets
+        kind: work_offset_selector
+        label: Work
+        size: small
+        active: g56
+        items:
+          - {key: g54, text: G54, value: G54}
+          - {key: g55, text: G55, value: G55}
+          - {key: g56, text: G56, value: G56}
+          - {key: g57, text: G57, value: G57}
+        a11y: {label: Work offset}
+  - id: panel_context_light
+    title: Beside a probe button in a portrait panel
+    caption: Next to a heading and a button in a panel, the offset bar sits above the action it changes. Choosing an offset changes every coordinate that follows.
+    theme: light
+    viewport: {width: 360, height: 360}
+    content:
+      - id: mill_panel
+        kind: panel
+        children:
+          - {id: mill_heading, kind: heading, text: Work zero}
+          - {id: mill_offsets_panel, kind: work_offset_selector, label: Fixture, active: g55, a11y: {label: Fixture offset in panel}}
+          - {id: mill_status, kind: label, text: "G55 is selected for this job", role: caption, tone: muted}
+          - {id: mill_probe, kind: button, text: Probe Z}

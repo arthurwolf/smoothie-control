@@ -1,0 +1,244 @@
+kind: slider
+title: Slider
+category: input
+summary: A draggable handle on a track that picks a number between a minimum and a maximum.
+description: >-
+  A slider lets the operator choose a value by dragging a handle along a track, by tapping a spot on the track, or by
+  turning the rotary encoder, which moves the handle by one step per detent. It suits quantities with a natural range
+  and a tolerance for imprecision, such as a feed rate override from 10 to 200 percent, a spindle speed or a screen
+  brightness. The value lives in a state key; bind value instead when the truth lives elsewhere, for example in a
+  machine reading, and update that source from the change event. The change event fires continuously while the handle
+  moves; the commit event fires once when the operator lets go, which is the moment to send anything expensive to the
+  machine. Use a stepper_input for exact numbers, a knob for a value that is adjusted often with the encoder, and a
+  range_slider for a lower and an upper bound at once.
+keywords: [range, track, handle, thumb, value picker, override, brightness, volume, number]
+props:
+  label:
+    type: string
+    required: true
+    max_length: 40
+    doc: Name of the quantity, for example "Feed rate". It is drawn above the track when show_label is on and it is also the accessible name.
+  value:
+    type: number
+    bindable: true
+    doc: Controlled value. When it is set or bound the handle shows this value instead of its own state, and drags raise change without moving the handle, so update your source from the change event. Leave it out for a self-contained slider.
+  initial:
+    type: number
+    default: 0
+    min: -1000000
+    max: 1000000
+    doc: Value before the operator touches the slider, when value is not set. It is clamped into the range.
+  min:
+    type: number
+    default: 0
+    min: -1000000
+    max: 1000000
+    doc: Value at the start of the track (left, or bottom when vertical).
+  max:
+    type: number
+    default: 100
+    min: -1000000
+    max: 1000000
+    doc: Value at the end of the track (right, or top when vertical). It must be greater than min.
+  step:
+    type: number
+    default: 1
+    min: 0.000001
+    max: 1000000
+    doc: Smallest change of the value. Dragging snaps to multiples of step counted from min, and one encoder detent or arrow key press moves the handle by one step.
+  bind:
+    type: state_key
+    doc: State key that stores the value as a number. Name it to bind other nodes to the value or to set it from actions; the default key is generated from the id.
+  unit:
+    type: string
+    default: ""
+    max_length: 8
+    doc: Unit text printed after the value, for example "%" or " mm/s". Leave it empty for a plain number.
+  decimals:
+    type: integer
+    default: 0
+    min: 0
+    max: 6
+    doc: Number of decimals shown in the printed value. It does not change the stored value.
+  show_label:
+    type: boolean
+    default: true
+    doc: Whether the label is printed above the track (horizontal sliders only).
+  show_value:
+    type: boolean
+    default: true
+    doc: Whether the current value is printed above the track, or at the top of a vertical track.
+  ticks:
+    type: integer
+    default: 0
+    min: 0
+    max: 20
+    doc: Number of equal intervals marked by small ticks along the track. 0 draws no ticks, 4 draws five ticks including both ends.
+  orientation:
+    type: enum
+    default: horizontal
+    doc: Direction of the track.
+    values:
+      horizontal:
+        doc: The track runs left to right and the value follows the x coordinate. The default.
+        min_w: 120
+        min_h: 0
+      vertical:
+        doc: The track runs bottom to top and the value follows the y coordinate. It needs a tall area, so give it room.
+        min_w: 0
+        min_h: 160
+  tone:
+    type: enum
+    default: accent
+    doc: Theme color token of the filled part of the track and of the handle.
+    values: [accent, success, warning, error]
+  disabled:
+    type: boolean
+    bindable: true
+    default: false
+    doc: When true the slider is greyed out and ignores touch, keys and the encoder.
+variants:
+  default: filled
+  values:
+    filled:
+      doc: Thin track with a solid round handle. The default.
+      track_k: 1
+      thumb_k: 1
+    tonal:
+      doc: Thick rounded track with a solid handle; easier to hit with a finger.
+      track_k: 3
+      thumb_k: 1
+    outlined:
+      doc: Thin track with a hollow ring as the handle.
+      track_k: 1
+      thumb_k: 1
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 40 px high horizontal track area with a 7 px handle radius; for dense forms.
+      px: 40
+      grip: 7
+      line: 3
+      role: caption
+    medium:
+      doc: 56 px high track area with a 10 px handle radius; comfortable for a finger. The default.
+      px: 56
+      grip: 10
+      line: 4
+      role: label
+    large:
+      doc: 72 px high track area with a 13 px handle radius; for primary controls on wide or round panels.
+      px: 72
+      grip: 13
+      line: 6
+      role: body
+events:
+  change:
+    doc: Raised while the value changes by touching the track, dragging the handle, turning the encoder or pressing the arrow keys. Read the new value from the bind key. It fires repeatedly during a drag.
+  commit:
+    doc: Raised once when the operator lifts the finger after touching the track, and after each encoder detent or arrow key press. Use it for actions that should not run on every drag step, such as sending a feed rate to the machine.
+state:
+  v:
+    scope: screen
+    default: "{{initial}}"
+    key: "{{bind|auto}}"
+    doc: The current value as a number. Set it from your own actions to move the handle.
+parts:
+  root:
+    doc: The canvas that receives touch and encoder input and holds the drawing.
+  track:
+    doc: The full-length line behind the handle.
+    defaults: {foreground: border}
+  fill:
+    doc: The part of the track between the start and the handle.
+    defaults: {foreground: "{{tone}}"}
+  thumb:
+    doc: The round handle that marks the value. The outlined variant draws it as a ring.
+    defaults: {foreground: "{{tone}}"}
+  focus:
+    doc: The ring around the handle while the slider is focused with the encoder or the keyboard.
+    defaults: {foreground: focus}
+  tick:
+    doc: The small marks along the track drawn when ticks is above 0.
+    defaults: {foreground: border}
+  label_text:
+    doc: The label printed above the track.
+    defaults: {foreground: foreground, text_role: label}
+  value_text:
+    doc: The current value printed above the track.
+    defaults: {foreground: foreground, text_role: label}
+a11y:
+  role: slider
+  label_from: label
+  keyboard: Focusable. Left and Right (Up and Down when vertical) or the rotary encoder move the handle by one step; Enter does nothing.
+panels:
+  round: Place a horizontal slider near the middle of the circle where the chord is longest, and keep the label short.
+  small: Use size small with a step that lets the encoder cover the range in about twenty detents.
+expand:
+  kind: canvas
+  part: root
+  enabled_when: "!({{disabled}})"
+  layout: {min_width: "{{orientation_min_w}}", min_height: "{{orientation_min_h}}", height: "{{size_px}}", shrink: 0}
+  events:
+    press:
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "{{orientation}} == 'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} + 2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y - ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})"}}
+      - {emit: change}
+    drag:
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "{{orientation}} == 'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} + 2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y - ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})"}}
+      - {emit: change}
+    release:
+      - {emit: commit}
+    adjust:
+      - {kind: set_state, scope: "{{state.v.scope}}", key: "{{state.v.key}}", value: {expr: "clamp(round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + delta * {{step}}) * 1000000) / 1000000, {{min}}, {{max}})"}}
+      - {emit: change}
+      - {emit: commit}
+  draw:
+    - {kind: text, when: "{{orientation}} == 'horizontal' && {{show_label}} == true", x: 0, y: 10, text: "{{label}}", text_role: label, anchor: start, baseline: middle, color: "part:label_text"}
+    - {kind: text, when: "{{orientation}} == 'horizontal' && {{show_value}} == true", x: "=w", y: 10, text: "=concat(fmt(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}), {{decimals}}), {{unit}})", text_role: label, anchor: end, baseline: middle, color: "part:value_text"}
+    - {kind: text, when: "{{orientation}} == 'vertical' && {{show_value}} == true", x: "=w / 2", y: 8, text: "=concat(fmt(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}), {{decimals}}), {{unit}})", text_role: label, anchor: middle, baseline: middle, color: "part:value_text"}
+    - kind: repeat
+      when: "{{ticks}} > 0 && {{orientation}} == 'horizontal'"
+      count: "=({{ticks}}) + 1"
+      var: i
+      items:
+        - {kind: line, points: [{x: "=({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * i / {{ticks}}", y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2) - {{size_grip}} - 1"}, {x: "=({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * i / {{ticks}}", y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2) - {{size_grip}} + 3"}], width: 1, color: "part:tick"}
+    - kind: repeat
+      when: "{{ticks}} > 0 && {{orientation}} == 'vertical'"
+      count: "=({{ticks}}) + 1"
+      var: i
+      items:
+        - {kind: line, points: [{x: "=(w / 2) + {{size_grip}} + 1", y: "=({{size_grip}} + 2) + (h - 2 * ({{size_grip}} + 2)) * i / {{ticks}}"}, {x: "=(w / 2) + {{size_grip}} + 5", y: "=({{size_grip}} + 2) + (h - 2 * ({{size_grip}} + 2)) * i / {{ticks}}"}], width: 1, color: "part:tick"}
+    - {kind: line, when: "{{orientation}} == 'horizontal'", points: [{x: "=({{size_grip}} + 2)", y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"}, {x: "=w - ({{size_grip}} + 2)", y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"}], width: "={{size_line}} * {{variant_track_k}}", cap: round, color: "part:track"}
+    - {kind: line, when: "{{orientation}} == 'horizontal'", points: [{x: "=({{size_grip}} + 2)", y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"}, {x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"}], width: "={{size_line}} * {{variant_track_k}}", cap: round, color: "part:fill"}
+    - {kind: circle, when: "{{orientation}} == 'horizontal' && {{variant}} != 'outlined'", x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)", radius: "{{size_grip}}", color: "part:thumb"}
+    - {kind: ring, when: "{{orientation}} == 'horizontal' && {{variant}} == 'outlined'", x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)", radius: "{{size_grip}}", thickness: 3, color: "part:thumb"}
+    - {kind: ring, when: "{{orientation}} == 'horizontal'", if: "=component.focused", x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)", radius: "={{size_grip}} + 4", thickness: 2, color: "part:focus"}
+    - {kind: line, when: "{{orientation}} == 'vertical'", points: [{x: "=(w / 2)", y: "=({{size_grip}} + 2)"}, {x: "=(w / 2)", y: "=h - ({{size_grip}} + 2)"}], width: "={{size_line}} * {{variant_track_k}}", cap: round, color: "part:track"}
+    - {kind: line, when: "{{orientation}} == 'vertical'", points: [{x: "=(w / 2)", y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"}, {x: "=(w / 2)", y: "=h - ({{size_grip}} + 2)"}], width: "={{size_line}} * {{variant_track_k}}", cap: round, color: "part:fill"}
+    - {kind: circle, when: "{{orientation}} == 'vertical' && {{variant}} != 'outlined'", x: "=(w / 2)", y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", radius: "{{size_grip}}", color: "part:thumb"}
+    - {kind: ring, when: "{{orientation}} == 'vertical' && {{variant}} == 'outlined'", x: "=(w / 2)", y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", radius: "{{size_grip}}", thickness: 3, color: "part:thumb"}
+    - {kind: ring, when: "{{orientation}} == 'vertical'", if: "=component.focused", x: "=(w / 2)", y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))", radius: "={{size_grip}} + 4", thickness: 2, color: "part:focus"}
+example:
+  caption: A plain 0 to 100 slider, and a large tonal success slider for a feed rate override with ticks, a unit and a state key.
+  minimal:
+    id: brightness
+    kind: slider
+    label: Brightness
+  complete:
+    id: feed_override
+    kind: slider
+    label: Feed rate
+    variant: tonal
+    tone: success
+    size: large
+    min: 10
+    max: 200
+    step: 5
+    initial: 100
+    ticks: 4
+    unit: "%"
+    bind: feed_override_percent
+    events:
+      commit:
+        - {kind: set_state, scope: session, key: feed_committed, value: true}

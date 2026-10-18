@@ -1,0 +1,67 @@
+kind: z_offset_control
+shots:
+  - id: default_light
+    title: Default offset editor at zero
+    caption: The edited value and the saved value both start at 0.00 mm, so no star shows and Revert has nothing to undo.
+    theme: light
+    viewport: {width: 360, height: 120}
+    content:
+      - {id: zoff_default, kind: z_offset_control, a11y: {label: Z offset}}
+  - id: edited_cyberpunk
+    title: Edited value not yet saved
+    caption: The star and the warning color mark the edited value -1.310 mm as different from the saved -1.250 mm. Save makes the edit the stored value, and Revert returns to the saved one.
+    theme: cyberpunk-dark
+    viewport: {width: 380, height: 150}
+    state_defaults:
+      probe_offset_edit: -1.31
+      probe_offset_saved: -1.25
+    content:
+      - id: zoff_probe
+        kind: z_offset_control
+        offset_key: probe_offset_edit
+        saved_key: probe_offset_saved
+        initial: -1.25
+        step_fine: 0.005
+        step_coarse: 0.05
+        min: -3
+        max: 1
+        label: Probe offset
+        decimals: 3
+        variant: outlined
+        size: medium
+        tone: warning
+        a11y: {label: Probe Z offset}
+  - id: round_small_material
+    title: Compact editor on a round display
+    caption: The small size puts the value, the four step buttons, Revert and Save in one column that stays inside the round display.
+    theme: material-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: zoff_round, kind: z_offset_control, initial: 0.25, size: small, variant: tonal, tone: success, a11y: {label: Z offset on round panel}}
+  - id: panel_context_blueprint
+    title: Beside the first layer controls in a portrait panel
+    caption: In a setup panel the editor sits under a heading and a Z control, with send turned off because the save action sends its own commands.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 540}
+    content:
+      - id: setup_panel
+        kind: panel
+        children:
+          - {id: setup_heading, kind: heading, text: First layer}
+          - {id: setup_z, kind: z_control, value: 0.4, show_steps: false, min_z: -2, size: small, variant: outlined, a11y: {label: Z axis in setup panel}}
+          - id: setup_offset
+            kind: z_offset_control
+            offset_key: setup_offset_edit
+            saved_key: setup_offset_saved
+            initial: -0.12
+            step_fine: 0.01
+            step_coarse: 0.05
+            min: -1
+            max: 1
+            send: false
+            label: Z offset
+            decimals: 2
+            size: medium
+            variant: tonal
+            a11y: {label: Z offset in setup panel}
+          - {id: setup_status, kind: label, text: "Save writes the offset to the controller", role: caption, tone: muted}

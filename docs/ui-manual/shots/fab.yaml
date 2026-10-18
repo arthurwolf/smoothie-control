@@ -1,0 +1,59 @@
+kind: fab
+shots:
+  - id: tones_light
+    title: Three tones side by side
+    caption: The accent tone is the default for most actions, success is for starting or confirming, and warning is for actions that need care.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {gap: 8}
+    content:
+      - id: frame_accent
+        kind: container
+        layout: {direction: column, height: 84, shrink: 0, padding: 4}
+        children:
+          - {id: fab_accent, kind: fab, icon: icons/player-play.png, label: Start job, size: small, tone: accent, a11y: {label: Accent action}}
+      - id: frame_success
+        kind: container
+        layout: {direction: column, height: 84, shrink: 0, padding: 4}
+        children:
+          - {id: fab_success, kind: fab, icon: icons/player-play.png, label: Confirm, size: small, tone: success, corner: bottom_start, a11y: {label: Success action}}
+      - id: frame_warning
+        kind: container
+        layout: {direction: column, height: 84, shrink: 0, padding: 4}
+        children:
+          - {id: fab_warning, kind: fab, icon: icons/player-play.png, label: Check first, size: small, tone: warning, corner: top_end, a11y: {label: Warning action}}
+  - id: extended_cyber
+    title: Extended pill with a label
+    caption: With extended on, the label is printed after the icon and the button becomes a wide pill, placed bottom center on the cyberpunk theme.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 220, shape: rect}
+    content:
+      - id: frame_extended
+        kind: container
+        layout: {direction: column, height: 180, shrink: 0, padding: 8}
+        children:
+          - {id: fab_extended, kind: fab, icon: icons/player-play.png, label: Start job, extended: true, corner: bottom_center, a11y: {label: Start job}}
+  - id: round_blueprint
+    title: Round panel with a centered action
+    caption: On a round panel the bottom center corner is the best place, so the button sits on the curved edge where it stays clear of the corners.
+    theme: blueprint-dark
+    viewport: {width: 280, height: 280, shape: round}
+    content:
+      - id: frame_round
+        kind: container
+        layout: {direction: column, height: 240, shrink: 0, padding: 8}
+        children:
+          - {id: fab_round, kind: fab, icon: icons/player-play.png, label: Add probe point, corner: bottom_center, offset: 8, a11y: {label: Add probe point}}
+  - id: loading_material
+    title: Busy while a job is starting
+    caption: Setting loading true shows an ellipsis instead of the label and ignores input, here in a portrait job panel with the button at the top right.
+    theme: material-dark
+    viewport: {width: 300, height: 380, shape: rect}
+    content:
+      - id: frame_job
+        kind: container
+        layout: {direction: column, height: 340, shrink: 0, padding: 8, gap: 8}
+        children:
+          - {id: job_title, kind: text, text: Job ready, layout: {shrink: 0}, wrap: none}
+          - {id: job_file, kind: text, text: part_bracket.gcode, layout: {shrink: 0}, wrap: none}
+          - {id: fab_loading, kind: fab, icon: icons/player-play.png, label: Start job, loading: true, corner: top_end, a11y: {label: Start job}}

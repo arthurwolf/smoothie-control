@@ -1,0 +1,135 @@
+kind: endstop_status
+title: Endstop status
+category: machine
+summary: A compact grid of lamps that show which X, Y and Z limit switches are triggered, open or unknown.
+description: >-
+  An endstop status panel is the limit switch readout of a CNC or printer panel, like the endstop line of M119 or the
+  pin states of a Candle or UGS window. It shows one lamp per switch, X min to Z max: a lit lamp for a triggered
+  switch, an empty lamp for an open one and a hollow ring when the machine did not report the state, so a missing
+  report is never mistaken for an open switch. The panel reads machine.endstops by default; bind a single switch to
+  override it, for example for a machine whose switches arrive under other names. The panel only displays: it never
+  homes or moves anything. Use an axis control to jog, a probe status for the probe input and an io status for general
+  inputs.
+keywords: [endstop, limit switch, home switch, m119, trigger, sensor, input, readout]
+props:
+  label:
+    type: text
+    default: Endstops
+    max_length: 20
+    doc: Title shown above the lamps. Also the accessible name of the panel.
+  show_max:
+    type: boolean
+    default: true
+    doc: Whether the max switches are shown on the second row. Set it to false for machines that only have min switches; the second row then stays empty.
+  x_min:
+    type: string
+    bindable: true
+    doc: State of the X min switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.X_min and then machine.endstops.X, and shows unknown if the machine reports neither.
+  x_max:
+    type: string
+    bindable: true
+    doc: State of the X max switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.X_max, and shows unknown if the machine reports neither.
+  y_min:
+    type: string
+    bindable: true
+    doc: State of the Y min switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.Y_min and then machine.endstops.Y, and shows unknown if the machine reports neither.
+  y_max:
+    type: string
+    bindable: true
+    doc: State of the Y max switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.Y_max, and shows unknown if the machine reports neither.
+  z_min:
+    type: string
+    bindable: true
+    doc: State of the Z min switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.Z_min and then machine.endstops.Z, and shows unknown if the machine reports neither.
+  z_max:
+    type: string
+    bindable: true
+    doc: State of the Z max switch, one of triggered, open or unknown. When it is not bound the panel reads machine.endstops.Z_max, and shows unknown if the machine reports neither.
+sizes:
+  default: medium
+  values:
+    small:
+      doc: 20 px rows with the label in the caption role.
+      px: 20
+      role: caption
+    medium:
+      doc: 26 px rows with the label in the label role. The default.
+      px: 26
+      role: label
+parts:
+  root:
+    doc: The column that holds the title and the lamp grid.
+    defaults: {background: surface, border_color: border, border_width: thin, radius: panel}
+  title:
+    doc: The panel title.
+    defaults: {foreground: foreground, text_role: label}
+  grid:
+    doc: The canvas that draws the lamps and their names.
+  triggered:
+    doc: The filled lamp of a triggered switch.
+    defaults: {foreground: error}
+  open:
+    doc: The filled lamp of an open switch.
+    defaults: {foreground: success}
+  unknown:
+    doc: The hollow ring of a switch whose state is not known.
+    defaults: {foreground: muted}
+  label:
+    doc: The switch names next to the lamps, for example X min.
+    defaults: {foreground: foreground}
+a11y:
+  role: group
+  label_from: label
+panels:
+  round: Use size small; keep the lamps inside the safe square by giving the panel a narrow column.
+  small: Use size small and show_max false when the machine has only min switches.
+expand:
+  kind: container
+  part: root
+  layout: {direction: column, gap: 6, padding: 8, shrink: 0}
+  children:
+    - kind: text
+      part: title
+      text: "{{label}}"
+    - kind: canvas
+      part: grid
+      a11y: {label: Endstop states}
+      layout: {height: 52, shrink: 0}
+      draw:
+        - {kind: circle, if: "=(({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ?? 'unknown'))) == 'triggered'", x: "=w * 0 / 3 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:triggered"}
+        - {kind: circle, if: "=(({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ?? 'unknown'))) == 'open'", x: "=w * 0 / 3 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:open"}
+        - {kind: ring, if: "=(({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ?? 'unknown'))) != 'triggered' && (({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ?? 'unknown'))) != 'open'", x: "=w * 0 / 3 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", thickness: 2, color: "part:unknown"}
+        - {kind: text, x: "=w * 0 / 3 + {{size_px}} / 2 + {{size_px}} * 0.5", y: "=0 * {{size_px}} + {{size_px}} / 2", text: "X min", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:label"}
+        - {kind: circle, if: "=(({{x_max}}) ?? (machine.endstops.X_max ?? 'unknown')) == 'triggered'", x: "=w * 0 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:triggered", when: "{{show_max}} == true"}
+        - {kind: circle, if: "=(({{x_max}}) ?? (machine.endstops.X_max ?? 'unknown')) == 'open'", x: "=w * 0 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:open", when: "{{show_max}} == true"}
+        - {kind: ring, if: "=(({{x_max}}) ?? (machine.endstops.X_max ?? 'unknown')) != 'triggered' && (({{x_max}}) ?? (machine.endstops.X_max ?? 'unknown')) != 'open'", x: "=w * 0 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", thickness: 2, color: "part:unknown", when: "{{show_max}} == true"}
+        - {kind: text, x: "=w * 0 / 3 + {{size_px}} / 2 + {{size_px}} * 0.5", y: "=1 * {{size_px}} + {{size_px}} / 2", text: "X max", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:label", when: "{{show_max}} == true"}
+        - {kind: circle, if: "=(({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ?? 'unknown'))) == 'triggered'", x: "=w * 1 / 3 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:triggered"}
+        - {kind: circle, if: "=(({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ?? 'unknown'))) == 'open'", x: "=w * 1 / 3 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:open"}
+        - {kind: ring, if: "=(({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ?? 'unknown'))) != 'triggered' && (({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ?? 'unknown'))) != 'open'", x: "=w * 1 / 3 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", thickness: 2, color: "part:unknown"}
+        - {kind: text, x: "=w * 1 / 3 + {{size_px}} / 2 + {{size_px}} * 0.5", y: "=0 * {{size_px}} + {{size_px}} / 2", text: "Y min", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:label"}
+        - {kind: circle, if: "=(({{y_max}}) ?? (machine.endstops.Y_max ?? 'unknown')) == 'triggered'", x: "=w * 1 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:triggered", when: "{{show_max}} == true"}
+        - {kind: circle, if: "=(({{y_max}}) ?? (machine.endstops.Y_max ?? 'unknown')) == 'open'", x: "=w * 1 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:open", when: "{{show_max}} == true"}
+        - {kind: ring, if: "=(({{y_max}}) ?? (machine.endstops.Y_max ?? 'unknown')) != 'triggered' && (({{y_max}}) ?? (machine.endstops.Y_max ?? 'unknown')) != 'open'", x: "=w * 1 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", thickness: 2, color: "part:unknown", when: "{{show_max}} == true"}
+        - {kind: text, x: "=w * 1 / 3 + {{size_px}} / 2 + {{size_px}} * 0.5", y: "=1 * {{size_px}} + {{size_px}} / 2", text: "Y max", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:label", when: "{{show_max}} == true"}
+        - {kind: circle, if: "=(({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ?? 'unknown'))) == 'triggered'", x: "=w * 2 / 3 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:triggered"}
+        - {kind: circle, if: "=(({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ?? 'unknown'))) == 'open'", x: "=w * 2 / 3 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:open"}
+        - {kind: ring, if: "=(({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ?? 'unknown'))) != 'triggered' && (({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ?? 'unknown'))) != 'open'", x: "=w * 2 / 3 + {{size_px}} / 2", y: "=0 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", thickness: 2, color: "part:unknown"}
+        - {kind: text, x: "=w * 2 / 3 + {{size_px}} / 2 + {{size_px}} * 0.5", y: "=0 * {{size_px}} + {{size_px}} / 2", text: "Z min", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:label"}
+        - {kind: circle, if: "=(({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) == 'triggered'", x: "=w * 2 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:triggered", when: "{{show_max}} == true"}
+        - {kind: circle, if: "=(({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) == 'open'", x: "=w * 2 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", color: "part:open", when: "{{show_max}} == true"}
+        - {kind: ring, if: "=(({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) != 'triggered' && (({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) != 'open'", x: "=w * 2 / 3 + {{size_px}} / 2", y: "=1 * {{size_px}} + {{size_px}} / 2", radius: "={{size_px}} * 0.32", thickness: 2, color: "part:unknown", when: "{{show_max}} == true"}
+        - {kind: text, x: "=w * 2 / 3 + {{size_px}} / 2 + {{size_px}} * 0.5", y: "=1 * {{size_px}} + {{size_px}} / 2", text: "Z max", text_role: "{{size_role}}", anchor: start, baseline: middle, color: "part:label", when: "{{show_max}} == true"}
+example:
+  caption: An endstop panel that reads the machine report, and a small one with the max switches hidden and X forced to triggered from a session value.
+  minimal:
+    id: endstops
+    kind: endstop_status
+  complete:
+    id: limits
+    kind: endstop_status
+    label: Limits
+    show_max: false
+    size: small
+    bindings:
+      x_min: "session.x_limit ?? 'unknown'"
