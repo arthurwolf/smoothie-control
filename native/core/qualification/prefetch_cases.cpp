@@ -7,10 +7,12 @@
 // is a host-side reference where a decode is not on the interaction path), so
 // there is no parity trace; the observable behaviour of both cores is the same,
 // which the "cache does not change behaviour" case pins down.
+#include "compiled_document.hpp"
 #include "definition_cache.hpp"
 #include "internal.hpp"
 #include "navigation_graph.hpp"
 #include <algorithm>
+#include <cstring>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -250,6 +252,188 @@ void retaining_a_revision_drops_the_others() {
     check(cache.peek("old", "a.yaml") == nullptr && cache.peek("new", "a.yaml") != nullptr, "peek ignores revision");
 }
 
+// ---------------------------------------------------------------- compiled tier
+
+bool same_location(const SourceLocation &a, const SourceLocation &b) {
+    return a.path == b.path && a.byte_offset == b.byte_offset && a.source_line == b.source_line && a.source_column == b.source_column &&
+           a.end_byte_offset == b.end_byte_offset && a.end_line == b.end_line && a.end_column == b.end_column;
+}
+
+bool same_locations(const std::map<std::string, SourceLocation> &a, const std::map<std::string, SourceLocation> &b) {
+    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](const auto &left, const auto &right) {
+               return left.first == right.first && same_location(left.second, right.second);
+           });
+}
+
+YamlDocument parsed_document(const std::string &text, const ContentPath &path = "doc.yaml") {
+    return require(read_yaml_document(encode(text), Limits{}, path));
+}
+
+/** A multi-line document, so line and column differ per entry, with every scalar kind and a nested array. */
+const std::string kCompiledSample =
+    "schema_version: \"0.1\"\n"
+    "id: sample\n"
+    "flag: true\n"
+    "off: false\n"
+    "nothing: null\n"
+    "ratio: -0.1\n"
+    "big: 12345678901\n"
+    "text: \"say \\\"hi\\\" twice\"\n"
+    "list:\n"
+    "  - 1\n"
+    "  - {a: [x, y], b: {}}\n"
+    "empty_list: []\n"
+    "root:\n"
+    "  id: root\n"
+    "  kind: container\n";
+
+void compiled_document_round_trips_value_and_locations() {
+    YamlDocument original = parsed_document(kCompiledSample);
+    check(original.locations.size() > 8, "Sample document produced too few locations");
+    auto compiled = compile_document(original.value, original.locations);
+    check(compiled.has_value(), "A parsed document was not compiled");
+    auto restored = decompile_document(*compiled, Limits{});
+    check(restored.has_value(), "A compiled document did not decompile");
+    check(restored->value == original.value, "Value tree changed in the round trip");
+    check(same_locations(restored->locations, original.locations), "Source locations changed in the round trip");
+}
+
+void compiled_document_keeps_exact_numbers() {
+    const double values[] = {0.0, -0.0, 0.1, 1.0 / 3.0, 1e300, -1e-300, 4503599627370497.0};
+    JsonValue::Array numbers;
+    for (double value : values)
+        numbers.emplace_back(value);
+    JsonValue::Object root{{"numbers", JsonValue(numbers)}};
+    auto compiled = compile_document(JsonValue(root), {});
+    check(compiled.has_value(), "Document without locations was not compiled");
+    auto restored = decompile_document(*compiled, Limits{});
+    check(restored.has_value() && restored->locations.empty(), "Document without locations did not round trip");
+    const auto &back = std::get<JsonValue::Array>(std::get<JsonValue::Object>(restored->value.data).at("numbers").data);
+    for (std::size_t index = 0; index < back.size(); ++index) {
+        double got = std::get<double>(back[index].data);
+        check(std::memcmp(&got, &values[index], sizeof got) == 0, "A number lost bits in the round trip");
+    }
+}
+
+void compiled_document_refuses_locations_of_several_files() {
+    YamlDocument original = parsed_document(kCompiledSample);
+    original.locations.begin()->second.path = "other.yaml";
+    check(!compile_document(original.value, original.locations).has_value(), "Locations of two files were compiled");
+}
+
+void damaged_compiled_documents_are_rejected() {
+    YamlDocument original = parsed_document(kCompiledSample);
+    Bytes compiled = *compile_document(original.value, original.locations);
+    for (std::size_t length = 0; length < compiled.size(); ++length)
+        check(!decompile_document(Bytes(compiled.begin(), compiled.begin() + std::ptrdiff_t(length)), Limits{}).has_value(),
+              "A truncated document decompiled at length " + std::to_string(length));
+    Bytes trailing = compiled;
+    trailing.push_back(0);
+    check(!decompile_document(trailing, Limits{}).has_value(), "Trailing bytes were accepted");
+    Bytes wrong_version = compiled;
+    wrong_version[3] ^= 0xff;
+    check(!decompile_document(wrong_version, Limits{}).has_value(), "A foreign version was accepted");
+    Bytes wrong_magic = compiled;
+    wrong_magic[0] ^= 0xff;
+    check(!decompile_document(wrong_magic, Limits{}).has_value(), "A foreign header was accepted");
+    // Single-byte damage must never read out of bounds or crash; whether a given flip still decodes is irrelevant.
+    for (std::size_t index = 0; index < compiled.size(); ++index)
+        for (std::uint8_t flip : {std::uint8_t(0x01), std::uint8_t(0x80), std::uint8_t(0xff)}) {
+            Bytes damaged = compiled;
+            damaged[index] ^= flip;
+            (void)decompile_document(damaged, Limits{});
+        }
+}
+
+void compiled_document_respects_the_depth_limit() {
+    std::string nested;
+    for (int level = 0; level < 12; ++level)
+        nested += "[";
+    for (int level = 0; level < 12; ++level)
+        nested += "]";
+    YamlDocument original = parsed_document("deep: " + nested + "\n");
+    Bytes compiled = *compile_document(original.value, original.locations);
+    check(decompile_document(compiled, Limits{}).has_value(), "A document within the depth limit did not decompile");
+    Limits shallow;
+    shallow.max_depth = 4;
+    check(!decompile_document(compiled, shallow).has_value(), "A document beyond the depth limit decompiled");
+}
+
+void evicted_definition_is_restored_from_its_compiled_form() {
+    DefinitionCache cache(DefinitionCacheLimits{1, 1 << 20, 1 << 20});
+    Bytes first = encode(screen_with_button_to("one", "two.yaml"));
+    Bytes second = encode(screen_with_button_to("two", "one.yaml"));
+    bool reused = true;
+    auto original = require(load_screen(&cache, "r1", "one.yaml", first, Limits{}, nullptr, &reused));
+    check(cache.stats().compiled_entries == 1 && cache.stats().compiled_hits == 0, "A decode did not leave its compiled form");
+    require(load_screen(&cache, "r1", "two.yaml", second, Limits{}, nullptr, &reused));
+    check(!cache.contains(key_for("r1", "one.yaml", sha256(first))), "The one-entry cache kept both definitions");
+    auto restored = require(load_screen(&cache, "r1", "one.yaml", first, Limits{}, nullptr, &reused));
+    check(!reused && restored != original, "A restored definition claimed to be the retained one");
+    check(cache.stats().compiled_hits == 1, "The evicted screen was parsed instead of restored");
+    auto fresh = require(load_screen(nullptr, "r1", "one.yaml", first, Limits{}, nullptr, &reused));
+    check(screen_json(*restored) == screen_json(*fresh), "A restored definition differs from a fresh decode");
+    check(same_locations(restored->source_locations, fresh->source_locations), "A restored definition lost its source locations");
+}
+
+void compiled_tier_is_not_used_for_changed_bytes() {
+    DefinitionCache cache(DefinitionCacheLimits{1, 1 << 20, 1 << 20});
+    bool reused = false;
+    require(load_screen(&cache, "r1", "one.yaml", encode(screen_with_button_to("one", "two.yaml")), Limits{}, nullptr, &reused));
+    auto changed = require(load_screen(&cache, "r1", "one.yaml", encode(screen_with_button_to("one", "three.yaml")), Limits{}, nullptr, &reused));
+    check(cache.stats().compiled_hits == 0 && cache.stats().compiled_entries == 2, "Changed bytes shared a compiled form");
+    check(reachable_targets(*changed) == std::vector<ContentPath>{"three.yaml"}, "Changed bytes kept the old target");
+}
+
+void invalid_screen_fails_alike_with_and_without_a_compiled_form() {
+    // Parses as YAML but is not a valid screen, so there is nothing to keep and nothing to restore.
+    const Bytes invalid = encode("schema_version: \"0.1\"\nid: broken\nroot:\n  id: root\n  kind: no_such_kind\n");
+    DefinitionCache cache;
+    auto cached = load_screen(&cache, "r1", "broken.yaml", invalid, Limits{}, nullptr);
+    auto plain = load_screen(nullptr, "r1", "broken.yaml", invalid, Limits{}, nullptr);
+    check(!cached.ok && !plain.ok, "An invalid screen was accepted");
+    check(cached.error.code == plain.error.code && cached.error.source_line == plain.error.source_line &&
+              cached.error.source_column == plain.error.source_column && cached.error.message == plain.error.message,
+          "Errors differ with and without the cache");
+    check(cache.stats().compiled_entries == 0, "An invalid screen left a compiled form");
+}
+
+void compiled_tier_honours_its_byte_budget() {
+    DefinitionCache cache(DefinitionCacheLimits{8, 1 << 20, 100});
+    cache.insert_compiled(key_for("r", "big.yaml", "x"), Bytes(101, 1));
+    check(cache.stats().compiled_entries == 0, "An oversized compiled form was stored");
+    cache.insert_compiled(key_for("r", "a.yaml", "1"), Bytes(60, 1));
+    cache.insert_compiled(key_for("r", "b.yaml", "2"), Bytes(40, 2));
+    check(cache.find_compiled(key_for("r", "a.yaml", "1")) != nullptr, "Compiled form a.yaml missing");
+    cache.insert_compiled(key_for("r", "c.yaml", "3"), Bytes(30, 3));
+    check(cache.find_compiled(key_for("r", "b.yaml", "2")) == nullptr, "Least recently used compiled form survived");
+    check(cache.find_compiled(key_for("r", "a.yaml", "1")) != nullptr && cache.find_compiled(key_for("r", "c.yaml", "3")) != nullptr,
+          "A recently used compiled form was evicted");
+    check(cache.stats().compiled_entries == 2 && cache.stats().compiled_bytes == 90, "Compiled byte total wrong");
+    cache.drop_compiled(key_for("r", "a.yaml", "1"));
+    check(cache.stats().compiled_entries == 1 && cache.stats().compiled_bytes == 30, "drop_compiled left the form behind");
+}
+
+void disabled_compiled_tier_stores_nothing() {
+    DefinitionCache cache(DefinitionCacheLimits{1, 1 << 20, 0});
+    bool reused = false;
+    Bytes first = encode(screen_with_button_to("one", "two.yaml"));
+    require(load_screen(&cache, "r1", "one.yaml", first, Limits{}, nullptr, &reused));
+    require(load_screen(&cache, "r1", "two.yaml", encode(screen_with_button_to("two", "one.yaml")), Limits{}, nullptr, &reused));
+    require(load_screen(&cache, "r1", "one.yaml", first, Limits{}, nullptr, &reused));
+    check(cache.stats().compiled_entries == 0 && cache.stats().compiled_hits == 0, "A disabled compiled tier kept a form");
+}
+
+void retaining_a_revision_drops_its_compiled_forms() {
+    DefinitionCache cache;
+    cache.insert_compiled(key_for("old", "a.yaml", "1"), Bytes(10, 1));
+    cache.insert_compiled(key_for("new", "a.yaml", "1"), Bytes(20, 2));
+    cache.retain_revision("new");
+    check(cache.find_compiled(key_for("old", "a.yaml", "1")) == nullptr && cache.find_compiled(key_for("new", "a.yaml", "1")) != nullptr,
+          "retain_revision kept the wrong compiled forms");
+    check(cache.stats().compiled_entries == 1 && cache.stats().compiled_bytes == 20, "retain_revision left the byte total stale");
+}
+
 // ---------------------------------------------------------------- runtime preparation
 
 /** A runtime plus the helpers every case needs. */
@@ -371,6 +555,17 @@ int run_prefetch_cases(const std::string &root) {
     test("cache honours source byte budget", cache_honours_the_source_byte_budget);
     test("disabled cache stores nothing", disabled_cache_stores_nothing);
     test("retain_revision drops other revisions", retaining_a_revision_drops_the_others);
+    test("compiled document round-trips value and locations", compiled_document_round_trips_value_and_locations);
+    test("compiled document keeps exact numbers", compiled_document_keeps_exact_numbers);
+    test("compiled document refuses locations of several files", compiled_document_refuses_locations_of_several_files);
+    test("damaged compiled documents are rejected", damaged_compiled_documents_are_rejected);
+    test("compiled document respects the depth limit", compiled_document_respects_the_depth_limit);
+    test("evicted definition restores from its compiled form", evicted_definition_is_restored_from_its_compiled_form);
+    test("compiled tier ignores changed bytes", compiled_tier_is_not_used_for_changed_bytes);
+    test("invalid screen fails alike with a compiled tier", invalid_screen_fails_alike_with_and_without_a_compiled_form);
+    test("compiled tier honours its byte budget", compiled_tier_honours_its_byte_budget);
+    test("disabled compiled tier stores nothing", disabled_compiled_tier_stores_nothing);
+    test("retain_revision drops compiled forms", retaining_a_revision_drops_its_compiled_forms);
     test("equal bytes decode once across loads", [&] { screen_loaded_twice_with_equal_bytes_is_decoded_once(root); });
     test("prepared screen hits on navigation", [&] { prepared_screen_is_a_cache_hit_when_the_user_navigates(root); });
     test("invalid bytes are not prepared", [&] { preparing_invalid_bytes_fails_and_caches_nothing(root); });

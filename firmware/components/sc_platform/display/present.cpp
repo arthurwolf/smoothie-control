@@ -1,33 +1,15 @@
 #include "sc_platform/renderer.hpp"
 #include "sc_platform/debug.hpp"
+#include "sc_platform/frame_admission.hpp"
 #include <cmath>
-#include <esp_log.h>
 namespace smoothie_control::platform {
 Status Renderer::present(RenderFrame frame) {
     if (!surface_)
         return Status::failure("display_unavailable", "Renderer not initialized");
-    if (frame.nodes.size() > 1024)
+    // Geometry and canvas limits are admitted once where the frame is produced (frame_admission.hpp); this runs again
+    // for the same frame when its assets arrive, so it keeps only the constant-time ceiling.
+    if (frame.nodes.size() > frame_admission::node_ceiling)
         return Status::failure("resource_limit", "Render node ceiling");
-    for (const auto &n : frame.nodes) {
-        for (double v :
-             {n.bounds.x, n.bounds.y, n.bounds.width, n.bounds.height, n.clip.x, n.clip.y, n.clip.width, n.clip.height})
-            if (!std::isfinite(v) || std::abs(v) > 32767)
-                return Status::failure("render_geometry_invalid", n.id);
-        if (n.draw.size() > 4096)
-            return Status::failure("resource_limit", "Canvas draw ceiling");
-        // Canvas geometry is untrusted numbers (plugin and package content): the painter casts them to int32
-        // coordinates, so a NaN, infinity or huge value is refused here, like the canvas reference's draw_geometry.
-        for (const auto &p : n.draw) {
-            if (p.points.size() > 4096)
-                return Status::failure("resource_limit", "Canvas point ceiling");
-            for (double v : {p.x, p.y, p.width, p.height, p.radius, p.start_angle, p.end_angle, p.thickness, p.rx, p.ry})
-                if (!std::isfinite(v) || std::abs(v) > 1e7)
-                    return Status::failure("render_geometry_invalid", n.id);
-            for (const auto &point : p.points)
-                if (!std::isfinite(point.x) || !std::isfinite(point.y) || std::abs(point.x) > 1e7 || std::abs(point.y) > 1e7)
-                    return Status::failure("render_geometry_invalid", n.id);
-        }
-    }
     if (editor_ && (editor_->screen != frame.screen_instance_id || editor_->plugin != frame.plugin_session_id))
         cancel_editor();
     if (editor_) {
@@ -62,30 +44,35 @@ Status Renderer::present(RenderFrame frame) {
             if (p.kind == DrawPrimitive::Kind::image)
                 if (auto asset = assets_.find({package_revision_, p.asset}))
                     frame_assets_.push_back(std::move(asset));
-    if(frame_.screen_instance_id!=frame.screen_instance_id)
-        ESP_LOGI("sc_display","Present screen %lu: %u nodes",static_cast<unsigned long>(frame.screen_instance_id.value_or(0)),static_cast<unsigned>(frame.nodes.size()));
     const bool partial = continues_painted_frame && frame_assets_.size() == previous_asset_count;
+    // The text of both frames is needed for the bands: a run that overhangs its node must be repainted whole, and
+    // cleared where the frame being left drew it.
+    auto previous = std::move(plan_);
+    frame_ = std::move(frame);
+    plan_frame();
     std::vector<lv_area_t> dirty;
     if (partial) {
-        const double width = frame.viewport.width, height = frame.viewport.height;
-        for (const auto &r : frame.dirty_regions) {
-            // Two pixels cover the focus ring and anti-aliased edges; the repaint repaints every node under the area.
-            // Full-width bands: a text run can start left of its measured box, and a title repainted from a narrow
-            // area was observed on the device with its first letters missing. A band costs a few more pixels per
-            // flush than the exact box but can never clip a glyph run at its left or right edge.
-            const double x1 = 0, y1 = std::max(0.0, std::floor(r.y) - 2);
-            const double x2 = width, y2 = std::min(height, std::ceil(r.y + r.height) + 2);
-            if (!(r.width >= 0) || !(r.height >= 0) || x2 <= x1 || y2 <= y1)
-                continue;
-            if (x1 <= 0 && y1 <= 0 && x2 >= width && y2 >= height) {
-                dirty.clear();
-                dirty.push_back({0, 0, int32_t(width) - 1, int32_t(height) - 1});
-                break;
-            }
-            dirty.push_back({int32_t(x1), int32_t(y1), int32_t(x2) - 1, int32_t(y2) - 1});
-        }
+        // Two pixels cover the focus ring and anti-aliased edges; the repaint repaints every node under the area.
+        // CONFIG_SC_DISPLAY_FULL_WIDTH_BANDS keeps the earlier full-width bands: a title repainted from a narrow area
+        // was once observed on the device with its first letters missing, and the cause is not established.
+#ifdef CONFIG_SC_DISPLAY_FULL_WIDTH_BANDS
+        constexpr bool full_width = true;
+#else
+        constexpr bool full_width = false;
+#endif
+        std::vector<dirty_bands::Box> ink;
+        for (const auto *plans : {&previous, &plan_})
+            for (const auto &p : *plans)
+                if (!p.ink.empty())
+                    ink.push_back(p.ink);
+        for (const auto &b : dirty_bands::bands(frame_.dirty_regions, frame_.viewport.width, frame_.viewport.height, ink,
+                                                full_width))
+            dirty.push_back({b.x1, b.y1, b.x2, b.y2});
     }
-    frame_ = std::move(frame);
+    // Once per presented frame, not once per repaint strip (the diagnostics ring holds 64 entries).
+    for (const auto &n : frame_.nodes)
+        if (n.interaction.disabled_reason)
+            diagnostics_.record("disabled_node", {"disabled", *n.interaction.disabled_reason});
     debug_present();
     if (!partial)
         lv_obj_invalidate(surface_);

@@ -44,6 +44,12 @@ constexpr ButtonGesture classify_button_hold(uint64_t held_ms, bool select_butto
  *    time, so the result does not depend on when the replay happens.
  *  - The stable level changes only after the raw level has been unchanged for
  *    the debounce interval; a bounce shorter than the interval is absorbed.
+ *  - With release_at_once the change to the released level (false) settles at
+ *    the edge itself. Only a press is filtered, so contact bounce after the
+ *    release is still absorbed (a re-press needs the full interval, and a
+ *    bounce back to released equals the stable level) while the release
+ *    reaches the caller without waiting out the interval. A glitch to the
+ *    released level while held therefore ends that press.
  *  - A caller that observes times going backwards (it should not) gets zero
  *    elapsed time, never an unsigned wrap that would settle the line at once.
  */
@@ -55,7 +61,7 @@ public:
         bool settled = false;      ///< The stable level changed during this call.
     };
 
-    Observation observe(bool raw_level, uint64_t at_ms, uint32_t debounce_ms) {
+    Observation observe(bool raw_level, uint64_t at_ms, uint32_t debounce_ms, bool release_at_once = false) {
         Observation result;
         if (!seeded_) {
             raw_ = stable_ = raw_level;
@@ -70,7 +76,7 @@ public:
             result.raw_changed = true;
         }
         const uint64_t settled_for = at_ms > changed_at_ ? at_ms - changed_at_ : 0;
-        if (raw_ != stable_ && settled_for >= debounce_ms) {
+        if (raw_ != stable_ && (settled_for >= debounce_ms || (release_at_once && !raw_))) {
             stable_ = raw_;
             result.settled = true;
         }

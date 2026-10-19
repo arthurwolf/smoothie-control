@@ -1,5 +1,6 @@
 #include "sc_platform/renderer.hpp"
 #include "sc_platform/debug.hpp"
+#include <algorithm>
 #include <cmath>
 #include <driver/spi_master.h>
 #include <esp_lcd_st77916.h>
@@ -8,27 +9,55 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 namespace smoothie_control::platform {
+#ifdef CONFIG_SC_DISPLAY_PCLK_HZ
+static constexpr int lcd_pclk_hz = CONFIG_SC_DISPLAY_PCLK_HZ;
+#else
+static constexpr int lcd_pclk_hz = 40000000;
+#endif
+static constexpr unsigned min_strip_rows = 8;
+// LVGL schedules its own renders (animations) on this timer; invalidations are answered sooner by tick().
+static constexpr uint32_t refresh_fallback_ms = 16;
 static uint32_t tick_clock() {
     return static_cast<uint32_t>(now_ms());
+}
+// Probes the largest free block first: a failed heap_caps_malloc trips the global allocation-failure boundary.
+static DmaBuffer allocate_dma_if_free(size_t bytes) {
+    if (heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL) < bytes)
+        return {};
+    return allocate_dma(bytes);
 }
 Status Renderer::initialize(unsigned lines) {
     if (lvgl_owned_)
         return {"display_already_initialized", "Renderer owns the LVGL instance"};
     const auto &p = board_.profile();
-    if (!board_.ready() || !p.complete || lines < 8 || lines > 60)
+    if (!board_.ready() || !p.complete || lines < min_strip_rows || lines > 60)
         return Status::failure("display_unavailable", "Complete profile and bounded buffers required");
     lv_init();
     lvgl_owned_ = true;
     lv_tick_set_cb(tick_clock);
     lv_image_cache_resize(0, true);
-    buffer_bytes_ = size_t(p.width) * lines * 2;
-    first_ = allocate_dma(buffer_bytes_);
-    second_ = allocate_dma(buffer_bytes_);
-    if (!first_ || !second_)
-        return Status::failure("resource_limit", "Internal DMA partial buffers");
+    // `lines` is the preferred strip height: shrink it while internal DMA RAM cannot hold both buffers.
+    unsigned rows = lines;
+    for (;;) {
+        buffer_bytes_ = size_t(p.width) * rows * 2;
+        first_ = allocate_dma_if_free(buffer_bytes_);
+        second_ = first_ ? allocate_dma_if_free(buffer_bytes_) : DmaBuffer{};
+        if (second_)
+            break;
+        first_.reset();
+        if (rows == min_strip_rows)
+            return Status::failure("resource_limit", "Internal DMA partial buffers");
+        rows = std::max(min_strip_rows, rows / 2);
+    }
+    if (rows != lines)
+        ESP_LOGW("sc_display", "Partial buffers reduced from %u to %u rows: internal DMA RAM", lines, rows);
+    flush_done_ = xSemaphoreCreateBinary();
+    if (!flush_done_)
+        return Status::failure("resource_limit", "LCD completion semaphore");
     esp_lcd_panel_io_spi_config_t config = ST77916_PANEL_IO_QSPI_CONFIG(p.lcd_cs, &Renderer::transferred, this);
-    config.pclk_hz = p.id=="waveshare-original-touch-185" ? 3000000 : 40000000;
-    config.trans_queue_depth = 1;
+    config.pclk_hz = p.id=="waveshare-original-touch-185" ? 3000000 : lcd_pclk_hz;
+    // LVGL serializes strips, so the second slot is only headroom for a multi-chunk transfer.
+    config.trans_queue_depth = 2;
     auto s = idf_status(esp_lcd_new_panel_io_spi(static_cast<esp_lcd_spi_bus_handle_t>(SPI2_HOST), &config, &io_),
                         "LCD panel IO");
     if (!s.ok())
@@ -49,7 +78,7 @@ Status Renderer::initialize(unsigned lines) {
         } else return {"display_panel_unknown","LCD identity has no manufacturer-evidenced initialization"};
         s=idf_status(esp_lcd_panel_io_del(io_),"LCD identity IO release");
         if(!s.ok())return s;
-        io_=nullptr;config.pclk_hz=40000000;
+        io_=nullptr;config.pclk_hz=lcd_pclk_hz;
         s=idf_status(esp_lcd_new_panel_io_spi(static_cast<esp_lcd_spi_bus_handle_t>(SPI2_HOST),&config,&io_),"LCD drawing IO");
         if(!s.ok())return s;
     }
@@ -76,7 +105,7 @@ Status Renderer::initialize(unsigned lines) {
     lv_display_set_color_format(display_, LV_COLOR_FORMAT_RGB565);
     lv_display_set_buffers(display_, first_.get(), second_.get(), buffer_bytes_, LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(display_, &Renderer::flush);
-    // Poll completion while LVGL waits; ISR never mutates LVGL state.
+    // LVGL waits here for the previous strip. The ISR only signals; LVGL state is touched from this task alone.
     lv_display_set_flush_wait_cb(display_, [](lv_display_t *d) {
         auto *self = static_cast<Renderer *>(lv_display_get_user_data(d));
         const auto started = now_ms();
@@ -90,9 +119,11 @@ Status Renderer::initialize(unsigned lines) {
                 ESP_LOGE("sc_display", "LCD transfer completion missing after 1000 ms; retaining DMA buffer");
                 reported = true;
             }
-            vTaskDelay(1);
+            xSemaphoreTake(self->flush_done_, pdMS_TO_TICKS(100));
         }
     });
+    lv_display_add_event_cb(display_, &Renderer::refresh_request, LV_EVENT_REFR_REQUEST, this);
+    lv_timer_set_period(lv_display_get_refr_timer(display_), refresh_fallback_ms);
     surface_ = lv_obj_create(lv_display_get_screen_active(display_));
     if (!surface_)
         return {"resource_limit", "LVGL surface"};
@@ -105,8 +136,16 @@ Status Renderer::initialize(unsigned lines) {
     return board_.backlight(true);
 }
 bool Renderer::transferred(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_data_t *, void *context) {
-    static_cast<Renderer *>(context)->flushes_done_.fetch_add(1);
-    return false;
+    auto *self = static_cast<Renderer *>(context);
+    self->flushes_done_.fetch_add(1);
+    BaseType_t woken = pdFALSE;
+    xSemaphoreGiveFromISR(self->flush_done_, &woken);
+    if (auto task = self->wake_task_.load())
+        vTaskNotifyGiveFromISR(task, &woken);
+    return woken == pdTRUE;
+}
+void Renderer::refresh_request(lv_event_t *event) {
+    static_cast<Renderer *>(lv_event_get_user_data(event))->refresh_requested_ = true;
 }
 void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
     auto *self = static_cast<Renderer *>(lv_display_get_user_data(d));
@@ -123,6 +162,7 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
     // LVGL owns host-endian RGB565; this adapter alone swaps to wire order.
     debug_flush(area->x1,area->y1,area->x2,area->y2,pixels,lv_display_flush_is_last(d),self->frame_.revision);
     lv_draw_sw_rgb565_swap(pixels, count);
+    xSemaphoreTake(self->flush_done_, 0); // drop a token left by a completion that complete_flush() consumed
     self->flush_pending_.store(true);
     auto s = idf_status(esp_lcd_panel_draw_bitmap(self->panel_, area->x1, area->y1, area->x2 + 1, area->y2 + 1, pixels),
                         "LCD flush");
@@ -147,13 +187,17 @@ void Renderer::tick() {
         return;
     complete_flush();
     DebugSpan debug_draw("lvgl");
+    if (refresh_requested_) {
+        refresh_requested_ = false;
+        lv_refr_now(display_);
+    }
     lv_timer_handler();
 }
 Status Renderer::shutdown() {
     // IO deletion waits for pending panel transfers before DMA buffers are freed.
     if (io_ && flush_pending_.load()) {
         while (!flushes_done_.exchange(0))
-            vTaskDelay(1);
+            xSemaphoreTake(flush_done_, pdMS_TO_TICKS(100));
         flush_pending_.store(false);
         if (display_)
             lv_display_flush_ready(display_);
@@ -179,6 +223,10 @@ Status Renderer::shutdown() {
         if (!s.ok())
             return s;
         io_ = nullptr;
+    }
+    if (flush_done_) {
+        vSemaphoreDelete(flush_done_);
+        flush_done_ = nullptr;
     }
     first_.reset();
     second_.reset();

@@ -19,6 +19,7 @@ void* operator new[](size_t bytes){return ::operator new(bytes);}
 void operator delete[](void* memory)noexcept{::operator delete(memory);}
 void operator delete[](void* memory,size_t)noexcept{::operator delete(memory);}
 #include <smoothie_control/core.hpp>
+#include "internal.hpp"
 #include "sc_platform/builtin_demo.hpp"
 #include <deque>
 #include <iostream>
@@ -28,6 +29,19 @@ using namespace smoothie_control::platform;
 int main(){
     const auto baseline=live_bytes.load();peak_bytes.store(baseline);
     size_t inspections=0;
+    // Real authored YAML exercises the classification path under the same
+    // allocation counter as complete package admission. Syntax diagnostics and
+    // decoded-screen provenance remain covered by canonical conformance cases.
+    const auto* home=builtin_file("home.yaml");CHECK(home);
+    Bytes home_bytes(home->data,home->data+home->bytes);
+    const auto parse_baseline=live_bytes.load();size_t plain_peak=0,located_peak=0;
+    peak_bytes.store(parse_baseline);
+    {auto parsed=read_restricted_yaml(home_bytes,Limits{},"home.yaml");CHECK(parsed.ok);plain_peak=peak_bytes.load()-parse_baseline;}
+    CHECK(live_bytes.load()==parse_baseline);peak_bytes.store(parse_baseline);
+    {auto parsed=detail::read_yaml_document(home_bytes,Limits{},"home.yaml");CHECK(parsed.ok);CHECK(!parsed.value.locations.empty());located_peak=peak_bytes.load()-parse_baseline;}
+    CHECK(live_bytes.load()==parse_baseline);CHECK(plain_peak<located_peak);
+    std::cout<<"YAML classification peak "<<plain_peak<<" bytes; provenance parse peak "<<located_peak<<" bytes\n";
+    home_bytes.clear();home_bytes.shrink_to_fit();peak_bytes.store(baseline);
     {
     PackageConfig config;config.limits.max_pending_effects=64;config.limits.max_package_files=512;
     auto service=create_package_coordinator(config);CHECK(service.ok);

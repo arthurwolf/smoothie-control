@@ -1,6 +1,7 @@
 #include "composition.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include "sc_platform/debug.hpp"
+#include "sc_platform/frame_admission.hpp"
 #if CONFIG_SC_USB_COMPOSITE
 #include "sc_platform/usb_storage.hpp"
 #endif
@@ -255,17 +256,48 @@ size_t Application::effect_bytes(const Effect &value) {
     return bytes;
 }
 
+namespace {
+// The core keeps its 20 ms Tick because request timeouts and screen change triggers are evaluated on it and the
+// snapshot does not report them; an idle Tick returns before touching the model. A timer or animation frame that falls
+// due earlier gets its exact instant. The other services' ticks only check second-scale timeouts and telemetry staleness.
+constexpr uint64_t core_tick_ms = 20, deadline_tick_floor_ms = 5, housekeeping_tick_ms = 100;
+}
+uint64_t Application::core_tick_due_at() const {
+    const uint64_t cadence = last_core_tick_ + core_tick_ms;
+    // The floor keeps a deadline that is already past from spinning the scheduler.
+    if (!last_snapshot_.next_deadline_ms)
+        return cadence;
+    return std::min(cadence, std::max(*last_snapshot_.next_deadline_ms, last_core_tick_ + deadline_tick_floor_ms));
+}
+void Application::wait_for_work() {
+    const auto now = now_ms();
+    WakeDeadlines deadlines;
+    // Queued work, a flush in flight or shutdown means the next turn is the next step of that work, not a wait.
+    if (stopping_ || disposed_ || !events_.empty() || !effects_.empty() || frozen_remaining_ || incoming_.size() ||
+        !pending_storage_.empty() || renderer_.busy() || queue_failed_.load())
+        deadlines.add(now);
+    else {
+        inputs_.register_deadlines(now, deadlines);
+        deadlines.add(core_tick_due_at());
+        deadlines.add(last_tick_ + housekeeping_tick_ms);
+    }
+    // Interrupts and other tasks notify scheduler_task_ (enqueue, button/touch edges, flush completion). The cap in
+    // WakeDeadlines covers the sources polled without a wake; at least one tick lets the IDLE task run.
+    ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(deadlines.sleep_ms(now)));
+}
 bool Application::enqueue(Event e, bool terminal) {
     if (auto core = std::get_if<CoreEvent>(&e))
         if (auto input = std::get_if<CoreInput>(&core->data))
             if (!input->event.timestamp)
                 input->event.timestamp = now_ms();
-    if (xTaskGetCurrentTaskHandle() != scheduler_task_ && terminal) {
-        // Producers retain their terminal value while waiting. The scheduler
-        // keeps draining during shutdown; no callback is discarded on pressure.
-        if (incoming_.push_wait(std::move(e)))
-            return true;
-    } else if (incoming_.push(std::move(e), terminal))
+    const bool foreign_task = xTaskGetCurrentTaskHandle() != scheduler_task_;
+    // Producers retain their terminal value while waiting. The scheduler
+    // keeps draining during shutdown; no callback is discarded on pressure.
+    const bool queued = foreign_task && terminal ? incoming_.push_wait(std::move(e)) : incoming_.push(std::move(e), terminal);
+    // The scheduler may be asleep in wait_for_work(); a failed push must wake it too, to observe queue_failed_.
+    if (foreign_task && scheduler_task_)
+        xTaskNotifyGive(scheduler_task_);
+    if (queued)
         return true;
     queue_failed_.store(true);
     return false;
@@ -287,6 +319,9 @@ Status Application::initialize() try {
     if (!incoming_.ready())
         return {"resource_limit", "Application fixed mailbox allocation"};
     scheduler_task_ = xTaskGetCurrentTaskHandle();
+    // Flush completion and input interrupts wake the scheduler out of wait_for_work() instead of waiting for a poll.
+    renderer_.wake_on_flush(scheduler_task_);
+    inputs_.wake_on(scheduler_task_);
     auto settings = settings_.initialize();
     if (!settings.ok())
         diagnostic(canonical(settings), "settings");
@@ -630,6 +665,7 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
     e.now_ms = now_ms();
     const auto dispatch_started_us = esp_timer_get_time();
     auto result = runtime_->dispatch(e);
+    lifetime_dirty_ = true;
     note_content_dispatched(e, result, dispatch_started_us);
     if (input_origin && result.ok)
         attribute_reads_to_input(result.value, *input_origin);
@@ -774,7 +810,9 @@ void Application::dispatch(Event value) {
                     // LV_OS_NONE requires font creation and rendering on the same
                     // scheduler thread; the storage worker only discovers data.
                     if (e.status.ok() && !e.records.empty()) {
+                        debug_stage("sd_fonts_load");
                         const auto fonts = sd_fonts::load("/sd");
+                        debug_stage("sd_fonts_ready");
                         if (!fonts.ok()) {
                             e.status = {"content_selection_missing", fonts.message};
                             e.records.clear();
@@ -789,6 +827,7 @@ void Application::dispatch(Event value) {
                             : "SD content recovery failed.\n")+e.status.message+"\n"+kSdDataDocumentationUrl);
                         return;
                     }
+                    debug_stage("interface_recovery_begin");
                     recovery_candidates_ = std::move(e.records);
                     recover_next();
                 },
@@ -1948,6 +1987,12 @@ void Application::frame(RenderFrame next) {
         diagnostic(sc_error("stale_render", "Render owner is no longer the visible screen"), "render");
         return;
     }
+    // Admitted once here; present() runs again for this frame when its assets arrive and does not repeat the walk.
+    if (const auto refused = frame_admission::refusal(next)) {
+        debug_record("frame_failed", 0, next.revision);
+        diagnostic(sc_error(refused->code, refused->message), "render");
+        return;
+    }
     debug_record("frame_scene", next.screen_instance_id.value_or(0), next.revision);
     if (next.screen_instance_id)
         screen_trace_.presented(*next.screen_instance_id, esp_timer_get_time());
@@ -2040,8 +2085,10 @@ void Application::cancel(RequestKey request) {
             ++i;
 }
 void Application::synchronize_lifetimes() {
-    if (!runtime_)
+    // The snapshot only changes when the core dispatches an event (dispatch_core is the only mutator).
+    if (!runtime_ || !lifetime_dirty_)
         return;
+    lifetime_dirty_ = false;
     auto current = runtime_->get_snapshot();
     if (current.session_id != last_snapshot_.session_id) {
         authorization_.revoke_owner(Origin::Service::core, last_snapshot_.session_id);
@@ -2223,18 +2270,20 @@ void Application::turn() {
         // admitted can keep events_ nonempty and starve freshly read controls.
         const bool can_tick=events_.empty() && effects_.empty() &&
                             !frozen_remaining_ && incoming_.size()==0;
-        if (at - last_tick_ >= 20 && can_tick) {
-            last_tick_ = at;
-            event(CoreEvent{at, Tick{}});
-            event(MachineEvent{at, Tick{}});
-            event(PluginEvent{at, Tick{}});
-            event(PackageEvent{at, Tick{}});
-        } else if (last_snapshot_.next_deadline_ms && at >= *last_snapshot_.next_deadline_ms &&
-                   at - last_core_tick_ >= 5 && can_tick) {
-            // The 20 ms cadence would round a 50 ms animation frame up to 60 ms; the core reports the exact instant its
-            // next frame (or timer) is due, so wake it then. The 5 ms floor keeps a stuck deadline from spinning.
-            last_core_tick_ = at;
-            event(CoreEvent{at, Tick{}});
+        const bool core_tick_due = at >= core_tick_due_at();
+        const bool housekeeping_due = at - last_tick_ >= housekeeping_tick_ms;
+        if (can_tick && (core_tick_due || housekeeping_due)) {
+            // Event order matches the old fixed cadence: core, machine, plugin, package.
+            if (core_tick_due) {
+                last_core_tick_ = at;
+                event(CoreEvent{at, Tick{}});
+            }
+            if (housekeeping_due) {
+                last_tick_ = at;
+                event(MachineEvent{at, Tick{}});
+                event(PluginEvent{at, Tick{}});
+                event(PackageEvent{at, Tick{}});
+            }
         }
         start_pump();
     }

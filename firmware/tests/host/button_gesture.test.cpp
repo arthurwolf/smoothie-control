@@ -66,6 +66,29 @@ void debouncer_absorbs_bounces_and_settles_at_the_interval() {
     CHECK(!bouncy.stable());
 }
 
+void immediate_release_settles_at_the_edge_and_absorbs_the_bounce_after_it() {
+    ButtonDebouncer line;
+    line.observe(false, 0, 25, true);
+    CHECK(!line.observe(true, 100, 25, true).settled);  // a press still needs the full interval
+    CHECK(line.observe(true, 125, 25, true).settled && line.stable());
+    const auto release = line.observe(false, 400, 25, true);
+    CHECK(release.raw_changed && release.settled && !line.stable() && line.changed_at() == 400);
+    // Contact bounce after the release is a press that never lasts the interval.
+    CHECK(line.observe(true, 403, 25, true).raw_changed);
+    CHECK(!line.observe(true, 420, 25, true).settled);
+    CHECK(!line.observe(false, 424, 25, true).settled && !line.stable());
+    // A real second press needs the full interval again.
+    line.observe(true, 600, 25, true);
+    CHECK(!line.observe(true, 624, 25, true).settled);
+    CHECK(line.observe(true, 625, 25, true).settled && line.changed_at() == 600);
+
+    // Without the flag a release waits for the interval as before.
+    ButtonDebouncer slow;
+    slow.observe(true, 0, 25);
+    CHECK(!slow.observe(false, 100, 25).settled);
+    CHECK(slow.observe(false, 125, 25).settled && slow.changed_at() == 100);
+}
+
 void debouncer_result_does_not_depend_on_observation_cadence() {
     // The same timestamped edges, observed with and without extra samples in
     // between, settle at the same press edge. This is what keeps a late poll
@@ -153,6 +176,7 @@ int main() {
     hold_thresholds_match_the_documented_gestures();
     debouncer_seeds_without_reporting_a_press();
     debouncer_absorbs_bounces_and_settles_at_the_interval();
+    immediate_release_settles_at_the_edge_and_absorbs_the_bounce_after_it();
     debouncer_result_does_not_depend_on_observation_cadence();
     debouncer_never_wraps_when_time_goes_backwards();
     edge_capture_keeps_order_and_edge_times();

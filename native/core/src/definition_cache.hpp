@@ -19,6 +19,8 @@
 //   * The cache is a pure memo: a rolled-back transaction may leave entries
 //     behind, which only costs memory until eviction. It is never rolled back
 //     with the model and never observable through behaviour.
+//   * The compiled tier (compiled_document.hpp) follows the same key and the same fixed Limits and
+//     registry. It holds parsed documents only, so validation always runs again on what it restores.
 #include <smoothie_control/core.hpp>
 #include <list>
 #include <map>
@@ -50,6 +52,15 @@ class DefinitionCache {
     /** Stores `definition` and evicts least recently used entries until the budgets hold. Oversized documents are not stored. */
     void insert(DefinitionKey key, std::shared_ptr<const ScreenDefinition> definition, std::size_t source_bytes);
 
+    /** Compact parsed form of the document under `key`, promoted to most recently used; null when absent. Valid until the next call. */
+    const Bytes *find_compiled(const DefinitionKey &key);
+
+    /** Keeps `compiled` for `key`, evicting least recently used forms until the budget holds. Oversized forms are not stored. */
+    void insert_compiled(DefinitionKey key, Bytes compiled);
+
+    /** Forgets the compact form of `key`, for example because it did not decode. */
+    void drop_compiled(const DefinitionKey &key);
+
     /** Drops every entry that belongs to another package revision. */
     void retain_revision(const std::string &package_revision);
 
@@ -63,13 +74,23 @@ class DefinitionCache {
         std::list<DefinitionKey>::iterator position;
     };
 
+    struct CompiledEntry {
+        Bytes bytes;
+        std::list<DefinitionKey>::iterator position;
+    };
+
     bool enabled() const { return limits_.max_entries > 0 && limits_.max_source_bytes > 0; }
+    bool compiled_enabled() const { return enabled() && limits_.max_compiled_bytes > 0; }
     void evict_oldest();
+    void evict_oldest_compiled();
 
     DefinitionCacheLimits limits_;
     std::map<DefinitionKey, Entry> entries_;
     std::list<DefinitionKey> recency_; // front = most recently used
     std::size_t source_bytes_ = 0;
+    std::map<DefinitionKey, CompiledEntry> compiled_;
+    std::list<DefinitionKey> compiled_recency_; // front = most recently used
+    std::size_t compiled_bytes_ = 0;
     DefinitionCacheStats stats_;
 };
 

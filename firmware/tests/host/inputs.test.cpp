@@ -312,4 +312,39 @@ void console_buttons_use_real_gestures_without_gpio_changes(){
     CHECK(input_double::levels[0]==1&&input_double::levels[6]==1);
     CHECK(input.shutdown().ok());
 }
-int main(){console_buttons_use_real_gestures_without_gpio_changes();short_click_survives_slow_ui_poll();gesture_classification_is_independent_of_poll_cadence();short_tap_inside_one_stalled_poll_is_not_lost();button_held_at_boot_needs_a_release_before_it_navigates();poll_reports_how_many_events_the_sink_accepted();touch_read_failures_back_off_instead_of_blocking_every_turn();touch_initialization_protocol_and_failures();onboard_power_key_navigation();onboard_navigation_tap_hold_and_session_fences();touch_release_session_cancel_and_backpressure();buttons_debounce_repeat_and_owner_fences();encoder_full_detents_and_impossible_transition();joystick_neutral_rearm_deadzone_and_adc2_gate();two_button_chord_is_back_and_single_taps_stay_next_and_click();derived_control_scheme_follows_attached_hardware();encoder_rotation_and_push_are_focus_and_activate_in_the_encoder_scheme();directional_buttons_and_stick_are_focus_move_in_the_cross_scheme();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_inputs\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+void release_is_dispatched_at_the_edge_and_the_bounce_after_it_is_absorbed(){
+    Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;Inputs input(board,[&](auto e){events.push_back(e);return true;});
+    ButtonConfig config;config.gpio=12;input_double::levels[12]=1;CHECK(input.add_button(config).ok());input.set_session(1);poll(input,0);
+    input_double::levels[12]=0;poll(input,100);CHECK(events.empty()); // a press still waits out the debounce interval
+    poll(input,125);CHECK(events.size()==2&&events.back().kind==InputEvent::Kind::activate);
+    input_double::levels[12]=1;poll(input,130);CHECK(events.size()==3&&events.back().kind==InputEvent::Kind::key&&!events.back().pressed&&events.back().timestamp==130);
+    input_double::levels[12]=0;poll(input,133);input_double::levels[12]=1;poll(input,136);poll(input,200);CHECK(events.size()==3); // contact bounce after the release
+    input_double::levels[12]=0;poll(input,300);poll(input,324);CHECK(events.size()==3);poll(input,325);CHECK(events.size()==5);
+    CHECK(input.shutdown().ok());
+    ButtonConfig slow;slow.gpio=12;slow.immediate_release=false;events.clear();input_double::levels[12]=0;CHECK(input.add_button(slow).ok());input.set_session(1);poll(input,1000);
+    input_double::levels[12]=1;poll(input,1100);CHECK(events.empty());poll(input,1125);CHECK(events.size()==1&&!events.back().pressed); // the old behaviour stays selectable
+    CHECK(input.shutdown().ok());
+}
+void touch_interrupt_gates_idle_reads_only_after_it_proves_itself(){
+    Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;
+    Inputs input(board,[&](auto e){events.push_back(e);return true;});CHECK(input.initialize_touch().ok());input.set_session(1);
+    CHECK(input_double::handlers[4]!=nullptr);
+    touch(0,0,0);poll(input,10);auto reads=input_double::touch_reads;poll(input,20);poll(input,30);CHECK(input_double::touch_reads==reads+2); // not trusted yet: normal 10 ms rate
+    // A contact that never raised the interrupt keeps the line untrusted.
+    touch(1,180,180);poll(input,40);touch(0,0,0);poll(input,50);reads=input_double::touch_reads;poll(input,60);poll(input,70);CHECK(input_double::touch_reads==reads+2);
+    // A contact that did raise it earns trust: the idle controller is then read only on an edge or the 100 ms safety net.
+    touch(1,180,180);input_double::edge(4,0);poll(input,80);touch(0,0,0);poll(input,90);reads=input_double::touch_reads;
+    poll(input,100);poll(input,110);CHECK(input_double::touch_reads==reads);
+    WakeDeadlines deadlines;input.register_deadlines(100,deadlines);CHECK(deadlines.earliest()==190);
+    poll(input,190);CHECK(input_double::touch_reads==reads+1);
+    touch(1,180,180);input_double::edge(4,0);poll(input,195);CHECK(input_double::touch_reads==reads+2); // an edge makes the read due at once
+    touch(0,0,0);poll(input,205);CHECK(input_double::touch_reads==reads+3); // contact down reads at the normal rate
+    // The next contact raises no edge: the safety read still finds it, and the line loses its trust.
+    touch(1,180,180);poll(input,210);CHECK(input_double::touch_reads==reads+3);poll(input,305);CHECK(input_double::touch_reads==reads+4);
+    touch(0,0,0);poll(input,315);reads=input_double::touch_reads;poll(input,325);poll(input,335);CHECK(input_double::touch_reads==reads+2);
+    // Read failures always fall back to polling, whatever the trust.
+    touch(1,180,180);input_double::edge(4,0);poll(input,345);touch(0,0,0);poll(input,355);
+    input_double::touch_error=ESP_FAIL;poll(input,455);input_double::touch_error=ESP_OK;reads=input_double::touch_reads;poll(input,465);CHECK(input_double::touch_reads==reads+1); // the retry is not held back by the idle gate
+    CHECK(input.shutdown().ok());CHECK(input_double::handlers[4]==nullptr);
+}
+int main(){console_buttons_use_real_gestures_without_gpio_changes();short_click_survives_slow_ui_poll();gesture_classification_is_independent_of_poll_cadence();short_tap_inside_one_stalled_poll_is_not_lost();button_held_at_boot_needs_a_release_before_it_navigates();poll_reports_how_many_events_the_sink_accepted();touch_read_failures_back_off_instead_of_blocking_every_turn();release_is_dispatched_at_the_edge_and_the_bounce_after_it_is_absorbed();touch_interrupt_gates_idle_reads_only_after_it_proves_itself();touch_initialization_protocol_and_failures();onboard_power_key_navigation();onboard_navigation_tap_hold_and_session_fences();touch_release_session_cancel_and_backpressure();buttons_debounce_repeat_and_owner_fences();encoder_full_detents_and_impossible_transition();joystick_neutral_rearm_deadzone_and_adc2_gate();two_button_chord_is_back_and_single_taps_stay_next_and_click();derived_control_scheme_follows_attached_hardware();encoder_rotation_and_push_are_focus_and_activate_in_the_encoder_scheme();directional_buttons_and_stick_are_focus_move_in_the_cross_scheme();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_inputs\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

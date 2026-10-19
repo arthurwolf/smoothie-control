@@ -1,4 +1,5 @@
-// Qualification of the retained scene (src/scene_cache.hpp).
+// Qualification of the retained scene (src/scene_cache.hpp) and of the text-measurement memo
+// (src/text_memo.hpp).
 //
 // The retained scene is a native-only optimization: a frame whose geometry cannot have changed
 // (focus move, press, release, animation tick, back navigation) is produced from the previous
@@ -11,10 +12,12 @@
 //      (a full rebuild on every frame, the reference). Every effect they emit must be equal,
 //      field by field, including damage rectangles and diagnostics.
 #include "scene_cache.hpp"
+#include "text_memo.hpp"
 #include <algorithm>
 #include <fstream>
 #include <functional>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <stdexcept>
 
@@ -60,7 +63,10 @@ const RenderNode *find_node(const RenderFrame &frame, const std::string &id) {
 }
 
 struct Port final : MeasurementPort {
+    std::size_t text_requests = 0;  // what the memo did not answer
+
     Result<TextMetrics> measure_text(const TextMeasureRequest &request) override {
+        ++text_requests;
         TextMetrics metrics;
         metrics.width = double(request.text.size() * 8);
         metrics.height = 16;
@@ -173,16 +179,25 @@ ThemeTokens load_theme(const std::string &root, const std::string &file) {
 // Host: one runtime, its clock, and the content library that answers its reads
 // ---------------------------------------------------------------------------------------------
 
-/** Selects the cache for the duration of one dispatch and restores the previous setting. */
+/**
+ * Selects the caches (retained scene and text-measurement memo) for the duration of one dispatch
+ * and restores the previous settings. The reference runtime has both off.
+ */
 class CacheSwitch {
   public:
-    explicit CacheSwitch(bool enabled) : previous_(scene_cache_enabled) { scene_cache_enabled = enabled; }
-    ~CacheSwitch() { scene_cache_enabled = previous_; }
+    explicit CacheSwitch(bool enabled) : previous_scene_(scene_cache_enabled), previous_memo_(text_memo_enabled) {
+        scene_cache_enabled = enabled;
+        text_memo_enabled = enabled;
+    }
+    ~CacheSwitch() {
+        scene_cache_enabled = previous_scene_;
+        text_memo_enabled = previous_memo_;
+    }
     CacheSwitch(const CacheSwitch &) = delete;
     CacheSwitch &operator=(const CacheSwitch &) = delete;
 
   private:
-    bool previous_;
+    bool previous_scene_, previous_memo_;
 };
 
 class Host {
@@ -259,6 +274,16 @@ class Host {
     const RenderFrame *frame() const { return last_frame_ ? &*last_frame_ : nullptr; }
     Runtime &runtime() { return *runtime_; }
     std::uint64_t now() const { return now_; }
+    std::size_t text_requests() const { return port_.text_requests; }
+
+    /** Decodes `path` ahead of time as the prefetcher does. Returns whether the runtime accepted it. */
+    bool prefetch_screen(const std::string &path) {
+        const auto content = library_.find(path);
+        check(content != library_.end(), "unexpected prefetch of " + path);
+        return runtime_->prepare_screen(path, encode(content->second)).ok;
+    }
+    /** Lays out a decoded screen ahead of time (ScreenPreparation::prepare_scene). */
+    Result<void> prefetch_layout(const std::string &path) { return runtime_->prepare_scene(path); }
 
   private:
     template <class Event> Effects dispatch(Event event, std::uint64_t elapsed_ms) {
@@ -460,7 +485,26 @@ class Twin {
         compare("pointer_up " + node_id, cached_.pointer(InputEvent::Kind::pointer_up, x, y),
                 reference_.pointer(InputEvent::Kind::pointer_up, x, y));
     }
+    /**
+     * Moves focus with the same keys on both runtimes until the cached one shows it on `node_id`.
+     * Returns false when it is unreachable: on a very small viewport the flex column shrinks the
+     * unprotected buttons away, so only the nodes with `shrink: 0` can take focus.
+     */
+    bool try_focus(const std::string &node_id) {
+        for (int step = 0; step < 12 && cached_.frame()->focus_id != std::optional<std::string>(node_id); ++step)
+            key(InputEvent::Kind::focus_next, "focus_next towards " + node_id);
+        return cached_.frame()->focus_id == std::optional<std::string>(node_id);
+    }
+    void focus(const std::string &node_id) {
+        check(try_focus(node_id), scenario_.name + ": could not focus '" + node_id + "'");
+    }
     void change_theme(const std::string &file) { send("theme " + file, ThemeChanged{load_theme(root_, file)}); }
+    /** Both runtimes decode `path` ahead; only the cached one also lays it out, the reference never adopts a scene. */
+    void prefetch(const std::string &path) {
+        check(cached_.prefetch_screen(path) && reference_.prefetch_screen(path), "a screen could not be decoded ahead");
+        const auto laid_out = cached_.prefetch_layout(path);
+        check(laid_out.ok, "a decoded screen could not be laid out ahead: " + laid_out.error.message);
+    }
 
     Host &cached() { return cached_; }
     const Scenario &scenario() const { return scenario_; }
@@ -502,6 +546,8 @@ class PassCounter {
     std::uint64_t layout_passes() const { return scene_statistics.geometry_builds - start_.geometry_builds; }
     std::uint64_t restamps() const { return scene_statistics.restamps - start_.restamps; }
     std::uint64_t draw_reevaluations() const { return scene_statistics.draw_reevaluations - start_.draw_reevaluations; }
+    std::uint64_t prelaid_scenes() const { return scene_statistics.prelaid_scenes - start_.prelaid_scenes; }
+    std::uint64_t prelaid_adoptions() const { return scene_statistics.prelaid_adoptions - start_.prelaid_adoptions; }
 
   private:
     SceneStatistics start_;
@@ -734,6 +780,254 @@ int run_scene_cache_cases(const std::string &root) {
         for (int step = 0; step < 30; ++step) {
             twin.key(step % 3 == 2 ? InputEvent::Kind::activate : InputEvent::Kind::focus_next, "focus or activate");
             twin.send("tick", Tick{}, 400);
+        }
+    });
+
+    // ---- text-measurement memo (src/text_memo.hpp) ----
+
+    test("the memo answers a repeated request without asking the port", [&] {
+        Port port;
+        TextMeasureMemo memo;
+        ThemeTokens theme;
+        theme.text["body"] = TextToken{16, 400, 1.25};
+        const TextMeasureRequest request{"Hello", "body", 120, "theme", 1, std::nullopt, std::nullopt};
+        const auto first = require(memo.measure(port, request, theme));
+        const auto second = require(memo.measure(port, request, theme));
+        check(port.text_requests == 1, "the repeated request reached the port");
+        check(first.width == second.width && first.height == second.height && first.baseline == second.baseline,
+              "the memoized metrics differ from the measured ones");
+    });
+
+    test("every part of the key keeps its own answer", [&] {
+        Port port;
+        TextMeasureMemo memo;
+        ThemeTokens theme;
+        theme.text["body"] = TextToken{16, 400, 1.25};
+        theme.text["title"] = TextToken{24, 700, 1.1};
+        const TextMeasureRequest base{"Hello", "body", 120, "theme", 1, std::nullopt, std::nullopt};
+        std::vector<TextMeasureRequest> variants(8, base);
+        variants[1].text = "Hullo";
+        variants[2].text_role = "title";
+        variants[3].max_width = 121;
+        variants[4].generation = 2;
+        variants[5].wrap = "word";
+        variants[6].max_lines = 2;
+        variants[7].theme_id = "other";
+        for (const auto &request : variants)
+            require(memo.measure(port, request, theme));
+        check(port.text_requests == variants.size(), "two requests that differ in one field shared an answer");
+        for (const auto &request : variants)
+            require(memo.measure(port, request, theme));
+        check(port.text_requests == variants.size(), "a repeated variant reached the port");
+        // The host keeps its own copy of the theme under the id: a replaced token must not reuse an old answer.
+        theme.text["body"] = TextToken{20, 400, 1.25};
+        require(memo.measure(port, base, theme));
+        check(port.text_requests == variants.size() + 1, "a changed text token reused an old answer");
+        theme.text["body"] = TextToken{20, 400, 1.5};
+        require(memo.measure(port, base, theme));
+        theme.text.erase("body");
+        require(memo.measure(port, base, theme));
+        check(port.text_requests == variants.size() + 3, "a changed line height or a missing token reused an old answer");
+    });
+
+    test("the memo never remembers a failure and bypasses long text", [&] {
+        struct Failing final : MeasurementPort {
+            std::size_t calls = 0;
+            Result<TextMetrics> measure_text(const TextMeasureRequest &) override {
+                ++calls;
+                return Result<TextMetrics>::failure(sc_error("resource_limit", "Text measurement bound"));
+            }
+            Result<AssetMetrics> measure_asset(const AssetReference &) override { return Result<AssetMetrics>::success({32, 32}); }
+        } failing;
+        TextMeasureMemo memo;
+        const ThemeTokens theme{};
+        const TextMeasureRequest request{"Hello", "body", 120, "theme", 1, std::nullopt, std::nullopt};
+        check(!memo.measure(failing, request, theme).ok && !memo.measure(failing, request, theme).ok, "a failing port reported success");
+        check(failing.calls == 2 && memo.size() == 0, "a failure was remembered");
+        Port port;
+        TextMeasureRequest long_text = request;
+        long_text.text.assign(TextMeasureMemo::max_text_bytes + 1, 'x');
+        require(memo.measure(port, long_text, theme));
+        require(memo.measure(port, long_text, theme));
+        check(port.text_requests == 2 && memo.size() == 0, "long text was remembered");
+        TextMeasureRequest unbounded = request;
+        unbounded.max_width = std::numeric_limits<double>::quiet_NaN();
+        require(memo.measure(port, unbounded, theme));
+        check(memo.size() == 0, "a request with no finite width was remembered");
+    });
+
+    test("the memo is bounded and forgets its oldest answer first", [&] {
+        Port port;
+        TextMeasureMemo memo;
+        const ThemeTokens theme{};
+        auto request = [](std::size_t index) {
+            return TextMeasureRequest{"text " + std::to_string(index), "body", 120, "theme", 1, std::nullopt, std::nullopt};
+        };
+        for (std::size_t index = 0; index < TextMeasureMemo::capacity + 10; ++index)
+            require(memo.measure(port, request(index), theme));
+        check(memo.size() == TextMeasureMemo::capacity, "the memo outgrew its capacity");
+        const std::size_t before = port.text_requests;
+        require(memo.measure(port, request(TextMeasureMemo::capacity + 9), theme));
+        check(port.text_requests == before, "the newest answer was evicted");
+        require(memo.measure(port, request(0), theme));
+        check(port.text_requests == before + 1, "the oldest answer survived a full memo");
+        memo.clear();
+        check(memo.size() == 0, "clear left answers behind");
+    });
+
+    test("a disabled memo sends every request to the port", [&] {
+        Port port;
+        TextMeasureMemo memo;
+        const ThemeTokens theme{};
+        const TextMeasureRequest request{"Hello", "body", 120, "theme", 1, std::nullopt, std::nullopt};
+        const bool previous = text_memo_enabled;
+        text_memo_enabled = false;
+        require(memo.measure(port, request, theme));
+        require(memo.measure(port, request, theme));
+        text_memo_enabled = previous;
+        check(port.text_requests == 2 && memo.size() == 0, "the disabled memo kept an answer");
+    });
+
+    test("a rebuilt scene reuses measurements until the host measures differently", [&] {
+        auto host = cached_host(first_scenario());
+        host->start("dashboard.yaml");
+        const std::size_t after_start = host->text_requests();
+        check(after_start > 0, "the first layout measured nothing");
+        host->press_key(InputEvent::Kind::focus_next);
+        const PassCounter counter;
+        host->press_key(InputEvent::Kind::activate);  // second: count 1 -> 3 changes only the readout text
+        check(counter.layout_passes() == 1, "a state change did not rebuild the layout");
+        check(host->text_requests() - after_start <= 2, "a rebuilt layout asked the port for texts it had already measured");
+        const std::size_t before_generation = host->text_requests();
+        host->send(MeasurementsChanged{2});
+        check(host->text_requests() > before_generation, "a new measurement generation reused old measurements");
+        const std::size_t after_generation = host->text_requests();
+        host->send(ThemeChanged{load_theme(root, "material-dark.yaml")});
+        check(host->text_requests() > after_generation, "a new theme reused old measurements");
+    });
+
+    // A navigation from the dashboard to `other.yaml`: focus 'open', then activate.
+    auto focus_open = [](Host &host) {
+        for (int step = 0; step < 8 && host.frame()->focus_id != std::optional<std::string>("open"); ++step)
+            host.press_key(InputEvent::Kind::focus_next);
+        check(host.frame()->focus_id == std::optional<std::string>("open"), "could not focus 'open'");
+    };
+
+    test("a neighbour laid out ahead opens without a layout pass", [&] {
+        auto host = cached_host(first_scenario());
+        host->start("dashboard.yaml");
+        focus_open(*host);
+        check(host->prefetch_screen("other.yaml"), "other.yaml could not be decoded ahead");
+        const PassCounter counter;
+        check(host->prefetch_layout("other.yaml").ok, "other.yaml could not be laid out ahead");
+        check(counter.prelaid_scenes() == 1 && counter.layout_passes() == 1, "preparing the scene did not lay it out once");
+        const PassCounter opening;
+        const auto opened = host->press_key(InputEvent::Kind::activate);
+        check(host->runtime().get_snapshot().stack_depth == 2, "navigation did not push 'other'");
+        check(opening.layout_passes() == 0, passes_message(opening, "opening a prelaid screen"));
+        check(opening.prelaid_adoptions() == 1, "the prelaid scene was not adopted");
+        check(find_node(rendered(opened), "title") != nullptr, "the opened frame does not show the screen");
+        // The adopted scene is the screen's retained scene from now on.
+        const PassCounter after;
+        host->press_key(InputEvent::Kind::focus_next);
+        check(after.layout_passes() == 0 && after.prelaid_adoptions() == 0, "a later input did not reuse the adopted scene");
+    });
+
+    test("a screen that cannot be laid out ahead is a no-op or a refusal", [&] {
+        auto host = cached_host(first_scenario());
+        host->start("dashboard.yaml");
+        check(!host->prefetch_layout("other.yaml").ok, "a screen that was never decoded was laid out");
+        check(host->prefetch_screen("clock.yaml"), "clock.yaml could not be decoded ahead");
+        const PassCounter counter;
+        check(host->prefetch_layout("clock.yaml").ok, "a clock-reading screen must be a successful no-op");
+        check(counter.prelaid_scenes() == 0 && counter.layout_passes() == 0, "a clock-reading screen was laid out ahead");
+    });
+
+    test("a scene laid out ahead is dropped when the layout inputs change", [&] {
+        auto stale = [&](const std::string &what, const std::function<void(Host &)> &change) {
+            auto host = cached_host(first_scenario());
+            host->start("dashboard.yaml");
+            focus_open(*host);
+            check(host->prefetch_screen("other.yaml") && host->prefetch_layout("other.yaml").ok, what + ": could not prepare");
+            change(*host);
+            focus_open(*host);
+            const PassCounter counter;
+            host->press_key(InputEvent::Kind::activate);
+            check(counter.prelaid_adoptions() == 0, what + ": a stale scene was adopted");
+            check(counter.layout_passes() == 1, what + ": the screen was not laid out when opened");
+        };
+        stale("font generation", [](Host &host) { host.send(MeasurementsChanged{2}); });
+        stale("theme", [&](Host &host) { host.send(ThemeChanged{load_theme(root, "material-dark.yaml")}); });
+        stale("machine snapshot", [](Host &host) {
+            MachineSnapshot machine;
+            machine.session_id = 1;
+            machine.connection_state = MachineSnapshot::ConnectionState::connected;
+            machine.timestamp = 1;
+            host.send(CoreMachineSnapshot{machine});
+        });
+        stale("viewport", [](Host &host) {
+            Viewport viewport = first_scenario().viewport;
+            viewport.width -= 10;
+            viewport.height -= 10;
+            host.send(ViewportChanged{viewport});
+        });
+    });
+
+    test("preparing a screen again replaces its scene and an adopted scene is consumed", [&] {
+        auto host = cached_host(first_scenario());
+        host->start("dashboard.yaml");
+        focus_open(*host);
+        check(host->prefetch_screen("other.yaml") && host->prefetch_layout("other.yaml").ok, "could not prepare other.yaml");
+        const PassCounter counter;
+        check(host->prefetch_layout("other.yaml").ok, "preparing the same screen again failed");
+        check(counter.prelaid_scenes() == 1, "a second preparation did not replace the first");
+        host->press_key(InputEvent::Kind::activate);  // adopts it
+        check(counter.prelaid_adoptions() == 1, "the replacement was not adopted");
+        host->press_key(InputEvent::Kind::focus_next);
+        host->press_key(InputEvent::Kind::activate);  // 'home' replaces 'other' with the dashboard
+        host->press_key(InputEvent::Kind::back);
+        check(counter.prelaid_adoptions() == 1, "a consumed scene was adopted a second time");
+    });
+
+    test("at most four screens stay laid out ahead", [&] {
+        constexpr int screens = int(PrelaidScenes::capacity) + 1;
+        Library extended = library;
+        for (int index = 0; index < screens; ++index) {
+            std::string text = one_line(other_screen);
+            const std::string id = "\"id\":\"other\"";
+            text.replace(text.find(id), id.size(), "\"id\":\"extra" + std::to_string(index) + "\"");
+            extended["extra" + std::to_string(index) + ".yaml"] = text;
+        }
+        Host host(root, first_scenario(), extended, true);
+        host.start("dashboard.yaml");
+        for (int index = 0; index < screens; ++index) {
+            const std::string path = "extra" + std::to_string(index) + ".yaml";
+            check(host.prefetch_screen(path) && host.prefetch_layout(path).ok, "could not prepare " + path);
+        }
+        // The oldest was forgotten to make room, so it is the only one that needs a layout pass.
+        for (int index = 0; index < screens; ++index) {
+            const PassCounter counter;
+            host.send(CoreNavigate{"extra" + std::to_string(index) + ".yaml"});
+            const bool evicted = index == 0;
+            check(counter.layout_passes() == (evicted ? 1u : 0u) && counter.prelaid_adoptions() == (evicted ? 0u : 1u),
+                  "extra" + std::to_string(index) + ".yaml: expected " + (evicted ? "a full layout" : "an adopted scene") +
+                      ", saw " + std::to_string(counter.layout_passes()) + " layout passes");
+        }
+    });
+
+    test("opening a screen laid out ahead gives the output of a full build", [&] {
+        for (const Scenario &scenario : scenarios()) {
+            Twin twin(root, scenario, library);
+            twin.start("dashboard.yaml");
+            twin.prefetch("other.yaml");
+            if (twin.try_focus("open"))
+                twin.key(InputEvent::Kind::activate, "activate (navigate to the prelaid other)");
+            else
+                twin.send("navigate to the prelaid other", CoreNavigate{"other.yaml"});
+            twin.key(InputEvent::Kind::focus_next, "focus_next on other");
+            twin.key(InputEvent::Kind::back, "back");
+            twin.key(InputEvent::Kind::activate, "activate again (no prelaid scene left)");
+            twin.send("tick", Tick{}, 55);
         }
     });
 

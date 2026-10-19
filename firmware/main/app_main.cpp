@@ -25,12 +25,12 @@ extern "C" void app_main(){
             if(!application.services_initialized())application.shutdown();
             bool first_turn=true;
             for(;;){
-                try{if(application.shutdown_requested()||AllocationBoundary::is_failed()){if(AllocationBoundary::is_failed())AllocationBoundary::failed();application.shutdown();}else application.turn();}
+                try{if(application.shutdown_requested()||AllocationBoundary::is_failed()){if(AllocationBoundary::is_failed()){AllocationBoundary::failed();debug_stage("scheduler_allocation_failed");}application.shutdown();}else application.turn();}
                 catch(const std::bad_alloc&){
-                    const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();ESP_LOGE("sc_memory","resource_limit: scheduler allocation; retiring services");if(exhausted)retain_faulted_owners();}
-                catch(const std::length_error&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();ESP_LOGE("sc_memory","resource_limit: scheduler container bound; retiring services");if(exhausted)retain_faulted_owners();}
-                if(first_turn){first_turn=false;ESP_LOGI("sc_boot","First scheduler turn; main stack free minimum: %u bytes",unsigned(uxTaskGetStackHighWaterMark(nullptr)));}
-                vTaskDelay(pdMS_TO_TICKS(2));
+                    const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();debug_stage("scheduler_exception");ESP_LOGE("sc_memory","resource_limit: scheduler allocation; retiring services");if(exhausted)retain_faulted_owners();}
+                catch(const std::length_error&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();debug_stage("scheduler_exception");ESP_LOGE("sc_memory","resource_limit: scheduler container bound; retiring services");if(exhausted)retain_faulted_owners();}
+                if(first_turn){first_turn=false;ESP_LOGI("sc_boot","First scheduler turn on core %d; main stack free minimum: %u bytes",int(xPortGetCoreID()),unsigned(uxTaskGetStackHighWaterMark(nullptr)));}
+                application.wait_for_work();
             }
         }catch(const std::bad_alloc&){AllocationBoundary::failed();ESP_LOGE("sc_boot","resource_limit: startup allocation");}
          catch(const std::length_error&){AllocationBoundary::failed();ESP_LOGE("sc_boot","resource_limit: startup container bound");}

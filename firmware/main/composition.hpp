@@ -90,6 +90,8 @@ class Application {
     uint32_t input_generation_=0;
     size_t frozen_remaining_=0;
     uint64_t turns_=0,measure_generation_=0,last_tick_=0,last_core_tick_=0,cleanup_retry_at_=0;
+    // Set whenever the core ran an event; lifetimes only change then, so synchronize_lifetimes() skips idle turns.
+    bool lifetime_dirty_=true;
     uint64_t last_input_poll_=0,last_input_health_=0,max_input_poll_gap_=0;
     uint64_t max_event_us_=0,max_effect_us_=0,max_lifetime_us_=0,max_input_us_=0,max_render_us_=0;
     ControlScheme control_scheme_=ControlScheme::none;
@@ -154,6 +156,7 @@ class Application {
     Result<ThemeTokens> package_theme(const std::string&,const PackageManifest&,const std::shared_ptr<Operation>&);
     void activated(const ActivationCompleted&);
     void synchronize_lifetimes();
+    uint64_t core_tick_due_at() const;
     void cancel(RequestKey);
     void start_pump();
     bool storage_work(std::shared_ptr<Operation>,std::function<void()>,std::function<void()> allocation_failure={});
@@ -190,6 +193,8 @@ public:
     ~Application();
     Status initialize();
     void turn();
+    /** Sleeps until a task or interrupt notifies the scheduler, or until the next input, tick or deadline is due. */
+    void wait_for_work();
     void shutdown();
     // Host administration API, never reachable from guest ABI or screen actions.
     Status begin_content_import(RequestKey,std::string revision,uint64_t bytes,std::string source,bool authorized,AdminSink);

@@ -2,6 +2,7 @@
 #include "definition_cache.hpp"
 #include "navigation_graph.hpp"
 #include "scene_cache.hpp"
+#include "text_memo.hpp"
 #include <type_traits>
 namespace smoothie_control::detail {
 namespace {
@@ -48,16 +49,26 @@ bool idle_tick(const Model& model,const RuntimeConfig& config){
  for(const auto& variant:screen.definition->variants)if(has_change_triggers(variant.root))return false;
  return true;
 }
+/** The theme tokens `screen` draws with: the base theme, then the package themes its definition names. */
+std::shared_ptr<const ThemeTokens> resolved_theme_of(const RuntimeConfig& config,const ScreenSession& screen){
+ ThemeResolutionConfig theme_config;theme_config.base=config.theme;theme_config.limits=config.limits;theme_config.parents=screen.theme_chain;
+ if(screen.definition->theme){auto t=screen.theme_chain.find(*screen.definition->theme);if(t!=screen.theme_chain.end())theme_config.package_theme=t->second;}
+ return std::make_shared<const ThemeTokens>(resolve_theme(theme_config).tokens);
+}
 class Transaction {
  Model& m_;const RuntimeConfig& config_;RuntimeConfig* writable_config_;std::uint64_t now_;std::size_t actions_=0;bool transitioning_=false;std::optional<U32> action_plugin_scope_;
  /** Optional decoded-screen memo and dispatch tracer; owned by the runtime, outside the transactional model (definition_cache.hpp). */
  DefinitionCache* definitions_;DispatchProfile* profile_;
+ /** Memo of text measurements, owned by the runtime like the definition cache (text_memo.hpp). */
+ TextMeasureMemo* text_memo_;
+ /** Scenes laid out ahead of time, owned by the runtime too (scene_cache.hpp). */
+ PrelaidScenes* prelaid_;
 public:
  std::vector<CoreEffect> effects;
  /** How much of the visible screen's retained scene this dispatch may have invalidated (scene_cache.hpp). */
  Invalidation invalidation=Invalidation::none;
  void mark(Invalidation level){invalidation=stronger(invalidation,level);}
- Transaction(Model& m,const RuntimeConfig& c,RuntimeConfig* writable,std::uint64_t now,DefinitionCache* definitions=nullptr,DispatchProfile* profile=nullptr):m_(m),config_(c),writable_config_(writable),now_(now),definitions_(definitions),profile_(profile){}
+ Transaction(Model& m,const RuntimeConfig& c,RuntimeConfig* writable,std::uint64_t now,DefinitionCache* definitions=nullptr,DispatchProfile* profile=nullptr,TextMeasureMemo* text_memo=nullptr,PrelaidScenes* prelaid=nullptr):m_(m),config_(c),writable_config_(writable),now_(now),definitions_(definitions),profile_(profile),text_memo_(text_memo),prelaid_(prelaid){}
  ScreenSession* current(){return m_.stack.empty()?nullptr:&m_.stack.back();}
  void diag(ScError e){m_.last_error=e;effects.emplace_back(Diagnostic{std::move(e)});}
  void fail_candidate(ScError error){if(m_.candidate&&m_.candidate->completion_key)effects.emplace_back(RequestCompleted{*m_.candidate->completion_key,Result<JsonValue>::failure(error)});m_.candidate.reset();diag(std::move(error));}
@@ -102,11 +113,11 @@ public:
  auto candidate=std::move(c);m_.candidate.reset();if(candidate.plugin_session_id){auto adopted=adopt_plugin(std::move(candidate.definition),*candidate.plugin_session_id,candidate.scene_revision.value_or(1),std::move(candidate.themes));if(adopted.ok&&candidate.completion_key)effects.emplace_back(RequestCompleted{*candidate.completion_key,Result<JsonValue>::success({})});return adopted;}if(candidate.reset_stack){if(auto old=current()){auto leave=lifecycle(*old,false);if(!leave.ok)return leave;}for(const auto& instance:m_.stack)cancel_owner(instance.id);m_.stack.clear();m_.session_id++;m_.next_request=1;m_.session.clear();m_.session_revision=0;m_.plugin_state.clear();m_.plugin_state_revisions.clear();m_.retired_plugins.clear();m_.package_revision=candidate.package_revision;if(definitions_)definitions_->retain_revision(candidate.package_revision);}auto result=activate(std::move(candidate.definition),candidate.screen_path,candidate.package_revision,candidate.mode,candidate.owner_plugin_session_id);if(result.ok&&current()){current()->theme_chain=std::move(candidate.themes);current()->resolved_theme.reset();if(candidate.completion_key)effects.emplace_back(RequestCompleted{*candidate.completion_key,Result<JsonValue>::success({})});}return result;}
  else if constexpr(std::is_same_v<E,ContentFailed>){if(m_.candidate&&m_.candidate->key==e.key){fail_candidate(e.error);}else stale(e.key);}
  else if constexpr(std::is_same_v<E,ViewportChanged>){auto r=validate_viewport(e.viewport);if(!r.ok)return r;writable_config_->viewport=e.viewport;for(auto& s:m_.stack){s.input.capture.reset();s.input.pressed_id.reset();s.input.repeat_gate.reset();for(auto& kv:s.text_edits){kv.second.composition.clear();kv.second.is_composing=false;}}mark(Invalidation::scene);}
- else if constexpr(std::is_same_v<E,ThemeChanged>){auto bounded=preflight_theme(e.tokens,config_.limits);if(!bounded.ok){diag(bounded.error);return Result<void>::success();}auto r=validate_theme(theme_json(e.tokens),config_.limits);if(!r.ok)diag(r.error);else{writable_config_->theme=r.value;for(auto& screen:m_.stack)screen.resolved_theme.reset();mark(Invalidation::scene);}}
+ else if constexpr(std::is_same_v<E,ThemeChanged>){auto bounded=preflight_theme(e.tokens,config_.limits);if(!bounded.ok){diag(bounded.error);return Result<void>::success();}auto r=validate_theme(theme_json(e.tokens),config_.limits);if(!r.ok)diag(r.error);else{writable_config_->theme=r.value;for(auto& screen:m_.stack)screen.resolved_theme.reset();if(text_memo_)text_memo_->clear();mark(Invalidation::scene);}}
  else if constexpr(std::is_same_v<E,ControlsChanged>){if(std::size_t(e.scheme)>std::size_t(ControlScheme::two_button))return Result<void>::failure(sc_error("invalid_config","Unknown control scheme"));writable_config_->controls=e.scheme;mark(Invalidation::scene);}
  else if constexpr(std::is_same_v<E,CoreMachineSnapshot>){auto bounded=preflight_machine(e.snapshot,config_.limits);if(!bounded.ok)return bounded;auto value=machine_json(e.snapshot);auto r=validate_json(value,config_.limits);if(!r.ok)return r;m_.machine=std::move(value);m_.machine_revision++;for(auto& s:m_.stack)s.cache.invalidate({"machine"});mark(Invalidation::scene);}
  else if constexpr(std::is_same_v<E,HostRootChanged>){JsonValue* root=e.root=="settings"?&m_.settings:e.root=="network"?&m_.network:e.root=="live"?&m_.live:nullptr;if(!root)return Result<void>::failure(sc_error("invalid_content","Unknown host root"));auto r=validate_json(e.value,config_.limits);if(!r.ok)return r;if(!std::holds_alternative<Object>(e.value.data))return Result<void>::failure(sc_error("invalid_content","Host root must be an object"));*root=e.value;m_.host_revision++;for(auto& s:m_.stack)s.cache.invalidate({e.root});mark(Invalidation::scene);for(const auto& refusal:e.rejected)diag(sc_error("setting_rejected",refusal.key+": "+refusal.message));}
- else if constexpr(std::is_same_v<E,MeasurementsChanged>){if(!valid_time(e.generation)||e.generation<m_.generation)return Result<void>::failure(sc_error("invalid_content","Measurement generation regressed"));m_.generation=e.generation;mark(Invalidation::scene);}
+ else if constexpr(std::is_same_v<E,MeasurementsChanged>){if(!valid_time(e.generation)||e.generation<m_.generation)return Result<void>::failure(sc_error("invalid_content","Measurement generation regressed"));m_.generation=e.generation;if(text_memo_)text_memo_->clear();mark(Invalidation::scene);}
  else if constexpr(std::is_same_v<E,CoreMachineCompleted>)return settle(e.key,e.result,Pending::Kind::machine);
  else if constexpr(std::is_same_v<E,PluginFinished>)return settle(e.key,e.result,Pending::Kind::plugin);
  else if constexpr(std::is_same_v<E,SoundCompleted>)return settle(e.key,e.result,Pending::Kind::sound);
@@ -133,10 +144,7 @@ public:
  void settle_triggers(){auto s=current();if(!s||m_.shutdown)return;auto error=settle_change_triggers(*s,config_,[&]{return BindingSnapshot{s->state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live};},[&](Action::Scope scope,const std::string& key,const JsonValue& value){return state_write(scope,key,value);},[&]{return ++actions_<=config_.limits.max_actions_per_dispatch;});if(error)diag(std::move(*error));}
  /** Resolves the screen's theme once; a theme or package change resets it (ThemeChanged, adoption). */
  void resolve_screen_theme(ScreenSession& s){
-  if(s.resolved_theme)return;
-  ThemeResolutionConfig theme_config;theme_config.base=config_.theme;theme_config.limits=config_.limits;theme_config.parents=s.theme_chain;
-  if(s.definition->theme){auto t=s.theme_chain.find(*s.definition->theme);if(t!=s.theme_chain.end())theme_config.package_theme=t->second;}
-  s.resolved_theme=std::make_shared<const ThemeTokens>(resolve_theme(theme_config).tokens);
+  if(!s.resolved_theme)s.resolved_theme=resolved_theme_of(config_,s);
  }
  /** Produces the next frame of the visible screen, from its retained scene when that is still valid. */
  Result<void> render_screen(ScreenSession& s){
@@ -149,7 +157,7 @@ public:
   resolve_screen_theme(s);
   render_profile.mark("render_theme");
   const SceneEnvironment environment{config_,m_.revision,m_.generation,double(now_),m_.session_id,m_.session_revision,m_.machine_revision,m_.host_revision,busy,
-   [&]{return BindingSnapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live};}};
+   [&]{return BindingSnapshot{s.state,m_.session,m_.machine,config_.capabilities,BindingClock{double(now_),double(now_)/1000,double(m_.revision)},m_.settings,m_.network,m_.live};},text_memo_,prelaid_};
   auto scene=produce_scene(s,environment,invalidation);
   render_profile.mark("render_scene");
   if(!scene.ok)return Result<void>::failure(scene.error);
@@ -173,6 +181,10 @@ class PortableRuntime final:public Runtime {
  RuntimeConfig config_;Model model_;bool disposed_=false,dispatching_=false;
  // Memo of decoded screens: outside Model on purpose, it is a pure cache and must survive a rolled-back transaction.
  DefinitionCache definitions_;
+ // Memo of text measurements: likewise outside Model, an answer stays true when a transaction is rolled back.
+ TextMeasureMemo text_memo_;
+ // Scenes of screens not shown yet: likewise outside Model. An entry is adopted only after every input is compared again (scene_cache.hpp).
+ PrelaidScenes prelaid_scenes_;
 public:
  explicit PortableRuntime(const RuntimeConfig& config):config_(config),definitions_(config.definition_cache){model_.session_id=config.initial_session_id;}
  // Idle-time screen preparation (ScreenPreparation); see native/core/README.md.
@@ -180,16 +192,32 @@ public:
  std::vector<ContentPath> reachable_screens_of_cached(const ContentPath& path)const override{if(disposed_||!model_.package_revision)return {};auto cached=definitions_.peek(*model_.package_revision,path);return cached?reachable_targets(*cached):std::vector<ContentPath>{};}
  bool is_screen_cached(const ContentPath& path)const override{return !disposed_&&model_.package_revision&&definitions_.peek(*model_.package_revision,path);}
  Result<void> prepare_screen(const ContentPath& path,const Bytes& bytes)override{if(disposed_||dispatching_||!model_.package_revision)return Result<void>::failure(sc_error("disposed","Runtime cannot prepare screens now"));auto normalised=normalize_content_path(path);if(!normalised.ok)return Result<void>::failure(normalised.error);auto loaded=load_screen(&definitions_,*model_.package_revision,normalised.value,bytes,config_.limits,config_.registry);return loaded.ok?Result<void>::success():Result<void>::failure(loaded.error);}
+ Result<void> prepare_scene(const ContentPath& path)override{
+  if(disposed_||dispatching_||!model_.package_revision)return Result<void>::failure(sc_error("disposed","Runtime cannot prepare scenes now"));
+  auto normalised=normalize_content_path(path);if(!normalised.ok)return Result<void>::failure(normalised.error);
+  auto definition=definitions_.peek(*model_.package_revision,normalised.value);
+  if(!definition)return Result<void>::failure(sc_error("not_cached","Screen is not decoded"));
+  // The instance a navigation would create, before its enter actions ran; adoption verifies that they changed nothing the layout reads.
+  ScreenSession fresh;fresh.path=normalised.value;fresh.package_revision=*model_.package_revision;fresh.definition=definition;fresh.state=definition->state_defaults;fresh.input.focus_id=definition->initial_focus;fresh.lifecycle=ScreenLifecycle::visible;
+  fresh.resolved_theme=resolved_theme_of(config_,fresh);
+  const std::set<std::string> busy;const double now=double(model_.last_time);
+  const SceneEnvironment environment{config_,model_.revision,model_.generation,now,model_.session_id,model_.session_revision,model_.machine_revision,model_.host_revision,busy,
+   [&]{return BindingSnapshot{fresh.state,model_.session,model_.machine,config_.capabilities,BindingClock{now,now/1000,double(model_.revision)},model_.settings,model_.network,model_.live};},&text_memo_,&prelaid_scenes_};
+  prelaid_scenes_.prepare(fresh,environment);
+  return Result<void>::success();
+ }
  DefinitionCacheStats definition_cache_stats()const override{return definitions_.stats();}
  RuntimeSnapshot get_snapshot()const override{RuntimeSnapshot s;s.session_id=model_.session_id;s.revision=model_.revision;s.package_revision=model_.package_revision;s.stack_depth=model_.stack.size();s.shutdown=model_.shutdown;s.pending_count=model_.pending.size()+(model_.candidate?1:0);s.last_error=model_.last_error;if(!model_.stack.empty()){const auto& top=model_.stack.back();if(!model_.shutdown){for(const auto& t:top.timers)s.next_deadline_ms=s.next_deadline_ms?std::min(*s.next_deadline_ms,t.second.due_ms):t.second.due_ms;const double fps=animation_fps(top,config_.limits);if(fps>0){const std::uint64_t next=top.animate_at?*top.animate_at+frame_interval(fps):model_.last_time;s.next_deadline_ms=s.next_deadline_ms?std::min(*s.next_deadline_ms,next):next;}}s.screen_id=top.definition->id;s.screen_instance_id=top.id;s.focus_id=top.input.focus_id;s.lifecycle=top.lifecycle;}else s.lifecycle=model_.candidate?ScreenLifecycle::loading:ScreenLifecycle::created;if(disposed_)s.lifecycle=ScreenLifecycle::disposed;return s;}
- void dispose()override{if(dispatching_)return;disposed_=true;model_.stack.clear();model_.pending.clear();model_.modals.clear();model_.plugin_state.clear();model_.plugin_state_revisions.clear();model_.candidate.reset();}
+ void dispose()override{if(dispatching_)return;disposed_=true;model_.stack.clear();model_.pending.clear();model_.modals.clear();model_.plugin_state.clear();model_.plugin_state_revisions.clear();model_.candidate.reset();text_memo_.clear();prelaid_scenes_.clear();}
  Result<std::vector<CoreEffect>> dispatch(const CoreEvent& event)override{using Output=Result<std::vector<CoreEffect>>;if(disposed_)return Output::failure(sc_error("disposed","Runtime disposed"));if(dispatching_)return Output::failure(sc_error("reentrant_dispatch","Runtime dispatch is serial"));if(!valid_time(event.now_ms)||event.now_ms<model_.last_time)return Output::failure(sc_error("invalid_time","Core clock regressed"));if(model_.shutdown&&!std::holds_alternative<Shutdown>(event.data))return Output::failure(sc_error("shutdown","Runtime shutting down"));bool valid=true;std::visit([&](const auto& e){using E=std::decay_t<decltype(e)>;if constexpr(std::is_same_v<E,ContentLoaded>||std::is_same_v<E,ContentFailed>||std::is_same_v<E,CoreMachineCompleted>||std::is_same_v<E,PluginFinished>||std::is_same_v<E,CorePluginAction>||std::is_same_v<E,CorePluginStateRequest>||std::is_same_v<E,SoundCompleted>||std::is_same_v<E,DialogResult>||std::is_same_v<E,DialogFailed>)valid=valid_key(e.key);if constexpr(std::is_same_v<E,CoreNavigate>||std::is_same_v<E,PluginScene>)if(e.key)valid=valid_key(*e.key);if constexpr(std::is_same_v<E,CoreInput>)valid=valid_time(e.event.timestamp)&&e.event.timestamp<=event.now_ms&&std::isfinite(e.event.x)&&std::isfinite(e.event.y)&&std::isfinite(e.event.delta)&&std::isfinite(e.event.dx)&&std::isfinite(e.event.dy)&&std::abs(e.event.x)<=16777216&&std::abs(e.event.y)<=16777216&&std::abs(e.event.delta)<=16777216&&std::abs(e.event.dx)<=16777216&&std::abs(e.event.dy)<=16777216&&std::size_t(e.event.kind)<=std::size_t(InputEvent::Kind::focus_move)&&(e.event.kind!=InputEvent::Kind::focus_move||std::size_t(e.event.direction)<=std::size_t(InputEvent::Direction::right))&&std::size_t(e.event.source)<=std::size_t(InputEvent::Source::platform)&&std::size_t(e.event.edit_mode)<=std::size_t(InputEvent::EditMode::replace)&&e.event.text.size()<=config_.limits.max_string_bytes&&valid_utf8(e.event.text)&&e.event.node_id.size()<=config_.limits.max_string_bytes&&valid_utf8(e.event.node_id)&&e.event.item_key.size()<=config_.limits.max_string_bytes&&valid_utf8(e.event.item_key)&&e.event.key.size()<=config_.limits.max_string_bytes&&valid_utf8(e.event.key)&&e.event.modifiers.size()<=8&&std::all_of(e.event.modifiers.begin(),e.event.modifiers.end(),[](const std::string& m){return m=="shift"||m=="control"||m=="alt"||m=="meta";})&&((e.event.kind!=InputEvent::Kind::focus&&e.event.kind!=InputEvent::Kind::scroll&&e.event.kind!=InputEvent::Kind::select_item)||!e.event.node_id.empty())&&(e.event.kind!=InputEvent::Kind::select_item||!e.event.item_key.empty());},event.data);if(!valid)return Output::failure(sc_error("invalid_content","Invalid event envelope"));if(std::holds_alternative<Tick>(event.data)&&idle_tick(model_,config_)){model_.last_time=event.now_ms;return Output::success({});}dispatching_=true;struct Guard{bool& flag;~Guard(){flag=false;}}guard{dispatching_};DispatchProfile profile(std::holds_alternative<CoreInput>(event.data)||std::holds_alternative<ContentLoaded>(event.data));Model next=model_;profile.mark(0u);
  // Only configuration events can mutate configuration. Keep other transactions
  // on a const reference so ordinary input does not clone the complete theme.
  std::optional<RuntimeConfig> staged_config;
  if(std::holds_alternative<ViewportChanged>(event.data)||std::holds_alternative<ThemeChanged>(event.data)||std::holds_alternative<ControlsChanged>(event.data))staged_config=config_;
+ // Prelaid scenes only free memory here: a changed viewport, theme, controls or font generation already makes them mismatch.
+ if(staged_config||std::holds_alternative<MeasurementsChanged>(event.data))prelaid_scenes_.clear();
  const RuntimeConfig& config=staged_config?*staged_config:config_;
- profile.mark(1);next.last_time=event.now_ms;Transaction transaction(next,config,staged_config?&*staged_config:nullptr,event.now_ms,&definitions_,&profile);auto candidate_failure=[&](const ScError& error)->std::optional<Output>{auto loaded=std::get_if<ContentLoaded>(&event.data);if(!loaded||!model_.candidate||!(model_.candidate->key==loaded->key))return {};std::vector<CoreEffect> effects;if(model_.candidate->completion_key)effects.emplace_back(RequestCompleted{*model_.candidate->completion_key,Result<JsonValue>::failure(error)});if(effects.size()<config_.limits.max_pending_effects)effects.emplace_back(Diagnostic{error});model_.candidate.reset();model_.last_time=event.now_ms;model_.last_error=error;return Output::success(std::move(effects));};auto r=transaction.handle(event);profile.mark(2);if(!r.ok){auto failed=candidate_failure(r.error);return failed?std::move(*failed):Output::failure(r.error);}transaction.settle_triggers();profile.mark(3);r=transaction.render();profile.mark(4);if(!r.ok){auto failed=candidate_failure(r.error);return failed?std::move(*failed):Output::failure(r.error);}if(transaction.effects.size()>config.limits.max_pending_effects)return Output::failure(sc_error("limit_exceeded","Dispatch effect capacity exceeded"));model_=std::move(next);if(staged_config)config_=std::move(*staged_config);profile.mark(5);return Output::success(std::move(transaction.effects));}
+ profile.mark(1);next.last_time=event.now_ms;Transaction transaction(next,config,staged_config?&*staged_config:nullptr,event.now_ms,&definitions_,&profile,&text_memo_,&prelaid_scenes_);auto candidate_failure=[&](const ScError& error)->std::optional<Output>{auto loaded=std::get_if<ContentLoaded>(&event.data);if(!loaded||!model_.candidate||!(model_.candidate->key==loaded->key))return {};std::vector<CoreEffect> effects;if(model_.candidate->completion_key)effects.emplace_back(RequestCompleted{*model_.candidate->completion_key,Result<JsonValue>::failure(error)});if(effects.size()<config_.limits.max_pending_effects)effects.emplace_back(Diagnostic{error});model_.candidate.reset();model_.last_time=event.now_ms;model_.last_error=error;return Output::success(std::move(effects));};auto r=transaction.handle(event);profile.mark(2);if(!r.ok){auto failed=candidate_failure(r.error);return failed?std::move(*failed):Output::failure(r.error);}transaction.settle_triggers();profile.mark(3);r=transaction.render();profile.mark(4);if(!r.ok){auto failed=candidate_failure(r.error);return failed?std::move(*failed):Output::failure(r.error);}if(transaction.effects.size()>config.limits.max_pending_effects)return Output::failure(sc_error("limit_exceeded","Dispatch effect capacity exceeded"));model_=std::move(next);if(staged_config)config_=std::move(*staged_config);profile.mark(5);return Output::success(std::move(transaction.effects));}
 };
 }
 }

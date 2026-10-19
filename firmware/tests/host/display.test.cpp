@@ -1,8 +1,10 @@
 // Production panel initialization, flush, present and shutdown. LVGL drawing,
 // LCD/board devices, asset lookup and font measurement are explicit doubles.
 #include "sc_platform/renderer.hpp"
+#include <chrono>
 #include <iostream>
 #include <limits>
+#include <thread>
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
 static unsigned checks=0;
@@ -18,6 +20,8 @@ void Renderer::draw(lv_event_t*){}
 const lv_font_t* Renderer::font(const std::string&,const std::string&)const{return &lv_font_montserrat_14;}
 Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest& request){return Result<TextMetrics>::success({double(request.text.size()*7),14,11,std::nullopt,std::nullopt});}
 Result<AssetMetrics> Renderer::measure_asset(const AssetReference&){return Result<AssetMetrics>::failure(sc_error("test_boundary","No image decoding in panel fixture"));}
+// Planning measures text with LVGL; the fixture paints nothing, so every node plans no ink and bands are the engine regions alone.
+void Renderer::plan_frame(){plan_.assign(frame_.nodes.size(),NodePlan{});}
 }
 struct Fixture {
     Board board{[]{BoardProfile p;p.complete=true;p.width=p.height=360;return p;}()};RevisionStore store{board};AssetCache assets{store,1024};Diagnostics diagnostics;Renderer renderer{board,assets,diagnostics};size_t baseline;
@@ -26,10 +30,40 @@ struct Fixture {
     void flush(lv_area_t area,uint8_t* pixels){display_double::display.flush(&display_double::display,&area,pixels);}
 };
 void completion_returns_dma_ownership_on_ui_turn(){
-    Fixture f;CHECK(f.renderer.initialize(8).ok());CHECK(host_live_allocations.load()==f.baseline+2);CHECK(panel_double::config.trans_queue_depth==1);
+    Fixture f;CHECK(f.renderer.initialize(8).ok());CHECK(host_live_allocations.load()==f.baseline+2);CHECK(panel_double::config.trans_queue_depth==2);
     uint8_t pixels[]={0x12,0x34,0x56,0x78};f.flush({0,0,1,0},pixels);CHECK(f.renderer.busy());CHECK(pixels[0]==0x34&&pixels[1]==0x12);CHECK(display_double::ready==0);
     panel_double::complete();CHECK(f.renderer.busy());CHECK(display_double::ready==0);f.renderer.tick();CHECK(!f.renderer.busy());CHECK(display_double::ready==1);CHECK(display_double::timer_calls==1);
     panel_double::immediate_completion=true;f.flush({0,0,1,0},pixels);CHECK(f.renderer.busy());display_double::display.wait(&display_double::display);CHECK(!f.renderer.busy());CHECK(display_double::ready==2);
+}
+// The ISR double signals a semaphore: the wait sleeps until the transfer is done and a token left by a UI-turn completion cannot end a later wait early.
+void flush_wait_sleeps_on_the_transfer_semaphore(){
+    using namespace std::chrono;
+    Fixture f;CHECK(f.renderer.initialize(8).ok());uint8_t pixels[]={1,2,3,4};
+    f.flush({0,0,1,0},pixels);std::thread completer([]{std::this_thread::sleep_for(milliseconds(20));panel_double::complete();});
+    display_double::display.wait(&display_double::display);completer.join();CHECK(!f.renderer.busy());CHECK(display_double::ready==1);
+    f.flush({0,0,1,0},pixels);panel_double::complete();f.renderer.tick();CHECK(display_double::ready==2); // complete_flush consumed the count, not the semaphore token
+    f.flush({0,0,1,0},pixels);const auto started=steady_clock::now();
+    std::thread late([]{std::this_thread::sleep_for(milliseconds(40));panel_double::complete();});
+    display_double::display.wait(&display_double::display);late.join();CHECK(steady_clock::now()-started>=milliseconds(30));CHECK(!f.renderer.busy());CHECK(display_double::ready==3);
+}
+void flush_completion_wakes_the_registered_task(){
+    Fixture f;CHECK(f.renderer.initialize(8).ok());host_task task;
+    f.renderer.wake_on_flush(&task);panel_double::complete();CHECK(task.notifications==1);
+    f.renderer.wake_on_flush(nullptr);panel_double::complete();CHECK(task.notifications==1);
+}
+// Invalidations (LVGL's refresh request) render on the next tick instead of waiting for the refresh timer; several in one turn render once.
+void refresh_request_renders_on_the_next_tick(){
+    Fixture f;CHECK(f.renderer.initialize(8).ok());CHECK(display_double::refresh_period==16);
+    f.renderer.tick();CHECK(display_double::refreshes==0);
+    display_double::request_refresh();display_double::request_refresh();f.renderer.tick();CHECK(display_double::refreshes==1);
+    f.renderer.tick();CHECK(display_double::refreshes==1);CHECK(display_double::timer_calls==3);
+}
+// A requested strip height that internal DMA RAM cannot hold halves down to the 8-row floor; below the floor initialization fails cleanly.
+void strip_buffers_shrink_to_the_available_dma_block(){
+    const auto restore=[]{host_largest_free_block=8*1024*1024;};
+    {Fixture f;CHECK(f.renderer.initialize(36).ok());CHECK(display_double::buffer_bytes==360*36*2);}
+    {Fixture f;host_largest_free_block=20000;const bool ok=f.renderer.initialize(36).ok();restore();CHECK(ok);CHECK(display_double::buffer_bytes==360*18*2);CHECK(host_live_allocations.load()==f.baseline+2);}
+    {Fixture f;host_largest_free_block=360*8*2-1;const auto status=f.renderer.initialize(36);restore();CHECK(status.code=="resource_limit");CHECK(host_live_allocations.load()==f.baseline);}
 }
 void flush_error_and_bounds_release_lvgl_once(){
     Fixture f;CHECK(f.renderer.initialize(8).ok());uint8_t pixels[2]={1,2};panel_double::draw_error=ESP_FAIL;f.flush({0,0,0,0},pixels);CHECK(!f.renderer.busy());CHECK(display_double::ready==1);CHECK(panel_double::draws==1);
@@ -43,8 +77,8 @@ void failed_initialization_and_frame_admission(){
     Fixture f;CHECK(!f.renderer.initialize(7).ok());CHECK(host_live_allocations.load()==f.baseline);
     host_fail_allocation=true;CHECK(!f.renderer.initialize(8).ok());host_fail_allocation=false;CHECK(f.renderer.shutdown().ok());CHECK(host_live_allocations.load()==f.baseline);
     CHECK(f.renderer.initialize(8).ok());CHECK(f.renderer.initialize(8).code=="display_already_initialized");RenderFrame frame;frame.screen_instance_id=3;RenderNode node;node.id="test-only";node.bounds={0,0,5,5};node.clip=node.bounds;frame.nodes.push_back(node);CHECK(f.renderer.present(frame).ok());CHECK(f.renderer.input_owner(3,{}));
-    frame.screen_instance_id=4;frame.nodes[0].bounds.x=std::numeric_limits<double>::quiet_NaN();CHECK(f.renderer.present(frame).code=="render_geometry_invalid");CHECK(f.renderer.input_owner(3,{}));
-    frame.nodes.clear();frame.nodes.resize(1025);CHECK(f.renderer.present(frame).code=="resource_limit");CHECK(f.renderer.input_owner(3,{}));
+    // Geometry is admitted where the frame is produced (frame_admission.hpp, render_pure.test.cpp); present keeps the node ceiling.
+    frame.screen_instance_id=4;frame.nodes.clear();frame.nodes.resize(1025);CHECK(f.renderer.present(frame).code=="resource_limit");CHECK(f.renderer.input_owner(3,{}));
 }
 void partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames(){
     Fixture f;CHECK(f.renderer.initialize(8).ok());
@@ -53,12 +87,13 @@ void partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames(){
     auto next=[&](uint64_t revision,std::vector<Rect> dirty){RenderFrame b=a;b.revision=revision;b.dirty_regions=std::move(dirty);return b;};
     // Consecutive revision of the same screen: only the engine's dirty rectangle (padded by 2 px for focus ring/antialiasing).
     CHECK(f.renderer.present(next(11,{{100,100,28,14}})).ok());CHECK(display_double::full_invalidations==1&&display_double::area_invalidations.size()==1);
-    const auto area=display_double::area_invalidations.back();CHECK(area.x1==0&&area.y1==98&&area.x2==359&&area.y2==115);
-    // Unchanged frame (no dirty regions) repaints nothing; an edge-hugging region is clamped to the viewport. Dirty areas are full-width bands (present.cpp).
+    const auto area=display_double::area_invalidations.back();CHECK(area.x1==98&&area.y1==98&&area.x2==129&&area.y2==115);
+    // Unchanged frame (no dirty regions) repaints nothing; an edge-hugging region is clamped to the viewport. A band is as wide as its
+    // region plus the text that overhangs it (dirty_bands.hpp); CONFIG_SC_DISPLAY_FULL_WIDTH_BANDS restores full-width bands.
     CHECK(f.renderer.present(next(12,{})).ok());CHECK(display_double::full_invalidations==1&&display_double::area_invalidations.size()==1);
     CHECK(f.renderer.present(next(13,{{-5,-5,10,10},{350,350,40,40}})).ok());CHECK(display_double::area_invalidations.size()==3);
-    CHECK(display_double::area_invalidations[1].x1==0&&display_double::area_invalidations[1].y1==0&&display_double::area_invalidations[1].x2==359);
-    CHECK(display_double::area_invalidations[2].x1==0&&display_double::area_invalidations[2].x2==359&&display_double::area_invalidations[2].y2==359);
+    CHECK(display_double::area_invalidations[1].x1==0&&display_double::area_invalidations[1].y1==0&&display_double::area_invalidations[1].x2==6&&display_double::area_invalidations[1].y2==6);
+    CHECK(display_double::area_invalidations[2].x1==348&&display_double::area_invalidations[2].y1==348&&display_double::area_invalidations[2].x2==359&&display_double::area_invalidations[2].y2==359);
     // A dirty region covering the viewport is one whole-surface area, still a partial call.
     CHECK(f.renderer.present(next(14,{{0,0,360,360}})).ok());CHECK(display_double::area_invalidations.size()==4);CHECK(display_double::area_invalidations.back().x2==359&&display_double::area_invalidations.back().y2==359);
     const auto full=display_double::full_invalidations;
@@ -74,24 +109,4 @@ void manufacturer_identity_selects_only_evidenced_tables(){
     {Fixture f("waveshare-original-touch-185");panel_double::identity[1]=0x7f;CHECK(f.renderer.initialize(8).ok());CHECK(panel_double::selected_init_count==181);}
     {Fixture f("waveshare-original-touch-185");panel_double::identity[1]=0x42;CHECK(f.renderer.initialize(8).code=="display_panel_unknown");CHECK(panel_double::selected_init_count==0);CHECK(f.renderer.shutdown().ok());CHECK(panel_double::io_deletes==1);}
 }
-// Canvas geometry is untrusted numbers: the painter casts it to int32, so present() refuses NaN, infinity, huge values and
-// oversized point lists with the exact status a bad node rectangle gets, and keeps the frame on screen.
-void canvas_geometry_is_admitted_only_when_finite_and_bounded(){
-    Fixture f;CHECK(f.renderer.initialize(8).ok());
-    auto canvas_frame=[](unsigned screen,DrawPrimitive primitive){
-        RenderFrame frame;frame.screen_instance_id=screen;RenderNode node;node.id="canvas-test";node.kind=PrimitiveKind::canvas;node.bounds={0,0,50,50};node.clip=node.bounds;
-        node.draw.push_back(primitive);frame.nodes.push_back(node);return frame;};
-    DrawPrimitive good;good.kind=DrawPrimitive::Kind::circle;good.x=10;good.y=10;good.radius=5;good.color="#ffffff";
-    CHECK(f.renderer.present(canvas_frame(10,good)).ok());
-    for(double bad:{std::numeric_limits<double>::quiet_NaN(),std::numeric_limits<double>::infinity(),-1e8,1e8}){
-        auto primitive=good;primitive.radius=bad;CHECK(f.renderer.present(canvas_frame(11,primitive)).code=="render_geometry_invalid");
-        primitive=good;primitive.start_angle=bad;CHECK(f.renderer.present(canvas_frame(11,primitive)).code=="render_geometry_invalid");
-        primitive=good;primitive.x=bad;CHECK(f.renderer.present(canvas_frame(11,primitive)).code=="render_geometry_invalid");
-    }
-    auto poly=good;poly.kind=DrawPrimitive::Kind::polyline;poly.points.assign(4096,{1,1});CHECK(f.renderer.present(canvas_frame(12,poly)).ok());
-    poly.points.push_back({1,1});CHECK(f.renderer.present(canvas_frame(12,poly)).code=="resource_limit");
-    poly.points.assign(3,{1,std::numeric_limits<double>::quiet_NaN()});CHECK(f.renderer.present(canvas_frame(12,poly)).code=="render_geometry_invalid");
-    // The refused frames left the last good screen in place.
-    CHECK(f.renderer.input_owner(12,{}));
-}
-int main(){manufacturer_identity_selects_only_evidenced_tables();canvas_geometry_is_admitted_only_when_finite_and_bounded();completion_returns_dma_ownership_on_ui_turn();flush_error_and_bounds_release_lvgl_once();detach_failure_retains_dma_and_retries_exact_owner();failed_initialization_and_frame_admission();partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_display\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+int main(){manufacturer_identity_selects_only_evidenced_tables();flush_wait_sleeps_on_the_transfer_semaphore();flush_completion_wakes_the_registered_task();refresh_request_renders_on_the_next_tick();strip_buffers_shrink_to_the_available_dma_block();completion_returns_dma_ownership_on_ui_turn();flush_error_and_bounds_release_lvgl_once();detach_failure_retains_dma_and_retries_exact_owner();failed_initialization_and_frame_admission();partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_display\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

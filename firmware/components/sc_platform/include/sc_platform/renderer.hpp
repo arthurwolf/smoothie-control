@@ -4,12 +4,21 @@
 #include "palette.hpp"
 #include "text_layout.hpp"
 #include "entry_model.hpp"
+#include "dirty_bands.hpp"
+#include "text_run_cache.hpp"
+#include "sdkconfig.h"
 #include <lvgl.h>
 // Pinned LVGL9.2 exposes the owned decoder descriptor in this private header.
 #include <esp_lcd_panel_io.h>
 #include <esp_lcd_panel_ops.h>
 #include <esp_lcd_panel_vendor.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
+#include <freertos/task.h>
 #include <src/draw/lv_image_decoder_private.h>
+#ifndef CONFIG_SC_DISPLAY_TEXT_CACHE_ENTRIES
+#define CONFIG_SC_DISPLAY_TEXT_CACHE_ENTRIES 128
+#endif
 namespace smoothie_control::platform {
 class AssetCache {
   public:
@@ -18,16 +27,21 @@ class AssetCache {
         std::string digest;
         Bytes encoded;
         lv_image_decoder_dsc_t decoded{};
+        // RGB565 / RGB565A8 copy of the decoded pixels (compact()): the format the panel blends, at 2 or 3 bytes a pixel.
+        lv_draw_buf_t *packed = nullptr;
         lv_image_dsc_t source{}, image{};
         size_t cost = 0;
         uint64_t used = 0;
         bool opened = false;
+        bool compact();
         void use_decoded_image();
         ~Entry() {
             lv_image_cache_drop(&source);
             lv_image_cache_drop(&image);
             if (opened)
                 lv_image_decoder_close(&decoded);
+            if (packed)
+                lv_draw_buf_destroy(packed);
         }
     };
 
@@ -47,6 +61,30 @@ class AssetCache {
         bytes_ = 0;
     }
 };
+// Where the text of one node goes. Decided once per presented frame; the painter only draws it.
+struct TextPlan {
+    enum class Align : uint8_t { start, center, end };
+    enum class Mode : uint8_t { none, legacy, runs };
+    Mode mode = Mode::none;
+    Align align = Align::start;
+    bool authored = false; // legacy: the node named its alignment (LVGL LEFT instead of AUTO)
+    // Legacy: the label area, already centred vertically. Runs: the box the lines are placed in.
+    lv_area_t box{};
+    int32_t first_y = 0;                      // runs: top of the first line
+    std::shared_ptr<const TextLayout> layout; // runs: the lines to draw
+};
+// What one node paints that does not change between the repaint strips of one frame. Renderer::plan_frame decides it
+// once per presented frame, so a strip repaint culls nodes and draws them without measuring anything.
+struct NodePlan {
+    dirty_bands::Box extent, ink; // surface pixels: all the node can draw / where its text can draw
+    std::string text;             // value_text of the node
+    const lv_font_t *face = nullptr;
+    int32_t spacing = 0;
+    std::weak_ptr<AssetCache::Entry> asset; // button icon, image or icon node; frame_assets_ keeps it alive
+    lv_area_t icon{};                       // button icon: source-sized area at its final top-left
+    int32_t icon_side = 0;                  // button icon: drawn edge in pixels
+    TextPlan caption;                       // text, value and button text; the toggle caption
+};
 class Renderer final : public MeasurementPort {
     Board &board_;
     AssetCache &assets_;
@@ -60,10 +98,20 @@ class Renderer final : public MeasurementPort {
     size_t buffer_bytes_ = 0;
     std::atomic<unsigned> flushes_done_{0};
     std::atomic<bool> flush_pending_{false};
+    // Given by the transfer-done ISR so the flush wait sleeps until the DMA finishes instead of polling.
+    SemaphoreHandle_t flush_done_ = nullptr;
+    std::atomic<TaskHandle_t> wake_task_{nullptr};
+    // Set by LVGL's refresh request (any invalidation); tick() answers it with one immediate render.
+    bool refresh_requested_ = false;
     std::string package_revision_;
     std::map<std::string, ThemeTokens> font_themes_;
     RenderFrame frame_;
     std::vector<std::shared_ptr<AssetCache::Entry>> frame_assets_;
+    // One entry per frame_ node. Valid for the theme fonts and font files it was made with (plan_current).
+    std::vector<NodePlan> plan_;
+    uint32_t theme_epoch_ = 0, plan_epoch_ = 0;
+    bool plan_fonts_ = false;
+    TextLayoutCache text_layouts_{size_t(CONFIG_SC_DISPLAY_TEXT_CACHE_ENTRIES)};
     std::optional<DialogDefinition> dialog_;
     std::function<void(std::string, JsonValue)> dialog_result_;
     size_t dialog_selection_ = 0;
@@ -114,10 +162,14 @@ class Renderer final : public MeasurementPort {
             lv_obj_invalidate(surface_);
     }
     static bool transferred(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_data_t *, void *);
+    static void refresh_request(lv_event_t *);
     static void flush(lv_display_t *, const lv_area_t *, uint8_t *);
     static void draw(lv_event_t *);
     void paint(lv_layer_t *);
-    void paint_node(lv_layer_t *, const RenderNode &);
+    void plan_frame();
+    bool plan_current() const;
+    NodePlan plan_node(const RenderNode &, const std::string &theme_id);
+    void paint_node(lv_layer_t *, const RenderNode &, const NodePlan &);
     void paint_extended_draw(lv_layer_t *,const RenderNode &,const DrawPrimitive &,lv_color_t,lv_opa_t);
     void paint_canvas_text(lv_layer_t *, const RenderNode &, const DrawPrimitive &, lv_color_t, lv_opa_t);
     // Colours resolve against the theme of the frame on screen (palette.hpp); nothing else supplies a colour.
@@ -142,8 +194,13 @@ class Renderer final : public MeasurementPort {
         if (font_themes_.size() >= 32 && !font_themes_.count(tokens.id))
             font_themes_.clear();
         font_themes_[tokens.id] = tokens;
+        ++theme_epoch_;
     }
     void complete_flush();
+    /// Task notified (vTaskNotifyGiveFromISR) from the transfer-done ISR, so a scheduler sleeping in ulTaskNotifyTake wakes at flush completion; null clears it.
+    void wake_on_flush(TaskHandle_t task) {
+        wake_task_.store(task);
+    }
     void tick();
     Status show_dialog(DialogDefinition, std::function<void(std::string, JsonValue)>);
     bool dialog_input(const InputEvent &);

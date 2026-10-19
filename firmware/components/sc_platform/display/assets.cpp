@@ -85,6 +85,9 @@ Status AssetCache::ingest(const AssetReference &reference, const std::string &ex
         if (decoded->data_size + entry->encoded.size() > entry->cost)
             return {"resource_limit", "Decoder exceeded admitted raster allocation"};
     }
+    // The admitted cost was the worst case of 4 bytes a pixel; the retained raster is what the charge becomes.
+    if (entry->compact())
+        entry->cost = entry->encoded.size() + entry->packed->data_size;
     entry->use_decoded_image();
     entry->used = ++sequence_;
     bytes_ += entry->cost;

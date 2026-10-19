@@ -6,7 +6,9 @@
 inline constexpr unsigned MALLOC_CAP_DMA=1,MALLOC_CAP_INTERNAL=2,MALLOC_CAP_8BIT=4,MALLOC_CAP_SPIRAM=8;
 inline std::atomic<bool> host_fail_allocation{false};
 inline std::atomic<size_t> host_live_allocations{0};
-inline size_t heap_caps_get_largest_free_block(unsigned){return host_fail_allocation.load()?0:8*1024*1024;}
+// Host double: tests lower the ceiling to model fragmented internal DMA RAM.
+inline std::atomic<size_t> host_largest_free_block{8*1024*1024};
+inline size_t heap_caps_get_largest_free_block(unsigned){return host_fail_allocation.load()?0:host_largest_free_block.load();}
 using HostAllocationFailure=void(*)(size_t,uint32_t,const char*);
 inline HostAllocationFailure host_allocation_failure=nullptr;
 inline void* heap_caps_malloc(size_t bytes,unsigned capabilities){

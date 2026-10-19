@@ -2,6 +2,105 @@
 
 ## [Unreleased]
 
+- Added four source-checked Haas Settings and Heidenhain MOD findings, documenting separate facets, mode-dependent menus and inferred route limits while retaining all four purpose holds. Classifications and workload values remain unchanged.
+
+- Verified focused Marlin explorer purpose/history presentation: Tune resolution, retained historical uncertainty, Configuration hold and reconstruction labels remain distinct. Full corpus visual and runtime acceptance remain open.
+
+- Fixed the FluidDial About review rationale through exact retained firmware-source evidence: the obsolete no-identity-fields claim stays historical, while a new mixed-purpose hold remains active. Qualification passes 218 Python tests and 27 Bun tests / 237 assertions; eight catalogue/workload files are byte-identical and uncertainty remains 86 screens.
+
+- Added five FluidDial/Haas source-purpose findings, identifying explicit firmware-version evidence behind a stale About rationale and retaining documented composite boundaries; exact historical correction remains under review, with no classifications or numerical results changed.
+
+- Added three further source-checked Fanuc purpose findings, retaining uncertainty for the broad control area, custom-content destination and configurable operator panel; existing types and numerical results remain unchanged.
+
+- Added a source-checked Fanuc20-TA software operator-panel follow-up retaining mixed-function uncertainty: configurable groups and machine-builder switches prevent a defensible single dominant type. Classifications and workload results remain unchanged.
+
+- Fixed speculative ESP32 interface prefetch decoding to check expansion headroom before allocating a neighbouring screen; refused documents retain verified cached bytes for navigation.
+
+- Fixed ESP32 display-library qualification by excluding examples that require disabled widgets and explicitly retaining the custom allocator hooks across static-library linking.
+
+- Added an explicit unknown-evidence contract for research tasks: missing numerical usage models require a deliberate declaration, unknown workflow phases display visibly, and hypothetical decisions retain unknowns without numerical episodes or nonuse claims. Qualified with 215 Python tests and 27 Bun tests / 237 assertions; existing numerical results are preserved. Isolated proposed-task generation retains unknowns without numbers; full isolated consumer qualification passes. Proposed-task rendered acceptance remains unverified after browser security rejected local-file access; Ruida proposals remain unadopted.
+
+- Changed the exact Fanuc MEMORY-mode program-contents classification from jogging to job control through a source-bound purpose resolution, preserving source/history and exposing the separate unresolved hypothetical jogging-task association. Qualification passes 207 Python and 26 Bun tests / 234 assertions; the published delta report confines changes to 51 Fanuc score rows and six allocation groups while preserving nine inputs and thirteen hypothetical numerical sections. Focused desktop viewer readback passes; 390 CSS pixel mobile interaction acceptance remains partial.
+
+- Added thirteen source-checked Prusa/Ruida task-association findings, separating existing task concepts, conditional/composite holds and two pending task proposals without changing demand models. Published independent full task-record proposals and explicit adoption gates; neither task is added to the registry or numerical models. Isolated consumer qualification identifies missing-model verification rejection and blank unknown-phase display without introducing numerical placeholders.
+
+- Added an exact-source Siemens810T purpose follow-up retaining four mixed or ambiguous menu-tree holds and documenting the legible printed-page locator; classifications and workload models remain unchanged. Corrected PDF69 to printed2-49 in graph and catalogue; integrity checks preserve all2,102 classifications, ten input/result files and thirteen hypothetical numerical sections.
+
+- Added exact source-bound purpose resolutions for three Okuma output-configuration pages while retaining historical judgments and runtime/usage limits. Added validated industrial diary evidence to the completion audit separately from population-prevalence screening and workload models.
+
+- Changed the ESP32 renderer to cull each node against the repaint strip before any draw descriptor is set up. A per-frame plan (`NodePlan`) records the extent a node can touch: its bounds, widened by the measured text that overhangs them, or its clip for nodes whose content LVGL places itself (images, icons, inputs, lists, progress bars, canvases, busy and error states). Earlier only the node's own, usually wide, clip was tested.
+
+- Changed the ESP32 renderer to measure text once per presented frame instead of once per repaint strip. The value text, font, line spacing, button icon geometry and text layout of every node are computed when a frame is presented, and again only when the theme or the SD font files change; painting a strip no longer measures anything.
+
+- Added a bounded least-recently-used memo of laid-out text to the ESP32 renderer (`CONFIG_SC_DISPLAY_TEXT_CACHE_ENTRIES`, default 128 entries, texts up to 512 bytes, 0 disables), keyed by text, face, spacing and box. A screen rebuild reuses the line breaks and measurements of unchanged captions. Variant of caching rasterized text runs as images: LVGL 9.2.2 software blending has no A8 destination to rasterize into, so the cached result is the layout, not pixels, and the output is identical.
+
+- Changed the ESP32 partial repaint to invalidate bands as wide as the dirty region (padded by 2 px) plus the text that overhangs it, taken from the text of both the frame being left and the frame being shown, instead of full-width bands. `CONFIG_SC_DISPLAY_FULL_WIDTH_BANDS` restores the full-width bands.
+
+- Changed the ESP32 frame admission to check node, canvas and point geometry once where the frame is produced (`frame_admission.hpp`, called by `Application::frame`) instead of on every present, which also runs when an asset arrives. `Renderer::present` keeps only the constant-time node ceiling; the refusal codes and messages are unchanged.
+
+- Changed the ESP32 asset cache to convert a decoded PNG or JPEG to RGB565, or RGB565A8 when it has an alpha channel, once at ingest and free the decoded buffer at once. LVGL blends the stored format directly instead of converting every pixel on each repaint, and the retained raster is a quarter to a third smaller (the cache charge becomes the encoded size plus the converted size). Opaque unscaled pixels are bit-identical; scaled or translucent colour pixels can differ in the lowest bits.
+
+- Changed the ESP32 scheduler to sleep on a task notification instead of a fixed 2 ms delay. Button and touch-interrupt edges, flush completion and events queued by other tasks wake it at once; otherwise it sleeps until the earliest of the next input deadline (debounce settle, repeat, touch read, joystick), the core's next timer or animation frame and the housekeeping tick, never longer than 5 ms because the UART/USB console, transport, background work, power and the plugin pump are still polled once per turn, and 1 ms (the shortest sleep, so the IDLE task still runs) while work is queued. Notification index 0 is shared with the flush notification of the display driver, so a stolen wake costs at most one 5 ms sleep.
+
+- Changed the ESP32 button handling to dispatch a release at its interrupt edge instead of 25 ms later; only presses are debounced now (`ButtonConfig::immediate_release`, default on, and `ButtonDebouncer::observe` takes the matching flag). A bounce after the release is still absorbed because a re-press has to last the full interval, the gesture hold time is unchanged (it is measured between the two edges), and a glitch to the released level while a button is held now ends that press.
+
+- Added a touch-interrupt gate for the ESP32 CST816S reads. The INT line (falling edge) is counted and wakes the scheduler; once a contact has been seen to raise it, an idle controller is read only after an edge or after a 100 ms safety interval instead of every 10 ms (about 100 I2C transactions a second saved). The gate is earned and self-checking: it starts disabled, every new contact must have raised an edge or the controller goes back to 10 ms polling, a contact in progress and any read error always poll at the normal rate, and no controller register is written (the CST816S interrupt-source register is not relied on).
+
+- Changed the ESP32 scheduler tick cadence. The machine, plugin and package services now tick every 100 ms instead of 20 ms (they only check second-scale timeouts and telemetry staleness). The core keeps its 20 ms Tick, because request timeouts and screen change triggers are evaluated on it and the snapshot does not report them, but a timer or animation frame that falls due earlier is ticked at its exact instant (5 ms floor). Lifetime synchronization compares runtime snapshots only after the core dispatched an event, so an idle turn no longer copies the snapshot.
+
+- Added the running core id to the first-scheduler-turn boot log of the ESP32 firmware. Runtime task pinning is not available in ESP-IDF 5.5.2 IDF FreeRTOS builds used here (`vTaskCoreAffinitySet` is absent), so keeping the scheduler on core 1 and Wi-Fi/lwIP/USB on core 0 is requested through build settings and task-creation calls instead.
+
+- Changed the ESP32 main-task stack documentation: the 98304-byte stack is deliberately kept because no high-water mark under the deepest content and full-package validation has been recorded (64 KiB overflowed); `sdkconfig.defaults` now says to read `scheduler_stack_free_bytes` there before shrinking it. Moving non-UI task stacks to PSRAM needs `xTaskCreateStatic` call sites in `executor.cpp` (`FREERTOS_TASK_CREATE_ALLOW_EXT_MEM` is on by default) and is not done.
+
+- Changed the ESP32 build to compile the rendering hot path with `-O2` while the image stays `-Os`: LVGL's software drawing, blending, refresh, label-font and string code, the platform's `display/*.cpp` and the core's layout, scene, drawing and theme sources (the core keeps `-ffp-contract=off`, so output is identical). Added the Kconfig option `SC_HOT_PATH_OPTIMIZE` (default on); the flash cost is not yet measured against the per-slot budget.
+
+- Changed the ESP32 LVGL configuration to drop the widgets, the observer and the I1, L8, AL88 and XRGB8888 software-draw formats that the renderer never uses (it draws every screen with `lv_draw_*` from one root object), freeing flash for the `-O2` hot path.
+
+- Added the `latency` build profile for the ESP32 firmware (`sdkconfig.latency.defaults`, selected by `-DSC_BUILD_PROFILE=latency|debug`, default `latency`): 32 KiB instruction cache (16 KiB of internal RAM), 64-byte data cache lines, quad-I/O flash reads at 80 MHz (take effect when the bootloader is reflashed), warning-level logging, silent assertions, stack-pointer overflow check and Wi-Fi/lwIP buffers tried in PSRAM first. `-DSC_BUILD_PROFILE=debug` keeps the unchanged debug configuration; a host test guards the keys the profile may set.
+
+- Changed the ESP32 LVGL allocator to a custom hook (`lvgl_allocator.cpp`) that places blocks up to `SC_LVGL_INTERNAL_MAX_BLOCK_BYTES` (default 25600, covering objects, styles, draw tasks and the 24576-byte layer buffer) in internal RAM while `SC_LVGL_INTERNAL_FLOOR_BYTES` (default 65536) stay free, instead of the PSRAM-backed C allocator; larger blocks such as decoded images stay in PSRAM. The placement policy is a host-tested pure function; a maximum of 0 restores the previous behaviour.
+
+- Changed the ESP32 SD card SPI clock from a fixed 10 MHz to the Kconfig option `SC_SD_SPI_KHZ` (default 20000; above 26000 is experimental on the GPIO matrix) and the SD bus transfer ceiling from 4096 bytes to `SC_SD_MAX_TRANSFER_BYTES` (default 8192).
+
+- Changed the native core layout pass to size the frame node list and the hidden-side list once, from the number of resolved nodes, so a full build no longer grows and moves the node vector while placing. Output is unchanged. A shared node arena was not introduced: `Render` carries a `RenderFrame` by value and the renderer copies it, so storage cannot be borrowed across frames without changing those contracts.
+
+- Added a compact binary form of parsed screen documents to the native decode cache (`DefinitionCacheLimits::max_compiled_bytes`, 512 KiB by default, least recently used first; counters `compiled_hits`, `compiled_entries`, `compiled_bytes`). A screen whose decoded definition was evicted is restored from its compact value tree and source locations instead of a YAML parse (its size against the source YAML and the decoded definition has not been measured yet); validation still runs on the restored tree, so the definition, including source locations, equals a fresh decode, and a blob that does not decode is dropped and the YAML parsed. The form is held in memory only and is not written to the SD card or flash: persisting it would need scheduler SD writes and an integrity story that this change does not take on. Set the budget to 0 to disable it.
+
+- Added layout-ahead for prefetched screens. `ScreenPreparation::prepare_scene` (called by the ESP32 background prefetch right after a neighbour is decoded) lays the screen out as a fresh instance would be and keeps up to four such scenes in PSRAM. Opening the screen adopts its scene through the retained-scene restamp instead of running a layout pass, but only after every layout input (definition, package revision, viewport, controls, theme, font generation, state, session, machine and host revisions) is compared again; any mismatch, a package theme, a screen that reads the clock, or enter actions that change the layout inputs fall back to the normal full build. A viewport, theme, controls or font-generation change drops the stored scenes. The output is identical to a full build, including the full-surface damage of a first frame (scene-cache differential tests cover it).
+
+- Added a bounded memo of text measurements to the native core (64 entries, texts up to 128 bytes, oldest answer evicted first). A layout pass reuses an earlier answer for the same text, role, width, wrap, line limit, measurement generation and resolved theme text token instead of asking the host to measure again; failures are never remembered, and `ThemeChanged`, `MeasurementsChanged` and disposal clear it. Output is identical with the memo off, which the scene-cache differential tests now also compare.
+
+- Changed the ESP32 LCD flush wait to sleep on a semaphore given from the transfer-done interrupt instead of polling every millisecond; the renderer can also notify a registered scheduler task at flush completion. The 1000 ms missing-completion report is kept.
+
+- Changed the ESP32 renderer to render invalidated areas on the next scheduler tick through `lv_refr_now` (several invalidations in one turn render once) and to run LVGL's refresh timer every 16 ms instead of 33 ms for LVGL-scheduled renders.
+
+- Changed the ESP32 partial-render strip buffers to shrink by halves (down to 8 rows) when internal DMA RAM cannot hold the requested height, probing the largest free block instead of failing an allocation, so the configured strip height can be raised safely.
+
+- Changed the ESP32 LCD panel IO transaction queue depth from 1 to 2.
+
+- Added an optional `CONFIG_SC_DISPLAY_PCLK_HZ` build setting for the LCD QSPI clock; the default stays 40 MHz.
+
+- Removed the per-screen `Present screen` log line from the ESP32 present path.
+
+- Added a primary industrial additive-manufacturing diary evidence record with seven-operator/33-measurement denominator checks, censored task-time shares and explicit exclusions from screen-attention and population-weight calibration.
+
+- Reduced native SD package-validation memory peaks by releasing the classification tree before typed decoding and omitting unused classification provenance; decoded screen source locations remain preserved.
+
+- Added state-specific source-code evidence bindings for panel purpose reviews, with retained file hashes and bounded line ranges alongside existing manual-page evidence. Marlin source citations now have structured locators. Tune’s exact purpose uncertainty is resolved as process settings with thermal/calibration/runtime caveats; Configuration remains held. Type assignments, historical judgments and workload values are preserved.
+
+- Added a reusable pattern-composition research type and source-bound Brother purpose corrections, preserving historical uncertain reviews. Explicit validated review supersession separates current purpose from retained history; demand, imagery and runtime acceptance remain separate.
+
+- Improved five complete Brother documentary figures from 159 to 402 pixels wide using 300 dpi source renders, retaining the original assets, crop provenance and runtime caveats. Regenerated offline data preserves all thirteen hypothetical result sections and both proxy/allocation files; verifier output now distinguishes current images from retained historical assets and points to focused browser evidence.
+- Retained pinned Marlin source follow-up for Tune and Configuration: Tune has direct process-rate controls, while Configuration remains mixed; historical classification holds are preserved pending explicit review resolution.
+
+- Retained a direct Brother manual readback for pattern editing and mixed job preparation, including conditional controls and the distinction between trial frame movement and actual sewing; taxonomy resolution remains pending.
+
+- Linked the panel-research browser acceptance receipt and clarified measured mobile width, source-image dialog checks and remaining full-corpus visual coverage.
+
+- Corrected the research completion audit to distinguish retained waterjet documentary routes and conditional attention from incomplete controller coverage and unvalidated usage assumptions. It also separates 93 uncertain screen functions from four historical uncertain reviews of physical references, whose screen taxonomy is inapplicable.
+
+- Kept conditional panel-research timelines separate from canonical and alternative workload worlds, and made task shares consume coherent reference receipts rather than reconstructing marginal ranges. Integrated explicitly hypothetical attention worlds for 17 WAZER and seven Brother states, with owner-part receipts and unresolved residuals. All 174 Python research tests, offline/model verifiers and generated audit checks pass; 1,560 existing result scopes and eight baseline input files are preserved. Focused browser readback and a 390px assumptions view were inspected; exhaustive rendered acceptance remains pending.
+
 - Corrected the panel-research waterjet workload notice to acknowledge its 17 documented WAZER states while keeping the absent workload-to-screen projection and unresolved attention explicit. Numerical assumptions and scores are unchanged.
 
 - Fixed the panel-research usage summary reporting 81 reconciled interfaces when its authoritative reconciliation list contains 83. Verification now checks unique identities, catalogue agreement and the reported count; workload assumptions and numerical result files are unchanged.
@@ -139,7 +238,7 @@
 
 - Fixed panel-research attribution boundaries: static hardware references remain documented but are excluded from screen demand, and external-device forms cannot inherit pendant attention. Route coverage preserves raw source links separately from operational validity; expanded setup routes remain pending qualification.
 
-- Added a maintained serial button-navigation capture tool with tap, hold, chord and cancellation screenshots, explicit provenance and cleanup reporting. It records runtime information before/after gestures, requires normal application mode and rejects regressing uptime. Source only; current physical-panel recovery and visual acceptance remain pending.
+- Added a maintained serial button-navigation capture tool with tap, hold, chord and cancellation screenshots, explicit provenance and cleanup reporting. Eight captures now completed on the recovered SD image, with readable Home icons/captions and verified Home restoration; hold/back/chord semantics remain partial. The tool now freezes and drains bounded navigation traces per gesture before screenshot transfer, detects ring loss and rejects malformed/regressing cursors. This trace extension is source-reviewed, not yet executed; electrical switches and optical quality remain unverified.
 
 - Fixed panel-research commissioning assumptions: eleven optional configuration tasks now declare zero-or-one setup episodes independently of monthly cadence; input validation rejects missing or malformed effective counts before output writes. Retained source-image findings distinguish physical-control diagrams from actual display contents without claiming rendered acceptance.
 

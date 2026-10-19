@@ -16,6 +16,7 @@ inline BaseType_t xTaskCreate(void(*entry)(void*),const char*,unsigned,void* con
     executor_double::tasks.push_back(std::move(task));handle->thread=std::thread([=]{executor_double::current=handle;entry(context);});return pdPASS;
 }
 inline void xTaskNotifyGive(TaskHandle_t task){std::lock_guard<std::mutex> lock(task->mutex);++task->notifications;task->changed.notify_all();}
+inline void vTaskNotifyGiveFromISR(TaskHandle_t task,BaseType_t*){xTaskNotifyGive(task);}
 inline unsigned ulTaskNotifyTake(BaseType_t clear,TickType_t timeout){
     auto* task=executor_double::current;std::unique_lock<std::mutex> lock(task->mutex);
     task->changed.wait_for(lock,std::chrono::milliseconds(timeout),[&]{return task->notifications>0;});

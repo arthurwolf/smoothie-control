@@ -2,12 +2,13 @@
 #include "board.hpp"
 #include "button_edges.hpp"
 #include "button_gesture.hpp"
+#include "wake_schedule.hpp"
 #include <esp_adc/adc_oneshot.h>
 #include <freertos/queue.h>
 namespace smoothie_control::platform {
 struct TouchCalibration {double xx=1,xy=0,x0=0,yx=0,yy=1,y0=0;};
 using InputSink=std::function<bool(InputEvent)>;
-struct ButtonConfig {int gpio=-1;bool active_low=true;InputEvent::Kind action=InputEvent::Kind::activate;uint32_t debounce_ms=25,repeat_ms=0;bool navigation_gestures=false;bool select_gestures=false;/** Used only by action focus_move (cross control scheme). */InputEvent::Direction direction=InputEvent::Direction::up;};
+struct ButtonConfig {int gpio=-1;bool active_low=true;InputEvent::Kind action=InputEvent::Kind::activate;uint32_t debounce_ms=25,repeat_ms=0;bool navigation_gestures=false;bool select_gestures=false;/** Used only by action focus_move (cross control scheme). */InputEvent::Direction direction=InputEvent::Direction::up;/** Settle a release at its edge instead of after debounce_ms; only presses are debounced (see ButtonDebouncer). */bool immediate_release=true;};
 struct EncoderConfig {int a=-1,b=-1;unsigned transitions_per_detent=4;bool adjust_mode=false;};
 struct JoystickConfig {int x_gpio=-1,y_gpio=-1;int x_min=0,x_center=2048,x_max=4095,y_min=0,y_center=2048,y_max=4095;double deadzone=0.15;};
 class Inputs {
@@ -36,6 +37,10 @@ class Inputs {
     void detect_chord(ButtonState& pressed);
     void finish_navigation_press(ButtonState& released);
     uint64_t touch_read_interval_ms() const;
+    /** Time of the next touch register read; `at` when the interrupt reported activity that was not read yet. */
+    uint64_t touch_next_read_at(uint64_t at) const;
+    /** Whether the touch interrupt may stand in for polling: no contact, no recent failure, and the INT pin has proven itself. */
+    bool touch_idle_gated() const {return touch_irq_trusted_ && !touch_contact_ && touch_error_count_==0;}
     std::optional<EncoderConfig> encoder_;unsigned encoder_previous_=0;int encoder_accumulator_=0;
     std::optional<JoystickConfig> joystick_;adc_oneshot_unit_handle_t adc_=nullptr;
     adc_channel_t x_channel_{},y_channel_{};bool touch_irq_owned_=false;bool pressed_=false,touch_armed_=false,joystick_armed_=false;double last_x_=0,last_y_=0;
@@ -43,6 +48,9 @@ class Inputs {
     // Control scheme the engine was configured with (spec section 2). none keeps every legacy mapping unchanged.
     ControlScheme controls_=ControlScheme::none;bool chord_active_=false;int joystick_move_=-1;
     bool touch_ready_=false,touch_read_failed_=false;uint32_t touch_error_count_=0;
+    // The CST816 INT pin is not documented consistently across firmware revisions, so it is trusted only after it has
+    // announced a real touch-down: INT edges counted since the previous read, checked at every new contact.
+    bool touch_irq_listening_=false,touch_irq_trusted_=false,touch_contact_=false;uint32_t touch_activity_seen_=0;
     std::vector<int> claimed_;
     Status claim(int pin,bool onboard=false);
     /** Delivers an event stamped with the time it physically happened (a button edge), not the poll time. */
@@ -69,6 +77,10 @@ public:
     ControlScheme controls() const {return controls_;}
     /** Samples every attached control once; returns how many events the sink accepted during this call. */
     unsigned poll(uint64_t at);
+    /** Notifies `task` from the button and touch interrupts; call before the controls are attached. */
+    void wake_on(TaskHandle_t task) {edges_.wake_on(task);}
+    /** Registers when poll() next has work that no interrupt announces (touch interval, debounce, repeat, encoder, joystick). */
+    void register_deadlines(uint64_t at,WakeDeadlines& deadlines) const;
     void set_session(uint32_t session);
     void cancel_touch();
     void focus_changed();

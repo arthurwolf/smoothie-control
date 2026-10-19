@@ -134,7 +134,7 @@ fi
 
 if [[ "${1:-all}" == all || "${1:-all}" == latency ]]; then
     mkdir -p host-output
-    for latency_unit in theme_read_ledger content_bytes_cache content_prefetcher screen_change_trace console_input_origins; do
+    for latency_unit in theme_read_ledger content_bytes_cache content_prefetcher screen_change_trace console_input_origins memory_placement wake_schedule; do
         /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include "firmware/tests/host/$latency_unit.test.cpp" -o "host-output/$latency_unit"
         ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 "host-output/$latency_unit"
         # Sanitizer builds are large; the dispatcher caps what a job may return.

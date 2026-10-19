@@ -50,6 +50,8 @@ struct BackgroundContentEnvironment {
      * stage (for example building that screen's layout scene) can prepare it in the same idle turn.
      */
     std::function<void(const ContentPath &screen)> on_screen_prepared;
+    /** Optional admission of speculative decode against platform memory headroom. */
+    std::function<bool(size_t)> can_decode_document;
 };
 
 /** What the scheduler knows at the start of an idle tick. */
@@ -211,11 +213,16 @@ class BackgroundContentWork final : private PrefetchPorts {
         else
             validator_.inspection_cancelled();
     }
+    bool can_decode(size_t bytes) override {
+        return !environment_.can_decode_document || environment_.can_decode_document(bytes);
+    }
     bool decode(const ContentPath &screen, const Bytes &bytes) override {
         auto *screens = environment_.screens();
         if (!screens || !screens->prepare_screen(screen, bytes).ok)
             return false;
-        if (environment_.on_screen_prepared)
+        // Decoding consumed headroom; layout preparation is a separate
+        // speculative allocation and must be admitted against the new heap.
+        if (environment_.on_screen_prepared && can_decode(bytes.size()))
             environment_.on_screen_prepared(screen);
         return true;
     }

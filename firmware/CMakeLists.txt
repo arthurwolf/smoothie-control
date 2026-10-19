@@ -7,6 +7,22 @@ set(EXTRA_COMPONENT_DIRS
     "${CMAKE_CURRENT_LIST_DIR}/components/sc_core"
     "${CMAKE_CURRENT_LIST_DIR}/components/sc_plugins"
     "${CMAKE_CURRENT_LIST_DIR}/components/sc_machine")
+# Build profile: "latency" (default) stacks sdkconfig.latency.defaults on top of the defaults the caller passed
+# (or sdkconfig.defaults); "debug" keeps the defaults unchanged. Later files override earlier ones.
+set(SC_BUILD_PROFILE "latency" CACHE STRING "Build profile: latency or debug")
+set_property(CACHE SC_BUILD_PROFILE PROPERTY STRINGS latency debug)
+if(NOT SC_BUILD_PROFILE STREQUAL "latency" AND NOT SC_BUILD_PROFILE STREQUAL "debug")
+    message(FATAL_ERROR "SC_BUILD_PROFILE must be latency or debug, not '${SC_BUILD_PROFILE}'")
+endif()
+if(SC_BUILD_PROFILE STREQUAL "latency")
+    if(NOT DEFINED SDKCONFIG_DEFAULTS AND DEFINED ENV{SDKCONFIG_DEFAULTS})
+        set(SDKCONFIG_DEFAULTS "$ENV{SDKCONFIG_DEFAULTS}")
+    endif()
+    if(NOT DEFINED SDKCONFIG_DEFAULTS)
+        set(SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/sdkconfig.defaults")
+    endif()
+    list(APPEND SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/sdkconfig.latency.defaults")
+endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 # IDF serializes build properties into its isolated requirements script; cache
 # variables are not inherited there. Supply the reviewed external source once

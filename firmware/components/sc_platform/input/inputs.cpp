@@ -112,10 +112,18 @@ Status Inputs::initialize_touch() {
     gpio_config_t gpio{};
     gpio.pin_bit_mask = 1ULL << p.touch_irq;
     gpio.mode = GPIO_MODE_INPUT;
-    // Poll register state; no ISR may call into core or LVGL.
+    // The interrupt only counts falling edges and wakes the scheduler; no ISR may call into core or LVGL, and the
+    // register state is still read by poll(). Failing to attach merely keeps the 10 ms polling.
     touch_irq_owned_ = true;
+    touch_irq_listening_=touch_irq_trusted_=touch_contact_=false;
+    touch_activity_seen_=edges_.activity_edges();
     s=idf_status(gpio_config(&gpio), "touch interrupt input");
     touch_ready_=s.ok();
+    if(touch_ready_) {
+        const auto listening=edges_.attach_activity(p.touch_irq);
+        touch_irq_listening_=listening.ok();
+        if(!listening.ok())ESP_LOGW("sc_input","Touch interrupt not attached (%s); polling every read interval",listening.message.c_str());
+    }
     return s;
 }
 Status Inputs::add_button(const ButtonConfig &config) {
@@ -272,10 +280,18 @@ uint64_t Inputs::touch_read_interval_ms() const {
     constexpr uint64_t healthy_interval_ms = 10, degraded_interval_ms = 200;
     return touch_error_count_ < fast_retries ? healthy_interval_ms : degraded_interval_ms;
 }
+uint64_t Inputs::touch_next_read_at(uint64_t at) const {
+    if(!touch_idle_gated())return last_touch_ + touch_read_interval_ms();
+    // An idle controller is read when its interrupt fired since the last read. The slow read is only a safety net
+    // for a missed edge, so an INT line that stops working costs latency, never a lost touch.
+    constexpr uint64_t idle_safety_interval_ms = 100;
+    return edges_.activity_edges() != touch_activity_seen_ ? at : last_touch_ + idle_safety_interval_ms;
+}
 unsigned Inputs::poll(uint64_t at) {
     admitted_ = 0;
-    if (touch_ready_ && touch_ && at - last_touch_ >= touch_read_interval_ms()) {
+    if (touch_ready_ && touch_ && at >= touch_next_read_at(at)) {
         last_touch_ = at;
+        const uint32_t activity = edges_.activity_edges();
         uint8_t reg = 2, bytes[5]{};
         auto error = i2c_master_transmit_receive(touch_, &reg, 1, bytes, sizeof(bytes), 10);
         if (error != ESP_OK) {
@@ -283,11 +299,18 @@ unsigned Inputs::poll(uint64_t at) {
             if(!touch_read_failed_)
                 ESP_LOGI("sc_input","Touch read failed: %s; cancelling contact",esp_err_to_name(error));
             touch_read_failed_=true;
+            touch_contact_=false;
             cancel_touch();
         } else {
             if(touch_read_failed_)ESP_LOGI("sc_input","Touch reads recovered after %u failures",unsigned(touch_error_count_));
             touch_read_failed_=false;touch_error_count_=0;
             const unsigned fingers = bytes[0] & 0x0f;
+            // Interrupt-gated reads are earned: a new contact must have raised INT since the previous read, otherwise
+            // the line is not trusted and the controller keeps being polled.
+            if (fingers && !touch_contact_)
+                touch_irq_trusted_ = touch_irq_listening_ && activity != touch_activity_seen_;
+            touch_contact_ = fingers > 0;
+            touch_activity_seen_ = activity;
             const int raw_x = ((bytes[1] & 15) << 8) | bytes[2], raw_y = ((bytes[3] & 15) << 8) | bytes[4];
             const double x = calibration_.xx * raw_x + calibration_.xy * raw_y + calibration_.x0;
             const double y = calibration_.yx * raw_x + calibration_.yy * raw_y + calibration_.y0;
@@ -382,6 +405,21 @@ unsigned Inputs::poll(uint64_t at) {
     return admitted_;
 }
 
+void Inputs::register_deadlines(uint64_t at,WakeDeadlines& deadlines) const {
+    if(edges_.pending()) {deadlines.add(at);return;}
+    // Encoders are sampled by level and have no interrupt, so they keep the scheduler turning at the old 2 ms rate.
+    constexpr uint64_t encoder_sample_ms = 2;
+    if(encoder_)deadlines.add(at + encoder_sample_ms);
+    if(touch_ready_&&touch_)deadlines.add(touch_next_read_at(at));
+    if(joystick_)deadlines.add(last_joystick_+50);
+    const auto add_button=[&](const ButtonState& b,bool repeats) {
+        if(!b.line.seeded())return;
+        if(b.line.raw()!=b.line.stable())deadlines.add(b.line.changed_at()+b.config.debounce_ms);
+        else if(repeats&&b.line.stable()&&b.armed&&b.config.repeat_ms)deadlines.add(b.next_repeat);
+    };
+    for(const auto& b:buttons_)add_button(b,true);
+    for(const auto& b:injected_buttons_)add_button(b,false);
+}
 bool Inputs::inject_button(const std::string& name,bool pressed,uint64_t at) {
     if(name!="boot" && name!="pwr")return false;
     if(injected_buttons_.empty()) {
@@ -434,7 +472,7 @@ void Inputs::replay_edge(const ButtonEdge& edge) {
 }
 
 void Inputs::sample_button(ButtonState& b,bool raw,uint64_t at,bool allow_repeat) {
-    const auto observation=b.line.observe(raw,at,b.config.debounce_ms);
+    const auto observation=b.line.observe(raw,at,b.config.debounce_ms,b.config.immediate_release);
     if(observation.seeded_now) {
         if(b.config.navigation_gestures)ESP_LOGI("sc_input","Navigation GPIO%d baseline: %s",b.config.gpio,raw?"pressed":"released");
         // A button already held when observation starts must be released before it can navigate.
@@ -531,6 +569,7 @@ Status Inputs::shutdown() {
     if(!edge_status.ok())return edge_status;
 
     touch_ready_=false;
+    touch_irq_listening_=touch_irq_trusted_=touch_contact_=false;
     cancel_touch();
     if (touch_) {
         auto s = idf_status(i2c_master_bus_rm_device(touch_), "touch device release");

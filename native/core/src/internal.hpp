@@ -47,8 +47,10 @@ bool valid_utf8(const std::string& text);
 Result<void> validate_limits(const Limits& limits);
 Result<void> validate_json(const JsonValue& value,const Limits& limits,std::size_t depth=0);
 struct YamlDocument {JsonValue value;std::map<std::string,SourceLocation> locations;};
-Result<YamlDocument> read_yaml_document(const Bytes&,const Limits&,const std::string& path);
+Result<YamlDocument> read_yaml_document(const Bytes&,const Limits&,const std::string& path,bool collect_locations=true);
 Result<ScreenDefinition> validate_screen(const JsonValue&,const Limits&,const ComponentRegistry* registry=nullptr);
+/** Validates a parsed screen document and attaches its source locations; a failure carries the line and column of the offending value. */
+Result<ScreenDefinition> screen_from_document(const JsonValue& value,std::map<std::string,SourceLocation> locations,const Limits&,const ContentPath& path,const ComponentRegistry* registry);
 /** `depth` is the start_timer.then nesting level (components-v0.1 section 10.1 allows two). */
 Result<std::vector<Action>> decode_actions(const JsonValue*,const Limits&,std::size_t depth=0);
 Result<MachineIntent> decode_intent(const JsonValue&,const Limits&);
@@ -131,7 +133,8 @@ bool same_theme_tokens(const ThemeTokens&,const ThemeTokens&);
 bool same_viewport(const Viewport&,const Viewport&);
 std::vector<Rect> dirty_regions(const RenderFrame*,const RenderFrame&,const Limits&);
 NodeDefinition copy_node_without_children(const NodeDefinition&);
-Result<SceneResult> build_scene(ScreenSession&,const RuntimeConfig&,const BindingSnapshot&,std::uint64_t revision,std::uint64_t generation,const std::set<std::string>& busy,const ThemeTokens* theme_override=nullptr,SceneRecord* record=nullptr);
+class TextMeasureMemo;
+Result<SceneResult> build_scene(ScreenSession&,const RuntimeConfig&,const BindingSnapshot&,std::uint64_t revision,std::uint64_t generation,const std::set<std::string>& busy,const ThemeTokens* theme_override=nullptr,SceneRecord* record=nullptr,TextMeasureMemo* text_memo=nullptr);
 Rect intersect(const Rect&,const Rect&);Rect safe_rect(const Viewport&,bool outer=false);bool contains(const Rect&,double,double);
 std::vector<std::string> focus_order(const RenderFrame&,const NodeDefinitions&);
 std::vector<std::string> focus_order(const std::vector<RenderNode>&,const NodeDefinitions&);

@@ -89,6 +89,8 @@ class PrefetchPorts {
     virtual void cancel_read() = 0;
     /** Decodes a document into the core's definition cache. False when the document is not a valid screen. */
     virtual bool decode(const ContentPath &screen, const Bytes &bytes) = 0;
+    /** Optional platform admission for speculative decoding; raw bytes remain cached when refused. */
+    virtual bool can_decode(size_t) { return true; }
 };
 
 struct ContentPrefetchStats {
@@ -246,7 +248,8 @@ class ContentPrefetcher {
             if (attempted_decodes_.count(path) || ports_.is_decoded(path))
                 continue;
             auto cached = cache_.find(active_revision_, path);
-            if (!cached || cached->bytes->size() > config_.decode_ahead_max_bytes)
+            if (!cached || cached->bytes->size() > config_.decode_ahead_max_bytes ||
+                !ports_.can_decode(cached->bytes->size()))
                 continue;
             attempted_decodes_.insert(path);
             ++(ports_.decode(path, *cached->bytes) ? stats_.decodes : stats_.decode_failures);

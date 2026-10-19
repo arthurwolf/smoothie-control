@@ -4,14 +4,30 @@ namespace smoothie_control::platform {
 void ButtonEdgeCapture::on_edge(void* context) {
     auto& pin = *static_cast<PinContext*>(context);
     auto& self = *pin.owner;
-    const ButtonEdge edge{now_ms(), pin.pin, bool(gpio_get_level(gpio_num_t(pin.pin)))};
-    if (xQueueSendFromISR(self.edges_, &edge, nullptr) != pdTRUE) {
-        const uint8_t lost = 1;
-        xQueueSendFromISR(self.overflow_, &lost, nullptr);
+    if (pin.activity) {
+        self.activity_edges_.fetch_add(1, std::memory_order_relaxed);
+    } else {
+        const ButtonEdge edge{now_ms(), pin.pin, bool(gpio_get_level(gpio_num_t(pin.pin)))};
+        if (xQueueSendFromISR(self.edges_, &edge, nullptr) != pdTRUE) {
+            const uint8_t lost = 1;
+            xQueueSendFromISR(self.overflow_, &lost, nullptr);
+        }
     }
+    BaseType_t woken = pdFALSE;
+    if (auto task = self.wake_task_.load())
+        vTaskNotifyGiveFromISR(task, &woken);
+    portYIELD_FROM_ISR(woken);
 }
 
 Status ButtonEdgeCapture::attach(int pin) {
+    return attach_pin(pin, false);
+}
+
+Status ButtonEdgeCapture::attach_activity(int pin) {
+    return attach_pin(pin, true);
+}
+
+Status ButtonEdgeCapture::attach_pin(int pin, bool activity) {
     if (pin < 0 || pin > highest_pin)
         return Status::failure("input_pin_invalid", "Button edge pin out of range");
     if (!edges_)
@@ -28,12 +44,14 @@ Status ButtonEdgeCapture::attach(int pin) {
             return status;
         service_owned_ = true;
     }
-    auto status = idf_status(gpio_set_intr_type(gpio_num_t(pin), GPIO_INTR_ANYEDGE), "button edge interrupt");
+    auto status = idf_status(gpio_set_intr_type(gpio_num_t(pin), activity ? GPIO_INTR_NEGEDGE : GPIO_INTR_ANYEDGE),
+                             "button edge interrupt");
     if (!status.ok())
         return status;
     auto& context = contexts_[pin];
     context.owner = this;
     context.pin = pin;
+    context.activity = activity;
     status = idf_status(gpio_isr_handler_add(gpio_num_t(pin), &ButtonEdgeCapture::on_edge, &context),
                         "button edge handler");
     context.attached = status.ok();

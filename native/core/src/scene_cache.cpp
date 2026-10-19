@@ -1,6 +1,7 @@
 #include "scene_cache.hpp"
 
 #include <algorithm>
+#include <utility>
 
 namespace smoothie_control::detail {
 namespace {
@@ -99,7 +100,7 @@ Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& 
     const BindingSnapshot snapshot = environment.snapshot();
     SceneRecord record;
     auto built = build_scene(screen, environment.config, snapshot, environment.revision, environment.generation, environment.busy,
-                             screen.resolved_theme.get(), &record);
+                             screen.resolved_theme.get(), &record, environment.text_memo);
     if (!built.ok) return Result<ProducedScene>::failure(built.error);
 
     ProducedScene scene;
@@ -274,8 +275,55 @@ DrawEvalResult evaluate_node_draw(const NodeDefinition& node, const Rect& bounds
     return evaluate_draw(*node.draw, env);
 }
 
+bool PrelaidScenes::prepare(ScreenSession& fresh, const SceneEnvironment& environment) {
+    // A package theme is resolved per instance and a clock reader is never reusable: neither can be laid out ahead.
+    if (!scene_cache_enabled || fresh.definition->theme || definition_names_time(*fresh.definition)) return false;
+    auto built = build_full(fresh, environment);
+    if (!built.ok) return false;
+    built.value.artifacts->frame = std::make_shared<const RenderFrame>(std::move(built.value.frame));
+    const auto same_screen = [&](const Entry& entry) {
+        return entry.artifacts->inputs->definition == fresh.definition && entry.artifacts->inputs->package_revision == fresh.package_revision;
+    };
+    entries_.erase(std::remove_if(entries_.begin(), entries_.end(), same_screen), entries_.end());
+    if (entries_.size() >= capacity) entries_.erase(entries_.begin());
+    entries_.push_back(Entry{std::move(built.value.artifacts), std::move(fresh.scroll)});
+    ++scene_statistics.prelaid_scenes;
+    return true;
+}
+
+std::optional<ProducedScene> PrelaidScenes::adopt(ScreenSession& screen, const SceneEnvironment& environment) {
+    const auto found = std::find_if(entries_.begin(), entries_.end(), [&](const Entry& entry) {
+        return entry.artifacts->inputs->definition == screen.definition && entry.artifacts->inputs->package_revision == screen.package_revision;
+    });
+    if (found == entries_.end()) return std::nullopt;
+    // Consumed whatever the outcome: an entry that mismatches now would mismatch again.
+    Entry entry = std::move(*found);
+    entries_.erase(found);
+    if (!screen.scroll.empty()) return std::nullopt;
+    // The prelaid instance had no identity yet; everything else must be what it was laid out for.
+    SceneInputs inputs = *entry.artifacts->inputs;
+    inputs.screen_id = screen.id;
+    if (inputs.difference(screen, environment) != nullptr) return std::nullopt;
+    // The re-stamp reads the authored nodes of the scene it starts from through the screen.
+    auto previous_definitions = std::exchange(screen.definitions, entry.artifacts->definitions);
+    auto adopted = restamp_scene(screen, environment, *entry.artifacts);
+    if (!adopted) {
+        screen.definitions = std::move(previous_definitions);
+        return std::nullopt;
+    }
+    // Nothing of this screen was ever shown, so the whole surface is damaged, as for any first frame.
+    adopted->frame.dirty_regions = dirty_regions(nullptr, adopted->frame, environment.config.limits);
+    adopted->artifacts->inputs = std::make_shared<const SceneInputs>(std::move(inputs));
+    screen.scroll = std::move(entry.scroll);
+    ++scene_statistics.prelaid_adoptions;
+    return adopted;
+}
+
 Result<ProducedScene> produce_scene(ScreenSession& screen, const SceneEnvironment& environment, Invalidation level) {
     if (scene_cache_enabled) {
+        if (!screen.frame && environment.prelaid) {
+            if (auto adopted = environment.prelaid->adopt(screen, environment)) return Result<ProducedScene>::success(std::move(*adopted));
+        }
         if (const SceneArtifacts* kept = retained_scene(screen)) {
             // Both levels compare by value: a scene-level change (back navigation, a state write that
             // changed nothing the layout reads) may still leave the retained scene valid.

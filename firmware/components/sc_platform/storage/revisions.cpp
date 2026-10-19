@@ -14,6 +14,7 @@
 #include <fcntl.h>
 #include <ff.h>
 #include <mbedtls/sha256.h>
+#include <sdkconfig.h>
 #include <set>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -186,7 +187,7 @@ Status RevisionStore::mount() {
     state_ = StorageState::mounting;
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
     host.slot = SPI3_HOST;
-    host.max_freq_khz = 10000;
+    host.max_freq_khz = CONFIG_SC_SD_SPI_KHZ;
     sdspi_device_config_t device = SDSPI_DEVICE_CONFIG_DEFAULT();
     device.host_id = SPI3_HOST;
     if (board_.profile().sd_cs.domain == PinDomain::expander) {

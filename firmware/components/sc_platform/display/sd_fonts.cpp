@@ -1,4 +1,5 @@
 #include "sc_platform/sd_fonts.hpp"
+#include "sc_platform/debug.hpp"
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -49,7 +50,9 @@ Status load(const char *root) {
         buffer.data = std::malloc(size_t(size));
 #endif
         if (!buffer.data || fread(buffer.data, 1, size_t(size), file.get()) != size_t(size)) { discard(); return Status::failure("data_missing", "Unreadable font " + path.substr(std::string(root).size() + 1)); }
+        debug_stage("font_decode_begin");
         staged[index] = lv_binfont_create_from_buffer(buffer.data, uint32_t(size));
+        debug_stage("font_decode_end");
         if (!staged[index]) { discard(); return Status::failure("data_missing", "Invalid font " + path.substr(std::string(root).size() + 1)); }
     }
     for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index) faces[index] = staged[index];

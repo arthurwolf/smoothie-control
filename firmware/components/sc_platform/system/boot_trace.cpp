@@ -2,6 +2,7 @@
 #ifdef ESP_PLATFORM
 #include <esp_attr.h>
 #include <esp_heap_caps.h>
+#include <esp_debug_helpers.h>
 #include <esp_log.h>
 #include <nvs.h>
 #include <nvs_flash.h>
@@ -14,6 +15,7 @@
 extern "C" { RTC_NOINIT_ATTR volatile uint32_t sc_boot_trace[32]; }
 namespace smoothie_control::platform {
 namespace {
+uint32_t allocation_frames[64]{};
 void persist_stage(const char* name,const char* key="stage") noexcept {
 #if CONFIG_SC_DEBUG_USB
     // Diagnostic namespace only: never erase NVS or touch settings/credentials.
@@ -22,10 +24,19 @@ void persist_stage(const char* name,const char* key="stage") noexcept {
     if(!handle){
         if(nvs_flash_init()!=ESP_OK || nvs_open("sc_boot_trace",NVS_READWRITE,&handle)!=ESP_OK)return;
     }
-    char snapshot[192];
-    std::snprintf(snapshot,sizeof(snapshot),"%s free=%lu largest=%lu failed=%lu caps=%lx",name,
+    char snapshot[1024];
+    std::snprintf(snapshot,sizeof(snapshot),"%s free=%lu largest=%lu failed=%lu caps=%lx external=%lu extlargest=%lu",name,
         static_cast<unsigned long>(sc_boot_trace[3]),static_cast<unsigned long>(sc_boot_trace[4]),
-        static_cast<unsigned long>(sc_boot_trace[5]),static_cast<unsigned long>(sc_boot_trace[6]));
+        static_cast<unsigned long>(sc_boot_trace[5]),static_cast<unsigned long>(sc_boot_trace[6]),
+        static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)),
+        static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)));
+    if(sc_boot_trace[5]){
+        size_t used=std::strlen(snapshot);
+        for(auto pc:allocation_frames){
+            if(!pc)break;
+            used+=std::snprintf(snapshot+used,sizeof(snapshot)-used," %08lx",static_cast<unsigned long>(pc));
+        }
+    }
     const auto result=nvs_set_str(handle,key,snapshot);
     if(result==ESP_OK)nvs_commit(handle);
 #else
@@ -52,8 +63,16 @@ void boot_trace_stage(const char* name)noexcept{
 }
 void boot_trace_error(const char* name)noexcept{persist_stage(name,"usb_error");}
 void boot_trace_allocation_failed(size_t bytes,uint32_t caps)noexcept{
-    // Allocation-failure callbacks must not allocate, log or query the heap.
+    // Preserve the original failure; secondary cleanup failures obscure it.
+    // Backtrace helpers use the current stack and fixed storage, never the heap.
+    if(sc_boot_trace[5])return;
     sc_boot_trace[5]=static_cast<uint32_t>(bytes);sc_boot_trace[6]=caps;
+    esp_backtrace_frame_t frame{};
+    esp_backtrace_get_start(&frame.pc,&frame.sp,&frame.next_pc);
+    for(size_t i=0;i<64;++i){
+        allocation_frames[i]=frame.pc;
+        if(!frame.next_pc || !esp_backtrace_get_next_frame(&frame))break;
+    }
 }
 }
 #endif

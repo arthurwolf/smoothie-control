@@ -28,11 +28,15 @@ struct SceneStatistics {
     std::uint64_t draw_reevaluations = 0;  // canvas/svg nodes redrawn because their state flags changed
     std::uint64_t interaction_misses = 0;  // interaction-level frames whose scene inputs had changed
     std::uint64_t fallbacks = 0;           // restamps abandoned for a full build
+    std::uint64_t prelaid_scenes = 0;      // scenes laid out ahead of time (PrelaidScenes::prepare)
+    std::uint64_t prelaid_adoptions = 0;   // first frames of a screen produced from such a scene
 };
 inline SceneStatistics scene_statistics;
 
 /** Test hook: false makes every frame a full rebuild, the reference the cache must match. */
 inline bool scene_cache_enabled = true;
+
+class PrelaidScenes;
 
 /** Everything the runtime hands to the scene producer besides the screen itself. */
 struct SceneEnvironment {
@@ -47,6 +51,10 @@ struct SceneEnvironment {
     const std::set<std::string>& busy;  // node ids with a pending request
     /** Builds the binding snapshot. Called only when a pass needs it: building copies all state. */
     std::function<BindingSnapshot()> snapshot;
+    /** Memo of text measurements shared by every layout pass of the runtime; absent means every text is measured. */
+    TextMeasureMemo* text_memo = nullptr;
+    /** Scenes laid out ahead of time; the first frame of a screen adopts its entry when one still matches. */
+    PrelaidScenes* prelaid = nullptr;
 };
 
 /**
@@ -127,6 +135,38 @@ struct ProducedScene {
     std::shared_ptr<const NodeDefinitions> definitions;
     std::vector<ScError> diagnostics;
     std::shared_ptr<SceneArtifacts> artifacts;
+};
+
+/**
+ * Scenes laid out ahead of time for screens that are not visible yet (see ScreenPreparation::prepare_scene).
+ * A prelaid scene is the scene a fresh instance of its screen would build. The first frame of a real
+ * instance adopts it only when every SceneInputs value still matches, and then re-stamps it like any
+ * retained scene, so the frame is the one a full pass would produce. Any mismatch, such as an enter
+ * action that wrote state or a font that finished loading, discards the entry and runs the full pass.
+ * Bounded: the oldest entry makes room.
+ */
+class PrelaidScenes {
+public:
+    static constexpr std::size_t capacity = 4;
+
+    /**
+     * Lays out `fresh`, an instance that was never shown, and keeps the result. False when the screen
+     * cannot be prepared ahead (it names the clock or loads a package theme) or the layout pass failed.
+     */
+    bool prepare(ScreenSession& fresh, const SceneEnvironment& environment);
+
+    /** The first frame of `screen` from the entry prepared for its definition; nullopt when there is none or it no longer matches. */
+    std::optional<ProducedScene> adopt(ScreenSession& screen, const SceneEnvironment& environment);
+
+    void clear() { entries_.clear(); }
+    std::size_t size() const { return entries_.size(); }
+
+private:
+    struct Entry {
+        std::shared_ptr<const SceneArtifacts> artifacts;
+        std::map<std::string, ScrollOffset> scroll;  // the offsets the layout pass left on the fresh instance
+    };
+    std::vector<Entry> entries_;  // oldest first
 };
 
 /**

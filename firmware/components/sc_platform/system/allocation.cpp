@@ -4,6 +4,9 @@
 #include <esp_log.h>
 #endif
 namespace smoothie_control::platform {
+#ifdef ESP_PLATFORM
+void lvgl_allocator_link_anchor() noexcept;
+#endif
 std::atomic<bool> AllocationBoundary::failed_{false};
 std::atomic<void*> AllocationBoundary::internal_{nullptr},AllocationBoundary::external_{nullptr};
 void AllocationBoundary::notice(size_t bytes,uint32_t caps,const char* function)noexcept{
@@ -16,6 +19,9 @@ void AllocationBoundary::notice(size_t bytes,uint32_t caps,const char* function)
 #endif
 }
 bool AllocationBoundary::initialize()noexcept{
+#ifdef ESP_PLATFORM
+    lvgl_allocator_link_anchor();
+#endif
     if(failed_.load())return false;
     auto* internal=heap_caps_malloc(32768,MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
     auto* external=heap_caps_malloc(65536,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);

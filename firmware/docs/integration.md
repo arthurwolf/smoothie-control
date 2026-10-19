@@ -42,7 +42,7 @@ Rules that hold on the device:
 - The built-in demo receipt (`demo_validated`) is written only after deferred validation passes, never before.
 - The prefetch cache is RAM only. SD may be absent or read-only, FAT writes cost time and wear, and a decode is cheaper than an SD round trip, so a temporary SD file was not added.
 - Limits: a screen decode (80-100 KB) and each validated member block the scheduler for their duration, once per idle turn; a transient storage error during deferred validation becomes a failed verdict for that revision until the next boot; screens that declare `theme:` end their `nav_*` trace at `nav_activate`.
-- Scene-lane hook: `BackgroundContentEnvironment::on_screen_prepared(path)` is called on the scheduler after each ahead-of-time decode; `Application::start_background_content` leaves it unset until a scene pre-builder exists.
+- Scene-lane hook: `BackgroundContentEnvironment::on_screen_prepared(path)` is called on the scheduler after each ahead-of-time decode; `Application::start_background_content` uses it to call `Runtime::prepare_scene`, which lays out the decoded screen in the same idle turn so that opening it adopts that layout instead of running the layout pass.
 
 ## Resource ledger
 

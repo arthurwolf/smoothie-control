@@ -12,7 +12,7 @@ inline int gpio_get_level(gpio_num_t pin){return input_double::levels.at(pin);}
 inline esp_err_t gpio_reset_pin(gpio_num_t){++input_double::resets;return input_double::reset_error;}
 
 using gpio_isr_t=void(*)(void*);
-inline constexpr int GPIO_INTR_ANYEDGE=3;
+inline constexpr int GPIO_INTR_NEGEDGE=2,GPIO_INTR_ANYEDGE=3;
 namespace input_double {
 inline std::array<gpio_isr_t,49> handlers{};
 inline std::array<void*,49> contexts{};

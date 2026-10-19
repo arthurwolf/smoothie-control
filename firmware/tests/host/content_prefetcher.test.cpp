@@ -1,5 +1,7 @@
 // Policy tests of the content prefetcher against a scripted platform.
 #include "sc_platform/content_prefetcher.hpp"
+#include "sc_platform/content_decode_budget.hpp"
+#include <limits>
 #include <iostream>
 #include <map>
 using namespace smoothie_control;
@@ -24,7 +26,8 @@ class FakePorts : public PrefetchPorts {
     std::map<ContentPath, std::vector<ContentPath>> graph_of_decoded;
     std::map<ContentPath, FileRecord> manifest;
     std::set<ContentPath> decoded, invalid_documents;
-    bool refuse_reads = false;
+    bool refuse_reads = false, permit_decode = true;
+    bool can_decode(size_t) override { return permit_decode; }
     std::vector<ContentPath> reads, decodes;
     unsigned cancels = 0, visible_calls = 0;
 
@@ -242,6 +245,21 @@ void a_cached_target_is_decoded_ahead_one_screen_per_tick() {
     CHECK(rig.ports.decodes == (std::vector<ContentPath>{"a.yaml", "b.yaml"}));
 }
 
+void low_memory_preserves_bytes_without_speculative_decode() {
+    CHECK(!speculative_decode_fits(1,1024*1024,65536));
+    CHECK(speculative_decode_fits(100,1024*1024+6400,65536));
+    CHECK(!speculative_decode_fits(101,1024*1024+6400,65536));
+    CHECK(!speculative_decode_fits(std::numeric_limits<size_t>::max(),std::numeric_limits<size_t>::max(),std::numeric_limits<size_t>::max()));
+    CHECK(!speculative_decode_fits(100,8*1024*1024,65535));
+    CHECK(!speculative_decode_fits(20000,8*1024*1024,65536));
+    Rig rig;
+    rig.ports.permit_decode = false;
+    rig.start();rig.quiet_tick();rig.finish("a.yaml");rig.tick(10);rig.tick(10);
+    CHECK(rig.ports.decodes.empty());
+    const auto cached=rig.prefetcher->take("rev",rig.ports.manifest.at("a.yaml"),1000);
+    CHECK(cached && cached->size()==100);
+}
+
 void decoding_ahead_can_be_disabled_and_skips_oversized_documents() {
     Rig rig;
     rig.config.decode_ahead_max_bytes = 150;
@@ -434,6 +452,7 @@ int main() {
     a_target_missing_from_the_manifest_is_remembered_and_never_asked_again();
     a_failed_read_is_not_retried_for_the_same_revision();
     a_cached_target_is_decoded_ahead_one_screen_per_tick();
+    low_memory_preserves_bytes_without_speculative_decode();
     decoding_ahead_can_be_disabled_and_skips_oversized_documents();
     an_invalid_document_is_not_decoded_twice();
     a_screen_that_is_already_decoded_is_not_decoded_again();

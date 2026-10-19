@@ -217,9 +217,10 @@ enum class ControlScheme{none,encoder,cross,two_button};
  * a dispatch returns, only how long a screen load takes; the TypeScript core has no equivalent).
  * `max_source_bytes` charges each entry its document size, an estimate of the decoded size; either bound at 0 disables the cache.
  */
-struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576;};
-/** Counters of the decoded-screen cache; `entries` and `source_bytes` are current occupancy, the rest are monotonic. */
-struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0;std::size_t entries=0,source_bytes=0;};
+/** `max_compiled_bytes` bounds the compact binary form of parsed documents kept for screens the decoded-screen cache evicted (0 disables it). */
+struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576,max_compiled_bytes=524288;};
+/** Counters of the decoded-screen cache; `entries`, `source_bytes`, `compiled_entries` and `compiled_bytes` are current occupancy, the rest are monotonic. */
+struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0,compiled_hits=0;std::size_t entries=0,source_bytes=0,compiled_entries=0,compiled_bytes=0;};
 struct RuntimeConfig {Limits limits;Viewport viewport;ThemeTokens theme;MeasurementPort* measurement_port=nullptr;std::map<std::string,bool> capabilities;U32 initial_session_id=1;const ComponentRegistry* registry=nullptr;ControlScheme controls=ControlScheme::none;DefinitionCacheLimits definition_cache;};
 struct CoreStart {std::string package_revision;ContentPath entry_screen;};struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};struct ContentFailed {RequestKey key;ScError error;};
 struct CoreNavigate {ContentPath target;Action::NavigationMode mode=Action::NavigationMode::push;std::optional<RequestKey> key;};
@@ -263,6 +264,8 @@ class ScreenPreparation {public:virtual ~ScreenPreparation()=default;
  virtual bool is_screen_cached(const ContentPath&) const {return false;}
  /** Decodes `bytes` for `path` of the current package revision into the cache. Fails on invalid content; a disabled cache is a successful no-op. */
  virtual Result<void> prepare_screen(const ContentPath&,const Bytes&) {return Result<void>::success();}
+ /** Lays out a decoded, cached screen as a fresh instance would be, so opening it later skips the layout pass. A screen that cannot be prepared ahead is a successful no-op; a screen that is not cached fails. */
+ virtual Result<void> prepare_scene(const ContentPath&) {return Result<void>::success();}
  virtual DefinitionCacheStats definition_cache_stats() const {return {};}};
 class Runtime : public ScreenPreparation {public:virtual ~Runtime()=default;virtual Result<std::vector<CoreEffect>> dispatch(const CoreEvent&)=0;virtual RuntimeSnapshot get_snapshot() const=0;virtual void dispose()=0;};
 class PackageCoordinator {public:virtual ~PackageCoordinator()=default;virtual Result<std::vector<PackageEffect>> dispatch(const PackageEvent&)=0;virtual void dispose()=0;};

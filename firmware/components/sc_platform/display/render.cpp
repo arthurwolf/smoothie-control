@@ -65,8 +65,13 @@ void label(lv_layer_t *layer, lv_area_t bounds, const std::string &text, lv_colo
     lv_draw_label(layer, &d, &bounds);
 }
 
+using dirty_bands::Box;
+using Align = TextPlan::Align;
+Box box_of(const lv_area_t &a) {
+    return {a.x1, a.y1, a.x2, a.y2};
+}
+
 // ---- Text layout (section 10.2 / 10.13) -------------------------------------------------------------------
-enum class Align { start, center, end };
 struct TextSpec {
     bool shared = false; // `wrap` or `max_lines` authored: the shared breaker measures and paints
     shared::Options options;
@@ -126,8 +131,14 @@ BlockMetrics measure_block(const std::string &text, const TextSpec &spec, const 
     m.lines = double(result.total);
     return m;
 }
-void draw_single_line(lv_layer_t *layer, int32_t x, int32_t y, int32_t width, const std::string &text, lv_color_t c,
-                      lv_opa_t opacity, const lv_font_t *face) {
+// Where a run of the shared breaker sits: lines wider than the box start at its edge.
+lv_area_t run_area(const TextPlan &plan, const TextLine &line, int32_t y, const lv_font_t *face) {
+    const int32_t slack = std::max<int32_t>(0, plan.box.x2 - plan.box.x1 + 1 - line.width);
+    const int32_t x = plan.box.x1 + (plan.align == Align::center ? slack / 2 : plan.align == Align::end ? slack : 0);
+    return {x, y, x + line.width + 2, y + face->line_height - 1};
+}
+void draw_single_line(lv_layer_t *layer, lv_area_t line, const std::string &text, lv_color_t c, lv_opa_t opacity,
+                      const lv_font_t *face) {
     lv_draw_label_dsc_t d;
     lv_draw_label_dsc_init(&d);
     d.text = text.c_str();
@@ -137,46 +148,96 @@ void draw_single_line(lv_layer_t *layer, int32_t x, int32_t y, int32_t width, co
     d.align = LV_TEXT_ALIGN_LEFT;
     d.flag = LV_TEXT_FLAG_EXPAND; // the breaker already fitted this line; LVGL must not wrap it again
     d.text_local = 1;
-    lv_area_t line{x, y, x + width + 2, y + face->line_height - 1};
     lv_draw_label(layer, &d, &line);
 }
-// Draws `text` into `box`: the shared breaker for nodes that authored wrap/max_lines, LVGL's own label otherwise.
-void text_block(lv_layer_t *layer, lv_area_t box, const std::string &text, const TextSpec &spec, lv_color_t c,
-                lv_opa_t opacity, const lv_font_t *face, int32_t spacing, bool center_vertically) {
+// Decides where `text` goes in `box`: the shared breaker for nodes that authored wrap/max_lines, LVGL's own label
+// otherwise. The layouts are memoised across frames; a screen rebuild mostly lays out the same captions again.
+TextPlan plan_text(TextLayoutCache &cache, lv_area_t box, const std::string &text, const TextSpec &spec,
+                   const lv_font_t *face, int32_t spacing, bool center_vertically) {
+    TextPlan plan;
     const int32_t box_width = box.x2 - box.x1 + 1, box_height = box.y2 - box.y1 + 1;
     if (box_width <= 0 || box_height <= 0)
-        return;
-    const Align align = spec.effective();
+        return plan;
+    plan.align = spec.effective();
+    plan.box = box;
+    TextLayoutKey key{text, face, spacing, box_width, 0, 0, 0, false};
     if (!spec.shared || text.size() > 16384) {
-        label(layer, box, text, c, opacity, face, spacing, center_vertically,
-              align == Align::center ? LV_TEXT_ALIGN_CENTER
-              : align == Align::end  ? LV_TEXT_ALIGN_RIGHT
-              : spec.authored        ? LV_TEXT_ALIGN_LEFT
-                                     : LV_TEXT_ALIGN_AUTO);
-        return;
+        plan.mode = TextPlan::Mode::legacy;
+        plan.authored = spec.authored.has_value();
+        plan.layout = cache.get(std::move(key), [&] {
+            lv_point_t measured{};
+            lv_text_get_size(&measured, text.c_str(), face, 0, spacing, box_width, LV_TEXT_FLAG_NONE);
+            TextLayout layout;
+            layout.width = measured.x;
+            layout.height = measured.y;
+            return layout;
+        });
+        if (center_vertically)
+            plan.box.y1 += std::max<int32_t>(0, (box_height - plan.layout->height) / 2);
+        return plan;
     }
+    plan.mode = TextPlan::Mode::runs;
     auto options = spec.options;
     options.max_width = box_width;
-    const Advance advance{face};
     const int32_t pitch = face->line_height + spacing;
-    const auto counted = shared::layout(text, options, advance, [](const shared::Line &) {});
-    const int32_t block = int32_t(counted.kept) * face->line_height + int32_t(counted.kept - 1) * spacing;
-    int32_t y = box.y1 + (center_vertically && block < box_height ? (box_height - block) / 2 : 0);
-    // Lines past the bottom edge are clipped by the node clip anyway; do not draw what cannot show.
+    // Lines past the bottom edge are clipped by the node clip anyway; do not keep what cannot show.
     const size_t visible = size_t((box_height + pitch - 1) / pitch);
-    size_t index = 0;
-    std::string piece;
-    shared::layout(text, options, advance, [&](const shared::Line &line) {
-        if (index++ >= visible)
-            return;
-        piece.clear();
-        shared::append_line_text(piece, text, line);
-        const int32_t width = int32_t(std::ceil(line.width));
-        const int32_t slack = std::max<int32_t>(0, box_width - width); // wider lines start at the edge
-        draw_single_line(layer, box.x1 + (align == Align::center ? slack / 2 : align == Align::end ? slack : 0), y, width,
-                         piece, c, opacity, face);
-        y += pitch;
+    key.max_lines = options.max_lines;
+    key.visible = visible;
+    key.wrap = uint8_t(options.wrap);
+    key.ellipsis = options.ellipsis;
+    plan.layout = cache.get(std::move(key), [&] {
+        TextLayout layout;
+        size_t index = 0;
+        std::string piece;
+        const auto counted = shared::layout(text, options, Advance{face}, [&](const shared::Line &line) {
+            if (index++ >= visible)
+                return;
+            piece.clear();
+            shared::append_line_text(piece, text, line);
+            layout.lines.push_back({piece, int32_t(std::ceil(line.width))});
+        });
+        layout.kept = counted.kept;
+        return layout;
     });
+    const int32_t block = int32_t(plan.layout->kept) * face->line_height + int32_t(plan.layout->kept - 1) * spacing;
+    plan.first_y = box.y1 + (center_vertically && block < box_height ? (box_height - block) / 2 : 0);
+    return plan;
+}
+void paint_text(lv_layer_t *layer, const TextPlan &plan, const std::string &text, lv_color_t c, lv_opa_t opacity,
+                const lv_font_t *face, int32_t spacing) {
+    if (plan.mode == TextPlan::Mode::legacy) {
+        label(layer, plan.box, text, c, opacity, face, spacing, false,
+              plan.align == Align::center ? LV_TEXT_ALIGN_CENTER
+              : plan.align == Align::end  ? LV_TEXT_ALIGN_RIGHT
+              : plan.authored             ? LV_TEXT_ALIGN_LEFT
+                                          : LV_TEXT_ALIGN_AUTO);
+        return;
+    }
+    if (plan.mode != TextPlan::Mode::runs)
+        return;
+    int32_t y = plan.first_y;
+    for (const auto &line : plan.layout->lines) {
+        draw_single_line(layer, run_area(plan, line, y, face), line.text, c, opacity, face);
+        y += face->line_height + spacing;
+    }
+}
+// Every pixel the text can reach, including glyphs that overhang their advance (italic and kerned shapes bleed a
+// quarter of a line outward).
+Box text_ink(const TextPlan &plan, const lv_font_t *face, int32_t spacing) {
+    Box ink;
+    if (plan.mode == TextPlan::Mode::legacy) {
+        // An unbreakable word wider than the box overflows it on either side, depending on alignment.
+        const int32_t overflow = std::max<int32_t>(0, plan.layout->width - (plan.box.x2 - plan.box.x1 + 1));
+        ink = {plan.box.x1 - overflow, plan.box.y1, plan.box.x2 + overflow, plan.box.y1 + plan.layout->height - 1};
+    } else if (plan.mode == TextPlan::Mode::runs) {
+        int32_t y = plan.first_y;
+        for (const auto &line : plan.layout->lines) {
+            ink = dirty_bands::merged(ink, box_of(run_area(plan, line, y, face)));
+            y += face->line_height + spacing;
+        }
+    }
+    return dirty_bands::grown(ink, face->line_height / 4 + 1);
 }
 
 std::string value_text(const RenderNode &n) {
@@ -196,6 +257,16 @@ std::string value_text(const RenderNode &n) {
     if (auto p = std::get_if<bool>(&n.value->data))
         return *p ? "On" : "Off";
     return {};
+}
+bool checked_of(const RenderNode &n) {
+    if (n.value)
+        if (auto v = std::get_if<bool>(&n.value->data))
+            return *v;
+    return false;
+}
+const std::string &toggle_caption(const std::string &text, bool checked) {
+    static const std::string on{"On"}, off{"Off"};
+    return text.empty() ? (checked ? on : off) : text;
 }
 double fraction(const RenderNode &n) {
     if (!n.value)
@@ -218,9 +289,11 @@ void Renderer::paint(lv_layer_t *layer) {
     ScopeExit restore_clip([&] { layer->_clip_area = original; });
     // Clip every horizontal run to the physical circle, preserving core geometry.
     // The viewport stays 360x360; no global scaling hides layout defects.
+    if (!plan_current())
+        plan_frame();
     auto render = [&] {
-        for (const auto &n : frame_.nodes)
-            paint_node(layer, n);
+        for (size_t i = 0; i < frame_.nodes.size(); ++i)
+            paint_node(layer, frame_.nodes[i], plan_[i]);
         const auto ink = chrome();
         if (!paint_editor(layer) && dialog_) {
             rectangle(layer, area({35, 40, 290, 290}), lv(ink.panel), LV_OPA_COVER, 8, lv(ink.panel_border), 2);
@@ -270,10 +343,13 @@ void Renderer::paint(lv_layer_t *layer) {
     }
     layer->_clip_area = original;
 }
-void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n) {
+void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan &plan) {
+    // Most nodes of a repaint strip lie outside it: leave before any descriptor is set up.
+    const auto saved = layer->_clip_area;
+    if (!dirty_bands::overlaps(plan.extent, box_of(saved)))
+        return;
     auto clip = area(n.clip);
     lv_area_t clipped;
-    const auto saved = layer->_clip_area;
     if (!lv_area_intersect(&clipped, &saved, &clip))
         return;
     layer->_clip_area = clipped;
@@ -297,7 +373,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n) {
                          0.0, 1.0));
     const auto foreground_opacity = opa(fg_color, opacity), background_opacity = opa(background, opacity),
                edge_opacity = opa(border_color, opacity);
-    const auto text = value_text(n);
+    const auto &text = plan.text;
     // Numeric trace only: correlate header text/geometry with captured pixels
     // without retaining user strings. Recording is gated by the debug session.
     if (n.kind == PrimitiveKind::text && bounds.y1 < 80) {
@@ -313,9 +389,8 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n) {
         debug_record("title_digest", text.size(), digest);
         debug_record("title_geometry", packed_area(bounds), packed_area(clipped));
     }
-    const std::string theme_id = frame_.theme_tokens ? frame_.theme_tokens->id : std::string{};
-    const auto face = font(n.style.text_role.value_or("body"), theme_id);
-    const auto spacing = line_spacing(n.style.text_role.value_or("body"), theme_id);
+    const auto face = plan.face;
+    const auto spacing = plan.spacing;
     const int radius = pixels(n.style.radius.value_or(0), 0, 4096);
     const int border_width = pixels(n.style.border_width.value_or(0), 0, 64);
     // A surface that is not authored (or fully transparent) paints nothing: no kind invents a box. A border
@@ -333,64 +408,21 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n) {
     case PrimitiveKind::text:
     case PrimitiveKind::value:
     case PrimitiveKind::button: {
-        // Reserved key-hint gutter (controls-and-indicators-v0.1 section 2.1): icon and label live left of it; the surface stays full size.
-        auto content = bounds;
-        content.x2 = std::max(content.x1, content.x2 - int32_t(std::floor(n.content_inset_right)));
-        auto text_bounds = content;
-        const bool button = n.kind == PrimitiveKind::button;
-        const auto spec = spec_of(n, button ? Align::center : Align::start);
-        if (button && n.asset) {
-            if (auto asset = assets_.find(*n.asset)) {
-                const int32_t width = content.x2 - content.x1 + 1;
-                const int32_t height = bounds.y2 - bounds.y1 + 1;
-                int32_t side = std::max<int32_t>(1, std::min<int32_t>(24, std::min(height, width)));
-                int32_t gap = 7;
-                bool stacked = false;
-                // A key-hint gutter can leave only 55 px in a small button.
-                // Keep the authored font: compact the icon first, then stack
-                // it above a caption that already fits on one line. Explicit
-                // wrap/max-lines retain their authored text-layout semantics.
-                const auto full = measure_block(text, spec, face, spacing, width);
-                if (!spec.shared && full.height <= face->line_height && full.width <= width) {
-                    const int32_t caption_width = int32_t(std::ceil(full.width));
-                    if (width - caption_width - gap < 12) gap = 4;
-                    const int32_t available = width - caption_width - gap;
-                    if (available >= 12) side = std::min(side, available);
-                    else if (height - int32_t(full.height) - 4 >= 12) {
-                        stacked = true;
-                        gap = 4;
-                        side = std::min(side, height - int32_t(full.height) - gap);
-                    }
-                }
-                const auto measured = measure_block(text, spec, face, spacing,
-                                                   stacked ? width : std::max<int32_t>(1, width - side - gap));
-                const int32_t text_width = int32_t(std::ceil(measured.width));
-                const int32_t group = std::min<int32_t>(width, side + gap + text_width);
-                const int32_t left = content.x1 + (width - (stacked ? side : group)) / 2;
-                const int32_t top = bounds.y1 + (height - (stacked ? side + gap + int32_t(measured.height) : side)) / 2;
-                // LVGL transforms the SOURCE-sized area. Passing the final
-                // destination size here scales twice and clips most icon pixels.
-                lv_area_t source_bounds{left, top, left + asset->image.header.w - 1, top + asset->image.header.h - 1};
-                lv_draw_image_dsc_t image;
-                lv_draw_image_dsc_init(&image);
-                image.src = &asset->image;
-                image.opa = foreground_opacity;
-                image.recolor = fg;
-                image.recolor_opa = LV_OPA_COVER;
-                image.antialias = true;
-                image.scale_x = std::max<int32_t>(1, side * 256 / asset->image.header.w);
-                image.scale_y = std::max<int32_t>(1, side * 256 / asset->image.header.h);
-                lv_draw_image(layer, &image, &source_bounds);
-                if (stacked) {
-                    text_bounds.y1 = top + side + gap;
-                    text_bounds.y2 = text_bounds.y1 + int32_t(measured.height) - 1;
-                } else {
-                    text_bounds.x1 = left + side + gap;
-                    text_bounds.x2 = text_bounds.x1 + std::min<int32_t>(text_width, width - side - gap) - 1;
-                }
-            }
+        if (const auto asset = plan.asset.lock()) {
+            lv_draw_image_dsc_t image;
+            lv_draw_image_dsc_init(&image);
+            image.src = &asset->image;
+            image.opa = foreground_opacity;
+            image.recolor = fg;
+            image.recolor_opa = LV_OPA_COVER;
+            image.antialias = true;
+            image.scale_x = std::max<int32_t>(1, plan.icon_side * 256 / asset->image.header.w);
+            image.scale_y = std::max<int32_t>(1, plan.icon_side * 256 / asset->image.header.h);
+            // LVGL transforms the SOURCE-sized area. Passing the final destination size here scales twice and clips
+            // most icon pixels.
+            lv_draw_image(layer, &image, &plan.icon);
         }
-        text_block(layer, text_bounds, text, spec, fg, foreground_opacity, face, spacing, button);
+        paint_text(layer, plan.caption, text, fg, foreground_opacity, face, spacing);
         break;
     }
     case PrimitiveKind::number_input:
@@ -422,8 +454,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n) {
 
     case PrimitiveKind::image:
     case PrimitiveKind::icon: {
-        auto asset = n.asset ? assets_.find(*n.asset) : nullptr;
-        if (asset) {
+        if (const auto asset = plan.asset.lock()) {
             lv_draw_image_dsc_t image;
             lv_draw_image_dsc_init(&image);
             image.src = &asset->image;
@@ -459,10 +490,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n) {
         break;
     }
     case PrimitiveKind::toggle: {
-        bool checked = false;
-        if (n.value)
-            if (auto v = std::get_if<bool>(&n.value->data))
-                checked = *v;
+        const bool checked = checked_of(n);
         auto box = bounds;
         box.x2 = std::min(box.x2, box.x1 + 20);
         box.y2 = std::min(box.y2, box.y1 + 20);
@@ -471,11 +499,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n) {
         if (checked)
             label(layer, box, "+", lv(pal.token_or("on_accent", background.value_or(palette::Emergency::on_accent))),
                   opacity);
-        auto caption = bounds;
-        caption.x1 += 26;
-        caption.x2 = std::max(caption.x1, caption.x2 - int32_t(std::floor(n.content_inset_right)));
-        text_block(layer, caption, text.empty() ? (checked ? "On" : "Off") : text, spec_of(n, Align::start), fg, opacity,
-                   face, spacing, false);
+        paint_text(layer, plan.caption, toggle_caption(text, checked), fg, opacity, face, spacing);
         break;
     }
     case PrimitiveKind::svg:
@@ -590,9 +614,127 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n) {
               opacity);
     if (n.interaction.error_reason)
         label(layer, bounds, *n.interaction.error_reason, lv(pal.token_or("error", fg_color)), opacity);
-    if (n.interaction.disabled_reason)
-        diagnostics_.record("disabled_node", {"disabled", *n.interaction.disabled_reason});
     layer->_clip_area = saved;
+}
+// Valid while the theme tokens and the font files are the ones it was made with: faces, spacing and text widths
+// depend on both.
+bool Renderer::plan_current() const {
+    return plan_.size() == frame_.nodes.size() && plan_epoch_ == theme_epoch_ && plan_fonts_ == sd_fonts::loaded();
+}
+void Renderer::plan_frame() {
+    const bool fonts = sd_fonts::loaded();
+    if (fonts != plan_fonts_)
+        text_layouts_.clear();
+    plan_fonts_ = fonts;
+    plan_epoch_ = theme_epoch_;
+    const std::string theme_id = frame_.theme_tokens ? frame_.theme_tokens->id : std::string{};
+    plan_.clear();
+    plan_.reserve(frame_.nodes.size());
+    for (const auto &n : frame_.nodes)
+        plan_.push_back(plan_node(n, theme_id));
+}
+NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
+    NodePlan plan;
+    const std::string role = n.style.text_role.value_or("body");
+    const auto face = plan.face = font(role, theme_id);
+    const auto spacing = plan.spacing = line_spacing(role, theme_id);
+    plan.text = value_text(n);
+    const auto bounds = area(n.bounds);
+    const Box clip = box_of(area(n.clip));
+    // Everything the node can paint, so a repaint strip that misses it skips the node.
+    Box extent = box_of(bounds);
+    switch (n.kind) {
+    case PrimitiveKind::container:
+        break;
+    case PrimitiveKind::text:
+    case PrimitiveKind::value:
+    case PrimitiveKind::button: {
+        // Reserved key-hint gutter (controls-and-indicators-v0.1 section 2.1): icon and label live left of it; the surface stays full size.
+        auto content = bounds;
+        content.x2 = std::max(content.x1, content.x2 - int32_t(std::floor(n.content_inset_right)));
+        auto text_bounds = content;
+        const bool button = n.kind == PrimitiveKind::button;
+        const auto spec = spec_of(n, button ? Align::center : Align::start);
+        if (button && n.asset) {
+            if (auto asset = assets_.find(*n.asset)) {
+                const int32_t width = content.x2 - content.x1 + 1;
+                const int32_t height = bounds.y2 - bounds.y1 + 1;
+                int32_t side = std::max<int32_t>(1, std::min<int32_t>(24, std::min(height, width)));
+                int32_t gap = 7;
+                bool stacked = false;
+                // A key-hint gutter can leave only 55 px in a small button.
+                // Keep the authored font: compact the icon first, then stack
+                // it above a caption that already fits on one line. Explicit
+                // wrap/max-lines retain their authored text-layout semantics.
+                const auto full = measure_block(plan.text, spec, face, spacing, width);
+                if (!spec.shared && full.height <= face->line_height && full.width <= width) {
+                    const int32_t caption_width = int32_t(std::ceil(full.width));
+                    if (width - caption_width - gap < 12) gap = 4;
+                    const int32_t available = width - caption_width - gap;
+                    if (available >= 12) side = std::min(side, available);
+                    else if (height - int32_t(full.height) - 4 >= 12) {
+                        stacked = true;
+                        gap = 4;
+                        side = std::min(side, height - int32_t(full.height) - gap);
+                    }
+                }
+                const auto measured = measure_block(plan.text, spec, face, spacing,
+                                                   stacked ? width : std::max<int32_t>(1, width - side - gap));
+                const int32_t text_width = int32_t(std::ceil(measured.width));
+                const int32_t group = std::min<int32_t>(width, side + gap + text_width);
+                const int32_t left = content.x1 + (width - (stacked ? side : group)) / 2;
+                const int32_t top = bounds.y1 + (height - (stacked ? side + gap + int32_t(measured.height) : side)) / 2;
+                plan.asset = asset;
+                plan.icon = {left, top, left + asset->image.header.w - 1, top + asset->image.header.h - 1};
+                plan.icon_side = side;
+                if (stacked) {
+                    text_bounds.y1 = top + side + gap;
+                    text_bounds.y2 = text_bounds.y1 + int32_t(measured.height) - 1;
+                } else {
+                    text_bounds.x1 = left + side + gap;
+                    text_bounds.x2 = text_bounds.x1 + std::min<int32_t>(text_width, width - side - gap) - 1;
+                }
+            }
+        }
+        plan.caption = plan_text(text_layouts_, text_bounds, plan.text, spec, face, spacing, button);
+        plan.ink = text_ink(plan.caption, face, spacing);
+        // The scaled icon is transformed around a pivot LVGL chooses; do not narrow what it may reach.
+        extent = plan.asset.expired() ? dirty_bands::merged(extent, plan.ink) : clip;
+        break;
+    }
+    case PrimitiveKind::image:
+    case PrimitiveKind::icon:
+        if (n.asset)
+            plan.asset = assets_.find(*n.asset);
+        // Scaled around LVGL's pivot from a source-sized area; the fallback label wraps below the bounds.
+        extent = clip;
+        break;
+    case PrimitiveKind::toggle: {
+        auto caption = bounds;
+        caption.x1 += 26;
+        caption.x2 = std::max(caption.x1, caption.x2 - int32_t(std::floor(n.content_inset_right)));
+        plan.caption = plan_text(text_layouts_, caption, toggle_caption(plan.text, checked_of(n)),
+                                 spec_of(n, Align::start), face, spacing, false);
+        plan.ink = text_ink(plan.caption, face, spacing);
+        extent = dirty_bands::merged(extent, plan.ink);
+        break;
+    }
+    case PrimitiveKind::number_input:
+    case PrimitiveKind::text_input:
+    case PrimitiveKind::list:
+    case PrimitiveKind::progress:
+    case PrimitiveKind::svg:
+    case PrimitiveKind::canvas:
+        // Their labels wrap below the bounds and their primitives are free geometry: the clip is the limit.
+        extent = clip;
+        break;
+    }
+    // The busy and error labels wrap below the bounds like any LVGL label.
+    if (n.interaction.busy || n.interaction.error_reason)
+        extent = clip;
+    plan.extent = dirty_bands::intersection(extent, clip);
+    plan.ink = dirty_bands::intersection(plan.ink, clip);
+    return plan;
 }
 const lv_font_t *Renderer::font(const std::string &role, const std::string &theme) const {
     double size = 14;

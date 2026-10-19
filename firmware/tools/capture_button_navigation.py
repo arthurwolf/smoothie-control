@@ -51,6 +51,8 @@ def main():
     client = None
     failure = None
     completed = 0
+    trace_available = False
+    trace_cursor = 0
     cleanup_errors = []
     with (output / 'results.jsonl').open('x', encoding='utf-8') as log:
         def record(kind, **fields):
@@ -78,6 +80,49 @@ def main():
                 raise RuntimeError('runtime info has no valid uptime')
             return int(uptime)
 
+        def freeze_trace(case):
+            nonlocal trace_cursor
+            if not trace_available:
+                record('warning', case=case, message='navigation trace unavailable on this image')
+                return
+            # Freeze before reading: screenshot transfer must not overwrite the
+            # gesture's diagnostic records. Never retry an input command.
+            client.request('trace 0')
+            lost = False
+            for _ in range(258):  # 256 records, one loss notice and one end marker.
+                response = client.request(f'log {trace_cursor}')
+                fields = response.split()
+                if len(fields) == 2 and fields[0] in ('lost', 'end') and fields[1].isdecimal():
+                    next_cursor = int(fields[1])
+                    if fields[0] == 'end':
+                        if next_cursor < trace_cursor:
+                            raise RuntimeError('navigation trace cursor regressed')
+                        trace_cursor = next_cursor
+                        record('result', operation='navigation trace', case=case,
+                               complete=not lost, next_cursor=trace_cursor)
+                        return
+                    if next_cursor <= trace_cursor:
+                        raise RuntimeError('navigation trace loss cursor did not advance')
+                    trace_cursor = next_cursor
+                    lost = True
+                    record('warning', case=case, message='navigation trace ring lost records',
+                           next_cursor=trace_cursor)
+                    continue
+                if (len(fields) != 5 or not fields[0].isdecimal()
+                        or not all(fields[index].isdecimal() for index in (1, 3, 4))):
+                    raise RuntimeError('malformed navigation trace record')
+                sequence = int(fields[0])
+                if sequence < trace_cursor or sequence == 0:
+                    raise RuntimeError('navigation trace sequence regressed')
+                trace_cursor = sequence + 1
+                record('trace', case=case, sequence=sequence, at_us=int(fields[1]),
+                       kind=fields[2], duration_us=int(fields[3]), value=int(fields[4]))
+            raise RuntimeError('navigation trace exceeded frozen ring capacity')
+
+        def begin_trace():
+            if trace_available:
+                client.request('trace navigation')
+
         record('provenance', installed_receipt_supplied=args.receipt,
                installed_app_sha256_supplied=args.app_sha256,
                installation_independently_verified=False,
@@ -89,13 +134,17 @@ def main():
             record('result', operation='hello', response=hello)
             if not hello.startswith('1 '):
                 raise RuntimeError('unsupported protocol version')
+            trace_available = 'trace_available=1' in hello.split()
             initial_uptime = runtime_info('before gestures')
             client.request('trace 0')
             client.request('enable 0')
+            freeze_trace('before batch')
             screenshot('baseline')
             for case, button, hold_ms in CASES:
+                begin_trace()
                 client.press_button(button, hold_ms)
                 time.sleep(0.3)
+                freeze_trace(case)
                 screenshot(case)
                 completed += 1
                 record('progress', completed=completed, total=len(CASES) + 1,
@@ -103,13 +152,17 @@ def main():
                        semantic_acceptance='pending image review')
             # Disable while BOOT is still down: cancellation must not commit a
             # later navigation event. Capture twice to reveal delayed changes.
+            begin_trace()
             client.request('enable 1')
             client.request('input button-down boot')
             time.sleep(0.1)
             client.request('enable 0')
             time.sleep(0.3)
+            freeze_trace('cancelled-boot')
             screenshot('cancelled-boot')
+            begin_trace()
             time.sleep(0.8)
+            freeze_trace('cancelled-boot-settled')
             screenshot('cancelled-boot-settled')
             completed += 1
             if runtime_info('after gestures') < initial_uptime:

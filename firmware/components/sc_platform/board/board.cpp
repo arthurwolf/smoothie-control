@@ -3,6 +3,7 @@
 #include <esp_psram.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
+#include <sdkconfig.h>
 namespace smoothie_control::platform {
 static Status create_i2c(int port, int sda, int scl, i2c_master_bus_handle_t *bus) {
     i2c_master_bus_config_t c{};
@@ -86,7 +87,7 @@ Status Board::initialize(bool confirmed) {
     sd.miso_io_num = profile_.sd_miso;
     sd.quadwp_io_num = -1;
     sd.quadhd_io_num = -1;
-    sd.max_transfer_sz = 4096;
+    sd.max_transfer_sz = CONFIG_SC_SD_MAX_TRANSFER_BYTES;
     s = idf_status(spi_bus_initialize(SPI3_HOST, &sd, SPI_DMA_CH_AUTO), "sd bus");
     if (!s.ok())
         return s;

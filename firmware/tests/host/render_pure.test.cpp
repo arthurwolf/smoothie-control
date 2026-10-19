@@ -1,12 +1,16 @@
 // Pure rendering logic of the ESP32 host: the text breaker shared by measurement and painting, the theme palette
 // with its section 6 fallback chains, and the canvas geometry helpers. No LVGL is involved; glyph advances come
 // from a deterministic double, so every expectation below is exact.
+#include "sc_platform/dirty_bands.hpp"
+#include "sc_platform/frame_admission.hpp"
 #include "sc_platform/geometry.hpp"
 #include "sc_platform/palette.hpp"
 #include "sc_platform/text_layout.hpp"
+#include "sc_platform/text_run_cache.hpp"
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <string>
 #include <vector>
@@ -266,6 +270,153 @@ void canvas_text_anchor_and_baseline() {
     CHECK(text_top(50, "top", 20, 15) == 50 && text_top(50, "hanging", 20, 15) == 50);
     CHECK(text_top(50, "middle", 20, 15) == 40 && text_top(50, "bottom", 20, 15) == 30);
 }
+
+// Canvas geometry is untrusted numbers: the painter casts it to int32, so a frame with NaN, infinity, huge values or
+// oversized lists is refused where it is produced, with the status a bad node rectangle gets.
+void frame_admission_refuses_unbounded_geometry() {
+    namespace fa = frame_admission;
+    constexpr double nan = std::numeric_limits<double>::quiet_NaN(), inf = std::numeric_limits<double>::infinity();
+    RenderNode node;
+    node.id = "n1";
+    node.kind = PrimitiveKind::canvas;
+    node.bounds = {0, 0, 50, 50};
+    node.clip = node.bounds;
+    auto frame_of = [](const RenderNode &n) {
+        RenderFrame frame;
+        frame.nodes.push_back(n);
+        return frame;
+    };
+    CHECK(!fa::refusal(frame_of(node)));
+    auto bad = node;
+    bad.bounds.x = nan;
+    auto refused = fa::refusal(frame_of(bad));
+    CHECK(refused && refused->code == "render_geometry_invalid" && refused->message == "n1");
+    bad = node;
+    bad.clip.height = 40000;
+    CHECK(fa::refusal(frame_of(bad))->code == "render_geometry_invalid");
+    DrawPrimitive good;
+    good.kind = DrawPrimitive::Kind::circle;
+    good.x = 10;
+    good.y = 10;
+    good.radius = 5;
+    for (double value : {nan, inf, -1e8, 1e8}) {
+        for (int field = 0; field < 3; ++field) {
+            auto primitive = good;
+            (field == 0 ? primitive.radius : field == 1 ? primitive.start_angle : primitive.x) = value;
+            auto framed = node;
+            framed.draw.push_back(primitive);
+            CHECK(fa::refusal(frame_of(framed))->code == "render_geometry_invalid");
+        }
+    }
+    auto poly = good;
+    poly.kind = DrawPrimitive::Kind::polyline;
+    poly.points.assign(4096, {1, 1});
+    auto framed = node;
+    framed.draw.push_back(poly);
+    CHECK(!fa::refusal(frame_of(framed)));
+    framed.draw[0].points.push_back({1, 1});
+    CHECK(fa::refusal(frame_of(framed))->code == "resource_limit");
+    framed.draw[0].points.assign(3, {1, nan});
+    CHECK(fa::refusal(frame_of(framed))->code == "render_geometry_invalid");
+    framed = node;
+    framed.draw.assign(4096, good);
+    CHECK(!fa::refusal(frame_of(framed)));
+    framed.draw.push_back(good);
+    CHECK(fa::refusal(frame_of(framed))->message == "Canvas draw ceiling");
+    RenderFrame many;
+    many.nodes.resize(1024);
+    CHECK(!fa::refusal(many) && !fa::node_count(many));
+    many.nodes.resize(1025);
+    CHECK(fa::refusal(many)->message == "Render node ceiling" && fa::node_count(many)->code == "resource_limit");
+}
+// A partial repaint covers the engine's dirty region padded by two pixels, widened to the text that overhangs it.
+void dirty_bands_follow_regions_and_text_ink() {
+    namespace db = dirty_bands;
+    using Boxes = std::vector<db::Box>;
+    auto same = [](const db::Box &a, const db::Box &b) { return a.x1 == b.x1 && a.y1 == b.y1 && a.x2 == b.x2 && a.y2 == b.y2; };
+    const std::vector<Rect> region{{100, 100, 28, 14}};
+    const auto narrow = db::bands(region, 360, 360, {}, false);
+    CHECK(narrow.size() == 1 && same(narrow[0], {98, 98, 129, 115}));
+    const auto wide = db::bands(region, 360, 360, {}, true);
+    CHECK(wide.size() == 1 && same(wide[0], {0, 98, 359, 115}));
+    // A run touching the band widens it to the run's full extent, never beyond the band's rows.
+    const auto reached = db::bands(region, 360, 360, Boxes{{20, 100, 200, 110}}, false);
+    CHECK(same(reached[0], {20, 98, 200, 115}));
+    const auto tall = db::bands(region, 360, 360, Boxes{{20, 90, 200, 300}}, false);
+    CHECK(same(tall[0], {20, 98, 200, 115}));
+    CHECK(same(db::bands(region, 360, 360, Boxes{{20, 200, 300, 210}}, false)[0], {98, 98, 129, 115})); // other rows
+    CHECK(same(db::bands(region, 360, 360, Boxes{{-30, 100, 500, 110}}, false)[0], {0, 98, 359, 115}));  // clamped
+    CHECK(same(db::bands(region, 360, 360, Boxes{db::Box{}}, false)[0], {98, 98, 129, 115}));            // empty ink
+    // Edge-hugging regions clamp to the surface; zero-size regions keep their padding; invalid ones are skipped.
+    const auto edges = db::bands({{-5, -5, 10, 10}, {350, 350, 40, 40}, {50, 50, 0, 0}, {10, 10, -1, 5},
+                                  {10, 10, std::numeric_limits<double>::quiet_NaN(), 5}},
+                                 360, 360, {}, false);
+    CHECK(edges.size() == 3 && same(edges[0], {0, 0, 6, 6}) && same(edges[1], {348, 348, 359, 359}) &&
+          same(edges[2], {48, 48, 51, 51}));
+    // A region covering the surface is one whole-surface area, whatever else was asked.
+    const auto whole = db::bands({{5, 5, 10, 10}, {0, 0, 360, 360}, {20, 20, 10, 10}}, 360, 360, {}, false);
+    CHECK(whole.size() == 1 && same(whole[0], {0, 0, 359, 359}));
+    CHECK(db::bands({}, 360, 360, {}, false).empty());
+    CHECK(db::overlaps({0, 0, 9, 9}, {9, 9, 20, 20}) && !db::overlaps({0, 0, 9, 9}, {10, 0, 20, 9}) &&
+          !db::overlaps(db::Box{}, {0, 0, 9, 9}));
+    CHECK(same(db::grown({5, 5, 6, 6}, 2), {3, 3, 8, 8}) && db::grown(db::Box{}, 2).empty());
+    CHECK(same(db::merged(db::Box{}, {1, 2, 3, 4}), {1, 2, 3, 4}) && same(db::merged({0, 0, 1, 1}, {5, 5, 6, 6}), {0, 0, 6, 6}));
+}
+// The memo of laid-out text: a hit is the very answer, the least recently used entry goes first, and anything that
+// would cost more to keep than to recompute bypasses it.
+void text_layout_cache_is_bounded_and_least_recently_used() {
+    int face_a = 0, face_b = 0, made = 0;
+    auto make = [&](int32_t width) {
+        return [&made, width] {
+            ++made;
+            TextLayout layout;
+            layout.width = width;
+            return layout;
+        };
+    };
+    TextLayoutCache cache(2);
+    TextLayoutKey a{"alpha", &face_a, 0, 100, 0, 0, 0, false};
+    const auto first = cache.get(a, make(1));
+    CHECK(made == 1 && first->width == 1);
+    const auto again = cache.get(a, make(9));
+    CHECK(made == 1 && again == first && cache.hits() == 1);
+    // Every field of the key separates entries.
+    auto other_face = a, other_width = a, other_visible = a, other_text = a;
+    other_face.face = &face_b;
+    other_width.box_width = 50;
+    other_visible.visible = 3;
+    other_text.text = "beta";
+    CHECK(cache.get(other_face, make(2))->width == 2 && made == 2);
+    CHECK(cache.size() == 2);
+    // The hit makes `a` the most recent, so a third key evicts the face-b entry, not `a`.
+    cache.get(a, make(0));
+    cache.get(other_width, make(3));
+    CHECK(made == 3 && cache.size() == 2);
+    cache.get(a, make(0));
+    CHECK(made == 3);
+    cache.get(other_face, make(2));
+    CHECK(made == 4);
+    cache.get(other_visible, make(5));
+    cache.get(other_text, make(6));
+    CHECK(cache.size() == 2);
+    // Long texts and a zero capacity are never kept.
+    auto long_text = a;
+    long_text.text.assign(TextLayoutCache::max_text_bytes + 1, 'x');
+    cache.get(long_text, make(7));
+    cache.get(long_text, make(7));
+    CHECK(made == 8 && cache.size() == 2);
+    auto kept = a;
+    kept.text.assign(TextLayoutCache::max_text_bytes, 'x');
+    cache.get(kept, make(8));
+    cache.get(kept, make(8));
+    CHECK(made == 9);
+    TextLayoutCache disabled(0);
+    disabled.get(a, make(1));
+    disabled.get(a, make(1));
+    CHECK(made == 11 && disabled.size() == 0 && disabled.hits() == 0);
+    cache.clear();
+    CHECK(cache.size() == 0);
+}
 } // namespace
 int main() {
     word_wrap_breaks_at_spaces_and_consumes_the_break();
@@ -284,6 +435,9 @@ int main() {
     chrome_reads_the_theme_and_only_falls_back_for_missing_tokens();
     arc_spans_follow_the_canvas_reference();
     canvas_text_anchor_and_baseline();
+    frame_admission_refuses_unbounded_geometry();
+    dirty_bands_follow_regions_and_text_ink();
+    text_layout_cache_is_bounded_and_least_recently_used();
     std::cout << "render_pure: " << checks << " checks passed\n";
     return 0;
 }

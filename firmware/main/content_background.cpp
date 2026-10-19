@@ -11,6 +11,8 @@
 #include "composition.hpp"
 #include "sc_platform/builtin_demo.hpp"
 #include "sdkconfig.h"
+#include "sc_platform/content_decode_budget.hpp"
+#include <esp_heap_caps.h>
 #include <esp_log.h>
 #include <optional>
 #include <utility>
@@ -64,7 +66,16 @@ Status Application::start_background_content(const PackageConfig &package_config
         return {coordinator.error.code, coordinator.error.message};
     BackgroundContentEnvironment environment;
     environment.now_ms = [] { return now_ms(); };
+    environment.can_decode_document = [](size_t bytes) {
+        constexpr auto caps=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
+        return speculative_decode_fits(bytes,heap_caps_get_free_size(caps),heap_caps_get_largest_free_block(caps));
+    };
     environment.screens = [this]() -> ScreenPreparation * { return runtime_.get(); };
+    // The layout of a decoded neighbour is prepared in the same idle turn, so opening it skips the layout pass.
+    environment.on_screen_prepared = [this](const ContentPath &screen) {
+        if (runtime_)
+            (void)runtime_->prepare_scene(screen);
+    };
     environment.manifest = [this](const std::string &revision) -> const PackageManifest * {
         const auto found = manifests_.find(revision);
         return found == manifests_.end() ? nullptr : &found->second;
@@ -236,6 +247,9 @@ JsonValue Application::background_snapshot() const {
         snapshot.emplace("definition_cache_misses", count(definitions.misses));
         snapshot.emplace("definition_cache_entries", count(definitions.entries));
         snapshot.emplace("definition_cache_source_bytes", count(definitions.source_bytes));
+        snapshot.emplace("definition_cache_compiled_hits", count(definitions.compiled_hits));
+        snapshot.emplace("definition_cache_compiled_entries", count(definitions.compiled_entries));
+        snapshot.emplace("definition_cache_compiled_bytes", count(definitions.compiled_bytes));
     }
     return JsonValue{std::move(snapshot)};
 }
