@@ -1,6 +1,7 @@
 """Synthetic end-to-end conservation checks; no behavioural observations."""
 import copy
 import json
+import os
 import tempfile
 from pathlib import Path
 import unittest
@@ -11,7 +12,7 @@ from hypothetical_model import generate_hypothetical_model, INPUT_FILES, _branch
 
 class HypotheticalModelTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(dir='/media/arthur/tmp/smoothie-panel-task-research-20261018')
+        self.temp = tempfile.TemporaryDirectory(dir=os.environ.get('SMOOTHIE_TEST_SCRATCH'))
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name)
         for name in INPUT_FILES:

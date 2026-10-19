@@ -3,6 +3,7 @@
 import argparse, hashlib, json, math, re
 from collections import defaultdict
 from pathlib import Path
+from task_evidence import validate_task_evidence
 
 ROOT = Path(__file__).resolve().parent
 
@@ -34,6 +35,7 @@ def validate_commissioning_counts(supplemental):
                                + model['task_id'] + '/' + machine_id + '/' + profile_id)
 
 def validate_owner_phases(tasks, supplemental):
+    validate_task_evidence(tasks['tasks'], supplemental['canonical_task_models'])
     canonical = {task['id']: task for task in tasks['tasks']}
     for owner in supplemental['canonical_task_models']:
         task = canonical.get(owner['task_id'])

@@ -16,7 +16,7 @@ class FunctionalTypeGapTests(unittest.TestCase):
     def test_types_have_no_unqualified_demand_mapping(self):
         types = {t['id']: c['id'] for c in read('source-catalog.json')['categories'] for t in c['types']}
         mapping = {r['type_id']: r for r in read('mapping.json')['screen_types']}
-        for type_id, category in [('lighting-output', 'process'), ('live-video', 'overview'), ('consumable-inventory', 'materials')]:
+        for type_id, category in [('lighting-output', 'process'), ('live-video', 'overview'), ('consumable-inventory', 'materials'), ('pattern-composition-editing', 'programs')]:
             self.assertEqual(types.get(type_id), category)
             self.assertEqual(mapping[type_id]['usage_tags'], [])
             self.assertEqual(mapping[type_id]['canonical_task_ids'], [])

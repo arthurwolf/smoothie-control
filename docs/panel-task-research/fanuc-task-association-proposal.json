@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "task": "Read-only impact proposal for the Fanuc prog-program hypothetical-state task links",
+  "scope": {
+    "interface_id": "cnc-fanuc-30i-lathe-2004",
+    "screen_id": "prog-program",
+    "state_id": "cnc-fanuc-30i-lathe-2004:prog-program",
+    "files_not_modified": true
+  },
+  "verdict": {
+    "unconditional_registry_change": "hold",
+    "source_bounded_candidate": {
+      "task_id": "monitor-progress",
+      "condition": "MEMORY mode; applies only to the depicted current-program/current-block display state",
+      "support": "candidate only; the source supports the active-block monitoring aspect, not the full task outcome or empirically observed participation"
+    },
+    "reason": "The retained manual identifies the figure as a MEMORY-mode display of the currently executing program and locates the current execution block. The hypothetical state row is unconditioned, and its reference configuration is not mode-specific. Replacing its task links without a machine-readable, effective condition would turn mode-limited documentary evidence into unconditional model participation."
+  },
+  "evidence_ranked": [
+    {
+      "rank": 1,
+      "kind": "primary-source observation",
+      "reference": "docs/panel-task-research/fanuc-program-purpose-followup.json:source.page_1213",
+      "detail": "FANUC B-63944EN/02, PDF p.1213 / printed p.1179, section 12.2.1: the screen displays the program currently being executed in MEMORY mode; the cursor is positioned at the block currently being executed. The figure shows MEM and STOP indicators.",
+      "supports": [
+        "current-program visibility",
+        "current execution-block location",
+        "MEMORY-mode condition"
+      ],
+      "does_not_support": [
+        "physical motion at capture",
+        "actual task frequency or duration",
+        "remaining time",
+        "abnormality detection",
+        "all-mode availability",
+        "complete task participation"
+      ]
+    },
+    {
+      "rank": 2,
+      "kind": "task-definition observation",
+      "reference": "docs/panel-task-research/tasks.json, task monitor-progress (search key: id)",
+      "detail": "The existing monitor-progress task concerns progress, remaining time, and active block. The current-block display aligns only with its active-block aspect.",
+      "supports": [
+        "a narrow semantic candidate link to monitor-progress"
+      ],
+      "does_not_support": [
+        "claiming the screen provides remaining time or all task outcomes"
+      ]
+    },
+    {
+      "rank": 3,
+      "kind": "negative primary-source boundary",
+      "reference": "docs/panel-task-research/fanuc-program-purpose-followup.json:source.page_887 and finding",
+      "detail": "The separate general PROG soft-key table mentions a JOG function for executing data in program format in JOG mode, but it does not establish that JOG is available on the depicted MEMORY-mode figure. The exact figure does not document axis jogging or jog-increment/rate selection.",
+      "supports": [],
+      "rules_out_as_supported_here": [
+        "jog",
+        "jog-step"
+      ]
+    },
+    {
+      "rank": 4,
+      "kind": "hypothetical-state observation",
+      "reference": "docs/panel-task-research/hypothetical-state-assumptions.json:5043",
+      "detail": "The current row assigns task_ids [jog, jog-step], has empty source_conditions, and is an analyst-authored assumed state with no observed visits. Its component and type also say jog.",
+      "implication": "These links are model assumptions, not documented interactions; task IDs are the numerical model's active associations, rather than being derived automatically from the corrected screen purpose."
+    }
+  ],
+  "association_decision": {
+    "currently_assigned": [
+      "jog",
+      "jog-step"
+    ],
+    "supported_by_this_state_as_documented": [],
+    "conditional_candidate": [
+      "monitor-progress"
+    ],
+    "candidate_condition": "MEMORY mode",
+    "must_remain_unknown_until": [
+      "the state-to-task association can be constrained by MEMORY mode in the effective registry/model, rather than merely recorded as prose metadata",
+      "the source-supported MEMORY condition is reconciled with the currently unconditioned pos-abs -> prog-program graph edge and any other incoming route assumptions",
+      "the parent independently accepts that partial support for active-block monitoring is sufficient to model a conditional candidate for the existing monitor-progress task"
+    ]
+  },
+  "possible_numerical_effect_if_later_approved": {
+    "removed_links": [
+      "jog",
+      "jog-step"
+    ],
+    "candidate_replacement": "monitor-progress only under MEMORY mode",
+    "scope": "generic task score/allocation outputs and Fanuc state accounting, not source catalog identity or purpose resolution",
+    "expected_mechanism": "Task IDs determine which task episodes can allocate attention to this hypothetical state. Removing links can leave those task budgets unresolved or move eligible attention to other matching states; a conditional replacement can create a monitor-progress candidate only where that condition is actually applied. The full task budget remains accounted for by the model, but exact row and score changes cannot be known without regeneration.",
+    "do_not_assume": [
+      "a numeric delta",
+      "all-state ownership changes",
+      "that a documentary source correction itself changes numerical allocation",
+      "that source_conditions is enforced by the model"
+    ]
+  },
+  "required_checks_before_any_numerical_revision": [
+    "Confirm the live source-bound purpose correction and source resolution still bind this exact interface/screen and retain the MEMORY condition.",
+    "Confirm the task registry's exact monitor-progress definition and whether its active-block component is sufficient for a state link.",
+    "Inspect the effective model contract for source_conditions and mode-conditioned candidate filtering; if it is descriptive only, do not encode a conditional task link as though enforced.",
+    "Reconcile route-condition treatment for the incoming graph edge before treating MEMORY-mode reachability as qualified.",
+    "If a condition-aware change is intentionally authorized, regenerate the task association/accounting outputs and verify per-task budget conservation, owner/all-state counts, newly unresolved attention, and isolated generic score/allocation deltas; keep all other hypothetical state rows unchanged except permitted input_sha256 metadata refreshes."
+  ],
+  "limits": [
+    "The manual is a common FANUC family manual; exact T-series/native-layout applicability remains unverified.",
+    "MEM STOP is a displayed sample status and does not establish physical motion or the absence/presence of runtime behavior generally.",
+    "No complete mode-conditioned route or controller workflow is inferred.",
+    "No task demand, frequency, duration, attention importance, or physical execution is inferred.",
+    "This is an evidence and impact proposal only; it does not authorize or perform model changes."
+  ]
+}

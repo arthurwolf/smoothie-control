@@ -1,0 +1,277 @@
+{
+  "artifact_type": "read-only-source-and-graph-followup",
+  "created_utc": "2026-10-19",
+  "scope": [
+    "cnc-haas-next-gen-control/settings",
+    "cnc-heidenhain-itnc530/mod_functions",
+    "cnc-heidenhain-tnc426-iso-1995/mod",
+    "cnc-heidenhain-tnc640/mod"
+  ],
+  "delegator": {
+    "attempted": true,
+    "exit_code": 1,
+    "observed": "Gateway HTTP 502; state error/no shard answer; delegate reported unavailable/prohibited_action.",
+    "fallback": "Targeted local record, graph, catalog, image, and retained-manual inspection."
+  },
+  "projection_digests_raw_sha256": {
+    "docs/panel-task-research/catalog.json": "ee3d7098a8578cdb32228d5e27341222fbf428e7c29d0a221367c3a88b1e3955",
+    "docs/panel-task-research/source-catalog.json": "de70674b5e6835f6f9d6bce777c82325e2cdd67c3a719222dcc810a477049cae",
+    "docs/panel-task-research/classification-review-coverage.json": "90d7f4d28cf526e687c55ac9c4fee39fc012960964242da1d89595c36bf0140b"
+  },
+  "records": [
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "settings",
+      "current_type": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "active_review": "Uncertain: the SETTINGS tab/key has explicit machine-setting edit purpose, while GRAPHICS and NOTIFICATIONS are distinct facets; documented tab capabilities do not establish the aggregate's dominant task or default native tab. No native SETTINGS root figure; recon-settings.svg is labels-only reconstruction. Separate 2020/2023 manual editions do not establish installed equivalence.",
+      "primary_source": {
+        "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+        "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+        "identity": "Haas Mill Operator's Manual, Next Generation Control, 96-8210 Revision N, December 2020.",
+        "locators": [
+          {
+            "pdf_page": 86,
+            "printed_page": 64,
+            "section": "Settings/Graphics Display Function",
+            "direct_observation": "[SETTING] then SETTINGS tab; settings affect machine behavior. GRAPHICS tab shows program representation and does not move axes."
+          },
+          {
+            "pdf_page": 457,
+            "printed_page": 435,
+            "section": "9.1.1 List of Settings",
+            "direct_observation": "Settings organized in groups; UP/DOWN highlight group, RIGHT enters, LEFT returns; setting-number jump via F1; values may be entered or selected."
+          },
+          {
+            "pdf_page": 90,
+            "printed_page": 68,
+            "section": "Alarm Notifications",
+            "direct_observation": "Alarm notifications are configured by pressing SETTING and choosing NOTIFICATIONS; the neighboring text describes alarm/message tabs separately."
+          }
+        ],
+        "edition_limit": "PDF page-to-printed offset is documented as verified for early chapter 1-2 pages, not later chapters; printed locators above are those recorded with the extracted text and are not extrapolated from that offset note."
+      },
+      "retained_record": {
+        "path": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+        "sha256": "c2abd283ce537bea74bf5c976b346b428206d355cd91971094cc647d7fd238f2",
+        "screen_record_line": 671,
+        "asset": "docs/research/panel-research/assets/cnc-haas-next-gen-control/recon-settings.svg",
+        "asset_sha256": "7a436f4c2455388020027fa46ee20d2f700b90432580b3297046dacc73bbf880",
+        "asset_status": "Documented-label reconstruction; layout is explicitly unknown."
+      },
+      "graph_binding": {
+        "catalog_row": "docs/panel-task-research/catalog.json; interface_id/screen_id exact match; category configuration / type machine-settings.",
+        "transition": "data/cnc-haas-next-gen-control.json t021: op-mem -> settings by [SETTING], button, deeper; cited PDF p.86 / printed p.64.",
+        "limit": "This proves a documented route from op-mem, not the default tab, layout, installed configuration, or dominant purpose of the aggregate."
+      },
+      "facets_observed_vs_inference": {
+        "directly_documented": [
+          "machine settings change behavior and can be edited",
+          "group navigation and setting-value entry/selection",
+          "GRAPHICS program simulation without axis motion",
+          "NOTIFICATIONS alarm-alert setup"
+        ],
+        "inference_or_unknown": [
+          "Whether SETTINGS is the root's default tab",
+          "relative use or dominance among these tabs",
+          "full tab bar and screen layout",
+          "installed software/version equivalence"
+        ]
+      }
+    },
+    {
+      "interface_id": "cnc-heidenhain-itnc530",
+      "screen_id": "mod_functions",
+      "current_type": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "active_review": "Uncertain: current retained reason is broad and says the record combines distinct settings/status/diagnostic/navigation/domain tasks or lacks enough detail to identify one dominant task.",
+      "primary_source": {
+        "path": "docs/research/panel-research/sources/cnc-heidenhain-itnc530/itnc530_340490_2005_bhb_en.pdf",
+        "sha256": "d125a4396b768af88cd4508a328fc05c25ba5cdef7bbda9f30371e2fdf089267",
+        "identity": "HEIDENHAIN iTNC 530 User's Manual Conversational Programming, 8/2005, NC software 340 49x-xx.",
+        "locators": [
+          {
+            "pdf_page": 608,
+            "printed_page": 608,
+            "section": "13.1 MOD Function",
+            "direct_observation": "MOD provides additional input possibilities and displays; available functions depend on selected operating mode. A numerical value, ENT toggle, or GOTO selection window may change a setting; END closes the function."
+          },
+          {
+            "pdf_pages": "607-608",
+            "printed_pages": "607-608",
+            "section": "13 MOD Functions",
+            "direct_observation": "Page 608 shows distinct Programming and Editing and Test Run MOD screen examples; text says a machine operating-mode example follows on the next page."
+          }
+        ]
+      },
+      "retained_record": {
+        "path": "docs/research/panel-research/data/cnc-heidenhain-itnc530.json",
+        "sha256": "bc60b0519a8098be913b54a72f4dd06b8e4b98ddad1f03894836e43b42936077",
+        "screen_record_line": 436,
+        "asset": "docs/research/panel-research/assets/cnc-heidenhain-itnc530/p608.png",
+        "asset_sha256": "b9a335cb16fcbb37cb4c53d740f5998d7417a5b08c47bb88da63d1a7379ea01e",
+        "asset_status": "Full manual page with explanatory text and two mode-specific screen examples."
+      },
+      "graph_binding": {
+        "catalog_row": "docs/panel-task-research/catalog.json; interface_id/screen_id exact match; category configuration / type machine-settings.",
+        "transitions": "data/cnc-heidenhain-itnc530.json: t20-t26 enter mod_functions from prog_edit, test_run, pgm_run_full, pgm_run_single, manual_operation, mdi, and handwheel via MOD key; conditions say available functions depend on mode. t27 returns to prog_edit, with condition clarifying this is only the drawn return example; manual text says END returns from MOD.",
+        "limit": "Many modes map to one aggregate record; graph is documentary, with one representative return edge, not proof that every mode shows the same screen or option set."
+      },
+      "facets_observed_vs_inference": {
+        "directly_documented": [
+          "mode-dependent settings and displays",
+          "direct numeric entry",
+          "ENT toggle",
+          "GOTO choice list",
+          "visible code number and NC/PLC software identifiers in the pictured examples",
+          "END exit"
+        ],
+        "inference_or_unknown": [
+          "which functions are enabled in a particular installed mode/configuration",
+          "screen option set for modes not pictured",
+          "dominant task across the aggregate"
+        ]
+      }
+    },
+    {
+      "interface_id": "cnc-heidenhain-tnc426-iso-1995",
+      "screen_id": "mod",
+      "current_type": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "active_review": "Uncertain: current retained reason is broad and says the record combines distinct settings/status/diagnostic/navigation/domain tasks or lacks enough detail to identify one dominant task.",
+      "primary_source": {
+        "path": "docs/research/panel-research/sources/cnc-heidenhain-tnc426-iso-1995/6918416.pdf",
+        "sha256": "c6e0f6495402adb8e04818a81a7c76f510c8243c6f56c17168300ea1958bf6f4",
+        "identity": "HEIDENHAIN User's Manual ISO Programming TNC 426/425/415 B/407, scanned manual.",
+        "locators": [
+          {
+            "pdf_page": 290,
+            "printed_page": "10-3",
+            "section": "10.1 Selecting, Changing and Exiting the MOD Functions",
+            "direct_observation": "Scanned page describes MOD selection, arrow-key navigation, repeated ENT paging, numeric entry confirmed by ENT, END exit, software/option numbers, and code numbers for protected functions."
+          },
+          {
+            "pdf_page": 291,
+            "printed_page": "10-4",
+            "section": "10.4 Setting the External Data Interfaces",
+            "direct_observation": "Page says RS 232-/RS 422-SETUP opens external-data-interface settings; it lists MODE OF OP., BAUD RATE, ASSIGN, and PRINT, then describes RS-232/RS-422 interface settings and supported external-device modes."
+          }
+        ]
+      },
+      "retained_record": {
+        "path": "docs/research/panel-research/data/cnc-heidenhain-tnc426-iso-1995.json",
+        "sha256": "f995403944c360436053aae19664606f18c227d05ae0c294dbfb80c9cc66138c",
+        "screen_record_line": 377,
+        "asset": "docs/research/panel-research/assets/cnc-heidenhain-tnc426-iso-1995/mod.png",
+        "asset_sha256": "4daddfd090b5267ecc85506332f9c49d4758f173fd4678d0a63ed09f104668b4",
+        "asset_status": "Full scanned printed page, not an isolated control screenshot."
+      },
+      "graph_binding": {
+        "catalog_row": "docs/panel-task-research/catalog.json; interface_id/screen_id exact match; category configuration / type machine-settings.",
+        "transitions": "data/cnc-heidenhain-tnc426-iso-1995.json: t5 manual-operation -> mod via MOD key; t14 mod -> mod-interfaces via RS 232-/RS 422-SETUP soft key (page 291 / printed 10-4).",
+        "limit": "The manual documents a heterogeneous MOD function page and a distinct external-data-interface child. Neither establishes dominant task or exhaustive menu contents for an installed control."
+      },
+      "facets_observed_vs_inference": {
+        "directly_documented": [
+          "MOD selection/navigation",
+          "paging through functions",
+          "numeric value entry and confirmation",
+          "software and option numbers",
+          "protected-function code numbers",
+          "external data interface setup child (mode, baud rate, assignment, print/output routing)"
+        ],
+        "inference_or_unknown": [
+          "complete MOD function list",
+          "which optional functions exist on a specific machine",
+          "dominant purpose of the aggregate"
+        ]
+      }
+    },
+    {
+      "interface_id": "cnc-heidenhain-tnc640",
+      "screen_id": "mod",
+      "current_type": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "active_review": "Uncertain: current retained reason is broad and says the record combines distinct settings/status/diagnostic/navigation/domain tasks or lacks enough detail to identify one dominant task.",
+      "primary_source": {
+        "paths_and_sha256": [
+          {
+            "path": "docs/research/panel-research/sources/cnc-heidenhain-tnc640/tnc640-setup-1261174-20.pdf",
+            "sha256": "5bb799d7527fe49865167b619e79e40fb9ccf090705cf40485edbc514ee24806",
+            "identity": "TNC 640 User's Manual for Setup, Testing and Running NC Programs, 1261174-20, 10/2018, NC software 340590-09/340591-09/340595-09."
+          },
+          {
+            "path": "docs/research/panel-research/sources/cnc-heidenhain-tnc640/tnc640-892903-27.pdf",
+            "sha256": "5cca304f3debe41659b05d49a9db269a729e94c985651d26e1ffa9c04fb6d47f",
+            "identity": "TNC 640 Conversational Programming User's Manual, ID 892903-27, 10/2018, same NC software series; does not itself print the MOD screen. National manual series match is recorded, not proof of installed control."
+          }
+        ],
+        "locators": [
+          {
+            "pdf_page": 412,
+            "printed_page": 412,
+            "document": "S2 1261174-20",
+            "section": "10.1 MOD function / Selecting, Changing and Exiting the MOD Functions",
+            "direct_observation": "MOD provides additional input possibilities and displays; screen shows left-side entries for code-number entry, display settings, graphic settings, counter settings, machine settings, system settings, diagnostic functions and general information. Selected code-number entry shows enabled-function list; text documents numeric entry, apply/OK, GOTO choice window and END exit."
+          },
+          {
+            "pdf_page": 39,
+            "printed_page": 39,
+            "document": "S1 892903-27",
+            "section": "Legal information",
+            "direct_observation": "The passage says to press MOD; it is not a substantive MOD screen specification."
+          }
+        ]
+      },
+      "retained_record": {
+        "path": "docs/research/panel-research/data/cnc-heidenhain-tnc640.json",
+        "sha256": "c5fd95cbf13d5b9444314d4072490248a93e4bdf29136c3abb0258b3533e54a6",
+        "screen_record_line": 696,
+        "asset": "docs/research/panel-research/assets/cnc-heidenhain-tnc640/mod.png",
+        "asset_sha256": "88b9510e9e075c3a418602b89dc9713866b942a29d50c4d111f8e6941c9edc7a",
+        "asset_status": "Screenshot from S2, a second official manual in the same 10/2018 software series."
+      },
+      "graph_binding": {
+        "catalog_row": "docs/panel-task-research/catalog.json; interface_id/screen_id exact match; category configuration / type machine-settings.",
+        "transition": "data/cnc-heidenhain-tnc640.json t025: manual-op -> mod by MOD key; condition explicitly says the source text is from a legal-information passage and that reachability/screen content are not stated there (inferred route).",
+        "limit": "The transition is explicitly marked inferred; the S2 page supplies a screenshot and procedural description, but does not prove this graph origin for a particular installed unit."
+      },
+      "facets_observed_vs_inference": {
+        "directly_documented": [
+          "code-number entry and enabled functions",
+          "display and graphic settings",
+          "counter settings",
+          "machine and system settings",
+          "diagnostic functions",
+          "general information",
+          "mode/navigation and edit actions"
+        ],
+        "inference_or_unknown": [
+          "which entries/options are enabled on a given machine",
+          "exact menu for a given machine tool builder or software configuration",
+          "installed version equivalence",
+          "dominant purpose across all visible MOD functions"
+        ]
+      }
+    }
+  ],
+  "overall_limit": "This package reconciles retained source pages, source-data records, and graph/catalog bindings only. It does not change review decisions, assert an installed screen, infer usage or dominance, or establish visual/runtime acceptance.",
+  "parent_verification": {
+    "all_five_source_document_hashes": "pass",
+    "four_graph_and_image_hash_bindings": "pass",
+    "cited_manual_text_readback": "pass; Haas86/90/457, iTNC530608, TNC426290/291, TNC640412",
+    "tnc640_image_readback": "pass; mixed settings/diagnostic/general-information branches visible",
+    "classification_changes": false,
+    "workload_changes": false,
+    "full_visual_runtime_acceptance": "unverified"
+  },
+  "focused_published_chapter_readback": "pass; no browser warnings/errors"
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "smoothie.panel.remaining-purpose-candidate-inventory.v1",
+  "generated_on": "2026-10-19",
+  "scope": {
+    "selection_rule": "Earliest row in current classification-review-coverage.json with effective purpose status uncertain, excluding the four retained Siemens holds, Fanuc prog-program, already-resolved records, and Ruida browser-blocked records.",
+    "selected_count": 1,
+    "selection_is_not_a_claim_of_exhaustive_review": true
+  },
+  "candidates": [
+    {
+      "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+      "screen_id": "ofs-opr",
+      "current_type_id": "status",
+      "coverage_status": "uncertain",
+      "active_reason": "The aggregate software operator panel spans mode selection, manual motion, overrides, execution-related switches and status. Status is a supported facet, but the manual does not establish one dominant existing type across configuration-dependent groups. Machine-panel/CRT group allocation and builder-specific switches are unknown.",
+      "primary_source": {
+        "title": "GE Fanuc Series 20-TA Operator Manual GFZ-62204E/02 (1994)",
+        "path": "docs/research/panel-research/sources/cnc-fanuc-20ta-crt-mdi-1994/fanuc-20ta-operators-manual.pdf",
+        "sha256": "d02df176f3c8b8b123149affa85d55818484e671f60f3f7009b701c2ba7252e4",
+        "locators": [
+          {
+            "pdf_page": 259,
+            "printed_page": 247,
+            "section": "2. Operational Devices, software operator panel branch",
+            "evidence": "[OPR] is the route into the software operator panel screen."
+          },
+          {
+            "pdf_pages": [
+              456,
+              457
+            ],
+            "printed_pages": [
+              444,
+              445
+            ],
+            "section": "11.4.8, Setting and Displaying Data",
+            "evidence": "Two illustrated pages plus procedure and explanation. States control from CRT/MDI; lists mode, jog, manual pulse generator, override, optional block skip/single block/machine lock/dry run, protect key, feed hold, and eight builder-defined switches. Parameter 7200 selects CRT vs machine-panel operation groups; 7210–7215 determine arrow-key axis/direction mapping."
+          }
+        ]
+      },
+      "graph_evidence": {
+        "path": "docs/research/panel-research/data/cnc-fanuc-20ta-crt-mdi-1994.json",
+        "sha256": "c2f522561784c9311b91406af90742e5cdf93dee2731236d0c9c429f962c084f",
+        "screen_record": "screens[id=\"ofs-opr\"]",
+        "observed_labels": [
+          "OPERATOR’S PANEL",
+          "MODE: MDI MEM EDIT HND JOG REF",
+          "HANDLE AXIS: HX HZ",
+          "STEP MULTI.: ×1 ×10 ×100",
+          "RAPID OVRD.",
+          "JOG FEED",
+          "FEED OVRD.",
+          "[MACRO]",
+          "[OPR]"
+        ],
+        "image_path": "docs/research/panel-research/assets/cnc-fanuc-20ta-crt-mdi-1994/ofs-opr.png",
+        "image_sha256": "623bb591f5782b9ddaf55bf2eaa221ba4c85b91838d6d832e2e134f7add54380",
+        "transition_evidence": [
+          {
+            "id": "t078",
+            "action": "Press soft key [>] then [OPR]",
+            "locator": "PDF p.259 / printed p.247"
+          },
+          {
+            "id": "t079",
+            "action": "Return menu key redisplays chapter soft keys",
+            "locator": "PDF p.247 / printed p.235; generic rule, not screen-specific"
+          }
+        ]
+      },
+      "observed_vs_inferred": {
+        "observed_from_manual": [
+          "The CRT screen is multi-page.",
+          "Displayed software switches/control groups include modes, jog and manual pulse generator choices, feed/rapid overrides, optional block skip, single block, machine lock, dry run, protect key, and feed hold.",
+          "Cursor and mark keys set switch conditions; arrow keys perform jog feed, and a modifier enables jog rapid traverse.",
+          "Parameter 7200 controls assignment of groups to CRT or physical machine panel; groups assigned to the physical panel are omitted from this CRT panel.",
+          "Jog arrow mapping is configurable through parameters 7210–7215.",
+          "Eight optional switches can be named by parameters; their meanings refer to the machine-tool builder manual."
+        ],
+        "inferred_purpose": "A combined operational control surface, with status as a visible facet; the evidence does not justify collapsing its multi-page/configurable controls into one more specific existing functional type.",
+        "not_established": [
+          "Installed machine identity/configuration or actual 7200 group values.",
+          "Meaning or presence of the eight builder-defined switches on a particular machine.",
+          "That this screen edits parameters 7200 or 7210–7215; the cited passage only says those parameters govern assignments/mapping.",
+          "Runtime behavior or rendered HTML acceptance."
+        ]
+      },
+      "recommendation": "retain_uncertain",
+      "why_this_candidate": "Authoritative manual pages directly explain the screen controls and their configuration-dependent group boundary. They confirm a genuinely mixed surface rather than resolving a single dominant type; further source gathering could clarify supported task facets, but cannot resolve installed group composition without machine-specific evidence.",
+      "limitations": "The manual is a locally retained scan of the 1994 primary manual. OCR was used only to locate pages; conclusions above were checked against layout-preserving text extraction from the PDF. The PNG is the manual-derived illustration, not a live capture."
+    }
+  ],
+  "parent_readback": {
+    "artifact_sha256": "d650c4dd865145feca192e4f541a04ab65368533a9c35d85c8fa703ca6102b8a",
+    "manual_graph_image_hashes_verified": true,
+    "manual_pages_checked": [
+      456,
+      457
+    ],
+    "manual_illustration_viewed": true,
+    "result": "Retain mixed-function uncertainty; no classification, workload, route or runtime claim changed."
+  }
+}

@@ -4,6 +4,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 import hashlib,json,math,re
 from collections import defaultdict
+from task_evidence import validate_task_evidence
 ROOT=Path(__file__).resolve().parent
 DOC=ROOT.parent/'panel-task-research.html'
 def read(n):return json.loads((ROOT/n).read_text())
@@ -42,7 +43,7 @@ for correction in m.get('corrections',[]):
     assert (screen['category_id'],screen['type_id'])==(correction['category_id'],correction['type_id'])
 source_identities={(s['interface_id'],s['screen_id']) for s in read('source-catalog.json')['screens']}
 assert set(by_identity)==source_identities and len(c['screens'])==len(source_identities)
-assert {t['id'] for t in t['tasks']}=={x['task_id'] for x in sup['canonical_task_models']}
+validate_task_evidence(t['tasks'], sup['canonical_task_models'])
 manifest=read('image-manifest.json')
 for ref,entry in manifest.items():
     b=(ROOT/ref).read_bytes();assert len(b)==entry['bytes'];assert hashlib.sha256(b).hexdigest()==entry['sha256']
@@ -82,4 +83,6 @@ for a in audit:
     rows=[s for s in scores if s['interface_id']==a['interface_id'] and s['machine_id']+'--'+s['profile_id']==a['scenario_id'] and s['phase']==a['phase']]
     unique={s['type_id']:s for s in rows if s['score'] is not None}
     for i in (0,1):assert math.isclose(sum(s['panel_minutes'][i] for s in unique.values()),a['allocated_panel_minutes'][i],rel_tol=1e-9,abs_tol=1e-6)
-print(json.dumps({'type':'result','status':'pass','screens':len(c['screens']),'unique_images':len(manifest),'canonical_tasks':len(t['tasks']),'scenarios':42,'timelines':168,'score_records':len(scores),'allocation_groups':len(audit),'rendering':'unverified: browser file protocol security gate rejected local document; no workaround attempted'}))
+current_images={screen['image']['src'].removeprefix('panel-task-research/') for screen in c['screens']}
+assert current_images <= set(manifest), 'Current catalogue image missing from the retained asset manifest'
+print(json.dumps({'type':'result','status':'pass','screens':len(c['screens']),'unique_images':len(current_images),'retained_image_assets':len(manifest),'canonical_tasks':len(t['tasks']),'scenarios':42,'timelines':168,'score_records':len(scores),'allocation_groups':len(audit),'rendering':'not exercised by this verifier; browser-acceptance.json records focused checks; full corpus acceptance remains unverified'}))

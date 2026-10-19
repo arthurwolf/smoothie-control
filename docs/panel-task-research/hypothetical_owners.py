@@ -4,6 +4,7 @@ import math
 from collections import Counter
 from pathlib import Path
 from phase_partition import effective_profile, monthly_phase_slices
+from task_evidence import validate_task_evidence
 
 PHASES = ('setup', 'day-to-day', 'debugging', 'maintenance')
 
@@ -38,9 +39,11 @@ def resolve_hypothetical_owners(folder: Path) -> dict:
         raise ValueError('Duplicate supplemental source task ID')
     models = {row['task_id']: row for row in source['canonical_task_models']}
     owners = {row['task_id']: row for row in registry['tasks']}
-    ids = {task['id'] for task in tasks}
-    if len(ids) != len(tasks) or set(models) != ids or set(owners) != ids:
-        raise ValueError('Canonical tasks, source models and owner decisions must match exactly')
+    evidence = validate_task_evidence(tasks, source['canonical_task_models'])
+    unknown_ids = set(evidence['unknown_usage_task_ids'])
+    modeled_ids = {task['id'] for task in tasks} - unknown_ids
+    if set(owners) != modeled_ids:
+        raise ValueError('Modeled tasks and owner decisions must match exactly; unknown tasks have no numerical owner')
     if len(owners) != len(registry['tasks']):
         raise ValueError('Duplicate owner decision')
     for owner in owners.values():
@@ -50,6 +53,19 @@ def resolve_hypothetical_owners(folder: Path) -> dict:
     episodes, decisions, authored = [], [], set()
     for task in tasks:
         task_id = task['id']
+        if task_id in unknown_ids:
+            # Phase slots are coverage questions, not asserted membership or nonuse.
+            for machine in source['normalized_machine_ids']:
+                for profile in source['profile_definitions']:
+                    for phase in PHASES:
+                        decisions.append(dict(task_id=task_id, machine_id=machine,
+                            profile_id=profile, phase=phase, owner_id='canonical:' + task_id,
+                            disposition='held-unknown',
+                            semantic_boundary=task.get('description', 'Documentary task; usage unmodelled'),
+                            excluded_task_ids=[], basis='documentary task; empirical usage unknown',
+                            rationale='Usage frequency and duration are unknown; no numeric episode or nonuse claim. '
+                                      + ('Workflow phase is unknown.' if task.get('phase_status') == 'unknown' else 'Declared phases do not establish usage.')))
+            continue
         model, owner = models[task_id], owners[task_id]
         recurring = [phase for phase in task['phases'] if phase != 'setup']
         if any(phase not in PHASES for phase in task['phases']):

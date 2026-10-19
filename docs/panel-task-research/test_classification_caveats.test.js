@@ -16,7 +16,10 @@ test('shows every uncertain reason while excluding settled decisions', () => {
 });
 test('retained corpus preserves mixed-control uncertainty after twelve Bambu functional resolutions', async () => {
   const review = await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
-  expect(review.screens.filter(row=>caveat(row)!==null).length).toBe(97);
+  const historical=review.screens.filter(row=>row.individual_review_records.some(decision=>decision.verdict==='uncertain'));
+  const resolved=historical.filter(row=>row.effective_purpose_review?.status==='resolved');
+  expect(resolved.map(row=>`${row.interface_id}/${row.screen_id}`).sort()).toEqual(['cnc-fanuc-30i-lathe-2004/prog-program','cnc-okuma-osp-e100-macman-2003/param-out1','cnc-okuma-osp-e100-macman-2003/param-out2','cnc-okuma-osp-e100-macman-2003/param-out3','embroidery-brother-pr1000e/embroidery-settings','embroidery-brother-pr1000e/pattern-edit','fdm-marlin-reprapdiscount-fgsc-menu/tune']);
+  expect(review.screens.filter(row=>caveat(row)!==null).length).toBe(historical.length-resolved.length);
   const loaded = review.screens.find(row => row.interface_id === 'fdm-prusa-mk4-lcd' && row.screen_id === 'home.filament.manage-filaments.loaded-filament');
   expect(loaded.current_type_id).toBe('machine-settings');
   expect(caveat(loaded)).toBe(null);
@@ -91,16 +94,19 @@ test('QIDI utility selectors resolve while mixed operation and locale policy sta
 });
 
 
-test('Brother embroidery preserves composition and preparation uncertainty with documented selectors', async () => {
+test('Brother source-bound purpose corrections preserve historical uncertainty and mixed preparation features', async () => {
  const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
  const row=id=>data.screens.find(x=>x.interface_id==='embroidery-brother-pr1000e'&&x.screen_id===id);
  for(const id of ['pattern-type','pattern-category','pattern-list']) {
   expect(row(id).current_type_id).toBe('file-management');
   expect(caveat(row(id))).toBe(null);
  }
- for(const [id,type] of [['pattern-edit','program-editing'],['embroidery-settings','process-settings']]) {
+ for(const [id,type] of [['pattern-edit','pattern-composition-editing'],['embroidery-settings','job-control']]) {
   expect(row(id).current_type_id).toBe(type);
-  expect(caveat(row(id))).toContain('Functional classification uncertain');
+  expect(caveat(row(id))).toBe(null);
+  expect(row(id).effective_purpose_review.status).toBe('resolved');
+  expect(row(id).individual_review_records.some(decision=>decision.verdict==='uncertain')).toBe(true);
+  expect(row(id).visual_acceptance).toBe('unverified');
  }
  expect(row('embroidering').current_type_id).toBe('job-control');
  expect(row('finished-message').current_type_id).toBe('completion');
@@ -138,4 +144,25 @@ test('NeoDen global settings and MillPlus parameter entry resolve while six sour
  expect(row(mill,'fst-entry').current_type_id).toBe('process-settings');expect(caveat(row(mill,'fst-entry'))).toBe(null);
  for(const [id,reason] of [['vision-align','callers'],['mount-config','mix'],['manual-test','not documented']]) expect(caveat(row(neo,id))).toContain(reason);
  for(const [id,reason] of [['rcu','hardware'],['control-panel','physical'],['pc-keyboard','physical']]) expect(caveat(row(mill,id))).toContain(reason);
+});
+
+
+test('validated purpose resolution retires historical caveat without erasing history', () => {
+ const historical=[{verdict:'uncertain',reason:'old taxonomy fit'}];
+ expect(caveat({individual_review_records:historical,effective_purpose_review:{status:'resolved',active_uncertainty_reasons:[],validated_resolutions:['bound-review'],errors:[]}})).toBe(null);
+ expect(historical[0].verdict).toBe('uncertain');
+ expect(caveat({individual_review_records:historical,effective_purpose_review:{status:'uncertain',active_uncertainty_reasons:['source drift'],validated_resolutions:[],errors:['source hash mismatch']}})).toContain('source drift');
+ expect(caveat({individual_review_records:historical,effective_purpose_review:{status:'resolved',active_uncertainty_reasons:[],validated_resolutions:['bound-review'],errors:['invalid edge']}})).toContain('invalid edge');
+});
+
+test('Marlin Tune resolves only purpose while Configuration and visual holds remain', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=id=>data.screens.find(x=>x.interface_id==='fdm-marlin-reprapdiscount-fgsc-menu'&&x.screen_id===id);
+ expect(row('tune').current_type_id).toBe('process-settings');
+ expect(row('tune').effective_purpose_review.status).toBe('resolved');
+ expect(row('tune').individual_review_records.some(x=>x.verdict==='uncertain')).toBe(true);
+ expect(caveat(row('tune'))).toBe(null);
+ expect(row('tune').visual_acceptance).toBe('unverified');
+ expect(row('configuration').effective_purpose_review.status).toBe('uncertain');
+ expect(caveat(row('configuration'))).toContain('Functional classification uncertain');
 });

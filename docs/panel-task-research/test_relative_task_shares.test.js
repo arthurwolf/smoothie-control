@@ -72,3 +72,34 @@ describe('relative task demand within a single phase', () => {
     ]);
   });
 });
+
+
+describe('conditional workload timeline boundaries', () => {
+  test('reads coherent scalar receipts instead of reconstructing marginal envelopes', () => {
+    expect(reference_task_metrics({
+      frequency: [1, 100, 1000], active_minutes: [1, 100, 1000], panel_fraction: [0, 1, 1],
+      reference_metrics: { occurrences: 3, active_minutes: 7, ui_minutes: 2 },
+    })).toEqual({ occurrences: 3, active_minutes: 7, ui_minutes: 2 });
+    expect(reference_task_metrics({ frequency: [1, 2, 3], active_minutes: [1, 2, 3],
+      reference_metrics: { occurrences: 0, active_minutes: null, ui_minutes: -1 },
+    })).toEqual({ occurrences: 0, active_minutes: null, ui_minutes: null });
+  });
+
+  test('does not mix canonical and alternative-world timelines for the same machine', () => {
+    const select_timelines = load_viewer_function('select_hypothetical_timelines');
+    const timelines = [
+      { id: 'canonical', machine_id: 'waterjet', profile_id: 'occasional', phase: 'day-to-day' },
+      { id: 'raw-source', machine_id: 'waterjet', profile_id: 'occasional', phase: 'day-to-day', source_model_id: 'raw' },
+      { id: 'chosen', machine_id: 'waterjet', profile_id: 'occasional', phase: 'day-to-day', source_model_id: 'conditional', conditional_world_id: 'chosen-world' },
+      { id: 'other-world', machine_id: 'waterjet', profile_id: 'occasional', phase: 'day-to-day', source_model_id: 'conditional', conditional_world_id: 'other-world' },
+      { id: 'setup', machine_id: 'waterjet', profile_id: 'occasional', phase: 'setup', source_model_id: 'conditional', conditional_world_id: 'chosen-world' },
+      { id: 'other-profile', machine_id: 'waterjet', profile_id: 'professional', phase: 'day-to-day', source_model_id: 'conditional', conditional_world_id: 'chosen-world' },
+    ];
+    const selected = { machine_id: 'waterjet', conditional_world_id: 'chosen-world' };
+    expect(select_timelines(timelines, selected, 'steady-state', 'occasional').map(t => t.id)).toEqual(['chosen']);
+    expect(select_timelines(timelines, selected, 'setup', 'occasional').map(t => t.id)).toEqual(['setup']);
+    expect(select_timelines(timelines, { machine_id: 'waterjet' }, 'day-to-day', 'occasional').map(t => t.id)).toEqual(['canonical']);
+    expect(select_timelines(timelines, selected, 'day-to-day', '').map(t => t.id)).toEqual(['chosen', 'other-profile']);
+    expect(select_timelines(timelines, undefined, 'day-to-day', '')).toEqual([]);
+  });
+});

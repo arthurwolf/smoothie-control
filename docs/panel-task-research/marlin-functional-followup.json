@@ -1,0 +1,203 @@
+{
+  "assignment": "Bounded source evidence review for fdm-marlin-reprapdiscount-fgsc-menu states configuration and tune",
+  "source_identity": {
+    "firmware": "Marlin 2.1.2.5",
+    "pinned_release_commit_prefix": "e5a167aaa0a6",
+    "dataset": "docs/research/panel-research/data/fdm-marlin-reprapdiscount-fgsc-menu.json",
+    "scope_limit": "This describes the retained pinned source/configuration, not firmware installed on any printer."
+  },
+  "taxonomy_definitions": {
+    "machine-settings": "Configure controller/machine parameters, axes, options and persistent operating defaults.",
+    "process-settings": "Adjust process-specific feed/speed/power/focus/exposure/fans/air/coolant and output geometry."
+  },
+  "records": [
+    {
+      "screen_id": "configuration",
+      "existing_type_id": "machine-settings",
+      "existing_verdict": "uncertain",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "rationale": "Pinned source shows a mixed configuration-area menu, not a single machine-settings task and not merely a navigation hub. It links Advanced Settings, probe offset, retract, calibration, offsets and tool-change screens; directly edits display brightness/contrast/timeout, runout/fan/outage/sound settings and preheat presets; and offers EEPROM store/load and restore-default actions. These span machine configuration, calibration, display preferences, heating presets and persistence/reset, with many entries compile-time gated. No source evidence establishes one dominant task across printer builds, so machine-settings cannot be selected without an arbitrary weighting.",
+      "actual_controls": [
+        "Back to Main; open Advanced Settings.",
+        "Conditional probe Z-offset editor/submenu; optional controller fan.",
+        "When not busy, optional Delta calibration, hotend offsets, IDEX, BLTouch and TouchMI submenus.",
+        "Optional multi-extruder tool-change settings.",
+        "Optional direct display brightness, contrast and timeout/sleep edits.",
+        "Optional retract submenu; runout-sensor, fan-check and power-loss-recovery toggles.",
+        "Optional preheat-preset settings and sound toggle.",
+        "EEPROM store and, when not busy, load actions if EEPROM_SETTINGS; restore defaults when not busy."
+      ],
+      "conditions_and_limits": "Controls are feature- and hardware-dependent. The retained Configuration.h has EEPROM_SETTINGS, MESH_BED_LEVELING, LCD_BED_LEVELING, and SLIM_LCD_MENUS commented out, while Configuration_adv.h has BABYSTEPPING and LIN_ADVANCE commented out; these are configuration-template observations only, not evidence of a specific compiled or installed firmware. The menu's exact rows vary with each printer build and busy state.",
+      "evidence": [
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-reprapdiscount-fgsc-menu/menu_configuration.cpp",
+          "sha256": "1be74cad41aaa1751e67690eee5acf16ab2cd343963a5d095c2e8ccb59cd8491",
+          "locators": "471-500, 505-545, 551-590",
+          "line_ranges": [
+            [
+              471,
+              500
+            ],
+            [
+              505,
+              545
+            ],
+            [
+              551,
+              590
+            ]
+          ]
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-reprapdiscount-fgsc-menu/Configuration.h",
+          "sha256": "b302ae72693071e480b09248ccb3f602a3fe592d41e1fac3397f6ee43f19ffec",
+          "locators": "1906-1910, 2055-2063, 2211-2217, 2512-2513",
+          "line_ranges": [
+            [
+              1906,
+              1910
+            ],
+            [
+              2055,
+              2063
+            ],
+            [
+              2211,
+              2217
+            ],
+            [
+              2512,
+              2513
+            ]
+          ]
+        },
+        {
+          "path": "docs/panel-task-research/catalog.json",
+          "locators": "configuration category type machine-settings, lines 20-29; process-settings definition, lines 164-172"
+        }
+      ],
+      "state_image": {
+        "path": "docs/research/panel-research/assets/fdm-marlin-reprapdiscount-fgsc-menu/recon-configuration.svg",
+        "sha256": "dba1a489c08fcadc9deead7dd3ad4721c6d1e306948f3264caa516ce12331681",
+        "status": "Text reconstruction, not an official screenshot; optional rows omitted and full row order/layout not established."
+      },
+      "interface_id": "fdm-marlin-reprapdiscount-fgsc-menu"
+    },
+    {
+      "screen_id": "tune",
+      "existing_type_id": "process-settings",
+      "existing_verdict": "uncertain",
+      "proposed_disposition": "retain",
+      "proposed_type_id": "process-settings",
+      "rationale": "The title and parent context identify Tune as an in-print screen, and source unconditionally provides direct feedrate adjustment while the printer is in the printing-menu path; where extruders exist it also provides flow adjustment. These are central process-rate controls matching process-settings. Temperature setpoints and babystepping add secondary thermal/calibration controls but do not turn the screen into a machine-configuration page or generic hub. Retaining process-settings describes the screen's in-print adjustment function; it does not assert that every listed adjustment exists in every build or that a given control dominates at runtime.",
+      "actual_controls": [
+        "Back to Main; edit feedrate percentage (10-999).",
+        "Optional manual bed Z offset with MESH_BED_LEVELING and LCD_BED_LEVELING.",
+        "Hotend target temperature(s), optional single-nozzle standby temperatures, and heated-bed target.",
+        "Fan speed controls for configured fans.",
+        "Extruder flow percentage and optional per-extruder flow.",
+        "LIN_ADVANCE K if enabled and not SLIM_LCD_MENUS.",
+        "BABYSTEPPING-gated X/Y/Z babystepping or probe-offset submenu."
+      ],
+      "conditions_and_limits": "The retained source template comments out BABYSTEPPING, LIN_ADVANCE, MESH_BED_LEVELING, LCD_BED_LEVELING and SLIM_LCD_MENUS, but the target machine's build config is not established. Heater, fan, extruder, bed and multi-extruder entries are separately gated by compile-time capabilities. Current taxonomy choice is based on the documented in-print Tune purpose plus direct process-rate controls, not a claim that every build has identical menu content.",
+      "evidence": [
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-reprapdiscount-fgsc-menu/menu_tune.cpp",
+          "sha256": "b69d1e22afc54b1e06be600f2e09e1f771013a2a750c59797b2df34169e61c31",
+          "locators": "110-117, 122-147, 152-207, 212-236",
+          "line_ranges": [
+            [
+              110,
+              117
+            ],
+            [
+              122,
+              147
+            ],
+            [
+              152,
+              207
+            ],
+            [
+              212,
+              236
+            ]
+          ]
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-reprapdiscount-fgsc-menu/Configuration.h",
+          "sha256": "b302ae72693071e480b09248ccb3f602a3fe592d41e1fac3397f6ee43f19ffec",
+          "locators": "1906-1910, 2055-2063",
+          "line_ranges": [
+            [
+              1906,
+              1910
+            ],
+            [
+              2055,
+              2063
+            ]
+          ]
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-reprapdiscount-fgsc-menu/Configuration_adv.h",
+          "sha256": "06f1b9cf2c0f979443e4477d8b798b6d5ebce98915fa909fd503be591b5cab75",
+          "locators": "2067-2072, 2114-2118",
+          "line_ranges": [
+            [
+              2067,
+              2072
+            ],
+            [
+              2114,
+              2118
+            ]
+          ]
+        },
+        {
+          "path": "docs/panel-task-research/catalog.json",
+          "locators": "process-settings definition, lines 164-172"
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-reprapdiscount-fgsc-menu/menu_main.cpp",
+          "sha256": "0c6531d4202ec2d431f9e28b8fef808256c2de10310ecf1685f1fe61d834d803",
+          "locators": "236-272",
+          "role": "Main-menu entry condition for Tune; printing/paused state boundary must be kept explicit.",
+          "line_ranges": [
+            [
+              236,
+              272
+            ]
+          ]
+        }
+      ],
+      "state_image": {
+        "path": "docs/research/panel-research/assets/fdm-marlin-reprapdiscount-fgsc-menu/recon-tune.svg",
+        "sha256": "f122572254e37450d91ad7d3a82a7a946dae429209a4db57870dddd4a6d067f4",
+        "status": "Text reconstruction, not an official screenshot; glyph layout, scrolling/cursor, and conditional rows are not visually verified."
+      },
+      "interface_id": "fdm-marlin-reprapdiscount-fgsc-menu"
+    }
+  ],
+  "minimal_parent_acceptance_checks": [
+    "Keep configuration uncertain unless taxonomy is explicitly broadened or the record is split; do not infer machine-settings dominance from its label.",
+    "If tune is resolved to process-settings, preserve its in-print context and mention conditional heating/babystepping controls without claiming a particular printer build.",
+    "Preserve the pinned-source boundary and reconstruction-only image caveat in any integrated review."
+  ],
+  "parent_verification": {
+    "source_and_image_hashes": "verified",
+    "unique_hashed_files": 6,
+    "classification_integration": "pending explicit effective-review semantics; no old uncertainty erased",
+    "visual_acceptance": "reconstruction only; no runtime claim",
+    "structured_source_bindings": "Verified file digests and bounded line ranges for all hashed source citations; purpose integration remains pending."
+  },
+  "independent_review": {
+    "disposition": {
+      "tune": "Purpose evidence supports process-settings; acceptance awaits validated source-code evidence integration.",
+      "configuration": "Retain mixed-purpose uncertainty."
+    },
+    "entry_condition_limit": "menu_main.cpp sets busy=printingIsActive() and exposes Tune under if(busy); retained snapshot lacks the function definition, so exact paused/runtime availability is unresolved.",
+    "demand_limit": "Purpose review does not establish use frequency, duration, installed feature availability or importance."
+  }
+}

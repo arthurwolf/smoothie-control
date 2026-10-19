@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-10-19",
+  "interface_id": "cnc-siemens-sinumerik-810t-1993",
+  "source": {
+    "title": "SINUMERIK 810T Operating and Programming User's Guide (scan, Internet Archive manualsbase-id-404085)",
+    "repository_path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-810t-1993/404085.pdf",
+    "url": "https://archive.org/download/manualsbase-id-404085/404085.pdf",
+    "sha256": "f1f12df2b985f257d91b4842d3af5ad8537375d0baf5001f0cdfe225ec6357d3",
+    "version_note": "312 PDF pages; printed section pages are visible on the pages cited below.",
+    "image_provenance": "Each referenced catalog image is a crop from the manual's soft-key menu-tree diagrams, not a photographed or directly captured CRT screen."
+  },
+  "method": "Compared the retained catalog row, machine graph screen labels/transitions, catalog image and manual page. Existing category/type definitions were checked in catalog.json. Findings distinguish printed labels and arrows from inferred task semantics.",
+  "states": [
+    {
+      "screen_id": "auto-setting",
+      "current_category_type": "calibration/work-coordinate",
+      "manual_locator": {
+        "pdf_page": 68,
+        "printed_page": "2-48",
+        "section": "2.4.1 AUTOMATIC mode"
+      },
+      "catalog_image": "docs/panel-task-research/images/3a032430b220e4ca68fd6d7d71b4844b853aa687930bb215fba7e3c45b040b6e.png",
+      "catalog_image_sha256": "3a032430b220e4ca68fd6d7d71b4844b853aa687930bb215fba7e3c45b040b6e",
+      "source_graph_image": "docs/research/panel-research/assets/cnc-siemens-sinumerik-810t-1993/auto-setting.png",
+      "source_graph_image_sha256": "3a032430b220e4ca68fd6d7d71b4844b853aa687930bb215fba7e3c45b040b6e",
+      "observed_labels": [
+        "ZERO-OFFSET",
+        "PROGR. ZO",
+        "EXT. ZO",
+        "R PARAMETERS",
+        "AXIAL",
+        "SPINDLE",
+        "SETTING BITS",
+        "ROTAT. ANGLE",
+        "SCALE MODIF.",
+        "G54",
+        "G55",
+        "G56",
+        "G57"
+      ],
+      "observed_graph_edges": [
+        "AUTOMATIC > SETTING DATA reaches this bar",
+        "ZERO-OFFSET leads to G54/G55/G56/G57",
+        "the > key continues to a separate spindle/settings bar"
+      ],
+      "classification_verdict": "Genuinely composite; retain uncertain.",
+      "candidate_existing_types": [
+        "calibration/work-coordinate for the zero-offset branch",
+        "configuration/machine-settings for general setting bits",
+        "process/process-settings may fit some spindle/scale values, but exact semantics are not given"
+      ],
+      "reason": "The source groups work zero, program/external zero, arithmetic parameters, axial data, spindle, setting bits, rotational angle and scale modification in the same AUTOMATIC-mode setting-data branch. The existing work-coordinate definition covers only part of that explicit breadth. No source evidence establishes one dominant task or the persistence/effect of the non-zero-offset entries.",
+      "unresolved_boundaries": [
+        "What PROGR. ZO and EXT. ZO do and how they differ from work offsets",
+        "Meaning and persistence of R/axial/spindle/setting-bit/angle/scale entries",
+        "Whether this diagram corresponds to one actual displayed page or multiple destinations"
+      ]
+    },
+    {
+      "screen_id": "auto-actual",
+      "current_category_type": "programs/preview",
+      "manual_locator": {
+        "pdf_page": 68,
+        "printed_page": "2-48",
+        "section": "2.4.1 AUTOMATIC mode"
+      },
+      "catalog_image": "docs/panel-task-research/images/c10eb50ec53de0d0dc32cac8a08beb6fa8a1ec685bedf6396d9c65f96a787544.png",
+      "catalog_image_sha256": "c10eb50ec53de0d0dc32cac8a08beb6fa8a1ec685bedf6396d9c65f96a787544",
+      "source_graph_image": "docs/research/panel-research/assets/cnc-siemens-sinumerik-810t-1993/auto-actual.png",
+      "source_graph_image_sha256": "c10eb50ec53de0d0dc32cac8a08beb6fa8a1ec685bedf6396d9c65f96a787544",
+      "observed_labels": [
+        "SELECT PROGRAM",
+        "GUIDING",
+        "SIMULATION",
+        "PLANE",
+        "INPUT DISPLAY",
+        "G17 PLANE",
+        "G18 PLANE",
+        "G19 PLANE",
+        "G16 PLANE",
+        "STORE PLANE"
+      ],
+      "observed_graph_edges": [
+        "AUTOMATIC > ACTUAL BLOCK reaches this bar",
+        "PLANE leads to the G17/G18/G19/G16 and STORE PLANE branch",
+        "GUIDING points to a separately named GUIDING function"
+      ],
+      "classification_verdict": "Genuinely composite; retain uncertain.",
+      "candidate_existing_types": [
+        "programs/file-management for SELECT PROGRAM",
+        "programs/preview for SIMULATION",
+        "calibration/work-coordinate is a possible but unconfirmed fit for PLANE/STORE PLANE",
+        "overview/help is a possible but unconfirmed fit for GUIDING"
+      ],
+      "reason": "At least four distinct tasks are explicitly presented in one menu branch: program selection, operator guidance, simulation, and plane/input-display configuration. The existing preview type captures only simulation. A title such as Actual block bar does not establish that every child action is preview-related.",
+      "unresolved_boundaries": [
+        "Exact behavior and destination for INPUT DISPLAY",
+        "Meaning and persistence of STORE PLANE",
+        "Content and operating context of GUIDING",
+        "Whether these soft keys are one rendered page or a menu-tree abstraction"
+      ]
+    },
+    {
+      "screen_id": "auto-diag",
+      "current_category_type": "support/diagnostics",
+      "manual_locator": {
+        "pdf_page": 69,
+        "printed_page": "2-49",
+        "section": "2.4.1 AUTOMATIC mode"
+      },
+      "catalog_image": "docs/panel-task-research/images/2a6bded35cabdf275373d0386a5e5f552abf3c972e1bc6d65ae6e99e8e17b995.png",
+      "catalog_image_sha256": "2a6bded35cabdf275373d0386a5e5f552abf3c972e1bc6d65ae6e99e8e17b995",
+      "source_graph_image": "docs/research/panel-research/assets/cnc-siemens-sinumerik-810t-1993/auto-p69.png",
+      "source_graph_image_sha256": "2a6bded35cabdf275373d0386a5e5f552abf3c972e1bc6d65ae6e99e8e17b995",
+      "observed_labels": [
+        "BLOCK SEARCH",
+        "PROGRAM CONTROL",
+        "DIAGNOSIS",
+        "OVER-STORE",
+        "OPS",
+        "START INPUT",
+        "NEW FILE",
+        "EXTEND FILE",
+        "CLEAR FILE",
+        "OVERVIEW",
+        "INPUT OPS",
+        "RUN OPS",
+        "PAGE UP",
+        "PAGE DOWN",
+        "DELETE LIST",
+        "START OPS",
+        "STOP EDIT",
+        "NC-ALARM",
+        "PLC-ALARM",
+        "PLC-MESSAGE",
+        "PLC-STATUS",
+        "SW VERSION",
+        "NC MD",
+        "PLC MD",
+        "SERVICE AXIS",
+        "SERVICE SPINDLE",
+        "SERVICE DRIVE",
+        "SYSTEM DATA",
+        "USER DATA",
+        "GENERAL DATA",
+        "AXIAL DATA",
+        "SPINDLE DATA",
+        "MACH. BITS",
+        "CHANNEL DATA"
+      ],
+      "observed_graph_edges": [
+        "This is a whole-page second-tier AUTOMATIC-mode tree, reached by > from the preceding ACTUAL BLOCK branch in the retained graph",
+        "BLOCK SEARCH, PROGRAM CONTROL, DIAGNOSIS, OVER-STORE and OPS are separate top-level branches",
+        "DIAGNOSIS descends to alarms/messages/status/version, NC/PLC data, service and machine data"
+      ],
+      "classification_verdict": "Strongly composite; retain uncertain. Also flag that the retained image depicts a manual menu-tree page, not a single screen image.",
+      "candidate_existing_types": [
+        "support/diagnostics covers one branch",
+        "programs/program-editing or programs/file-management may cover parts of program control",
+        "overview/navigation could label the source artifact as a menu-tree overview, but it does not classify the individual destinations as one screen purpose"
+      ],
+      "reason": "The page visibly includes program search and editing/file operations, operational controls, machine diagnosis, alarms, controller version, PLC/NC data, and service-axis/spindle/drive branches. A single diagnostics label covers only a subset. The current catalog locator says printed page is illegible, but the retained full-page crop visibly shows footer 2-49; correct this locator if the row is later edited.",
+      "unresolved_boundaries": [
+        "Exact meaning and targets of OVER-STORE and several abbreviated branches",
+        "Transitions from this page are not mapped in the machine graph",
+        "Actual rendered screens corresponding to these menu-tree destinations are undocumented"
+      ]
+    },
+    {
+      "screen_id": "jog-store",
+      "current_category_type": "motion/jog",
+      "manual_locator": {
+        "pdf_page": 72,
+        "printed_page": "2-51",
+        "section": "2.4.2 JOG mode"
+      },
+      "catalog_image": "docs/panel-task-research/images/10700e1bd9f9f316b0c3b55ede9c475999580cdf882f2753b7c4d7496f08458c.png",
+      "catalog_image_sha256": "10700e1bd9f9f316b0c3b55ede9c475999580cdf882f2753b7c4d7496f08458c",
+      "source_graph_image": "docs/research/panel-research/assets/cnc-siemens-sinumerik-810t-1993/jog-store.png",
+      "source_graph_image_sha256": "10700e1bd9f9f316b0c3b55ede9c475999580cdf882f2753b7c4d7496f08458c",
+      "observed_labels": [
+        "TO AUTOM.",
+        "ZO AUTOM.",
+        "OVER-STORE",
+        "STORE X-AXIS",
+        "STORE Z-AXIS"
+      ],
+      "observed_graph_edges": [
+        "The retained graph infers this as a > continuation from JOG",
+        "TO AUTOM. and ZO AUTOM. lead to STORE X-AXIS / STORE Z-AXIS in the graph; the manual page provides the arrowed tree but not a prose definition"
+      ],
+      "classification_verdict": "Could be a coherent jog-position-to-automatic/work-zero transfer task, but evidence does not settle the abbreviation or stored value; retain uncertain for now.",
+      "candidate_existing_types": [
+        "motion/jog",
+        "calibration/work-coordinate"
+      ],
+      "reason": "Unlike the other three trees, the visible descendants cluster around two stored axis values and AUTOMATIC-mode transfer. This makes work-coordinate storage plausible. However, the labels TO AUTOM. and ZO AUTOM. are ambiguous and the manual offers no prose defining their semantics; the catalog's description that both lead to axis stores is graph interpretation, not an explicit manual statement of what is stored.",
+      "unresolved_boundaries": [
+        "Meaning of TO AUTOM. and ZO AUTOM.",
+        "Whether STORE X-AXIS/Z-AXIS sets work zero, transfers a jogged position, or stores another value",
+        "Whether OVER-STORE is a separate action or a related editing path"
+      ]
+    }
+  ],
+  "cross_state_caveats": [
+    "All four catalog images are reproduced portions of printed soft-key menu trees, not directly observed runtime pages; they evidence labels and hierarchy, but do not prove layout, input behavior, installed options or runtime transitions.",
+    "Printed page 2-49 is visible on the PDF p.69 crop even though the existing catalog row records the printed page as illegible.",
+    "This source review supports retaining the four existing uncertainty holds. It does not recommend any taxonomy resolution or alter scores, mappings, task models or screen identities."
+  ],
+  "locator_resolution": {
+    "status": "applied-and-verified",
+    "pdf_page": 69,
+    "printed_page": "2-49",
+    "pdf70": "unknown; unchanged",
+    "classifications_preserved": 2102,
+    "byte_identical_files": [
+      "tasks.json",
+      "usage-model.json",
+      "mapping.json",
+      "supplemental-model.json",
+      "hypothetical-panel-attention.json",
+      "hypothetical-state-assumptions.json",
+      "hypothetical-configurations.json",
+      "hypothetical-waterjet.json",
+      "scores.json",
+      "allocation-audit.json"
+    ],
+    "hypothetical_numerical_sections_preserved": 13,
+    "boundary": "Earlier reason text records the review snapshot before the locator correction. All four purpose holds remain."
+  }
+}

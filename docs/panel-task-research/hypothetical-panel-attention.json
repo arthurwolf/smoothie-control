@@ -1,0 +1,1192 @@
+{
+  "schema_version": 1,
+  "model_id": "hypothetical_panel_attention_v1",
+  "basis": "analyst_assumption",
+  "measured_behavior": false,
+  "empirical_profile_prevalence": null,
+  "optional_cohorts": {
+    "height_position_jog": 0.5,
+    "pause_glance": 0.5,
+    "pattern_edits": 0.5
+  },
+  "worlds": [
+    {
+      "configuration_id": "waterjet-wazer-v7:v7-conditional-attention",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "interface_id": "waterjet-wazer-v7",
+      "machine_id": "waterjet",
+      "source_model_id": "wazer_v7_ownership_v1",
+      "workload_kind": "source_replacement",
+      "world_conditions": [
+        "selected_V7_workload",
+        "door_open_before_start"
+      ],
+      "label": "WAZER V7 conditional attention; door open before start",
+      "assumptions": [
+        "All participation, fractions and local rates are analyst assumptions, not measured use or manufacturer cadence.",
+        "This selected start episode explicitly has the door open before Start; the close-door prompt is required only here.",
+        "Existing eight-function scalar source replacement is selected exclusively; generic canonical and Brother workloads are not added.",
+        "The inherited runtime/4 plus net idle-cycle tank workload does not resolve the manual after-each-cut versus under-four-hours schedule discrepancy.",
+        "Unallocated UI, missing downstream screens, installed firmware and population prevalence remain unknown."
+      ]
+    },
+    {
+      "configuration_id": "embroidery-brother-pr1000e:manual-xe9989-built-in-one-category",
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "interface_id": "embroidery-brother-pr1000e",
+      "machine_id": "embroidery",
+      "source_model_id": "brother_composite_adoption_v1",
+      "workload_kind": "exclusive_composite_adoption",
+      "world_conditions": [
+        "built_in_pattern",
+        "exactly_one_category_choice",
+        "successful_completion"
+      ],
+      "label": "Brother PR1000e built-in pattern; one category; conditional attention",
+      "assumptions": [
+        "All participation, fractions and workload values are analyst assumptions, not measured use or manufacturer cadence.",
+        "The selected route uses one built-in-pattern category choice, then sewing and successful completion.",
+        "Twenty-three existing composite actions replace canonical alternatives for this world; their totals are not added.",
+        "Pattern-edit arrival is required; actual process edits share one joint optional cohort with settings edits.",
+        "Other source choices, repeated categories, installed firmware and profile prevalence remain unknown."
+      ]
+    }
+  ],
+  "states": [
+    {
+      "state_id": "embroidery-brother-pr1000e:embroidering",
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "preimage_sha256": "51f926b72b9c64469041a1e9b66471d9ced23a8a3b26b77c5880994848b2f0a7",
+      "task_ids": [],
+      "source_task_ids": [
+        "composite:embroidery.monitor",
+        "composite:embroidery.ready"
+      ],
+      "owner_ids": [
+        "composite:embroidery.monitor",
+        "composite:embroidery.ready"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        45,
+        81,
+        82
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "embroidery-brother-pr1000e:embroidery-settings",
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "preimage_sha256": "05aa0883cd1aeb3884426258c69652b15cb9e0a0b577fb0168d379bce24bf7e2",
+      "task_ids": [],
+      "source_task_ids": [
+        "composite:embroidery.process",
+        "composite:embroidery.ready"
+      ],
+      "owner_ids": [
+        "composite:embroidery.process",
+        "composite:embroidery.ready"
+      ],
+      "role": "edit",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        44,
+        78,
+        79
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "embroidery-brother-pr1000e:finished-message",
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "preimage_sha256": "af89d339190be6a3a1ab5a671210f96f6dbd79c18a8299ff050e76b35d6aa955",
+      "task_ids": [],
+      "source_task_ids": [
+        "composite:embroidery.finish"
+      ],
+      "owner_ids": [
+        "composite:embroidery.finish"
+      ],
+      "role": "glance",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        45
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "embroidery-brother-pr1000e:pattern-category",
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "preimage_sha256": "f3b9c0c2f2a44ef1c8a9d7340d8c61ad652ec1bd5f3b692810308f17e4925aec",
+      "task_ids": [],
+      "source_task_ids": [
+        "composite:embroidery.select"
+      ],
+      "owner_ids": [
+        "composite:embroidery.select"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        47
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "embroidery-brother-pr1000e:pattern-edit",
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "preimage_sha256": "1ff55e29b5dbf6a0aaa4b21d6a03f231558eca23ab53917130049ffcb984da99",
+      "task_ids": [],
+      "source_task_ids": [
+        "composite:embroidery.process",
+        "composite:embroidery.select"
+      ],
+      "owner_ids": [
+        "composite:embroidery.process",
+        "composite:embroidery.select"
+      ],
+      "role": "edit",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        44
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "embroidery-brother-pr1000e:pattern-list",
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "preimage_sha256": "d84ce1a2d345831ae506b7f06e22228c968f4595094d90f53cb0b087b8678578",
+      "task_ids": [],
+      "source_task_ids": [
+        "composite:embroidery.select"
+      ],
+      "owner_ids": [
+        "composite:embroidery.select"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        44,
+        47,
+        75
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "embroidery-brother-pr1000e:pattern-type",
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "preimage_sha256": "20b1eeff5de0480c0e914a29f80729c0d214f4593674515548928deeb4a919af",
+      "task_ids": [],
+      "source_task_ids": [
+        "composite:embroidery.select"
+      ],
+      "owner_ids": [
+        "composite:embroidery.select"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        44,
+        47
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:abrasive-checklist",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "024202cdaa3d9fb22601055bc76aeca3c719021ec164d40c412ccfcdeb8aef33",
+      "task_ids": [
+        "job-review"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:job-review"
+      ],
+      "role": "glance",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        71
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:cancel-confirmation",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "42d81e1e36343f716d120636bc5705dc56ddb87c96d52e93e05889a6d5dfa6cc",
+      "task_ids": [
+        "cancel"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:cancel"
+      ],
+      "role": "glance",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        78
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:close-door",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "73224465dd59a5e67309311ae7ed8127db3852418cc9364db09f5ac712af0b38",
+      "task_ids": [
+        "start"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:start"
+      ],
+      "role": "glance",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        77
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:cut-complete",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "794d8feae5a39b7ffb87d3fd3fb8ccef8feff3bbbfcfe7d9bb91587d29ac54be",
+      "task_ids": [
+        "completion-review"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:completion-review"
+      ],
+      "role": "glance",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        79
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:cutting",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "10bcc0b17edce1590333507ec50d4b322c9e12f01ef184b74155927e679ce941",
+      "task_ids": [
+        "monitor-progress"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:monitor-progress"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        78
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:fasten-material",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "6fe75f2e0c8beb914044d10bd598d756a5dfde6a67f7d2d40876120d6d628515",
+      "task_ids": [
+        "job-review"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:job-review"
+      ],
+      "role": "glance",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        73
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:file-select",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "8eee2f7d60bf3aa8c9c0b22749da8aa4994fdb59b4325d59b88f0d2ddecf73af",
+      "task_ids": [
+        "select-file"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:select-file"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        67
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:input-check",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "0a74a54f91b91cffc0748490f2b041e224e48e999e4b4cfedf94f4eb5f77cdfa",
+      "task_ids": [
+        "prove-safety",
+        "sensor-fault",
+        "sensors"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:prove-safety",
+        "canonical:sensor-fault",
+        "canonical:sensors"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        107
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:io-check",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "5d2411d7cf57ac7128b348e4e3b3d23701d6772652f981eb1ea353a0b32efe57",
+      "task_ids": [
+        "prove-safety",
+        "sensor-fault",
+        "sensors"
+      ],
+      "source_task_ids": [
+        "source:wazer-output-check"
+      ],
+      "owner_ids": [
+        "canonical:prove-safety",
+        "canonical:sensor-fault",
+        "canonical:sensors",
+        "source:wazer-output-check"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        107
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:lift-nozzle",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "ed44f0cd6b7856c7642e19b36f99519e12a52bd01af7318b0af287c10f0149d4",
+      "task_ids": [
+        "home"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:home"
+      ],
+      "role": "glance",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        67
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:main-menu",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "7af2da16e4954870b7cb64f905b181e7c22e4a1f8b8d114617673153a9ad09cc",
+      "task_ids": [
+        "select-file"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:select-file"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        67
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:maintenance",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "b80d867b3536154921f89d0074c2843f7249ab370b3f496e20e3299a2eb33beb",
+      "task_ids": [],
+      "source_task_ids": [
+        "source:waterjet-abrasive-flow",
+        "source:waterjet-level-setup",
+        "source:waterjet-tank-clean"
+      ],
+      "owner_ids": [
+        "source:waterjet-abrasive-flow",
+        "source:waterjet-level-setup",
+        "source:waterjet-tank-clean"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        107,
+        123
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:output-check",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "f1d298a9b3e3cef26be2f80e721b0475adf2cd44da32f9934ab50d001c3682c9",
+      "task_ids": [],
+      "source_task_ids": [
+        "source:wazer-output-check"
+      ],
+      "owner_ids": [
+        "source:wazer-output-check"
+      ],
+      "role": "edit",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        108
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:pausing",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "4ba099a2db08e683638d7b2568132e1f157ceacec157920b10655e814aaca414",
+      "task_ids": [
+        "pause"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:pause"
+      ],
+      "role": "glance",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        78
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:set-nozzle-height",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "e089c9821282e155a19c06b62b5d8cd9a8ae5bd26bbb340b2efe0ba171cb3eae",
+      "task_ids": [
+        "job-review",
+        "jog"
+      ],
+      "source_task_ids": [],
+      "owner_ids": [
+        "canonical:job-review",
+        "canonical:jog"
+      ],
+      "role": "edit",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        75
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:setup-maintenance",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "baf376b95b74e63191fe8d3a4765c48a5151f2057164c644c109e476b0011e5d",
+      "task_ids": [
+        "prove-safety",
+        "sensor-fault",
+        "sensors"
+      ],
+      "source_task_ids": [
+        "source:waterjet-abrasive-flow",
+        "source:waterjet-level-setup",
+        "source:waterjet-tank-clean",
+        "source:wazer-output-check"
+      ],
+      "owner_ids": [
+        "canonical:prove-safety",
+        "canonical:sensor-fault",
+        "canonical:sensors",
+        "source:waterjet-abrasive-flow",
+        "source:waterjet-level-setup",
+        "source:waterjet-tank-clean",
+        "source:wazer-output-check"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        107,
+        123
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    },
+    {
+      "state_id": "waterjet-wazer-v7:total-cut-time",
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "preimage_sha256": "96da5132ed3453028189b846d3efc33f0c5cf7ba5a40c061e56c024227a6ce06",
+      "task_ids": [],
+      "source_task_ids": [
+        "source:wazer-runtime-review"
+      ],
+      "owner_ids": [
+        "source:wazer-runtime-review"
+      ],
+      "role": "read",
+      "participation_basis": "analyst-authored conditional owner/component attention; no observed visits",
+      "source_pdf_pages": [
+        110
+      ],
+      "source_limit": "Task-purpose identity reviewed; numerical rates and UI shares are hypothetical. Complete graph/image/installed applicability not established."
+    }
+  ],
+  "bindings": [
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "source:waterjet-tank-clean",
+      "part_id": "waterjet-tank-clean",
+      "phases": [
+        "maintenance"
+      ],
+      "components": [
+        {
+          "component_id": "utility_navigation",
+          "ui_share": 0.25,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:setup-maintenance",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:maintenance",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "source:waterjet-abrasive-flow",
+      "part_id": "waterjet-abrasive-flow",
+      "phases": [
+        "setup",
+        "debugging",
+        "maintenance"
+      ],
+      "components": [
+        {
+          "component_id": "utility_navigation",
+          "ui_share": 0.25,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:setup-maintenance",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:maintenance",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "source:waterjet-level-setup",
+      "part_id": "waterjet-level-setup",
+      "phases": [
+        "setup",
+        "debugging"
+      ],
+      "components": [
+        {
+          "component_id": "utility_navigation",
+          "ui_share": 0.25,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:setup-maintenance",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:maintenance",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:prove-safety",
+      "part_id": "waterjet-input-check",
+      "phases": [
+        "setup",
+        "maintenance"
+      ],
+      "components": [
+        {
+          "component_id": "input_bundle",
+          "ui_share": 0.75,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:setup-maintenance",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:io-check",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:input-check",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:sensors",
+      "part_id": "waterjet-input-check",
+      "phases": [
+        "setup",
+        "maintenance"
+      ],
+      "components": [
+        {
+          "component_id": "input_bundle",
+          "ui_share": 0.75,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:setup-maintenance",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:io-check",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:input-check",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:sensor-fault",
+      "part_id": "waterjet-input-check",
+      "phases": [
+        "debugging"
+      ],
+      "components": [
+        {
+          "component_id": "input_bundle",
+          "ui_share": 0.75,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:setup-maintenance",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:io-check",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:input-check",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "source:wazer-output-check",
+      "part_id": "local",
+      "phases": [
+        "debugging",
+        "maintenance"
+      ],
+      "components": [
+        {
+          "component_id": "selected_output_test",
+          "ui_share": 0.75,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:setup-maintenance",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:io-check",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:output-check",
+              "role": "edit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:select-file",
+      "part_id": "baseline",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "selector_access",
+          "ui_share": 0.2,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:main-menu",
+              "role": "read"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:file-select",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:home",
+      "part_id": "baseline",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "clearance_confirmation",
+          "ui_share": 0.2,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:lift-nozzle",
+              "role": "glance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:job-review",
+      "part_id": "baseline",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "three_prompt_assessment",
+          "ui_share": 0.6,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:abrasive-checklist",
+              "role": "glance"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:fasten-material",
+              "role": "glance"
+            },
+            {
+              "state_id": "waterjet-wazer-v7:set-nozzle-height",
+              "role": "glance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:jog",
+      "part_id": "baseline",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "height_position_jog",
+          "ui_share": 0.25,
+          "participation": "optional",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:set-nozzle-height",
+              "role": "edit"
+            }
+          ],
+          "optional_cohort_id": "height_position_jog"
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:start",
+      "part_id": "baseline",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "door_readiness",
+          "ui_share": 0.25,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:close-door",
+              "role": "glance"
+            }
+          ],
+          "required_world_condition": "door_open_before_start"
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:monitor-progress",
+      "part_id": "baseline",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "progress_reading",
+          "ui_share": 1,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:cutting",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:pause",
+      "part_id": "baseline",
+      "phases": [
+        "day-to-day",
+        "debugging"
+      ],
+      "components": [
+        {
+          "component_id": "transient_pause_glance",
+          "ui_share": 0.2,
+          "participation": "optional",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:pausing",
+              "role": "glance"
+            }
+          ],
+          "optional_cohort_id": "pause_glance"
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:cancel",
+      "part_id": "baseline",
+      "phases": [
+        "day-to-day",
+        "debugging"
+      ],
+      "components": [
+        {
+          "component_id": "confirmed_cancellation",
+          "ui_share": 0.5,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:cancel-confirmation",
+              "role": "glance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "source:wazer-runtime-review",
+      "part_id": "local",
+      "phases": [
+        "maintenance"
+      ],
+      "components": [
+        {
+          "component_id": "runtime_assessment",
+          "ui_share": 0.75,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:total-cut-time",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "canonical:completion-review",
+      "part_id": "baseline",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "completion_reading",
+          "ui_share": 0.5,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "waterjet-wazer-v7:cut-complete",
+              "role": "glance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "owner_id": "composite:embroidery.select",
+      "part_id": "composite",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "source_choice",
+          "ui_share": 0.04,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:pattern-type",
+              "role": "read"
+            }
+          ]
+        },
+        {
+          "component_id": "category_choice",
+          "ui_share": 0.05,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:pattern-category",
+              "role": "read"
+            }
+          ]
+        },
+        {
+          "component_id": "pattern_choice",
+          "ui_share": 0.1,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:pattern-list",
+              "role": "read"
+            }
+          ]
+        },
+        {
+          "component_id": "editing_arrival",
+          "ui_share": 0.01,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:pattern-edit",
+              "role": "glance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "owner_id": "composite:embroidery.process",
+      "part_id": "composite",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "composition_edits",
+          "ui_share": 0.6,
+          "participation": "optional",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:pattern-edit",
+              "role": "edit"
+            }
+          ],
+          "optional_cohort_id": "pattern_edits"
+        },
+        {
+          "component_id": "job_parameter_edits",
+          "ui_share": 0.4,
+          "participation": "optional",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:embroidery-settings",
+              "role": "edit"
+            }
+          ],
+          "optional_cohort_id": "pattern_edits"
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "owner_id": "composite:embroidery.ready",
+      "part_id": "composite",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "review_and_proceed",
+          "ui_share": 0.5,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:embroidery-settings",
+              "role": "read"
+            }
+          ]
+        },
+        {
+          "component_id": "ready_and_unlock",
+          "ui_share": 0.5,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:embroidering",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "owner_id": "composite:embroidery.monitor",
+      "part_id": "composite",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "running_progress",
+          "ui_share": 1,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:embroidering",
+              "role": "read"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "conditional_world_id": "brother_xe9989_conditional_attention_v1",
+      "owner_id": "composite:embroidery.finish",
+      "part_id": "composite",
+      "phases": [
+        "day-to-day"
+      ],
+      "components": [
+        {
+          "component_id": "completion_acknowledgement",
+          "ui_share": 1,
+          "participation": "required",
+          "members": [
+            {
+              "state_id": "embroidery-brother-pr1000e:finished-message",
+              "role": "glance"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "local_roots": [
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "source:wazer-output-check",
+      "task_id": "wazer-output-check",
+      "part_id": "local",
+      "title": "Select and inspect one WAZER output test",
+      "phases": {
+        "debugging": {
+          "driver": "affected_jobs",
+          "rate": [
+            0,
+            0.1,
+            0.25
+          ]
+        },
+        "maintenance": {
+          "driver": "service_opportunities",
+          "rate": [
+            0,
+            0.05,
+            0.25
+          ]
+        }
+      },
+      "active_minutes_per_occurrence": [
+        0.25,
+        1,
+        3
+      ],
+      "ui_fraction": [
+        0.25,
+        0.5,
+        0.75
+      ],
+      "boundary": "One selected output test; excludes generic fault localization, source flow/level/input/cut-rate work and physical repair."
+    },
+    {
+      "conditional_world_id": "wazer_v7_conditional_attention_v1",
+      "owner_id": "source:wazer-runtime-review",
+      "task_id": "wazer-runtime-review",
+      "part_id": "local",
+      "title": "Review WAZER accumulated runtime for service-due decision",
+      "phases": {
+        "maintenance": {
+          "driver": "service_opportunities",
+          "rate": [
+            0,
+            0.5,
+            1
+          ]
+        }
+      },
+      "active_minutes_per_occurrence": [
+        0.1,
+        0.25,
+        0.5
+      ],
+      "ui_fraction": [
+        1,
+        1,
+        1
+      ],
+      "boundary": "Runtime display assessment only; excludes service execution, logs, backup and instruction retrieval."
+    }
+  ],
+  "original_documentary_hold_configurations": [
+    "waterjet-wazer-v7:documentary-hold",
+    "embroidery-brother-pr1000e:documentary-hold"
+  ]
+}

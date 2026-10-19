@@ -1,0 +1,92 @@
+{
+  "schema": "ruida-evidence-only-contract/v1",
+  "date": "2026-10-19",
+  "scope": "Read-only contract qualification of the two task records proposed in the retained adoption review. All experiments ran in an isolated synthetic fixture; no project file, numerical model, hardware, or live product state was changed.",
+  "proposal": {
+    "path": "docs/panel-task-research/ruida-task-adoption-review.json",
+    "sha256": "94390f3abe9e0df568f0a9e209f3a0ea8a3ed1867ea13121e5d2dcee4820c8cb",
+    "candidate_ids": [
+      "configure-axis-backlash-compensation",
+      "cancel-controller-reset"
+    ],
+    "candidate_records_have_empty_phases": true,
+    "numeric_frequency_or_duration_proposed": false,
+    "note": "This proposal is a parent-owned concurrent source and was read-only. The previously retained followup snapshot drift is explicitly not used as the current proposal source."
+  },
+  "input_hashes": {
+    "docs/panel-task-research/tasks.json": "e7c20cd0fbe50142acf766f09ee74c83849d426f255e96e7808ba807b30a0e5f",
+    "docs/research/panel-research/sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf": "583029e681321af43f59d229c33a711a333cc5d686f342a9f8bb97a8e9db1544",
+    "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json": "a18c4145ec6f45e83e32408024c2384593c0a6d4b3503ee9b0093bdf5a818769",
+    "docs/research/panel-research/assets/laser-ruida-rdc6445g-panel/user-other.png": "d4d2284f2e715ee67b1f69951142db48f865b0e3eb3f51067f11c334e9e7a1ec",
+    "docs/research/panel-research/assets/laser-ruida-rdc6445g-panel/prompt-reset.png": "2ca79c301611fe8e882ef308f3209363ebb47400fc56252885e82fff9a6c8582"
+  },
+  "evidence": [
+    {
+      "candidate_id": "configure-axis-backlash-compensation",
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-other",
+      "observation": "The retained manual figure shows Backlash X/Y fields in mm, plus Read and Write controls. Manual prose identifies the fields as X- and Y-axis backlash values with 1 micrometre precision. This supports a bounded value review/edit task, not measurement, calibration, value derivation, or verified physical effect.",
+      "source": "RDC6445G/S Control System manual, SHA-256 583029e681321af43f59d229c33a711a333cc5d686f342a9f8bb97a8e9db1544; section 8.5.1 figure 8.5.1-11, PDF p.45 / printed p.38; section 9.2(5), PDF p.71 / printed p.64.",
+      "image_sha256": "d4d2284f2e715ee67b1f69951142db48f865b0e3eb3f51067f11c334e9e7a1ec",
+      "version_limit": "The catalogue's V1.6 association is inferred. No installed firmware, device compatibility, successful write, or actual machine behavior is established."
+    },
+    {
+      "candidate_id": "cancel-controller-reset",
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "prompt-reset",
+      "observation": "The prompt says the system is resetting and the figure instructs Esc to cancel. The manual does not identify what triggers this prompt or what state follows cancellation. This is distinct from production-job cancellation and from axis-reset controls in section 8.7.1.",
+      "source": "RDC6445G/S Control System manual, SHA-256 583029e681321af43f59d229c33a711a333cc5d686f342a9f8bb97a8e9db1544; section 8.10, figure 8.10-1, PDF p.62 / printed p.55. Axis-reset comparison: section 8.7.1, PDF p.53 / printed p.46.",
+      "image_sha256": "2ca79c301611fe8e882ef308f3209363ebb47400fc56252885e82fff9a6c8582",
+      "version_limit": "RDC-V15.01.00 and HMI-V10.00.00 shown in the figure are sample strings, not installed-firmware proof. Catalogue V1.6 association is inferred."
+    }
+  ],
+  "consumer_results": [
+    {
+      "consumer": "Base build.py",
+      "verdict": "PASS for admission/build generation in the fixture.",
+      "evidence": "build.py:36-40 checks supplemental owner phases against task phases but does not require nonempty phases or a supplemental model per task. build.py:87-101 loads canonical tasks and the supplemental model; build.py:141-155 constructs scores from available mappings; build.py:174-193 emits null score/visits/panel_minutes for unmapped screens and includes canonical task data. Synthetic fixture build exited 0 and reported 169 tasks and 2102 screens. build.py:198-219 writes outputs even when --verify-only is supplied; therefore this command was run only in the scratch copy."
+    },
+    {
+      "consumer": "verify.py",
+      "verdict": "FAIL: current strict task-to-supplemental-model equality rejects both records when no model rows are added.",
+      "evidence": "verify.py:32-38 checks input manifest/data.js synchronization and viewer task equality; verify.py:45 asserts canonical task IDs equal supplemental-model task IDs. Synthetic fixture verifier exited 1 at that assertion. verify.py:64-80 separately requires null values for unscored rows and distinguishes unknown from zero."
+    },
+    {
+      "consumer": "viewer.js",
+      "verdict": "PARTIAL PASS: absent numeric model is explicitly disclosed after data regeneration; empty phases are silently rendered as blank.",
+      "evidence": "viewer.js:154-159 handles the task/model map and states no supplemental frequency model is available and no duration/frequency was invented when the model row is absent. viewer.js:161-166 renders (t.phases||[]).join(', '), so phases:[] yields blank without saying whether phases are unknown or inapplicable. Fixture-generated data.js included both candidates; verify.py:38 passed viewer/data task equality before failing at line 45. Visual/browser rendering was not tested."
+    },
+    {
+      "consumer": "verify_hypothetical.py and hypothetical owner/configuration coverage",
+      "verdict": "FAIL for canonical task count/source-model coverage; unresolved per-candidate task/phase decisions are not currently available.",
+      "evidence": "verify_hypothetical.py:29-31 requires source canonical_task_count to equal current canonical task count; fixture execution failed at line 29 after the count became 169 while the source model remained at 167. verify_hypothetical.py:53-56 requires the fixed four phases setup/day-to-day/debugging/maintenance for every canonical task (prior source model had 668 decisions for 167 tasks), irrespective of each task's empty phases array. verify_hypothetical.py:82-89 only materializes owners for modeled or explicit-nonuse decisions. verify_hypothetical.py:120-121 and 240-253 distinguish explicit_zero from unresolved null scores. Current owner decisions and supplemental models contain 167 tasks, not these candidates. Current prompt-reset association remains unresolved with no task IDs; user-other's flat association is configure-array-processing-option and cannot scope only backlash controls."
+    },
+    {
+      "consumer": "completion_audit.py",
+      "verdict": "PASS after regeneration; it does not audit candidate-level phase or numeric-model unknowns.",
+      "evidence": "completion_audit.py:39-41 reads tasks.json and line 113 derives the count from it; lines 116-124 retain broader empirical frequency/duration limitations. Scratch regeneration exited 0 with requirements_audited=7, complete=false, families_without_routes=[]; --verify-only then exited 0. This proves the audit can regenerate/verify the changed task catalogue, not that it exposes these task records' missing phase/model status."
+    }
+  ],
+  "unknowns_are_preserved": {
+    "frequency_duration": "Candidate records explicitly say unknown and propose no numbers. Build can represent missing mapping as null (build.py:187-190); viewer explicitly discloses missing supplemental model (viewer.js:158). However strict verify.py:45 prevents the no-model state from passing the full current qualification pipeline. Do not add numeric placeholder values or use zero.",
+    "phases": "Empty arrays are accepted by base build and leave a blank phase display. They do not encode unknown versus not-applicable, and hypothetical audit uses its own fixed four-phase matrix. Phase status therefore is not consistently represented.",
+    "scenario_zero": "Hypothetical explicit_zero rows are scenario-specific outcomes, not observed real-world zero frequency. Keep unresolved candidate association as null/unresolved; do not convert missing links or evidence gaps into explicit zero/nonuse."
+  },
+  "minimal_contract_changes_if_records_are_adopted": [
+    "Permit a deliberate no-model/unknown state in verify.py rather than requiring one supplemental numeric-model row per task; retain null/unknown semantics and viewer disclosure.",
+    "Represent phase status explicitly (unknown versus inapplicable), or defer empty phases until resolved; viewer should show the status instead of a blank.",
+    "Update hypothetical source-task count and fixed task-phase decision coverage deliberately, adding unresolved rows without owners or numeric allocations where evidence is absent; preserve null versus explicit_zero semantics.",
+    "Provide control-level scope for user-other backlash fields if linking configure-axis-backlash-compensation; otherwise retain the current whole-screen hold. Keep prompt-reset unresolved until task association is adopted on evidence.",
+    "Regenerate the completion audit after catalogue adoption and add per-candidate missing-phase/model status only if that audit is intended to communicate those gaps."
+  ],
+  "limitations": [
+    "No repository code or data was edited; no hardware, runtime, browser, or visual acceptance was tested.",
+    "This establishes current local consumer behavior only. Parent integration, task adoption, taxonomy/mapping decisions, numeric models, and end-to-end acceptance remain outside scope.",
+    "Primary manual evidence supports the bounded concepts but does not establish operator frequency, duration, values-selection procedure, reset trigger, cancellation acceptance, or post-action machine state."
+  ],
+  "parent_readback": {
+    "proposal_and_primary_input_hashes": "all matched",
+    "adoption": "held: existing verification requires model coverage; unknown phase representation needs an explicit contract",
+    "no_numeric_placeholders": true
+  }
+}

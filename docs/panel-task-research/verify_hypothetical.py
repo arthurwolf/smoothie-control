@@ -39,7 +39,7 @@ def verify_source_model(model, folder):
     assert len(cases) == 13
     scenarios = source['scenarios']
     assert len(scenarios) == 3 and {row['profile_id'] for row in scenarios} == set(spec['profiles'])
-    exported = [row for row in model['timelines'] if 'source_model_id' in row]
+    exported = [row for row in model['timelines'] if 'source_model_id' in row and not row.get('conditional_world_id')]
     assert len(exported) == 12
     expected_exported = []
     for scenario in scenarios:
@@ -160,9 +160,60 @@ def verify_source_model(model, folder):
         expected_exported.extend(scenario['timelines'])
     assert exported == expected_exported
     assert model['summary']['source_scenario_count'] == 3
-    assert len(model['input_sha256']) == 15
-    assert {'hypothetical-waterjet.json', 'hypothetical_waterjet.py'} <= set(model['input_sha256'])
+    assert len(model['input_sha256']) == 21
+    assert {'hypothetical-waterjet.json', 'hypothetical_waterjet.py',
+            'hypothetical-panel-attention.json', 'hypothetical_panel_attention.py',
+            'hypothetical_panel_ledger.py', 'hypothetical_brother.py',
+            'usage-model.json', 'task_evidence.py'} <= set(model['input_sha256'])
     return len(exported)
+
+
+def verify_conditional_worlds(model):
+    """Reconcile exported reference totals against conserved owner-part receipts."""
+    configs={c['configuration_id']:c for c in model.get('configurations',[])
+             if c.get('conditional_world_id')}
+    if not configs:
+        assert not any(t.get('conditional_world_id') for t in model['timelines'])
+        return 0
+    assert len(configs)==2
+    timelines=[t for t in model['timelines'] if t.get('conditional_world_id')]
+    assert len(timelines)==24
+    audits={(a['configuration_id'],a['profile_id'],a['phase']):a
+            for a in model['accounting_audit'] if a.get('conditional_world_id') and a['case_id']=='reference'}
+    seen=set()
+    for timeline in timelines:
+        cfg=configs[timeline['configuration_id']]
+        assert timeline['conditional_world_id']==cfg['conditional_world_id']
+        assert timeline['source_model_id']==cfg['source_model_id']
+        key=(timeline['configuration_id'],timeline['profile_id'],timeline['phase'])
+        assert key not in seen
+        seen.add(key)
+        audit=audits[key]
+        owners={r['owner_id']:r for r in audit['owner_receipts']}
+        assert len(owners)==len(audit['owner_receipts'])
+        assert {a['owner_id'] for a in timeline['actions']}==set(owners)
+        assert len(timeline['actions'])==len(owners)
+        for action in timeline['actions']:
+            owner=owners[action['owner_id']]
+            assert action['owner_part_receipts']==owner['parts']
+            for field,source in (('occurrences','event_count'),('active_minutes','active_budget_minutes'),('ui_minutes','ui_budget_minutes')):
+                _equal(action['reference_metrics'][field],owner[source])
+            _equal(owner['event_count'],max((p['event_count'] for p in owner['parts']),default=0))
+            for field in ('active_budget_minutes','ui_budget_minutes','allocated_attention_minutes','unresolved_attention_minutes'):
+                _equal(owner[field],math.fsum(p[field] for p in owner['parts']))
+            _equal(owner['allocated_attention_minutes']+owner['unresolved_attention_minutes'],owner['ui_budget_minutes'])
+            _equal(owner['ui_budget_minutes']+owner['other_active_minutes'],owner['active_budget_minutes'])
+        _equal(audit['ui_budget_minutes'],math.fsum(o['ui_budget_minutes'] for o in owners.values()))
+    assert seen==set(audits)
+    for output in model['scopes']:
+        if not output['scope'].get('conditional_world_id'):continue
+        scope=output['scope'];cfg=configs[scope['configuration_id']]
+        assert scope['conditional_world_id']==cfg['conditional_world_id']
+        assert cfg['conditional_world_id'] in scope['comparator_id']
+        for row in output['results']:
+            assert row['importance_scope']=='authored_task_contributions_only'
+            assert row['complete_source_importance'] is None and row['empirical_importance'] is None
+    return len(timelines)
 
 
 def verify(folder):
@@ -211,6 +262,7 @@ def verify(folder):
         assert math.isclose(audit['allocated_attention_minutes']+audit['unresolved_attention_minutes'],audit['ui_budget_minutes'],rel_tol=1e-9,abs_tol=1e-7), key
         assert math.isclose(sum(audit['attention_minutes_by_owner'].values()),audit['allocated_attention_minutes'],rel_tol=1e-9,abs_tol=1e-7), key
     source_timelines = verify_source_model(model, folder)
+    conditional_timelines = verify_conditional_worlds(model)
     timelines=[row for row in model['timelines'] if 'source_model_id' not in row]
     timeline_keys={(row['machine_id'],row['profile_id'],row['phase']) for row in timelines}
     assert len(timeline_keys)==len(timelines)==168
@@ -238,7 +290,7 @@ def verify(folder):
         assert json.loads(script[len(prefix):-2])==scopes_for_configuration, configuration_id
     return {'type': 'result', 'check': 'hypothetical retained identities and finite scope results',
             'records': len(records), 'scopes': len(scopes), 'numeric_results': numeric,
-            'unique_combined_surface_audits': len(audit_keys), 'canonical_timelines': len(timelines), 'source_timelines': source_timelines,
+            'unique_combined_surface_audits': len(audit_keys), 'canonical_timelines': len(timelines), 'source_timelines': source_timelines, 'conditional_timelines':conditional_timelines,
             'rendered_acceptance': 'unverified', 'empirical_usage': 'unverified'}
 
 

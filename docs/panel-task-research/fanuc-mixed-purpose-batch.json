@@ -1,0 +1,178 @@
+{
+  "schema": "smoothie.panel.next-purpose-evidence-batch.v1",
+  "date": "2026-10-19",
+  "selection": {
+    "source_order": "classification-review-coverage.json screen order",
+    "count": 3,
+    "exclusions_applied": [
+      "Siemens four retained holds",
+      "Fanuc 20-TA ofs-opr already published",
+      "resolved records",
+      "Ruida records/block"
+    ],
+    "note": "Three earliest eligible current uncertain records; all three had retained exact primary evidence and were checked against their local manual sections."
+  },
+  "candidates": [
+    {
+      "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+      "screen_id": "sys-pmc",
+      "current_type_id": "diagnostics",
+      "current_active_reason": "The frozen PMC record aggregates utility selection, ladder/status/trace inspection, parameter/data operations and stop/run/I/O controls. Diagnostics is supported beyond PMCDGN alone; neither it nor a selector role is established as dominant. PMC option is inherited unverified; the diagram does not establish it is optional/installed or show a verified landing CRT.",
+      "source": {
+        "title": "GE Fanuc Series 20-TA Operator Manual GFZ-62204E/02",
+        "path": "docs/research/panel-research/sources/cnc-fanuc-20ta-crt-mdi-1994/fanuc-20ta-operators-manual.pdf",
+        "sha256": "d02df176f3c8b8b123149affa85d55818484e671f60f3f7009b701c2ba7252e4",
+        "locators": [
+          {
+            "pdf_pages": [
+              260,
+              261
+            ],
+            "printed_pages": [
+              248,
+              249
+            ],
+            "section": "System Screen transition diagrams, PMC branch and continuation",
+            "observation": "PMC opens PMCLAD with ladder search controls; PMCDGN offers title/status/search/alarm/trace/display/trace-parameter/execute; PMCPRM offers timer/counter/keep-relay/data, search/init/execute/cancel; STOP/RUN, I/O and SPEED controls also occur in the same branch."
+          },
+          {
+            "pdf_page": 247,
+            "printed_page": 235,
+            "section": "2.2.1, screen/chapter selection",
+            "observation": "Return/menu instructions distinguish chapter selection and further chapter selection; this gives navigation context, not proof that this aggregate is primarily a selector."
+          }
+        ]
+      },
+      "graph": {
+        "path": "docs/research/panel-research/data/cnc-fanuc-20ta-crt-mdi-1994.json",
+        "sha256": "c2f522561784c9311b91406af90742e5cdf93dee2731236d0c9c429f962c084f",
+        "screen_id": "sys-pmc",
+        "image_path": "docs/research/panel-research/assets/cnc-fanuc-20ta-crt-mdi-1994/sys-pmc.png",
+        "image_sha256": "cef56bc10ee83d3346557ba1d80e2d90fefa1413f94542e66ed5edb3acdb18cb"
+      },
+      "inference": "A bundled PMC operations/diagnostics/data-control area with navigation and stop/run/I/O facets. The breadth is explicit; no single functional type can be defended for this frozen aggregate.",
+      "assessment": "retain_mixed_uncertain",
+      "not_established": [
+        "Installed PMC capability or parameter/option state.",
+        "A live landing CRT or actual runtime behavior.",
+        "That any one child function dominates the unchanged aggregate."
+      ]
+    },
+    {
+      "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+      "screen_id": "custom",
+      "current_type_id": "program-editing",
+      "current_active_reason": "CUSTOM is called a conversational-macro screen in the function-key table, but the manual permits either machining guidance or builder-created content and delegates details. Installed branch and single functional purpose are unknown; no supplied B-62204E-1 or builder manual resolves them.",
+      "source": {
+        "title": "GE Fanuc Series 20-TA Operator Manual GFZ-62204E/02",
+        "path": "docs/research/panel-research/sources/cnc-fanuc-20ta-crt-mdi-1994/fanuc-20ta-operators-manual.pdf",
+        "sha256": "d02df176f3c8b8b123149affa85d55818484e671f60f3f7009b701c2ba7252e4",
+        "locators": [
+          {
+            "pdf_page": 248,
+            "printed_page": 236,
+            "section": "2.2.2 Function Keys, CUSTOM entry",
+            "observation": "CUSTOM is described as a conversational macro screen; user may select it to display or operate machining guidance, with separate guidance manual cited; alternatively builder-created original screen is permitted."
+          },
+          {
+            "pdf_page": 264,
+            "printed_page": 252,
+            "section": "CUSTOM SCREEN transition heading and description",
+            "observation": "Same alternatives are stated; another function can be displayed from CUSTOM using its function key; leftmost+rightmost softkeys switch to position display."
+          },
+          {
+            "pdf_page": 15,
+            "printed_page": 3,
+            "section": "About this manual",
+            "observation": "Optional functions and separate manuals/builder documentation limit what this operator manual documents."
+          }
+        ]
+      },
+      "graph": {
+        "path": "docs/research/panel-research/data/cnc-fanuc-20ta-crt-mdi-1994.json",
+        "sha256": "c2f522561784c9311b91406af90742e5cdf93dee2731236d0c9c429f962c084f",
+        "screen_id": "custom",
+        "image_path": "docs/research/panel-research/assets/cnc-fanuc-20ta-crt-mdi-1994/custom.png",
+        "image_sha256": "671bf80752ce05217e098f310bd98d9801b80729b83cf57157e004a56730164e",
+        "image_limitation": "Manual-derived soft-key transition figure with explanatory text, not a capture of actual CUSTOM contents."
+      },
+      "inference": "The destination can host machining guidance or arbitrary machine-tool-builder UI. If a specific installation shows the guidance branch, programming or guided-work task associations could be investigated; the present record does not establish that branch or its behavior. A reusable new type is not supported by an intentionally extensible custom screen.",
+      "assessment": "retain_unknown_custom_content",
+      "not_established": [
+        "Which branch is installed or invoked.",
+        "That the screen authors/edits a machining program, invokes macros, provides help, or previews graphics.",
+        "Actual screen content or task participation."
+      ]
+    },
+    {
+      "interface_id": "cnc-fanuc-30i-lathe-2004",
+      "screen_id": "opr",
+      "current_type_id": "status",
+      "current_active_reason": "Software operator panel combines modes, overrides and jog; no single primary task is established.",
+      "source": {
+        "title": "FANUC Series 30i/300i/300is-A, 31i-A5, 31i-A, 32i-A User Manual B-63944EN/02",
+        "path": "docs/research/panel-research/sources/cnc-fanuc-30i-lathe-2004/fanuc-30i-users-manual-common-B-63944EN-02.pdf",
+        "sha256": "110a5a66ea7da7c79c4d3064080a8f176796047fe51d96e5d2d18e2b7d2496d3",
+        "locators": [
+          {
+            "pdf_pages": [
+              1252,
+              1253,
+              1254
+            ],
+            "printed_pages": [
+              1218,
+              1219,
+              1220
+            ],
+            "section": "12.3.8 Displaying and Setting the Software Operator’s Panel, illustrations, procedure and explanation",
+            "observation": "MDI substitutes for machine-panel switches; several pages; switch cursor/mark adjustment; numeric arrow keys jog; documented groups include mode selection, jog axis/rapid traverse, manual-pulse-generator axis/magnification, jog feedrate/feed and rapid overrides, optional block skip/single block/machine lock/dry run, protect key and feed hold. Parameter 7200 controls group display/use; 7210–7217 configure arrow feed axis/direction; general-purpose switch meaning is deferred to builder manual."
+          }
+        ]
+      },
+      "graph": {
+        "path": "docs/research/panel-research/data/cnc-fanuc-30i-lathe-2004.json",
+        "sha256": "3009a52e2c55816c562864c850eed3bb33bacb11968a344108f67539cb96574e",
+        "screen_id": "opr",
+        "source_image_locator": "PDF p.1252 / printed p.1218 Fig. 12.3.8(a)",
+        "image_path": "docs/research/panel-research/assets/cnc-fanuc-30i-lathe-2004/opr.png",
+        "image_sha256": "3e9dfe02b61580942cdee59ab0a80b375ac96c94eccdd5e633139d2881fde882",
+        "image_limitation": "Manual figure is a sample CNC display, not an installed-machine capture."
+      },
+      "inference": "The operational-control groups are confirmed, as are configuration-dependent omissions and builder-defined switch semantics. It is a genuinely mixed operational surface; the evidence does not justify changing status to a single more specific existing type, nor creating a new reusable type solely for this panel.",
+      "assessment": "retain_mixed_uncertain",
+      "not_established": [
+        "Installed group assignments, optional function configuration or builder switch meanings.",
+        "One dominant purpose across screen pages.",
+        "Rendered application/runtime acceptance."
+      ]
+    }
+  ],
+  "method": {
+    "primary_evidence": "Retained manual pages checked with bounded layout-preserving extraction; parent additionally inspected the retained source illustrations. Scanned PDF text is not independently assumed free of OCR errors.",
+    "certainty": "Observations are manual statements/diagram labels; inferences concern purpose/type fit only. No installed configuration, runtime or visual acceptance is claimed."
+  },
+  "parent_readback": {
+    "artifact_sha256": "248435e5b73e554457701379857edadc920e74af728a6022354f9582feeb465e",
+    "manual_graph_image_hashes_verified": true,
+    "manual_text_pages_checked": {
+      "cnc-fanuc-20ta-crt-mdi-1994": [
+        248,
+        260,
+        261,
+        264
+      ],
+      "cnc-fanuc-30i-lathe-2004": [
+        1253,
+        1254
+      ]
+    },
+    "retained_images_viewed": [
+      "sys-pmc",
+      "custom",
+      "opr"
+    ],
+    "limitations": "Retained scanned-manual text may derive from OCR; source illustrations were also inspected. No installed or runtime acceptance follows.",
+    "result": "All three retain their existing explicit uncertainty; no numerical or classification changes."
+  }
+}

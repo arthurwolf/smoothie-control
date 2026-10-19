@@ -19,7 +19,7 @@ class RetainedStateTests(unittest.TestCase):
         self.assertEqual(sum(r['entity_status']=='physical_reference' for r in records),11)
         self.assertTrue(all(r['rationale'] and 'source_conditions' in r for r in records))
 
-    def test_wazer_documentary_menu_is_reviewed_but_route_allocation_held(self):
+    def test_wazer_documentary_menu_and_conditional_allocation_remain_distinct(self):
         graph=json.loads((FOLDER.parent/'research/panel-research/data/waterjet-wazer-v7.json').read_text())
         self.assertEqual(graph['initial_screen'], 'maintenance')
         self.assertEqual(len(graph['screens']), 17)
@@ -28,10 +28,14 @@ class RetainedStateTests(unittest.TestCase):
         self.assertFalse(any(t['from']=='pausing' and t['to']=='cancel-confirmation' for t in graph['transitions']))
         self.assertIn('unpinned', graph['identity']['version'])
         record=next(r for r in self.model['records'] if r['interface_id']==graph['id'])
-        self.assertEqual(record['entity_status'], 'unresolved')
+        self.assertEqual(record['entity_status'], 'assumed_state')
         self.assertEqual(record['task_ids'], [])
-        self.assertEqual(record['compatible_configuration_ids'], [])
-        self.assertTrue(record['hold_reason'])
+        self.assertEqual(set(record['source_task_ids']),
+                         {'source:waterjet-tank-clean','source:waterjet-abrasive-flow',
+                          'source:waterjet-level-setup'})
+        self.assertEqual(record['compatible_configuration_ids'],
+                         ['waterjet-wazer-v7:v7-conditional-attention'])
+        self.assertTrue(record['hold_reason'])  # Original documentary hold retains its reason.
         self.assertNotEqual(record.get('participation'), 'explicit_nonuse')
         source=graph['sources'][0]
         import hashlib
@@ -58,7 +62,13 @@ class RetainedStateTests(unittest.TestCase):
         self.assertIn('fragmented',states['pattern-category']['image']['note'])
         records=[r for r in self.model['records'] if r['interface_id']==graph['id']]
         self.assertEqual(len(records),7)
-        self.assertTrue(all(r['entity_status']=='unresolved' and not r['task_ids'] and not r['compatible_configuration_ids'] for r in records))
+        self.assertTrue(all(r['entity_status']=='assumed_state' and r['source_task_ids']
+                            and r['compatible_configuration_ids']==
+                            ['embroidery-brother-pr1000e:manual-xe9989-built-in-one-category']
+                            for r in records))
+        hold=next(c for c in self.model['configurations']
+                  if c['configuration_id']=='embroidery-brother-pr1000e:documentary-hold')
+        self.assertEqual(hold['eligible_state_ids'],[])
         reviews=[r for g in json.loads((FOLDER/'taxonomy-review.json').read_text()) for r in g['reviewed'] if r['interface_id']==graph['id']]
         self.assertEqual({r['screen_id'] for r in reviews if r['verdict']=='uncertain'},{'pattern-edit','embroidery-settings'})
         self.assertTrue(all(r['current_type_id']=='file-management' for r in reviews if r['screen_id'] in {'pattern-type','pattern-category','pattern-list'}))
@@ -72,16 +82,24 @@ class RetainedStateTests(unittest.TestCase):
         self.assertTrue({'file-select','set-nozzle-height','cutting','pausing','cancel-confirmation','total-cut-time'} <= screens.keys())
         self.assertFalse({'move-origin','dry-run','restart-cut','check-cut-extents'} & screens.keys())
         self.assertTrue(all(t['from'] in screens and t['to'] in screens and t['evidence'] for t in graph['transitions']))
-        held=[r for r in self.model['records'] if r['interface_id']==graph['id']]
-        self.assertEqual(len(held),17)
-        self.assertTrue(all(r['entity_status']=='unresolved' and not r['task_ids'] and not r['compatible_configuration_ids'] for r in held))
-        world=next(c for c in self.model['configurations'] if c['interface_id']==graph['id'])
-        self.assertEqual(world['eligible_state_ids'],[])
+        conditional=[r for r in self.model['records'] if r['interface_id']==graph['id']]
+        self.assertEqual(len(conditional),17)
+        self.assertTrue(all(r['entity_status']=='assumed_state'
+                            and r['compatible_configuration_ids']==['waterjet-wazer-v7:v7-conditional-attention']
+                            for r in conditional))
+        hold=next(c for c in self.model['configurations']
+                  if c['configuration_id']=='waterjet-wazer-v7:documentary-hold')
+        self.assertEqual(hold['eligible_state_ids'],[])
+        world=next(c for c in self.model['configurations']
+                   if c['configuration_id']=='waterjet-wazer-v7:v7-conditional-attention')
+        self.assertEqual(len(world['eligible_state_ids']),17)
+        self.assertIn('door_open_before_start',world['world_conditions'])
 
     def test_every_active_state_has_task_role_and_compatible_world(self):
         for r in self.model['records']:
             if r['entity_status'] not in {'assumed_state','alias'}: continue
-            self.assertTrue(r['task_ids'] or (r.get('participation')=='explicit_nonuse' and r.get('explicit_nonuse_reason')),r['state_id'])
+            self.assertTrue(r['task_ids'] or r.get('source_task_ids') or
+                            (r.get('participation')=='explicit_nonuse' and r.get('explicit_nonuse_reason')),r['state_id'])
             self.assertIn(r['role'],{'glance','read','edit'})
             self.assertTrue(any(r['state_id'] in c['eligible_state_ids'] for c in self.model['configurations']),r['state_id'])
 
@@ -146,7 +164,10 @@ class RetainedStateTests(unittest.TestCase):
         import json
         normalized=set(json.loads((FOLDER/'supplemental-model.json').read_text())['normalized_machine_ids'])
         authored=json.loads((FOLDER/'hypothetical-configurations.json').read_text())['configurations']
-        self.assertEqual({c['configuration_id'] for c in self.model['configurations']}, {c['configuration_id'] for c in authored})
+        self.assertEqual({c['configuration_id'] for c in self.model['configurations']},
+                         {c['configuration_id'] for c in authored} |
+                         {'waterjet-wazer-v7:v7-conditional-attention',
+                          'embroidery-brother-pr1000e:manual-xe9989-built-in-one-category'})
         self.assertTrue(all(c['machine_id'] in normalized for c in self.model['configurations']))
         worlds={c['interface_id']:c for c in self.model['configurations']}
         self.assertEqual(worlds['cnc-ddcsv1-1-offline-controller-2015']['machine_id'],'cnc-router')

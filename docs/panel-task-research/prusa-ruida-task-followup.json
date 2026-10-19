@@ -1,0 +1,472 @@
+{
+  "schema": "prusa-ruida-task-association-followup/v1",
+  "date": "2026-10-19",
+  "scope": "Read-only reconciliation of the 13 unresolved state-level task associations in docs/panel-task-research/prusa-ruida-functional-review.json. Uses retained local primary sources and current task taxonomy only.",
+  "source_manifest": [
+    {
+      "path": "docs/research/panel-research/sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+      "sha256": "583029e681321af43f59d229c33a711a333cc5d686f342a9f8bb97a8e9db1544",
+      "source_identity": "RDC6445G/S Control System manual; local PDF, 72 pages; reviewed cited page images and extracted text.",
+      "locator_convention": "PDF page and printed page are both given; figures are manual interface illustrations, not runtime proof."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/lcd-menu-mk4-s-mk3-9-s_413171.html",
+      "sha256": "c6553ff339ea30f7d7ccf1008097588639edd68fe836d0bf602b79ecf3fa7490",
+      "source_identity": "Retained Prusa LCD menu article; firmware version unstated in article."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/lcd-menu-original-prusa-i3_142322.html",
+      "sha256": "0b38863fd5f47aa537cab4f9883de51895854d2142faa60966d45ef94f567b0f",
+      "source_identity": "Retained Prusa LCD hierarchy article; hierarchy context identifies firmware 3.13.0."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/support-menu-mk3-s-_235548.html",
+      "sha256": "705464ae4a3c6f0f094d639dddcf18660d3780cb84cc06fd174b6115a1e3f301",
+      "source_identity": "Retained Prusa Support article; the described menu body covers information through voltages; Dump memory is not described in that body."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/Support_menu_EXPORT.jpg",
+      "sha256": "d7b9186a908ee329708d0900970ba268814d884541e0e5840ee8c2cef3379f99",
+      "source_identity": "Retained Support-menu screenshot; visible firmware 3.10.0-4481. This differs from the 3.13.0 hierarchy context."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html",
+      "sha256": "069e127a8c5fd2eabb57364806dff09ba9529411214bb3d0be1741b2df4a8f48",
+      "source_identity": "Retained Prusa Experimental menu article; revision unstated; article reports menu introduction at 3.9.1 and serial-check behavior from 3.11.0."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament",
+      "sha256s": {
+        "screen_menu_filament.hpp": "cbf75a7ae4f23733f0bb3b516111849eb2e76737a8d654dca49998dd6bac8f2d",
+        "screen_filament_management.hpp": "14be51b1b1671ba8a01e86b8eff21ab547913a05fd2256af4e3f451f6d3cda15",
+        "screen_filaments_loaded.cpp": "1e2db42c20ea7cecfdea0459278cd3dc5b8b0666dc05b94b7753c49fc75e6039",
+        "screen_filament_detail.hpp": "d63d967299a890df9701d30c7d62ce8f2925f80808c9c5f6d64b5386e3f45373",
+        "screen_filament_detail.cpp": "f4ce86ff68091e95532f6438fca01e7cbdb90fcbbe0c2c0d85db23345fbc03f3",
+        "filament.hpp": "6e2ba8c4f08b7a86340a82777d96843df469967540d5201f01eacae35fe0e8dc",
+        "filament.cpp": "9443fb2480b4b7d97bb6d78ab0f3080e88f8bddaf9e708a6ddd5f88bce1d77cf",
+        "MItem_menus.hpp": "84050d61899070e7acf205f719a032653d7862aa6c0793d0312b966150685e31"
+      },
+      "source_identity": "Prusa Buddy firmware source pinned to v6.2.6, commit bd60d646c0b63aec6178c7cff996c0262b48a2ca; supplemental behavior does not prove the firmware identity of the menu article or any device."
+    },
+    {
+      "path": "docs/panel-task-research/tasks.json",
+      "sha256": "e7c20cd0fbe50142acf766f09ee74c83849d426f255e96e7808ba807b30a0e5f",
+      "source_identity": "Current local task taxonomy inspected by task ID/title."
+    }
+  ],
+  "dispositions": [
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.filament.manage-filaments.loaded-filament",
+      "state_id": "fdm-prusa-mk4-lcd:home.filament.manage-filaments.loaded-filament",
+      "disposition": "conditional-concepts-covered; keep aggregate hold",
+      "observed_labels_or_actions": [
+        "Loaded filament record is listed; selection can open filament details; multi-tool path may show a tool selector."
+      ],
+      "source_locator": "Pinned Buddy v6.2.6: screen_filament_management.hpp:10-16; screen_filaments_loaded.cpp:13-48; screen_filament_detail.hpp:83-116; screen_filament_detail.cpp:67-179; filament.cpp:186-267.",
+      "source_supported_task_associations": [
+        {
+          "task_id": "material-profile",
+          "control_scope": [
+            "Nozzle Temperature",
+            "Nozzle Preheat Temperature",
+            "Bed Temperature",
+            "Is Abrasive",
+            "Requires Filtration"
+          ],
+          "condition": "Purpose is selecting/reviewing process-material parameters; User/AdHoc fields are customizable, Preset parameters are read-only."
+        },
+        {
+          "task_id": "tool-library",
+          "control_scope": [
+            "Reusable User-record name/parameters",
+            "Preset/User visibility"
+          ],
+          "condition": "Purpose is reusable-record or visibility stewardship; AdHoc storage alone does not establish reusable-library membership."
+        }
+      ],
+      "why_flat_association_stays_held": "These are distinct goals and depend on record kind, standard detail context, and purpose. A single unconditional task_ids list would erase those conditions. Existing material-profile/tool-library concepts cover the source-supported outcomes; this is not a missing task concept.",
+      "unresolved": [
+        "Original article firmware and its match to Buddy v6.2.6; installed applicability; whether a recorded detail visit represents either goal; successful write; actual loaded material; observed demand."
+      ],
+      "no_inference": [
+        "No material suitability, load/unload action, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "hw-checks",
+      "state_id": "fdm-prusa-mk3s-lcd-fw3-x:hw-checks",
+      "disposition": "existing-concept-covered",
+      "observed_labels_or_actions": [
+        "Nozzle, Model, Firmware checks each offer warn / strict / none."
+      ],
+      "source_locator": "lcd-menu-original-prusa-i3_142322.html:328; retained hierarchy version context 3.13.0.",
+      "source_supported_task_associations": [
+        {
+          "task_id": "configure-gcode-check-policy",
+          "control_scope": [
+            "Nozzle",
+            "Model",
+            "Firmware"
+          ],
+          "condition": "Configuration/review of the documented compatibility-check policy."
+        }
+      ],
+      "why": "The current taxonomy already has a purpose-matched configuration task, added in the prior follow-up. This is not a missing task concept.",
+      "unresolved": [
+        "Exact warning/strict/none runtime behavior, whether any operator changed the options, and device firmware identity."
+      ],
+      "no_inference": [
+        "No result of a later print or check, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "hw-experimental",
+      "state_id": "fdm-prusa-mk3s-lcd-fw3-x:hw-experimental",
+      "disposition": "composite-and-conditional-boundary; component concepts covered",
+      "observed_labels_or_actions": [
+        "ALTFAN det. On/Off; E-cool mode On/Off; Fake serial number; Experimental menu requires a long selector-knob hold within HW setup."
+      ],
+      "source_locator": "lcd-menu-original-prusa-i3_142322.html:341 (hierarchy); experimental-menu-mk3-s-_161213.html, sections Altfan detection, E-cool mode, Fake serial number (article revision unstated).",
+      "source_supported_task_associations": [
+        {
+          "task_id": "configure-alternative-hotend-fan-detection",
+          "control_scope": [
+            "ALTFAN detection policy"
+          ],
+          "condition": "Applicable hidden menu and alternative-fan policy goal; article says Off runs fan at 100%."
+        },
+        {
+          "task_id": "configure-extruder-ecool-mode",
+          "control_scope": [
+            "E-cool mode"
+          ],
+          "condition": "Applicable hardware/firmware and policy goal; preserve vendor warning that only Prusa motors were tested and third-party motors may be damaged."
+        },
+        {
+          "task_id": "remote-access",
+          "relationship": "prerequisite-only",
+          "control_scope": [
+            "Fake serial number"
+          ],
+          "condition": "Non-Prusa Einsy without burned serial and relevant remote-service serial check; vendor says not to use on genuine Prusa Einsy."
+        }
+      ],
+      "why_flat_association_stays_held": "The state groups three distinct functions with different hardware, firmware and goal conditions. Remote-access is only a prerequisite relationship, not evidence of client connection. Use per-control associations; no menu-wide task fanout. Existing concepts cover the supported purposes; no further task is justified.",
+      "unresolved": [
+        "Article revision, installed firmware/hardware, exact applicability, whether a particular control was reached or edited, and the actual connection outcome."
+      ],
+      "no_inference": [
+        "No control choice, actual fan behavior, motor performance, serial write, client connection, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.control.loading-test-only-available-when-mmu-is-",
+      "state_id": "fdm-prusa-mk4-lcd:home.control.loading-test-only-available-when-mmu-is-",
+      "disposition": "retain-unresolved; no task proposal",
+      "observed_labels_or_actions": [
+        "Loading Test is available when MMU is installed; selector labels Test Filament1 through Test Filament5."
+      ],
+      "source_locator": "lcd-menu-mk4-s-mk3-9-s_413171.html:577-585; firmware version unstated in this article.",
+      "source_supported_task_associations": [],
+      "why": "The retained primary source names a selector but gives no procedure, pass/fail result, validation criterion, or operator outcome. It does not establish MMU channel assignment/preload, successful extrusion, or a fault test. A new task would invent semantics.",
+      "unresolved": [
+        "Meaning and result of each Test Filament selector; actual procedure; relationship to MMU channel loading or extrusion verification."
+      ],
+      "no_inference": [
+        "No task duration/frequency, fault diagnosis, successful filament load, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-sweep",
+      "state_id": "laser-ruida-rdc6445g-panel:user-sweep",
+      "disposition": "existing-concept-covered",
+      "observed_labels_or_actions": [
+        "X/Y starting speeds and acceleration, line-shift speed, scan mode, facula size, engraving factor."
+      ],
+      "source_locator": "Manual PDF p44 / printed p37, Fig. 8.5.1-3; explanatory scan section PDF p68 / printed p61.",
+      "source_supported_task_associations": [
+        {
+          "task_id": "configure-laser-scan-parameters",
+          "control_scope": [
+            "Documented global scan fields"
+          ],
+          "condition": "Configure/review scan behavior; manual says scan settings affect scanning artwork and describes special-mode facula relevance."
+        }
+      ],
+      "why": "The current task concept matches the documented parameter configuration; the earlier source-backed association covers the task gap.",
+      "unresolved": [
+        "Exact field ranges or units where absent, machine-specific accepted values, selected values, and operation outcome."
+      ],
+      "no_inference": [
+        "No artwork scan occurred; no frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-feeding",
+      "state_id": "laser-ruida-rdc6445g-panel:user-feeding",
+      "disposition": "existing-concept-covered",
+      "observed_labels_or_actions": [
+        "Delay before/after feeding; progressive feeding and compensation; last feeding."
+      ],
+      "source_locator": "Manual PDF p44 / printed p37, Fig. 8.5.1-4; explanatory feeding section PDF p69 / printed p62.",
+      "source_supported_task_associations": [
+        {
+          "task_id": "configure-automatic-feed-sequence",
+          "control_scope": [
+            "Documented feeding delays, progression, compensation and last-feed option"
+          ],
+          "condition": "Configure/review the automatic feeding sequence; manual separately describes axis limits."
+        }
+      ],
+      "why": "Existing task captures the source-supported sequence configuration. Axis-limit behavior remains a separate condition and is not inferred from opening this screen.",
+      "unresolved": [
+        "Actual axis setup, field values and machine-specific sequence behavior."
+      ],
+      "no_inference": [
+        "No feeding cycle, material movement, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-goscale",
+      "state_id": "laser-ruida-rdc6445g-panel:user-goscale",
+      "disposition": "existing-concept-covered",
+      "observed_labels_or_actions": [
+        "Go scale mode with Close laser option; extension field is shown."
+      ],
+      "source_locator": "Manual PDF p45 / printed p38, Fig. 8.5.1-5; explanatory section PDF p69 / printed p62.",
+      "source_supported_task_associations": [
+        {
+          "task_id": "configure-laser-border-output",
+          "control_scope": [
+            "Border-output mode and extension"
+          ],
+          "condition": "Configure/review the documented border output; manual says laser output may occur in cutting/dotting modes and describes border-crossing prompt."
+        }
+      ],
+      "why": "Current taxonomy already names this limited configuration outcome. No actual border trace or laser action is established.",
+      "unresolved": [
+        "Exact blank/extension value semantics and machine/job state at any use."
+      ],
+      "no_inference": [
+        "No laser emission, framing task, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-return",
+      "state_id": "laser-ruida-rdc6445g-panel:user-return",
+      "disposition": "retain-unresolved; control-semantic boundary",
+      "observed_labels_or_actions": [
+        "Return position: Origin; Docking point X/Y in mm; Read and Write controls."
+      ],
+      "source_locator": "Manual PDF p45 / printed p38, Fig. 8.5.1-7; common editor PDF pp43-44 / printed pp36-37; §9.2(5) Back Position PDF p70 / printed p63. Figure image SHA-256 1c4b5aef075393d74b11fe0b1607e0e5ff855fda730b20afc42006861c686075.",
+      "source_supported_task_associations": [],
+      "candidate_existing_task": {
+        "task_id": "configure-post-job-return-position",
+        "status": "not-assigned",
+        "reason": "The name is semantically plausible, but the figure's Return position: Origin is not proven equivalent to manual Back Position; Docking point coordinates lack defined semantics and cannot be collapsed into that task."
+      },
+      "why": "A selector, coordinate fields and Read/Write controls are directly visible, but what the destination values refer to, what is read/written, and how these map onto post-job Back Position are unresolved. Keep task_ids empty and exclude docking coordinates from automatic association.",
+      "unresolved": [
+        "Origin meaning; Return-position options; mapping to Back Position; Docking point X/Y coordinate frame and purpose; Read/Write semantics; whether fields represent separate tasks."
+      ],
+      "no_inference": [
+        "No origin translation, coordinate movement, write, physical parking outcome, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-workspeed",
+      "state_id": "laser-ruida-rdc6445g-panel:user-workspeed",
+      "disposition": "existing-concept-covered",
+      "observed_labels_or_actions": [
+        "Z-axis and U-axis work-speed fields in mm/s."
+      ],
+      "source_locator": "Manual PDF p45 / printed p38, Fig. 8.5.1-9.",
+      "source_supported_task_associations": [
+        {
+          "task_id": "configure-ruida-work-speeds",
+          "control_scope": [
+            "Z work speed",
+            "U work speed"
+          ],
+          "condition": "Configure/review the literal documented fields; field use beyond displayed labels is not inferred."
+        }
+      ],
+      "why": "The task taxonomy contains a bounded configuration concept matching the literal fields. It does not imply either axis is used for a specific operation.",
+      "unresolved": [
+        "Axis role and field ranges/units beyond visible mm/s labels; enabled axis setup; chosen values and resulting behavior."
+      ],
+      "no_inference": [
+        "No movement, job operation, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-rotating",
+      "state_id": "laser-ruida-rdc6445g-panel:user-rotating",
+      "disposition": "existing-concept-covered",
+      "observed_labels_or_actions": [
+        "Enable roating; Circle pulse; Diameter in mm."
+      ],
+      "source_locator": "Manual PDF p45 / printed p38, Fig. 8.5.1-10.",
+      "source_supported_task_associations": [
+        {
+          "task_id": "configure-rotary-controller-parameters",
+          "control_scope": [
+            "Enable roating",
+            "Circle pulse",
+            "Diameter"
+          ],
+          "condition": "Configure/review only the shown rotary-controller fields."
+        }
+      ],
+      "why": "A narrow existing task concept matches the visible controls. The source does not define Circle pulse units or prove that rotary hardware is connected or used.",
+      "unresolved": [
+        "Meaning/unit/range of Circle pulse, rotary hardware prerequisites, control effect and selected values."
+      ],
+      "no_inference": [
+        "No cylindrical registration, axis movement, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-other",
+      "state_id": "laser-ruida-rdc6445g-panel:user-other",
+      "disposition": "composite-screen; existing-array concept plus one missing bounded concept candidate",
+      "observed_labels_or_actions": [
+        "S-dir Array array-processing option; Backlash X and Backlash Y values in mm."
+      ],
+      "source_locator": "Manual PDF p45 / printed p38, Fig. 8.5.1-11; Array Mode and Back Position prose PDF p70 / printed p63; Backlash X/Y prose PDF p71 / printed p64 (manual calls them axis backlash values, accurate to 1 µm).",
+      "source_supported_task_associations": [
+        {
+          "task_id": "configure-array-processing-option",
+          "control_scope": [
+            "S-dir Array option"
+          ],
+          "condition": "Select/review the documented array-processing option; manual distinguishes one-way and two-way Array Mode but does not establish exact equivalence to S-dir Array label."
+        }
+      ],
+      "missing_task_concept_candidate": {
+        "proposed_id": "configure-axis-backlash-compensation",
+        "category_id": "configuration",
+        "proposed_outcome": "Review or set the documented X/Y axis-backlash values.",
+        "evidence_basis": "Manual explicitly labels X/Y backlash values and describes backlash as axis backlash in mm; current taxonomy has no purpose-matched task for configuring these values.",
+        "bounds": [
+          "Candidate covers only reviewing/setting the documented values.",
+          "Do not infer how to measure/derive values, calibration procedure, compensation algorithm, physical validation, or successful positioning.",
+          "Do not associate this candidate to the whole user-other record as an unconditional flat task link."
+        ]
+      },
+      "why": "The record combines array processing and independent X/Y backlash settings. Existing array task covers only the first control. The manual makes axis backlash a distinct setting purpose, which is a source-supported task gap, but does not define a calibration method or outcome. Preserve control-level scope.",
+      "unresolved": [
+        "Exact S-dir Array to one-way/two-way mapping; how backlash values are measured/selected; whether separate control-level task evidence is representable in the flat state schema."
+      ],
+      "no_inference": [
+        "No selected value, motion calibration, measured positioning accuracy, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "prompt-reset",
+      "state_id": "laser-ruida-rdc6445g-panel:prompt-reset",
+      "disposition": "source-supported missing conditional task concept candidate",
+      "observed_labels_or_actions": [
+        "Prompt says The system is resetting; instruction says press Esc to cancel reset."
+      ],
+      "source_locator": "Manual PDF p62 / printed p55, Fig. 8.10-1; prompt image SHA-256 2ca79c301611fe8e882ef308f3209363ebb47400fc56252885e82fff9a6c8582.",
+      "missing_task_concept_candidate": {
+        "proposed_id": "cancel-controller-reset",
+        "category_id": "diagnosis",
+        "proposed_title": "Cancel a pending controller reset",
+        "proposed_outcome": "The pending reset is cancelled while the documented reset prompt is active.",
+        "condition": "Only when that reset prompt is active and cancellation is intended; the manual documents Esc as the cancel action."
+      },
+      "why": "The manual directly distinguishes cancellation of a controller reset from reading an alarm or cancelling a production job. Existing generic cancel is job-cancellation scoped. This is a distinct, narrowly conditional operator outcome supported by the prompt.",
+      "unresolved": [
+        "What initiates the reset, whether Esc cancels at every reset phase, and any state after cancellation."
+      ],
+      "no_inference": [
+        "No reset cause, successful cancellation, alarm diagnosis, job cancellation, frequency, duration, dominance, or attention inferred."
+      ]
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "support",
+      "state_id": "fdm-prusa-mk3s-lcd-fw3-x:support",
+      "disposition": "retain-unresolved aggregate; child concepts/composite boundary",
+      "observed_labels_or_actions": [
+        "Hierarchy lists firmware version, filament sensor version, XYZ calibration detail, extruder info, sensor info, belt status, temperatures, voltages, and Dump memory; retained screenshot shows Support menu at firmware 3.10.0-4481."
+      ],
+      "source_locator": "lcd-menu-original-prusa-i3_142322.html:447 (3.13.0 hierarchy context); support-menu-mk3-s-_235548.html, Immediate info through Voltages; Support_menu_EXPORT.jpg (SHA-256 d7b9186a908ee329708d0900970ba268814d884541e0e5840ee8c2cef3379f99; visible 3.10.0-4481).",
+      "source_supported_task_associations": [
+        {
+          "task_id": "sensor-fault",
+          "relationship": "possible only at a separately evidenced sensor-info child when investigating an actual sensor issue; not assigned to this aggregate menu"
+        },
+        {
+          "task_id": "monitor-process",
+          "relationship": "possible only at separately evidenced temperature/status inspection during process supervision; not assigned to this aggregate menu"
+        },
+        {
+          "task_id": "logs",
+          "relationship": "candidate only if the separately documented Dump memory child is actually represented; retained Support article body does not describe Dump memory"
+        },
+        {
+          "task_id": "service-escalate",
+          "relationship": "firmware/version information can support escalation when a fault exists, but menu opening alone does not establish escalation"
+        }
+      ],
+      "missing_task_concept_candidate": null,
+      "why": "This is a composite information/diagnostic hierarchy, not one operator outcome. Existing task concepts cover some child goals; no generic task for opening a Support menu is warranted. The hierarchy and screenshot reflect different versions, and the retained support article does not document Dump memory in its body. Keep aggregate task_ids unresolved; attach only to separately evidenced child states with matching source/version.",
+      "unresolved": [
+        "Actual menu version and child set; which child screen the state denotes; whether Dump memory is present in the screenshot version; task goal; the discrepancy between 3.10.0 screenshot and 3.13.0 hierarchy."
+      ],
+      "no_inference": [
+        "No fault, service escalation, log export, sensor inspection, process monitoring, frequency, duration, dominance, or attention inferred."
+      ]
+    }
+  ],
+  "summary": {
+    "reconciled_state_count": 13,
+    "existing_task_concept_supported": [
+      "hw-checks",
+      "user-sweep",
+      "user-feeding",
+      "user-goscale",
+      "user-workspeed",
+      "user-rotating"
+    ],
+    "conditional_component_concepts_already_supported_but_flat_hold_retained": [
+      "loaded-filament",
+      "hw-experimental"
+    ],
+    "composite_or_semantic_boundary_holds": [
+      "user-return",
+      "user-other",
+      "support"
+    ],
+    "unresolved_due_insufficient_primary_semantics": [
+      "loading-test"
+    ],
+    "source_supported_new_task_candidates_for_parent_review": [
+      "user-other: configure-axis-backlash-compensation",
+      "prompt-reset: cancel-controller-reset"
+    ],
+    "limits": "All findings are documentary. No state visitation, interaction, setting write, machine operation, task frequency, duration, dominance, attention, physical effect, or runtime acceptance is established. Proposed task IDs are candidates only; no repository taxonomy was edited. Aggregate holds should remain where the schema cannot preserve per-control conditions."
+  },
+  "parent_primary_readback": {
+    "review_date": "2026-10-19",
+    "reset_prompt": "Retained figure visibly reads The system is resetting and To cancel reset, press the <Esc> key; RDC-V15.01.00 and HMI-V10.00.00 are sample figure labels, not installed-device verification.",
+    "backlash": "PDF71 / printed64 explicitly names X and Y backlash, accurate to1um. This does not supply a measurement or calibration procedure.",
+    "existing_task_boundary": "Existing cancel ends in termination of a requested job; calibrate-motion ends in positioning calibration verified using an appropriate reference. Neither exact outcome is established by these two proposed narrow settings/prompt tasks.",
+    "status": "Primary documentary observations only. Independent semantic task-adoption review and schema/model integration remain pending."
+  }
+}

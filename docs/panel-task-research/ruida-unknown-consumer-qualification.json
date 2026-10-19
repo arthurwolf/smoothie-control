@@ -1,0 +1,140 @@
+{
+  "schema": "ruida-unknown-consumer-qualification/v1",
+  "date": "2026-10-19",
+  "scope": "Full isolated consumer qualification for two proposed unknown Ruida tasks. No project data or generated project outputs were written.",
+  "fixture": {
+    "browser_readiness": "Fixture HTML, viewer.js, data.js, hypothetical scope chunks, and scratch-only read-only links to retained evidence are present. Parent visual/browser review remains pending.",
+    "project_baseline_tasks": 167,
+    "fixture_tasks": 169,
+    "candidate_ids": [
+      "cancel-controller-reset",
+      "configure-axis-backlash-compensation"
+    ],
+    "fixture_only_candidate_fields": {
+      "usage_model_status": "unknown",
+      "phase_status": "unknown",
+      "phases": []
+    },
+    "candidate_supplemental_model_rows": 0,
+    "candidate_owner_rows": 0
+  },
+  "commands": [
+    {
+      "command": "Generate hypothetical model in memory and persist its result only in fixture",
+      "result": "passed"
+    },
+    {
+      "command": "python3 build.py",
+      "exit_code": 0,
+      "result": "2102 screens; 169 tasks; 13380 score records; 4389 unscored records"
+    },
+    {
+      "command": "python3 completion_audit.py",
+      "exit_code": 0,
+      "result": "7 requirements audited; complete=false; families_without_routes=[]"
+    },
+    {
+      "command": "python3 verify.py",
+      "exit_code": 0,
+      "result": "2102 screens; 169 canonical tasks; 42 scenarios; 168 timelines; 13380 scores; 540 allocation groups; rendering unverified"
+    },
+    {
+      "command": "python3 verify_hypothetical.py",
+      "exit_code": 0,
+      "result": "2102 records; 1590 scopes; 54465 numeric results; 15483 combined-surface audits; 168 canonical timelines; 12 source timelines; 24 conditional timelines; rendered acceptance unverified"
+    },
+    {
+      "command": "python3 completion_audit.py --verify-only",
+      "exit_code": 0,
+      "result": "Regenerated completion audit matches"
+    },
+    {
+      "command": "bun test test_task_unknown_display.test.js",
+      "exit_code": 0,
+      "result": "1 test passed; 3 assertions; unknown phase label verified"
+    }
+  ],
+  "unknown_consumer_results": {
+    "completion_audit_task_evidence_gaps": {
+      "unknown_usage_task_ids": [
+        "cancel-controller-reset",
+        "configure-axis-backlash-compensation"
+      ],
+      "unknown_phase_task_ids": [
+        "cancel-controller-reset",
+        "configure-axis-backlash-compensation"
+      ]
+    },
+    "viewer_bundle_candidate_status": {
+      "cancel-controller-reset": {
+        "usage_model_status": "unknown",
+        "phase_status": "unknown",
+        "phases": []
+      },
+      "configure-axis-backlash-compensation": {
+        "usage_model_status": "unknown",
+        "phase_status": "unknown",
+        "phases": []
+      }
+    },
+    "viewer_missing_model_disclosure": "No supplemental task-unit frequency model is available; no duration or frequency is invented.",
+    "source_model_candidate_decisions": 24,
+    "source_model_candidate_dispositions": [
+      "held-unknown"
+    ],
+    "candidate_decisions_have_numeric_fields": false,
+    "projected_candidate_score_or_zero_rows": false,
+    "null_zero_contract": "verify_hypothetical passed; null scores were not estimated/explicit_zero and explicit_zero rows were checked to equal zero."
+  },
+  "unchanged_projections": {
+    "catalog.json": {
+      "project_sha256": "ee3d7098a8578cdb32228d5e27341222fbf428e7c29d0a221367c3a88b1e3955",
+      "fixture_sha256": "ee3d7098a8578cdb32228d5e27341222fbf428e7c29d0a221367c3a88b1e3955",
+      "equal": true,
+      "reported_digests_before_parent_readback": {
+        "project": "a306b08e3f4497330e5b8138ba1bb624d3f8a7911dc880b7a4170b450bd9d947",
+        "fixture": "a306b08e3f4497330e5b8138ba1bb624d3f8a7911dc880b7a4170b450bd9d947",
+        "scope": "Worker digests did not identify raw file bytes; retained for provenance only."
+      },
+      "hash_scope": "SHA-256 of exact file bytes, independently read by parent"
+    },
+    "scores.json": {
+      "project_sha256": "2d845f1191fa717aec6666edd2e17f6883457833333b683e36dbfac8c96961d4",
+      "fixture_sha256": "2d845f1191fa717aec6666edd2e17f6883457833333b683e36dbfac8c96961d4",
+      "equal": true,
+      "reported_digests_before_parent_readback": {
+        "project": "7aa57694b5fd3a8d21d384a198500cdcd927d541d693840c7f9be01ceba7828a",
+        "fixture": "7aa57694b5fd3a8d21d384a198500cdcd927d541d693840c7f9be01ceba7828a",
+        "scope": "Worker digests did not identify raw file bytes; retained for provenance only."
+      },
+      "hash_scope": "SHA-256 of exact file bytes, independently read by parent"
+    },
+    "allocation-audit.json": {
+      "project_sha256": "6e4f8048ecbd03fb2fa4a81f44e07e43ff3407311acdb69b424810993fc2c747",
+      "fixture_sha256": "6e4f8048ecbd03fb2fa4a81f44e07e43ff3407311acdb69b424810993fc2c747",
+      "equal": true,
+      "reported_digests_before_parent_readback": {
+        "project": "2d02832a7a5162d1f7416c0f4572988c1be55263ee317eb7db70b0159dba0382",
+        "fixture": "2d02832a7a5162d1f7416c0f4572988c1be55263ee317eb7db70b0159dba0382",
+        "scope": "Worker digests did not identify raw file bytes; retained for provenance only."
+      },
+      "hash_scope": "SHA-256 of exact file bytes, independently read by parent"
+    },
+    "summary.json": {
+      "tasks_project": 167,
+      "tasks_fixture": 169,
+      "all_other_summary_fields_equal": true
+    }
+  },
+  "repair_note": "Initial fixture verification identified three current retained-evidence links absent from the old fixture HTML copy. Added scratch-only symlinks to their existing project evidence artifacts; no project files changed. Verification then passed.",
+  "limitations": [
+    "This is isolated fixture qualification, not task adoption or project deployment.",
+    "Parent browser visual acceptance remains pending; verify.py explicitly says rendering is not exercised.",
+    "No actual frequency, duration, phase in machine use, hardware applicability, or task-to-screen association is established."
+  ],
+  "parent_readback": {
+    "source_artifact_sha256": "5fa54512f0c158a1efc10739127fb1aaf3887427b40aae76222662b25090f802",
+    "projection_file_hashes_verified": true,
+    "browser_acceptance": "unverified: browser security rejected local file protocol and prohibited workaround; owned tab closed; no alternate route attempted."
+  }
+}

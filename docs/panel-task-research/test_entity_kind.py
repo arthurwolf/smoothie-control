@@ -42,7 +42,7 @@ class EntityKind(unittest.TestCase):
         inputs = {
             'source-catalog.json': {'screens': screens, 'coverage': {'source_screens': 2},
                                    'categories': [{'id': 'overview', 'types': [{'id': 'entry'}, {'id': 'status'}]}]},
-            'tasks.json': {'tasks': [{'id': 'canonical'}]},
+            'tasks.json': {'tasks': [{'id': 'canonical', 'phases': ['day-to-day'], 'usage_model_status': 'unknown'}]},
             'usage-model.json': {'scenarios': [{'id': 'scenario', 'machine_id': 'mill', 'user_profile_id': 'profile',
                 'timelines': {'day-to-day': [{'task_id': 'action', 'screen_type_tags': ['shared'],
                     'occurrences_per_30_days': [2, 2], 'active_minutes_per_occurrence': [10, 10],

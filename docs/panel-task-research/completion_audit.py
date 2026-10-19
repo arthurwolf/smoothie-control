@@ -7,6 +7,8 @@ import json
 import math
 from pathlib import Path
 import re
+from diary_evidence import validate_diary_evidence
+from task_evidence import validate_task_evidence
 
 
 def render_reported_percentage_finding(finding):
@@ -40,6 +42,8 @@ def generate():
     catalog, review, tasks, usage, scores, coverage, canonical = [json.loads((folder / name).read_text()) for name in names]
     hypothetical_path = folder / 'hypothetical-results.json'
     hypothetical = json.loads(hypothetical_path.read_text()) if hypothetical_path.exists() else None
+    task_evidence = validate_task_evidence(tasks['tasks'], json.loads((folder / 'supplemental-model.json').read_text())['canonical_task_models'])
+    names.extend(['supplemental-model.json', 'task_evidence.py'])
     examples = []
     phase_reconciliation=[]
     waterjet_path=folder/'waterjet-task-review.json'
@@ -54,6 +58,11 @@ def generate():
         names.extend(['waterjet-task-review.json',source['local_path']])
     prevalence_path=folder/'profile-prevalence-evidence.json'
     prevalence=json.loads(prevalence_path.read_text()) if prevalence_path.exists() else None
+    diary_path=folder/'industrial-am-diary-evidence.json'
+    diary=json.loads(diary_path.read_text()) if diary_path.exists() else None
+    if diary:
+        validate_diary_evidence(diary)
+        names.extend(['industrial-am-diary-evidence.json', 'diary_evidence.py', 'test_industrial_diary.py'])
     if prevalence:
         names.extend(['profile-prevalence-evidence.json', 'completion_audit.py', 'test_prevalence_percentages.py'])
         source_ids={source['id'] for source in prevalence['sources']}
@@ -76,9 +85,19 @@ def generate():
     if hypothetical:
         names.append('hypothetical-results.json')
     states = len(catalog['screens'])
+    uncertain_reviews = [screen for screen in review['screens']
+                         if any(decision['verdict'] == 'uncertain'
+                                for decision in screen['individual_review_records'])]
+    # A hardware photograph keeps its historical review without becoming an
+    # unresolved screen function after explicit physical-reference admission.
     uncertain_classifications = sum(
-        any(decision['verdict'] == 'uncertain' for decision in screen['individual_review_records'])
+        screen.get('entity_kind') != 'physical-reference' and
+        (screen.get('effective_purpose_review', {}).get('status') in ('uncertain', 'invalid')
+         if 'effective_purpose_review' in screen else
+         any(decision['verdict'] == 'uncertain' for decision in screen['individual_review_records']))
         for screen in review['screens'])
+    physical_review_history = sum(screen.get('entity_kind') == 'physical-reference'
+                                  for screen in uncertain_reviews)
     complete_scores = sum(row.get('screen_score') is not None for row in scores)
     timeline_count = sum(len(scenario['timelines']) for scenario in usage['scenarios'])
     missing_families = []
@@ -89,12 +108,12 @@ def generate():
     requirements = [
         {'id': 'screen-catalog', 'request': 'Classify every researched screen into two levels and show its image',
          'status': 'semantic decisions retained; visual acceptance incomplete',
-         'evidence': f"{states} retained records in {len(catalog['interfaces'])} interfaces, including {coverage['summary'].get('physical_reference_records', 0)} static physical references excluded from screen demand; {review['states_with_retained_individual_decisions']} retained individual classification decisions, including {uncertain_classifications} states with unresolved functional-type uncertainty.",
+         'evidence': f"{states} retained records in {len(catalog['interfaces'])} interfaces, including {coverage['summary'].get('physical_reference_records', 0)} static physical references excluded from screen demand; {review['states_with_retained_individual_decisions']} retained individual classification decisions, including {uncertain_classifications} screen-state candidates with unresolved functional-type uncertainty. Historical uncertain reviews remain on {physical_review_history} physical references; their screen taxonomy is inapplicable.",
          'remaining': (f"Review the {review['states_with_batch_only_trace']} batch-only classification traces. " if review['states_with_batch_only_trace'] else '') + f'Resolve the {uncertain_classifications} retained uncertain functional classifications and verify category/image presentation in a permitted rendered view.',
          'files': ['catalog.json', 'image-manifest.json', 'classification-review-coverage.json', 'viewer.js', 'build.py', 'test_classification_caveats.test.js']},
         {'id': 'task-taxonomy', 'request': 'Categorize machine setup, operation, debugging and maintenance tasks',
          'status': 'analytical inventory authored; exhaustive real-world coverage unproven',
-         'evidence': f"{len(tasks['tasks'])} canonical tasks in {len(tasks['categories'])} categories; documentary support and inferred workflows are distinguished.",
+         'evidence': f"{len(tasks['tasks'])} canonical tasks in {len(tasks['categories'])} categories; documentary support and inferred workflows are distinguished. {len(task_evidence['unknown_usage_task_ids'])} tasks explicitly lack numerical usage models; {len(task_evidence['unknown_phase_task_ids'])} have unknown workflow phases.",
          'remaining': 'Reconcile model-specific applicability and missing tasks against the remaining source interfaces; an inferred inventory is not an observation of every operator activity.',
          'files': ['tasks.json', 'task-evidence.md', 'mapping.json']},
         {'id': 'frequency-duration', 'request': 'Estimate absolute/relative task frequency and active duration for different users',
@@ -200,20 +219,31 @@ def generate():
         requirement['evidence']=f"{len(prevalence['sources'])} primary-source pages screened with explicit population and usability decisions. None establishes the requested operator workload shares."
         requirement['remaining']='Extend the evidence search to operator time-use and community studies. Keep respondent, establishment, shipment, job and machine-hour denominators distinct; do not infer global user percentages.'
         requirement['files'].extend(['profile-prevalence-evidence.json', 'completion_audit.py', 'test_prevalence_percentages.py'])
+    if diary:
+        requirement=next(row for row in requirements if row['id']=='frequency-duration')
+        denominator=diary['denominators']
+        requirement['evidence']+=f" Separate industrial additive-manufacturing diaries cover {denominator['operators']} operators at {denominator['facilities']} facilities and {denominator['measurements_total']} measurements. Reported work-time shares and daily ranges are retained without conversion into event durations, panel attention or profile weights."
+        requirement['files'].extend(['industrial-am-diary-evidence.json', 'diary_evidence.py', 'test_industrial_diary.py'])
     if waterjet:
         requirement=next(row for row in requirements if row['id']=='task-taxonomy')
         integrated=bool(hypothetical and hypothetical.get('source_model',{}).get('scenarios'))
         candidates=sum(row['disposition'].startswith('candidate') for row in waterjet['tasks'])
         requirement['evidence']+=f" Separate waterjet manual review: {len(waterjet['tasks'])} documented functions, four source-specific roots and four components of existing owners; numerical integration {'present as a separate assumed replacement world' if integrated else 'pending regeneration'}."
-        requirement['remaining']='Reconcile remaining model-specific source coverage and generic applicability. Independent replacement-world checks cover exclusive owners, component arithmetic, conserved active/panel/physical budgets, sensitivity cases and exported timelines; they do not validate the assumed numerical inputs. Eight reviewed functions are not every possible operator activity; waterjet screen routes remain undocumented.'
+        documentary_states=sum(row['interface_id']=='waterjet-wazer-v7' for row in catalog['screens'])
+        conditional_worlds=[row for row in (hypothetical or {}).get('configurations', [])
+                            if row.get('interface_id')=='waterjet-wazer-v7' and row.get('conditional_world_id')]
+        requirement['evidence']+=f" The retained waterjet catalogue has {documentary_states} documentary states; {len(conditional_worlds)} separate conditional attention world is authored. Documentary routes do not establish observed visits or attention."
+        requirement['remaining']='Reconcile remaining model-specific source coverage and generic applicability. Independent replacement-world checks cover exclusive owners, component arithmetic, conserved active/panel/physical budgets, sensitivity cases and exported timelines; they do not validate the assumed numerical inputs. Eight reviewed functions and the retained documentary routes do not establish every possible operator activity or complete controller coverage.'
         requirement['files'].extend(['waterjet-task-review.json', 'verify_hypothetical.py', 'test_hypothetical_waterjet.py'])
     return {'scope': 'Original panel usage research objective; no narrowed completion definition.',
             'complete': False, 'requirements': requirements,
+            'task_evidence_gaps': task_evidence,
             'analytical_state_model': hypothetical['summary'] if hypothetical else None,
             'conditional_examples': examples,
             'historical_phase_gap_reconciliation': phase_reconciliation,
             'waterjet_task_review': waterjet,
             'profile_prevalence_evidence': prevalence,
+            'industrial_diary_evidence': diary,
             'families_without_any_individual_route_allocation': missing_families,
             'input_sha256': {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in names}}
 
@@ -242,7 +272,7 @@ def render(result):
         for task in waterjet['tasks']:
             cells=[task['title'],task['disposition'],task['phase_interpretation'],task['cadence_or_trigger'],task['ownership_limit'],f"Printed {task['printed_page']}; PDF {task['pdf_page']}"]
             task_rows.append('<tr>'+''.join('<td>'+html.escape(cell)+'</td>' for cell in cells)+'</tr>')
-        conditional+='<details><summary>Waterjet task coverage: eight source-qualified ownership decisions</summary><p>WAZER User Manual V7.0: eight reviewed functions. Four distinct roots and four existing-owner components have a separate hypothetical WAZER replacement model. Do not add its budgets to generic worlds. No waterjet screen importance is inferred. Phases are analytical interpretations; prescribed runtime/cut cadences are not observed usage.</p><p><a href="panel-task-research/'+html.escape(source['local_path'],quote=True)+'">Read the offline manufacturer manual</a> · <a href="panel-task-research/waterjet-task-review.json" download>Inspect task decisions and source checksum</a></p><div style="overflow-x:auto"><table><thead><tr><th>Task</th><th>Inventory disposition</th><th>Phase interpretation</th><th>Documented cadence / trigger</th><th>Ownership limit</th><th>Source locator</th></tr></thead><tbody>'+''.join(task_rows)+'</tbody></table></div></details>'
+        conditional+='<details><summary>Waterjet task coverage: eight source-qualified ownership decisions</summary><p>WAZER User Manual V7.0: eight reviewed functions. Four distinct roots and four existing-owner components have a separate hypothetical WAZER replacement model. Do not add its budgets to generic worlds. This source-ownership table alone supplies no screen importance; the separate conditional attention configuration uses additional explicit analyst assumptions. Phases are analytical interpretations; prescribed runtime/cut cadences are not observed usage.</p><p><a href="panel-task-research/'+html.escape(source['local_path'],quote=True)+'">Read the offline manufacturer manual</a> · <a href="panel-task-research/waterjet-task-review.json" download>Inspect task decisions and source checksum</a></p><div style="overflow-x:auto"><table><thead><tr><th>Task</th><th>Inventory disposition</th><th>Phase interpretation</th><th>Documented cadence / trigger</th><th>Ownership limit</th><th>Source locator</th></tr></thead><tbody>'+''.join(task_rows)+'</tbody></table></div></details>'
     applicability=waterjet.get('generic_applicability_review') if waterjet else None
     if applicability:
         checks=[]

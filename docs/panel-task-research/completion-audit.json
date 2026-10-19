@@ -6,8 +6,8 @@
       "id": "screen-catalog",
       "request": "Classify every researched screen into two levels and show its image",
       "status": "semantic decisions retained; visual acceptance incomplete",
-      "evidence": "2102 retained records in 83 interfaces, including 10 static physical references excluded from screen demand; 2102 retained individual classification decisions, including 97 states with unresolved functional-type uncertainty.",
-      "remaining": "Resolve the 97 retained uncertain functional classifications and verify category/image presentation in a permitted rendered view.",
+      "evidence": "2102 retained records in 83 interfaces, including 10 static physical references excluded from screen demand; 2102 retained individual classification decisions, including 86 screen-state candidates with unresolved functional-type uncertainty. Historical uncertain reviews remain on 4 physical references; their screen taxonomy is inapplicable.",
+      "remaining": "Resolve the 86 retained uncertain functional classifications and verify category/image presentation in a permitted rendered view.",
       "files": [
         "catalog.json",
         "image-manifest.json",
@@ -21,8 +21,8 @@
       "id": "task-taxonomy",
       "request": "Categorize machine setup, operation, debugging and maintenance tasks",
       "status": "analytical inventory authored; exhaustive real-world coverage unproven",
-      "evidence": "167 canonical tasks in 10 categories; documentary support and inferred workflows are distinguished. Separate waterjet manual review: 8 documented functions, four source-specific roots and four components of existing owners; numerical integration present as a separate assumed replacement world.",
-      "remaining": "Reconcile remaining model-specific source coverage and generic applicability. Independent replacement-world checks cover exclusive owners, component arithmetic, conserved active/panel/physical budgets, sensitivity cases and exported timelines; they do not validate the assumed numerical inputs. Eight reviewed functions are not every possible operator activity; waterjet screen routes remain undocumented.",
+      "evidence": "167 canonical tasks in 10 categories; documentary support and inferred workflows are distinguished. 0 tasks explicitly lack numerical usage models; 0 have unknown workflow phases. Separate waterjet manual review: 8 documented functions, four source-specific roots and four components of existing owners; numerical integration present as a separate assumed replacement world. The retained waterjet catalogue has 17 documentary states; 1 separate conditional attention world is authored. Documentary routes do not establish observed visits or attention.",
+      "remaining": "Reconcile remaining model-specific source coverage and generic applicability. Independent replacement-world checks cover exclusive owners, component arithmetic, conserved active/panel/physical budgets, sensitivity cases and exported timelines; they do not validate the assumed numerical inputs. Eight reviewed functions and the retained documentary routes do not establish every possible operator activity or complete controller coverage.",
       "files": [
         "tasks.json",
         "task-evidence.md",
@@ -36,13 +36,16 @@
       "id": "frequency-duration",
       "request": "Estimate absolute/relative task frequency and active duration for different users",
       "status": "scenario estimates authored; empirical calibration unresolved",
-      "evidence": "42 machine/profile scenarios retain analytical occurrence and active-attention ranges, dependency rules and relative phase shares. Canonical timelines expose reference-case shares of task occurrences, active work and interactive attention within each phase; source-specific timelines use the selected complete case and exclusive parent owners.",
+      "evidence": "42 machine/profile scenarios retain analytical occurrence and active-attention ranges, dependency rules and relative phase shares. Canonical timelines expose reference-case shares of task occurrences, active work and interactive attention within each phase; source-specific timelines use the selected complete case and exclusive parent owners. Separate industrial additive-manufacturing diaries cover 7 operators at 4 facilities and 33 measurements. Reported work-time shares and daily ranges are retained without conversion into event durations, panel attention or profile weights.",
       "remaining": "Validate empirical parameters where evidence is available. Preserve unknown elapsed duration, overlap and adherence; do not reinterpret analytical ranges as measured behavior.",
       "files": [
         "usage-model.json",
         "supplemental-model.json",
         "viewer.js",
-        "test_relative_task_shares.test.js"
+        "test_relative_task_shares.test.js",
+        "industrial-am-diary-evidence.json",
+        "diary_evidence.py",
+        "test_industrial_diary.py"
       ]
     },
     {
@@ -62,7 +65,7 @@
       "id": "timelines",
       "request": "Provide setup, daily-use, debugging and maintenance timelines",
       "status": "Canonical-only analytical timelines authored; controller procedure validation separate",
-      "evidence": "168 canonical-only machine/profile/phase timelines; 4218 canonical action rows; 12 source-specific replacement timelines. 17 of 17 historical task/phase gaps now have analytical treatment, including explicit routine emergency nonuse. The older composite timelines and partial source-route ledger remain separate alternatives.",
+      "evidence": "168 canonical-only machine/profile/phase timelines; 4218 canonical action rows; 36 source-specific replacement timelines. 17 of 17 historical task/phase gaps now have analytical treatment, including explicit routine emergency nonuse. The older composite timelines and partial source-route ledger remain separate alternatives.",
       "remaining": "Validate model-specific controller procedures and conditional branches against primary sources. Inventory order is not a prescribed operating sequence; authored phase shares and active-time estimates do not establish observed sessions or hazard-response frequencies.",
       "files": [
         "usage-model.json",
@@ -76,7 +79,7 @@
       "id": "screen-importance",
       "request": "Transfer task demand to every individual screen and derive importance",
       "status": "Hypothetical individual-state estimates authored; empirical validation separate",
-      "evidence": "Separate canonical-only hypothetical model: 2102 retained identities represented in 1560 configuration/profile/phase/surface scopes; 54360 numeric results. Alias and physical-reference dispositions do not add screen demand. Legacy source-supported full scores remain unchanged.",
+      "evidence": "Separate canonical-only hypothetical model: 2102 retained identities represented in 1590 configuration/profile/phase/surface scopes; 54465 numeric results. Alias and physical-reference dispositions do not add screen demand. Legacy source-supported full scores remain unchanged.",
       "remaining": "Inspect conditional participation assumptions and residual attention. Named-case ranges are analytical sensitivity, not confidence intervals. Empirical usage and rendered acceptance remain unverified.",
       "files": [
         "screen-allocation-pilot.json",
@@ -100,17 +103,21 @@
       ]
     }
   ],
+  "task_evidence_gaps": {
+    "unknown_usage_task_ids": [],
+    "unknown_phase_task_ids": []
+  },
   "analytical_state_model": {
     "retained_records": 2102,
-    "configurations": 103,
-    "scopes": 1560,
-    "result_rows": 58515,
+    "configurations": 105,
+    "scopes": 1590,
+    "result_rows": 58875,
     "status_counts": {
       "alias": 195,
-      "estimated": 30459,
+      "estimated": 30564,
       "explicit_zero": 23901,
       "not_applicable": 3465,
-      "unresolved": 495
+      "unresolved": 750
     },
     "measured_behavior": false,
     "composite_totals_imported": false,
@@ -1003,25 +1010,118 @@
       ]
     }
   },
+  "industrial_diary_evidence": {
+    "schema_version": 1,
+    "status": "bounded_primary_task_time_evidence_not_model_calibration",
+    "source": {
+      "title": "Exploring Methods for Surveillance of Occupational Exposure from Additive Manufacturing in Four Different Industrial Facilities",
+      "authors": "Gunilla Runström Eden et al.",
+      "doi": "10.1093/annweh/wxab070",
+      "url": "https://academic.oup.com/annweh/article/66/2/163/6364492",
+      "published": "2021-09-06",
+      "accessed": "2026-10-19",
+      "locators": [
+        "Table 1 and footnote: operators",
+        "Task diaries methods and results",
+        "Table 3 and footnote: measurements and daily ranges"
+      ]
+    },
+    "denominators": {
+      "operators": 7,
+      "facilities": 4,
+      "measurements_by_facility": [
+        15,
+        10,
+        5,
+        3
+      ],
+      "measurements_total": 33,
+      "warning": "33 measurements are not 33 operators; work-time shares are not event frequencies, panel attention or population prevalence."
+    },
+    "facility_columns": [
+      "A-PBF",
+      "B-VP",
+      "C-MJ",
+      "D-ME"
+    ],
+    "operators_by_facility": [
+      3,
+      2,
+      1,
+      1
+    ],
+    "weekly_work_time_percent": {
+      "prepare_start_print": [
+        "<1",
+        "1 (<1–4)",
+        "1 (<1–2)",
+        "2 (<1–5)"
+      ],
+      "remove_printed_object": [
+        "<1",
+        "<1",
+        "1 (<1–2)",
+        "2 (1–2)"
+      ],
+      "post_processing": [
+        "15 (<1–72)",
+        "2 (<1–11)",
+        "62 (52–82)",
+        "<1"
+      ],
+      "cleaning_printer": [
+        "4 (<1–21)",
+        "<1",
+        "6 (4–18)",
+        "<1"
+      ],
+      "other_am": [
+        "7 (<1–34)",
+        "<1",
+        "<1",
+        "<1"
+      ],
+      "other": [
+        "74 (18–97)",
+        "97 (88–100)",
+        "30 (9–43)",
+        "96 (92–98)"
+      ]
+    },
+    "interpretation_limits": [
+      "Parentheses retain daily individual ranges, not confidence intervals.",
+      "Less-than-one values are censored; do not replace with zero or normalize rounded columns.",
+      "A/B/C diaries cover Monday–Friday; D covers Wednesday–Friday. Detail varies by facility.",
+      "Study examinations displaced normal work on Thursday/Friday.",
+      "Facilities tested design concepts or produced specialized spare parts supporting production lines; this is not a representative repeat-production sample.",
+      "Source task categories are retained without automatic mapping into the research task taxonomy.",
+      "No workload profile weights, event durations, frequencies or numerical screen scores change."
+    ]
+  },
   "families_without_any_individual_route_allocation": [],
   "input_sha256": {
-    "catalog.json": "5207874441b3f030e5d03cc4e14479f6fdd7348612e5c5985dcd4e16bc31b4f7",
-    "classification-review-coverage.json": "78c51922ec45ab6b50f73a8565f4bd5650b078a6437778c00a5e3542d30e59a7",
+    "catalog.json": "ee3d7098a8578cdb32228d5e27341222fbf428e7c29d0a221367c3a88b1e3955",
+    "classification-review-coverage.json": "90d7f4d28cf526e687c55ac9c4fee39fc012960964242da1d89595c36bf0140b",
     "tasks.json": "e7c20cd0fbe50142acf766f09ee74c83849d426f255e96e7808ba807b30a0e5f",
-    "usage-model.json": "c76ad246c2cc0f8c227d6914187f89ac29e2cc54e2fbedcd488a6c5281cf2a90",
-    "scores.json": "73be9d269b9a3c926b410519377acf44b6ef9c8194975fcad3d77c8629ab0afd",
-    "allocation-coverage.json": "fc15caa8d36322c0f6fdffbc4750f236c9e8cf423e64e78ff745712777627603",
-    "canonical-coverage.json": "8e94dafd51fa54488fc66e31125a2747ed32439488d93a465a87dcee15c468c6",
+    "usage-model.json": "330b6568863a14b8ef4482116797216d6f403a33bba7407753799d389b58a85c",
+    "scores.json": "2d845f1191fa717aec6666edd2e17f6883457833333b683e36dbfac8c96961d4",
+    "allocation-coverage.json": "bada858d80b9807fc0ea74f9f2338e362f87c58b6011c2d659a77458d8eee135",
+    "canonical-coverage.json": "5fcf91e2d0d09c7e31522126213c000275e87ef0a7c3300114b2cd85824d43da",
+    "supplemental-model.json": "3e9a6f9da46cbf862d164d02cadb87f7b615f6e54376d0b368e2f1ba518275fa",
+    "task_evidence.py": "f10c52269da15c95066f0879d2e294582f0fb871cb2a76a4cc5fd3b355124103",
     "waterjet-task-review.json": "6aa523fb8697f45f42a140fc3b799f9e4d9a5c1b8623f2d557c8f97773d981e4",
     "sources/wazer-user-manual-v7.pdf": "be0b847329a457712b27cf9ef83135c5b9623343153d1daad58c5d7729bb49e2",
+    "industrial-am-diary-evidence.json": "4144199ded5925b80a1a6cc909a3ca24c7c22e9cb2ed3d38404e3c32b6c26d24",
+    "diary_evidence.py": "ded11ccda366f37ae559a111fcb2b5ff77734d773d8b0384cd9ad0fba7853f98",
+    "test_industrial_diary.py": "8d46013cd4f7355413433c5b11f3207b34dedf2b07ee1851d2367f11642fc3d0",
     "profile-prevalence-evidence.json": "a4c1494eba6eeabd5d44c9f742a995a7509e17c14da35ca3e30563a9d8df242a",
-    "completion_audit.py": "eb892d4f88bd860715fb9088dad4975577f7e15ef8d3ca7ef0a997f73f8e596d",
+    "completion_audit.py": "2522454b9bd75909c3c705b6b28083b59a185091d84f7c1062e4924248645389",
     "test_prevalence_percentages.py": "156bd00b302a04033535a6b076bcbee10979ab14dcf141a829859ca65f5f774f",
     "sources/malaysia-usage-2023.pdf": "79a07c3b8f549483b2198d036bd8d0ea5b47bf059cc077e43eb661808dc1882f",
     "sources/sculpteo-2021.pdf": "eb5883134e3507fb9cf6d3acc33a82c55ab8e6d46959e141197eaf4bcec7eb96",
     "sources/admasys-2021.pdf": "debf279138063937f346b165ef5975b017872cd206e795de0f0990c9f29a75cf",
     "sources/prevalence-followup-20261018/eurostat-data.json": "11dd29dddef6bc3cdf051b30e152dec5214eee727608b226c4feab01c7c5bce3",
-    "hypothetical-results.json": "44370f3c4177caa75bb07c02684cd87c03a58a576f005cddb4f852d7b5573298",
+    "hypothetical-results.json": "67fb5abb577a39a69e0ba148a7d9a6adb97ba0114f02d9d5afaa5ed7db9b5d1a",
     "phase-gap-review.json": "781bba47e47218fcd4378bbd7ac2a9fec01cb7b23572930abb494b0079284062"
   }
 }

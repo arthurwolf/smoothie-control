@@ -520,3 +520,71 @@ Seven additional task definitions distinguish digitising geometry, measurement-r
 The retained official SL1/SL1S menu article lists Area Fill Threshold, Above Area Fill Threshold Settings and Below Area Fill Threshold Settings as siblings under conditional Print settings (article lines157–165). The graph and documentary images now preserve that sibling hierarchy. A separate threshold destination, its contents and its return path remain unestablished.
 
 The isolated `resin-prusa-sl1-area-fill-entry` route is explicitly held. Its authored probabilities and weights remain preserved, but it emits no state allocations or coverage: all parent panel minutes remain unresolved. This is unknown participation, not zero use or a verified importance score. See `prusa-sl1-route-review.json` for primary evidence and qualification limits.
+
+
+## Conditional WAZER and Brother state-attention worlds
+
+`hypothetical-panel-attention.json` declares two **analyst-authored, mutually
+exclusive** workload selections. `wazer_v7_conditional_attention_v1` draws from
+the existing WAZER V7 scalar replacement receipts plus two narrow local roots:
+one selected Output Check and one runtime service-due review. The original
+screenless `wazer_v7_ownership_v1` object and the qualified partial
+file-selection allocation remain separate. `brother_xe9989_conditional_attention_v1`
+adopts the existing 23 Brother composite actions exclusively for a built-in
+pattern route with exactly one category decision. It neither imports canonical
+owner totals nor upgrades the qualified partial pattern-selection allocation.
+The two original `:documentary-hold` configurations remain empty and preserve
+their unresolved results.
+
+The WAZER world explicitly assumes **door open before Start**. The close-door
+prompt is required only in that conditional world. The source documents the
+prompt as conditional; its prevalence, installed configuration, human attention
+and rates remain unknown. The inherited tank workload uses runtime divided by
+four hours plus net idle cycles. The manual also instructs after-each-cut tank
+cleaning. This unresolved schedule discrepancy means the inherited workload is
+not a complete manufacturer-compliance schedule; the attention layer does not
+silently change it.
+
+Each owner-part receipt has selected event count `n`, active budget `A`, and UI
+budget `B`. Component shares reserve fractions of `B`, never fractions of
+machine elapsed time or another owner's physical work. Required members take
+sequential attention within that reservation; role weights divide a component
+without changing its total. Optional members use a named joint cohort (0,
+0.5, or 1 in explicit sensitivity cases). If absent, their reserved UI stays
+unresolved. A zero-UI physical part retains its active budget and yields zero
+screen visits. Parts with different counts use count-proportional intervals
+inside the owner event union; a state repeated in two parts counts once in an
+overlapping owner episode. Alias screenshots resolve to one canonical state.
+For each owner, phase and case, allocated plus unresolved UI equals selected
+`B`, while UI plus other active work equals selected `A`.
+
+The selected source and composite cases use coherent scalar drivers, duration
+and UI fractions. Marginal low/reference/high timeline triples are display
+envelopes and must not be multiplied together to invent a joint case. Each
+conditional action exposes a scalar `reference_metrics` receipt with
+`occurrences`, `active_minutes`, and `ui_minutes`; `source_model_id` and
+`conditional_world_id` identify the selected alternative. The Brother
+provider selects sessions, jobs per session, new-pattern share, fault share and
+monitoring checks before deriving dependent counts; it separates base effort
+from the profile multiplier before choosing a duration endpoint. Setup means
+one commissioning episode; recurring phases use separate 30-day horizons.
+Profile prevalence and observed behavior remain null.
+
+A conditional state has numerical demand only in phases with explicit
+owner-part bindings. A missing phase stays unknown, and a complete steady-state
+score exists only if every recurring phase is authored. Zero is reserved for
+an explicitly bound state with zero selected demand in a named case. Scoring
+uses the existing log-normalized state-use and attention formula with the
+selected 0.65 frequency weight; denominators are fixed across profiles and
+cases only within the same interface, machine, attention owner, phase,
+**conditional world**, and horizon. Scores are authored task contributions,
+not complete source-supported importance, empirical priority or a population
+frequency.
+
+The offline viewer and result emitter must select one world before assembling
+timelines, show `reference_metrics` as the reference totals, keep null phases
+visibly distinct from explicit zero, and show owner-part residuals and source
+limits. Existing canonical timelines and original WAZER source timelines remain
+separate; conditional timelines retain `source_model_id` so they cannot be
+counted as legacy canonical actions. Source identity, numeric model checks,
+projected data and actual desktop/mobile rendering require separate acceptance.

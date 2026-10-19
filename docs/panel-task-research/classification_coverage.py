@@ -5,6 +5,7 @@ import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
+from purpose_reviews import evaluate_purpose_reviews
 
 
 def generate(folder):
@@ -12,6 +13,8 @@ def generate(folder):
     catalog = json.loads(catalog_path.read_text())
     reviews = json.loads((folder / 'taxonomy-review.json').read_text())
     mapping = json.loads((folder / 'mapping.json').read_text())
+    source_catalog = json.loads((folder / 'source-catalog.json').read_text())
+    effective = evaluate_purpose_reviews(folder, catalog, source_catalog, reviews)
     key = lambda row: (row['interface_id'], row['screen_id'])
     decisions = defaultdict(list)
     for group in reviews:
@@ -34,6 +37,7 @@ def generate(folder):
             'entity_kind': screen.get('entity_kind', 'screen-state'),
             'entity_review_status': screen.get('entity_kind_review_status', 'legacy-unverified'),
             'individual_review_records': decisions.get(identity, []),
+            'effective_purpose_review': effective['screens'][identity],
             'semantic_correction': corrections.get(identity),
             'review_trace': 'individual decision retained' if identity in decisions else 'batch-only trace',
             'visual_acceptance': 'unverified',
@@ -45,6 +49,7 @@ def generate(folder):
         'total_states': len(records),
         'states_with_retained_individual_decisions': count,
         'states_with_batch_only_trace': len(records) - count,
+        'purpose_resolution_errors': effective['errors'],
         'screens': records,
     }
 

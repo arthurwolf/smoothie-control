@@ -24,8 +24,14 @@
   const screen_by_key = new Map(screens.map(s => [`${s.interface_id}/${s.screen_id}`, s]));
   const classification_reviews = new Map((data.classification_review?.screens || []).map(row => [`${row.interface_id}/${row.screen_id}`, row]));
   function classification_caveat(review){
-    const reasons=(review?.individual_review_records || []).filter(row=>row.verdict==='uncertain').map(row=>row.reason);
-    return reasons.length ? `Functional classification uncertain: ${reasons.join('; ')}` : null;
+    const effective=review?.effective_purpose_review;
+    if(effective?.status==='resolved' && !effective.errors?.length) return null;
+    const historical=(review?.individual_review_records || []).filter(row=>row.verdict==='uncertain').map(row=>row.reason);
+    const reasons=effective?.status==='uncertain' ? (effective.active_uncertainty_reasons || historical) : historical;
+    const diagnostics=effective?.errors || [];
+    const messages=[...new Set([...reasons,...diagnostics])];
+    const label=effective?.status==='not-applicable' ? 'Historical classification review (screen purpose inapplicable)' : 'Functional classification uncertain';
+    return messages.length ? `${label}: ${messages.join('; ')}` : null;
   }
   const entity_kind = record => record.entity_kind || 'screen-state';
   const is_reference = record => entity_kind(record) === 'physical-reference';
@@ -59,11 +65,23 @@
   /** Project one jointly selected reference case, rather than multiplying marginal bounds. */
   function reference_task_metrics(action){
     const valid=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0;
+    // Conditional worlds export joint receipts; their marginal display ranges cannot reconstruct a joint case.
+    if(Object.hasOwn(action,'reference_metrics')){
+      const metrics=action.reference_metrics;
+      return Object.fromEntries(['occurrences','active_minutes','ui_minutes'].map(field=>[field,valid(metrics?.[field])?metrics[field]:null]));
+    }
     const frequency=action.frequency?.[1],duration=action.active_minutes?.[1],fraction=action.panel_fraction?.[1];
     const active=valid(frequency)&&valid(duration)?frequency*duration:null;
     const active_minutes=valid(active)?active:null;
     return {occurrences:valid(frequency)?frequency:null,active_minutes,
       ui_minutes:active_minutes!==null&&valid(fraction)&&fraction<=1?active_minutes*fraction:null};
+  }
+  function select_hypothetical_timelines(timelines,configuration,phase,profile){
+    if(!configuration)return [];
+    const world=configuration.conditional_world_id;
+    return timelines.filter(t=>t.machine_id===configuration.machine_id&&
+      (world?t.conditional_world_id===world:!t.source_model_id&&!t.conditional_world_id)&&
+      (!profile||t.profile_id===profile)&&(phase==='steady-state'?t.phase!=='setup':t.phase===phase));
   }
   const share_label=value=>value==null?'Not estimated':`${format_number(100*value)}%`;
   const pretty = value => typeof value === 'string' ? value : JSON.stringify(value, null, 2);
@@ -95,7 +113,7 @@
     const available = image.src && image.status !== 'missing';
     const figure=el('figure',{class:'screen-figure'},available ? el('button',{type:'button',class:'image-open','aria-label':`Open full-size image: ${screen.title}`,onclick:()=>open_image(screen)},el('img',{src:image.src,alt:image.alt || screen.title,loading:'lazy',decoding:'async'})) : el('div',{class:'missing-image'},'No source image available'),el('figcaption',{},el('strong',{},screen.title),el('span',{class:image.type==='reconstruction'?'reconstruction':'image-kind'},image.caption_prefix || image.type || 'Image kind unspecified'),el('span',{},screen.interface_id),el('code',{},screen.screen_id)));
     const caveat=classification_caveat(classification_reviews.get(`${screen.interface_id}/${screen.screen_id}`));
-    return el('article',{class:'screen-card'},figure,entity_badges(screen),caveat ? note(caveat) : null,el('p',{},functional_label(screen)),disclosure('Evidence and classification',{entity_kind:entity_kind(screen),entity_kind_review_status:screen.entity_kind_review_status || 'legacy-unverified',entity_kind_reason:screen.entity_kind_reason,entity_kind_evidence:screen.entity_kind_evidence,attention_surface:screen.attention_surface,historical_type_id:screen.type_id,functional_type_applicable:!is_reference(screen),image,evidence:screen.evidence,confidence:screen.confidence,rationale:screen.rationale,features:screen.features,conditions:screen.conditions}));
+    return el('article',{class:'screen-card'},figure,entity_badges(screen),caveat ? note(caveat) : null,el('p',{},functional_label(screen)),disclosure('Evidence and classification',{entity_kind:entity_kind(screen),entity_kind_review_status:screen.entity_kind_review_status || 'legacy-unverified',entity_kind_reason:screen.entity_kind_reason,entity_kind_evidence:screen.entity_kind_evidence,attention_surface:screen.attention_surface,current_type_id:screen.type_id,functional_type_applicable:!is_reference(screen),classification_review:classification_reviews.get(`${screen.interface_id}/${screen.screen_id}`),image,evidence:screen.evidence,confidence:screen.confidence,rationale:screen.rationale,features:screen.features,conditions:screen.conditions}));
   };
   const navigation = el('nav',{class:'research-tabs','aria-label':'Research sections'});
   const content = el('section',{class:'research-content',id:'research-panel',role:'tabpanel',tabindex:'-1'});
@@ -132,6 +150,12 @@
     }draw();
   }
 
+  /** Keep absent phase evidence visible without implying nonuse. */
+  function task_phase_label(task){
+    if(task.phase_status==='unknown')return 'Unknown — no workflow phase established';
+    return (task.phases||[]).join(', ') || 'Unspecified — evidence status missing';
+  }
+
   function render_tasks(){
     let query='', machine='';const body=el('div');const tasks=task_data.tasks || [];
     const canonical_models=new Map((data.supplemental?.canonical_task_models||[]).map(model=>[model.task_id,model]));
@@ -140,12 +164,12 @@
       if(!model)return note('No supplemental task-unit frequency model is available for this task. No duration or frequency has been invented.');
       return el('section',{class:'canonical-task-model'},el('h4',{},'Task-unit frequency and time model'),note('Alternative decomposition: do not add this task-unit ledger to a composite timeline that already covers the same work. Replace/decompose that composite, or use this ledger exclusively. All ranges below are analyst assumptions, not observed behavior or recommended maintenance intervals.'),el('p',{},`Trigger: ${model.trigger || 'Unspecified'}. Phase: ${model.phase || 'Unspecified'}.`),el('p',{class:'model-machines'},`Applicable machine IDs: ${(model.machine_ids||[]).join(', ')}`),table(['User profile','Occurrences / 30 days','Active minutes / event','Panel fraction','Count / commissioning episode'],Object.entries(model.profiles||{}).map(([profile,values])=>[profile_labels.get(profile)||profile,range(values.frequency),range(values.minutes),range(values.panel_fraction),values.commissioning_episode_count==null?'Not a commissioning episode':range(values.commissioning_episode_count)])),el('p',{},model.rationale || ''),el('p',{class:'model-basis'},model.basis || 'Basis unspecified'),model.machine_profile_overrides?disclosure('Per-machine and profile overrides — replace baseline values',model.machine_profile_overrides):note('No machine-specific override is recorded; baseline estimates remain conditional on supported features.'),disclosure('Normalization and aggregation assumptions',{normalization:model.normalization,aggregation_rule:model.aggregation_rule}));
     }
-    content.append(title('What operators need to do','A task is a user goal with a completion outcome. Physical handling and work away from the panel remain visible, even when no screen represents them.'),note('Each task includes an alternative task-unit ledger for three user profiles. These estimates must not be summed with the composite timelines on the Profiles & timelines tab; they are a different decomposition of the same work.'),el('div',{class:'filters'},search('Search tasks and outcomes',v=>{query=v;draw();}),select('Task machine family',[['','All machine families'],...Array.from(new Set(tasks.flatMap(t=>t.machine_types||[]))).sort().map(x=>[x,x])],v=>{machine=v;draw();})),body);
+    content.append(title('What operators need to do','A task is a user goal with a completion outcome. Physical handling and work away from the panel remain visible, even when no screen represents them.'),note('Modelled tasks include an alternative task-unit ledger for three user profiles. Tasks without a model retain unknown frequency and duration. These estimates must not be summed with the composite timelines on the Profiles & timelines tab; they are a different decomposition of the same work.'),el('div',{class:'filters'},search('Search tasks and outcomes',v=>{query=v;draw();}),select('Task machine family',[['','All machine families'],...Array.from(new Set(tasks.flatMap(t=>t.machine_types||[]))).sort().map(x=>[x,x])],v=>{machine=v;draw();})),body);
     function draw(){
       const matches=tasks.filter(t=>(!machine||(t.machine_types||[]).includes(machine))&&(!query||`${t.title} ${t.description} ${(t.outcomes||[]).join(' ')}`.toLowerCase().includes(query)));
       body.replaceChildren(el('p',{class:'result-count',role:'status'},`${matches.length} of ${tasks.length} tasks match.`));
       for(const category of task_data.categories||[]){const group=matches.filter(t=>t.category_id===category.id);if(!group.length)continue;
-        body.append(el('section',{class:'category-block'},el('h3',{},category.title),...group.map(t=>el('details',{class:'task-row'},el('summary',{},el('span',{},t.title),el('span',{class:'basis'},t.basis || 'Basis unspecified')),el('p',{},t.description),el('dl',{class:'key-values'},el('dt',{},'Machines'),el('dd',{},(t.machine_types||[]).join(', ')),el('dt',{},'Phases'),el('dd',{},(t.phases||[]).join(', ')),el('dt',{},'Interaction'),el('dd',{},t.interaction_mode || 'Unspecified'),el('dt',{},'Safety significance'),el('dd',{},t.safety_critical?'Safety-critical task; assess with the machine manual':'No criticality claim recorded')),canonical_model(t),disclosure('Completion, prerequisites and evidence',t)))));
+        body.append(el('section',{class:'category-block'},el('h3',{},category.title),...group.map(t=>el('details',{class:'task-row'},el('summary',{},el('span',{},t.title),el('span',{class:'basis'},t.basis || 'Basis unspecified')),el('p',{},t.description),el('dl',{class:'key-values'},el('dt',{},'Machines'),el('dd',{},(t.machine_types||[]).join(', ')),el('dt',{},'Phases'),el('dd',{},task_phase_label(t)),el('dt',{},'Interaction'),el('dd',{},t.interaction_mode || 'Unspecified'),el('dt',{},'Safety significance'),el('dd',{},t.safety_critical?'Safety-critical task; assess with the machine manual':'No criticality claim recorded')),canonical_model(t),disclosure('Completion, prerequisites and evidence',t)))));
       }
     }draw();content.append(disclosure('Task taxonomy method and remaining gaps',{methodology:task_data.methodology,gaps:task_data.gaps}),disclosure('Manufacturer frequency anchors',task_data.documented_frequency_anchors||[]),disclosure('Manufacturer duration anchors',task_data.documented_duration_anchors||[]));
   }
@@ -253,11 +277,11 @@
       comparator_input.replaceChildren(...Array.from(comparators,([id,label])=>el('option',{value:id},label)));
       comparator_input.value=comparator;
       const selected=candidates.filter(s=>s.scope.comparator_id===comparator);
-      const machine_id=configurations.find(c=>c.configuration_id===configuration)?.machine_id;
-      const timelines=(model.timelines||[]).filter(t=>!t.source_model_id&&t.machine_id===machine_id&&(!profile||t.profile_id===profile)&&(phase==='steady-state'?t.phase!=='setup':t.phase===phase));
-      timeline_body.replaceChildren(title('Canonical task timelines','Exclusive task budgets used by this hypothetical model. Inventory order is an analytical task list, not a validated operating procedure. Ranges show low / reference / high assumptions; percentage shares use the coherent reference case only.'),note('Each percentage compares task owners within this phase and horizon. Occurrence share is not the proportion of jobs, sessions or people; several tasks can occur during one job. Active-work and interactive-attention shares have separate minute denominators. Setup is never mixed with monthly use. Missing or zero-total dimensions are not estimated.'),...timelines.map(t=>{
+      const selected_configuration=configurations.find(c=>c.configuration_id===configuration);
+      const timelines=select_hypothetical_timelines(model.timelines||[],selected_configuration,phase,profile);
+      timeline_body.replaceChildren(...(selected_configuration?.conditional_world_id?[note('This is one selected hypothetical workload world. Missing phase bindings remain unknown. A recurring-total score requires authored participation in every recurring phase; select Day-to-day, Debugging or Maintenance to inspect the available contributions.'),disclosure('Selected world conditions and assumptions',selected_configuration)]:[]),title(selected_configuration?.conditional_world_id?'Selected conditional-world task timelines':'Canonical task timelines','Exclusive task budgets used by this hypothetical model. Inventory order is an analytical task list, not a validated operating procedure. Ranges show low / reference / high assumptions; percentage shares use the coherent reference case only.'),note('Each percentage compares task owners within this phase and horizon. Occurrence share is not the proportion of jobs, sessions or people; several tasks can occur during one job. Active-work and interactive-attention shares have separate minute denominators. Setup is never mixed with monthly use. Missing or zero-total dimensions are not estimated.'),...timelines.map(t=>{
         const shares=relative_task_shares(t.actions.map(reference_task_metrics));
-        return el('details',{},el('summary',{},`${profile_labels.get(t.profile_id)||t.profile_id} · ${t.phase} · ${t.horizon_length} ${t.horizon_unit}`),table(['Task / boundary','Occurrences / horizon','Active minutes / occurrence','Interactive attention fraction','Reference occurrence share','Reference active-work share','Reference interactive-attention share'],t.actions.map((a,index)=>[el('div',{},(task_data.tasks||[]).find(task=>task.id===a.task_id)?.title||a.task_id,el('small',{},a.semantic_boundary||'')),range(a.frequency),range(a.active_minutes),range(a.panel_fraction),share_label(shares[index].occurrences),share_label(shares[index].active_minutes),share_label(shares[index].ui_minutes)])));
+        return el('details',{},el('summary',{},`${profile_labels.get(t.profile_id)||t.profile_id} · ${t.phase} · ${t.horizon_length} ${t.horizon_unit}`),table(['Task / boundary','Occurrences / horizon','Active minutes / occurrence','Interactive attention fraction','Reference occurrence share','Reference active-work share','Reference interactive-attention share'],t.actions.map((a,index)=>[el('div',{},(task_data.tasks||[]).find(task=>task.id===a.task_id)?.title||a.task_label||a.task_id||a.owner_id,el('small',{},a.semantic_boundary||''),a.owner_part_receipts?disclosure('Owner-part allocation and unresolved attention',a.owner_part_receipts):null),range(a.frequency),range(a.active_minutes),range(a.panel_fraction),share_label(shares[index].occurrences),share_label(shares[index].active_minutes),share_label(shares[index].ui_minutes)])));
       }));
       const rows=selected.flatMap(s=>s.results.map(result=>({result,scope:s.scope})) ).filter(({result:r})=>!query||`${r.interface_id} ${r.screen_id} ${screen_by_key.get(r.record_key)?.title||''}`.toLowerCase().includes(query));
       rows.sort((a,b)=>(b.result.score??-1)-(a.result.score??-1)||a.result.record_key.localeCompare(b.result.record_key));

@@ -1,0 +1,288 @@
+{
+  "schema": "smoothie.panel.remaining-purpose-batch.v1",
+  "date": "2026-10-19",
+  "selection": {
+    "source_order": "classification-review-coverage.json screen order",
+    "count": 5,
+    "exclusions": [
+      "published Fanuc 20-TA operator and mixed-purpose batches",
+      "four Siemens retained holds",
+      "Ruida findings",
+      "resolved records"
+    ]
+  },
+  "candidates": [
+    {
+      "interface_id": "cnc-fluidnc-or-grbl-pendant",
+      "screen_id": "about",
+      "current_type_id": "identity",
+      "active_reason": "The About title supplies no actual identity fields; the proposed identity purpose remains weakly evidenced.",
+      "source": {
+        "kind": "retained project source at recorded repository revision",
+        "title": "FluidDial AboutScene.cpp, repository main HEAD cc57bafa06 (2026-08-31T14:33:19Z)",
+        "path": "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/AboutScene.cpp",
+        "sha256": "995e41cd2c39a29922b75808db916af8fa8e06c2ab485c51947fa27ece4bfd33",
+        "locators": [
+          {
+            "lines": "51-57",
+            "observation": "Touch invokes realtime status report and, when idle, sends $G and $I."
+          },
+          {
+            "lines": "59-68",
+            "observation": "Encoder adjusts backlight brightness and persists the brightness preference."
+          },
+          {
+            "lines": "73-150",
+            "observation": "Draws firmware version from git_info, FNC baud, brightness, Wi-Fi mode/SSID/IP or disconnected state, and boot-log lines when disconnected; presents Sleep/Layout, Restart (Arduino), and Menu legends; also draws errors."
+          }
+        ]
+      },
+      "graph": {
+        "path": "docs/research/panel-research/data/cnc-fluidnc-or-grbl-pendant.json",
+        "sha256": "e1e237275063c4f83e00542b145e8163f5db3ce5e0c9eb13eaea214513805de0",
+        "screen_id": "about",
+        "reconstruction": "docs/research/panel-research/assets/cnc-fluidnc-or-grbl-pendant/recon-about.svg",
+        "reconstruction_sha256": "6a8d2967f0bdb645ee5f6170cec8872d5cba6a03377f4a692b6a7c7cc12b774e",
+        "note": "Reconstruction from source; not an official or runtime screenshot."
+      },
+      "assessment": "retain_mixed_uncertain; existing identity is supported only as a firmware-version facet. Existing status/diagnostics could fit connection, Wi-Fi and boot-log information; brightness preference and restart/menu actions are additional functions. No single type is supported as dominant.",
+      "not_established": [
+        "Physical controller or attached machine identity.",
+        "Installed build/options or actual runtime values.",
+        "Rendered or runtime acceptance."
+      ]
+    },
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "edit-mdi",
+      "current_type_id": "command-entry",
+      "active_reason": "The recorded EDIT / MDI entity merges distinct mode keys and screen purposes; the pictured MDI child alone does not classify the composite.",
+      "sources": [
+        {
+          "title": "Haas Mill Operator’s Manual NGC 96-8210 Revision N (Dec 2020)",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+          "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+          "locators": [
+            {
+              "pdf_page": 63,
+              "printed_page": 41,
+              "section": "T2.6/T2.7 and note",
+              "observation": "EDIT and LIST PROGRAM can act as display keys to editor/device manager without changing the running mode; EDIT tabbed menu exposes VPS."
+            },
+            {
+              "pdf_page": 73,
+              "printed_page": 51,
+              "section": "T2.17 Mode, Key Access, and Mode Display",
+              "observation": "MDI key enters EDIT: MDI; EDIT and LIST PROGRAM have separate key behaviors."
+            }
+          ]
+        },
+        {
+          "title": "Haas Mill Operator’s Manual NGC 96-8210 Revision T (Mar 2023)",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "sha256": "390223dc5558096a1c1af924bcf96a1228985814e0ab4ff98ae2156fa7ca9e6c",
+          "locators": [
+            {
+              "pdf_pages": [
+                201,
+                202
+              ],
+              "printed_pages": [
+                179,
+                180
+              ],
+              "section": "§5.2.1 Block Selection and §5.2.2 Manual Data Input (MDI), F5.2",
+              "observation": "Block editing operations are available in MDI and Program Editor. MDI commands can be executed with Cycle Start and saved as a numbered program; F5.2 is only a partial native MDI-pane figure."
+            }
+          ]
+        }
+      ],
+      "graph": {
+        "path": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+        "sha256": "c2abd283ce537bea74bf5c976b346b428206d355cd91971094cc647d7fd238f2",
+        "screen_id": "edit-mdi",
+        "image_path": "docs/research/panel-research/assets/cnc-haas-next-gen-control/fig-edit-mdi.png",
+        "image_sha256": "3e66fb6cecd302486695352757ca328495e3e7cb1cffb9a0964a9d4055c3eb1f",
+        "note": "Partial MDI input-pane figure, not the full EDIT composite."
+      },
+      "assessment": "retain_mixed_uncertain. Existing command-entry is supported for MDI, while program editing/VPS/background editing are separate documented functions; evidence does not establish a dominant purpose for this merged record or a justified new reusable type.",
+      "not_established": [
+        "Installed software equivalence to either manual edition.",
+        "Full native EDIT layout or graph/task participation.",
+        "That the MDI child image represents the whole merged record."
+      ]
+    },
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "offsets",
+      "current_type_id": "work-coordinate",
+      "active_reason": "Tool offsets and work coordinates are separate functional domains; primary task of the combined record is not established.",
+      "sources": [
+        {
+          "title": "Haas Mill Operator’s Manual NGC 96-8210 Revision N (Dec 2020)",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+          "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+          "locators": [
+            {
+              "pdf_page": 75,
+              "printed_page": 53,
+              "section": "T2.19 Offset Tables",
+              "observation": "OFFSET opens TOOL or WORK tabs; TOOL is tool numbers/length geometry, WORK is part-zero locations."
+            }
+          ]
+        },
+        {
+          "title": "Haas Mill Operator’s Manual NGC 96-8210 Revision T (Mar 2023)",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "sha256": "390223dc5558096a1c1af924bcf96a1228985814e0ab4ff98ae2156fa7ca9e6c",
+          "locators": [
+            {
+              "pdf_page": 187,
+              "printed_page": 165,
+              "section": "F4.40 Tool Offset Display",
+              "observation": "Distinct tool-offset table with tool, geometry and wear fields."
+            },
+            {
+              "pdf_page": 192,
+              "printed_page": 170,
+              "section": "F4.44 Work Offsets Display",
+              "observation": "Separate work-offset display with work-offset G-codes and coordinate values."
+            }
+          ]
+        }
+      ],
+      "graph": {
+        "path": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+        "sha256": "c2abd283ce537bea74bf5c976b346b428206d355cd91971094cc647d7fd238f2",
+        "screen_id": "offsets",
+        "image_path": "docs/research/panel-research/assets/cnc-haas-next-gen-control/fig-offsets.png",
+        "image_sha256": "14c87bb1b96eaf913f49a3ed572d44b5f747c06c0aa31d04195e37dfd8b48b30",
+        "note": "Retained crop shows TOOL tab only; manual has separate WORK figure."
+      },
+      "assessment": "retain_mixed_uncertain. Existing work-coordinate describes the WORK child but not the TOOL child. No source evidence supports choosing one child as the parent surface purpose or creating a new type.",
+      "not_established": [
+        "Which tab opens by default or is most used.",
+        "Installed machine/version equivalence.",
+        "Numerical demand or task allocation."
+      ]
+    },
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "alarms",
+      "current_type_id": "alarms",
+      "active_reason": "Manual purpose is alarms, history and definitions plus messages and key history; several distinct tabs are explicit, and their count does not establish dominance.",
+      "source": {
+        "title": "Haas Mill Operator’s Manual NGC 96-8210 Revision N (Dec 2020)",
+        "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+        "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+        "locators": [
+          {
+            "pdf_page": 63,
+            "printed_page": 41,
+            "section": "T2.6 Display Keys",
+            "observation": "ALARMS opens Alarm viewer and Message screens."
+          },
+          {
+            "pdf_pages": [
+              89,
+              90
+            ],
+            "printed_pages": [
+              67,
+              68
+            ],
+            "section": "Alarms and Messages Display; Add Messages; Alarm Notifications",
+            "observation": "Manual explicitly says the display is for alarm explanation, entire alarm history, alarm definitions, created messages and keystroke history; details five tabs (ACTIVE ALARM, MESSAGES, ALARM HISTORY, ALARM VIEWER, KEY HISTORY). Messages persist through power-off; notification setup is under SETTING."
+          }
+        ]
+      },
+      "graph": {
+        "path": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+        "sha256": "c2abd283ce537bea74bf5c976b346b428206d355cd91971094cc647d7fd238f2",
+        "screen_id": "alarms",
+        "image_path": "docs/research/panel-research/assets/cnc-haas-next-gen-control/recon-alarms.svg",
+        "image_sha256": "502bc25bbf2af4fbd1917d87e599f17d827073d54d05764f9cae0cf66a495774",
+        "note": "Reconstruction of documented labels only; layout not evidenced."
+      },
+      "assessment": "existing_type_supported_with_scope_caveat: “alarms” is directly supported as the access/display area, and the manual itself calls this Alarms and Messages Display. The evidence does not establish a default tab, relative frequency, or attention dominance; messages and key-history functions remain explicit facets. No new reusable type is needed.",
+      "not_established": [
+        "Native layout/default tab.",
+        "Installed software equivalence.",
+        "Tab encounter counts, frequency, duration or dominance."
+      ]
+    },
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "diagnostics",
+      "current_type_id": "diagnostics",
+      "active_reason": "The shared key routes to Features, Compensation, Diagnostics and Maintenance; source evidence also locates coolant gauge and I/O under Diagnostics. The retained native image is only a Maintenance > Touchscreen child, not the root.",
+      "source": {
+        "title": "Haas Mill Operator’s Manual NGC 96-8210 Revision N (Dec 2020)",
+        "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+        "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+        "locators": [
+          {
+            "pdf_page": 63,
+            "printed_page": 41,
+            "section": "T2.6 Display Keys",
+            "observation": "DIAGNOSTIC opens tabs Features, Compensation, Diagnostics and Maintenance."
+          },
+          {
+            "pdf_page": 88,
+            "printed_page": 66,
+            "section": "Coolant Display",
+            "observation": "Coolant gauge also appears in DIAGNOSTICS mode under GAUGES tab."
+          },
+          {
+            "pdf_page": 104,
+            "printed_page": 82,
+            "section": "§2.5.5 LCD Touchscreen; F2.43",
+            "observation": "Touchscreen calibration/test/default restoration lives under Maintenance > Touchscreen; the figure depicts that child only."
+          },
+          {
+            "pdf_page": 254,
+            "printed_page": 232,
+            "section": "§6.9.6 Probe Troubleshooting",
+            "observation": "Direct procedure instructs pressing [DIAGNOSTIC], selecting the Diagnostics tab, then the I/O tab to check probe values."
+          }
+        ]
+      },
+      "graph": {
+        "path": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+        "sha256": "c2abd283ce537bea74bf5c976b346b428206d355cd91971094cc647d7fd238f2",
+        "screen_id": "diagnostics",
+        "image_path": "docs/research/panel-research/assets/cnc-haas-next-gen-control/p104.png",
+        "image_sha256": "8c69bdf06cf4449271ce3b91bb167fa4e3509c90b14854d53badd222ba2b9b52",
+        "note": "Full page render whose figure is only touchscreen configuration under Maintenance."
+      },
+      "assessment": "retain_uncertain_with_existing_diagnostics_area_supported. The key and manual support a broad diagnostics area; evidence establishes it contains Features, Compensation, Diagnostics and Maintenance, plus gauge and I/O routes and a touchscreen maintenance child. No root screen or dominant task is established. Do not relabel the whole aggregate as maintenance from its child image.",
+      "not_established": [
+        "Root diagnostics screen layout or default tab.",
+        "Installed software equivalence, default tab, frequency/dominance or runtime behavior."
+      ]
+    }
+  ],
+  "method": "Checked page-bounded layout-preserving text extraction from locally retained manuals and exact cited source-code lines. Facts from sources are separated from type-fit inferences. No installed configuration, runtime or numerical-use claims.",
+  "parent_readback": {
+    "artifact_sha256": "e46b8542c19e5882024e6f9c8df4931d30febdb4981b3d051480ecfa7cdfd55d",
+    "all_source_graph_image_hashes_verified": true,
+    "source_lines_read": "AboutScene.cpp51–150",
+    "manual_pages_read": {
+      "haas-mill-ngc-2020.pdf": [
+        63,
+        75,
+        89,
+        104,
+        254
+      ],
+      "haas-mill-ngc-2023.pdf": [
+        187,
+        192,
+        201,
+        202
+      ]
+    },
+    "fluiddial_correction_needed": "Firmware version is explicitly drawn. The historical title-only/no-fields rationale is stale; current mixed-function uncertainty remains justified. Exact scoped supersession is under review.",
+    "haas_limits": "Alarms is a supported area type, but no default-tab or usage-dominance conclusion is made. No current review was cleared."
+  }
+}

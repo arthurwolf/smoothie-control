@@ -7,6 +7,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from hypothetical_panel_attention import apply_conditional_overlay, validate_conditional_registry
+
 ROLE_WEIGHTS = {'glance': 1, 'read': 2, 'edit': 4}
 
 
@@ -34,9 +36,9 @@ def validate_registry(folder: Path, model: dict) -> None:
             raise ValueError('Alias must refer directly to a canonical retained state')
         if r['role'] not in ROLE_WEIGHTS:
             raise ValueError('Unknown attention role')
-        if r.get('participation') == 'explicit_nonuse' and (r['task_ids'] or not r.get('explicit_nonuse_reason')):
+        if r.get('participation') == 'explicit_nonuse' and (r['task_ids'] or r.get('source_task_ids') or not r.get('explicit_nonuse_reason')):
             raise ValueError('Explicit nonuse requires empty tasks and authored reason')
-        if r['entity_status'] == 'assumed_state' and not r['task_ids'] and r.get('participation') != 'explicit_nonuse':
+        if r['entity_status'] == 'assumed_state' and not (r['task_ids'] or r.get('source_task_ids')) and r.get('participation') != 'explicit_nonuse':
             raise ValueError('Active state needs explicit task linkage')
         if r['relationship'] == 'caller-dependent surface' and not r.get('caller_state_ids'):
             raise ValueError('Caller-dependent state has no named caller')
@@ -51,6 +53,8 @@ def validate_registry(folder: Path, model: dict) -> None:
                 raise ValueError('Physical reference, hold or foreign state cannot participate')
             if c['configuration_id'] not in r['compatible_configuration_ids']:
                 raise ValueError('State is incompatible with configuration')
+    if any(r.get('source_task_ids') for r in records) or any(c.get('conditional_world_id') for c in model['configurations']):
+        validate_conditional_registry(folder, model)
     covered = {s for c in model['configurations'] for s in c['eligible_state_ids']}
     for r in records:
         if r['entity_status'] in {'assumed_state', 'alias'} and r['state_id'] not in covered:
@@ -61,6 +65,8 @@ def resolve_hypothetical_states(folder: Path) -> dict:
     registry = json.loads((folder / 'hypothetical-state-assumptions.json').read_text())
     worlds = json.loads((folder / 'hypothetical-configurations.json').read_text())
     model = {'records': registry['records'], 'configurations': worlds['configurations']}
+    if (folder / 'hypothetical-panel-attention.json').exists():
+        model = apply_conditional_overlay(folder, model)
     validate_registry(folder, model)
     counts = Counter(r['entity_status'] for r in model['records'])
     model['summary'] = {

@@ -1,0 +1,284 @@
+{
+  "schema": "ruida-task-adoption-review/v1",
+  "date": "2026-10-19",
+  "scope": "Read-only documentary review of two candidate task concepts. This artifact proposes records and integration targets; it does not adopt tasks, edit state mappings, alter numerical models, or establish hardware behavior.",
+  "verified_sources": [
+    {
+      "path": "docs/research/panel-research/sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+      "sha256": "583029e681321af43f59d229c33a711a333cc5d686f342a9f8bb97a8e9db1544",
+      "identity": "Retained RDC6445G/S Control System manual; 72 PDF pages; printed locators are recorded separately below.",
+      "version_limit": "The catalog identifies a vendor-listing V1.6 association as inferred. The prompt figure displays RDC-V15.01.00 and HMI-V10.00.00 strings; these are sample figure content, not evidence of installed firmware or applicability."
+    },
+    {
+      "path": "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json",
+      "sha256": "a18c4145ec6f45e83e32408024c2384593c0a6d4b3503ee9b0093bdf5a818769",
+      "identity": "Retained source graph, including the user-other and prompt-reset state records and their labels/conditions."
+    },
+    {
+      "path": "docs/research/panel-research/assets/laser-ruida-rdc6445g-panel/user-other.png",
+      "sha256": "d4d2284f2e715ee67b1f69951142db48f865b0e3eb3f51067f11c334e9e7a1ec",
+      "identity": "Retained crop of manual figure 8.5.1-11."
+    },
+    {
+      "path": "docs/research/panel-research/assets/laser-ruida-rdc6445g-panel/prompt-reset.png",
+      "sha256": "2ca79c301611fe8e882ef308f3209363ebb47400fc56252885e82fff9a6c8582",
+      "identity": "Retained crop of manual figure 8.10-1; includes the visual instruction to press Esc to cancel reset and the sample firmware strings."
+    },
+    {
+      "path": "docs/panel-task-research/tasks.json",
+      "sha256": "e7c20cd0fbe50142acf766f09ee74c83849d426f255e96e7808ba807b30a0e5f",
+      "identity": "Current task catalogue; 167 task records and 10 category records."
+    },
+    {
+      "path": "docs/panel-task-research/prusa-ruida-task-followup.json",
+      "sha256": "38c7a2d1c3cbbbe1431677fd9e4e637a374592735ff51d7569f9f6a1f459530c",
+      "identity": "Prior read-only follow-up containing the two candidates and the 13-state reconciliation."
+    }
+  ],
+  "candidate_reviews": [
+    {
+      "candidate_id": "configure-axis-backlash-compensation",
+      "verdict": "Distinct bounded configuration task candidate; appropriate for parent review, but the operator procedure and value-selection method remain undocumented.",
+      "source_observation": "The manual's Other user-parameters figure displays Backlash X and Backlash Y value fields in mm. The manual's prose explicitly calls these the X- and Y-axis backlash and says values are accurate to 1 µm. It provides no measurement, derivation, calibration, save, or verification procedure for these fields.",
+      "source_locator": {
+        "manual_path": "docs/research/panel-research/sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+        "manual_sha256": "583029e681321af43f59d229c33a711a333cc5d686f342a9f8bb97a8e9db1544",
+        "figure": "§8.5.1, Fig. 8.5.1-11, PDF p.45 / printed p.38; figure shows Other, S-dir Array, Backlash X/Y, mm, Read and Write.",
+        "prose": "§9.2(5), Other user parameters, PDF p.71 / printed p.64, lines in extracted text identify Backlash X and Backlash Y as axis backlash values accurate to 1 µm.",
+        "source_graph_path": "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json, screen user-other; image asset hash recorded above."
+      },
+      "distinctness_reason": "A bounded goal to review/set axis-backlash values differs from the existing calibrate-motion task, whose stated endpoint is verified positioning calibration using an appropriate reference. The manual supports value fields but does not support deriving, measuring, calibrating, or verifying them. Keep those exclusions explicit.",
+      "proposed_task_record": {
+        "id": "configure-axis-backlash-compensation",
+        "category_id": "configuration",
+        "title": "Configure documented X and Y backlash values",
+        "description": "Own only reviewing and editing the documented X-axis and Y-axis backlash value fields. Exclude measuring backlash, deriving correction values, motion-scale or squareness checks, calibration procedures, and physical verification. Task unit ends when: The intended documented X/Y backlash values have been reviewed or set.",
+        "machine_types": [
+          "laser"
+        ],
+        "phases": [],
+        "interaction_mode": "screen",
+        "prerequisites": [
+          "The documented controller feature is present and accessible; use an authorized machine-specific procedure for selecting or changing values."
+        ],
+        "outcomes": [
+          "The intended documented X/Y backlash values have been reviewed or set"
+        ],
+        "screen_type_hints": [
+          "machine-settings"
+        ],
+        "evidence": [
+          {
+            "interface_id": "laser-ruida-rdc6445g-panel",
+            "screen_id": "user-other",
+            "source_id": "S2",
+            "locator": "§8.5.1 Fig. 8.5.1-11, PDF p.45 / printed p.38; §9.2(5), PDF p.71 / printed p.64.",
+            "url": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf",
+            "local": "sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+            "relation": "Manual directly documents the X/Y backlash fields and their stated parameter purpose; task endpoint is limited to reviewing/setting values.",
+            "source_version": "RDC6445G/S manual; V1.6 catalogue mapping is inferred. Firmware/hardware applicability and native identity are unverified; figure firmware strings are not installed-device facts."
+          }
+        ],
+        "basis": "documented",
+        "safety_critical": true,
+        "frequency_basis": "Unknown; no observed task frequency, duration, opportunity rate, prevalence, dominance, or attention is available. No numerical estimate is proposed.",
+        "evidence_scope": "Candidate covers only the documented Ruida RDC6445G/S family and compatible feature. The parameter fields are source-supported; the method for choosing values and when they should be changed are unknown. A conservative safety-critical flag is proposed for review because the values concern axis backlash; this is not a finding about hazard level or safe values. No calibration, physical effect, successful write, or workload generalization is established.",
+        "related_screen_leads": []
+      },
+      "known_overlaps_and_exclusions": [
+        {
+          "task_id": "calibrate-motion",
+          "relationship": "Exclude from this candidate: it requires positioning calibration verified with a reference, which the Ruida manual does not establish for this state."
+        },
+        {
+          "task_id": "configure-array-processing-option",
+          "relationship": "Separate control on the same composite screen. Do not make a whole-screen flat association that implies array selection."
+        },
+        {
+          "task_id": "machine-limits",
+          "relationship": "Exclude inferred axis travel limits or maximum speeds; only backlash fields are documented here."
+        }
+      ],
+      "integration_caveat": "The source state user-other currently has a hypothetical array-processing task association. The flat state record cannot communicate that this proposed task applies only to X/Y backlash controls; any future adoption must either add control-level task scope or preserve the existing aggregate hold rather than silently assigning both tasks to the whole screen."
+    },
+    {
+      "candidate_id": "cancel-controller-reset",
+      "verdict": "Distinct conditional operator task candidate; appropriate for parent review. The manual documents an Esc cancellation instruction but does not specify the reset trigger or post-cancellation state.",
+      "source_observation": "The prompt reads “The system is resetting.” The prompt figure instructs the user to press Esc to cancel reset. §8.10 describes reset as an example of a system prompt and also discusses alarms. The same figure displays RDC-V15.01.00 and HMI-V10.00.00; those displayed strings are example UI content, not installed-firmware proof.",
+      "source_locator": {
+        "manual_path": "docs/research/panel-research/sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+        "manual_sha256": "583029e681321af43f59d229c33a711a333cc5d686f342a9f8bb97a8e9db1544",
+        "figure": "§8.10 Prompt and alarm information, Fig. 8.10-1, PDF p.62 / printed p.55; the visible prompt includes the Esc-to-cancel instruction.",
+        "source_graph_path": "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json, screen prompt-reset; image asset hash recorded above.",
+        "distinction": "Manual §8.7.1 axis-reset controls, PDF p.53 / printed p.46, are a separate function. Do not treat this transient prompt as selecting or executing an axis reset."
+      },
+      "distinctness_reason": "The existing cancel task terminates a production job. This prompt instead names cancellation of a controller reset. It has a distinct object and documented user action. It is not a generic alarm-reading task, job cancellation, machine homing, or confirmation that a reset completed.",
+      "proposed_task_record": {
+        "id": "cancel-controller-reset",
+        "category_id": "operation",
+        "title": "Cancel a pending controller reset",
+        "description": "Own only requesting cancellation of a controller reset while the documented reset prompt is active, using the instructed Esc key. Exclude production-job cancellation, axis-reference reset, restart initiation, alarm diagnosis, and any claim about the state after cancellation. Task unit ends when: The operator has issued the documented Esc cancellation request.",
+        "machine_types": [
+          "laser"
+        ],
+        "phases": [],
+        "interaction_mode": "screen",
+        "prerequisites": [
+          "The documented reset prompt is active and the operator's goal is to cancel that pending reset."
+        ],
+        "outcomes": [
+          "The documented Esc cancellation request has been issued; acceptance and resulting controller state remain unverified."
+        ],
+        "screen_type_hints": [
+          "status"
+        ],
+        "evidence": [
+          {
+            "interface_id": "laser-ruida-rdc6445g-panel",
+            "screen_id": "prompt-reset",
+            "source_id": "S2",
+            "locator": "§8.10 Prompt and alarm information, Fig. 8.10-1, PDF p.62 / printed p.55.",
+            "url": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf",
+            "local": "sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+            "relation": "The prompt figure documents the reset-pending context and instructs Esc cancellation. No trigger or resulting state is documented.",
+            "source_version": "RDC6445G/S manual; V1.6 catalogue mapping is inferred. Displayed RDC/HMI strings are figure examples, not installed-device facts."
+          }
+        ],
+        "basis": "documented",
+        "safety_critical": false,
+        "frequency_basis": "Unknown; no observed task frequency, duration, occurrence rate, prevalence, dominance, or attention is available. No numerical estimate is proposed.",
+        "evidence_scope": "Conditional on the documented reset prompt being active and a cancellation goal. The Esc action is documented, but trigger, cancellation acceptance, and post-action state are not. This is not the existing production-job cancel task, not the separate axis-reset screen, and not alarm diagnosis. No machine state transition, successful reset cancellation, firmware applicability, or workload generalization is established.",
+        "related_screen_leads": []
+      },
+      "known_overlaps_and_exclusions": [
+        {
+          "task_id": "cancel",
+          "relationship": "Exclude: existing task means terminating a production job, not cancelling a controller reset."
+        },
+        {
+          "task_id": "read-alarm",
+          "relationship": "Exclude: prompt is documented under prompt and alarm information, but the reset notice is identified as a prompt and cancellation is an action rather than alarm interpretation."
+        },
+        {
+          "screen_id": "axis-reset",
+          "relationship": "Exclude: the manual's axis reference-reset controls are separate from the transient system-reset prompt."
+        }
+      ],
+      "integration_caveat": "The prompt-reset source state is currently classified as type status and held with empty task_ids. A future conditional task association must not be treated as an unconditional route, an observed visit, an actual controller reset, or a change to the separate axis-reset workflow."
+    }
+  ],
+  "current_contract_observations": {
+    "tasks_json_schema": "Each task record has id, category_id, title, description, machine_types, phases, interaction_mode, prerequisites, outcomes, screen_type_hints, evidence, basis, safety_critical, frequency_basis, and evidence_scope; related_screen_leads is also present in the current record shape. The task record has no duration field and no control-scope field.",
+    "categories": [
+      "installation",
+      "configuration",
+      "preparation",
+      "positioning",
+      "programming",
+      "operation",
+      "completion",
+      "diagnosis",
+      "maintenance",
+      "administration"
+    ],
+    "existing_comparators": [
+      {
+        "task_id": "calibrate-motion",
+        "category_id": "maintenance",
+        "boundary": "Check motion scale/squareness/compensation; ends with positioning calibration verified using a reference."
+      },
+      {
+        "task_id": "configure-array-processing-option",
+        "category_id": "configuration",
+        "boundary": "Only review/select visible Array processing; does not imply array execution."
+      },
+      {
+        "task_id": "configure-post-job-return-position",
+        "category_id": "configuration",
+        "boundary": "Only Back Position policy; Docking point X/Y explicitly excluded and Return-position figure mapping unresolved."
+      },
+      {
+        "task_id": "cancel",
+        "category_id": "operation",
+        "boundary": "Terminate a production job."
+      },
+      {
+        "task_id": "read-alarm",
+        "category_id": "diagnosis",
+        "boundary": "Identify fault meaning and permitted next action from a current alarm/help."
+      }
+    ],
+    "type_contract": "Task records use screen_type_hints; they do not declare a screen type_id. The state catalogue separately types user-other as machine-settings and prompt-reset as status. Proposed hints follow those state classifications.",
+    "unknown_numeric_contract": "Task frequency_basis is prose only. Frequency and duration envelopes live in supplemental-model.json and configuration/owner decision data; this review adds no numeric profile. Empty phases are used in proposed records because the manual does not locate either goal in an established workflow phase. Confirm the consumer accepts an empty phase list before adoption, or resolve the phase through evidence rather than assuming one.",
+    "schema_limits": [
+      "No task-level representation for a control-scoped association to one component of a composite screen.",
+      "No machine-verifiable unknown frequency or duration field in task record schema.",
+      "No unknown or unresolved phase value; proposed empty arrays preserve lack of evidence but may need schema/validator review.",
+      "Safety-critical is Boolean; the backlash proposal uses a conservative provisional true flag, not a source-established hazard classification."
+    ]
+  },
+  "future_integration_inventory": [
+    {
+      "path": "docs/panel-task-research/tasks.json",
+      "action_if_adopted": "Add reviewed canonical task records; validate category_id, phase, task ID uniqueness and all task fields. Do not populate numerical assumptions here."
+    },
+    {
+      "path": "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json",
+      "action_if_adopted": "Use the exact source screen IDs and control labels as evidence. This graph source does not currently carry task_ids; do not change screen identity or firmware claims."
+    },
+    {
+      "path": "docs/panel-task-research/hypothetical-state-assumptions.json",
+      "action_if_adopted": "Review state eligibility and task_ids. For user-other, preserve control-level scope or retain the aggregate hold; for prompt-reset, any association is conditional on the reset prompt and cancellation goal. Do not turn either into evidence of visits."
+    },
+    {
+      "path": "docs/panel-task-research/hypothetical-owner-decisions.json",
+      "action_if_adopted": "Create separate semantic ownership/boundary rows only after deciding distinct-task inclusion and overlaps; do not inherit numeric episode counts or duration scales from adjacent tasks."
+    },
+    {
+      "path": "docs/panel-task-research/hypothetical-configurations.json and docs/panel-task-research/hypothetical-configurations/99fcbbe5c5d9ea15.js",
+      "action_if_adopted": "Determine whether separately justified conditional routes need these tasks. Existing Ruida axis-reset route is a different workflow; do not reuse its state transitions or assumptions for transient reset cancellation."
+    },
+    {
+      "path": "docs/panel-task-research/supplemental-model.json and docs/panel-task-research/model-amendments.json",
+      "action_if_adopted": "Add or revise task model rows only after a separate decision about phase, frequency, duration, eligible machines and routes. Current review intentionally leaves all numeric values unknown and does not propose profile rows."
+    },
+    {
+      "path": "docs/panel-task-research/mapping.json",
+      "action_if_adopted": "Check timeline/task links and screen-type corrections. Reset currently has a status-type correction; no timeline task route is evidenced by this review."
+    },
+    {
+      "path": "docs/panel-task-research/canonical-coverage.json, docs/panel-task-research/allocation-coverage.json, docs/panel-task-research/allocation-audit.json, docs/panel-task-research/scores.json, docs/panel-task-research/route-inventory.json, docs/panel-task-research/classification-review-coverage.json, docs/panel-task-research/catalog.json, docs/panel-task-research/source-catalog.json, docs/panel-task-research/data.js",
+      "action_if_adopted": "These are derived coverage, audit, scoring, catalog or bundled presentation products that currently reference the candidate states or task universe. Regenerate/review from authoritative inputs only after the task and route decisions; do not hand-edit a derived result or infer completion from a task definition."
+    },
+    {
+      "path": "docs/panel-task-research/ruida-axis-reset-menu-allocation-model.json",
+      "action_if_adopted": "Keep separate: it models selection/navigation to axis-reference-reset options, not the prompt-reset cancellation candidate. No route or numeric assumption transfers."
+    }
+  ],
+  "summary": {
+    "candidate_verdicts": {
+      "configure-axis-backlash-compensation": "Distinct bounded configuration-task candidate, separate from calibration verification; source documents fields but not value-selection procedure.",
+      "cancel-controller-reset": "Distinct conditional operator-task candidate, separate from production-job cancellation and axis-reference reset; Esc instruction is documented but trigger/result are unknown."
+    },
+    "remaining_evidence_gaps": [
+      "No observed usage, task frequency, duration, dominance, or attention.",
+      "No installed firmware or compatible hardware identity; figure version strings are examples only.",
+      "No resolved workflow phase for either candidate.",
+      "No route/action outcome or persisted write verification.",
+      "No control-level task association schema for composite user-other state."
+    ],
+    "artifact_scope": "Research proposal only. No project files, task catalogue, mappings, assumptions, numeric models, hardware, or runtime state were changed."
+  },
+  "parent_readback": {
+    "primary_manual_graph_images_tasks_hashes_match": true,
+    "derivative_snapshot_drift": [
+      {
+        "path": "docs/panel-task-research/prusa-ruida-task-followup.json",
+        "review_snapshot_sha256": "38c7a2d1c3cbbbe1431677fd9e4e637a374592735ff51d7569f9f6a1f459530c",
+        "current_sha256": "7787a38137bd5ee993242d8ea6cf1ddb0704fb4b18e8addbedea131154afb8f2",
+        "disposition": "Derivative follow-up gained parent primary-source readback; primary manual, graph, image and task hashes all match. Proposal remains unadopted."
+      }
+    ],
+    "adoption": "pending independent semantic and consumer-contract review; no task registry or numerical changes"
+  }
+}

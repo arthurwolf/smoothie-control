@@ -15,14 +15,20 @@ from hypothetical_owners import resolve_hypothetical_owners
 from hypothetical_states import resolve_hypothetical_states, ROLE_WEIGHTS
 from hypothetical_scoring import scope_raw, number
 from hypothetical_waterjet import compile_waterjet_source
+from hypothetical_panel_attention import (compile_conditional_context,
+    conditional_timelines, load_attention_spec,
+    load_brother_provider)
 
 INPUT_FILES = ('catalog.json', 'tasks.json', 'supplemental-model.json',
                'hypothetical-owner-decisions.json', 'hypothetical-phase-policy.json',
                'hypothetical-state-assumptions.json', 'hypothetical-configurations.json',
                'hypothetical-method.md', 'hypothetical_model.py',
-               'hypothetical_scoring.py', 'hypothetical_owners.py',
+               'hypothetical_scoring.py', 'hypothetical_owners.py', 'task_evidence.py',
                'hypothetical_states.py', 'phase_partition.py',
-               'hypothetical-waterjet.json', 'hypothetical_waterjet.py')
+               'hypothetical-waterjet.json', 'hypothetical_waterjet.py',
+               'hypothetical-panel-attention.json', 'hypothetical_panel_attention.py',
+               'hypothetical_panel_ledger.py', 'hypothetical_brother.py',
+               'usage-model.json')
 RECURRING = ('day-to-day', 'debugging', 'maintenance')
 PHASES = ('setup',) + RECURRING
 WEIGHTS = (.30, .65, .90)
@@ -171,7 +177,9 @@ def _records_for_world(records, config):
     compiled = []
     for row in records:
         held = row['entity_status'] not in ('assumed_state', 'alias', 'physical_reference')
-        disposition = ('unresolved' if held else
+        documentary_conditional_hold = (row.get('conditional_world_id') and
+                                        config['configuration_id'].endswith(':documentary-hold'))
+        disposition = ('unresolved' if held or documentary_conditional_hold else
                        'modelled' if row['state_id'] in modelled else
                        'not_applicable' if row['entity_status']=='physical_reference' or row['state_id'] not in eligible
                        else 'unresolved')
@@ -236,14 +244,28 @@ def _raw_context(config, profile, phase, records, index):
 
 def _steady_context(contexts):
     first = contexts[0]
+    conditional = bool(first['configuration'].get('conditional_world_id'))
+    case_ids = [case['case_id'] for case in first['cases']] if conditional else [case[0] for case in CASES]
+    compiled = first['compiled']
+    complete_keys = None
+    if conditional:
+        complete_keys = set.intersection(*(
+            {row['record_key'] for row in context['compiled'] if row['disposition']=='modelled'}
+            for context in contexts))
+        compiled = [({**row, 'disposition':'unresolved',
+                     'hold_reason':'No authored participation in every recurring phase; complete steady-state importance is unknown.'}
+                    if row['disposition']=='modelled' and row['record_key'] not in complete_keys else row)
+                    for row in first['compiled']]
     cases = []
-    for case_id, *_ in CASES:
+    for case_id in case_ids:
         demands = [next(c for c in context['cases'] if c['case_id']==case_id)['demand'] for context in contexts]
         keys = set().union(*(d.keys() for d in demands))
+        if conditional:
+            keys &= complete_keys
         cases.append(dict(case_id=case_id, demand={key: {
             field: _finite_sum((d.get(key, {}).get(field, 0) for d in demands), 'steady raw demand')
             for field in ('state_use_episodes', 'attention_minutes')} for key in sorted(keys)}))
-    return {**first, 'phase': 'steady-state', 'cases': cases}
+    return {**first, 'phase': 'steady-state', 'compiled':compiled, 'cases': cases}
 
 
 def _log(value):
@@ -259,12 +281,17 @@ def _project(context):
         records = [r for r in context['records'] if r['attention_owner_id']==owner]
         keys = {_key(r) for r in records}
         comparator = '|'.join((config['interface_id'], config['machine_id'], owner, phase))
+        if config.get('conditional_world_id'):
+            comparator += '|' + config['conditional_world_id']
         scope = dict(scope_id='|'.join((config['configuration_id'], profile, owner, phase)),
                      interface_id=config['interface_id'], configuration_id=config['configuration_id'],
                      machine_id=config['machine_id'], user_profile_id=profile, phase=phase,
                      attention_owner_id=owner, comparator_id=comparator,
                      horizon_unit='commissioning_episode' if phase=='setup' else 'day',
                      horizon_length=1 if phase=='setup' else 30)
+        if config.get('conditional_world_id'):
+            scope['conditional_world_id'] = config['conditional_world_id']
+            scope['source_model_id'] = config['source_model_id']
         scopes.append(dict(scope=scope, records=records, compiled=compiled,
                            case_results=[dict(case_id=c['case_id'], demand={k:v for k,v in c['demand'].items() if k in keys})
                                          for c in context['cases']]))
@@ -308,6 +335,10 @@ def _normalize(scopes):
                            state_id=record['state_id'], attention_owner_id=record['attention_owner_id'],
                            score=None, state_use_episodes=None, attention_minutes=None)
                 authored = item['compiled'][key]
+                if item['scope'].get('conditional_world_id'):
+                    row.update(conditional_world_id=item['scope']['conditional_world_id'],
+                               importance_scope='authored_task_contributions_only',
+                               complete_source_importance=None, empirical_importance=None)
                 if 'alias_of' in authored:
                     row.update(status='alias', alias_of=authored['alias_of'])
                 elif key not in reference:
@@ -337,6 +368,9 @@ def generate_hypothetical_model(folder):
     source_model = compile_waterjet_source(
         owners, json.loads((folder / 'hypothetical-waterjet.json').read_text()),
         CASES, _frequency)
+    conditional_configs = [c for c in states['configurations'] if c.get('conditional_world_id')]
+    conditional_spec = load_attention_spec(folder) if conditional_configs else None
+    brother_provider = load_brother_provider(folder, CASES) if conditional_configs else None
     profiles = sorted({r['profile_id'] for r in owners['episodes']})
     machines = {r['machine_id'] for r in owners['decisions']} | {r['machine_id'] for r in owners['episodes']}
     if not profiles or any(c['machine_id'] not in machines for c in states['configurations']):
@@ -344,19 +378,29 @@ def generate_hypothetical_model(folder):
     by_interface = defaultdict(list)
     for row in states['records']:
         by_interface[row['interface_id']].append(row)
-    projected, audits = [], []
+    projected, audits, conditional_timeline_rows = [], [], []
     for config in sorted(states['configurations'], key=lambda c:c['configuration_id']):
         records = sorted(by_interface[config['interface_id']], key=_key)
         for profile in profiles:
             recurring = []
             for phase in PHASES:
-                context, accounting = _raw_context(config, profile, phase, records, index)
+                if config.get('conditional_world_id'):
+                    context, accounting = compile_conditional_context(
+                        config, profile, phase, records, owners, source_model,
+                        brother_provider, conditional_spec, CASES)
+                else:
+                    context, accounting = _raw_context(config, profile, phase, records, index)
                 audits.extend(accounting)
                 projected.extend(_project(context))
                 if phase != 'setup':
                     recurring.append(context)
             steady = _steady_context(recurring)
             projected.extend(_project(steady))
+            if config.get('conditional_world_id'):
+                conditional_timeline_rows.extend(conditional_timelines(
+                    config, profile, [a for a in audits if a.get('configuration_id')==config['configuration_id']
+                                      and a.get('profile_id')==profile],
+                    source_model, brother_provider))
     scopes = _normalize(projected)
     counts = Counter(row['status'] for scope in scopes for row in scope['results'])
     timelines = defaultdict(list)
@@ -372,6 +416,7 @@ def generate_hypothetical_model(folder):
                           actions=[dict(sequence=i+1, **row) for i, row in enumerate(actions)])
                      for (machine, profile, phase), actions in sorted(timelines.items())]
     timeline_rows.extend(timeline for scenario in source_model['scenarios'] for timeline in scenario['timelines'])
+    timeline_rows.extend(conditional_timeline_rows)
     after = {name: hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in INPUT_FILES}
     if after != fingerprints:
         raise ValueError('Authored inputs changed during hypothetical generation')
@@ -392,9 +437,12 @@ def generate_hypothetical_model(folder):
                 score_policy=dict(reference_case='reference', selected_frequency_weight=.65,
                                   tested_frequency_weights=list(WEIGHTS), frequency_reference=1,
                                   attention_reference_minutes=1, denominator_scope='fixed comparator across all included profiles, configurations and named cases'),
+                conditional_case_definitions=([dict(case_id='optional-off', optional_participation=0),
+                                               dict(case_id='optional-on', optional_participation=1)]
+                                              if conditional_configs else []),
                 scopes=scopes, accounting_audit=audits,
                 assumptions=[
-                    'Canonical-only replacement ledger: never add composite or retained route totals.',
+                    'Each selected configuration uses one exclusive owner ledger; never add canonical, source replacement, composite or retained partial-route totals.',
                     'Reference uses existing owner interval midpoints, inherited exclusive durations and UI fractions.',
                     'Required task-linked component participation; component weight is maximum role weight 1/2/4 before view allocation.',
                     'Target views within a component are equal-probability selections, deduplicated by canonical state ID; a caller may also participate as a selected target view prerequisite.',
