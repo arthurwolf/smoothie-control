@@ -1,6 +1,186 @@
 # Changelog
 
 ## [Unreleased]
+
+- Corrected the panel-research waterjet workload notice to acknowledge its 17 documented WAZER states while keeping the absent workload-to-screen projection and unresolved attention explicit. Numerical assumptions and scores are unchanged.
+
+- Fixed the panel-research usage summary reporting 81 reconciled interfaces when its authoritative reconciliation list contains 83. Verification now checks unique identities, catalogue agreement and the reported count; workload assumptions and numerical result files are unchanged.
+
+- Added a versioned shared device-screen library for Wi-Fi setup and interface selection across eleven machine interfaces, with explicit geometry paths, manifest-pinned dependencies and normal Back navigation. SD staging stores six common files once for 66 references, rejects unsafe/colliding paths and publishes manifests after validated dependencies. Browser selection is transactional; aggregate admission has a separate two-minute budget while ordinary request deadlines remain unchanged. Shared Wi-Fi handles all sixteen native scan results. Final software checks pass: fourteen authoring/staging tests, 325 browser/core-reference tests, application/tool types, production build, eight browser scenarios / 654 checks, native activation/content decoding, 723 firmware sanitizer checks and target build / fifteen SDK QEMU tests. Representative captures were reviewed; browser switching measured 15.3–56.3 seconds on the shared test host. Physical behavior and SD deployment remain unverified; the legacy demo stays standalone.
+
+- Qualified NeoDen global configuration and corrected MillPlus feed/spindle/tool entry to process settings. Six mixed or physical-reference records remain explicitly held; physical controls remain excluded from screen demand. Functional uncertainties reduced to 97, with hypothetical workload values unchanged.
+
+- Separated Siemens thread-recut execution from the distinct, isolated final-infeed figure; preserved the execution image and documented incoming route. Five Siemens classifications resolved and four mixed Klipper states remain held. Qualified corpus: 2,102 records / 83 interfaces, 99 uncertainties; hypothetical workload values preserved, with execution type proxies deliberately corrected.
+
+- Added a source-qualified partial WAZER file-selection route across two documentary states and three user profiles. Illustrative assumptions allocate 10% of the existing composite parent budget and leave 90% unresolved; all machine families now have at least one partial route, without establishing complete individual importance or empirical timing.
+
+- Expanded WAZER documentary coverage to 17 states and 14 links, with 11 actual manual figures and six labelled text-only placeholders; added the figures to the research supplement without inventing usage times or complete importance.
+- Resolved seven printer classification uncertainties from pinned firmware source and the 2006 Dimension guide: six type corrections and one retained sample-build classification. Two variable Marlin surfaces remain uncertain; 104 functional uncertainties remain across 2,101 records. Numerical workload results remain exact.
+
+- Added a source-qualified partial Brother embroidery pattern-selection allocation across four states and three user profiles. Illustrative assumptions allocate 10% of the existing composite selection budget, preserve 90% unresolved and prohibit duplicate canonical allocation; complete screen scores remain unknown.
+
+- Fixed intact SD interface files being rejected as changed: FAT open-file metadata has no timestamp, so read verification now checks timestamps through path metadata while checking both file lengths.
+
+- Expanded the embroidery research supplement with seven labelled documentary images and native full-image dialogs; retained separate component-specific maintenance cadence evidence without changing workload assumptions.
+
+- Added seven primary-source Brother PR1000e embroidery states and sixteen documented transitions to panel-task research, retaining two mixed-function classification caveats, a text-only completion placeholder and unresolved individual importance.
+
+- Added the primary-source WAZER Maintenance menu to the main panel catalogue (2,078 records /82 interfaces), with documentary image and explicit unresolved attention. Existing numerical results preserved; no complete waterjet route claimed.
+
+- Fixed original round-panel startup exhaustion by using 12-row display DMA buffers, saving 34,560 bytes of internal RAM. Restored power, touch and onboard navigation after diagnosis; removed the temporary automatic recovery reset.
+
+- Added linked primary-source embroidery and waterjet supplements to the panel-task research document, retaining exact procedure conditions and explicit missing visual/usage evidence.
+
+- Added primary-source WAZER maintenance-menu supplement with the actual manual image, partial route and unresolved execution states; corrected tank-cleaning cadence to preserve after-each-cut and runtime-hour contexts.
+
+- Fixed QIDI Q2 research classification: three mixed utility selectors use navigation; two composite screens retain uncertainty, with exact vendor-image evidence. Updated Prusa allocation-method text to reflect its verified hold.
+- Added a primary UK workplace survey’s weekly printer-operation distribution to the research evidence, preserving its room/respondent denominator and rejecting conversion into operator-profile or panel-attention weights.
+- Corrected six Epilog setting return descriptions: STOP is documented for viewing without changing, while cancellation after edits and the return destination remain unverified. Preserved prior transitions in the source review; current allocations use none of these edges.
+- Corrected the Prusa SL1 documentary menu reconstruction to list all five Print settings as siblings; replaced unsupported threshold-page controls with an explicit unknown-destination placeholder and retained route uncertainty.
+- Added explicit source-route holds to research allocations: preserve authored parameters, suppress unsupported per-screen results, and retain unresolved parent attention instead of treating unknown behavior as nonuse.
+- Flagged the Prusa SL1 area-fill destination and its illustrative page allocation as pending source correction in the linked research method; the official article establishes sibling menu items, not a separate threshold page or return route.
+
+- Persisted diagnostic panel startup stages in a separate settings namespace because recovery reset clears the board's retained-memory marker. Existing settings and SD contents are preserved.
+- Added source-bounded task definitions for machine lighting and recorded consumable-inventory review. Usage frequency, duration, prevalence and generic applicability remain explicitly unknown, with no numerical demand assigned.
+- Documented exact primary-source limits for five Haas control aggregates; all remain functionally uncertain because child-tab functions do not establish parent purpose. Preserved earlier review history and numerical workload inputs.
+- Corrected four FANUC chapter selectors to navigation and three Prusa SL1 screen functions from retained primary evidence; supported one SL1 navigation classification. Five mixed or undocumented functions remain held, with source graphs and numerical workload data preserved.
+- Supported six Epilog Mini/Helix setting classifications from the retained manual; preserved native-screen, STOP-cancellation and return-route uncertainty separately. Numerical workload data is unchanged.
+- Supported three Mazak T32B functional classifications from retained manuals while keeping three destination-content holds and all six native screen identities unverified. Workload estimates remain unchanged.
+- Added three source-qualified screen types for machine lighting, configured live-video viewing and consumable inventory records, with eight dedicated screens reclassified. Two mixed-purpose screens remain held; historical decisions and numerical workload inputs are preserved, with no generic demand assigned to the new types.
+- Corrected four KlipperScreen functional types and supported two existing classifications against pinned primary code. Kept lighting control, camera viewing and spool inventory editing as visible taxonomy-fit uncertainties; preserved historical decisions and numerical demand.
+- Disclosed allocated and unresolved interface-time budgets and numeric state coverage beside each conditional research example; a top-five share no longer appears without its partial-coverage denominator. Numerical workload assumptions and screen scores are unchanged.
+- Clarified the operator denominator and overlapping workload-profile boundaries in the panel research prevalence audit; retained unknown population weights rather than importing company or respondent percentages.
+
+- Corrected four X1 Carbon screen types and supported three existing classifications from retained official sources; three mixed or provenance-sensitive records remain uncertain. Toolbox heatbed drying stays distinct from AMS 2 Pro drying.
+
+
+### Changed
+- Resolved twelve Bambu research classification uncertainties against retained official guides and thirteen original figures, including eight type corrections. Kept the mixed Control hub uncertain, A1 mini evidence separate, and Reset AMS screen identity unverified; task demand and workload assumptions are unchanged.
+- Made research attention-accounting audit accumulation deterministic across Python hash seeds; individual screen demand and scoring retain their existing calculations.
+- Retained official Prusa experimental-menu documentation and version-pinned loaded-filament source evidence, including conditional editing and vendor warnings. Added two control-specific research tasks and five qualified documentary relationships; both aggregate allocation holds remain. Corrected loaded-filament classification to configuration and distinguished preset/user/ad-hoc editing. The two source-specific numerical templates are withheld from generic-family demand; their336 decisions remain explicitly held with unknown applicability, rather than inapplicable or zero demand. Canonical source-scenario validation excludes held decisions from numerical owners. No machine operations were performed.
+- Panel task research adds three source-bounded Ruida setup tasks and conditional editor links; preserves unresolved return-policy correspondence and excludes unsupported docking-coordinate semantics. Qualified with 121 Python tests, 12 browser-script tests and offline/model verifiers; source correspondence, rendered acceptance and observed usage remain separate.
+
+
+- Restored four research screen-task associations against precise newly documented configuration tasks; retained conditional hypothetical allocation and unknown task links for unresolved functions.
+
+- Resolved two Ruida functional classification uncertainties from retained manual figure pixels, preserving separate unknown task, firmware, native-state and usage evidence.
+
+- Added five source-supported Prusa/Ruida configuration research tasks, preserving existing task definitions and separating policy/parameter setup from executed machine operations. Usage ranges remain hypothetical; unsupported screen associations remain unresolved.
+
+- Corrected Prusa/Ruida screen-task participation using source-specific action boundaries; unsupported associations remain unresolved with null importance rather than inherited numerical demand.
+
+- Resolved28 Prusa/Ruida functional classifications using retained primary sources, including12 type corrections; retained four explicit uncertainties and separate firmware, screen-identity and task-participation limits.
+
+- Added seven source-supported research task concepts with explicit hypothetical workload assumptions; replaced unsupported task links and held two unidentified screen functions outside numerical importance allocation.
+
+- Resolved21 source-backed research classifications, including11 type changes and a dedicated macro execution type; corrected13 existing-task participation records. Retained two unidentified functions and nine task-mapping gaps for further research.
+
+- Clarified the research completion audit: waterjet replacement-world accounting has independent conservation and timeline checks; empirical parameter validation and missing screen routes remain separate open requirements.
+
+- Added retained primary-source observations for ten further uncertain research records across seven controllers, distinguishing displayed programs, command entry, digitising, alarm history and device settings without claiming final classification.
+
+- Added primary-manual functional evidence and verified page references for13 uncertain HP/Mutoh plotter records, separating diagnostic readouts/test plots from historical statistics without claiming completed classification.
+
+- Removed unsupported off-machine CAM participation from 170 research program-editor states; workload time is preserved and zero-panel screen accounting is regression-tested.
+
+- Added primary-source 2021 printing-frequency distributions from Sculpteo and Admasys, with offline reports, explicit denominators and preserved rounding rather than reconstructed counts or workload-profile weights.
+
+- Fixed research classification and task allocation for Siemens Swivel Adjustment using its documented toolholder geometry adjustment function.
+
+- Fixed panel-research FluidDial macro task participation: retained source supports selection/execution, without inferred program authoring or CAM preparation.
+
+- Fixed panel-research Centroid Power Feed and Smoothing Setup functional classifications against the primary manual; reconciled explicit hypothetical task participation while keeping visual acceptance separate.
+
+- Added primary-manual follow-up for Centroid Power Feed and Smoothing Setup functional classifications, with exact page/version/hash provenance and explicit pending mapping/score propagation.
+
+- Show retained uncertain functional-classification reasons directly on affected research screen cards, separately from entity identity and image evidence.
+
+- Quantified the unresolved functional classifications in the panel-research completion audit rather than presenting classification trace coverage as semantic certainty.
+
+- Corrected the panel research summary of the university makerspace study to include its separate weekly-hours results, while distinguishing shared-space occupancy from machine and panel use.
+
+- Expanded panel workload research with primary laser-use logs, CNC work-sampling context and member-attendance definitions; keeps machine time, visits and operator prevalence separate.
+
+- Added phase-relative task occurrence, active-work and interactive-attention shares to the canonical and waterjet research timelines. Reference cases and selected source cases retain separate denominators; child components, commissioning and monthly use are not combined. Missing and zero-total dimensions remain unestimated.
+
+- Qualified five generic WAZER task assumptions against the retained manufacturer manual: stock fastening and moving the cut origin have limited functional support; coordinate readout, probing and manual command entry remain unresolved rather than inferred from jogging or a physical height spacer. Numerical assumptions remain separate.
+
+- Added a separate hypothetical WAZER usage model with four source-specific task roots and four existing-owner components, explicit replacement budgets and twelve phase timelines. Source cadences remain distinct from assumed usage; waterjet screen routes and importance remain unknown.
+
+- Added source-based WAZER waterjet task review to the panel research: eight documented functions, six pending process-specific task/subtask ownership decisions, manufacturer runtime/cut cadence and exact printed/PDF page references. Numerical demand is unchanged.
+
+- Reconciled the panel research completion audit with the separate canonical-only model: all17 historical task/phase gaps have authored analytical treatment across477 action rows. Controller-procedure validation remains separate.
+
+- Added the published four-category weekly-use distribution from a Malaysian 3D-printing survey to the panel research, with an offline licensed source, fieldwork dates and explicit sample/denominator limits. Figure categories remain distinct from hypothetical workload profiles.
+
+- Added primary-source screening for workload-profile prevalence to the panel research atlas. Vendor-survey respondents, community poll choices, manufacturing establishments and occupational employment are distinguished from operator workload shares; no unsupported population weights are inferred.
+
+- Added a separate hypothetical individual-state research model covering all2,077 retained identities in101 configurations:58,140 scoped results,54,480 numeric results and168 canonical task timelines. Offline configuration chunks load on demand; fixed comparators, alias deduplication and14,847 combined-surface budget audits passed structural/numerical qualification. Empirical behavior, profile prevalence and rendered acceptance remain unverified.
+
+- Fixed hypothetical research accounting to reject nonfinite horizons, accumulated totals and missing participation declarations, and avoid numerical overflow during normalization. Explicit nonuse remains distinct from missing mapping.
+
+- Corrected15 hypothetical task assignments after reviewing24 startup-related states and14 suspicious monitoring assignments. Three passive boot displays now retain explicit scenario nonuse rather than inheriting recurring monitoring demand; caller-dependent dialogs share attention with their prerequisite caller.
+
+- Added an offline phase-demand sensitivity explorer for15 tasks, preserving monthly budgets across alternative phase splits and keeping commissioning counts separate or unknown. No preferred split or complete screen score is inferred.
+
+- Added validated, conserved monthly phase-share arithmetic with a shared machine-profile resolver. Phase shares remain analytical alternatives; commissioning and route integration stay separate.
+
+- Fixed canonical panel-task route allocation to apply machine-specific demand overrides consistently with the coverage audit, without mutating source assumptions. This corrects two printer completion-review parent attention estimates by40%; the other193 canonical models are unchanged.
+
+- Corrected eight further panel-research classifications from retained primary sources: program metadata, geometric preview, reusable numeric entry and manual turning parameter surfaces. Unresolved custom/mixed-purpose panels remain explicit.
+
+- Added four conditional LinuxCNC foam-cutter access models with explicit software mode, source-version and machine-state limits; embroidery and waterjet screen routes remain unsupported by the retained graph corpus.
+
+- Fixed the panel-research classification of KlipperScreen macro invocation: pinned source executes existing commands with optional arguments; it does not edit stored macro definitions.
+
+- Added nine further reviewed partial panel-task routes for machining fields and printer diagnostics, cancellation, jogging and commissioning. Exact source/build conditions remain explicit; five unsupported machining proposals stay deferred and complete importance remains unresolved.
+
+- Fixed panel-usage task ownership: reconciled seven phase mismatches, separated emergency response from safety review and production reporting from configuration backups, and distinguished explicitly zero-panel work from missing screen routes without changing numerical profile assumptions.
+
+- Fixed panel-research attribution boundaries: static hardware references remain documented but are excluded from screen demand, and external-device forms cannot inherit pendant attention. Route coverage preserves raw source links separately from operational validity; expanded setup routes remain pending qualification.
+
+- Added a maintained serial button-navigation capture tool with tap, hold, chord and cancellation screenshots, explicit provenance and cleanup reporting. It records runtime information before/after gestures, requires normal application mode and rejects regressing uptime. Source only; current physical-panel recovery and visual acceptance remain pending.
+
+- Fixed panel-research commissioning assumptions: eleven optional configuration tasks now declare zero-or-one setup episodes independently of monthly cadence; input validation rejects missing or malformed effective counts before output writes. Retained source-image findings distinguish physical-control diagrams from actual display contents without claiming rendered acceptance.
+
+- Fixed the SD recovery screen falsely reporting an unavailable card when mounted storage has missing interface data or fonts. Added retained startup and allocation breadcrumbs, visible USB startup stages, and platform stack reports to diagnose the physical panel's black-screen boot.
+
+- Added a separate non-additive canonical-task allocation pilot for program editing, manual commands and guided cycles, using existing supplemental assumptions; rejected invalid ledger, module and commissioning-unit combinations.
+
+- Extended the panel research registry with 305 independently reviewed partial routes: 922 qualified models cover 1,260 unique states across 81 interfaces. Deferred two unsupported offset-monitoring routes and kept complete importance unresolved.
+
+- Added retained individual semantic decisions for the remaining 367 panel research states, including 34 classification corrections and 21 explicit uncertainties. Added reproducible classification-review coverage accounting; semantic review does not establish visual acceptance.
+
+- Fixed panel-research citation generation for manuals whose original URL is unknown; retained printed-source identity without inventing a hyperlink.
+
+- Added conservative shared-screen encounter bounds within each modeled action, preserving alternative configurations and unresolved overlap instead of summing visits; complete screen importance remains unverified.
+
+- Added requirement-level panel research accounting and 88 source-reviewed Epilog/Siemens/Prusa route models: 311 partial models cover 581 unique states across eighteen interfaces; complete screen scores and rendered acceptance remain open.
+
+- Extended partial panel allocations to MillPlus, Roland cutter and Mutoh service interfaces: 223 models touch 431 unique states across fourteen interfaces. Added all-action coverage accounting (116 of 322 logical actions have partial routes), visible primary route citations and explicit remaining gaps.
+
+- Expanded panel research allocations to router, pen/inkjet plotters and conditional touchscreen-printer workflows: 158 partial models now touch 269 unique states across eleven interfaces. Added visible parent-action attention reservations; complete scores remain unresolved.
+
+- Extended partial panel-task allocations to lathe, plasma and resin interfaces: 88 workflow models cover 158 unique states across seven interfaces, with explicit operation alternatives and 342 route/profile budgets. Reconciled service-counter inspection against the existing composite maintenance task.
+
+- Added nine-case sensitivity ranges to each partial panel-task index, explicitly separating finite analytical cases from confidence limits and keeping route-choice assumptions visible.
+
+- Expanded the panel research to 46 explicit partial workflows across four phases, covering 71 unique states with 147 conserved route/profile budgets. Added cross-model parent-attention checks and retained three deferred proposals; complete importance remains unresolved.
+
+- Added a reproducible individual-state allocation coverage audit to the panel research atlas: 14 unique states have partial routes, 2,063 lack individual allocation, and all complete scores remain unresolved.
+- Added partial milling datum-access, laser layer-editing and pick-and-place mark-alignment allocations to the panel study, with four workflow models, 54 partial state records and 15 conserved configuration/profile budgets. Complete importance and visual acceptance remain unresolved.
+- Added the panel study’s first explicit task-to-state allocation: separate Smoothieware GLCD temperature-controller routes, re-entry encounter counts, conserved partial attention budgets and openly assumed partial demand indices. Complete screen scores remain unresolved.
+- Added a reproducible documented-route inventory to the panel study: all 81 graphs and 2,077 states are indexed, with conditional and missing paths exposed separately from unknown task visits and screen importance.
+- Fixed 133 more panel research classifications after reviewing overview, motion, help, preview and reporting groups; added a deduplicated per-state review trace distinguishing individual decisions from batch-only records.
+- Fixed 213 panel research classifications after reviewing 788 configuration, process, diagnostic, material and calibration entries; retained unsupported and composite judgements as uncertain.
+- Clarified manufacturer maintenance cadence in the panel study with verified Prusa i3, Haas mill and Trotec source locators; daily inspection and conditional cleaning remain distinct from analytical workload estimates.
+- Fixed 16 further panel research input-screen classifications, distinguishing program editing, execution, stored-program management, geometry calculation and access locking.
+- Clarified evidence for every panel usage timeline action: workflow, frequency, active duration and panel fraction remain analytical assumptions; manufacturer maintenance anchors are not silently applied to other models.
+- Fixed 128 panel research classifications after independent review of 517 program, file, job, recovery and navigation entries; retained uncertain classifications and regenerated demand estimates.
+- Fixed28 panel research classifications across connection, backup, heat, completion and care groups; firmware-update completion no longer contributes completed-job demand.
+- Fixed42 panel research classifications after reviewing all119 identity, display and confirmation group members; regenerated demand estimates.
+- Fixed31 further panel research classifications after reviewing all98 firmware, alarm and placement-component group members; regenerated functional demand estimates.
+- Fixed panel research module eligibility: printing-only Snapmaker screens no longer inherit laser workload demand; nozzle controls are classified as heating.
 - Fixed panel usage research to distinguish functional-type demand from unresolved individual screen scores, expose unresolved attention budgets, and retain unsupported elapsed durations as unknown.
 - Added screenshot galleries to the manual page of every library component: 720 pictures (3 to 6 per component) rendered by the real web renderer with different settings, themes, panel shapes, states and neighbouring components, each shown beside the YAML it was made from. Shots are authored in `docs/ui-manual/shots/<kind>.yaml`, validated by `docs/ui-manual/tools/shots/check.ts` and rendered remotely by `docs/ui-manual/tools/shots/run.sh` (see its README).
 - Added the `multiselect` input component: a select whose popup lists up to 12 options with a tick box each, so several can be chosen at once. The field shows a count ("3 selected") or chips, `max_selected` stops further ticking, and Clear and Done keys sit under the list. The ticks are one integer bit mask in a state key (first option = 1, second = 2, ...), so `initial`, a controlled `value`, `readonly`, `invalid`, `disabled`, `tone`, `spacing`, `placement` and the `change`, `open` and `close` events work like the `select`. It is a data-only recipe over the existing primitives, with theme blocks in all four built-in themes.

@@ -283,6 +283,7 @@ void Application::diagnostic(const ScError &error, const char *operation) {
     ESP_LOGW("sc_platform", "%s: %s", operation, error.code.c_str());
 }
 Status Application::initialize() try {
+    debug_stage("application_initialize");
     if (!incoming_.ready())
         return {"resource_limit", "Application fixed mailbox allocation"};
     scheduler_task_ = xTaskGetCurrentTaskHandle();
@@ -296,6 +297,7 @@ Status Application::initialize() try {
     } else if (!configuration.ok)
         diagnostic(configuration.error, "host_configuration");
     inputs_.calibration(configuration_.touch);
+    debug_stage("workers_start");
     auto s = storage_worker_.start("sc_storage", 32768, 3);
     if (!s.ok())
         return s;
@@ -319,6 +321,7 @@ Status Application::initialize() try {
         [this](std::function<void()> job) {
             return network_worker_.submit(std::make_shared<Operation>(operation_id(key()), now_ms() + 60000), std::move(job));
         });
+    debug_stage("board_initialize");
     s = board_.initialize(
 #if CONFIG_SC_PROFILE_CONFIRMED
         true
@@ -333,22 +336,19 @@ Status Application::initialize() try {
         ESP_LOGW("sc_board", "%s", s.message.c_str());
     }
     if (hardware_ready_) {
+        debug_stage("display_initialize");
         auto display = renderer_.initialize(CONFIG_SC_DISPLAY_LINES);
         if (!display.ok()) {
             diagnostic(canonical(display), "display");
             hardware_ready_ = false;
         }
-        // TEMPORARY boot bisect (remove after the vanishing-board fault is found): power, touch, onboard navigation skipped.
-        constexpr bool kBisectSkipPowerTouchNav = true;
-        if (!kBisectSkipPowerTouchNav) {
         auto power = power_.initialize(configuration_.power);
         if (!power.ok())
             diagnostic(canonical(power), "power");
         auto touch = inputs_.initialize_touch();
         if (!touch.ok())
             diagnostic(canonical(touch), "touch");
-        }
-        if(!kBisectSkipPowerTouchNav && board_.profile().navigation_button>=0) {
+        if(board_.profile().navigation_button>=0) {
             const auto navigation=inputs_.initialize_onboard_navigation();
             if(!navigation.ok())diagnostic(canonical(navigation),"onboard_navigation");
         }
@@ -368,13 +368,19 @@ Status Application::initialize() try {
                 diagnostic(canonical(status), "joystick");
         }
         audio_.preferences(configuration_.sound_enabled, configuration_.sound_volume);
+        debug_stage("sd_mount");
         auto mounted = store_.mount();
         if (!mounted.ok())
             diagnostic(canonical(mounted), "sd_mount");
     }
 #if CONFIG_SC_USB_COMPOSITE
+    debug_stage("usb_storage_initialize");
+    if(hardware_ready_){renderer_.recovery("Preparing USB storage.",{});renderer_.tick();}
     if(hardware_ready_){const auto mounted=usb_storage_initialize(store_);if(!mounted.ok())diagnostic(canonical(mounted),"usb_storage");}
+    debug_stage("usb_storage_ready");
+    if(hardware_ready_){renderer_.recovery("Starting USB connection.",{});renderer_.tick();}
 #endif
+    debug_stage("debug_start");
     debug_start(board_.profile().width,board_.profile().height,[this](InputEvent input){
         if(stopping_||debug_maintenance_mode())return false;
         if(power_.input(input))return true;
@@ -387,6 +393,7 @@ Status Application::initialize() try {
         if(stopping_||debug_maintenance_mode())return false;
         return inputs_.inject_button(name,pressed,now_ms());
     });
+    debug_stage("debug_ready");
     auto boot_status = firmware_.boot_state();
     if (!boot_status.ok())
         diagnostic(canonical(boot_status), "firmware_boot_state");
@@ -445,6 +452,7 @@ Status Application::initialize() try {
     base_theme_ = runtime_config.theme;
     active_theme_id_ = base_theme_.id;
     active_viewport_ = runtime_config.viewport;
+    debug_stage("runtime_create");
     auto core = create_runtime(runtime_config);
     if (!core.ok)
         return {core.error.code, core.error.message};
@@ -462,6 +470,7 @@ Status Application::initialize() try {
     // Host-owned read-only discovery; downloaded hints never extend mutation grants.
     if (machine_config.profile.firmware_generation != MachineProfile::Generation::unknown)
         machine_config.profile.capabilities["query.machine_config"] = true;
+    debug_stage("machine_create");
     auto machine = create_machine_service(machine_config);
     if (!machine.ok) {
         diagnostic(machine.error, "configured_machine_rejected");
@@ -499,6 +508,7 @@ Status Application::initialize() try {
         {"machine.output", configuration_.allow_machine && configuration_.allow_mutations},
         {"machine.job", configuration_.allow_machine && configuration_.allow_mutations},
         {"machine.console", configuration_.allow_machine && configuration_.allow_console}};
+    debug_stage("plugins_create");
     auto plugins = create_plugin_service(plugin_config);
     if (!plugins.ok)
         return {plugins.error.code, plugins.error.message};
@@ -528,12 +538,14 @@ Status Application::initialize() try {
     for (const auto &capability : runtime_config.capabilities)
         if (capability.second)
             package_config.available_capabilities.push_back(capability.first);
+    debug_stage("packages_create");
     auto packages = create_package_coordinator(package_config);
     if (!packages.ok)
         return {packages.error.code, packages.error.message};
     packages_ = std::move(packages.value);
     if (const auto background = start_background_content(package_config); !background.ok())
         diagnostic(sc_error(background.code, background.message), "background_content");
+    debug_stage("services_ready");
     services_ready_ = true;
     std::string ssid, password;
     Bytes station;
@@ -560,6 +572,7 @@ Status Application::initialize() try {
                            });
     if(debug_maintenance_mode())renderer_.recovery("USB storage maintenance. Eject host drives before leaving maintenance.",{});
     else begin_recovery();
+    debug_stage("application_ready");
     return s;
 } catch (const std::bad_alloc &) {
     AllocationBoundary::failed();
@@ -770,7 +783,10 @@ void Application::dispatch(Event value) {
                     recovery_readable_ = e.status.ok() || e.status.code == "content_selection_missing";
                     if (!e.status.ok()) {
                         diagnostic(canonical(e.status), "content_recovery");
-                        recovery_shell(std::string("SD card not available.\nInsert an SD card holding the Smoothie Control data folders (interfaces/ and data/) and retry.\n")+kSdDataDocumentationUrl);
+                        const bool missing_content=e.status.code=="content_selection_missing";
+                        recovery_shell(std::string(missing_content
+                            ? "SD card is mounted, but interface data or required fonts are missing or invalid.\n"
+                            : "SD content recovery failed.\n")+e.status.message+"\n"+kSdDataDocumentationUrl);
                         return;
                     }
                     recovery_candidates_ = std::move(e.records);
@@ -1606,7 +1622,10 @@ Status Application::select_interface_owned(RequestKey request,const std::string&
         std::vector<std::string> paths;
         if(manifest.ok){
             if(manifest.value.package_id!=(family=="demo"?std::string("smoothie-control.demo.fdm"):"smoothie-control.interface."+revision.substr(10)))status={"interface_identity_mismatch","SD package does not match selected interface family"};
-            if(status.ok())status=store_.index(revision,4097,paths);
+            if(status.ok()){
+                std::vector<FileInfo> declared;for(const auto& file:manifest.value.files)declared.push_back({file.path,file.sha256,file.byte_length,{}});
+                status=store_.index(revision,4097,paths,declared);
+            }
             if(status.ok()){
                 std::set<std::string> expected{"package.yaml"};for(const auto& file:manifest.value.files)expected.insert(file.path);
                 if(std::set<std::string>(paths.begin(),paths.end())!=expected)status={"content_inventory_mismatch","Selected SD interface has missing or unlisted files"};
@@ -1653,7 +1672,10 @@ void Application::begin_recovery() {
                     if(store_.read(revision,"package.yaml",262144,manifest,op.get()).ok())folders.push_back(Selection{0,revision,sha256_hex(manifest.data(),manifest.size())});
                 }
                 records.insert(records.end(),folders.begin(),folders.end());
-                if(status.code=="content_selection_missing"&&!records.empty())status={};
+                if(status.code=="content_selection_missing"){
+                    if(!records.empty())status={};
+                    else status.message="No valid selection records or readable interfaces/<name>/package.yaml files.";
+                }
             }
             enqueue(RecoveryListReady{status, std::move(records)});
         }))
@@ -1680,8 +1702,14 @@ void Application::recover_next() {
             if (status.ok() && sha256_hex(manifest.data(), manifest.size()) != record.manifest_digest)
                 status = {"manifest_digest_mismatch", "Recovery selection differs from manifest"};
             std::vector<std::string> paths;
-            if (status.ok())
-                status = store_.index(record.revision, 4097, paths);
+            if (status.ok()) {
+                auto inventory=decode_manifest(manifest,Limits{});
+                if(!inventory.ok)status={inventory.error.code,inventory.error.message};
+                else {
+                    std::vector<FileInfo> declared;for(const auto& file:inventory.value.files)declared.push_back({file.path,file.sha256,file.byte_length,{}});
+                    status=store_.index(record.revision,4097,paths,declared);
+                }
+            }
             ESP_LOGI("sc_content","Recovery inventory: %u files; storage stack minimum %u bytes",static_cast<unsigned>(paths.size()),static_cast<unsigned>(uxTaskGetStackHighWaterMark(nullptr)));
             auto decoded =
                 status.ok() ? decode_manifest(manifest, Limits{}) : Result<PackageManifest>::failure(canonical(status));

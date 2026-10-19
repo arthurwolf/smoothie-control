@@ -1,0 +1,123 @@
+schema_version: "0.1"
+id: "shared-interfaces"
+title: "Choose interface"
+root:
+  kind: "container"
+  id: "shared_root"
+  layout:
+    direction: "column"
+    width:
+      percent: 100
+    height:
+      percent: 100
+    padding: 6
+    gap: 6
+  style:
+    background: "background"
+  children:
+    -
+      kind: "text"
+      id: "shared_title"
+      text: "Interfaces"
+      layout:
+        height: 28
+        shrink: 0
+      style:
+        foreground: "foreground"
+        text_role: "section"
+    -
+      kind: "container"
+      id: "shared_interfaces"
+      children:
+        -
+          kind: "button"
+          id: "shared_interface_0"
+          text: "Interface"
+          bindings:
+            text: "(screen.interface_page ?? 0) == 0 ? \"demo\" : ((screen.interface_page ?? 0) == 1 ? \"cnc\" : ((screen.interface_page ?? 0) == 2 ? \"lathe\" : (\"prusa\")))"
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "(screen.interface_page ?? 0) == 0 ? \"demo\" : ((screen.interface_page ?? 0) == 1 ? \"cnc\" : ((screen.interface_page ?? 0) == 2 ? \"lathe\" : (\"prusa\")))"
+        -
+          kind: "button"
+          id: "shared_interface_1"
+          text: "Interface"
+          bindings:
+            text: "(screen.interface_page ?? 0) == 0 ? \"universal\" : ((screen.interface_page ?? 0) == 1 ? \"laser\" : ((screen.interface_page ?? 0) == 2 ? \"marlin\" : (\"universal-small\")))"
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "(screen.interface_page ?? 0) == 0 ? \"universal\" : ((screen.interface_page ?? 0) == 1 ? \"laser\" : ((screen.interface_page ?? 0) == 2 ? \"marlin\" : (\"universal-small\")))"
+        -
+          kind: "button"
+          id: "shared_interface_2"
+          text: "Interface"
+          bindings:
+            text: "(screen.interface_page ?? 0) == 0 ? \"printer\" : ((screen.interface_page ?? 0) == 1 ? \"plotter\" : ((screen.interface_page ?? 0) == 2 ? \"smoothie-glcd\" : (\"universal-large\")))"
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "(screen.interface_page ?? 0) == 0 ? \"printer\" : ((screen.interface_page ?? 0) == 1 ? \"plotter\" : ((screen.interface_page ?? 0) == 2 ? \"smoothie-glcd\" : (\"universal-large\")))"
+        -
+          kind: "button"
+          id: "shared_interface_more"
+          text: "More interfaces"
+          layout:
+            height: 32
+            shrink: 0
+          events:
+            activate:
+              -
+                kind: "set_state"
+                scope: "screen"
+                key: "interface_page"
+                value:
+                  expr: "mod((screen.interface_page ?? 0) + 1, 4)"
+      layout:
+        direction: "column"
+        grow: 1
+        overflow: "scroll"
+        gap: 4
+    -
+      kind: "button"
+      id: "shared_back"
+      text: "Back"
+      layout:
+        height: 28
+        shrink: 0
+      style:
+        background: "raised"
+        foreground: "foreground"
+        text_role: "button"
+      events:
+        activate:
+          -
+            kind: "back"

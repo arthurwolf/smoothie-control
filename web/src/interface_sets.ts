@@ -1,4 +1,7 @@
 import { file_list_source, DEFAULT_PACKAGE_LIMITS } from '@smoothie-control/browser-platform';
+import {decode_manifest} from '@smoothie-control/core';
+import {DEFAULT_LIMITS} from '@smoothie-control/contracts';
+import {resolve_interface_asset} from './interface_assets';
 
 /** Built-in packages remain the same authored files used on SD cards. */
 export const INTERFACE_SETS = [
@@ -20,6 +23,7 @@ export type InterfaceSetId = typeof INTERFACE_SETS[number]['id'];
 // Admission still receives the original bytes and verifies the package manifest.
 // Even small files stay external; otherwise their data URLs still load eagerly.
 const asset_urls=import.meta.glob<string>('../../examples/interface-sets/*/**/*.{yaml,svg,txt,png,jpg,jpeg,webp}',{eager:true,query:'?url&no-inline',import:'default'});
+const shared_asset_urls=import.meta.glob<string>('../../examples/shared-screens/**/*.{yaml,svg,txt,png,jpg,jpeg,webp}',{eager:true,query:'?url&no-inline',import:'default'});
 
 /** Resolve only a known local family; package admission still checks every manifest hash. */
 export async function interface_set_source(id:InterfaceSetId):Promise<ReturnType<typeof file_list_source>>{
@@ -27,13 +31,26 @@ export async function interface_set_source(id:InterfaceSetId):Promise<ReturnType
  const prefix=`../../examples/interface-sets/${id}/`;
  const files:File[]=[];
  try{
-  const entries=Object.entries(asset_urls).filter(([path])=>path.startsWith(prefix));
+  const manifest_url=asset_urls[prefix+'package.yaml'];
+  if(!manifest_url)return {ok:false,error:{code:'interface_missing',message:'The selected interface manifest is missing.',retryable:false}};
+  const manifest_response=await fetch(manifest_url);
+  if(!manifest_response.ok)throw new Error(`Interface manifest unavailable (${manifest_response.status})`);
+  const manifest_bytes=new Uint8Array(await manifest_response.arrayBuffer());
+  const manifest=decode_manifest(manifest_bytes,DEFAULT_LIMITS);
+  if(!manifest.ok)return manifest;
+  if(manifest.value.package_id!==`smoothie-control.interface.${id}`)return {ok:false,error:{code:'interface_identity_mismatch',message:'Interface manifest identity does not match the selected family.',retryable:false}};
+  files.push(new File([manifest_bytes],'package.yaml'));
+  const entries=manifest.value.files.map(member=>{
+   const resolved=resolve_interface_asset({family:id,path:member.path,local:asset_urls,shared:shared_asset_urls});
+   if(!resolved.ok)throw new Error(resolved.error.message);
+   return [member.path,resolved.value] as const;
+  });
   // Bound downloads so large packages do not monopolize the browser connection.
   for(let offset=0;offset<entries.length;offset+=8){
    const batch=await Promise.all(entries.slice(offset,offset+8).map(async([path,url])=>{
     const response=await fetch(url);
-    if(!response.ok)throw new Error(`Interface asset unavailable (${response.status}): ${path.slice(prefix.length)}`);
-    return new File([await response.blob()],path.slice(prefix.length));
+    if(!response.ok)throw new Error(`Interface asset unavailable (${response.status}): ${path}`);
+    return new File([await response.blob()],path);
    }));
    files.push(...batch);
   }

@@ -1,3 +1,5 @@
+import { INTERFACE_SETS, interface_set_source } from './interface_sets';
+import { printer_demo_source } from './demo_package';
 import { create_browser_application, directory_source, type DirectoryHandle, type PackageSource, BrowserDatabase, PackageRepository, DEFAULT_PACKAGE_LIMITS, capability_inventory, type BrowserApplication, type BrowserTransportEnvironment, type SerialFacade } from '@smoothie-control/browser-platform';
 import { COMPONENT_REGISTRY, DEFAULT_LIMITS, type Limits, type Result, type ThemeTokens } from '@smoothie-control/contracts';
 import { decode_theme } from '@smoothie-control/core';
@@ -21,6 +23,12 @@ export function make_application():Result<BrowserApplication>{
  return create_browser_application({window,document,now_ms,crypto:window.crypto,environment,database,repository,registry:COMPONENT_REGISTRY,limits:BROWSER_LIMITS,package_limits:DEFAULT_PACKAGE_LIMITS,
   transport_limits:{max_receive_bytes:65536,max_write_bytes:4096,max_queue_depth:32,connect_timeout_ms:15000,read_timeout_ms:15000,write_timeout_ms:15000,max_receive_work_per_turn:16384},
   plugin_config:{limits:{max_module_bytes:524288,max_memory_pages:32,max_stack_bytes:32768,max_guest_calls:8,max_event_bytes:16384,max_queue_depth:32,max_handles:64,max_asset_bytes:1024,max_scene_nodes:256,execution_timeout_ms:1000},capability_policy:{scene:true,navigation:true,dialogs:true,state:true,sound:true,assets:true,'machine.observe':true,'machine.connection':false,'machine.movement':true,'machine.homing':true,'machine.output':true,'machine.job':true,'machine.console':true},engine_options:{allow_untrusted:true,hard_interrupt_available:true}},
+  interface_source:async family=>{
+   if(family==='demo')return printer_demo_source();
+   const known=INTERFACE_SETS.find(item=>item.id===family);
+   if(!known)return {ok:false,error:{code:'unknown_interface',message:'Choose a listed interface family.',retryable:false}};
+   return interface_set_source(known.id);
+  },
   plugin_worker_url:new URL('../../packages/plugins/src/browser/worker_entry.ts',import.meta.url),
   // Static URL in Worker construction lets Vite discover and bundle the package-owned engine.
   worker_factory:()=>new Worker(new URL('../../packages/plugins/src/browser/worker_entry.ts',import.meta.url),{type:'module',name:'smoothie-plugin'}),

@@ -6,11 +6,19 @@ avoid quoting ambiguity while retaining hand-readable, individually editable scr
 Regeneration replaces only the generated files named by this authoring source.
 """
 from pathlib import Path
-import json, hashlib, shutil
+import json, hashlib, shutil, importlib.util
 from design_system import enhance_family, decorate_root, home_versions, adaptive_compact_home
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent.parent
+shared_spec = importlib.util.spec_from_file_location('shared_device_screens', PROJECT/'examples/shared-screens/author.py')
+shared_author = importlib.util.module_from_spec(shared_spec)
+shared_spec.loader.exec_module(shared_author)
+SHARED_FILES = shared_author.build_library(PROJECT)
+for shared_path, shared_bytes in SHARED_FILES.items():
+ shared_target = PROJECT/'examples/shared-screens'/shared_path.removeprefix('shared/')
+ shared_target.parent.mkdir(parents=True,exist_ok=True)
+ shared_target.write_bytes(shared_bytes)
 FAMILIES = [
  ('universal','Universal','tiles','material-dark'),
  ('printer','3D printer','tiles','material-dark'),
@@ -263,9 +271,14 @@ def author_family(family,title,structure,theme_name):
  menu('extensions','Extended Smoothie controls',[('Status','status',None),('Jobs','jobs',None),('All preparation','prepare',None),('Motion / offsets','motion',None),('Installed peripherals','peripherals',None),('Tune','tune',None),('Settings','settings',None),('Stop','stop',None)])
  helpers={name:globals()[name] for name in ['node','text','nav','button','req','note','meter','row','input_field','state_button']}
  enhance_family(family,title,pages,titles,parents,helpers)
+ pages['settings'].insert(0,nav('Choose interface','shared/device-v1/responsive/interfaces'))
+ pages['settings'].insert(0,nav('Wi-Fi setup','shared/device-v1/responsive/wifi'))
  pages['settings'].insert(0,nav('Machine health','health-center'))
  output=ROOT/family;output.mkdir(parents=True,exist_ok=True)
  files=[]
+ for shared_path,shared_bytes in sorted(SHARED_FILES.items()):
+  media='image/png' if shared_path.endswith('.png') else 'text/plain' if shared_path.endswith('.txt') else 'application/yaml'
+  files.append({'path':shared_path,'byte_length':len(shared_bytes),'sha256':hashlib.sha256(shared_bytes).hexdigest(),'media_type':media})
  def write_file(name,data,media='application/yaml'):
   raw=data.encode() if isinstance(data,str) else data
   (output/name).parent.mkdir(parents=True,exist_ok=True);(output/name).write_bytes(raw)

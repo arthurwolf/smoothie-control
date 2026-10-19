@@ -1,5 +1,6 @@
 #pragma once
 #include "sdkconfig.h"
+#include "sc_platform/boot_trace.hpp"
 #include "smoothie_control/contracts.hpp"
 #include <functional>
 #include <string>
@@ -28,7 +29,7 @@ struct DebugSpan {const char* name;int64_t at=esp_timer_get_time();explicit Debu
 #else
 inline void debug_start(unsigned,unsigned,std::function<bool(InputEvent)>,std::function<bool(const std::string&,bool,bool)> = {}){ }
 inline void debug_stop(){}
-inline void debug_stage(const char*){}
+inline void debug_stage(const char* name){boot_trace_stage(name);}
 inline uint64_t debug_input_request_id(){return 0;}
 inline void debug_poll(){}
 inline bool debug_maintenance_mode(){return false;}

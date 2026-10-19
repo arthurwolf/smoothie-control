@@ -10,13 +10,23 @@ bool document(const FileRecord& file){return file.media_type.find("yaml")!=std::
 // node count; each complete decoded screen is released after its inspection.
 struct ScreenReference {enum class Kind{navigation,asset,plugin};Kind kind;std::string target;};
 struct ScreenReferences {std::optional<ContentPath> theme;std::vector<ScreenReference> ordered;};
+// Decoded drawing trees are bounded by the content depth/group/repeat limits.
+// Admission visits static children even when a repeat count is currently zero.
+void collect_draw_references(const JsonValue& value,std::vector<ScreenReference>& references){
+ if(auto items=array(value))for(const auto& item:*items)if(auto definition=object(item)){
+  const auto kind=string(field(*definition,"kind"));
+  if(kind=="image")references.push_back({ScreenReference::Kind::asset,string(field(*definition,"asset"))});
+  else if(kind=="group"){if(const auto* children=field(*definition,"draw"))collect_draw_references(*children,references);}
+  else if(kind=="repeat"){if(const auto* children=field(*definition,"items"))collect_draw_references(*children,references);}
+ }
+}
 /** Collects every cross-file reference of one screen through the shared walker (navigation_graph.hpp). */
 ScreenReferences summarize(const ScreenDefinition& screen){
  ScreenReferences result;result.theme=screen.theme;
  ScreenVisitor visitor;
  visitor.on_node=[&](const NodeDefinition& node){
   if(node.asset)result.ordered.push_back({ScreenReference::Kind::asset,*node.asset});
-  if(node.draw)if(auto items=array(*node.draw))for(const auto& item:*items)if(auto o=object(item))if(string(field(*o,"kind"))=="image")result.ordered.push_back({ScreenReference::Kind::asset,string(field(*o,"asset"))});
+  if(node.draw)collect_draw_references(*node.draw,result.ordered);
  };
  visitor.on_action=[&](const Action& action){
   if(action.kind==Action::Kind::navigate)result.ordered.push_back({ScreenReference::Kind::navigation,action.target});

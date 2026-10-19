@@ -1,6 +1,6 @@
 # Selectable machine interfaces
 
-Eleven authored, self-contained YAML packages sit alongside the existing `demos/3d-printer` default. They use the same screen interpreter, typed machine requests and host authorization. **Source-only delivery: no compilation, tests, validator, render, browser run or hardware run was performed for these packages.**
+Eleven authored YAML packages with a shared device-screen library sit alongside the existing `demos/3d-printer` default. They use the same screen interpreter, typed machine requests and host authorization. **Acceptance is tracked separately:** shared device-screen authoring, SD staging and interpreted printer/CNC navigation have focused tests; this is not visual or hardware acceptance of all authored screens.
 
 | Package directory | Screens | Navigation |
 |---|---:|---|
@@ -16,7 +16,7 @@ Eleven authored, self-contained YAML packages sit alongside the existing `demos/
 | `universal-small` | 169 | Single-column focus navigation with explicit Back and micro-height variants |
 | `universal-large` | 169 | Wide task workspace with sidebar; responsive machine-specific homes |
 
-Total: **1,867 screen files**. Each family includes the common operating pages so an operator does not lose connection, detection, diagnostics or work-coordinate features when changing navigation style. Family roots and legacy trees are authored separately; shared task pages intentionally retain common semantics. The packages are not vendor firmware, pixel reproductions, or claims of vendor feature parity.
+Total: **1,867 machine-specific screen files**, plus three shared device screens stored once. Each family includes the common operating pages so an operator does not lose connection, detection, diagnostics or work-coordinate features when changing navigation style. Family roots and legacy trees are authored separately; shared task pages intentionally retain common semantics. The packages are not vendor firmware, pixel reproductions, or claims of vendor feature parity.
 
 The redesign adds grouped live observations, labelled static machine schematics, preparation and recovery routes, focused fine/coarse motion, numeric override/output editors, coordinate/tool selection and process-specific running monitors. Screen count describes authored coverage, not proven visual quality.
 
@@ -24,9 +24,9 @@ Universal pages select machine-specific roots through `variants[].when`. Incomin
 
 ## Loading a package
 
-`catalogue.json` is the browser/authoring catalogue. Each `package.yaml` uses `package_id: smoothie-control.interface.<family>`, `entry_screen: home.yaml`, a local `theme.yaml`, and an explicit SHA-256/byte-length inventory. Every referenced asset is local; the bundled icon set is Tabler with its license. No research manuals or vendor screenshots are shipped inside content packages.
+`catalogue.json` is the browser/authoring catalogue. Each `package.yaml` uses `package_id: smoothie-control.interface.<family>`, `entry_screen: home.yaml`, a local `theme.yaml`, and an explicit SHA-256/byte-length inventory. Every referenced asset is bundled locally; common device screens use explicit `shared/device-v1/responsive/` paths declared in each manifest. The bundled icon set is Tabler with its license. No research manuals or vendor screenshots are shipped inside content packages.
 
-The browser family selector loads the matching directory. For the ESP32 revision selector, place the **contents** of one family directory under `/sdcard/revisions/interface-<family>/` (the selected revision must contain `package.yaml` and its listed files). Selection is handled by the host's normal package validation/publication route. This README does not claim that source authoring has established successful activation.
+The browser family selector loads the matching directory plus its exact declared shared dependencies. Use `firmware/tools/build_sd_content.py` to stage the card: family files go under `interfaces/<family>/`, and common files go once under card-root `shared/`. Copying a family directory alone omits required dependencies. Selection uses the host's normal package validation/publication route. See [shared screen libraries](../../docs/shared-screen-libraries.md) for paths, versioning, geometry and standalone-package boundaries. Device activation remains a separate acceptance step.
 
 ## Machine discovery contract
 
@@ -67,6 +67,6 @@ The source corpus is mostly partial and includes explicitly inferred transitions
 
 ## Authoring
 
-`python3 examples/interface-sets/generate.py` writes only the authored packages, manifests, catalogue and research index. It does not compile, validate, test, start a server, connect to a machine or execute downloaded code. Edit `generate.py` to change common content or family structure, then regenerate; editing generated YAML directly is supported by the format but regeneration replaces those generated files. The manifest hashes are calculated from the exact bytes written, not an acceptance result.
+`python3 examples/interface-sets/generate.py` writes the authored packages, shared device library, manifests, catalogue and research index. It does not compile, validate, test, start a server, connect to a machine or execute downloaded code. Edit `generate.py` to change common content or family structure, then regenerate; editing generated YAML directly is supported by the format but regeneration replaces those generated files. The manifest hashes are calculated from the exact bytes written, not an acceptance result.
 
 Forward links push onto the interpreter navigation stack; the Back control and physical Back return through that stack. There is no fake Home reset on deeper screens. Crosslinks share the existing bounded navigation-depth limit; use Back to return rather than repeatedly opening the same task.

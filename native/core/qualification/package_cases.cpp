@@ -18,6 +18,16 @@ struct Driver {
 };
 }
 int run_package_cases(const std::string& root){std::size_t passed=0,failed=0;auto test=[&](const char* name,const std::function<void()>& body){try{body();++passed;}catch(const std::exception& error){++failed;std::cerr<<"FAIL native activation "<<name<<": "<<error.what()<<"\n";}};
+ for(const std::string nesting:{"group","repeat"})test(("nested shared image admission through "+nesting).c_str(),[&]{
+  Driver driver(root);
+  const std::string image=R"({"kind":"image","x":0,"y":0,"width":10,"height":10,"asset":"shared/device-v1/responsive/icon.png"})";
+  const std::string drawing=nesting=="group"?"{\"kind\":\"group\",\"draw\":[{\"kind\":\"repeat\",\"count\":0,\"items\":["+image+"]}]}":"{\"kind\":\"repeat\",\"count\":1,\"items\":[{\"kind\":\"group\",\"draw\":["+image+"]}]}";
+  driver.document=encode("{\"schema_version\":\"0.1\",\"id\":\"home\",\"root\":{\"kind\":\"canvas\",\"id\":\"drawing\",\"draw\":["+drawing+"]}}");
+  driver.file.path="home.yaml";driver.file.byte_length=driver.document.size();driver.file.sha256=sha256(driver.document);
+  driver.manifest=encode("{\"schema_version\":\"0.1\",\"package_id\":\"nested.shared\",\"package_version\":\"1\",\"entry_screen\":\"home.yaml\",\"files\":[{\"path\":\"home.yaml\",\"byte_length\":"+std::to_string(driver.file.byte_length)+",\"sha256\":\""+driver.file.sha256+"\",\"media_type\":\"application/yaml\"}]}");
+  driver.begin("nested");auto effects=driver.send(driver.inspected());auto terminal=find<ActivationCompleted>(effects);
+  check(terminal&&!terminal->result.ok&&terminal->result.error.code=="missing_file"&&terminal->result.error.path=="shared/device-v1/responsive/icon.png","Nested unlisted shared image accepted");
+ });
  test("publication completes only after durable reply",[&]{Driver driver(root);auto effects=driver.begin("r1");check(find<InspectFile>(effects),"No inspection");effects=driver.send(driver.inspected());check(find<Publish>(effects)&&!find<ActivationCompleted>(effects),"Readiness prematurely completed");effects=driver.send(PublicationResult{driver.key,Result<void>::success()});auto terminal=find<ActivationCompleted>(effects);check(terminal&&terminal->result.ok&&terminal->result.value.revision=="r1","No durable completion");});
  test("failed replacement retains active revision",[&]{Driver driver(root);driver.begin("r1");driver.send(driver.inspected());driver.send(PublicationResult{driver.key,Result<void>::success()});driver.key.request_id=2;driver.begin("r2");driver.send(driver.inspected());driver.send(PublicationResult{driver.key,Result<void>::failure(sc_error("fixture_storage","Publication failed"))});driver.key.request_id=3;driver.begin("r3");auto effects=driver.send(driver.inspected());auto publish=find<Publish>(effects);check(publish&&publish->plan.previous_revision==std::optional<std::string>("r1"),"Replacement failure lost prior active revision");});
  test("changed document bytes fail integrity",[&]{Driver driver(root);driver.begin("r1");auto event=driver.inspected();event.document_bytes->at(0)^=1;auto effects=driver.send(event);auto terminal=find<ActivationCompleted>(effects);check(terminal&&!terminal->result.ok&&terminal->result.error.code=="integrity_mismatch","Changed document accepted");});

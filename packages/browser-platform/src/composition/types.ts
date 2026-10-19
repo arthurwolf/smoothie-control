@@ -12,6 +12,8 @@ import type { CapabilityInventory } from '../platform/capability_inventory';
 export interface BrowserApplicationConfig {
  /** Component registry used to expand library components in every decoded screen and package; defaults to the generated COMPONENT_REGISTRY. */
  readonly registry?:ComponentRegistry;
+ /** Resolve a named interface through the embedding app; no machine authorization is implied. */
+ readonly interface_source?:(family:string)=>Promise<Result<PackageSource>>;
  readonly window:Window;readonly document:Document;readonly now_ms:()=>number;readonly crypto:Crypto;readonly environment:BrowserTransportEnvironment;
  readonly database:BrowserDatabase;readonly repository:PackageRepository;readonly limits:Limits;readonly package_limits:PackageReadLimits;readonly transport_limits:TransportLimits;
  readonly plugin_config:PluginConfig;readonly plugin_worker_url:URL;readonly worker_factory?:BrowserEngineOptions['worker_factory'];

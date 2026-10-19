@@ -63,3 +63,18 @@ describe("package reference validation walks nested actions", () => {
     expect(result.ok).toBe(true);
   });
 });
+
+describe('nested drawing dependency admission', () => {
+ for (const nested of [
+  {kind:'group',draw:[{kind:'repeat',count:0,items:[{kind:'image',x:0,y:0,width:10,height:10,asset:'shared/device-v1/responsive/icon.png'}]}]},
+  {kind:'repeat',count:1,items:[{kind:'group',draw:[{kind:'image',x:0,y:0,width:10,height:10,asset:'shared/device-v1/responsive/icon.png'}]}]},
+ ]) {
+  it(`requires declared shared images through ${nested.kind}, even when not currently drawn`, () => {
+   const document:JsonValue={schema_version:'0.1',id:'home',root:{kind:'canvas',id:'drawing',draw:[nested]}};
+   const home=required(decode_screen_value(document,DEFAULT_LIMITS,'home.yaml'));
+   const check=(paths:readonly string[])=>validate_package_references({manifest:manifest_listing(paths),screens:new Map([['home.yaml',home]]),themes:new Map(),limits:DEFAULT_LIMITS});
+   expect(check(['home.yaml'])).toMatchObject({ok:false,error:{code:'missing_file',path:'shared/device-v1/responsive/icon.png'}});
+   expect(check(['home.yaml','shared/device-v1/responsive/icon.png']).ok).toBe(true);
+  });
+ }
+});

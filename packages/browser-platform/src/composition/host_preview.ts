@@ -1,4 +1,4 @@
-import type { HostRoot, JsonValue } from '@smoothie-control/contracts';
+import type { HostRoot, JsonValue, Result } from '@smoothie-control/contracts';
 
 /**
  * PREVIEW-ONLY host services for the three host-owned roots (`settings`, `network`, `live`).
@@ -35,6 +35,8 @@ export interface HostPreviewPorts {
  readonly fetch?: (url: string, init: {signal: AbortSignal}) => Promise<{ok: boolean; json: () => Promise<unknown>}>;
  readonly set_timeout: (callback: () => void, delay_ms: number) => unknown;
  readonly clear_timeout: (handle: unknown) => void;
+ /** Admit a host command without persisting it as a setting. */
+ readonly select_interface?: (family: string) => Result<void>;
  readonly changed?: () => void;
 }
 
@@ -133,6 +135,12 @@ export class HostPreview {
  /** The `setting_write` host effect: validate, persist, apply side effects, answer with the authoritative root. */
  write_setting(key: string, value: JsonValue): void {
   if (this.disposed) return;
+  if (key === 'interface.select') {
+   const result = typeof value === 'string' && value.length > 0 ? this.ports.select_interface?.(value) : undefined;
+   const message = result ? result.ok ? undefined : result.error.message : 'Interface selection is unavailable or invalid';
+   this.ports.emit('settings', this.settings_root(), message ? [{key, message}] : undefined);
+   return;
+  }
   if (key === 'network.scan') {this.scan(value);return;}
   const checked = validate(key, value);
   if (!checked.ok) {

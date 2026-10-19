@@ -40,7 +40,12 @@ config SC_PACKAGE_BYTES
 config SC_DISPLAY_LINES
     int "Partial RGB565 buffer lines (two DMA buffers)"
     range 8 60
+    default 12 if SC_BOARD_WS_ORIGINAL_TOUCH
     default 36
+    help
+        The original round panel shares scarce internal DMA RAM with composite
+        USB and worker stacks. Twelve rows keep both buffers below 9 KiB each;
+        larger strips can exhaust contiguous internal RAM during startup.
 config SC_USB_COMPOSITE
     bool "Composite USB debug console and SD/default-content storage"
     depends on IDF_TARGET_ESP32S3 && !ESP_CONSOLE_USB_SERIAL_JTAG && !ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG && !ESP_CONSOLE_USB_CDC

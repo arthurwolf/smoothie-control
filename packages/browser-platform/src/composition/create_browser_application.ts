@@ -32,6 +32,7 @@ import { AudioService } from '../platform/audio_service';
 import { DialogService } from '../platform/dialog_service';
 import { bind_visibility } from '../platform/visibility_service';
 import { DeadlineScheduler } from '../platform/deadline_scheduler';
+interface InterfaceSelectionLookup {start_timer?:number;lookup_timer?:number;}
 /** Construct services without loading content, prompting permission or opening a machine. */
 export function create_browser_application(config:BrowserApplicationConfig):Result<BrowserApplication>{
  const construction_cleanup:(()=>void)[]=[];
@@ -44,7 +45,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   let pump:EventPump|undefined;let router:EffectRouter|undefined;let renderer:SceneRenderer|undefined;let last_frame:RenderFrame|undefined;let machine:MachineService|undefined;let machine_snapshot:MachineSnapshot|undefined;
   let recovery_promise:Promise<Result<void>>|undefined;const profile_jobs=new Set<Promise<unknown>>();
   let phase:HostSnapshot['phase']='idle';let host_error:ScError|undefined;let pending_revision:string|undefined;let previous_revision:string|undefined;let selected_revision:string|undefined;let settings:BrowserSettings={...DEFAULT_SETTINGS};let saving=false;let prior_outcome_unknown=false;let current_theme=config.initial_theme;let package_theme:ThemeTokens|undefined;let selected_manifest:import('@smoothie-control/contracts').PackageManifest|undefined;
-  let allowed_intents:ConnectionSelection['allowed_intents']=[];let visible_revision:string|undefined;let release_visible_revision:(()=>void)|undefined;let release_revision:(()=>void)|undefined;let mount_cleanup:(()=>void)|undefined;let lifecycle_cleanup:(()=>void)|undefined;let gamepad:GamepadAdapter|undefined;let dispose_promise:Promise<Result<void>>|undefined;let selecting=false;let connection_changing=false;let theme_controller:AbortController|undefined;let theme_generation=0;let fatal_shutdown_timer:number|undefined;let pending_settings_writes=0;let settings_writes:Promise<Result<void>>=Promise.resolve(success(undefined));
+  let allowed_intents:ConnectionSelection['allowed_intents']=[];let visible_revision:string|undefined;let release_visible_revision:(()=>void)|undefined;let release_revision:(()=>void)|undefined;let mount_cleanup:(()=>void)|undefined;let lifecycle_cleanup:(()=>void)|undefined;let gamepad:GamepadAdapter|undefined;let dispose_promise:Promise<Result<void>>|undefined;let interface_selection:InterfaceSelectionLookup|undefined;let selecting=false;let connection_changing=false;let theme_controller:AbortController|undefined;let theme_generation=0;let fatal_shutdown_timer:number|undefined;let pending_settings_writes=0;let settings_writes:Promise<Result<void>>=Promise.resolve(success(undefined));
   const grant_revisions=new Map<number,number>();const grant_signatures=new Map<number,string>();const subscribers=new Set<(snapshot:HostSnapshot)=>void>();const host_operations=new Map<string,{resolve:(result:Result<JsonValue>)=>void;timer:number}>();
   const is_closed=():boolean=>phase==='disposing'||phase==='disposed';
   let interface_graph:InterfaceGraph|undefined;
@@ -62,7 +63,12 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   const component_registry=config.registry??COMPONENT_REGISTRY;
   const created=create_runtime({registry:component_registry,limits:config.limits,viewport:config.viewport,theme:current_theme,measurement_port:measurement,capabilities:{serial:config.capabilities.serial,worker:config.capabilities.worker,wasm:config.capabilities.wasm,audio:config.capabilities.audio,indexed_db:config.capabilities.indexed_db}});
   if(!created.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return created;}const runtime=created.value;construction_cleanup.push(()=>runtime.dispose());
-  const coordinated=create_package_coordinator({registry:component_registry,limits:config.limits,available_capabilities:Object.entries(config.capabilities).filter(([,value])=>value===true).map(([name])=>name)});
+  // Admission validates and durably stores every package file, unlike one runtime
+  // request. Supported bundled packages measured 31 seconds in headless mobile
+  // qualification. Bound the aggregate transaction at two minutes (about four
+  // times that measured duration), preserving all byte/work and request limits.
+  const package_admission_limits={...config.limits,request_timeout_ms:120000};
+  const coordinated=create_package_coordinator({registry:component_registry,limits:package_admission_limits,available_capabilities:Object.entries(config.capabilities).filter(([,value])=>value===true).map(([name])=>name)});
   if(!coordinated.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return coordinated;}const coordinator=coordinated.value;construction_cleanup.push(()=>coordinator.dispose());
   const plugins_created=create_plugin_service({registry:component_registry,...config.plugin_config});if(!plugins_created.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return plugins_created;}const plugins=plugins_created.value;construction_cleanup.push(()=>plugins.dispose());
   const bound=bind_browser_engine(plugins,{worker_url:config.plugin_worker_url,now_ms:config.now_ms,enqueue:event=>{const accepted=enqueue({service:'plugin',event});if(!accepted.ok){report('plugin','worker_queue',accepted.error);if('session_id'in event)bound.ok&&bound.value.terminate(event.session_id);}},...(config.worker_factory?{worker_factory:config.worker_factory}:{})});
@@ -72,6 +78,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   const transport=new TransportRegistry(config.environment,{limits:config.transport_limits,now_ms:config.now_ms,emit:event=>{const result=enqueue({service:'machine',event});if(!result.ok)report('transport','event_queue',result.error,'key' in event?event.key:undefined);return result;}},()=>config.crypto.randomUUID());construction_cleanup.push(()=>{void transport.dispose().catch(()=>undefined);});
   const complete_host=(key:RequestKey,result:Result<JsonValue>):void=>{const pending=host_operations.get(key_id(key));if(!pending)return;host_operations.delete(key_id(key));config.window.clearTimeout(pending.timer);pending.resolve(result);};
   host_preview=new HostPreview({now_ms:config.now_ms,set_timeout:(callback,delay)=>config.window.setTimeout(callback,delay),clear_timeout:handle=>{if(handle!==undefined)config.window.clearTimeout(handle as number);},
+   select_interface:request_interface_selection,
    storage:(()=>{try{return config.window.localStorage;}catch{return undefined;}})(),
    ...(typeof config.window.fetch==='function'?{fetch:(url:string,init:{signal:AbortSignal})=>config.window.fetch(url,{signal:init.signal,cache:'no-store'})}:{}),
    emit:(root,value,rejected)=>{const result=enqueue({service:'core',event:{kind:'host_root_changed',root,value,...(rejected&&rejected.length?{rejected:[...rejected]}:{}),now_ms:config.now_ms()}},root==='settings'?undefined:'host-root:'+root);if(!result.ok)report('platform','host_root',result.error);},changed:()=>notify()});
@@ -188,8 +195,43 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
    const result=enqueue({service:'core',event});
    if(result.ok)graph_navigation={event,revision:expected_revision};return result;
   }
+  /** Retire only this lookup; late completions cannot release a newer operation's lock. */
+  function retire_interface_lookup(operation:InterfaceSelectionLookup):void{
+   if(operation.start_timer!==undefined)config.window.clearTimeout(operation.start_timer);
+   if(operation.lookup_timer!==undefined)config.window.clearTimeout(operation.lookup_timer);
+   if(interface_selection===operation)interface_selection=undefined;
+  }
+  /** Defer package replacement until dispatch ends; bound source lookup separately from package activation. */
+  function request_interface_selection(family:string):Result<void>{
+   if(is_closed())return failure('disposed','Browser application is closed.',false);
+   if(!config.interface_source)return failure('interface_unavailable','Interface selection is unavailable.',false);
+   if(selecting||interface_selection)return failure('package_busy','An interface selection is already in progress.');
+   const operation:InterfaceSelectionLookup={};interface_selection=operation;
+   operation.start_timer=config.window.setTimeout(()=>{
+    operation.start_timer=undefined;
+    operation.lookup_timer=config.window.setTimeout(()=>{
+     if(interface_selection!==operation||is_closed())return;
+     retire_interface_lookup(operation);
+     report('package','interface_source',{code:'interface_source_timeout',message:'Interface source lookup timed out. The current interface is unchanged; retry explicitly.',retryable:true});
+    },30000);
+    void resolve_interface_selection(family,operation).catch(error=>{
+     if(interface_selection!==operation||is_closed())return;
+     retire_interface_lookup(operation);report('package','interface_select',boundary_error(error,'Select interface'));
+    });
+   },0);
+   return success(undefined);
+  }
+  /** Ignore retired lookups, dispose their late sources, and let package activation own its own lifecycle. */
+  async function resolve_interface_selection(family:string,operation:InterfaceSelectionLookup):Promise<void>{
+   if(is_closed()||interface_selection!==operation)return;
+   const source=await config.interface_source!(family);
+   if(is_closed()||interface_selection!==operation){if(source.ok)source.value.dispose();return;}
+   retire_interface_lookup(operation);
+   if(!source.ok){report('package','interface_source',source.error);return;}
+   await select_package({kind:'source',source:source.value});
+  }
   async function select_package(selection:PackageSelection):Promise<Result<void>>{
-   if(selecting||is_closed()){if(selection.kind==='source')selection.source.dispose();return is_closed()?failure('disposed','Browser application is closed.',false):failure('package_busy','A package selection is already in progress.');}
+   if(selecting||interface_selection||is_closed()){if(selection.kind==='source')selection.source.dispose();return is_closed()?failure('disposed','Browser application is closed.',false):failure('package_busy','A package selection is already in progress.');}
    selecting=true;phase='importing';host_error=undefined;notify();
    try{const revision=selection.kind==='stored'?selection.revision:config.crypto.randomUUID();const result=await router!.select({revision,stored:selection.kind==='stored',...(selection.kind==='source'?{source:selection.source}:{})});if(!result.ok){if(!is_closed())phase=selected_revision?'ready':'failed';report('package','select',result.error);if(selection.kind==='source')selection.source.dispose();}return result;}
    catch(error){if(selection.kind==='source')selection.source.dispose();const result={ok:false as const,error:boundary_error(error,'Select package')};if(!is_closed())phase=selected_revision?'ready':'failed';report('package','select',result.error);return result;}
@@ -236,6 +278,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
     phase='disposing';let cleanup_failed=false;
     const release=(operation:string,cleanup:()=>void):void=>{try{cleanup();}catch(error){cleanup_failed=true;report('platform',operation,boundary_error(error,'Release '+operation));}};
     host_preview?.dispose();
+    if(interface_selection)retire_interface_lookup(interface_selection);
     deadlines.dispose();theme_controller?.abort();theme_generation++;if(fatal_shutdown_timer!==undefined)config.window.clearTimeout(fatal_shutdown_timer);fatal_shutdown_timer=undefined;notify();
     release('lifecycle',()=>lifecycle_cleanup?.());lifecycle_cleanup=undefined;release('surface',()=>{entry_controller.dispose();mount_cleanup?.();});mount_cleanup=undefined;
     release('pending_events',()=>pump!.drain_shutdown());const now_ms=config.now_ms();

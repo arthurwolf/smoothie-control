@@ -1,5 +1,6 @@
 #include "sc_platform/import_identity.hpp"
 #include "sc_platform/storage.hpp"
+#include "sc_platform/file_metadata.hpp"
 #include "sc_platform/builtin_demo.hpp"
 #if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
 #include "sc_platform/usb_storage.hpp"
@@ -55,6 +56,10 @@ Status durable_file(const std::string &path, const uint8_t *bytes, size_t size) 
         ok = false;
     return ok ? Status{} : storage_error("flush record");
 }
+bool bundled_revision(const std::string& revision) {
+    return revision.size()>10 && revision.compare(0,10,"interface-")==0;
+}
+bool shared_member(const std::string& path) { return path.compare(0,7,"shared/")==0; }
 bool protected_revision(const std::string& revision) {
     return (!revision.empty() && revision==builtin_revision())
 #if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
@@ -268,7 +273,13 @@ Status RevisionStore::resolve(const std::string &revision, const std::string &pa
     auto s = check_relative(path);
     if (!s.ok())
         return s;
-    out = revision_base(mount_path_, revision) + "/" + path;
+    if (bundled_revision(revision) && shared_member(path)) {
+        static const std::string prefix="shared/device-v1/";
+        // Reserve the namespace: no fallback to a package-local shadow or another library version.
+        if(path.compare(0,prefix.size(),prefix)!=0 || path.find('/',prefix.size())==std::string::npos)
+            return {"content_path_invalid","Expected shared/device-v1/<geometry>/<member>"};
+        out=mount_path_+"/"+path;
+    } else out = revision_base(mount_path_, revision) + "/" + path;
     for (size_t i = mount_path_.size() + 1; i <= out.size(); ++i) {
         if (i < out.size() && out[i] != '/')
             continue;
@@ -397,9 +408,10 @@ Status RevisionStore::inspect(const std::string &revision, const std::string &pa
     if (s.ok() && mbedtls_sha256_finish(&hash, digest) != 0)
         s = Status::failure("hash_failed", "SHA256 finish");
     const bool media_error = ferror(f);
-    struct stat after{};
+    struct stat after{},path_after{};
     if (s.ok() &&
-        (fstat(fileno(f), &after) != 0 || after.st_size != before.st_size || after.st_mtime != before.st_mtime))
+        (fstat(fileno(f), &after) != 0 || stat(physical.c_str(), &path_after) != 0 ||
+         !unchanged_file_metadata(before,after,path_after)))
         s = {"content_changed", "File metadata changed during read"};
     f.close();
     if (media_error) {
@@ -489,8 +501,31 @@ Status RevisionStore::index(const std::string &revision, size_t max_files, std::
     }
     return {};
 }
+Status RevisionStore::index(const std::string& revision,size_t max_files,std::vector<std::string>& paths,
+                            const std::vector<FileInfo>& declared) {
+    auto result=index(revision,max_files,paths);
+    if(!result.ok() || !bundled_revision(revision))return result;
+    std::set<std::string> identities;
+    for(const auto& path:paths) {
+        if(shared_member(path))return {"content_inventory_mismatch","Bundled package shadows SD shared namespace"};
+        std::string folded;result=fat_identity(path,folded);if(!result.ok())return result;
+        identities.insert(folded);
+    }
+    for(const auto& member:declared) {
+        if(!shared_member(member.path))continue;
+        if(paths.size()>=max_files)return {"resource_limit","Shared package inventory entries"};
+        std::string folded;result=fat_identity(member.path,folded);if(!result.ok())return result;
+        if(!identities.insert(folded).second)return {"content_case_collision",member.path};
+        FileInfo actual;result=inspect(revision,member.path,member.bytes,false,actual);
+        if(!result.ok())return result;
+        if(actual.bytes!=member.bytes || actual.sha256!=member.sha256)
+            return {"integrity_mismatch","Shared dependency length/digest mismatch"};
+        paths.push_back(member.path);
+    }
+    return {};
+}
 Status RevisionStore::begin_stage(const std::string &revision, uint64_t expected) {
-    if(protected_revision(revision))return {"revision_immutable","Internal package cannot be staged"};
+    if(protected_revision(revision)||bundled_revision(revision))return {"revision_immutable","Bundled/internal package cannot be mutated by import"};
     std::lock_guard<std::mutex> lock(mutex_);
     if (state_ != StorageState::ready || !revision_name(revision))
         return Status::failure("storage_unavailable", "Stage requires writable mounted SD");
@@ -511,7 +546,7 @@ Status RevisionStore::begin_stage(const std::string &revision, uint64_t expected
 }
 Status RevisionStore::write_chunk(const std::string &revision, const std::string &path, uint64_t offset,
                                   const uint8_t *bytes, size_t n, bool last) {
-    if(protected_revision(revision))return {"revision_immutable","Internal package cannot be written"};
+    if(protected_revision(revision)||bundled_revision(revision))return {"revision_immutable","Bundled/internal package cannot be mutated by import"};
     std::lock_guard<std::mutex> lock(mutex_);
     if (state_ != StorageState::ready || !revision_name(revision) || revision == active_revision_ ||
         pins_.count(revision))
@@ -550,7 +585,7 @@ Status RevisionStore::write_chunk(const std::string &revision, const std::string
     return ok ? Status{} : io_failure("staging write");
 }
 Status RevisionStore::seal(const std::string &revision) {
-    if(protected_revision(revision))return {"revision_immutable","Internal package cannot be sealed"};
+    if(protected_revision(revision)||bundled_revision(revision))return {"revision_immutable","Bundled/internal package cannot be mutated by import"};
     std::lock_guard<std::mutex> lock(mutex_);
     if (!revision_name(revision) || state_ != StorageState::ready)
         return Status::failure("storage_unavailable", "Seal revision");
@@ -558,7 +593,7 @@ Status RevisionStore::seal(const std::string &revision) {
     return unlink(path.c_str()) == 0 ? Status{} : io_failure("seal revision");
 }
 Status RevisionStore::record_import(const std::string &revision, const std::string &source, const std::string &digest) {
-    if(protected_revision(revision))return {"revision_immutable","Internal package cannot be imported"};
+    if(protected_revision(revision)||bundled_revision(revision))return {"revision_immutable","Bundled/internal package cannot be mutated by import"};
     std::lock_guard<std::mutex> lock(mutex_);
     if (state_ != StorageState::ready || !revision_name(revision) || !valid_import_source_identity(source) ||
         digest.size() != 64)

@@ -1,6 +1,7 @@
 #include <sdkconfig.h>
 #if CONFIG_SC_USB_COMPOSITE
 #include <sc_platform/usb_device.hpp>
+#include <sc_platform/debug.hpp>
 #include <sc_platform/usb_storage.hpp>
 #include <esp_private/usb_phy.h>
 #include <esp_mac.h>
@@ -15,6 +16,7 @@ namespace {
 struct ByteQueue {
     std::array<uint8_t,8192> bytes{};
     size_t head=0,count=0;
+    void clear(){head=0;count=0;}
     size_t push(const uint8_t* source,size_t size) {
         const size_t accepted=std::min(size,bytes.size()-count);
         for(size_t i=0;i<accepted;++i)bytes[(head+count+i)%bytes.size()]=source[i];
@@ -41,7 +43,7 @@ void usb_task(void*) {
         std::unique_lock<std::mutex> lock(queue_mutex,std::try_to_lock);
         if(!lock.owns_lock())continue;
         if(!online || reset_queues.exchange(false)) {
-            receive_queue={};transmit_queue={};
+            receive_queue.clear();transmit_queue.clear();
             if(!online){tud_cdc_read_flush();tud_cdc_write_clear();}
         }
         if(!online)continue;
@@ -75,7 +77,7 @@ void stop_locked() {
     // outlive the resources they reference. Restart is then required.
     if(phy && stack_detached.load()){usb_del_phy(phy);phy=nullptr;}
     std::lock_guard<std::mutex> lock(queue_mutex);
-    receive_queue={};transmit_queue={};
+    receive_queue.clear();transmit_queue.clear();
 }
 }
 Status usb_device_start() {
@@ -90,21 +92,25 @@ Status usb_device_start() {
     usb_phy_config_t config{};
     config.controller=USB_PHY_CTRL_OTG;config.target=USB_PHY_TARGET_INT;
     config.otg_mode=USB_OTG_MODE_DEVICE;config.otg_speed=USB_PHY_SPEED_FULL;
+    debug_stage("usb_phy_create");
     result=usb_new_phy(&config,&phy);
     if(result!=ESP_OK)return idf_status(result,"USB OTG PHY");
     stopped=xSemaphoreCreateBinary();
     if(!stopped){usb_del_phy(phy);phy=nullptr;return Status::failure("out_of_memory","USB stop semaphore");}
+    debug_stage("usb_stack_initialize");
     if(!tusb_init()) {
         vSemaphoreDelete(stopped);stopped=nullptr;usb_del_phy(phy);phy=nullptr;
         return Status::failure("usb_stack_error","TinyUSB initialization failed");
     }
     stack_detached.store(false);
     running.store(true);
+    debug_stage("usb_task_create");
     if(xTaskCreate(usb_task,"sc_usb",6144,nullptr,5,nullptr)!=pdPASS) {
         running.store(false);stack_detached.store(tusb_deinit(0));vSemaphoreDelete(stopped);stopped=nullptr;
         if(stack_detached.load()){usb_del_phy(phy);phy=nullptr;}
         return Status::failure("out_of_memory","USB task");
     }
+    debug_stage("usb_device_ready");
     return {};
 }
 void usb_device_stop(){std::lock_guard<std::mutex> lock(lifecycle_mutex);stop_locked();}

@@ -262,3 +262,15 @@ it('should show a needs-internet state and then live data on the ISS screen', as
  expect(shown['iss_latitude']).toBeDefined();
  expect(shown['iss_latitude']).not.toBe('');
 });
+
+it('should restore authoritative settings for rejected interface commands without persisting them',()=>{
+ const h=harness();h.preview.start();h.preview.write_setting('display.brightness',55);
+ const stored=h.store.get(STORAGE_KEY);
+ for(const value of ['',true,{},'unknown-family'] as JsonValue[]){
+  h.preview.write_setting('interface.select',value);
+  expect(h.last('settings')?.rejected?.[0]?.key).toBe('interface.select');
+  expect(h.last('settings')?.value.interface).toBeUndefined();
+  expect(h.store.get(STORAGE_KEY)).toBe(stored);
+ }
+ h.preview.dispose();
+});

@@ -1,12 +1,14 @@
 // Real production revision storage on isolated POSIX files; only mounting,
 // FatFs case conversion and cryptographic SDK calls use declared host shims.
 #include "sc_platform/storage.hpp"
+#include "sc_platform/file_metadata.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <sys/resource.h>
 #include <csignal>
+#include <set>
 using namespace smoothie_control;
 using namespace smoothie_control::platform;
 namespace fs=std::filesystem;
@@ -26,6 +28,14 @@ static std::string stage(RevisionStore& store,const std::string& revision){
     return sha256_hex(reinterpret_cast<const uint8_t*>(manifest.data()),manifest.size());
 }
 static void filesystem_recovery_and_immutability(const fs::path& directory){
+    // ESP-IDF FAT fstat has st_mtime=0 even for a dated, unchanged file.
+    struct stat before{},descriptor{},named{};
+    before.st_size=descriptor.st_size=named.st_size=15141;
+    before.st_mtime=named.st_mtime=1700000000;
+    CHECK(unchanged_file_metadata(before,descriptor,named));
+    descriptor.st_size=15140;CHECK(!unchanged_file_metadata(before,descriptor,named));
+    descriptor.st_size=15141;named.st_size=15142;CHECK(!unchanged_file_metadata(before,descriptor,named));
+    named.st_size=15141;named.st_mtime++;CHECK(!unchanged_file_metadata(before,descriptor,named));
     BoardProfile profile;profile.sd=Presence::present;profile.sd_cs={7};Board board(profile);CHECK(board.initialize(true).ok());
     RevisionStore store(board,directory.string());CHECK(store.mount().ok());CHECK(store.state()==StorageState::ready);
     CHECK(sha256_hex(reinterpret_cast<const uint8_t*>("abc"),3)=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
@@ -119,4 +129,55 @@ static void root_file_round_trip_and_isolation(const fs::path& directory){
     CHECK(!failure.ok());CHECK(read_text(directory/"config.yaml")=="ok: 1\n");CHECK(!fs::exists(directory/"config.yaml.tmp"));
     CHECK(store.unmount().ok());
 }
-int main(int argc,char** argv){if(argc!=2)return 64;host_time_us=0;fs::path directory=fs::absolute(argv[1]);CHECK(!fs::exists(directory));fs::create_directories(directory);filesystem_recovery_and_immutability(directory);fs::remove_all(directory);fs::create_directories(directory);root_file_round_trip_and_isolation(directory);fs::remove_all(directory);std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_revision_store\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+static void shared_library_isolation(const fs::path& directory){
+    BoardProfile profile;profile.sd=Presence::present;profile.sd_cs={7};Board board(profile);CHECK(board.initialize(true).ok());
+    RevisionStore store(board,directory.string());CHECK(store.mount().ok());
+    const std::string path="shared/device-v1/rect/wifi.yaml";
+    fs::create_directories(directory/"shared/device-v1/rect");
+    {std::ofstream file(directory/path);file<<"shared wifi";}
+    for(const char* family:{"printer","laser"}){fs::create_directories(directory/"interfaces"/family);std::ofstream file(directory/"interfaces"/family/"package.yaml");file<<"manifest";}
+    Bytes bytes;
+    CHECK(store.read("interface-printer",path,1024,bytes).ok());CHECK(std::string(bytes.begin(),bytes.end())=="shared wifi");
+    CHECK(store.read("interface-laser",path,1024,bytes).ok());
+    CHECK(store.begin_stage("interface-printer",1).code=="revision_immutable");
+    CHECK(!store.read("interface-printer","shared/device-v1/rect/../wifi.yaml",1024,bytes).ok());
+    CHECK(store.read("interface-printer","shared/device-v1/rect/Wifi.yaml",1024,bytes).code=="content_case_mismatch");
+    CHECK(stage(store,"imported").size()==64);CHECK(store.seal("imported").ok());
+    CHECK(!store.read("imported",path,1024,bytes).ok());
+    fs::create_directories(directory/"revisions/imported/shared/device-v1/rect");
+    {std::ofstream file(directory/"revisions/imported"/path);file<<"private wifi";}
+    CHECK(store.read("imported",path,1024,bytes).ok());CHECK(std::string(bytes.begin(),bytes.end())=="private wifi");
+    FileInfo pinned;CHECK(store.inspect("interface-printer",path,1024,false,pinned).ok());
+    std::vector<FileInfo> declared{pinned};std::vector<std::string> inventory;
+    {std::ofstream unused(directory/"shared/device-v1/rect/unused.yaml");unused<<"not declared";}
+    CHECK(store.index("interface-printer",10,inventory,declared).ok());
+    CHECK(std::set<std::string>(inventory.begin(),inventory.end())==std::set<std::string>({"package.yaml",path}));
+    CHECK(store.index("interface-laser",10,inventory,declared).ok());
+    CHECK(store.index("interface-printer",1,inventory,declared).code=="resource_limit");
+    auto wrong=declared;wrong[0].sha256=std::string(64,'0');
+    CHECK(store.index("interface-printer",10,inventory,wrong).code=="integrity_mismatch");
+    {std::ofstream changed(directory/path);changed<<"shared WIFI";}
+    CHECK(store.index("interface-printer",10,inventory,declared).code=="integrity_mismatch");
+    fs::remove(directory/path);CHECK(!store.index("interface-printer",10,inventory,declared).ok());
+    fs::create_symlink(directory/"shared/device-v1/rect/unused.yaml",directory/path);
+    CHECK(store.index("interface-printer",10,inventory,declared).code=="content_symlink_rejected");
+    fs::remove(directory/path);{std::ofstream restored(directory/path);restored<<"shared wifi";}
+    wrong=declared;wrong[0].path="shared/device-v1/rect/Wifi.yaml";
+    CHECK(store.index("interface-printer",10,inventory,wrong).code=="content_case_mismatch");
+    wrong=declared;wrong[0].path="shared/device-v1/rect/../wifi.yaml";
+    CHECK(store.index("interface-printer",10,inventory,wrong).code=="content_path_invalid");
+    wrong=declared;wrong.push_back(pinned);
+    CHECK(store.index("interface-printer",10,inventory,wrong).code=="content_case_collision");
+    fs::create_directories(directory/"interfaces/printer/shared/device-v1/rect");
+    {std::ofstream shadow(directory/"interfaces/printer"/path);shadow<<"shadow";}
+    CHECK(store.index("interface-printer",20,inventory,declared).code=="content_inventory_mismatch");
+    CHECK(store.read("interface-printer",path,1024,bytes).ok());CHECK(std::string(bytes.begin(),bytes.end())=="shared wifi");
+    CHECK(store.write_chunk("interface-printer",path,0,nullptr,0,true).code=="revision_immutable");
+    CHECK(store.seal("interface-printer").code=="revision_immutable");
+    CHECK(store.record_import("interface-printer","local",pinned.sha256).code=="revision_immutable");
+    CHECK(store.index("imported",20,inventory,declared).ok());
+    CHECK(store.inspect("imported",path,1024,false,pinned).ok());CHECK(pinned.sha256!=declared[0].sha256);
+    CHECK(store.pin("interface-laser").ok());CHECK(store.unmount().code=="storage_busy");store.release("interface-laser");
+    CHECK(store.unmount().ok());
+}
+int main(int argc,char** argv){if(argc!=2)return 64;host_time_us=0;fs::path directory=fs::absolute(argv[1]);CHECK(!fs::exists(directory));fs::create_directories(directory);filesystem_recovery_and_immutability(directory);fs::remove_all(directory);fs::create_directories(directory);root_file_round_trip_and_isolation(directory);fs::remove_all(directory);fs::create_directories(directory);shared_library_isolation(directory);fs::remove_all(directory);std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_revision_store\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

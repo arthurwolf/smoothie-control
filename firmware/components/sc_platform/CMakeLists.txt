@@ -7,6 +7,7 @@ idf_component_register(
         usb espressif__tinyusb app_update esp_app_format mbedtls http_parser lwip lvgl esp_lcd_st77916)
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
+    target_compile_options(${COMPONENT_LIB} PRIVATE -fstack-usage)
     idf_component_get_property(tusb_lib espressif__tinyusb COMPONENT_LIB)
     target_include_directories(${tusb_lib} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/include")
 endif()

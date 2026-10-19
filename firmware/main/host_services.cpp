@@ -98,7 +98,19 @@ void Application::settings_apply(const std::string &key, bool boot) {
 
 void Application::settings_write(const SettingWrite &write) {
     std::vector<SettingRejection> rejected;
-    if (write.key == "network.scan") {
+    if (write.key == "interface.select") {
+        // Scheduler-owned command: never persist it as configuration or replace the live screen early.
+        const auto* family=std::get_if<std::string>(&write.value.data);
+        if(!family)rejected.push_back({write.key,"invalid_setting_value"});
+        else {
+            const auto status=select_interface_owned(key(),*family,true,[this](AdminResult result){
+                std::vector<SettingRejection> failures;
+                if(!result.result.ok)failures.push_back({"interface.select",result.result.error.code});
+                if(!publish_root("settings",host_settings_.snapshot(settings_available_),failures))settings_publish_pending_=true;
+            },true);
+            if(!status.ok())rejected.push_back({write.key,status.code});
+        }
+    } else if (write.key == "network.scan") {
         // Command key, not a stored setting: the authoritative reply below reverts the optimistic value.
         if (as_bool(write.value)) {
             const auto status = network_.scan();

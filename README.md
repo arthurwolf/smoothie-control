@@ -16,6 +16,12 @@ The redesign now authors 1,867 screen files with shared dashboards, focused oper
 
 This addition is **source-only and unqualified**: no compilation, tests, browser rendering or firmware flashing were performed for the interface-set request. Unsupported machine-specific routines are visibly unavailable. Existing machine authorization and configured limits still apply.
 
+## Shared device screens
+
+The eleven selectable families link to one Wi-Fi setup, network-selection and interface-selection library under SD card-root `shared/device-v1/responsive/`. Their machine-specific files remain under `interfaces/<family>/`. Common screens inherit the caller's theme, and Back returns to the caller; choosing another interface validates and activates that package through the host.
+
+Shared paths are normalized content-root paths, with every dependency pinned in each consuming manifest. Different hardware geometries can select different library directories explicitly. The staging tool stores shared files once. See [shared screen libraries](docs/shared-screen-libraries.md) for the layout, YAML links, geometry/versioning rules and current software-versus-device verification boundaries. This focused qualification does not establish acceptance of all 1,867 machine-specific screens.
+
 ## Create or improve a panel interface
 
 Open the [UI authoring manual](http://127.0.0.1:4328/) for the actual screen YAML, concepts, tutorials, the thirteen primitives, the 150-component library, actions, layouts, themes, plugin/machine boundaries and five complete downloadable examples. The illustrated Jekyll/Markdown source lives in [docs/ui-manual/](docs/ui-manual/README.md). Its dedicated `smoothie-control-manual.service` user service starts with the user session and serves the qualified static site on loopback port 4328. The printer demo uses 54 MIT-licensed Tabler monochrome icons across all thirty adaptive screens.

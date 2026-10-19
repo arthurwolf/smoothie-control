@@ -1,5 +1,6 @@
 idf_component_register(SRCS platform_primitives.test.cpp signed_approval.test.cpp headless_renderer.test.cpp
     ../../../components/sc_platform/system/allocation.cpp
+    ../../../components/sc_platform/system/boot_trace.cpp
     ../../../components/sc_platform/system/executor.cpp
     ../../../components/sc_platform/transport/endpoint.cpp
     ../../../components/sc_platform/update/trust.cpp

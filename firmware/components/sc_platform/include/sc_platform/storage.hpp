@@ -51,6 +51,9 @@ public:
     Status read(const std::string& revision,const std::string& path,size_t limit,std::vector<uint8_t>& out,const Operation* operation=nullptr);
     Status inspect(const std::string& revision,const std::string& path,size_t limit,bool document,FileInfo& out,const Operation* operation=nullptr);
     Status index(const std::string& revision,size_t max_files,std::vector<std::string>& paths);
+    // Bundled packages expose only their hash-pinned declared shared dependencies.
+    Status index(const std::string& revision,size_t max_files,std::vector<std::string>& paths,
+                 const std::vector<FileInfo>& declared);
     Status begin_stage(const std::string& revision,uint64_t expected_bytes);
     Status write_chunk(const std::string& revision,const std::string& path,uint64_t offset,
                        const uint8_t* bytes,size_t count,bool last);

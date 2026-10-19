@@ -261,6 +261,10 @@ def main():
         for stack_file in (build / "esp-idf/main").rglob("*.su"):
             stack_usage.extend(stack_file.read_text().splitlines())
         (out / "main-stack-usage.txt").write_text("\n".join(stack_usage) + "\n")
+        platform_stack_usage = []
+        for stack_file in (build / "esp-idf/sc_platform").rglob("*.su"):
+            platform_stack_usage.extend(stack_file.read_text().splitlines())
+        (out / "platform-stack-usage.txt").write_text("\n".join(platform_stack_usage) + "\n")
         event("target_build_complete", target="esp32s3", flashed=False)
     # Ubuntu's shared libslirp dependency is absent on the build host. Keep its
     # checksum-pinned package private to this task; never install system packages.

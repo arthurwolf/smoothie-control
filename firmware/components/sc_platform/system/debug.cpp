@@ -60,7 +60,7 @@ InputEvent event_from(const DebugInput& d){
 }
 }
 static const char* volatile boot_stage="none";
-void debug_stage(const char* name){boot_stage=name;}
+void debug_stage(const char* name){boot_stage=name;boot_trace_stage(name);}
 void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> sink,std::function<bool(const std::string&,bool,bool)> buttons){
     if(session)return;
     auto candidate=std::make_unique<Session>();candidate->sink=std::move(sink);
@@ -117,7 +117,7 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
         return "";
     };
     const auto started=usb_device_start();
-    if(!started.ok()){ESP_LOGE("sc_debug","Composite USB unavailable: %s",started.code.c_str());return;}
+    if(!started.ok()){boot_trace_error(started.code.c_str());ESP_LOGE("sc_debug","Composite USB unavailable: %s",started.code.c_str());return;}
 #else
     usb_serial_jtag_driver_config_t config{};config.rx_buffer_size=512;config.tx_buffer_size=2048;
     // Install fails if another owner has the peripheral. Never uninstall it.

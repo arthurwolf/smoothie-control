@@ -1,10 +1,12 @@
 #include "composition.hpp"
+#include "sc_platform/debug.hpp"
 #include <esp_log.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 namespace {[[noreturn]] void retain_faulted_owners(){for(;;)vTaskDelay(pdMS_TO_TICKS(1000));}}
 extern "C" void app_main(){
     using namespace smoothie_control::platform;
+    debug_stage("app_main");
     // Allocation exceptions are a private implementation mechanism, with an
     // emergency pool and no unwinding through the ESP-IDF C/task boundary.
     if(!AllocationBoundary::initialize()){
@@ -24,7 +26,8 @@ extern "C" void app_main(){
             bool first_turn=true;
             for(;;){
                 try{if(application.shutdown_requested()||AllocationBoundary::is_failed()){if(AllocationBoundary::is_failed())AllocationBoundary::failed();application.shutdown();}else application.turn();}
-                catch(const std::bad_alloc&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();ESP_LOGE("sc_memory","resource_limit: scheduler allocation; retiring services");if(exhausted)retain_faulted_owners();}
+                catch(const std::bad_alloc&){
+                    const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();ESP_LOGE("sc_memory","resource_limit: scheduler allocation; retiring services");if(exhausted)retain_faulted_owners();}
                 catch(const std::length_error&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();ESP_LOGE("sc_memory","resource_limit: scheduler container bound; retiring services");if(exhausted)retain_faulted_owners();}
                 if(first_turn){first_turn=false;ESP_LOGI("sc_boot","First scheduler turn; main stack free minimum: %u bytes",unsigned(uxTaskGetStackHighWaterMark(nullptr)));}
                 vTaskDelay(pdMS_TO_TICKS(2));
