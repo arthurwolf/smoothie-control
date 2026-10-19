@@ -1,0 +1,109 @@
+{
+  "id": "canonical-plasma-hypertherm-edge-connect-phoenix-station-controls",
+  "title": "Separate canonical task ledger: plasma-stations — Hypertherm EDGE Connect CNC - Phoenix software and Soft Op Con (plasma)",
+  "interface_id": "plasma-hypertherm-edge-connect-phoenix",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-edge-connect-phoenix.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "plasma-stations",
+  "machine_id": "plasma",
+  "phase": "day-to-day",
+  "scope": "Access per-station enable and manual/program controls for required stations.",
+  "assumption_status": "Hypothetical canonical-exclusive allocation of unchanged supplemental ledger assumptions; not empirical behavior or additive to composite timelines.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only this named substep; other models for the same owner reserve distinct named attention (e.g. identity versus log gathering). Shared navigation encounters remain unresolved and cannot be deduplicated into measured visits. Alternative configurations never sum. Canonical/composite demand may overlap semantically and never sums.",
+  "allocation_rule": "Existing supplemental owner/profile frequency × active minutes × panel fraction × probability × subtask share; normalized state weights allocate attention. Encounters use existing owner frequency × probability × state-entry count, never subtask attention share. No new frequency/duration.",
+  "limits": [
+    "Exact supplemental machine/phase/profile eligibility only; no commissioning count substituted.",
+    "No actual installation, measured visits, safe physical state, successful edit/save/run/repair or complete interface importance.",
+    "Explicit starts and per-edge conditions apply; no undocumented return.",
+    "Settings/editors are not live telemetry; unallocated owner attention remains unresolved."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "plasma-stations",
+    "machine_id": "plasma",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "only supported multistation machine",
+    "owner_rationale": "Enable required cutting/marking stations: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency/duration."
+  },
+  "configurations": [
+    {
+      "id": "option-1",
+      "requirement": "809340 EDGE Connect Installation and Setup Manual Revision 5.1, January 2026 (Phoenix/Soft Op Con software version value not stated in text). Stations 1–8 configured in Station Configuration; 9–20 require Digital I/O configuration. Select only matching installed station configuration; no actual installation asserted. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "main",
+      "edge_ids": [
+        "t1"
+      ],
+      "time_shares_by_state": {
+        "main": 0.5,
+        "soc-station": 0.5
+      },
+      "rationale": {
+        "purpose": "Access per-station enable and manual/program controls for required stations.",
+        "source_edges": [
+          {
+            "id": "t1",
+            "from": "main",
+            "to": "soc-station",
+            "action": "Soft Op Con tab 1 (station icon)",
+            "input": "touch",
+            "type": "lateral",
+            "conditions": "Default tab",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.65 Soft Op Con legend"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "soc-station",
+          "title": "Soft Op Con: Station control tab",
+          "depth": 1,
+          "kind": "status",
+          "labels": [
+            "Station number",
+            "Station status",
+            "Disable station key",
+            "Manual mode key",
+            "Program (automatic) mode key",
+            "Program speed",
+            "Start cutting key",
+            "Stop cutting key"
+          ],
+          "features": [
+            "Per-station enable/disable, manual or program mode; Program control strip (speed slider, Start, Stop) always visible"
+          ],
+          "conditions": "Stations 1-8 from Station Configuration screen, 9-20 from Digital I/O screen; speed slider needs speed pots enabled on Analog I/O screen",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.66 Station control tab"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.66 Program control"
+            }
+          ],
+          "image": {
+            "src": "assets/plasma-hypertherm-edge-connect-phoenix/s66.png",
+            "type": "screenshot",
+            "alt": "Station control tab",
+            "source": "S1",
+            "locator": "PDF p.66",
+            "note": "Crop of figure rendered from vendor PDF page. "
+          }
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "foam-axis-manual-command-access",
+  "title": "Access limited manual-command entry",
+  "interface_id": "desktop-linuxcnc-axis",
+  "source_file": "docs/research/panel-research/data/desktop-linuxcnc-axis.json",
+  "usage_task_id": "mdi",
+  "machine_id": "foam-cutter",
+  "phase": "day-to-day",
+  "scope": "Machine on and no program running; permitted intended command independently supplied. Access only, no Enter/Go command execution, motion or successful outcome.",
+  "assumption_status": "Analyst conditional installation, route probability and disjoint attention assumptions only. Not observed prevalence, timing, visits or actual foam-machine qualification.",
+  "route_execution_probability": 0.2,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only the stated narrow access subtask of this owner; all other attention unresolved. Different owners remain separate. Generic manual-tab navigation shared between origin and jog-setting routes is unresolved, not measured additive encounters. Canonical and composite ledgers never sum.",
+  "allocation_rule": "Use existing owner frequency/occurrences × active duration × panel fraction × route probability × subtask attention share, normalized across visited states. Encounters use existing owner occurrences × route probability × explicit state entry count, without attention share. No new frequency or duration.",
+  "limits": [
+    "Partial route only; complete screen scores remain null.",
+    "Conditional LinuxCNC-controlled hot-wire installation with compatible AXIS configuration; corpus reconciliation is an analytical family alternative, not proof of installed hardware or operational qualification.",
+    "No inferred saves, returns, file transfers, command execution or physical outcomes.",
+    "No wire temperature, tension, four-axis synchronization, quality or thermal safety evidence inferred from generic mill-oriented figures.",
+    "Retained source graph explicitly lists unmapped foam-mode layouts. Generic controls only; screenshot does not establish hot-wire-specific appearance or UV-axis registration."
+  ],
+  "configurations": [
+    {
+      "id": "documented-access",
+      "requirement": "LinuxCNC docs page last updated 2026-10-11 (release number not stated on page). Machine on and no program running; permitted intended command independently supplied. Access only, no Enter/Go command execution, motion or successful outcome. Start at AXIS main window in the explicitly stated context; no preceding path inferred. Conditional foam-mode installation assumption: [DISPLAY] FOAM = 1 in the matching INI, as documented in S1 §10 Using AXIS in Foam Cutting mode. This establishes only software mode selection, not installed hot-wire hardware, mapped foam-mode layout or operational qualification.",
+      "start_state": "main",
+      "edge_ids": [
+        "t010"
+      ],
+      "time_shares_by_state": {
+        "main": 0.2,
+        "mdi": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t010",
+            "from": "main",
+            "to": "mdi",
+            "action": "Select MDI tab",
+            "input": "touch",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§2 AXIS Window"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "mdi",
+          "title": "MDI tab",
+          "depth": 1,
+          "kind": "other",
+          "labels": [
+            "History",
+            "MDI Command",
+            "Go",
+            "Active G-codes"
+          ],
+          "features": [
+            "Enter Gcode and press Enter or Go"
+          ],
+          "conditions": "Machine on, no program running",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§2.6 MDI"
+            }
+          ],
+          "image": {
+            "src": "sources/desktop-linuxcnc-axis/axis-mdi.png",
+            "type": "screenshot",
+            "alt": "MDI tab",
+            "source": "S1",
+            "locator": "Figure 6",
+            "note": "Figure of the official AXIS docs page."
+          }
+        },
+        "source_conditions": "All source endpoint conditions and edge conditions retained; blank edge conditions do not prove unconditional capability.",
+        "scope_limit": "Machine on and no program running; permitted intended command independently supplied. Access only, no Enter/Go command execution, motion or successful outcome.",
+        "independent_review_conditions": {
+          "source": "S1",
+          "locator": "§10 Using AXIS in Foam Cutting mode",
+          "condition": "[DISPLAY] FOAM = 1; only generic access controls modeled; foam-specific preview/layout remains unmapped."
+        }
+      }
+    }
+  ],
+  "owner_ledger": "canonical-exclusive",
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "mdi",
+    "machine_id": "foam-cutter",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "bounded permitted manual command, primarily setup/diagnosis; does not imply unrestricted command execution",
+    "owner_rationale": "Enter a limited manual command: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule."
+  }
+}

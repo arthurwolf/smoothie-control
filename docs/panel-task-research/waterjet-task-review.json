@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "scope": "Source-based WAZER task ownership with a separate hypothetical replacement world; no new state graph or measured demand.",
+  "accessed_date": "2026-10-18",
+  "source": {
+    "title": "WAZER User Manual",
+    "version": "V7.0, manufacturer PDF at the inspected URL",
+    "url": "https://wazer.com/wp-content/uploads/2022/08/WAZER-User-Manual-V7.0-Web.pdf",
+    "local_path": "sources/wazer-user-manual-v7.pdf",
+    "sha256": "be0b847329a457712b27cf9ef83135c5b9623343153d1daad58c5d7729bb49e2",
+    "bytes": 20571460,
+    "access_note": "Public manufacturer download retained locally for research reference; no publication or redistribution performed.",
+    "page_convention": "Printed page number plus one-based PDF page; front matter offsets PDF pages by six."
+  },
+  "tasks": [
+    {
+      "id": "waterjet-tank-clean",
+      "title": "Run the controller tank-cleaning cycle",
+      "phase_interpretation": "maintenance",
+      "disposition": "resolved source-specific root",
+      "existing_parent_candidates": [],
+      "printed_page": 81,
+      "pdf_page": 87,
+      "cadence_or_trigger": "Printed81 (PDF87) includes tank cleaning in the four-runtime-hour maintenance set and idle-period guidance. The detailed procedure printed107 (PDF113), reinforced printed117 (PDF123), specifies cleaning after every cut; retain both contexts rather than treating four hours as the sole trigger.",
+      "ownership_limit": "Runtime cadence is not operator occurrence rate; cycle time is not active attention. Do not add a full cleaning budget to generic housekeeping.",
+      "observed_frequency": null,
+      "active_minutes": null,
+      "numerical_model": "hypothetical-waterjet.json",
+      "selected_owner_ids": [
+        "source:waterjet-tank-clean"
+      ],
+      "screen_route_limit": "Main menu to Setup & Maintenance to Maintenance to Tank Cleaning is documented; one Maintenance menu image is retained. Execution layout and completion destination remain unknown; no complete route or screen-level attention claim."
+    },
+    {
+      "id": "waterjet-abrasive-path",
+      "title": "Clean and inspect the abrasive hose end",
+      "phase_interpretation": "maintenance",
+      "disposition": "resolved component of existing owner",
+      "existing_parent_candidates": [
+        "daily-clean"
+      ],
+      "printed_page": 81,
+      "pdf_page": 87,
+      "cadence_or_trigger": "Included in the four-runtime-hour maintenance set.",
+      "ownership_limit": "Physical cleaning is not a nozzle-purge screen visit; generic surface-cleaning wording does not fully describe this task.",
+      "observed_frequency": null,
+      "active_minutes": null,
+      "numerical_model": "hypothetical-waterjet.json",
+      "selected_owner_ids": [
+        "canonical:daily-clean"
+      ]
+    },
+    {
+      "id": "waterjet-cutbed-level",
+      "title": "Check cut-bed level and condition",
+      "phase_interpretation": "day-to-day / maintenance",
+      "disposition": "resolved component of existing owner",
+      "existing_parent_candidates": [
+        "inspect-stock"
+      ],
+      "printed_page": 81,
+      "pdf_page": 87,
+      "cadence_or_trigger": "The manual calls for checking the bed before and after each cut.",
+      "ownership_limit": "Keep inspection distinct from bed adjustment; do not transfer the FDM mesh/Z-offset task or its UI budget.",
+      "observed_frequency": null,
+      "active_minutes": null,
+      "numerical_model": "hypothetical-waterjet.json",
+      "selected_owner_ids": [
+        "canonical:inspect-stock"
+      ]
+    },
+    {
+      "id": "waterjet-water-seals",
+      "title": "Inspect water seals and correct seating",
+      "phase_interpretation": "maintenance",
+      "disposition": "resolved source-specific root",
+      "existing_parent_candidates": [],
+      "printed_page": 81,
+      "pdf_page": 87,
+      "cadence_or_trigger": "Part of the between-cuts maintenance set; a detected seating issue is corrected before the next cut.",
+      "ownership_limit": "No dedicated screen involvement or active duration is established by this page.",
+      "observed_frequency": null,
+      "active_minutes": null,
+      "numerical_model": "hypothetical-waterjet.json",
+      "selected_owner_ids": [
+        "source:waterjet-water-seals"
+      ]
+    },
+    {
+      "id": "waterjet-abrasive-flow",
+      "title": "Measure abrasive flow using the controller mode",
+      "phase_interpretation": "setup / debugging / maintenance",
+      "disposition": "resolved source-specific root",
+      "existing_parent_candidates": [],
+      "printed_page": 101,
+      "pdf_page": 107,
+      "cadence_or_trigger": "The menu provides a timed abrasive-flow test for calibration and troubleshooting; cadence is not stated.",
+      "ownership_limit": "Phase labels are analyst interpretation of the documented use; test runtime and operator attention remain unknown.",
+      "observed_frequency": null,
+      "active_minutes": null,
+      "numerical_model": "hypothetical-waterjet.json",
+      "selected_owner_ids": [
+        "source:waterjet-abrasive-flow"
+      ]
+    },
+    {
+      "id": "waterjet-level-setup",
+      "title": "Adjust tank water level through the setup mode",
+      "phase_interpretation": "setup / debugging",
+      "disposition": "resolved source-specific root",
+      "existing_parent_candidates": [],
+      "printed_page": 101,
+      "pdf_page": 107,
+      "cadence_or_trigger": "The menu describes a mode that raises/lowers tank water level into operating range; cadence is not stated.",
+      "ownership_limit": "Water-level adjustment is not cut-bed leveling; keep both task identities separate.",
+      "observed_frequency": null,
+      "active_minutes": null,
+      "numerical_model": "hypothetical-waterjet.json",
+      "selected_owner_ids": [
+        "source:waterjet-level-setup"
+      ]
+    },
+    {
+      "id": "waterjet-input-check",
+      "title": "Check door, water-level, service and limit inputs",
+      "phase_interpretation": "setup / debugging / maintenance",
+      "disposition": "resolved component of existing owner",
+      "existing_parent_candidates": [
+        "prove-safety",
+        "sensors",
+        "sensor-fault"
+      ],
+      "printed_page": 101,
+      "pdf_page": 107,
+      "cadence_or_trigger": "Input checks are documented in the maintenance/setup menu; per-input cadence is not stated.",
+      "ownership_limit": "Select a phase-specific owner for a particular episode; never add both generic owners for the same input check.",
+      "observed_frequency": null,
+      "active_minutes": null,
+      "numerical_model": "hypothetical-waterjet.json",
+      "selected_owner_ids": [
+        "canonical:prove-safety",
+        "canonical:sensors",
+        "canonical:sensor-fault"
+      ]
+    },
+    {
+      "id": "waterjet-cut-rate-test",
+      "title": "Test cutting rate for a new material",
+      "phase_interpretation": "setup / day-to-day",
+      "disposition": "resolved component of existing owner",
+      "existing_parent_candidates": [
+        "material-profile"
+      ],
+      "printed_page": 103,
+      "pdf_page": 109,
+      "cadence_or_trigger": "The manual describes test cuts to establish cutting parameters for unfamiliar material.",
+      "ownership_limit": "Do not equate machine cutting time to operator-attention time; retain prepared material and consumable work separately.",
+      "observed_frequency": null,
+      "active_minutes": null,
+      "numerical_model": "hypothetical-waterjet.json",
+      "selected_owner_ids": [
+        "canonical:material-profile"
+      ]
+    }
+  ],
+  "findings": [
+    "Eight documented functions resolve into four disjoint source roots and four components within existing canonical owners. The 148-task general catalog remains unchanged.",
+    "The separate WAZER replacement world reserves part of already-scaled generic budgets before inserting source components; never add this world to generic or composite totals.",
+    "Four machine-runtime hours and before/after each cut are prescribed cadences, not measured adherence, calendar frequency or panel attention.",
+    "All frequency, duration and attention assumptions are explicit in hypothetical-waterjet.json. No WAZER screen identity, route allocation or numeric importance score is invented.",
+    "The review covers eight selected manual functions, not exhaustive WAZER procedures or all generic-task applicability. SD-card input readiness remains outside this bounded review."
+  ],
+  "qualification": {
+    "status": "independent source review passed with limits",
+    "verified_source_sha256": "be0b847329a457712b27cf9ef83135c5b9623343153d1daad58c5d7729bb49e2",
+    "verified_task_count": 8,
+    "checks": [
+      "Source byte count and checksum",
+      "Printed/PDF page offsets",
+      "All eight factual task claims",
+      "Runtime/event cadence distinct from calendar frequency",
+      "Existing parent task identities",
+      "Unknown observed frequency and active attention retained"
+    ],
+    "limits": [
+      "Eight selected functions are not an exhaustive extraction of the entire manual.",
+      "The input-check section additionally lists SD-card readiness; that item is not represented by the selected input-check record.",
+      "Source facts and quantitative assumptions have separate provenance; the numerical ownership implementation requires integrated qualification.",
+      "No WAZER screen graph, measured demand or rendered research-page acceptance is established."
+    ]
+  },
+  "generic_applicability_review": {
+    "scope": "Five generic activities flagged by ownership review; this is source qualification, not a numerical applicability override.",
+    "manual_text_search": "The complete retained V7 text was searched for probe, MDI, coordinate, manual command and G-code. No positive procedure match for probing, coordinate readout or manual command entry was established; absence from extracted text does not prove absence from the product.",
+    "decisions": [
+      {
+        "task_id": "secure-work",
+        "status": "documented functional match",
+        "printed_page": 67,
+        "pdf_page": 73,
+        "finding": "Fasten the Material describes securing stock to the cut bed and checking motion clearance. This supports the physical task, not an invented screen route."
+      },
+      {
+        "task_id": "work-zero",
+        "status": "documented limited functional match",
+        "printed_page": 69,
+        "pdf_page": 75,
+        "finding": "Move origin shifts the cut starting location with arrow keys and checks extents. This supports work registration, not a general multi-offset coordinate system."
+      },
+      {
+        "task_id": "coordinates",
+        "status": "unresolved generic applicability",
+        "printed_page": 69,
+        "pdf_page": 75,
+        "finding": "Jogging and move-origin procedures do not establish a machine/work/relative-coordinate readout. Generic inherited demand remains an unqualified assumption."
+      },
+      {
+        "task_id": "probe",
+        "status": "unresolved generic applicability",
+        "printed_page": 69,
+        "pdf_page": 75,
+        "finding": "The nozzle-height procedure uses a physical spacer and lock knob. It is not evidence for a probe that measures a feature and sets an offset."
+      },
+      {
+        "task_id": "mdi",
+        "status": "unresolved generic applicability",
+        "printed_page": null,
+        "pdf_page": null,
+        "finding": "No manual-command-entry procedure was established by the bounded page review or complete-text keyword search. Generic inherited demand remains an unqualified assumption."
+      }
+    ]
+  },
+  "screen_evidence_review": "waterjet-screen-evidence.json"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-heidenhain-millplus-v33x-1998-copy-program",
+  "title": "Separate canonical machining task: Access accepted-program copy workflow",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "program-archive",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "Isolated access accepted-program copy workflow portion of canonical program-archive; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Accepted file and version destination independently identified; source/target name entry only. No successful copy, network option or archival integrity inferred."
+  ],
+  "configurations": [
+    {
+      "id": "copy-program",
+      "requirement": "Accepted file and version destination independently identified; source/target name entry only. No successful copy, network option or archival integrity inferred. Source identity: V331/00 981101. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t89"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "copy-file": 0.7
+      },
+      "rationale": "Endpoint title: Datei kopieren im aktuellen Verzeichnis. Features: Source file and target name entry. Accepted file and version destination independently identified; source/target name entry only. No successful copy, network option or archival integrity inferred. Cited transitions: t89: proc-control -> copy-file; Festplatte > Datei kopieren; recorded condition: Menu path read from the figure on PDF p.49.; S1 PDF p.49 / printed p.39 / §9.7.2",
+      "edge_evidence": [
+        {
+          "id": "t89",
+          "from": "proc-control",
+          "to": "copy-file",
+          "action": "Festplatte > Datei kopieren",
+          "conditions": "Menu path read from the figure on PDF p.49.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.49 / printed p.39 / §9.7.2",
+              "quote": "9.7.2 Datei kopieren"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

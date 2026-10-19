@@ -1,0 +1,36 @@
+{
+  "id": "resin-anycubic-photon-touch-resume",
+  "title": "Anycubic Photon (original) touchscreen menu: Resume deliberately paused print",
+  "interface_id": "resin-anycubic-photon-touch",
+  "source_file": "docs/research/panel-research/data/resin-anycubic-photon-touch.json",
+  "usage_task_id": "resin.verify",
+  "machine_id": "resin",
+  "phase": "debugging",
+  "scope": "Isolated resume deliberately paused print portion of 'Test repair and resume/restart deliberately'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only resume deliberately paused print attention is reserved within debugging/resin.verify; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Repair/inspection independently completed and selected paused print remains appropriate to resume; recorded Start returns printing UI, not repair quality or completed print."
+  ],
+  "configurations": [
+    {
+      "id": "resume",
+      "requirement": "Repair/inspection independently completed and selected paused print remains appropriate to resume; recorded Start returns printing UI, not repair quality or completed print. Chosen endpoint: Printing in progress.",
+      "start_state": "paused",
+      "edge_ids": [
+        "t021"
+      ],
+      "time_shares_by_state": {
+        "paused": 0.3,
+        "printing": 0.7
+      },
+      "rationale": "Source version: manual file dated 20180208. Repair/inspection independently completed and selected paused print remains appropriate to resume; recorded Start returns printing UI, not repair quality or completed print. Endpoint recorded features: Large preview of the current layer with progress bar and percentage; Stop icon, Pause icon, Settings (gear) icon; File name, total time, elapsed time and layer count 9/1401 in the sample (icon-only; icon meanings of the clock lines are not captioned). Recorded route: t021: paused -> printing; Touch Start (play); condition: none additional recorded; S1 PDF p.19 (printed 15)"
+    }
+  ]
+}

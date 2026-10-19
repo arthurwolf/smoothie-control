@@ -1,0 +1,39 @@
+{
+  "id": "centroid-mill-start-prepared-job",
+  "title": "Centroid CNC12 mill: start an already prepared job",
+  "interface_id": "cnc-centroid-acorn-pendant",
+  "source_file": "docs/research/panel-research/data/cnc-centroid-acorn-pendant.json",
+  "usage_task_id": "cnc-mill.ready",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Run-menu access and documented start transition only; no proof of safety, completion or a specific machining duration.",
+  "assumption_status": "Analyst hypothesis conditional on stated capabilities, starting state and task variant. Route probability 0.5 and all attention weights are sensitivity assumptions, not manufacturer cadence, observed behavior or calibrated dwell.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.35,
+  "allocation_rule": "For the existing owner action in this phase, route encounters = existing occurrence range × route probability × explicit state-entry count. Route panel attention = existing action occurrences × existing active minutes × existing panel fraction × route probability × subtask_panel_budget_share; distribute by time_shares_by_state. Leave the rest unresolved. Distinct same-action models reserve nonoverlapping conceptual subtask attention; their probability×share reservations must sum to at most 1, including the existing datum-access model. Alternatives within configurations are never summed.",
+  "limits": [
+    "Illustrative isolated analyst route, not empirical visits, elapsed times, measured attention or population prevalence. CNC12 multi-controller manual coverage does not prove this actual Acorn installation or physical acceptance.",
+    "No new occurrence, duration or panel fraction is introduced. Use only the selected existing action in the selected phase/profile scenario; profile scenarios and configuration alternatives never sum.",
+    "Each entry in the explicit state sequence is one modeled encounter, including repeated states. Navigation shared between task boundaries remains unresolved; do not add encounters into a measured session total or aggregate partial indices into complete interface scores.",
+    "The route stops at its explicit endpoint. No save, posted program, probe cycle, material change, completed repair or inferred ESC return is invented. Screen content evidence is not evidence of completing its internal operations.",
+    "Guarding, interlocks, fixture clearance and successful machining remain unverified assumptions; no real actuation is authorized by this research model."
+  ],
+  "configurations": [
+    {
+      "id": "prepared-job-cycle-start",
+      "requirement": "Hypothetical uncustomized CNC12 Mill V.5.42+ bindings as recorded; no actual installation or operator behavior asserted. Assume loaded/valid job, completed readiness checks and authorized operation in the hypothetical scenario. Model the recorded hardware CYCLE START transition only; no hardware is operated.",
+      "start_state": "main",
+      "edge_ids": [
+        "t007",
+        "t042"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "run": 0.45,
+        "job-run": 0.45
+      },
+      "rationale": "t007: main → run; Press F4; recorded conditions: none stated (not proof of unconditional installation/safety); S1 printed p.41 / PDF p.42 §3 | t042: run → job-run; Press CYCLE START (job runs); recorded conditions: none stated (not proof of unconditional installation/safety); S1 printed p.78 §6.1; S1 PDF p.12 / printed p.11 §1.6. t042 includes correct processing as source context. Endpoint Job Run evidence S1 printed p.78 / PDF p.79 §6.1. Endpoint attention covers checking that the start reached the active screen; subsequent process monitoring belongs to a different action."
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

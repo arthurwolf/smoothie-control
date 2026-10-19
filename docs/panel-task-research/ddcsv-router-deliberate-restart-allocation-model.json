@@ -1,0 +1,54 @@
+{
+  "id": "ddcsv-router-deliberate-restart",
+  "title": "DDCSV router: enter a chosen deliberate restart method",
+  "interface_id": "cnc-ddcsv1-1-offline-controller-2015",
+  "source_file": "docs/research/panel-research/data/cnc-ddcsv1-1-offline-controller-2015.json",
+  "usage_task_id": "cnc-router.verify",
+  "machine_id": "cnc-router",
+  "phase": "debugging",
+  "scope": "One isolated panel subworkflow within the named existing action; entry context is assumed, not reached by an invented route.",
+  "assumption_status": "Analyst route-choice and attention assumptions, not observed installation, behavior, timings, frequencies or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.35,
+  "subtask_partition_assumption": "Only deliberate restart-interface attention; excludes fault diagnosis, repair work and subsequent test-quality verification. Alternative restart methods represent the same partition.",
+  "allocation_rule": "Allocate existing owner action panel attention * route_execution_probability * subtask_panel_budget_share. Derive route frequency from owner action occurrences * probability only, never from attention share. All other attention is unresolved.",
+  "limits": [
+    "Partial analytical route, not a measured visit count or complete interface score; no machine operation is performed by this research.",
+    "Occurrences derive only from the existing matching cnc-router timeline action; no new frequency or duration is introduced.",
+    "No inferred page-cycle, mode-cycle, save, cancel, return, machining completion or physical verification is included.",
+    "Each initial state and each edge endpoint is an encounter. Shared encounters across isolated models remain uncoalesced and unresolved; configurations are alternatives, never summed.",
+    "All numerical probabilities and attention shares are analyst assumptions; unallocated parent attention remains unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "recorded-breakpoint-restart",
+      "requirement": "Repair and restart authorization handled outside route; READY context and a valid intended recorded breakpoint are assumed. Select this configuration only for breakpoint recovery.",
+      "start_state": "ready-loaded",
+      "edge_ids": [
+        "t009"
+      ],
+      "time_shares_by_state": {
+        "ready-loaded": 0.4,
+        "breakpoint": 0.6
+      },
+      "rationale": "The edge invokes breakpoint operation, which can resume motion; it is not a harmless breakpoint inspection. Successful repair and correct resulting machining are unverified. t009: Press the 2nd-function key, then the Start key; recorded condition: none stated; source S1 PDF p.41 / printed p.39 3.3.2 2) Breakpoint operation."
+    },
+    {
+      "id": "designated-line-restart",
+      "requirement": "Repair/restart authorization and valid designated start line are externally established; READY context. Select only designated-line recovery, never combine with breakpoint recovery.",
+      "start_state": "ready-loaded",
+      "edge_ids": [
+        "t010",
+        "t011",
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "ready-loaded": 0.2,
+        "start-line-edit": 0.5,
+        "syntax-check": 0.1,
+        "auto-running": 0.2
+      },
+      "rationale": "Designated-line entry leads through recorded analysis to automatic running. Analysis share represents active observation only; passive waiting receives no invented duration. t010: Press the 2nd-function key, then the designated-line key; recorded condition: none stated; source S1 PDF p.42 / printed p.40 3.3.2 3) The designated line begin to operate. t011: Press Z- (enter); recorded condition: none stated; source S1 PDF p.43 / printed p.41 3.3.2 3) designated line. t013: Wait for analysis to finish; recorded condition: Automatic; screen then shows the running page; source S1 PDF p.43 / printed p.41 3.3.2 3) designated line."
+    }
+  ]
+}

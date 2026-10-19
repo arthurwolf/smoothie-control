@@ -1,0 +1,54 @@
+{
+  "id": "fdm-ultimaker2-oled-knob-process-live",
+  "title": "Ultimaker2: access printing target settings.",
+  "interface_id": "fdm-ultimaker2-oled-knob",
+  "source_file": "docs/research/panel-research/data/fdm-ultimaker2-oled-knob.json",
+  "usage_task_id": "fdm.process",
+  "owner_action_label": "Select material temperatures and fan",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Ultimaker2: access printing target settings.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "Ultimaker2: access printing target settings. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Ultimaker 2 electronics with 128x64 graphic LCD and rotary encoder button; Ultimaker2Marlin unreleased master snapshot, commit 8698fb6ad434 (committed 2018-09-16); no release number in source (STRING_CONFIG_H_AUTHOR \"Version DEV\", STRING_VERSION_CONFIG_H = __DATE__ __TIME__ build stamp). Already Printing, no paused material-change branch; Tune targets only, no target editor counted as telemetry.",
+      "start_state": "print_printing",
+      "edge_ids": [
+        "t011"
+      ],
+      "time_shares_by_state": {
+        "print_printing": 0.5,
+        "print_tune": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t011",
+          "from": "print_printing",
+          "to": "print_tune",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "UltiLCD2_menu_print.cpp line 544",
+              "quote": "lcd_change_to_menu(lcd_menu_print_tune);"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

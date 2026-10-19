@@ -1,0 +1,38 @@
+{
+  "id": "cnc-siemens-sinumerik-802sc-transfer-baseline",
+  "title": "SINUMERIK 802S/C base line - milling operator panel (OP) menus, Operation and Programming 08/2003: Access authorized serial transfer settings",
+  "interface_id": "cnc-siemens-sinumerik-802sc",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802sc.json",
+  "usage_task_id": "cnc-mill.hostjob",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Isolated access authorized serial transfer settings subtask of 'Configure host/file transfer and verify known test-job workflow'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access authorized serial transfer settings subtask's attention within setup / cnc-mill.hostjob. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "RS232 transfer is the selected installed host route and access authorization exists; settings access does not prove transfer success."
+  ],
+  "configurations": [
+    {
+      "id": "transfer-baseline",
+      "requirement": "RS232 transfer is the selected installed host route and access authorization exists; settings access does not prove transfer success.",
+      "start_state": "main_menu",
+      "edge_ids": [
+        "t4",
+        "t35"
+      ],
+      "time_shares_by_state": {
+        "main_menu": 0.15,
+        "services": 0.15,
+        "rs232": 0.7
+      },
+      "rationale": "Source identity: Operation and Programming Milling, 08/2003 Edition. RS232 transfer is the selected installed host route and access authorization exists; settings access does not prove transfer success. Endpoint features: Interface parameters and transmission logs; need access authorization. Recorded route: t4: main_menu -> services; Services (softkey); condition: none additionally recorded; S1 PDF p.15 / printed 1-5 §1.3 softkey overview chart | t35: services -> rs232; RS232 setting (softkey); condition: Access authorization; S1 PDF p.84 / printed 7-2 §7.1"
+    }
+  ]
+}

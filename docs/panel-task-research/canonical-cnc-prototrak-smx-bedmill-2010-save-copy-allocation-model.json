@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-prototrak-smx-bedmill-2010-save-copy",
+  "title": "Separate canonical machining task: Access accepted-program Save workflow",
+  "interface_id": "cnc-prototrak-smx-bedmill-2010",
+  "source_file": "docs/research/panel-research/data/cnc-prototrak-smx-bedmill-2010.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "program-archive",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "Isolated access accepted-program save workflow portion of canonical program-archive; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Accepted in-memory program and target version/format identified, default.PT4 or compatible chosen format; Save context only, no successful persisted copy."
+  ],
+  "configurations": [
+    {
+      "id": "save-copy",
+      "requirement": "Accepted in-memory program and target version/format identified, default.PT4 or compatible chosen format; Save context only, no successful persisted copy. Source identity: Manual P/N 24495, version 040811. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "prog-inout",
+      "edge_ids": [
+        "t33"
+      ],
+      "time_shares_by_state": {
+        "prog-inout": 0.3,
+        "prog-save": 0.7
+      },
+      "rationale": "Endpoint title: Program In/Out: Save screen. Features: File list with folder navigation; Save As lists formats (default .PT4); CREATE FOLDER prompts for a folder name (default 'Folder1'). Accepted in-memory program and target version/format identified, default.PT4 or compatible chosen format; Save context only, no successful persisted copy. Cited transitions: t33: prog-inout -> prog-save; SAVE soft key (F4); recorded condition: none additional; S1 PDF p.115 / printed p.110 §13.4 (heading and Save instruction; Figure 13.4 itself is on PDF p.116)",
+      "edge_evidence": [
+        {
+          "id": "t33",
+          "from": "prog-inout",
+          "to": "prog-save",
+          "action": "SAVE soft key (F4)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.115 / printed p.110 §13.4 (heading and Save instruction; Figure 13.4 itself is on PDF p.116)",
+              "quote": "To save a program file to a storage location, press the SAVE softkey from the Program In/Out Mode screen."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "desktop-mach3-repair-context",
+  "title": "Mach3 Mill (Artsoft) Windows desktop controller - screen set (Rev 1.84 manual): Return from repair command context to run display",
+  "interface_id": "desktop-mach3",
+  "source_file": "docs/research/panel-research/data/desktop-mach3.json",
+  "usage_task_id": "cnc-mill.verify",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated return from repair command context to run display subtask of 'Test repair and resume/restart deliberately'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this return from repair command context to run display subtask's attention within debugging / cnc-mill.verify. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Repair-test command independently prepared/executed outside mapped route; return to run screen for review only, not successful repair or automatic resume."
+  ],
+  "configurations": [
+    {
+      "id": "repair-context",
+      "requirement": "Repair-test command independently prepared/executed outside mapped route; return to run screen for review only, not successful repair or automatic resume.",
+      "start_state": "mdi",
+      "edge_ids": [
+        "t6"
+      ],
+      "time_shares_by_state": {
+        "mdi": 0.3,
+        "program_run": 0.7
+      },
+      "rationale": "Source identity: Release 1.84; manual Rev 1.84-B1 (14 April 2006). Repair-test command independently prepared/executed outside mapped route; return to run screen for review only, not successful repair or automatic resume. Endpoint features: Axis DROs X,Y,Z,4 with Zero buttons, Scale and Radius Correct; REF ALL HOME, OFFLINE, GOTO Z, Machine Coord's, Soft Limits; G-code display window with file name field; Toolpath display (Tool:0 Job Display); Feed rate and spindle speed DROs with Reset; Jog ON/OFF Ctrl-Alt-J button. Recorded route: t6: mdi -> program_run; Click 'Program Run Alt-1' tab; condition: none additionally recorded; S1 PDF p.141-143 / printed 11-1..11-3 screen-tab bar; S1 PDF p.70 / printed 6-2 §6.2.1.3"
+    }
+  ]
+}

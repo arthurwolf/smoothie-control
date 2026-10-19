@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-haas-next-gen-control-program-editor",
+  "title": "Separate canonical machining task: Access stored NC editor mode",
+  "interface_id": "cnc-haas-next-gen-control",
+  "source_file": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access stored nc editor mode portion of canonical edit-program; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Choose EDIT branch of recorded EDIT/MDI/LIST PROGRAM edge, with stored intended file selected and appropriate editing state; background edit only if independently permitted. No transient MDI execution or edit/save result inferred."
+  ],
+  "configurations": [
+    {
+      "id": "program-editor",
+      "requirement": "Choose EDIT branch of recorded EDIT/MDI/LIST PROGRAM edge, with stored intended file selected and appropriate editing state; background edit only if independently permitted. No transient MDI execution or edit/save result inferred. Source identity: Manual 96-8210 Rev N (Dec 2020); software version number not stated in pages read. Recorded visited-state prerequisites: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t002"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.3,
+        "edit-mdi": 0.7
+      },
+      "rationale": "Endpoint title: EDIT / MDI mode. Features: Program editor; Visual Programming System (VPS) accessible from EDIT tabbed menu; [EDIT] and [LIST PROGRAM] can act as display keys during a running program (background editing). Choose EDIT branch of recorded EDIT/MDI/LIST PROGRAM edge, with stored intended file selected and appropriate editing state; background edit only if independently permitted. No transient MDI execution or edit/save result inferred. Cited transitions: t002: op-mem -> edit-mdi; [EDIT] or [MDI] (or [LIST PROGRAM]); recorded condition: none additional; S1 PDF p.73 / printed p.51 T2.17",
+      "edge_evidence": [
+        {
+          "id": "t002",
+          "from": "op-mem",
+          "to": "edit-mdi",
+          "action": "[EDIT] or [MDI] (or [LIST PROGRAM])",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.73 / printed p.51 T2.17",
+              "quote": "EDIT: MDI"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "fdm-bambu-x1c-touch-material",
+  "title": "Bambu X1: access spool loading controls.",
+  "interface_id": "fdm-bambu-x1c-touch",
+  "source_file": "docs/research/panel-research/data/fdm-bambu-x1c-touch.json",
+  "usage_task_id": "fdm.material",
+  "owner_action_label": "Load/change filament",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Bambu X1: access spool loading controls.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or actual firmware/option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Bambu X1: access spool loading controls. Disjoint attention slice of exact phase/owner; alternatives never sum. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.1 disjoint subshare; remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; normalized state shares distribute attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions; no new timings, frequencies, empirical visits or full interface scores.",
+    "Each entry is an encounter; shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only partial access/transition, not hardware activity, safe operation, qualified service, successful repair/calibration/print or saved configuration.",
+    "Exact source UI generation, firmware and options are hypothetical gates, never asserted actual installation.",
+    "Temperature targets/fan or speed controls are process settings, not live telemetry. General tests/tuning are not assigned to mesh/first-layer calibration. Inferred navigation/returns/outcomes excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "touchscreen with left sidebar (S1); 01.09.00.01 (S1 §Setting > 4. Firmware figure screen-operation_firmware-en.png shows \"Bambu Lab X1-Carbon 01.09.00.01\"; AMS(1) 00.01.06.62). Release date 2025-04-30 per S3. The S1 page itself is a live wiki page, so the figure set is not guaranteed to be one single firmware snapshot (it also carries H2-series filenames).. Already second-generation Filament page; appropriate AMS/spool context independently selected, no Load/Re-Read/physical handling completion.",
+      "start_state": "filament",
+      "edge_ids": [
+        "t011"
+      ],
+      "time_shares_by_state": {
+        "filament": 0.5,
+        "filament.spool": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t011",
+          "from": "filament",
+          "to": "filament.spool",
+          "conditions": "tap a spool icon",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Filament > 1. Spool",
+              "quote": "Spool"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

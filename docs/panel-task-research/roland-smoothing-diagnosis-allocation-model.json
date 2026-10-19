@@ -1,0 +1,66 @@
+{
+  "id": "roland-smoothing-diagnosis",
+  "title": "Inspect smoothing during cut-quality diagnosis",
+  "interface_id": "cutter-roland-camm1-gx24-lcd-2005",
+  "source_file": "docs/research/panel-research/data/cutter-roland-camm1-gx24-lcd-2005.json",
+  "usage_task_id": "vinyl-plotter.faultfix",
+  "machine_id": "vinyl-plotter",
+  "phase": "debugging",
+  "scope": "Smoothing inspection segment only; manual registration geometry separately partitioned.",
+  "assumption_status": "Illustrative analyst applicability, probability, disjoint attention partition and state weights; not measured behavior or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Smoothing inspection segment only; manual registration geometry separately partitioned. This allocation covers only that isolated attention segment; other models with the same owner use separate segments. Shared navigation encounters remain unresolved and are not deduplicated visits. Configuration alternatives are mutually exclusive route choices, not additional production tasks.",
+  "allocation_rule": "Use occurrences ONLY from the existing vinyl-plotter.faultfix action in debugging for each existing scenario; commissioning episodes for setup, existing 30-day occurrences otherwise. Encounters = owner occurrence × route probability × state entries; repeated entries count separately. Panel budget = parent panel attention × route probability × subtask share; distribute once by aggregate state time shares. Remainder unresolved. No new duration or frequency.",
+  "limits": [
+    "Partial workflow only; no full interface importance score, empirical visits, actual operation or successful physical outcome.",
+    "Installed capabilities and stated conditions are hypothetical selected configurations, not claims about actual machines.",
+    "State weights are normalized analyst assumptions; starting-context navigation is excluded.",
+    "No unrecorded save, return, test execution, completion or error recovery is inferred."
+  ],
+  "configurations": [
+    {
+      "id": "smoothing",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Rounded-corner/cut-quality complaint makes smoothing relevant; no enable or successful repair.",
+      "start_state": "others",
+      "edge_ids": [
+        "t131",
+        "t144"
+      ],
+      "time_shares_by_state": {
+        "others": 0.15,
+        "smoothing": 0.15,
+        "smoothing_edit": 0.7
+      },
+      "rationale": "t131: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t144: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+      "edge_evidence": [
+        {
+          "edge_id": "t131",
+          "from": "others",
+          "to": "smoothing",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow OTHERS -> SMOOTHING"
+            }
+          ]
+        },
+        {
+          "edge_id": "t144",
+          "from": "smoothing",
+          "to": "smoothing_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow item -> value box"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

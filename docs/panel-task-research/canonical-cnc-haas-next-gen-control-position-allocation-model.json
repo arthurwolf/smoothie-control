@@ -1,0 +1,84 @@
+{
+  "id": "canonical-cnc-haas-next-gen-control-position",
+  "title": "Separate canonical machining task: Inspect coordinate reference tabs",
+  "interface_id": "cnc-haas-next-gen-control",
+  "source_file": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "coordinates",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect coordinate reference tabs portion of canonical coordinates; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Positions tab active and at most five displayed axes; inspect reference frames/axis selection. No zero reset, move or changed coordinate outcome inferred."
+  ],
+  "configurations": [
+    {
+      "id": "position",
+      "requirement": "Positions tab active and at most five displayed axes; inspect reference frames/axis selection. No zero reset, move or changed coordinate outcome inferred. Source identity: Manual 96-8210 Rev N (Dec 2020); software version number not stated in pages read. Recorded visited-state prerequisites: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes. | position: Max 5 axes displayed. | axis-selector: Opened with [ALTER] while a Positions tab is active.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t006",
+        "t007",
+        "t008"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.15,
+        "axis-selector": 0.15,
+        "position": 0.7
+      },
+      "rationale": "Endpoint title: Position display. Features: Tabs show axis positions relative to four reference points; last tab (ALL) shows all; Axis display selector via [ALTER]. Positions tab active and at most five displayed axes; inspect reference frames/axis selection. No zero reset, move or changed coordinate outcome inferred. Cited transitions: t006: op-mem -> position; [POSITION]; recorded condition: none additional; S1 PDF p.63 / printed p.41 T2.6 | t007: position -> axis-selector; [ALTER] while a Positions tab is active; recorded condition: none additional; S1 PDF p.91 / printed p.69 | t008: axis-selector -> position; [ALTER]; recorded condition: none additional; S1 PDF p.92 / printed p.70",
+      "edge_evidence": [
+        {
+          "id": "t006",
+          "from": "op-mem",
+          "to": "position",
+          "action": "[POSITION]",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.63 / printed p.41 T2.6",
+              "quote": "Selects the positions display."
+            }
+          ]
+        },
+        {
+          "id": "t007",
+          "from": "position",
+          "to": "axis-selector",
+          "action": "[ALTER] while a Positions tab is active",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.91 / printed p.69",
+              "quote": "press [ALTER]. The axis display selection window comes in from the right side of the screen."
+            }
+          ]
+        },
+        {
+          "id": "t008",
+          "from": "axis-selector",
+          "to": "position",
+          "action": "[ALTER]",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.92 / printed p.70",
+              "quote": "Press [ALTER] to close the axis display selector."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

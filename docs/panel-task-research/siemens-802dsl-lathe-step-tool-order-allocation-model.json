@@ -1,0 +1,38 @@
+{
+  "id": "siemens-802dsl-lathe-step-tool-order",
+  "title": "Siemens Manual Machine Plus lathe: inspect step-program tool-change prompt",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "usage_task_id": "lathe.process",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated partial subtask: Tool selection/order and change-prerequisite prompt inspection; excludes actual tool change and all process-setting slices. No complete parent procedure or interface score is claimed.",
+  "assumption_status": "Hypothetical source-supported route under explicit context; probability, subtask fraction and state attention are analyst sensitivity parameters. Not observed use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Tool selection/order and change-prerequisite prompt inspection; excludes actual tool change and all process-setting slices. This attention reservation excludes the conceptual subtask slices named in the other models of this same phase/action; configurations are alternatives, not extra slices. Distinct action episodes/phases are separate denominators. Shared screen encounters remain uncoalesced.",
+  "allocation_rule": "Parent panel attention = existing action occurrences × existing active minutes × existing panel fraction. Allocate parent panel attention × route_execution_probability × subtask_panel_budget_share, then distribute by state shares; remainder unresolved. Encounters = existing owner occurrences × route probability × explicit entry count; attention fractions never multiply encounter counts. Never add configuration alternatives or profile scenarios.",
+  "limits": [
+    "All numerical route probabilities and attention fractions are illustrative analyst assumptions, not measurements or prevalence. Preserve existing owner-action occurrence, active-duration and panel-fraction inputs; add no event count or time estimate.",
+    "Encounter entries remain uncoalesced across routes. Re-entered states count again; shared boundaries/visits are unresolved. Alternative configurations represent mutually exclusive operation variants and never sum.",
+    "Source is a manual-derived screen graph, not machine observation. No real machine actuation occurs. Endpoint screen arrival never establishes physical success, saved values, completed production or a complete screen/interface score.",
+    "No inferred navigation edge or undocumented save/return is included. Missing source depth and parent-action attention remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "manual-step-tool-prompt",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Existing machining-step program already open and a tool-order check is required.",
+      "start_state": "workprog",
+      "edge_ids": [
+        "t58",
+        "t59"
+      ],
+      "time_shares_by_state": {
+        "workprog": 0.05,
+        "tool_select": 0.05,
+        "tool_change_q": 0.9
+      },
+      "rationale": "t58: workprog → tool_select (Tools softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.111 / printed p.111 | t59: tool_select → tool_change_q (Accept tool (OK)); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.112 / printed p.112. Stop at the first prompt. Do not use t60 as proof of a changed tool: endpoint title mentions NC START but edge action only says OK; actual physical change/confirmation remains unresolved. State weights emphasize endpoint inspection; they are not measured dwell."
+    }
+  ]
+}

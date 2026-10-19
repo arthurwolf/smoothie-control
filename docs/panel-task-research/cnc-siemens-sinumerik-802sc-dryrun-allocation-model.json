@@ -1,0 +1,36 @@
+{
+  "id": "cnc-siemens-sinumerik-802sc-dryrun",
+  "title": "SINUMERIK 802S/C base line - milling operator panel (OP) menus, Operation and Programming 08/2003: Inspect pre-start program controls",
+  "interface_id": "cnc-siemens-sinumerik-802sc",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802sc.json",
+  "usage_task_id": "cnc-mill.process",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect pre-start program controls subtask of 'Select tools, spindle/coolant; dry-run first article'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect pre-start program controls subtask's attention within day-to-day / cnc-mill.process. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Selected program before NC start; inspect dry-run/test options, not live telemetry."
+  ],
+  "configurations": [
+    {
+      "id": "dryrun",
+      "requirement": "Selected program before NC start; inspect dry-run/test options, not live telemetry.",
+      "start_state": "auto",
+      "edge_ids": [
+        "t20"
+      ],
+      "time_shares_by_state": {
+        "auto": 0.3,
+        "prog_control": 0.7
+      },
+      "rationale": "Source identity: Operation and Programming Milling, 08/2003 Edition. Selected program before NC start; inspect dry-run/test options, not live telemetry. Endpoint features: Switchable program control functions before NC START. Recorded route: t20: auto -> prog_control; Program control (softkey); condition: none additionally recorded; S1 PDF p.15 / printed 1-5 §1.3 chart (Auto row); S1 PDF p.50 / printed 5-4 §5.1"
+    }
+  ]
+}

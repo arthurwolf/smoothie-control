@@ -1,0 +1,37 @@
+{
+  "id": "cnc-siemens-sinumerik-802sc-restart",
+  "title": "SINUMERIK 802S/C base line - milling operator panel (OP) menus, Operation and Programming 08/2003: Access block search after repair",
+  "interface_id": "cnc-siemens-sinumerik-802sc",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802sc.json",
+  "usage_task_id": "cnc-mill.verify",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated access block search after repair subtask of 'Test repair and resume/restart deliberately'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access block search after repair subtask's attention within debugging / cnc-mill.verify. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Control reset, program selected, repair independently completed and deliberate restart block known; Start Bsearch changes current block but does not prove successful machining."
+  ],
+  "configurations": [
+    {
+      "id": "restart",
+      "requirement": "Control reset, program selected, repair independently completed and deliberate restart block known; Start Bsearch changes current block but does not prove successful machining.",
+      "start_state": "auto",
+      "edge_ids": [
+        "t21",
+        "t22"
+      ],
+      "time_shares_by_state": {
+        "block_search": 0.3,
+        "auto": 0.7
+      },
+      "rationale": "Source identity: Operation and Programming Milling, 08/2003 Edition. Control reset, program selected, repair independently completed and deliberate restart block known; Start Bsearch changes current block but does not prove successful machining. Endpoint features: Position, feed, spindle, override and tool values, gear stage and current block. Recorded route: t21: auto -> block_search; Search (softkey); condition: Control in reset state; S1 PDF p.51 / printed 5-5 §5.2 | t22: block_search -> auto; Start B search (softkey); condition: none additionally recorded; S1 PDF p.51 / printed 5-5 §5.2"
+    }
+  ]
+}

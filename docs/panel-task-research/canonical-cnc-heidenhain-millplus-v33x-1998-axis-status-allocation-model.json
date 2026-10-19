@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-heidenhain-millplus-v33x-1998-axis-status",
+  "title": "Separate canonical machining task: Inspect axis encoder and switch status",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "sensor-fault",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated inspect axis encoder and switch status portion of canonical sensor-fault; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Authorized service/customer-service access and relevant sensor/axis issue; read motor/encoder/switch/drive table only, no output manipulation or diagnosis completion."
+  ],
+  "configurations": [
+    {
+      "id": "axis-status",
+      "requirement": "Authorized service/customer-service access and relevant sensor/axis issue; read motor/encoder/switch/drive table only, no output manipulation or diagnosis completion. Source identity: V331/00 981101. Recorded visited-state prerequisites: axis-diag: Service/customer-service function only.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "proc-manual",
+      "edge_ids": [
+        "t32"
+      ],
+      "time_shares_by_state": {
+        "proc-manual": 0.3,
+        "axis-diag": 0.7
+      },
+      "rationale": "Endpoint title: Achsendiagnose (Option > Achsendiagnose). Features: Per-axis motor, encoder, switch and drive status table. Authorized service/customer-service access and relevant sensor/axis issue; read motor/encoder/switch/drive table only, no output manipulation or diagnosis completion. Cited transitions: t32: proc-manual -> axis-diag; Option > Achsendiagnose; recorded condition: Menu path read from the figure on PDF p.107.; S1 PDF p.107 / printed p.97 / §18.6",
+      "edge_evidence": [
+        {
+          "id": "t32",
+          "from": "proc-manual",
+          "to": "axis-diag",
+          "action": "Option > Achsendiagnose",
+          "conditions": "Menu path read from the figure on PDF p.107.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.107 / printed p.97 / §18.6",
+              "quote": "18.6 Achsendiagnose"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

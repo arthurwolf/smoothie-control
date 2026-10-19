@@ -1,0 +1,72 @@
+{
+  "id": "btt-calibration-offset-save",
+  "title": "BTT TFT35: save verified first-layer offset",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.calibrate",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "Save the selected offset via confirmation after independent calibration; no measurement or physical validation is claimed.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "save verified first-layer offset is a distinct attention slice from all other named subtasks of this owner. Shared navigation encounters remain unresolved.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine."
+  ],
+  "configurations": [
+    {
+      "id": "selected-configuration",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode, BIGTREETECH-TouchScreenFirmware Vx.x.28 source commit 3c46b699ca7c, compatible Marlin. Probe Offset already open with independently verified intended first-layer Z offset; EEPROM == 1 and Save slot selected. Installation is hypothetical.",
+      "start_state": "z_offset",
+      "edge_ids": [
+        "t212",
+        "t214"
+      ],
+      "time_shares_by_state": {
+        "z_offset": 0.6666666666666666,
+        "zoffset_save_q": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t212",
+          "from": "z_offset",
+          "to": "zoffset_save_q",
+          "conditions": "Only if EEPROM == 1",
+          "evidence": [
+            {
+              "source": "S42",
+              "locator": "ZOffset.c line 215",
+              "quote": "popupDialog(DIALOG_TYPE_QUESTION, zOffsetItems.title.index, LABEL_EEPROM_SAVE_INFO, LABEL_CONFIRM, LABEL_CANCEL,"
+            }
+          ],
+          "rationale": "Use only the recorded action Tap Save under explicit scenario/source conditions."
+        },
+        {
+          "edge_id": "t214",
+          "from": "zoffset_save_q",
+          "to": "z_offset",
+          "conditions": "Confirm callback is saveEepromSettings",
+          "evidence": [
+            {
+              "source": "S21",
+              "locator": "Popup.c line 156",
+              "quote": "case KEY_POPUP_CONFIRM:"
+            },
+            {
+              "source": "S21",
+              "locator": "Popup.c line 157",
+              "quote": "CLOSE_MENU();"
+            }
+          ],
+          "rationale": "Use only the recorded action Confirm under explicit scenario/source conditions."
+        }
+      ]
+    }
+  ]
+}

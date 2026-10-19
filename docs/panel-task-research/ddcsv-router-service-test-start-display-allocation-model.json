@@ -1,0 +1,39 @@
+{
+  "id": "ddcsv-router-service-test-start-display",
+  "title": "DDCSV router: start and observe an already prepared service test",
+  "interface_id": "cnc-ddcsv1-1-offline-controller-2015",
+  "source_file": "docs/research/panel-research/data/cnc-ddcsv1-1-offline-controller-2015.json",
+  "usage_task_id": "cnc-router.serviceproof",
+  "machine_id": "cnc-router",
+  "phase": "maintenance",
+  "scope": "One isolated panel subworkflow within the named existing action; entry context is assumed, not reached by an invented route.",
+  "assumption_status": "Analyst route-choice and attention assumptions, not observed installation, behavior, timings, frequencies or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.25,
+  "subtask_partition_assumption": "Only post-maintenance panel test start and running-display access; disjoint from physical safety checks, test-quality inspection and recording service.",
+  "allocation_rule": "Allocate existing owner action panel attention * route_execution_probability * subtask_panel_budget_share. Derive route frequency from owner action occurrences * probability only, never from attention share. All other attention is unresolved.",
+  "limits": [
+    "Partial analytical route, not a measured visit count or complete interface score; no machine operation is performed by this research.",
+    "Occurrences derive only from the existing matching cnc-router timeline action; no new frequency or duration is introduced.",
+    "No inferred page-cycle, mode-cycle, save, cancel, return, machining completion or physical verification is included.",
+    "Each initial state and each edge endpoint is an encounter. Shared encounters across isolated models remain uncoalesced and unresolved; configurations are alternatives, never summed.",
+    "All numerical probabilities and attention shares are analyst assumptions; unallocated parent attention remains unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "prepared-service-test",
+      "requirement": "Maintenance already done and suitable test file loaded, status REDAY; authorized test conditions and physical safety handled externally.",
+      "start_state": "ready-loaded",
+      "edge_ids": [
+        "t005",
+        "t006"
+      ],
+      "time_shares_by_state": {
+        "ready-loaded": 0.35,
+        "auto-running": 0.2,
+        "toolpath": 0.45
+      },
+      "rationale": "The owner explicitly includes a post-maintenance test. This route models starting that prepared test and opening its running display, with no test completion, quality result or service record inferred. t005: Press the 'Start operation' key; recorded condition: Status column must display REDAY; source S1 PDF p.39 / printed p.37 3.3.2 1) Start automatic operation. t006: Press the 'Tool path display switch' key; recorded condition: none stated; source S1 PDF p.39 / printed p.37 3.3.2 1) Start automatic operation."
+    }
+  ]
+}

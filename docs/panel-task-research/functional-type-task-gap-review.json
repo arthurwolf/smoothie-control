@@ -1,0 +1,187 @@
+{
+  "scope": "Read-only semantic mapping of three proposed screen types against 165 catalogue tasks and retained primary sources.",
+  "catalogue": "docs/panel-task-research/tasks.json",
+  "source_review": "docs/panel-task-research/functional-type-gap-review.json",
+  "verdicts": [
+    {
+      "screen_type": "process/lighting-output",
+      "verdict": "candidate missing task outcome",
+      "candidate": {
+        "id": "set-machine-lighting",
+        "category_id": "configuration",
+        "title": "Set machine work or chamber lighting",
+        "description": "Select the intended state or supported output setting for an addressable machine work, chamber, task or camera-illumination light. Ends when the desired setting is selected; a command is not proof that physical light changed.",
+        "machine_types": [
+          "fdm"
+        ],
+        "phases": [
+          "setup",
+          "day-to-day"
+        ],
+        "interaction_mode": "screen",
+        "prerequisites": [
+          "Supported, configured addressable light output; operator authorized to change it."
+        ],
+        "outcomes": [
+          "Intended supported machine-light output setting selected"
+        ],
+        "frequency": "Unknown; no observed frequency, prevalence or duration evidence.",
+        "duration": "Unknown; do not infer from source interactions."
+      },
+      "overlap": [
+        {
+          "id": "material-profile",
+          "boundary": "material/process parameters, not light output"
+        },
+        {
+          "id": "inspect-stock",
+          "boundary": "physical stock/surface suitability, not illumination"
+        },
+        {
+          "id": "monitor-camera",
+          "boundary": "visual process inspection, not light setting"
+        }
+      ],
+      "source_evidence": [
+        {
+          "identity": "fdm-klipperscreen-touch:led",
+          "locator": "main_menu.conf:70-73; panels__led.py:32-48,81-128,175-189",
+          "sha256": [
+            "f3cf0360dff95538fb048436ea702a194647c8f5baa77483fb1dc0d29b9ebfbe",
+            "a223113214ee2c5ea7a401221c9159923a67af61c4f8860e3e502b3d488bc2b0"
+          ]
+        },
+        {
+          "identity": "fdm-marlin-btt-tft35-touch:led_color,led_color_custom,case_light",
+          "locator": "MachineSettings.c:125-129,152-154,166-169; LEDColor.c:123-154,318-383,445-450,462-484,495-555; CaseLight.c:35-75,83-106,139-148",
+          "sha256": [
+            "5664185662b71feade39dce7536c744d381b46f82d48da146889520f6f484dea",
+            "1e1be18b41b0ffe10925de4b8853597528f0206299c8244604a08edb4dac3afee",
+            "b1da4455b720e6c6d35aa68a3592bbb42aa4c4b43c8aa7dfe162c6e1e48d36b0"
+          ]
+        },
+        {
+          "identity": "fdm-ultimaker2-oled-knob:led",
+          "locator": "UltiLCD2_menu_maintenance.cpp:494-507,527-563",
+          "sha256": "ba9a0c509c9b04e4ad202c8e544c6a253809c8430f55ce50dd67e90505f9ac3a"
+        }
+      ],
+      "limits": "Only FDM source families currently support applicability; every light is conditional on compatible configured output. Do not generalize to all FDM. Stratasys Dimension guide p.39 documents a chamber-light control inside mixed Setup Maintenance; capability is relevant but whole-screen assignment remains held."
+    },
+    {
+      "screen_type": "overview/live-video",
+      "verdict": "reuse existing task; do not add task",
+      "existing_task": "monitor-camera",
+      "existing_outcome": "Visual process condition checked",
+      "boundary": "Associate only when the operator uses a live feed to check visual process condition. Viewer existence, route navigation or configured URL alone does not establish task completion. Hypertherm screen captures are outside this task unless separately defined.",
+      "source_evidence": [
+        {
+          "identity": "fdm-klipperscreen-touch:camera",
+          "locator": "main_menu.conf:93-97; panels__camera.py:15-47,60-105",
+          "sha256": [
+            "f3cf0360dff95538fb048436ea702a194647c8f5baa77483fb1dc0d29b9ebfbe",
+            "6e6484906315e877600c81375fd2a665cbf5e8946a5651bc66b9b556fccbeea2"
+          ]
+        },
+        {
+          "identity": "plasma-hypertherm-edge-connect-phoenix:soc-video",
+          "locator": "manual PDF/printed p.68, Screen capture and live video tab, items 1-8; supported supplied USB-camera condition; video not recorded",
+          "sha256": "c5b57ae6840a85bf870760aaac36cf522b4f3ef3e11b2f86d9c36dbb9a758d39"
+        }
+      ],
+      "limits": "KlipperScreen needs configured/enabled cameras and reachable stream; Hypertherm needs supported supplied USB camera. Runtime availability and monitoring intent are not proven. Frequency/duration unknown."
+    },
+    {
+      "screen_type": "materials/consumable-inventory",
+      "verdict": "candidate missing read-only review outcome; record edits reuse existing task",
+      "candidate": {
+        "id": "review-consumable-inventory",
+        "category_id": "preparation",
+        "title": "Review recorded consumable inventory",
+        "description": "Review digital records relevant to planned work and understand recorded identity and remaining quantity. Ends when recorded availability is understood. Does not establish physical presence, condition, suitability, loading or sufficiency beyond the record.",
+        "machine_types": [
+          "fdm"
+        ],
+        "phases": [
+          "setup",
+          "day-to-day"
+        ],
+        "interaction_mode": "screen",
+        "prerequisites": [
+          "Supported inventory integration is configured/reachable and contains relevant records."
+        ],
+        "outcomes": [
+          "Recorded identity and remaining quantity of relevant consumables understood"
+        ],
+        "frequency": "Unknown; no observed frequency, prevalence or duration evidence.",
+        "duration": "Unknown; do not infer from record browsing."
+      },
+      "overlap": [
+        {
+          "id": "inspect-stock",
+          "boundary": "physical stock/surface inspection; digital record review cannot establish physical presence or condition"
+        },
+        {
+          "id": "tool-library",
+          "boundary": "reusable record accuracy and edits belong here; do not double-count edits during inventory review"
+        },
+        {
+          "id": "tool-life",
+          "boundary": "tool wear/remaining life, not spool inventory records"
+        },
+        {
+          "id": "material-profile",
+          "boundary": "process parameters, not inventory availability"
+        },
+        {
+          "id": "fdm-unload",
+          "boundary": "physical loading/removal procedure"
+        }
+      ],
+      "source_evidence": [
+        {
+          "identity": "fdm-klipperscreen-touch:spoolman",
+          "locator": "main_menu.conf:135-139; panels__spoolman.py:278-353,408-430,495-524",
+          "sha256": [
+            "f3cf0360dff95538fb048436ea702a194647c8f5baa77483fb1dc0d29b9ebfbe",
+            "3b337a459f952e2976b606e8d65827bcac5540383c259f63b5ce49ecca9eece3"
+          ]
+        },
+        {
+          "identity": "fdm-klipperscreen-touch:spool-editor",
+          "locator": "panels__spool_editor.py:107-150,240-265,283-315,317-348",
+          "sha256": "24c44db11c87fc53be06040f12f479d7d7c8cde5e0f58fffc11b31b306b624fc"
+        }
+      ],
+      "limits": "Spoolman condition applies. Sources support displayed records and update requests, not successful persistence/readback, physical contents, or comparison with job needs. Task is an analytical hypothesis, not evidence of observed user demand."
+    }
+  ],
+  "global_limits": [
+    "No numerical rates, times, prevalence or demand are inferred from manuals, code, screen counts or catalogue size.",
+    "Retained sources support designed/documented capability only; no live hardware, physical output, runtime, persistence or successful service readback was tested.",
+    "Task definitions are recommendations for parent review; no catalogue edits were made."
+  ],
+  "integration_status": {
+    "status": "qualified",
+    "canonical_tasks": 167,
+    "added_task_ids": [
+      "set-machine-lighting",
+      "review-consumable-inventory"
+    ],
+    "reused_task_id": "monitor-camera",
+    "numeric_templates_added": false,
+    "new_held_unknown_decisions": 336,
+    "new_emitted_episodes": 0,
+    "python_tests": 129,
+    "bun_tests": 16,
+    "bun_assertions": 144,
+    "preserved_sections": [
+      "records",
+      "timelines",
+      "scopes",
+      "score_policy"
+    ],
+    "empirical_usage": "unverified",
+    "rendered_acceptance": "unverified"
+  }
+}

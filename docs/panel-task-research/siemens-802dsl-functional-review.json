@@ -1,0 +1,234 @@
+{
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "scope": "Read-only proposal for the five uncertain taxonomy-review states. No state was changed in the corpus.",
+  "primary_source": {
+    "title": "SINUMERIK 802D sl Manual Machine Plus Turning, Programming and Operating Manual",
+    "edition": "06/2009, 6FC5398-6CP10-1BA0; source record says valid for 802D sl T/M software 1.4 SP5",
+    "local_path": "docs/research/panel-research/sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf",
+    "sha256": "7d9d3a16bad0ef35e120b99d6543d9380dde6006613f566a223bfce621b2d1b5",
+    "page_note": "Retained source metadata states PDF page numbers equal printed page numbers, cover p.1."
+  },
+  "states": [
+    {
+      "screen_id": "limits_all",
+      "current": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "proposal": {
+        "verdict": "retain",
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "function": "Set and activate/deactivate absolute X/Z axis limit stops in the Manual Machine Plus area. These stop boundaries also support simple shoulders or tapers without cycle parameterization.",
+      "visible_labels_and_controls": [
+        "-X",
+        "-Z",
+        "+X",
+        "+Z",
+        "ON/OFF",
+        "Set stop"
+      ],
+      "manual_controls": [
+        "Cursor keys select the limit field; numeric keys plus INPUT accept an absolute position; traverse to a desired position then softkey Set limit stop captures the current position; SELECT toggles each stop ON/OFF. Position acceptance requires stationary axes. An active stop reached in its specified direction halts that axis until reset."
+      ],
+      "evidence": [
+        "PDF pp.26-28, section 4.2: function, conditions, and operations; PDF p.27 / printed p.27 Figure 4-4 is the exact 'All limit stops set' screenshot."
+      ],
+      "screenshot": {
+        "local_path": "docs/research/panel-research/assets/lathe-siemens-802dsl-manual-machine-plus-2009/limits_all.png",
+        "sha256": "dad8607a33e313709b345020e0db0962dececdc818616cd205b83f11d143bfd1",
+        "locator": "PDF p.27 / printed p.27, Fig. 4-4"
+      },
+      "conditions_and_limits": "Shown screen has -X 40.000 mm OFF, -Z 30.000 mm ON, +X 40.000 mm OFF, +Z 30.000 mm ON. These are screenshot values, not universal settings."
+    },
+    {
+      "screen_id": "spindle_type",
+      "current": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "proposal": {
+        "verdict": "retain",
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "function": "Selects the spindle-value mode for the current Manual Machine Plus operating sequence: constant spindle speed or constant cutting rate.",
+      "visible_labels_and_controls": [
+        "Select spindle type",
+        "S",
+        "rpm",
+        "m/min",
+        "MR"
+      ],
+      "manual_controls": [
+        "Cursor keys select S type, then SELECT toggles the mode. Mode changes require all axes and the spindle to be stationary."
+      ],
+      "evidence": [
+        "PDF pp.44-45, section 5.2.8: constant spindle speed (rpm) applies to spindle speed plus time/revolutional feed; constant cutting rate (m/min) adjusts spindle speed by workpiece diameter and is capped by MR in spindle setting data. Figure 5-9 is on PDF p.44 / printed p.44."
+      ],
+      "screenshot": {
+        "local_path": "docs/research/panel-research/assets/lathe-siemens-802dsl-manual-machine-plus-2009/spindle_type.png",
+        "sha256": "6dc390fc9f7e7c629bf7dd1486fee09a8d9fb237b8ba9b47acad8ee95fd59f16",
+        "locator": "PDF p.44 / printed p.44, Fig. 5-9"
+      },
+      "conditions_and_limits": "This changes the current machining sequence's S mode; it is not evidence of a persistent controller-wide spindle configuration."
+    },
+    {
+      "screen_id": "gear_stage",
+      "current": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "proposal": {
+        "verdict": "retain",
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "function": "Preselects the gear stage within the input form for a manual machining operation such as thread tapping.",
+      "visible_labels_and_controls": [
+        "Gear stage preselection",
+        "Tapping",
+        "Stage 1",
+        "Cycles overview",
+        "Cancel",
+        "OK",
+        "T",
+        "S",
+        "MR",
+        "Cool.",
+        "z0",
+        "l",
+        "s",
+        "Floating tapping"
+      ],
+      "manual_controls": [
+        "SELECT changes the gear stage when a gear unit is installed; the screenshot shows the Stage 1 selector in the tapping parameter form."
+      ],
+      "evidence": [
+        "PDF p.59 / printed p.59, section 5.4, Figure 5-21: the gear-stage field belongs to relevant manual-machining input fields, for example thread tapping; selection is conditional on an installed gear unit."
+      ],
+      "screenshot": {
+        "local_path": "docs/research/panel-research/assets/lathe-siemens-802dsl-manual-machine-plus-2009/gear_stage.png",
+        "sha256": "cfd9a4dff4bc6967e029e711f5493c109094d41c8436687c25520a8cb70f5a43",
+        "locator": "PDF p.59 / printed p.59, Fig. 5-21"
+      },
+      "conditions_and_limits": "A gear unit is required for the stage selection to be meaningful; current screenshot values (Stage 1, tapping parameters) are example state, not machine-wide defaults."
+    },
+    {
+      "screen_id": "thread",
+      "current": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "proposal": {
+        "verdict": "retain",
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "function": "Parameterizes a Manual Machine Plus thread-cutting cycle. The form selects thread geometry and machining direction/infeed and supplies dimensions, pitch, depth and infeed allowances; the controller then performs the cuts when started.",
+      "visible_labels_and_controls": [
+        "Thread repair",
+        "Accept axis pos.",
+        "Cancel",
+        "OK",
+        "Cycles overview",
+        "Simulation",
+        "Long. male thread",
+        "To chuck",
+        "Linear infeed",
+        "T",
+        "D",
+        "CW/CCW",
+        "S",
+        "MR",
+        "Coolant",
+        "z0",
+        "l",
+        "d1",
+        "d2",
+        "s",
+        "t",
+        "w",
+        "m1",
+        "m2"
+      ],
+      "manual_controls": [
+        "Thread softkey opens Manual thread cutting; toggle fields choose longitudinal/external, internal, face or taper thread; To chuck/From chuck and Linear/Degressive infeed are selectable. Fields specify thread start, length, diameters, pitch, depth, angle, roughing infeed and finishing allowance."
+      ],
+      "evidence": [
+        "PDF pp.76-80, section 5.4.6: manual thread cutting supports producing, remachining and recutting longitudinal, tapered and face threads, single- or multiple-start. PDF p.77 / printed p.77 Figure 5-36 is the longitudinal external-thread form. PDF pp.79-80 define its parameters and cutting sequence."
+      ],
+      "screenshot": {
+        "local_path": "docs/research/panel-research/assets/lathe-siemens-802dsl-manual-machine-plus-2009/thread.png",
+        "sha256": "cbd7afc4987937a1793e98c9c6ae587bb98c5d8d58a0d2df48b9766a492be576",
+        "locator": "PDF p.77 / printed p.77, Fig. 5-36"
+      },
+      "conditions_and_limits": "Before starting, active limit stops should be disabled or placed outside the necessary travel range (PDF p.76). Actual cutting follows the selected thread form and NC Start; this form is operation-specific, not a general machine setting or NC-program editor."
+    },
+    {
+      "screen_id": "thread_infeed",
+      "current": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "proposal": {
+        "verdict": "uncertain",
+        "category_id": null,
+        "type_id": null
+      },
+      "conditional_candidates": [
+        {
+          "if": "The record intends Figure 5-43's Enter infeed dialog on PDF p.83",
+          "category_id": "process",
+          "type_id": "process-settings",
+          "reason": "It chooses without/with feed or enters a feed amount for a thread-recut/shaving pass."
+        },
+        {
+          "if": "The attached thread_infeed.png / Figure 5-42 execute-recut screen on PDF p.82 is the intended state",
+          "category_id": "jobs",
+          "type_id": "job-control",
+          "reason": "It is the post-positioning execution state for a thread recut, with machining not started and Cancel/OK; actual cycle execution proceeds via NC Start."
+        }
+      ],
+      "function_and_mismatch": "The catalog title says 'Execute thread recut: enter infeed', but its retained screenshot is explicitly Figure 5-42 Execute thread recut (PDF p.82), not the Figure 5-43 Enter infeed dialog (PDF p.83). The evidence note itself says Figure 5-43 is a small crop and Figure 5-42 is the screenshot shown. Therefore the supplied evidence does not establish which UI state this record is meant to classify.",
+      "visible_in_attached_image": [
+        "Machining not started",
+        "Thread 1",
+        "Cancel",
+        "OK"
+      ],
+      "controls_if_intended_dialog": [
+        "PDF p.83 documents Cancel/OK to the recut prompt; then Without Feed, With Feed, or Val. f. Feed; INPUT accepts a value, and NC Start executes the additional cut."
+      ],
+      "evidence": [
+        "PDF pp.81-83, section 5.4.6.2-5.4.6.3: recutting reuses the completed Thread Cutting form and requires a stationary synchronized spindle plus safe handwheel positioning; Accept angle computes a starting angle, then OK opens Figure 5-42. Figure 5-43 on p.83 is a separate infeed dialog. The manual calls thread shaving/recut an additional machining pass."
+      ],
+      "screenshot": {
+        "local_path": "docs/research/panel-research/assets/lathe-siemens-802dsl-manual-machine-plus-2009/thread_infeed.png",
+        "sha256": "37a19c391beb98156cc381582820be0f8e5378d604b3455b7ab2173d3ce1c42b",
+        "locator": "PDF p.82 / printed p.82, Fig. 5-42; it is not Fig. 5-43"
+      },
+      "unresolved": "Do not choose a type until the intended record boundary is clarified: the Figure 5-43 infeed dialog image is not the attached thread_infeed screenshot. The exact local manual text supports both sequential states, but they have different primary screen functions."
+    }
+  ],
+  "taxonomy_definitions_considered": {
+    "configuration/machine-settings": "Configure controller/machine parameters, axes, options and persistent operating defaults.",
+    "process/process-settings": "Adjust process-specific feed/speed/power/focus/exposure/fans/air/coolant and output geometry.",
+    "jobs/job-control": "Prepare/start/monitor/control/finish a job, manage queues and recovery."
+  },
+  "source_limitations": [
+    "Conclusions are specific to the retained 06/2009 manual, product number 6FC5398-6CP10-1BA0, and its stated 802D sl T/M software 1.4 SP5 validity; no generic Siemens behavior is assumed.",
+    "The screenshots are manual extracts and show sample values. They do not prove installed machine options, actual lathe configuration, or live control behavior.",
+    "The image mismatch on thread_infeed is preserved as unresolved rather than inferred away."
+  ],
+  "integration_status": {
+    "status": "qualified",
+    "date": "2026-10-19",
+    "verification": "14 stages; 138 Python tests; 21 Bun tests; 199 assertions",
+    "corpus_records": 2102,
+    "functional_uncertainties": 99,
+    "preservation": "All existing members of nine hypothetical numerical sections and seven authored inputs exact. Six existing execution-state type proxies intentionally corrected; six new infeed proxies remain incomplete.",
+    "visual_runtime_acceptance": "unverified"
+  }
+}

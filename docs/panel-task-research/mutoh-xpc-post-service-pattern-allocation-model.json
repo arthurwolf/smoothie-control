@@ -1,0 +1,134 @@
+{
+  "id": "mutoh-xpc-post-service-pattern",
+  "title": "Mutoh XP-C diagnostics: selected post-service line-quality test access",
+  "interface_id": "plotter-mutoh-xp-c-lcd-diagnostics-1994",
+  "source_file": "docs/research/panel-research/data/plotter-mutoh-xp-c-lcd-diagnostics-1994.json",
+  "usage_task_id": "vinyl-plotter.serviceproof",
+  "machine_id": "vinyl-plotter",
+  "phase": "maintenance",
+  "scope": "Access one documented plot/line-quality test after relevant service; never claim it ran because no GO edge is recorded.",
+  "assumption_status": "Hypothetical analyst allocation conditional on source-compatible service access and relevant owner task; not observed use or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "selected post-service line-quality test access is allocated a disjoint attention slice from every other named subtask of this phase/owner. Alternative test/configuration variants never sum; shared entry encounters remain unresolved.",
+  "allocation_rule": "Parent panel-attention budget = existing owner action active attention × panel fraction. Allocate only that budget × 0.5 route probability × 0.1 disjoint subtask share (5 percent), leaving the rest unresolved. Route encounter frequency inherits parent occurrences × 0.5 only. Never multiply occurrences by time share, add configuration alternatives, or sum normalized partial indices.",
+  "limits": [
+    "This is a navigation/attention hypothesis, not authorization or evidence of qualified service, hardware operation or successful diagnosis/calibration. Manufacturer service safety prerequisites and actual capability/installation remain unverified.",
+    "All route probabilities and normalized attention shares are illustrative analyst assumptions. Counts and active attention derive only from the chosen existing owner action; no new timing, cadence or frequency is introduced.",
+    "Repeated route entries are encounters; shared diagnostic-menu encounters across models remain unresolved and are not additive measured visits. Complete interface importance and normal-operation screens remain unresolved.",
+    "No power cycling, implicit EXIT return, F4 No destination or inferred graph transition is used. Endpoints do not assert procedure completion.",
+    "Controller is a cutting plotter despite its research graph other-cnc label: usage-model corpus reconciliation explicitly maps this graph to vinyl-plotter, not pen-plotter.",
+    "Other quality patterns lack distinct LCD figures and are not fabricated. This route stops before the undocumented GO transition or inspection/recording result."
+  ],
+  "configurations": [
+    {
+      "id": "zigzag",
+      "requirement": "Hypothetical matching Mutoh XP-620C/XP-940C/XP-1250C service interface, Maintenance Manual AP-74620 (1994), ROM version unspecified. Already in the stated diagnostic page; mode-entry power cycle and inferred MENU page transitions are excluded. Compatible pen and paper ready after relevant service; select only the evidenced ZIG ZAG pattern.",
+      "start_state": "dm04",
+      "edge_ids": [
+        "t061",
+        "t064",
+        "t065"
+      ],
+      "time_shares_by_state": {
+        "dm04": 0.25,
+        "xm-menu": 0.25,
+        "lq-menu": 0.25,
+        "lq-zigzag": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t061",
+          "from": "dm04",
+          "to": "xm-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.108 / printed p.8-22",
+              "quote": "Select the menu at left.",
+              "note": "figure arrow labelled [F2]"
+            }
+          ],
+          "rationale": "Use only recorded F2 (XY-MOVE) transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t064",
+          "from": "xm-menu",
+          "to": "lq-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.109 / printed p.8-23",
+              "quote": "Load paper-and pens, and press the F2 key."
+            }
+          ],
+          "rationale": "Use only recorded F2 (QUALITY) transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t065",
+          "from": "lq-menu",
+          "to": "lq-zigzag",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.109 / printed p.8-23",
+              "quote": "Press any function key.to select-a plotting pattern.This",
+              "note": "only the zigzag example is shown; 45°, DASH, CIRCLE screens not shown"
+            }
+          ],
+          "rationale": "Use only recorded F1 (ZIG ZAG) transition; do not infer a success, data registration or unrecorded return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst simplification, not measured dwell time."
+    },
+    {
+      "id": "total-plot",
+      "requirement": "Hypothetical matching Mutoh XP-620C/XP-940C/XP-1250C service interface, Maintenance Manual AP-74620 (1994), ROM version unspecified. Already in the stated diagnostic page; mode-entry power cycle and inferred MENU page transitions are excluded. Compatible pen and paper ready after relevant service; select TOTAL PLOT, not historical usage statistics.",
+      "start_state": "dm04",
+      "edge_ids": [
+        "t061",
+        "t066"
+      ],
+      "time_shares_by_state": {
+        "dm04": 0.3333333333333333,
+        "xm-menu": 0.3333333333333333,
+        "tp": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t061",
+          "from": "dm04",
+          "to": "xm-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.108 / printed p.8-22",
+              "quote": "Select the menu at left.",
+              "note": "figure arrow labelled [F2]"
+            }
+          ],
+          "rationale": "Use only recorded F2 (XY-MOVE) transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t066",
+          "from": "xm-menu",
+          "to": "tp",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.111 / printed p.8-25",
+              "quote": "Press the F3 key to select TOTAL."
+            }
+          ],
+          "rationale": "Use only recorded F3 (TOTAL) transition; do not infer a success, data registration or unrecorded return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst simplification, not measured dwell time."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "haas-ngc-service-counters",
+  "title": "haas ngc: inspect service timer/counter context",
+  "interface_id": "cnc-haas-next-gen-control",
+  "source_file": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+  "usage_task_id": "cnc-mill.backup",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.25,
+  "subtask_partition_assumption": "One selected counter/error-history access check; archive validity/recovery remains unresolved. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "timers",
+      "requirement": "Hypothetical configuration only: Haas NGC 96-8210 Rev N, December 2020; exact software revision unknown; no assumption of unchanged newer firmware behavior. Maintenance counter/history review; no reset/edit intended. Visited-state conditions: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.; current-commands: Menu list as in T2.5/T2.6; text under Current Commands lists Timers, Macros, Active Codes, ATM, Calculator, Media.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t010",
+        "t011"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.15,
+        "current-commands": 0.15,
+        "timers": 0.7
+      },
+      "rationale": "Read Timers & Counters context only; ORIGIN reset deliberately excluded. Exact source edges: t010: [CURRENT COMMANDS]; condition: none stated; S1 PDF p.75 / printed p.53 | t011: Select Timers tab; condition: Tab selection keys (cursor keys) not stated for this menu; \"select\" per S1 wording.; S1 PDF p.75 / printed p.53 §Current Commands. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    },
+    {
+      "id": "error-context",
+      "requirement": "Hypothetical configuration only: Haas NGC 96-8210 Rev N, December 2020; exact software revision unknown; no assumption of unchanged newer firmware behavior. Maintenance error-history review intended; no active unsafe condition assumed. Visited-state conditions: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t019"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.3,
+        "alarms": 0.7
+      },
+      "rationale": "Alarm display entry exposes history access; no unrecorded history-tab selection/readback. Exact source edges: t019: [ALARMS]; condition: none stated; S1 PDF p.89 / printed p.67. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

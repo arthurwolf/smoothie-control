@@ -1,0 +1,37 @@
+{
+  "id": "centroid-mill-manual-datum-command-access",
+  "title": "Centroid CNC12 mill: open manual work-coordinate command entry",
+  "interface_id": "cnc-centroid-acorn-pendant",
+  "source_file": "docs/research/panel-research/data/cnc-centroid-acorn-pendant.json",
+  "usage_task_id": "cnc-mill.surface",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Inspect MDI work-coordinate command entry as a separate optional datum-setting method; no command execution.",
+  "assumption_status": "Analyst hypothesis conditional on stated capabilities, starting state and task variant. Route probability 0.5 and all attention weights are sensitivity assumptions, not manufacturer cadence, observed behavior or calibrated dwell.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "allocation_rule": "For the existing owner action in this phase, route encounters = existing occurrence range × route probability × explicit state-entry count. Route panel attention = existing action occurrences × existing active minutes × existing panel fraction × route probability × subtask_panel_budget_share; distribute by time_shares_by_state. Leave the rest unresolved. Distinct same-action models reserve nonoverlapping conceptual subtask attention; their probability×share reservations must sum to at most 1, including the existing datum-access model. Alternatives within configurations are never summed.",
+  "limits": [
+    "Illustrative isolated analyst route, not empirical visits, elapsed times, measured attention or population prevalence. CNC12 multi-controller manual coverage does not prove this actual Acorn installation or physical acceptance.",
+    "No new occurrence, duration or panel fraction is introduced. Use only the selected existing action in the selected phase/profile scenario; profile scenarios and configuration alternatives never sum.",
+    "Each entry in the explicit state sequence is one modeled encounter, including repeated states. Navigation shared between task boundaries remains unresolved; do not add encounters into a measured session total or aggregate partial indices into complete interface scores.",
+    "The route stops at its explicit endpoint. No save, posted program, probe cycle, material change, completed repair or inferred ESC return is invented. Screen content evidence is not evidence of completing its internal operations.",
+    "This optional method has a disjoint conceptual subtask allocation; it is not a second full datum setup event and must not add a new parent occurrence."
+  ],
+  "configurations": [
+    {
+      "id": "manual-coordinate-command-variant",
+      "requirement": "Hypothetical uncustomized CNC12 Mill V.5.42+ bindings as recorded; no actual installation or operator behavior asserted. Choose manual coordinate-command inspection instead of assuming automatic probing; only operators using an applicable manual coordinate command take this route.",
+      "start_state": "main",
+      "edge_ids": [
+        "t005"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "mdi": 0.9
+      },
+      "rationale": "t005: main → mdi; Press F3; recorded conditions: none stated (not proof of unconditional installation/safety); S1 printed p.41 / PDF p.42 §3. S1 printed p.43 / PDF p.44 §3.3 documents Block ? G92X0Y0 and single M/G-code entry. No Enter/CYCLE START self-loop exists, so coordinate changes are not modeled. Screenshot is only a partial prompt crop."
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

@@ -1,0 +1,984 @@
+{
+  "scope": {
+    "interface_id": "resin-prusa-sl1-touch",
+    "reviewed_compound_ids": [
+      "resin-prusa-sl1-touch/print",
+      "resin-prusa-sl1-touch/area-fill",
+      "resin-prusa-sl1-touch/control",
+      "resin-prusa-sl1-touch/calibration",
+      "resin-prusa-sl1-touch/platform-tank",
+      "resin-prusa-sl1-touch/settings-sensors"
+    ],
+    "mode": "read-only primary-source review of six currently uncertain recorded states",
+    "non_changes": "No repository, graph, mapping, numerical model, task-demand, hardware or external-state changes."
+  },
+  "taxonomy_snapshot": {
+    "path": "docs/panel-task-research/catalog.json",
+    "sha256": "7c9142d37774b66d2a217c29159027f0b1c9d5c89c5161abfe4c76e2fcc9d7cf",
+    "type_count": 45,
+    "types": [
+      {
+        "category_id": "configuration",
+        "type_id": "network",
+        "definition": "Configure Wi-Fi, Ethernet, serial links, pairing and network credentials."
+      },
+      {
+        "category_id": "configuration",
+        "type_id": "firmware",
+        "definition": "Inspect, obtain, install or confirm firmware/software updates."
+      },
+      {
+        "category_id": "configuration",
+        "type_id": "backup",
+        "definition": "Save, restore, back up or reset persistent configuration."
+      },
+      {
+        "category_id": "configuration",
+        "type_id": "display",
+        "definition": "Adjust display, locale, audio, touch and idle-display preferences."
+      },
+      {
+        "category_id": "configuration",
+        "type_id": "machine-settings",
+        "definition": "Configure controller/machine parameters, axes, options and persistent operating defaults."
+      },
+      {
+        "category_id": "configuration",
+        "type_id": "network-wifi",
+        "definition": "Choose access points, enter credentials, configure AP/client mode or pair wireless devices."
+      },
+      {
+        "category_id": "configuration",
+        "type_id": "connection-wired",
+        "definition": "Configure wired controller interfaces, serial parameters and host/controller connection."
+      },
+      {
+        "category_id": "configuration",
+        "type_id": "account",
+        "definition": "Configure user/account access, passwords, cloud permissions or terms."
+      },
+      {
+        "category_id": "interaction",
+        "type_id": "entry",
+        "definition": "A reusable keyboard, keypad or constrained input surface."
+      },
+      {
+        "category_id": "interaction",
+        "type_id": "confirmation",
+        "definition": "Confirm or cancel a shared action where its domain is not uniquely specified."
+      },
+      {
+        "category_id": "interaction",
+        "type_id": "message",
+        "definition": "Read an operator message or choose an answer in a reusable message surface."
+      },
+      {
+        "category_id": "support",
+        "type_id": "help",
+        "definition": "Read contextual documentation, shortcuts, guidance or support information."
+      },
+      {
+        "category_id": "support",
+        "type_id": "alarms",
+        "definition": "Present abnormal conditions, safety interlocks or failure information."
+      },
+      {
+        "category_id": "support",
+        "type_id": "diagnostics",
+        "definition": "Inspect/test I/O, sensors, controller internals and hardware."
+      },
+      {
+        "category_id": "support",
+        "type_id": "statistics",
+        "definition": "Inspect historical usage, counters, failure records or production reports."
+      },
+      {
+        "category_id": "support",
+        "type_id": "identity",
+        "definition": "Read machine/controller identity, software version and system information."
+      },
+      {
+        "category_id": "support",
+        "type_id": "service-calibration",
+        "definition": "Specialist mechanical/electrical adjustment, verification or test workflows."
+      },
+      {
+        "category_id": "calibration",
+        "type_id": "leveling",
+        "definition": "Measure/correct a print bed or set first-layer/Z/probe offsets."
+      },
+      {
+        "category_id": "calibration",
+        "type_id": "thermal-motion-calibration",
+        "definition": "Calibrate heater response, extrusion scale, resonance or motion quality."
+      },
+      {
+        "category_id": "calibration",
+        "type_id": "work-coordinate",
+        "definition": "Locate work, probe geometry, set work coordinate systems and align stock."
+      },
+      {
+        "category_id": "calibration",
+        "type_id": "service-geometry",
+        "definition": "Specialist alignment, force, encoder and geometry adjustment or verification."
+      },
+      {
+        "category_id": "materials",
+        "type_id": "material-handling",
+        "definition": "Load/unload/change filament, resin, sheet/roll media or cartridges."
+      },
+      {
+        "category_id": "materials",
+        "type_id": "tool-management",
+        "definition": "Register/change tools, maintain tool offsets, wear and magazines."
+      },
+      {
+        "category_id": "materials",
+        "type_id": "pnp-components",
+        "definition": "Manage pick-and-place component definitions, feeders, boards and vision."
+      },
+      {
+        "category_id": "materials",
+        "type_id": "consumable-inventory",
+        "definition": "Browse, identify, filter, or edit records for consumable stock associated with a machine, such as spool identity, location, remaining quantity, usage, or record attributes, independently of physical loading or unloading. Excludes material recipes/profiles, feeder definitions/settings, installed-slot or cartridge telemetry without stock-record management, aggregate usage counters/reports, machine-process settings, active-feed/load/unload workflows, and mere inventory-route links. On a mixed screen, inventory must be the primary record-management function; keep active-spool assignment or feeder execution distinct and do not infer physical loading."
+      },
+      {
+        "category_id": "process",
+        "type_id": "heating",
+        "definition": "Set/observe process temperatures and heat/cool preparation."
+      },
+      {
+        "category_id": "process",
+        "type_id": "process-settings",
+        "definition": "Adjust process-specific feed/speed/power/focus/exposure/fans/air/coolant and output geometry."
+      },
+      {
+        "category_id": "process",
+        "type_id": "lighting-output",
+        "definition": "Directly switch, set, or configure an operator-addressable physical illumination output intended to illuminate the machine work area, process chamber, task area, or camera scene; includes on/off, intensity, color, and operating mode. Excludes panel backlight, UI brightness/themes, passive or status-indicator lamps (even if their state is displayed), status-only telemetry, diagnostic I/O tests whose primary purpose is testing hardware, and mere menu links. For a mixed-purpose screen, use this type only when direct illumination control is its primary function; otherwise retain the screen's primary type and record the light control as a secondary feature."
+      },
+      {
+        "category_id": "motion",
+        "type_id": "jog",
+        "definition": "Move axes manually with jog, handwheel, cursor or explicit target position."
+      },
+      {
+        "category_id": "motion",
+        "type_id": "homing",
+        "definition": "Establish machine reference positions or return to reference."
+      },
+      {
+        "category_id": "programs",
+        "type_id": "command-entry",
+        "definition": "Enter/execute manual NC commands or terminal commands."
+      },
+      {
+        "category_id": "programs",
+        "type_id": "program-editing",
+        "definition": "Author/edit programs, macro expressions, cycles and machining geometry."
+      },
+      {
+        "category_id": "programs",
+        "type_id": "preview",
+        "definition": "Inspect job geometry, simulation, toolpath or board/panel layouts."
+      },
+      {
+        "category_id": "programs",
+        "type_id": "file-management",
+        "definition": "Browse/select/manage files, storage locations and transfer program data."
+      },
+      {
+        "category_id": "programs",
+        "type_id": "calculator",
+        "definition": "Compute numeric values, cutting data or geometry."
+      },
+      {
+        "category_id": "programs",
+        "type_id": "macro-execution",
+        "definition": "Select and invoke a pre-authored reusable machine macro, with optional preview; does not imply editing macro source or starting a production job."
+      },
+      {
+        "category_id": "jobs",
+        "type_id": "job-control",
+        "definition": "Prepare/start/monitor/control/finish a job, manage queues and recovery."
+      },
+      {
+        "category_id": "jobs",
+        "type_id": "completion",
+        "definition": "Acknowledge finished production, remove the workpiece and prepare for the next cycle."
+      },
+      {
+        "category_id": "jobs",
+        "type_id": "preflight",
+        "definition": "Inspect a selected job and confirm prerequisites before starting execution."
+      },
+      {
+        "category_id": "jobs",
+        "type_id": "recovery",
+        "definition": "Pause, abort, recover interrupted work or resume execution."
+      },
+      {
+        "category_id": "overview",
+        "type_id": "status",
+        "definition": "Survey current machine state, positions, active commands and operating readiness."
+      },
+      {
+        "category_id": "overview",
+        "type_id": "navigation",
+        "definition": "Navigate between major operating areas or utility functions."
+      },
+      {
+        "category_id": "overview",
+        "type_id": "live-video",
+        "definition": "Select, watch, or control a configured live camera/video stream when a screen's main function is viewing the live stream. Excludes camera/network setup, route links, still photographs, captured screenshots, recorded media, toolpath/job previews, and streams whose documented primary purpose is a more specific diagnostic, alignment, or job-inspection workflow; classify mixed viewer/capture screens only when live viewing is demonstrably dominant and preserve capture as a separate feature."
+      },
+      {
+        "category_id": "maintenance",
+        "type_id": "cleaning",
+        "definition": "Clean/purge the machine, print surface, tank or process path and perform routine care."
+      },
+      {
+        "category_id": "maintenance",
+        "type_id": "maintenance-hub",
+        "definition": "Enter guided maintenance procedures, inspect schedules and record care."
+      }
+    ]
+  },
+  "coverage_snapshot": {
+    "path": "docs/panel-task-research/classification-review-coverage.json",
+    "sha256": "1639c7877fd713d8fdee65f3b4a780b88039573603a6870a6da23da92e0d2228"
+  },
+  "primary_sources": [
+    {
+      "id": "S1",
+      "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+      "sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+      "version_limit": "Official article retrieved 2026-10-13; applies to SL1/SL1S Speed; firmware version unstated."
+    },
+    {
+      "id": "S2",
+      "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/home-screen.jpg",
+      "sha256": "ed1ae5c25675b1a0cafe84e7c831cef6a12112960ec0d35642b08ed007001b18",
+      "version_limit": "Image EXIF DateTime 2024-09-09; edited with GIMP, not a firmware timestamp."
+    },
+    {
+      "id": "S3",
+      "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/settings-screen.jpg",
+      "sha256": "3e3977533a5b386e00f08ad4b615af7cc6c5305acd7797b5aa5b7298ea043425",
+      "version_limit": "Image EXIF DateTime 2021-03-31; edited with GIMP, not a firmware timestamp."
+    }
+  ],
+  "visual_inspection": {
+    "images": [
+      "S2 Home screen 800x480",
+      "S3 Settings screen 1333x800"
+    ],
+    "finding": "Home image shows Print and Control tiles; Settings image shows Calibration, Platform & Resin Tank and Settings & Sensors selectable rows. No destination screen for the six reviewed states is depicted."
+  },
+  "rows": [
+    {
+      "compound_id": "resin-prusa-sl1-touch/print",
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "print",
+      "current_pair": {
+        "category_id": "jobs",
+        "type_id": "job-control"
+      },
+      "judgment": "correct",
+      "proposed_pair": {
+        "category_id": "overview",
+        "type_id": "navigation"
+      },
+      "confidence": "high for documented menu role; destination image unverified",
+      "graph_record": {
+        "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+        "sha256": "3cf3eb37d1525f124fd4f748840f6fc5df2b86417230088f989604e4918bee58",
+        "title": "Print",
+        "labels": [
+          "File Browser",
+          "Print settings"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/resin-prusa-sl1-touch/recon-print.svg",
+          "type": "reconstruction",
+          "alt": "Reconstruction of Print item list",
+          "source": "S1",
+          "locator": "§Menu hierarchy",
+          "note": "Item names from S1; list style (Back arrow top-left, chevrons) borrowed from photo S3 as styling hint only; icons, row order on device, value widgets (toggles, sliders) not evidenced"
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "§Menu hierarchy",
+            "quote": "Print"
+          }
+        ]
+      },
+      "prior_uncertainty": [
+        {
+          "group": "job",
+          "verdict": "uncertain",
+          "reason": "Only Print label is supplied; selection versus execution unresolved.",
+          "type_at_review": "job-control"
+        }
+      ],
+      "primary_evidence": [
+        {
+          "source_id": "S1",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "source_sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "locator": "HTML lines 152-167, Menu hierarchy > Print",
+          "kind": "nested menu list",
+          "finding": "Print has File Browser and conditional Print settings children.",
+          "limit": "The list does not show the native Print destination or the file selection/start sequence."
+        },
+        {
+          "source_id": "S2",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/home-screen.jpg",
+          "source_sha256": "ed1ae5c25675b1a0cafe84e7c831cef6a12112960ec0d35642b08ed007001b18",
+          "locator": "retained Home image, Print tile",
+          "kind": "primary embedded image",
+          "finding": "The Home screenshot shows a Print tile.",
+          "limit": "A Home tile cannot establish the destination content or whether touching it starts a job."
+        }
+      ],
+      "documented_primary_purpose": "Select between File Browser and Print settings. The article says Print settings are available only when starting a print; the parent Print node itself is a menu.",
+      "documented_options": [
+        "File Browser",
+        "Print settings (only when starting the print)"
+      ],
+      "documented_conditions": "Print settings only when starting the print; no direct job-start effect is stated for the parent Print node.",
+      "classification_reason": "The documented parent chooses between two areas; immediate function is navigation, whereas jobs/job-control requires preparing, starting, monitoring or controlling a job.",
+      "alternatives_with_conditions": [
+        {
+          "category_id": "jobs",
+          "type_id": "job-control",
+          "condition": "Only if a native Print destination directly prepares, starts or controls a job as its dominant action."
+        },
+        {
+          "category_id": "programs",
+          "type_id": "file-management",
+          "condition": "Only if the verified destination is primarily the file browser rather than this parent area selector."
+        }
+      ],
+      "evidence_needed": "A native Print destination capture and exact file-selection/start path for the specified SL1 firmware.",
+      "native_and_version_limit": "S1 is a retained official SL1/SL1S Speed knowledge-base hierarchy, retrieved 2026-10-13, with no firmware version stated. S2 and S3 are Home and Settings parent images from different edit dates, not this destination screen. The graph destination is a reconstruction, so iconography, widget form, route details and exact SL1-version applicability remain unverified. No firmware source code was retained for this interface."
+    },
+    {
+      "compound_id": "resin-prusa-sl1-touch/area-fill",
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "area-fill",
+      "current_pair": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "judgment": "hold",
+      "proposed_pair": null,
+      "confidence": "high that recorded child relationship is wrong; low for specific functional type",
+      "graph_record": {
+        "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+        "sha256": "3cf3eb37d1525f124fd4f748840f6fc5df2b86417230088f989604e4918bee58",
+        "title": "Area Fill Threshold",
+        "labels": [
+          "Above Area Fill Threshold Settings",
+          "Below Area Fill Threshold Settings"
+        ],
+        "features": [],
+        "conditions": "Only when starting the print",
+        "image": {
+          "src": "assets/resin-prusa-sl1-touch/recon-area-fill.svg",
+          "type": "reconstruction",
+          "alt": "Reconstruction of Area Fill Threshold item list",
+          "source": "S1",
+          "locator": "§Menu hierarchy",
+          "note": "Item names from S1; list style (Back arrow top-left, chevrons) borrowed from photo S3 as styling hint only; icons, row order on device, value widgets (toggles, sliders) not evidenced"
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "§Menu hierarchy",
+            "quote": "Area Fill Threshold"
+          }
+        ]
+      },
+      "prior_uncertainty": [
+        {
+          "group": "settings",
+          "verdict": "uncertain",
+          "reason": "The supplied evidence is limited to a label/heading, incomplete fields or a mixed operation; the precise primary-purpose boundary is not established sufficiently to recommend a correction.",
+          "type_at_review": "process-settings"
+        }
+      ],
+      "primary_evidence": [
+        {
+          "source_id": "S1",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "source_sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "locator": "HTML lines 157-165, Menu hierarchy > Print settings",
+          "kind": "nested menu list",
+          "finding": "Exposure, First layer Expo., Area Fill Threshold, Above Area Fill Threshold Settings and Below Area Fill Threshold Settings are sibling list items under Print settings.",
+          "limit": "The article does not define their values, effect, editability or native screen layout. The graph incorrectly treats Above/Below as labels within an Area Fill Threshold child screen."
+        }
+      ],
+      "documented_primary_purpose": "Area Fill Threshold is listed as one option under conditional Print settings. The source does not state its editable value, effect or whether it opens another view.",
+      "documented_options": [
+        "Area Fill Threshold (leaf in the article hierarchy)",
+        "Above Area Fill Threshold Settings (sibling leaf)",
+        "Below Area Fill Threshold Settings (sibling leaf)"
+      ],
+      "documented_conditions": "All three labels are under Print settings, which the article marks only when starting the print.",
+      "classification_reason": "The current process-settings type is plausible from placement, but the source provides labels only and the graph asserts a false nesting relationship. No specific process rate, exposure or threshold effect is established.",
+      "alternatives_with_conditions": [
+        {
+          "category_id": "process",
+          "type_id": "process-settings",
+          "condition": "If native firmware/manual evidence shows an adjustable area-fill threshold or above/below exposure/process setting."
+        },
+        {
+          "category_id": "jobs",
+          "type_id": "job-control",
+          "condition": "If the option primarily manages a one-time print-start decision rather than editing process parameters."
+        }
+      ],
+      "evidence_needed": "An exact firmware-version manual or native Print settings capture showing Area Fill Threshold value/action and the relationships among the three sibling options.",
+      "native_and_version_limit": "S1 is a retained official SL1/SL1S Speed knowledge-base hierarchy, retrieved 2026-10-13, with no firmware version stated. S2 and S3 are Home and Settings parent images from different edit dates, not this destination screen. The graph destination is a reconstruction, so iconography, widget form, route details and exact SL1-version applicability remain unverified. No firmware source code was retained for this interface."
+    },
+    {
+      "compound_id": "resin-prusa-sl1-touch/control",
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "control",
+      "current_pair": {
+        "category_id": "overview",
+        "type_id": "navigation"
+      },
+      "judgment": "retain",
+      "proposed_pair": {
+        "category_id": "overview",
+        "type_id": "navigation"
+      },
+      "confidence": "high for composite menu role; individual action semantics unverified",
+      "graph_record": {
+        "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+        "sha256": "3cf3eb37d1525f124fd4f748840f6fc5df2b86417230088f989604e4918bee58",
+        "title": "Control",
+        "labels": [
+          "Home Platform",
+          "Home Tank",
+          "Disable Steppers",
+          "Resin Tank Cleaning"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/resin-prusa-sl1-touch/recon-control.svg",
+          "type": "reconstruction",
+          "alt": "Reconstruction of Control item list",
+          "source": "S1",
+          "locator": "§Menu hierarchy",
+          "note": "Item names from S1; list style (Back arrow top-left, chevrons) borrowed from photo S3 as styling hint only; icons, row order on device, value widgets (toggles, sliders) not evidenced"
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "§Menu hierarchy",
+            "quote": "Control"
+          }
+        ]
+      },
+      "prior_uncertainty": [
+        {
+          "group": "job",
+          "verdict": "uncertain",
+          "reason": "Only Control label is supplied; actions are not enumerated.",
+          "type_at_review": "navigation"
+        }
+      ],
+      "primary_evidence": [
+        {
+          "source_id": "S1",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "source_sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "locator": "HTML lines 168-175, Menu hierarchy > Control",
+          "kind": "nested menu list",
+          "finding": "Control contains four distinct action entries.",
+          "limit": "The hierarchy does not say whether choosing an entry immediately actuates the machine, opens a confirmation, or opens another view."
+        },
+        {
+          "source_id": "S2",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/home-screen.jpg",
+          "source_sha256": "ed1ae5c25675b1a0cafe84e7c831cef6a12112960ec0d35642b08ed007001b18",
+          "locator": "retained Home image, Control tile",
+          "kind": "primary embedded image",
+          "finding": "The Home screenshot shows a Control tile.",
+          "limit": "The photo does not show the destination page or actual action behavior."
+        }
+      ],
+      "documented_primary_purpose": "Choose among Home Platform, Home Tank, Disable Steppers and Resin Tank Cleaning. These are distinct actions grouped by the Control parent.",
+      "documented_options": [
+        "Home Platform",
+        "Home Tank",
+        "Disable Steppers",
+        "Resin Tank Cleaning"
+      ],
+      "documented_conditions": "No condition is stated for the Control parent in the retained article.",
+      "classification_reason": "The parent is a composite selector; its child labels span homing, stepper control and cleaning. Navigation fits the parent better than any one child function.",
+      "alternatives_with_conditions": [
+        {
+          "category_id": "motion",
+          "type_id": "homing",
+          "condition": "Only for a separately verified Home Platform or Home Tank action state, not the composite Control parent."
+        },
+        {
+          "category_id": "materials",
+          "type_id": "material-handling",
+          "condition": "Only for a separately verified resin handling workflow, not the parent list or a title alone."
+        }
+      ],
+      "evidence_needed": "A native Control destination and child-action routes/confirmations to establish visual state and exact actuation boundaries.",
+      "native_and_version_limit": "S1 is a retained official SL1/SL1S Speed knowledge-base hierarchy, retrieved 2026-10-13, with no firmware version stated. S2 and S3 are Home and Settings parent images from different edit dates, not this destination screen. The graph destination is a reconstruction, so iconography, widget form, route details and exact SL1-version applicability remain unverified. No firmware source code was retained for this interface."
+    },
+    {
+      "compound_id": "resin-prusa-sl1-touch/calibration",
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "calibration",
+      "current_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "judgment": "correct",
+      "proposed_pair": {
+        "category_id": "overview",
+        "type_id": "navigation"
+      },
+      "confidence": "high for documented selector role; child calibration mechanics unverified",
+      "graph_record": {
+        "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+        "sha256": "3cf3eb37d1525f124fd4f748840f6fc5df2b86417230088f989604e4918bee58",
+        "title": "Calibration",
+        "labels": [
+          "Selftest",
+          "Printer Calibration",
+          "Display Test"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/resin-prusa-sl1-touch/recon-calibration.svg",
+          "type": "reconstruction",
+          "alt": "Reconstruction of Calibration item list",
+          "source": "S1",
+          "locator": "§Menu hierarchy",
+          "note": "Item names from S1; list style (Back arrow top-left, chevrons) borrowed from photo S3 as styling hint only; icons, row order on device, value widgets (toggles, sliders) not evidenced"
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "§Menu hierarchy",
+            "quote": "Calibration"
+          }
+        ]
+      },
+      "prior_uncertainty": [
+        {
+          "group": "settings",
+          "verdict": "uncertain",
+          "reason": "The supplied evidence is limited to a label/heading, incomplete fields or a mixed operation; the precise primary-purpose boundary is not established sufficiently to recommend a correction.",
+          "type_at_review": "machine-settings"
+        }
+      ],
+      "primary_evidence": [
+        {
+          "source_id": "S1",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "source_sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "locator": "HTML lines 176-184, Menu hierarchy > Settings > Calibration",
+          "kind": "nested menu list",
+          "finding": "Calibration has Selftest, Printer Calibration and Display Test children.",
+          "limit": "No native Calibration destination screenshot or child operation steps."
+        },
+        {
+          "source_id": "S3",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/settings-screen.jpg",
+          "source_sha256": "3e3977533a5b386e00f08ad4b615af7cc6c5305acd7797b5aa5b7298ea043425",
+          "locator": "retained Settings image, Calibration row",
+          "kind": "primary embedded image",
+          "finding": "Settings screenshot shows Calibration as a chevron-marked selectable row.",
+          "limit": "The image depicts the Settings parent, not the Calibration destination."
+        }
+      ],
+      "documented_primary_purpose": "Select Selftest, Printer Calibration or Display Test. No parameter is changed by the documented parent Calibration entry itself.",
+      "documented_options": [
+        "Selftest",
+        "Printer Calibration",
+        "Display Test"
+      ],
+      "documented_conditions": "No availability condition stated in the retained article.",
+      "classification_reason": "The current machine-settings type presumes controller parameter configuration; source shows a hub of distinct test/calibration destinations. Its immediate documented purpose is navigation.",
+      "alternatives_with_conditions": [
+        {
+          "category_id": "support",
+          "type_id": "diagnostics",
+          "condition": "Only for a separately evidenced Selftest or Display Test state dominated by tests/readouts."
+        },
+        {
+          "category_id": "calibration",
+          "type_id": "service-geometry",
+          "condition": "Only for a separately evidenced Printer Calibration workflow involving mechanical/geometry verification or adjustment."
+        }
+      ],
+      "evidence_needed": "Native Calibration destination/child screenshots or firmware routes for a specified SL1 software version.",
+      "native_and_version_limit": "S1 is a retained official SL1/SL1S Speed knowledge-base hierarchy, retrieved 2026-10-13, with no firmware version stated. S2 and S3 are Home and Settings parent images from different edit dates, not this destination screen. The graph destination is a reconstruction, so iconography, widget form, route details and exact SL1-version applicability remain unverified. No firmware source code was retained for this interface."
+    },
+    {
+      "compound_id": "resin-prusa-sl1-touch/platform-tank",
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "platform-tank",
+      "current_pair": {
+        "category_id": "materials",
+        "type_id": "material-handling"
+      },
+      "judgment": "hold",
+      "proposed_pair": null,
+      "confidence": "high that material-handling is unsupported; low for one replacement primary type",
+      "graph_record": {
+        "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+        "sha256": "3cf3eb37d1525f124fd4f748840f6fc5df2b86417230088f989604e4918bee58",
+        "title": "Platform & Resin tank",
+        "labels": [
+          "Move Platform",
+          "Move Resin Tank",
+          "Disable Steppers",
+          "Platform Axis Sensitivity - [0 / +1 / +2]",
+          "Tank Axis Sensitivity - [0 / +1 / +2]",
+          "Limit for Fast Tilt - Default 45% [0-100%]",
+          "Platform Offset - Default 50 um",
+          "Tank Surface Cleaning Exposure - Default 30 s"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/resin-prusa-sl1-touch/recon-platform-tank.svg",
+          "type": "reconstruction",
+          "alt": "Reconstruction of Platform & Resin tank item list",
+          "source": "S1",
+          "locator": "§Menu hierarchy",
+          "note": "Item names from S1; list style (Back arrow top-left, chevrons) borrowed from photo S3 as styling hint only; icons, row order on device, value widgets (toggles, sliders) not evidenced"
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "§Menu hierarchy",
+            "quote": "Platform & Resin tank"
+          }
+        ]
+      },
+      "prior_uncertainty": [
+        {
+          "group": "calibration",
+          "verdict": "uncertain",
+          "reason": "Platform & Resin tank label alone does not establish loading, cleaning or maintenance.",
+          "type_at_review": "material-handling"
+        }
+      ],
+      "primary_evidence": [
+        {
+          "source_id": "S1",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "source_sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "locator": "HTML lines 195-206, Menu hierarchy > Settings > Platform & Resin tank",
+          "kind": "mixed nested option list",
+          "finding": "Eight entries combine three action labels with five parameter/value labels.",
+          "limit": "The article does not show their widgets, consequences or which operation dominates; no resin loading/unloading is listed."
+        },
+        {
+          "source_id": "S3",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/settings-screen.jpg",
+          "source_sha256": "3e3977533a5b386e00f08ad4b615af7cc6c5305acd7797b5aa5b7298ea043425",
+          "locator": "retained Settings image, Platform & Resin Tank row",
+          "kind": "primary embedded image",
+          "finding": "Settings screenshot shows the Platform & Resin Tank row with a chevron.",
+          "limit": "This is the parent Settings screenshot, not the mixed destination page."
+        }
+      ],
+      "documented_primary_purpose": "Mixed Platform & Resin tank group: platform/tank movement and stepper control alongside axis sensitivity, fast-tilt limit, platform offset and tank-surface cleaning exposure settings.",
+      "documented_options": [
+        "Move Platform",
+        "Move Resin Tank",
+        "Disable Steppers",
+        "Platform Axis Sensitivity [0/+1/+2]",
+        "Tank Axis Sensitivity [0/+1/+2]",
+        "Limit for Fast Tilt: stated default 45%, 0-100%",
+        "Platform Offset: stated default 50 um",
+        "Tank Surface Cleaning Exposure: stated default 30 s"
+      ],
+      "documented_conditions": "The article provides listed options and defaults/ranges, but no permissions, installed hardware conditions or operation sequence.",
+      "classification_reason": "The current materials/material-handling definition covers physical loading/unloading/change of material; listed options do not establish that. The evidence does not decide whether the destination is primarily a selector, machine-axis configuration, calibration or a direct-action panel.",
+      "alternatives_with_conditions": [
+        {
+          "category_id": "overview",
+          "type_id": "navigation",
+          "condition": "If the native destination chiefly selects separate movement, cleaning and setting routes."
+        },
+        {
+          "category_id": "configuration",
+          "type_id": "machine-settings",
+          "condition": "If direct editing of axis sensitivity, tilt, offset and exposure values dominates the destination."
+        },
+        {
+          "category_id": "motion",
+          "type_id": "jog",
+          "condition": "Only for a distinct Move Platform or Move Resin Tank action state with manual motion as its primary purpose."
+        },
+        {
+          "category_id": "materials",
+          "type_id": "material-handling",
+          "condition": "Only if further primary evidence shows a physical resin/tank loading or unloading workflow as the primary task."
+        }
+      ],
+      "evidence_needed": "Native Platform & Resin Tank destination plus action/parameter routes and prominence for a specified firmware version; do not infer material handling from the noun tank.",
+      "native_and_version_limit": "S1 is a retained official SL1/SL1S Speed knowledge-base hierarchy, retrieved 2026-10-13, with no firmware version stated. S2 and S3 are Home and Settings parent images from different edit dates, not this destination screen. The graph destination is a reconstruction, so iconography, widget form, route details and exact SL1-version applicability remain unverified. No firmware source code was retained for this interface."
+    },
+    {
+      "compound_id": "resin-prusa-sl1-touch/settings-sensors",
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "settings-sensors",
+      "current_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "judgment": "correct",
+      "proposed_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "confidence": "medium-high for configurable-setting role; live sensor behavior unverified",
+      "graph_record": {
+        "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+        "sha256": "3cf3eb37d1525f124fd4f748840f6fc5df2b86417230088f989604e4918bee58",
+        "title": "Settings & Sensors",
+        "labels": [
+          "Device hash in QR - On/ Off",
+          "Auto Power off - On/ Off",
+          "Cover Check - On/ Off",
+          "Resin Sensor - On/ Off",
+          "Rear Fan Speed- Default 3300 RPM (Off/ 900-3300 RPM)"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/resin-prusa-sl1-touch/recon-settings-sensors.svg",
+          "type": "reconstruction",
+          "alt": "Reconstruction of Settings & Sensors item list",
+          "source": "S1",
+          "locator": "§Menu hierarchy",
+          "note": "Item names from S1; list style (Back arrow top-left, chevrons) borrowed from photo S3 as styling hint only; icons, row order on device, value widgets (toggles, sliders) not evidenced"
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "§Menu hierarchy",
+            "quote": "Settings & Sensors"
+          }
+        ]
+      },
+      "prior_uncertainty": [
+        {
+          "group": "settings",
+          "verdict": "uncertain",
+          "reason": "The supplied record combines distinct settings, status, diagnostic, navigation or domain tasks, or gives insufficient detail to establish one dominant task; retain as uncertain rather than force a single purpose.",
+          "type_at_review": "diagnostics"
+        }
+      ],
+      "primary_evidence": [
+        {
+          "source_id": "S1",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "source_sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "locator": "HTML lines 216-224, Menu hierarchy > Settings > Settings & Sensors",
+          "kind": "nested settings list",
+          "finding": "Four On/Off labels and a ranged rear-fan-speed entry are listed.",
+          "limit": "No native destination image, save semantics, live sensor readings, test controls or real hardware behavior are documented."
+        },
+        {
+          "source_id": "S3",
+          "source_path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/settings-screen.jpg",
+          "source_sha256": "3e3977533a5b386e00f08ad4b615af7cc6c5305acd7797b5aa5b7298ea043425",
+          "locator": "retained Settings image, Settings & Sensors row",
+          "kind": "primary embedded image",
+          "finding": "Settings screenshot shows a Settings & Sensors chevron row.",
+          "limit": "The image depicts the parent Settings screen, not the destination or sensor status."
+        }
+      ],
+      "documented_primary_purpose": "Configure Device hash in QR, Auto Power off, Cover Check and Resin Sensor On/Off options plus a Rear Fan Speed setting. The documented list consists of settings, not diagnostic readouts or tests.",
+      "documented_options": [
+        "Device hash in QR: On/Off",
+        "Auto Power off: On/Off",
+        "Cover Check: On/Off",
+        "Resin Sensor: On/Off",
+        "Rear Fan Speed: stated default 3300 RPM, Off or 900-3300 RPM"
+      ],
+      "documented_conditions": "No availability or access condition stated in the retained article; listed defaults are not observed current values.",
+      "classification_reason": "Configuration/machine-settings covers controller options and operating defaults. Support/diagnostics requires inspection/testing of I/O, sensors or hardware, which this source does not document.",
+      "alternatives_with_conditions": [
+        {
+          "category_id": "support",
+          "type_id": "diagnostics",
+          "condition": "Only if a native screen or code shows live sensor/I/O inspection or test controls as its primary purpose."
+        },
+        {
+          "category_id": "configuration",
+          "type_id": "display",
+          "condition": "Only for a distinct Device hash in QR display-preference control, not this mixed machine-settings group."
+        },
+        {
+          "category_id": "process",
+          "type_id": "process-settings",
+          "condition": "Only for a distinct rear-fan process-control screen where fan output is the primary task."
+        }
+      ],
+      "evidence_needed": "Native Settings & Sensors destination or versioned firmware code showing edit widgets, save/permission conditions and whether any sensor status or tests exist.",
+      "native_and_version_limit": "S1 is a retained official SL1/SL1S Speed knowledge-base hierarchy, retrieved 2026-10-13, with no firmware version stated. S2 and S3 are Home and Settings parent images from different edit dates, not this destination screen. The graph destination is a reconstruction, so iconography, widget form, route details and exact SL1-version applicability remain unverified. No firmware source code was retained for this interface."
+    }
+  ],
+  "counts": {
+    "correction": 3,
+    "retain": 1,
+    "hold": 2
+  },
+  "source_graph_discrepancy": "S1 HTML lines 159-163 put Area Fill Threshold, Above Area Fill Threshold Settings and Below Area Fill Threshold Settings as sibling options under Print settings; the graph attaches the Above/Below labels to an Area Fill Threshold child state. That nesting is not primary-source-supported.",
+  "shared_limits": [
+    "Only a menu hierarchy and Home/Settings parent screenshots are retained; none of the six destination screens has a verified native image or observed runtime interaction.",
+    "The article applies to both SL1 and SL1S Speed and gives no firmware version. Image edit dates do not identify device firmware or prove exact contemporary SL1 behavior.",
+    "An option name or displayed default/range does not prove an installed feature, current value, saved persistence, actuation, safety behavior or task demand.",
+    "No firmware code is retained in this source directory; no code-level behavior was inferred."
+  ],
+  "independent_review": {
+    "scope": "Independent read-only review of all six uncertain Prusa SL1/SL1S screen records",
+    "verdict_counts": {
+      "correction": 3,
+      "retain": 1,
+      "hold_uncertain": 2
+    },
+    "decisions": [
+      {
+        "compound_id": "resin-prusa-sl1-touch/print",
+        "verdict": "correct",
+        "current_pair": {
+          "category_id": "jobs",
+          "type_id": "job-control"
+        },
+        "proposed_pair": {
+          "category_id": "overview",
+          "type_id": "navigation"
+        },
+        "source_locator": "S1 HTML lines 154-165; S2 Home image",
+        "evidence": "Print parent contains File Browser and Print settings, with Print settings conditional on starting the print.",
+        "limit": "Parent route selection does not establish selected file, job start, or runtime behavior."
+      },
+      {
+        "compound_id": "resin-prusa-sl1-touch/area-fill",
+        "verdict": "hold_uncertain",
+        "current_pair": {
+          "category_id": "process",
+          "type_id": "process-settings"
+        },
+        "proposed_pair": null,
+        "source_locator": "S1 HTML lines 157-165",
+        "evidence": "Area Fill Threshold, Above Area Fill Threshold Settings, and Below Area Fill Threshold Settings are sibling entries under Print settings.",
+        "limit": "Labels do not define values, effects, widgets or editability; graph's child nesting conflicts with source hierarchy."
+      },
+      {
+        "compound_id": "resin-prusa-sl1-touch/control",
+        "verdict": "retain",
+        "current_pair": {
+          "category_id": "overview",
+          "type_id": "navigation"
+        },
+        "proposed_pair": {
+          "category_id": "overview",
+          "type_id": "navigation"
+        },
+        "source_locator": "S1 HTML lines 168-175; S2 Home image",
+        "evidence": "Control contains Home Platform, Home Tank, Disable Steppers and Resin Tank Cleaning.",
+        "limit": "Hierarchy does not establish immediate actuation, confirmation, or intermediate views."
+      },
+      {
+        "compound_id": "resin-prusa-sl1-touch/calibration",
+        "verdict": "correct",
+        "current_pair": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "proposed_pair": {
+          "category_id": "overview",
+          "type_id": "navigation"
+        },
+        "source_locator": "S1 HTML lines 176-184; S3 Settings image",
+        "evidence": "Calibration contains Selftest, Printer Calibration and Display Test; S3 shows Calibration as a chevron row in its parent Settings page.",
+        "limit": "Parent hub is navigation; child procedures are not described."
+      },
+      {
+        "compound_id": "resin-prusa-sl1-touch/platform-tank",
+        "verdict": "hold_uncertain",
+        "current_pair": {
+          "category_id": "materials",
+          "type_id": "material-handling"
+        },
+        "proposed_pair": null,
+        "source_locator": "S1 HTML lines 195-205; S3 Settings image",
+        "evidence": "Children mix movement, stepper disable, axis sensitivity, Fast Tilt limit, Platform Offset, and Tank Surface Cleaning Exposure.",
+        "limit": "No dominant function, widgets or consequences; do not infer material loading from Resin Tank label."
+      },
+      {
+        "compound_id": "resin-prusa-sl1-touch/settings-sensors",
+        "verdict": "correct",
+        "current_pair": {
+          "category_id": "support",
+          "type_id": "diagnostics"
+        },
+        "proposed_pair": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "source_locator": "S1 HTML lines 216-224; S3 Settings image",
+        "evidence": "Children include Device hash in QR, Auto Power off, Cover Check, Resin Sensor toggles, and Rear Fan Speed.",
+        "limit": "Configuration is supported; no live sensor readings, diagnostic tests, save semantics or physical behavior are established."
+      }
+    ],
+    "area_fill_graph_discrepancy": {
+      "source_hierarchy": "S1 lines 157-165 makes Area Fill Threshold, Above Area Fill Threshold Settings and Below Area Fill Threshold Settings siblings under Print settings.",
+      "current_graph": "The area-fill reconstruction card places Above/Below Settings within the Area Fill Threshold child.",
+      "verdict": "Source does not support the graph's deeper nesting; preserve as unresolved without claiming either child behavior. No graph edit made."
+    },
+    "version_and_acceptance_limits": [
+      "S1 is the official SL1/SL1S Speed article, firmware version unstated.",
+      "S2 and S3 are parent screenshots only; neither shows any of the six destinations.",
+      "Image EXIF dates do not identify device firmware.",
+      "No native destination screen, widget behavior, persistence, actuation, sensor state, job start or demand is established."
+    ],
+    "verified_hashes": {
+      "S1_html": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+      "S2_home_image": "ed1ae5c25675b1a0cafe84e7c831cef6a12112960ec0d35642b08ed007001b18",
+      "S3_settings_image": "3e3977533a5b386e00f08ad4b615af7cc6c5305acd7797b5aa5b7298ea043425",
+      "catalog": "7c9142d37774b66d2a217c29159027f0b1c9d5c89c5161abfe4c76e2fcc9d7cf",
+      "source_graph": "3cf3eb37d1525f124fd4f748840f6fc5df2b86417230088f989604e4918bee58"
+    }
+  },
+  "integration_status": {
+    "status": "qualified",
+    "stages": 10,
+    "python_tests": 128,
+    "bun_tests": 16,
+    "bun_assertions": 144,
+    "numerical_sections_exact": 9,
+    "authored_workload_inputs_exact": 5,
+    "source_graphs": "exact",
+    "functional_uncertainties_remaining": 112,
+    "native_visual": "unverified",
+    "empirical_usage": "unverified",
+    "independent_readback": "Passed: 13 records, seven corrections, one retention, five holds; nine numerical sections, five authored inputs, two graphs and unrelated catalogue records preserved.",
+    "entity_annotation_limit": "Source baseline has null entity-kind fields; generated screen-state/legacy-unverified annotation has no prior derived baseline. Native graphs are unchanged; native identity remains unverified."
+  }
+}

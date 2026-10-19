@@ -1,0 +1,38 @@
+{
+  "id": "centroid-mill-running-graphics-check",
+  "title": "Centroid CNC12 mill: check runtime graphics and return to G-code",
+  "interface_id": "cnc-centroid-acorn-pendant",
+  "source_file": "docs/research/panel-research/data/cnc-centroid-acorn-pendant.json",
+  "usage_task_id": "cnc-mill.monitor",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One in-progress graphics check from the active job screen, including a repeated entry to Job Run.",
+  "assumption_status": "Analyst hypothesis conditional on stated capabilities, starting state and task variant. Route probability 0.5 and all attention weights are sensitivity assumptions, not manufacturer cadence, observed behavior or calibrated dwell.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.3,
+  "allocation_rule": "For the existing owner action in this phase, route encounters = existing occurrence range × route probability × explicit state-entry count. Route panel attention = existing action occurrences × existing active minutes × existing panel fraction × route probability × subtask_panel_budget_share; distribute by time_shares_by_state. Leave the rest unresolved. Distinct same-action models reserve nonoverlapping conceptual subtask attention; their probability×share reservations must sum to at most 1, including the existing datum-access model. Alternatives within configurations are never summed.",
+  "limits": [
+    "Illustrative isolated analyst route, not empirical visits, elapsed times, measured attention or population prevalence. CNC12 multi-controller manual coverage does not prove this actual Acorn installation or physical acceptance.",
+    "No new occurrence, duration or panel fraction is introduced. Use only the selected existing action in the selected phase/profile scenario; profile scenarios and configuration alternatives never sum.",
+    "Each entry in the explicit state sequence is one modeled encounter, including repeated states. Navigation shared between task boundaries remains unresolved; do not add encounters into a measured session total or aggregate partial indices into complete interface scores.",
+    "The route stops at its explicit endpoint. No save, posted program, probe cycle, material change, completed repair or inferred ESC return is invented. Screen content evidence is not evidence of completing its internal operations.",
+    "Does not model dimensions, feed override changes or unattended machining time. Encounter boundaries shared with start/other checks remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "rtg-enabled-at-start",
+      "requirement": "Hypothetical uncustomized CNC12 Mill V.5.42+ bindings as recorded; no actual installation or operator behavior asserted. Job already running and started with Run-Time Graphics enabled. No start action is counted here.",
+      "start_state": "job-run",
+      "edge_ids": [
+        "t043",
+        "t044"
+      ],
+      "time_shares_by_state": {
+        "job-run": 0.35,
+        "rtg": 0.65
+      },
+      "rationale": "t043: job-run → rtg; Press F8 Graph; recorded conditions: Only if job started with run-time graphics; S1 PDF p.79 / printed p.78 §6.1 key list | t044: rtg → job-run; Press F8 G-code; recorded conditions: none stated (not proof of unconditional installation/safety); S1 PDF p.80 / printed p.79 §6.2. t043 is conditional on starting with runtime graphics; t044 returns via F8 G-code. S1 PDF pp.79–80 / printed pp.78–79 §§6.1–6.2. job-run is entered twice in this route and has two encounters; its 0.35 attention share is total across those entries."
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

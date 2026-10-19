@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-prototrak-smx-bedmill-2010-program-editor",
+  "title": "Separate canonical machining task: Access program edit mode",
+  "interface_id": "cnc-prototrak-smx-bedmill-2010",
+  "source_file": "docs/research/panel-research/data/cnc-prototrak-smx-bedmill-2010.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access program edit mode portion of canonical edit-program; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Current program in memory so EDIT enabled; Advanced Features Option and mouse/keyboard only if G-Code Editor chosen. Edit mode affects memory and re-save is separate/unmapped here."
+  ],
+  "configurations": [
+    {
+      "id": "program-editor",
+      "requirement": "Current program in memory so EDIT enabled; Advanced Features Option and mouse/keyboard only if G-Code Editor chosen. Edit mode affects memory and re-save is separate/unmapped here. Source identity: Manual P/N 24495, version 040811. Recorded visited-state prerequisites: select-mode: EDIT is grayed out until a program is in current memory; RUN is grayed out until a program is in memory and SET-UP operations are complete | edit-mode: Advanced Features Option for Spreadsheet Editing and G-Code Editor; EDIT soft key active only with a program in memory. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "select-mode",
+      "edge_ids": [
+        "t03"
+      ],
+      "time_shares_by_state": {
+        "select-mode": 0.3,
+        "edit-mode": 0.7
+      },
+      "rationale": "Endpoint title: Edit mode screen. Features: Delete Events: prompts first and last event number; remaining events renumbered; SEARCH EDIT opens Spreadsheet Editing; CLIPBOARD copies an event range for later insertion in Program mode; G-Code Editor edits .GCD programs (needs mouse and keyboard); Edit mode changes only the program in current memory; re-save in Program In/Out; ERASE PROG erases the program from the current memory. Current program in memory so EDIT enabled; Advanced Features Option and mouse/keyboard only if G-Code Editor chosen. Edit mode affects memory and re-save is separate/unmapped here. Cited transitions: t03: select-mode -> edit-mode; EDIT soft key (F3); recorded condition: grayed until a program is in current memory; S1 PDF p.30 / printed p.25 §4.1",
+      "edge_evidence": [
+        {
+          "id": "t03",
+          "from": "select-mode",
+          "to": "edit-mode",
+          "action": "EDIT soft key (F3)",
+          "conditions": "grayed until a program is in current memory",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.30 / printed p.25 §4.1",
+              "quote": "Once a program is entered, the EDIT key will function."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

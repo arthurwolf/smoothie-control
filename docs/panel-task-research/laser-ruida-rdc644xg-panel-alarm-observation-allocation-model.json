@@ -1,0 +1,39 @@
+{
+  "id": "laser-ruida-rdc644xg-panel-alarm-observation",
+  "title": "Ruida RDC644XG laser controller panel (keypad + LCD): observe source-documented water alarm",
+  "interface_id": "laser-ruida-rdc644xg-panel",
+  "source_file": "docs/research/panel-research/data/laser-ruida-rdc644xg-panel.json",
+  "usage_task_id": "laser.alarm",
+  "machine_id": "laser",
+  "phase": "debugging",
+  "scope": "One isolated documented subworkflow within the named laser action; starting context and installed variant assumed explicitly.",
+  "assumption_status": "Analyst-selected route probability and disjoint attention assumptions, not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Water-alarm observation attention only; externally required interruption/safety/context preservation unresolved. Shared encounters unresolved; controller installations are alternatives, and combined owner reservation across this proposal is also constrained <=1.",
+  "allocation_rule": "Parent laser action panel attention * probability * subtask share; remainder unresolved. Use only existing action occurrences times probability for route occurrence; no new cadence/duration.",
+  "limits": [
+    "Isolated partial analytical route only; not a complete screen/interface score or measured visits, timings, frequencies, installation prevalence or route probabilities.",
+    "Occurrences derive only from the matching existing laser machine/phase/task action. Route occurrences = owner occurrences * probability; attention share never creates event counts.",
+    "Budget = existing parent panel attention * route_execution_probability * subtask_panel_budget_share; all remaining attention unresolved.",
+    "Configurations are mutually exclusive context/method/variant alternatives, never summed. Initial state plus each edge endpoint is an encounter; shared encounters remain uncoalesced and unresolved.",
+    "No invented save, return, changed parameter, actual machine command, accepted calibration, completed cut, safe physical state or quality outcome. Source-documented command semantics may be described, but no real hardware is actuated by this research.",
+    "Parameter editors are not live telemetry. Idle/running/raster constraints are explicit; power/speed entry routes belong to process selection, not live-load/process monitoring.",
+    "Physical-only panels have documented light/key states only; no menu, LCD reading or unsupported panel attention is invented. Broad hubs are used only when a specific cited route fits the existing action."
+  ],
+  "configurations": [
+    {
+      "id": "water-alarm",
+      "start_state": "main",
+      "edge_ids": [
+        "t39"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "alarm": 0.7
+      },
+      "requirement": "Hypothetical source configuration only: RDC644XG manual firmware/edition not printed; vendor listing V1.3 is not established firmware. Optional axes/features explicitly assumed only. Existing laser.alarm action is specifically a water-protection event during externally running operation; event is exogenous, no new fault frequency.",
+      "rationale": "Observe recorded alarm event/prompt. No invented Enter/Esc destination, acknowledgement, repaired flow or safe stop. Per-edge source: t39: Alarm event (e.g. water protecting error); condition Occurs during operation or running; S1 PDF p.53 / printed p.46 §8.5. Shares are analyst attention assumptions:70% final state,30% among other distinct states; repeated entries remain encounters."
+    }
+  ]
+}

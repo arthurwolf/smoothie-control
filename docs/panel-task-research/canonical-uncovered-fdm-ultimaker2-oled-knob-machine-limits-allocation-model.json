@@ -1,0 +1,91 @@
+{
+  "id": "canonical-uncovered-fdm-ultimaker2-oled-knob-machine-limits",
+  "title": "Access documented acceleration/maximum-speed limits during an optional commissioning episode; no motor-current change or saved configuration.",
+  "interface_id": "fdm-ultimaker2-oled-knob",
+  "source_file": "docs/research/panel-research/data/fdm-ultimaker2-oled-knob.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "machine-limits",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access documented acceleration/maximum-speed limits during an optional commissioning episode; no motor-current change or saved configuration.",
+  "assumption_status": "Analyst partial-access assumptions only; existing supplemental cadence, duration and attention intervals unchanged.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve 2.5% of this canonical owner attention for the named access/inspection subtask, assumed disjoint from all currently registered subtask budgets. Shared screen encounters remain unresolved; alternatives are never summed.",
+  "allocation_rule": "Existing supplemental parent attention × 0.5 route probability × 0.05 subtask share × normalized state share. Canonical-exclusive ledger never adds to composite demand.",
+  "limits": [
+    "No new frequency, duration, measured visit or installation claim.",
+    "No inferred save, return, execution or successful procedure.",
+    "Partial access only; complete interface and screen scores remain null.",
+    "Source reconstructions do not establish visual acceptance."
+  ],
+  "configurations": [
+    {
+      "id": "documented-access-1",
+      "requirement": "Advanced page already open on the explicitly documented unreleased DEV source build. Optional commissioning count remains the existing supplemental interval; no new episode assumption. Pinned source commit 8698fb6ad43490ce452d044330f9ca3a17027dfc; not a claim about released stock firmware.",
+      "start_state": "advanced",
+      "edge_ids": [
+        "t029"
+      ],
+      "time_shares_by_state": {
+        "advanced": 0.5,
+        "motion": 0.5
+      },
+      "rationale": {
+        "purpose": "Access documented acceleration/maximum-speed limits during an optional commissioning episode; no motor-current change or saved configuration.",
+        "source_edges": [
+          {
+            "id": "t029",
+            "from": "advanced",
+            "to": "motion",
+            "action": "Motion settings",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S4",
+                "locator": "UltiLCD2_menu_maintenance.cpp line 216",
+                "quote": "lcd_change_to_menu(lcd_menu_maintenance_motion, SCROLL_MENU_ITEM_POS(0));"
+              }
+            ]
+          }
+        ],
+        "source_version": {
+          "machine": "Ultimaker 2 (single extruder configuration assumed; EXTRUDERS>1 items noted as conditional)",
+          "controller": "Ultimaker 2 electronics with 128x64 graphic LCD and rotary encoder button",
+          "software_firmware": "Ultimaker2Marlin",
+          "version": "Ultimaker2Marlin unreleased master snapshot, commit 8698fb6ad434 (committed 2018-09-16); no release number in source (STRING_CONFIG_H_AUTHOR \"Version DEV\", STRING_VERSION_CONFIG_H = __DATE__ __TIME__ build stamp)",
+          "year_basis": "S1-S4 are at commit 8698fb6ad434, commit date 2018-09-16T21:19:25Z (GitHub API). The commit is not on the 15.04.6 tag line (compare status diverged) and has no release number; year is the snapshot commit year, not a release year. Source: Configuration.h lines 11-13 (not in corpus; fetched 2026-10-13).",
+          "year": 2018,
+          "era": "post2010"
+        },
+        "limits": "Arrival at the explicit start is unresolved. No inferred return, save, successful task outcome or measured visit."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "profiles": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "phase": "setup",
+    "machine_id": "fdm",
+    "source": "supplemental-model.json",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

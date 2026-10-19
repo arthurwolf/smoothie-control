@@ -1,0 +1,54 @@
+{
+  "id": "fdm-stratasys-dimension-bst-sst-1200-2006-alarm",
+  "title": "Dimension1200: inspect build-fault shutdown context.",
+  "interface_id": "fdm-stratasys-dimension-bst-sst-1200-2006",
+  "source_file": "docs/research/panel-research/data/fdm-stratasys-dimension-bst-sst-1200-2006.json",
+  "usage_task_id": "fdm.alarm",
+  "owner_action_label": "Read fault, safe-stop and preserve context",
+  "machine_id": "fdm",
+  "phase": "debugging",
+  "scope": "Dimension1200: inspect build-fault shutdown context.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "Dimension1200: inspect build-fault shutdown context. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Display panel: multi-line LCD (top line = printer status) plus four single-line context-sensitive displays, each with one button (S1 p.29); User Guide April 2006. Already Building when actual fault condition occurs; event-driven conditional encounter, never induce fault, no Continue/reboot.",
+      "start_state": "building",
+      "edge_ids": [
+        "t061"
+      ],
+      "time_shares_by_state": {
+        "building": 0.5,
+        "fault": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t061",
+          "from": "building",
+          "to": "fault",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.61 (printed p.61)",
+              "quote": "If a fault occurs, which would prevent Dimension from executing an"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

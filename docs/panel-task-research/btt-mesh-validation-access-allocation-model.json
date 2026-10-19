@@ -1,0 +1,58 @@
+{
+  "id": "btt-mesh-validation-access",
+  "title": "BTT TFT35: first-layer mesh-validation preset access",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.calibrate",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "Access validation-pattern material preset menu after relevant service; no G26 execution or validated print is inferred.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "This slice covers only first-layer mesh-validation preset access; it excludes every other named subtask allocated to this owner. Shared navigation encounters are unresolved. Configuration alternatives never sum.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine."
+  ],
+  "configurations": [
+    {
+      "id": "selected-configuration",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Installed leveling mode exposes Mesh Valid and valid material presets; start remains at menu access.",
+      "start_state": "bed_leveling",
+      "edge_ids": [
+        "t162"
+      ],
+      "time_shares_by_state": {
+        "bed_leveling": 0.5,
+        "mesh_valid": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t162",
+          "from": "bed_leveling",
+          "to": "mesh_valid",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S44",
+              "locator": "BedLeveling.c line 123",
+              "quote": "case KEY_ICON_2:"
+            },
+            {
+              "source": "S44",
+              "locator": "BedLeveling.c line 124",
+              "quote": "OPEN_MENU(menuMeshValid);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Mesh valid / Mesh validate transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    }
+  ]
+}

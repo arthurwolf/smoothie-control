@@ -1,0 +1,59 @@
+{
+  "id": "fdm-duet-paneldue-material",
+  "title": "PanelDue: access extrusion/retraction controls for filament handling.",
+  "interface_id": "fdm-duet-paneldue",
+  "source_file": "docs/research/panel-research/data/fdm-duet-paneldue.json",
+  "usage_task_id": "fdm.material",
+  "owner_action_label": "Load/change filament",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "PanelDue: access extrusion/retraction controls for filament handling.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or actual firmware/option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "PanelDue: access extrusion/retraction controls for filament handling. Disjoint attention slice of exact phase/owner; alternatives never sum. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.1 disjoint subshare; remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; normalized state shares distribute attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions; no new timings, frequencies, empirical visits or full interface scores.",
+    "Each entry is an encounter; shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only partial access/transition, not hardware activity, safe operation, qualified service, successful repair/calibration/print or saved configuration.",
+    "Exact source UI generation, firmware and options are hypothetical gates, never asserted actual installation.",
+    "Temperature targets/fan or speed controls are process settings, not live telemetry. General tests/tuning are not assigned to mesh/first-layer calibration. Inferred navigation/returns/outcomes excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Duet3D PanelDue; PanelDueFirmware 3.7.0 (VERSION_MAIN in src/Version.hpp at master commit a041921f474a, committed 2026-05-27; GitHub release 3.7.0 published 2026-04-15, S20). Already Control, source landscape build, FDM extruder; appropriate thermal/physical prerequisites independently handled; no Extrude/Retract activation.",
+      "start_state": "control",
+      "edge_ids": [
+        "t014"
+      ],
+      "time_shares_by_state": {
+        "control": 0.5,
+        "extrude_popup": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t014",
+          "from": "control",
+          "to": "extrude_popup",
+          "conditions": "landscape only (always in this build)",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2599",
+              "quote": "case evExtrudePopup:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 965",
+              "quote": "extrudeButton = AddTextButton(row8p7, 2, 4, strings->extrusion, evExtrudePopup, nullptr);"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

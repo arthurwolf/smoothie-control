@@ -1,0 +1,79 @@
+{
+  "id": "btt-preferences-led",
+  "title": "BTT TFT35: custom LED-color preference access",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.preferences",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access custom LED color editor; no unsupported color value or OK/Cancel choice is invented.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "This slice covers only custom led-color preference access; it excludes every other named subtask allocated to this owner. Shared navigation encounters are unresolved. Configuration alternatives never sum.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine."
+  ],
+  "configurations": [
+    {
+      "id": "selected-configuration",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Compatible addressable LED control is available; KEYBOARD_ON_LEFT is disabled as in the source exhibit.",
+      "start_state": "machine_settings",
+      "edge_ids": [
+        "t065",
+        "t073"
+      ],
+      "time_shares_by_state": {
+        "machine_settings": 0.3333333333333333,
+        "led_color": 0.3333333333333333,
+        "led_color_custom": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t065",
+          "from": "machine_settings",
+          "to": "led_color",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S15",
+              "locator": "MachineSettings.c line 152",
+              "quote": "case KEY_ICON_3:"
+            },
+            {
+              "source": "S15",
+              "locator": "MachineSettings.c line 153",
+              "quote": "OPEN_MENU(menuLEDColor);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap LED Color transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t073",
+          "from": "led_color",
+          "to": "led_color_custom",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S20",
+              "locator": "LEDColor.c line 517",
+              "quote": "case KEY_ICON_4:"
+            },
+            {
+              "source": "S20",
+              "locator": "LEDColor.c line 518",
+              "quote": "OPEN_MENU(menuLEDColorCustom);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Custom transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    }
+  ]
+}

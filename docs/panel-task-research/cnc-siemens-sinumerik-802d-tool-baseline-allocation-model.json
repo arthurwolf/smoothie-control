@@ -1,0 +1,37 @@
+{
+  "id": "cnc-siemens-sinumerik-802d-tool-baseline",
+  "title": "SINUMERIK 802D / 802D base line - milling operator panel (Operation and Programming Milling, Chinese edition 2003.11): Inspect initial tool geometry",
+  "interface_id": "cnc-siemens-sinumerik-802d",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802d.json",
+  "usage_task_id": "cnc-mill.calibrate",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Isolated inspect initial tool geometry subtask of 'Measure tools and verify coordinate compensation'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect initial tool geometry subtask's attention within setup / cnc-mill.calibrate. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Authorized new tool data entry is appropriate to commissioning; Confirm returns the new dataset to the tool table. No tool measurement is established."
+  ],
+  "configurations": [
+    {
+      "id": "tool-baseline",
+      "requirement": "Authorized new tool data entry is appropriate to commissioning; Confirm returns the new dataset to the tool table. No tool measurement is established.",
+      "start_state": "tool_offset",
+      "edge_ids": [
+        "t15",
+        "t16"
+      ],
+      "time_shares_by_state": {
+        "tool_new": 0.3,
+        "tool_offset": 0.7
+      },
+      "rationale": "Source identity: 6FC5698-2AA10-0RP3 (2003.11), Chinese edition. Authorized new tool data entry is appropriate to commissioning; Confirm returns the new dataset to the tool table. No tool measurement is established. Endpoint features: Per-tool geometry and wear (length 1/2, radius) for each cutting edge; up to 48 tools. Recorded route: t15: tool_offset -> tool_new; 新刀具 (softkey); condition: none additionally recorded; S1 PDF p.29 / printed 3-3 | t16: tool_new -> tool_offset; 确认 (softkey); condition: Result: new data set appears in tool list; S1 PDF p.30 / printed 3-4"
+    }
+  ]
+}

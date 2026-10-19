@@ -1,0 +1,213 @@
+{
+  "id": "btt-filament-load-unload",
+  "title": "BTT TFT35: selected filament load or unload request",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.material",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "One material-handling request and its reminder; successful completed filament transport is not established.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Selected filament loading/unloading attention excludes temperature/fan process-setting attention. Shared navigation encounters are unresolved. Configuration alternatives never sum.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine.",
+    "Info reminders are not evidence of completed loading; do not add load and unload alternatives as independent occurrences."
+  ],
+  "configurations": [
+    {
+      "id": "load",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. LOAD_UNLOAD_M701_M702 defined; printer idle, appropriate temperature/filament path prepared and no conflicting load command pending.",
+      "start_state": "main",
+      "edge_ids": [
+        "t009",
+        "t249",
+        "t250"
+      ],
+      "time_shares_by_state": {
+        "main": 0.25,
+        "load_unload": 0.5,
+        "load_started": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t009",
+          "from": "main",
+          "to": "load_unload",
+          "conditions": "Default build (LOAD_UNLOAD_M701_M702 defined)",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 54",
+              "quote": "case KEY_ICON_2:"
+            },
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 56",
+              "quote": "OPEN_MENU(menuLoadUnload);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap (Un)Load transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t249",
+          "from": "load_unload",
+          "to": "load_started",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S37",
+              "locator": "LoadUnload.c line 62",
+              "quote": "popupReminder(DIALOG_TYPE_INFO, LABEL_LOAD, LABEL_LOAD_STARTED);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Load transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t250",
+          "from": "load_started",
+          "to": "load_unload",
+          "conditions": "Dialog closes (CLOSE_MENU) then runs its action callback",
+          "evidence": [
+            {
+              "source": "S21",
+              "locator": "Popup.c line 156",
+              "quote": "case KEY_POPUP_CONFIRM:"
+            },
+            {
+              "source": "S21",
+              "locator": "Popup.c line 157",
+              "quote": "CLOSE_MENU();"
+            }
+          ],
+          "rationale": "Use only the recorded Confirm transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    },
+    {
+      "id": "unload",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. LOAD_UNLOAD_M701_M702 defined; printer idle, appropriate temperature/filament path prepared and no conflicting unload pending.",
+      "start_state": "main",
+      "edge_ids": [
+        "t009",
+        "t251",
+        "t252"
+      ],
+      "time_shares_by_state": {
+        "main": 0.25,
+        "load_unload": 0.5,
+        "unload_started": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t009",
+          "from": "main",
+          "to": "load_unload",
+          "conditions": "Default build (LOAD_UNLOAD_M701_M702 defined)",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 54",
+              "quote": "case KEY_ICON_2:"
+            },
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 56",
+              "quote": "OPEN_MENU(menuLoadUnload);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap (Un)Load transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t251",
+          "from": "load_unload",
+          "to": "unload_started",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S37",
+              "locator": "LoadUnload.c line 58",
+              "quote": "popupReminder(DIALOG_TYPE_INFO, LABEL_UNLOAD, LABEL_UNLOAD_STARTED);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Unload transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t252",
+          "from": "unload_started",
+          "to": "load_unload",
+          "conditions": "Dialog closes (CLOSE_MENU) then runs its action callback",
+          "evidence": [
+            {
+              "source": "S21",
+              "locator": "Popup.c line 156",
+              "quote": "case KEY_POPUP_CONFIRM:"
+            },
+            {
+              "source": "S21",
+              "locator": "Popup.c line 157",
+              "quote": "CLOSE_MENU();"
+            }
+          ],
+          "rationale": "Use only the recorded Confirm transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    },
+    {
+      "id": "already-busy",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode, BIGTREETECH-TouchScreenFirmware Vx.x.28 source commit 3c46b699ca7c, compatible Marlin. LOAD_UNLOAD_M701_M702 defined, load/unload menu already open and an existing loading operation is busy. The new request is rejected; no completed load is implied. Installation is hypothetical.",
+      "start_state": "load_unload",
+      "edge_ids": [
+        "t253",
+        "t254"
+      ],
+      "time_shares_by_state": {
+        "load_unload": 0.6666666666666666,
+        "load_busy": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t253",
+          "from": "load_unload",
+          "to": "load_busy",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S37",
+              "locator": "LoadUnload.c line 66",
+              "quote": "popupReminder(DIALOG_TYPE_INFO, LABEL_SCREEN_INFO, LABEL_BUSY);"
+            }
+          ],
+          "rationale": "Use only the recorded action Tap Load under explicit scenario/source conditions."
+        },
+        {
+          "edge_id": "t254",
+          "from": "load_busy",
+          "to": "load_unload",
+          "conditions": "Dialog closes (CLOSE_MENU) then runs its action callback",
+          "evidence": [
+            {
+              "source": "S21",
+              "locator": "Popup.c line 156",
+              "quote": "case KEY_POPUP_CONFIRM:"
+            },
+            {
+              "source": "S21",
+              "locator": "Popup.c line 157",
+              "quote": "CLOSE_MENU();"
+            }
+          ],
+          "rationale": "Use only the recorded action Confirm under explicit scenario/source conditions."
+        }
+      ]
+    }
+  ]
+}

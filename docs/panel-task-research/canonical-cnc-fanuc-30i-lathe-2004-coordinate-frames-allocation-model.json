@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-fanuc-30i-lathe-2004-coordinate-frames",
+  "title": "Separate canonical machining task: Inspect turning coordinate frames",
+  "interface_id": "cnc-fanuc-30i-lathe-2004",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-30i-lathe-2004.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "coordinates",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect turning coordinate frames portion of canonical coordinates; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "T-series supported ALL coordinate display; distance-to-go only in MEMORY/MDI. Avoid REL endpoint whose printed figure is M-series only; no reset/preset or move."
+  ],
+  "configurations": [
+    {
+      "id": "coordinate-frames",
+      "requirement": "T-series supported ALL coordinate display; distance-to-go only in MEMORY/MDI. Avoid REL endpoint whose printed figure is M-series only; no reset/preset or move. Source identity: B-63944EN/02 (common) and B-63944EN-1/02 (lathe), Jun 2004. Recorded visited-state prerequisites: pos-abs: Position screen is what the manual says to check after power-on unless an alarm screen is displayed. | pos-all: Distance to go shown in MEMORY or MDI mode.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "pos-abs",
+      "edge_ids": [
+        "t002"
+      ],
+      "time_shares_by_state": {
+        "pos-abs": 0.3,
+        "pos-all": 0.7
+      },
+      "rationale": "Endpoint title: Position screen: overall (T series). Features: Relative, absolute, machine coordinates and distance to go on one screen. T-series supported ALL coordinate display; distance-to-go only in MEMORY/MDI. Avoid REL endpoint whose printed figure is M-series only; no reset/preset or move. Cited transitions: t002: pos-abs -> pos-all; Press soft key [ALL] (POS function); recorded condition: none additional; S1 PDF p.1197 / printed p.1163",
+      "edge_evidence": [
+        {
+          "id": "t002",
+          "from": "pos-abs",
+          "to": "pos-all",
+          "action": "Press soft key [ALL] (POS function)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.1197 / printed p.1163",
+              "quote": "Press soft key [ALL]."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

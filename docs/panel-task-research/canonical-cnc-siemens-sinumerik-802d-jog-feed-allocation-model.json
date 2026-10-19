@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-siemens-sinumerik-802d-jog-feed",
+  "title": "Separate canonical machining task: Inspect manual jog feed setting",
+  "interface_id": "cnc-siemens-sinumerik-802d",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802d.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "jog-step",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect manual jog feed setting portion of canonical jog-step; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Offset/Parameter area already open; choose only jog-feed portion of Setting Data, excluding spindle/dry-run/thread values. No movement or setting acceptance inferred."
+  ],
+  "configurations": [
+    {
+      "id": "jog-feed",
+      "requirement": "Offset/Parameter area already open; choose only jog-feed portion of Setting Data, excluding spindle/dry-run/thread values. No movement or setting acceptance inferred. Source identity: 6FC5698-2AA10-0RP3 (2003.11), Chinese edition. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "tool_offset",
+      "edge_ids": [
+        "t19"
+      ],
+      "time_shares_by_state": {
+        "tool_offset": 0.3,
+        "setting_data": 0.7
+      },
+      "rationale": "Endpoint title: Offset/Param area - Setting data (设置数据). Features: Jog feed, spindle limits, dry-run feed, thread start angle. Offset/Parameter area already open; choose only jog-feed portion of Setting Data, excluding spindle/dry-run/thread values. No movement or setting acceptance inferred. Cited transitions: t19: tool_offset -> setting_data; 设定数据 (softkey); recorded condition: none additional; S1 PDF p.39 / printed 3-13",
+      "edge_evidence": [
+        {
+          "id": "t19",
+          "from": "tool_offset",
+          "to": "setting_data",
+          "action": "设定数据 (softkey)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.39 / printed 3-13",
+              "quote": "通过按“参数操作区域”键和“零点偏移”软键选择设定数据。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

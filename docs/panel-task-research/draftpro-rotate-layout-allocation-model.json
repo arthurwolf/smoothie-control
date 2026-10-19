@@ -1,0 +1,65 @@
+{
+  "id": "draftpro-rotate-layout",
+  "title": "Inspect alternate 90-degree drawing orientation",
+  "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",
+  "source_file": "docs/research/panel-research/data/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986.json",
+  "usage_task_id": "pen-plotter.surface",
+  "machine_id": "pen-plotter",
+  "phase": "day-to-day",
+  "scope": "One isolated documented front-panel operation within the named existing task; no completed drawing, physical acceptance or full workflow.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Orientation component of drawing area only, separate from scaling, origin and grid alignment. Shared navigation encounters across workflows remain unresolved.",
+  "allocation_rule": "Use only existing pen-plotter.alarm action frequencies in debugging; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome."
+  ],
+  "configurations": [
+    {
+      "id": "draftpro-rotate-layout-conditional",
+      "requirement": "Assume normal rotation initially off; toggle on and then off to return to original orientation. No drawing execution or saved layout asserted.",
+      "start_state": "front-panel-idle",
+      "edge_ids": [
+        "t14",
+        "t15"
+      ],
+      "time_shares_by_state": {
+        "front-panel-idle": 0.2,
+        "rotate-state": 0.8
+      },
+      "rationale": "t14: Rotate; condition Toggle ON; [{'source': 'S1', 'locator': 'PDF p.39 / printed p.3-20', 'quote': 'The Rotate pushbutton toggles the 90 degree rotate function ON'}] t15: Rotate; condition Toggle OFF; [{'source': 'S1', 'locator': 'PDF p.39 / printed p.3-20', 'quote': 'The Rotate pushbutton toggles the 90 degree rotate function ON'}]",
+      "edge_evidence": [
+        {
+          "edge_id": "t14",
+          "from": "front-panel-idle",
+          "to": "rotate-state",
+          "conditions": "Toggle ON",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.39 / printed p.3-20",
+              "quote": "The Rotate pushbutton toggles the 90 degree rotate function ON"
+            }
+          ]
+        },
+        {
+          "edge_id": "t15",
+          "from": "rotate-state",
+          "to": "front-panel-idle",
+          "conditions": "Toggle OFF",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.39 / printed p.3-20",
+              "quote": "The Rotate pushbutton toggles the 90 degree rotate function ON"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

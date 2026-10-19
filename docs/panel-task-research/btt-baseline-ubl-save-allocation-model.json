@@ -1,0 +1,129 @@
+{
+  "id": "btt-baseline-ubl-save",
+  "title": "BTT TFT35: save a verified UBL mesh baseline",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.backup",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Save one verified mesh slot and persistent settings through documented callbacks; successful readback is not inferred. This mesh-specific data slice excludes the generic controller-baseline snapshot slice.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "save a verified UBL mesh baseline is a distinct attention slice from all other named subtasks of this owner. Shared navigation encounters remain unresolved.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine."
+  ],
+  "configurations": [
+    {
+      "id": "selected-configuration",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode, BIGTREETECH-TouchScreenFirmware Vx.x.28 source commit 3c46b699ca7c, compatible Marlin. UBL mode selected; valid independently verified current mesh exists, EEPROM == 1; choose exactly one intended slot and deliberately save slot and EEPROM. Installation is hypothetical.",
+      "start_state": "bed_leveling_layer2",
+      "edge_ids": [
+        "t174",
+        "t176",
+        "t179",
+        "t180",
+        "t187"
+      ],
+      "time_shares_by_state": {
+        "bed_leveling_layer2": 0.3333333333333333,
+        "ubl_save": 0.3333333333333333,
+        "ubl_confirm": 0.16666666666666666,
+        "ubl_slot_eeprom": 0.16666666666666666
+      },
+      "rationale": [
+        {
+          "edge_id": "t174",
+          "from": "bed_leveling_layer2",
+          "to": "ubl_save",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S46",
+              "locator": "ABL.c line 143",
+              "quote": "case KEY_ICON_7:"
+            },
+            {
+              "source": "S46",
+              "locator": "ABL.c line 165",
+              "quote": "OPEN_MENU(menuUBLSaveLoad);"
+            }
+          ],
+          "rationale": "Use only the recorded action Tap UBL Save under explicit scenario/source conditions."
+        },
+        {
+          "edge_id": "t176",
+          "from": "ubl_save",
+          "to": "ubl_confirm",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S46",
+              "locator": "ABL.c line 139",
+              "quote": "popupDialog(DIALOG_TYPE_QUESTION, UBLSaveLoadItems.title.index, LABEL_CONFIRMATION, LABEL_CONFIRM, LABEL_CANCEL,"
+            }
+          ],
+          "rationale": "Use only the recorded action Tap a slot under explicit scenario/source conditions."
+        },
+        {
+          "edge_id": "t179",
+          "from": "ubl_confirm",
+          "to": "ubl_save",
+          "conditions": "Confirm callback is ublSaveloadConfirm (sends the UBL save/load G-code)",
+          "evidence": [
+            {
+              "source": "S21",
+              "locator": "Popup.c line 156",
+              "quote": "case KEY_POPUP_CONFIRM:"
+            },
+            {
+              "source": "S21",
+              "locator": "Popup.c line 157",
+              "quote": "CLOSE_MENU();"
+            }
+          ],
+          "rationale": "Use only the recorded action Confirm under explicit scenario/source conditions."
+        },
+        {
+          "edge_id": "t180",
+          "from": "ubl_save",
+          "to": "ubl_slot_eeprom",
+          "conditions": "Only if a slot was saved and EEPROM == 1",
+          "evidence": [
+            {
+              "source": "S46",
+              "locator": "ABL.c line 145",
+              "quote": "popupDialog(DIALOG_TYPE_QUESTION, LABEL_ABL_SETTINGS_UBL, LABEL_ABL_SLOT_EEPROM, LABEL_CONFIRM, LABEL_CANCEL,"
+            }
+          ],
+          "rationale": "Use only the recorded action Tap Back after a slot was saved under explicit scenario/source conditions."
+        },
+        {
+          "edge_id": "t187",
+          "from": "ubl_slot_eeprom",
+          "to": "bed_leveling_layer2",
+          "conditions": "Confirm callback is saveEepromSettings",
+          "evidence": [
+            {
+              "source": "S21",
+              "locator": "Popup.c line 156",
+              "quote": "case KEY_POPUP_CONFIRM:"
+            },
+            {
+              "source": "S21",
+              "locator": "Popup.c line 157",
+              "quote": "CLOSE_MENU();"
+            }
+          ],
+          "rationale": "Use only the recorded action Confirm under explicit scenario/source conditions."
+        }
+      ]
+    }
+  ]
+}

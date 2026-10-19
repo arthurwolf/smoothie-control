@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "interface_id": "pnp-neoden-neoden7",
+  "scope": "Four unique uncertain states in taxonomy-review.json; evidence review only",
+  "source_basis": {
+    "manual": "docs/research/panel-research/sources/pnp-neoden-neoden7/User-Manual.pdf",
+    "manual_version": "NeoDen7 User Manual V1.01",
+    "manual_sha256": "b1b3eabd63b2662ca3a63c8e81dbb85fe276200b209220b5dace86019c28df82",
+    "page_mapping": "The retained dataset records PDF page = printed page + 4 for the numbered manual body. Each locator below gives both.",
+    "software_version_boundary": "The system screenshot shows a small Current version label that appears to read V7.0.4 and A6; the retained identity record says this is partly illegible. Treat it only as the label in this manual image, not as a reliably established software build or all-NeoDen7 baseline. No other model or software version is inferred.",
+    "evidence_boundary": "The manual and embedded screen images document one NeoDen7 manual/version. They do not establish that every option is present, enabled, or behaves the same on another installed unit."
+  },
+  "records": [
+    {
+      "screen_id": "vision-align",
+      "existing_type_id": "work-coordinate",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "proposed_category_id": null,
+      "assessment": "The retained screenshot is a fiducial-alignment camera page, but the dataset reuses this screen record for differing callers. In the documented fiducial workflow, its primary task is to find a fiducial center by camera movement and save alignment, which fits work-coordinate. Other retained caller notes associate the same screen family with component/PCB positions and feeder pick positions, which can instead fit placement/feeder management. Keep uncertain at the shared-record level; work-coordinate remains a plausible type for the specifically pictured fiducial use.",
+      "actual_controls_visible_in_retained_image": [
+        "live camera image with crosshair and coordinate readout",
+        "Move mode selector showing Mark camera and Nozzle 1 through Nozzle 6",
+        "Mark align",
+        "Point 1",
+        "Middle",
+        "Point 2",
+        "Nozzle test",
+        "OK",
+        "Cancel"
+      ],
+      "manual_function": "For fiducial setup, select the fiducial, click align to enter the image-capture page, move to the fiducial center, click the fiducial alignment control, save, and return. For single-board SMD1 setup, align the first component center. The manual separately documents feeder pick-position alignment, but its text does not itself prove that every feeder caller opens this exact pictured page.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/pnp-neoden-neoden7/User-Manual.pdf",
+          "sha256": "b1b3eabd63b2662ca3a63c8e81dbb85fe276200b209220b5dace86019c28df82",
+          "locator": "PDF p.10 / printed p.6, section 2.1.2.1: SMD1 align enters vision align and locates first component center; PDF p.16 / printed p.12, section 2.1.3.3 and Figure (2.1.3.3): fiducial center found via movement, then aligned and saved; PDF pp.27-28 / printed pp.23-24, section 2.3.1: feeder pick-position coordinates, align, and feed test"
+        },
+        {
+          "file": "docs/research/panel-research/assets/pnp-neoden-neoden7/align-mark.png",
+          "sha256": "17d3d6ab9b3f5705d96bd28a351ce8dbf9d8d1555b5d517e93b1c75ee39fa346",
+          "locator": "official manual image extracted/resized from PDF p.16 / printed p.12, Figure (2.1.3.3)"
+        }
+      ],
+      "source_image_title_boundary": "The figure's visible button says Mark align; the manual prose calls this action fiducial align. The image is a screenshot for a fiducial workflow, not proof of every caller variant or a generic navigation hub.",
+      "limitations": [
+        "The screen's layout and visible controls are evidenced for the pictured fiducial instance; caller-dependent controls are not fully enumerated in the manual text.",
+        "The dataset condition says extra controls vary by caller, including Mark align for fiducials and Feed for feeder pick position; feeder reuse of this exact image/page is not directly established by the cited text.",
+        "No reliable installed-software build or unit-specific configuration is established."
+      ]
+    },
+    {
+      "screen_id": "mount-config",
+      "existing_type_id": "machine-settings",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "proposed_category_id": null,
+      "assessment": "This is a real configuration dialog opened from the mounting interface, not a navigation hub. Its controls mix mounting-operation options (automatic pickup-position optimization, simultaneous pickup, step subdivision, continuous rail mounting), log collection level, and a direct rail/PCB lift action after mounting. Machine-settings is plausible as a container classification, but the manual does not establish persistence or a dominant operational task that cleanly separates this dialog from job/process control. Keep uncertain rather than treating the title alone as proof of a machine-settings detail.",
+      "actual_controls": [
+        "checkbox: Pick up position automatic optimization",
+        "checkbox: Support pick up simultaneously",
+        "checkbox: Support step detailing in the screenshot; manual prose calls it Support step subdivide",
+        "checkbox: Rail continuous moutning in the screenshot; manual prose calls it Rail continuous mounting",
+        "Log level dropdown 1-5",
+        "Rail raise PCB button",
+        "OK",
+        "Cancel"
+      ],
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/pnp-neoden-neoden7/User-Manual.pdf",
+          "sha256": "b1b3eabd63b2662ca3a63c8e81dbb85fe276200b209220b5dace86019c28df82",
+          "locator": "PDF p.25 / printed p.21, Figure (2.2-1): dialog title and displayed controls; PDF p.26 / printed p.22, section 2.2 items (1)-(5): simultaneous pickup, step subdivision, continuous mounting, log level, and Rail raise PCB after mounting"
+        },
+        {
+          "file": "docs/research/panel-research/assets/pnp-neoden-neoden7/cfg.png",
+          "sha256": "8d316aa7be88ccd8697f8ff65b1bfec7d8a52b9d35e4cbe121fb483fa8b1786b",
+          "locator": "official manual image extracted/resized from PDF p.25 / printed p.21, Figure (2.2-1)"
+        }
+      ],
+      "source_image_title_boundary": "The image title is Place detailing parameter configuration. Its button labels contain the apparent spelling moutning and step detailing; the following manual page uses mounting and step subdivide. Preserve both observed label and prose forms.",
+      "limitations": [
+        "The manual excerpt explains several checkbox meanings but does not establish which settings persist, their scope across jobs, or all downstream effects.",
+        "Rail raise PCB is described as an action after finishing mounting, so the dialog is not exclusively a settings-detail surface.",
+        "The screenshot is an official manual figure, not proof every NeoDen7 unit exposes identical options."
+      ]
+    },
+    {
+      "screen_id": "system",
+      "existing_type_id": "machine-settings",
+      "proposed_disposition": "retain",
+      "proposed_type_id": "machine-settings",
+      "proposed_category_id": "configuration",
+      "assessment": "The manual explicitly names this area Factory settings and says modified parameters influence all mounting files. The screenshot shows direct configuration panes rather than a utility/navigation hub: feeder pick coordinates and align/feed tests; component/nozzle/camera positions and alignment/configuration actions; and basic machine defaults such as placement speed, camera focal lengths/brightness, rail width, save, password-gated configuration, upgrade, and language. These controls support machine-settings as the screen-level primary type despite distinct subdomains within the panes.",
+      "actual_controls": [
+        "Feeder position config: per-feeder Pick X/Y, Align, Feed test",
+        "Component position config: mark camera, nozzle/camera positions, trash-box position, Click to align or Configuration, Auto Scale",
+        "Basic configuration: default placement speed, camera focal length/brightness, rail width and other values",
+        "Save",
+        "Config password",
+        "Upgrade",
+        "English",
+        "Shut Down",
+        "File List / Manual test / System setup tabs"
+      ],
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/pnp-neoden-neoden7/User-Manual.pdf",
+          "sha256": "b1b3eabd63b2662ca3a63c8e81dbb85fe276200b209220b5dace86019c28df82",
+          "locator": "PDF p.26 / printed p.22, section 2.3 Factory settings and Figure (2.4): global parameters affect all mounting files; PDF p.27 / printed p.23, section 2.3.1 and Figure (2.4.1-1): feeder pick coordinates/alignment/test; PDF p.28 / printed p.24, section 2.3.2 and Figure (2.4.2): nozzle position correction and password restriction"
+        },
+        {
+          "file": "docs/research/panel-research/assets/pnp-neoden-neoden7/sys.png",
+          "sha256": "be6d4123b883048e78c9d2327b51e7d05ccdbfba224f44e15843e6d953623d25",
+          "locator": "official manual image extracted/resized from PDF p.26 / printed p.22, Figure (2.4)"
+        },
+        {
+          "file": "docs/research/panel-research/assets/pnp-neoden-neoden7/feedpos.png",
+          "sha256": "2c1f5751224e57bd850b23f6366a1decac0770455143bd435be50b93ce23a767",
+          "locator": "official manual crop from PDF p.27 / printed p.23, Figure (2.4.1-1)"
+        },
+        {
+          "file": "docs/research/panel-research/assets/pnp-neoden-neoden7/comppos.png",
+          "sha256": "a4e941599a44130eea5c9bc70d04dde458f44500b1b55ee8383f7b63196bae33",
+          "locator": "official manual crop from PDF p.28 / printed p.24, Figure (2.4.2)"
+        }
+      ],
+      "source_image_title_boundary": "The selected tab in the screenshot is System setup; the manual section heading is Factory settings. The screenshot's small Current version label appears to read V7.0.4 and A6, but the version text is not reliable enough to generalize beyond this pictured manual figure.",
+      "limitations": [
+        "No password behavior or protected edit workflow is described beyond the password requirement for nozzle-position items.",
+        "Some pane details are summarized from the figure and section text; no installed machine was inspected.",
+        "Software build label remains screenshot-specific and partly illegible in the retained dataset's assessment."
+      ]
+    },
+    {
+      "screen_id": "manual-test",
+      "existing_type_id": "diagnostics",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "proposed_category_id": null,
+      "assessment": "The manual gives one procedure using this tab: move the head to keep nozzles above a cooling pad, then click Nozzle #1 and Back as part of fiducial-camera-position setup. That suggests manual positioning and a calibration procedure, but the screen's actual body and controls are not documented. Diagnostics is not established by the available evidence; jog or service-calibration are plausible only if a fuller screen description confirms the interface purpose. Retain uncertainty.",
+      "actual_controls": "Only the Manual test tab label is visible in the retained source image. The text names movement of the head, Nozzle #1, and Back, but does not show or describe how movement is controlled or what other controls exist.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/pnp-neoden-neoden7/User-Manual.pdf",
+          "sha256": "b1b3eabd63b2662ca3a63c8e81dbb85fe276200b209220b5dace86019c28df82",
+          "locator": "PDF p.26 / printed p.22, Figure (2.4): Manual test tab header; PDF p.28 / printed p.24, section 2.3.2.1 Fiducial Camera Position: move head above cooling pad, then click Nozzle #1 and Back"
+        },
+        {
+          "file": "docs/research/panel-research/assets/pnp-neoden-neoden7/recon-manual-test.svg",
+          "sha256": "135ce03d7cf5f3a8f1ec7b5731211c35cc9e1b965b674cae4b21bddd98bd2948",
+          "locator": "reconstruction based on the PDF p.26 / printed p.22 Figure (2.4) tab/header crop and PDF p.28 / printed p.24 procedure text; body is explicitly hatched as undocumented"
+        }
+      ],
+      "source_image_title_boundary": "The reconstruction labels itself Manual test tab but reuses only the official system-screen header crop; its body is explicitly undocumented and is not a source screenshot of the Manual Test page.",
+      "limitations": [
+        "The screen's movement controls, nozzle controls, and test feedback are missing from the manual and reconstruction.",
+        "A workflow context involving calibration does not prove the screen itself is a full calibration or diagnostics workflow.",
+        "No physical machine or runtime screen was observed."
+      ]
+    }
+  ],
+  "taxonomy_basis": {
+    "machine-settings": "Machine, axes, process and controller configuration: configure controller/machine parameters, axes, options and persistent operating defaults.",
+    "work-coordinate": "Probing, work zero and alignment: locate work, probe geometry, set work coordinate systems and align stock.",
+    "jog": "Jogging and manual positioning: move axes manually with jog, handwheel, cursor or explicit target position.",
+    "service-calibration": "Service adjustment and factory calibration: specialist mechanical/electrical adjustment, verification and test workflows.",
+    "diagnostics": "Hardware tests, sensors and service diagnosis: inspect/test I/O, sensors, controller internals and hardware."
+  },
+  "summary": {
+    "retain": [
+      "system: retain machine-settings; manual explicitly identifies global/factory parameters and direct configuration panes"
+    ],
+    "correct": [],
+    "uncertain": [
+      "vision-align: pictured fiducial use fits work-coordinate, but record is shared across distinct callers",
+      "mount-config: configuration dialog mixes placement options, log level, and a direct rail action; persistence/scope and primary type are not established",
+      "manual-test: movement procedure is known but actual screen body and controls are missing; diagnostics is not established"
+    ]
+  },
+  "integration_status": {
+    "status": "qualified",
+    "date": "2026-10-19",
+    "verification": "14 stages; 140 Python tests; 22 Bun tests; 209 assertions",
+    "corpus_records": 2102,
+    "functional_uncertainties": 97,
+    "preservation": "Nine hypothetical numerical section hashes and eight authored input hashes exact; only six F/S/T-entry type proxies corrected. Physical references remain excluded from demand.",
+    "visual_runtime_acceptance": "unverified"
+  }
+}

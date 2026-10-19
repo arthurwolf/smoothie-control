@@ -1,0 +1,869 @@
+{
+  "scope": "All remaining uncertain program-group members, excluding already corrected KlipperScreen/macros; frozen exact membership by interface_id/screen_id.",
+  "reviewed": [
+    {
+      "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+      "screen_id": "custom",
+      "current_type_id": "program-editing",
+      "verdict": "uncertain",
+      "reason": "Retained manual explicitly permits either machining-guidance operation or an original builder-created screen. The actual builder content and task are not depicted or specified; one primary purpose cannot be inferred.",
+      "source_state": {
+        "id": "custom",
+        "title": "Custom screen",
+        "depth": 1,
+        "kind": "other",
+        "labels": [
+          "CUSTOM"
+        ],
+        "features": [
+          "Machining-guidance conversational macro screen or builder-created screen"
+        ],
+        "conditions": "Machining guidance option; refer to B-62204E-1",
+        "image": {
+          "src": "assets/cnc-fanuc-20ta-crt-mdi-1994/custom.png",
+          "type": "screenshot",
+          "alt": "CUSTOM SCREEN soft-key transition figure with description",
+          "source": "S1",
+          "locator": "PDF p.264 / printed p.252",
+          "note": "Crop of the soft-key transition diagram figure in S1 (text box describing the custom screen); it is not a CRT capture of the screen itself. The custom screen content is machine-tool-builder defined and is not depicted in S1."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.264 / printed p.252",
+            "quote": "Select the custom screen to display or operate the machining guidance function."
+          },
+          {
+            "source": "S1",
+            "locator": "PDF p.264 / printed p.252",
+            "note": "Figure used as the node image: CUSTOM SCREEN soft-key transition figure with description"
+          }
+        ]
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/cnc-fanuc-20ta-crt-mdi-1994/fanuc-20ta-operators-manual.pdf",
+          "locator": "PDF p.264 / printed p.252",
+          "source_version": "scan 532 PDF pages; printed page = PDF page - 12 for the Operation part (e.g. printed 238 = PDF 250). Locators below give PDF page then printed page.",
+          "url": "https://archive.org/download/fanuc-series-20-ta-operators-manual/Fanuc%20Series%2020-TA%20Operator%27s%20Manual.pdf",
+          "finding": "Custom screen operates machining guidance; alternatively displays an original machine-tool-builder screen. Details deferred to B-62204E-1 or builder manual not supplied."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ]
+    },
+    {
+      "interface_id": "cnc-fluidnc-or-grbl-pendant",
+      "screen_id": "macros",
+      "current_type_id": "program-editing",
+      "verdict": "uncertain",
+      "reason": "Pinned source resolves absence of an editor, but the screen combines two execution contexts: inline cmd: macro dispatch and existing local-file Run/Load-to-preview. A single command-entry versus file/job selection primary purpose depends on configured macro contents; retain uncertainty rather than classify from the Macros label.",
+      "source_state": {
+        "id": "macros",
+        "title": "Macros",
+        "depth": 2,
+        "kind": "menu",
+        "labels": [
+          "Macros"
+        ],
+        "features": [
+          "Store and execute custom G-code macros from the pendant"
+        ],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S3",
+            "locator": "MenuScene.cpp: IB controlButton"
+          },
+          {
+            "source": "S1",
+            "locator": "### Features"
+          },
+          {
+            "source": "S11",
+            "locator": "MacroMenu.cpp reDisplay()/buttonLegends()/menuBackground() lines 110-213",
+            "quote": "text(\"Macros\", { 0, 100 }, YELLOW, SMALL);"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-fluidnc-or-grbl-pendant/recon-macros.svg",
+          "type": "reconstruction",
+          "alt": "RECONSTRUCTION of the macros scene drawn from FluidDial source code",
+          "source": "S11",
+          "locator": "MacroMenu.cpp reDisplay()/buttonLegends()/menuBackground() lines 110-213",
+          "note": "Evidenced: \"Macros\" heading in YELLOW, five item slots at offsets 80/45/0/-45/-80, dot indicating selected item on right arc, legends red \"Refresh\", green \"Load\", yellow/orange \"Run\" (Idle with items), \"No Macros\"/\"Reading Macros\" when empty. Not evidenced: macro item appearance (MacroItem.h not read). No official screenshot exists."
+        }
+      },
+      "citations": [
+        {
+          "source": "S11",
+          "file": "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/MacroMenu.cpp",
+          "locator": "MacroMenu.cpp:12-40,101-114,149-164",
+          "source_version": "repo main HEAD cc57bafa06 (commit 2026-08-31T14:33:19Z)",
+          "url": "https://raw.githubusercontent.com/bdring/FluidDial/main/src/MacroMenu.cpp",
+          "finding": "Run sends parsed cmd: lines or $Localfs/Run filename; other invocation enters filePreviewScene. Refresh/Load/Run and item selection exist, with no macro-body authoring controls."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ]
+    },
+    {
+      "interface_id": "cnc-hurco-winmax-mill",
+      "screen_id": "prog-properties",
+      "current_type_id": "program-editing",
+      "verdict": "correct",
+      "reason": "Documented selected-program properties are description, units, material, name/path/type and write protection. This manages the selected program object and its metadata rather than authoring NC blocks or machining geometry.",
+      "source_state": {
+        "id": "prog-properties",
+        "title": "Program properties",
+        "depth": 2,
+        "kind": "settings",
+        "labels": [
+          "Description",
+          "Display Units",
+          "Material",
+          "Name",
+          "Path",
+          "Program Type",
+          "Write Protection"
+        ],
+        "features": [
+          "Stores and manages properties of the selected program"
+        ],
+        "conditions": "",
+        "image": {
+          "src": "assets/cnc-hurco-winmax-mill/recon-prog-properties.svg",
+          "type": "reconstruction",
+          "alt": "RECONSTRUCTION of Program properties: documented labels only, layout unknown",
+          "source": "S1",
+          "locator": "PDF p.51 (printed 1-43) Propriétés des programmes",
+          "note": "Evidenced: Property field names listed in the Glossary reference (PDF p.51). Not evidenced: Dialog layout, values. Alternative primary sources searched: Only S1 (French WinMax Programming Manual v480) is held locally; its figures do not include this screen. English WinMax manuals and hurco.com were not available as additional permitted sources in this round."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.51 (printed 1-43) Propriétés des programmes",
+            "quote": "Enregistre les propriétés des programmes et gère les propriétés"
+          }
+        ]
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/cnc-hurco-winmax-mill/hurco-winmax-fr.pdf",
+          "locator": "PDF p.51 / printed p.1-43, Propriétés des programmes",
+          "source_version": "v480; PDF created 2017-01-30 (FrameMaker 2015.1); WinMax 9.1/10.1 per vendor listing; 866 pages",
+          "url": "https://www.hurco.com/fr/support/Documents/WinMax-Mill-Documentation-de-Programmation.pdf",
+          "finding": "Stores/manages selected-program properties; explicitly lists Description, Display Units, Material, Name, Path, Program Type and Write Protection. No editor behavior shown."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ],
+      "proposed_category_id": "programs",
+      "proposed_type_id": "file-management"
+    },
+    {
+      "interface_id": "cnc-makera-carvera-controller-2026",
+      "screen_id": "gcode-view",
+      "current_type_id": "program-editing",
+      "verdict": "uncertain",
+      "reason": "The retained manual figure documents a numbered G-code display with MDI toggle, but does not establish editable list behavior or which mode dominates this recorded combined surface. Keep viewing/command-entry/editor ambiguity; do not infer authoring.",
+      "source_state": {
+        "id": "gcode-view",
+        "title": "G-code view (left list)",
+        "depth": 1,
+        "kind": "status",
+        "labels": [
+          "MDI",
+          "/sd/gcodes/..."
+        ],
+        "features": [
+          "Line-numbered G-code list with MDI toggle"
+        ],
+        "conditions": "Default left panel",
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.18 (spread of printed pp.32-33)",
+            "note": "G-code list crop"
+          }
+        ],
+        "image": {
+          "type": "screenshot",
+          "alt": "G-code list",
+          "source": "S1",
+          "locator": "PDF p.18 (spread of printed pp.32-33) G-code figure",
+          "note": "Crop of the official Carvera manual screenshot rendered at 200 dpi from the PDF page. Image-only PDF (no text layer): labels below are read from the figure; no verbatim text quote is recorded.",
+          "src": "assets/cnc-makera-carvera-controller-2026/gcode-view.png"
+        }
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/cnc-makera-carvera-controller-2026/carvera-manual-2026.02.pdf",
+          "locator": "PDF p.18 / spread printed pp.32-33",
+          "source_version": "CARVERA_MANUAL_2026.02",
+          "url": "https://www.makera.com/cdn/shop/files/CARVERA_MANUAL_2026.02.pdf?v=8532996992708266750",
+          "finding": "Image-only source figure supports list and MDI labels; no text-layer behavior evidence establishes list editing. Existing crop is not proof of authoring."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-840d-hmi-advanced-2004",
+      "screen_id": "mach_swivel",
+      "current_type_id": "program-editing",
+      "verdict": "correct",
+      "reason": "The manual describes scratch-based adjustment in a swiveled plane with encoderless rotary axes, updating NC toolholder data after scratching. Its purpose is coordinate/transform alignment, not authoring a machining program or factory service calibration.",
+      "source_state": {
+        "id": "mach_swivel",
+        "title": "Swivel adjustment display",
+        "depth": 2,
+        "kind": "dialog",
+        "labels": [
+          "Swivel adjustment",
+          "Basic NV",
+          "Abbruch",
+          "OK"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/cnc-siemens-840d-hmi-advanced-2004/mach_swivel.png",
+          "type": "screenshot",
+          "alt": "Swivel adjustment display",
+          "source": "S1",
+          "locator": "PDF p.129 / printed p.4-129 4.4 JOG mode figure",
+          "note": "Embedded screenshot extracted unaltered from the PDF (pdfimages). Some figures in the source show German-language UI text."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.129 / printed p.4-129",
+            "quote": "the vertical softkey \"Swivel adjustment\" appears in addition to the"
+          }
+        ]
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/cnc-siemens-840d-hmi-advanced-2004/hmiadv.pdf",
+          "locator": "PDF p.129 / printed p.4-129, §4.4 JOG mode",
+          "source_version": "03.04 Edition, order no. 6FC5298-6AF00-0BP3 (printing history, PDF p.4); HMI Advanced 6.4",
+          "url": "https://assets.new.siemens.com/siemens/assets/api/uuid:892115d5-32d3-49e7-8468-88f368b7a630/ncsie-ps02-01-3-0.pdf",
+          "finding": "Swivel adjustment appears with scratching in a swiveled plane and rotary axes without encoders; activation updates toolholder data after scratching, with adjustment result/error messages. Conditional machine configuration retained."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ],
+      "proposed_category_id": "calibration",
+      "proposed_type_id": "work-coordinate"
+    },
+    {
+      "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+      "screen_id": "moldmaking-view",
+      "current_type_id": "program-editing",
+      "verdict": "correct",
+      "reason": "Moldmaking quick view draws/hides geometric NC line, vector and point elements for large programs. Edit mode is its context, not an authoring function; cycles and syntax checking are explicitly absent.",
+      "source_state": {
+        "id": "moldmaking-view",
+        "title": "Mold-making quick view",
+        "depth": 2,
+        "kind": "other",
+        "labels": [
+          "Vectors",
+          "Hide G1/G2/G3",
+          "Hide points",
+          "Details",
+          "Select point",
+          "NC blocks"
+        ],
+        "features": [
+          "For especially large programs in edit mode; cycles not shown; syntax not checked"
+        ],
+        "conditions": "",
+        "image": {
+          "src": "assets/cnc-siemens-sinumerik-one-or-840d-sl/moldmaking.png",
+          "type": "screenshot",
+          "alt": "Mold making quick view",
+          "source": "S1",
+          "locator": "PDF p.47 screenshot",
+          "note": "Screenshot embedded in S1 (extracted raster image, no cropping; grayscale print edition)"
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.47 = printed p.47 §2.13",
+            "quote": "The mold making view is available in the edit"
+          }
+        ]
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/cnc-siemens-sinumerik-one-or-840d-sl/sinumerik-operate-2015-10.pdf",
+          "locator": "PDF p.47 / printed p.47, Moldmaking quick view",
+          "source_version": "10/2015 (file name userguide-2015-10-bw-en), 180 PDF pages",
+          "url": "https://static.dc.siemens.com/cnc4you/CNC-Downloads/sinumerik-operate-userguide-2015-10-bw-en.pdf",
+          "finding": "Displays/hides G0/G1/G2/G3, BSPLINE/POLY lines, vectors and points; supports rotary-axis/vector programming display; cycles not shown, syntax not checked."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ],
+      "proposed_category_id": "programs",
+      "proposed_type_id": "preview"
+    },
+    {
+      "interface_id": "fdm-smoothieware-glcd-panel",
+      "screen_id": "configure_value",
+      "current_type_id": "program-editing",
+      "verdict": "correct",
+      "reason": "This reused value-control state displays the selected item name and numeric value and invokes its selected getter/setter. Uses include contrast, steps/mm and home offsets; its shared primary purpose is constrained numeric input, independent of the originating domain.",
+      "source_state": {
+        "id": "configure_value",
+        "title": "Configure value editor",
+        "depth": 3,
+        "kind": "settings",
+        "labels": [
+          "<item name>",
+          "<value %10.3f>"
+        ],
+        "features": [
+          "Contrast edits apply instantly; others on click"
+        ],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S14",
+            "locator": "src/screens_ModifyValuesScreen.cpp:121-142",
+            "note": "Description of the code at the cited lines (not a literal source quote): editor layout"
+          },
+          {
+            "source": "S5",
+            "locator": "src/screens_3dprinter_MainMenuScreen.cpp:88-94",
+            "quote": "Contrast ... true // instant update"
+          }
+        ],
+        "image": {
+          "src": "assets/fdm-smoothieware-glcd-panel/recon-configure_value.svg",
+          "type": "reconstruction",
+          "alt": "Reconstruction of Configure value editor on a 128x64 GLCD (text layout only)",
+          "source": "S14",
+          "locator": "S14 :121-142",
+          "note": "RECONSTRUCTION: text rows/labels evidenced from source; example values, pixel font, glyphs not evidenced. Example item name/value."
+        }
+      },
+      "citations": [
+        {
+          "source": "S14",
+          "file": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/screens_ModifyValuesScreen.cpp",
+          "locator": "src/screens_ModifyValuesScreen.cpp:121-142,145-155",
+          "source_version": "Smoothieware/Smoothieware commit 38e2cc083db0e4f768535a9bf2d32cdf104ea980 (master HEAD of local checkout, 2026-07-19)",
+          "url": "https://raw.githubusercontent.com/Smoothieware/Smoothieware/38e2cc083db0e4f768535a9bf2d32cdf104ea980/src/modules/utils/panel/screens/ModifyValuesScreen.cpp",
+          "finding": "clicked_menu_entry enters VALUE_CONTROL_MODE, sets min/max and increment, renders arbitrary name/value; main-loop executes the chosen setter."
+        },
+        {
+          "source": "S5",
+          "file": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/screens_3dprinter_MainMenuScreen.cpp",
+          "locator": "src/screens_3dprinter_MainMenuScreen.cpp:65-94",
+          "source_version": "Smoothieware/Smoothieware commit 38e2cc083db0e4f768535a9bf2d32cdf104ea980 (master HEAD of local checkout, 2026-07-19)",
+          "url": "https://raw.githubusercontent.com/Smoothieware/Smoothieware/38e2cc083db0e4f768535a9bf2d32cdf104ea980/src/modules/utils/panel/screens/3dprinter/MainMenuScreen.cpp",
+          "finding": "Same numeric editor holds Y/Z steps/mm, Z Home Ofs and Contrast; Contrast has instant-update flag. It is not a program expression editor."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ],
+      "proposed_category_id": "interaction",
+      "proposed_type_id": "entry"
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "taper",
+      "current_type_id": "program-editing",
+      "verdict": "correct",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "source_state": {
+        "id": "taper",
+        "title": "Taper turning",
+        "depth": 2,
+        "kind": "settings",
+        "labels": [
+          "X = 0",
+          "Z = 0",
+          "X abs./rel.",
+          "Z abs./rel.",
+          "Machining mode",
+          "Set stop",
+          "Taper angle",
+          "alpha"
+        ],
+        "features": [
+          "Direction arrows on screen",
+          "Taper angle input"
+        ],
+        "conditions": "",
+        "image": {
+          "src": "assets/lathe-siemens-802dsl-manual-machine-plus-2009/taper.png",
+          "type": "screenshot",
+          "alt": "Taper turning",
+          "source": "S1",
+          "locator": "PDF p.48 / printed p.48 Fig 5-12",
+          "note": "Embedded 640x480 screenshot extracted unaltered from the PDF (pdfimages)."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.48 / printed p.48",
+            "quote": "Figure 5-12 Taper turning"
+          }
+        ]
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf",
+          "locator": "PDF/printed pp.48-49, §5.3.2 Manual taper turning",
+          "source_version": "06/2009, 6FC5398-6CP10-1BA0, valid for 802D sl T/M software 1.4 SP5",
+          "url": "https://cache.industry.siemens.com/dl/files/102/28436102/att_41533/v1/802Dsl_BPMMP_0609_en_en-US.pdf",
+          "finding": "Taper angle rotates the internal coordinate system; direction switch/keys interpolate simultaneous X/Z motion. Numeric angle accepted with INPUT and active until leaving mode; handwheel traversal unavailable."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ],
+      "proposed_category_id": "process",
+      "proposed_type_id": "process-settings"
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "radius",
+      "current_type_id": "program-editing",
+      "verdict": "correct",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "source_state": {
+        "id": "radius",
+        "title": "Radius turning (end point in X)",
+        "depth": 2,
+        "kind": "settings",
+        "labels": [
+          "End point in X"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/lathe-siemens-802dsl-manual-machine-plus-2009/radius.png",
+          "type": "screenshot",
+          "alt": "Radius turning (end point in X)",
+          "source": "S1",
+          "locator": "PDF p.50 / printed p.50 Fig 5-13",
+          "note": "Embedded 640x480 screenshot extracted unaltered from the PDF (pdfimages)."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.50 / printed p.50",
+            "quote": "Figure 5-13 Radius turning"
+          }
+        ]
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf",
+          "locator": "PDF/printed pp.49-51, §5.3.3",
+          "source_version": "06/2009, 6FC5398-6CP10-1BA0, valid for 802D sl T/M software 1.4 SP5",
+          "url": "https://cache.industry.siemens.com/dl/files/102/28436102/att_41533/v1/802Dsl_BPMMP_0609_en_en-US.pdf",
+          "finding": "Manual radius turning uses entered endpoint/center/radius/direction parameters for direction-switch/key-driven simultaneous X/Z traversal. A/B/C are alternate parameterizations of the manual process, not saved-program editing. Handwheel traversal unavailable; source value/sign and limit-stop conditions remain applicable."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ],
+      "proposed_category_id": "process",
+      "proposed_type_id": "process-settings"
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "radius_a",
+      "current_type_id": "program-editing",
+      "verdict": "correct",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "source_state": {
+        "id": "radius_a",
+        "title": "Radius turning type A",
+        "depth": 3,
+        "kind": "settings",
+        "labels": [
+          "Select radius type",
+          "Xf/Zf + R"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/lathe-siemens-802dsl-manual-machine-plus-2009/radius_a.png",
+          "type": "screenshot",
+          "alt": "Radius turning type A",
+          "source": "S1",
+          "locator": "PDF p.50 / printed p.50 Fig 5-14",
+          "note": "Embedded 640x480 screenshot extracted unaltered from the PDF (pdfimages)."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.50 / printed p.50",
+            "quote": "Figure 5-14 Radius turning type A"
+          }
+        ]
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf",
+          "locator": "PDF/printed pp.49-52, §5.3.3 and §5.3.3.1",
+          "source_version": "06/2009, 6FC5398-6CP10-1BA0, valid for 802D sl T/M software 1.4 SP5",
+          "url": "https://cache.industry.siemens.com/dl/files/102/28436102/att_41533/v1/802Dsl_BPMMP_0609_en_en-US.pdf",
+          "finding": "Manual radius turning uses entered endpoint/center/radius/direction parameters for direction-switch/key-driven simultaneous X/Z traversal. A/B/C are alternate parameterizations of the manual process, not saved-program editing. Handwheel traversal unavailable; source value/sign and limit-stop conditions remain applicable."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ],
+      "proposed_category_id": "process",
+      "proposed_type_id": "process-settings"
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "radius_b",
+      "current_type_id": "program-editing",
+      "verdict": "correct",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "source_state": {
+        "id": "radius_b",
+        "title": "Radius turning type B",
+        "depth": 3,
+        "kind": "settings",
+        "labels": [
+          "Xc/Zc + R + a"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/lathe-siemens-802dsl-manual-machine-plus-2009/radius_b.png",
+          "type": "screenshot",
+          "alt": "Radius turning type B",
+          "source": "S1",
+          "locator": "PDF p.52 / printed p.52 Fig 5-16",
+          "note": "Embedded 640x480 screenshot extracted unaltered from the PDF (pdfimages)."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.52 / printed p.52",
+            "quote": "Figure 5-16 Radius turning type B"
+          }
+        ]
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf",
+          "locator": "PDF/printed pp.49-53, §5.3.3 and §5.3.3.2",
+          "source_version": "06/2009, 6FC5398-6CP10-1BA0, valid for 802D sl T/M software 1.4 SP5",
+          "url": "https://cache.industry.siemens.com/dl/files/102/28436102/att_41533/v1/802Dsl_BPMMP_0609_en_en-US.pdf",
+          "finding": "Manual radius turning uses entered endpoint/center/radius/direction parameters for direction-switch/key-driven simultaneous X/Z traversal. A/B/C are alternate parameterizations of the manual process, not saved-program editing. Handwheel traversal unavailable; source value/sign and limit-stop conditions remain applicable."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ],
+      "proposed_category_id": "process",
+      "proposed_type_id": "process-settings"
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "radius_c",
+      "current_type_id": "program-editing",
+      "verdict": "correct",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "source_state": {
+        "id": "radius_c",
+        "title": "Radius turning type C",
+        "depth": 3,
+        "kind": "settings",
+        "labels": [
+          "Xf/Zf + Xc/Zc"
+        ],
+        "features": [],
+        "conditions": "",
+        "image": {
+          "src": "assets/lathe-siemens-802dsl-manual-machine-plus-2009/radius_c.png",
+          "type": "screenshot",
+          "alt": "Radius turning type C",
+          "source": "S1",
+          "locator": "PDF p.53 / printed p.53 Fig 5-17",
+          "note": "Embedded 640x480 screenshot extracted unaltered from the PDF (pdfimages)."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.53 / printed p.53",
+            "quote": "Figure 5-17 Radius turning type C"
+          }
+        ]
+      },
+      "citations": [
+        {
+          "source": "S1",
+          "file": "docs/research/panel-research/sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf",
+          "locator": "PDF/printed pp.49-53, §5.3.3 and §5.3.3.3",
+          "source_version": "06/2009, 6FC5398-6CP10-1BA0, valid for 802D sl T/M software 1.4 SP5",
+          "url": "https://cache.industry.siemens.com/dl/files/102/28436102/att_41533/v1/802Dsl_BPMMP_0609_en_en-US.pdf",
+          "finding": "Manual radius turning uses entered endpoint/center/radius/direction parameters for direction-switch/key-driven simultaneous X/Z traversal. A/B/C are alternate parameterizations of the manual process, not saved-program editing. Handwheel traversal unavailable; source value/sign and limit-stop conditions remain applicable."
+        }
+      ],
+      "limits": [
+        "Semantic metadata judgement only; no new routes, inferred successful operation, measured frequency or physical acceptance.",
+        "Source version and machine/option conditions remain conditional; screenshots/reconstructions are not pixel acceptance."
+      ],
+      "proposed_category_id": "process",
+      "proposed_type_id": "process-settings"
+    }
+  ],
+  "corrections": [
+    {
+      "interface_id": "cnc-hurco-winmax-mill",
+      "screen_id": "prog-properties",
+      "category_id": "programs",
+      "type_id": "file-management",
+      "reason": "Documented selected-program properties are description, units, material, name/path/type and write protection. This manages the selected program object and its metadata rather than authoring NC blocks or machining geometry.",
+      "previous_type_id": "program-editing",
+      "basis": "Parent and independent source review of retained primary manual/code; source version and visual limits retained.",
+      "evidence": [
+        {
+          "source": "S1",
+          "locator": "PDF p.51 / printed p.1-43, Propriétés des programmes"
+        }
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-840d-hmi-advanced-2004",
+      "screen_id": "mach_swivel",
+      "category_id": "calibration",
+      "type_id": "work-coordinate",
+      "reason": "The manual describes scratch-based adjustment in a swiveled plane with encoderless rotary axes, updating NC toolholder data after scratching. Its purpose is coordinate/transform alignment, not authoring a machining program or factory service calibration."
+    },
+    {
+      "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+      "screen_id": "moldmaking-view",
+      "category_id": "programs",
+      "type_id": "preview",
+      "reason": "Moldmaking quick view draws/hides geometric NC line, vector and point elements for large programs. Edit mode is its context, not an authoring function; cycles and syntax checking are explicitly absent.",
+      "previous_type_id": "program-editing",
+      "basis": "Parent and independent source review of retained primary manual/code; source version and visual limits retained.",
+      "evidence": [
+        {
+          "source": "S1",
+          "locator": "PDF p.47 / printed p.47, Moldmaking quick view"
+        }
+      ]
+    },
+    {
+      "interface_id": "fdm-smoothieware-glcd-panel",
+      "screen_id": "configure_value",
+      "category_id": "interaction",
+      "type_id": "entry",
+      "reason": "This reused value-control state displays the selected item name and numeric value and invokes its selected getter/setter. Uses include contrast, steps/mm and home offsets; its shared primary purpose is constrained numeric input, independent of the originating domain.",
+      "previous_type_id": "program-editing",
+      "basis": "Parent and independent source review of retained primary manual/code; source version and visual limits retained.",
+      "evidence": [
+        {
+          "source": "S14",
+          "locator": "src/screens_ModifyValuesScreen.cpp:121-142,145-155"
+        },
+        {
+          "source": "S5",
+          "locator": "src/screens_3dprinter_MainMenuScreen.cpp:65-94"
+        }
+      ]
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "taper",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "previous_type_id": "program-editing",
+      "basis": "Parent and independent source review of retained primary manual/code; source version and visual limits retained.",
+      "evidence": [
+        {
+          "source": "S1",
+          "locator": "PDF/printed pp.48-49, §5.3.2 Manual taper turning"
+        }
+      ]
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "radius",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "previous_type_id": "program-editing",
+      "basis": "Parent and independent source review of retained primary manual/code; source version and visual limits retained.",
+      "evidence": [
+        {
+          "source": "S1",
+          "locator": "PDF/printed pp.49-51, §5.3.3"
+        }
+      ]
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "radius_a",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "previous_type_id": "program-editing",
+      "basis": "Parent and independent source review of retained primary manual/code; source version and visual limits retained.",
+      "evidence": [
+        {
+          "source": "S1",
+          "locator": "PDF/printed pp.49-52, §5.3.3 and §5.3.3.1"
+        }
+      ]
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "radius_b",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "previous_type_id": "program-editing",
+      "basis": "Parent and independent source review of retained primary manual/code; source version and visual limits retained.",
+      "evidence": [
+        {
+          "source": "S1",
+          "locator": "PDF/printed pp.49-53, §5.3.3 and §5.3.3.2"
+        }
+      ]
+    },
+    {
+      "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+      "screen_id": "radius_c",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "reason": "The manual explicitly defines these as direct manual turning geometry settings: input parameters determine interpolated X/Z traversal when the operator uses the direction switch/keys. They do not author a stored machining program. Process-settings explicitly covers output geometry; jog would understate coordinated cutting-mode parameterization.",
+      "previous_type_id": "program-editing",
+      "basis": "Parent and independent source review of retained primary manual/code; source version and visual limits retained.",
+      "evidence": [
+        {
+          "source": "S1",
+          "locator": "PDF/printed pp.49-53, §5.3.3 and §5.3.3.3"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "inventoried": 12,
+    "reviewed": 12,
+    "proposed_corrections": 9,
+    "uncertain_retained": 3
+  },
+  "delegator": {
+    "attempted": true,
+    "exit_code": 1,
+    "result": "partial; search_proof_incomplete_or_drifted; no usable answer",
+    "fallback": "Direct retained graph-cited source pages/code inspected locally. No new downloads."
+  },
+  "validation": [
+    "Exact membership coverage reconciled by identity; KlipperScreen/macros excluded.",
+    "Existing category/type IDs only. No program authoring inferred from labels or edit-mode context.",
+    "No production edits, source graph mutations, hardware, builds, new downloads or evolving qualification outputs.",
+    "Carvera retained manual screenshot crop visually inspected: numbered G-code rows, MDI button and current /sd/gcodes path visible; no editable-list control established."
+  ],
+  "input_sha256": {
+    "docs/panel-task-research/catalog.json": "4e9cb316861f711f5776368fd482c709c05122f54979aecad2bd4c3a03c6bc33",
+    "docs/panel-task-research/taxonomy-review.json": "802bcff1ac684584f91b116de943659a135005be7d6c330ef8caea32fbb3ea94",
+    "docs/research/panel-research/data/cnc-fanuc-20ta-crt-mdi-1994.json": "c2f522561784c9311b91406af90742e5cdf93dee2731236d0c9c429f962c084f",
+    "docs/research/panel-research/data/cnc-fluidnc-or-grbl-pendant.json": "e1e237275063c4f83e00542b145e8163f5db3ce5e0c9eb13eaea214513805de0",
+    "docs/research/panel-research/data/cnc-hurco-winmax-mill.json": "4d01e14f8fa67fdf22a30e4a688a699d7379008aa7e40fc4c5923b46f18954ac",
+    "docs/research/panel-research/data/cnc-makera-carvera-controller-2026.json": "7eae79c31a372220b69a8bdad4acb519ab062c3c02042858da3704b5e14d3827",
+    "docs/research/panel-research/data/cnc-siemens-840d-hmi-advanced-2004.json": "81f3880e9813a2dee4b1ccddef026d264a3063a2fe83c2984005e5f0a07bc38d",
+    "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json": "081b54413594eb15e3e693553ec364c04f63fb097436da65d711a760bce51950",
+    "docs/research/panel-research/data/fdm-smoothieware-glcd-panel.json": "2e4e46ee47ac55b49fa0c37548db8a4f399e9662c19e78f6147cfd42fc7568bb",
+    "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json": "1a132dcda17de57cdbafcddd590f49832e253e60959284d0055d190bdd0d6ac9",
+    "docs/research/panel-research/sources/cnc-fanuc-20ta-crt-mdi-1994/fanuc-20ta-operators-manual.pdf": "d02df176f3c8b8b123149affa85d55818484e671f60f3f7009b701c2ba7252e4",
+    "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/MacroMenu.cpp": "6055d83c496ee7e923f7ab69d80554d1429fa0add7a911da86be85b897f604cd",
+    "docs/research/panel-research/sources/cnc-hurco-winmax-mill/hurco-winmax-fr.pdf": "b464c669242bc0f58be9d5106b86e4406e9778b3261e17e3621063edca8b2a89",
+    "docs/research/panel-research/sources/cnc-makera-carvera-controller-2026/carvera-manual-2026.02.pdf": "06841f4714b0e0f4f2d878c68d50274f75a203a9f94791af5be04716c79195d7",
+    "docs/research/panel-research/sources/cnc-siemens-840d-hmi-advanced-2004/hmiadv.pdf": "0780b672ee8a434ef367dc9a4d0e18728f57377a8157ec614536c760436f9f05",
+    "docs/research/panel-research/sources/cnc-siemens-sinumerik-one-or-840d-sl/sinumerik-operate-2015-10.pdf": "7401bfd290bd71c133004ae01ae4b1905df0b366a747fda5abe44a42f223b206",
+    "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/screens_3dprinter_MainMenuScreen.cpp": "e6762f69fc578ea540859255daadfd65cfcabd2613f6bbc838b999099935d3dd",
+    "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/screens_ModifyValuesScreen.cpp": "0202b8be09e5d10ddc7412ec7345a51fe4a58557cfff7fd259dd4b5c8aeb7d97",
+    "docs/research/panel-research/sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf": "7d9d3a16bad0ef35e120b99d6543d9380dde6006613f566a223bfce621b2d1b5",
+    "docs/research/panel-research/assets/cnc-makera-carvera-controller-2026/gcode-view.png": "b684a4abc3bc33c25dc6799df35f8de17d5922e224fa84094dcb3f5d10172805"
+  },
+  "parent_disposition": {
+    "accepted_keys": [
+      [
+        "cnc-hurco-winmax-mill",
+        "prog-properties"
+      ],
+      [
+        "cnc-siemens-sinumerik-one-or-840d-sl",
+        "moldmaking-view"
+      ],
+      [
+        "fdm-smoothieware-glcd-panel",
+        "configure_value"
+      ],
+      [
+        "lathe-siemens-802dsl-manual-machine-plus-2009",
+        "taper"
+      ],
+      [
+        "lathe-siemens-802dsl-manual-machine-plus-2009",
+        "radius"
+      ],
+      [
+        "lathe-siemens-802dsl-manual-machine-plus-2009",
+        "radius_a"
+      ],
+      [
+        "lathe-siemens-802dsl-manual-machine-plus-2009",
+        "radius_b"
+      ],
+      [
+        "lathe-siemens-802dsl-manual-machine-plus-2009",
+        "radius_c"
+      ]
+    ],
+    "pending_keys": [],
+    "reason": "Eight corrections source-checked and structurally qualified. Swivel source establishes NC toolholder-data adjustment, not workpiece datum; specialist service purpose is also insufficiently established. Retain existing uncertain disposition; no ninth correction.",
+    "retained_uncertain_keys": [
+      [
+        "cnc-siemens-840d-hmi-advanced-2004",
+        "mach_swivel"
+      ]
+    ]
+  }
+}

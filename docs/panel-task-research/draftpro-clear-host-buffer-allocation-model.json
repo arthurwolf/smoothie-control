@@ -1,0 +1,52 @@
+{
+  "id": "draftpro-clear-host-buffer",
+  "title": "Cancel stale buffered plotting commands",
+  "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",
+  "source_file": "docs/research/panel-research/data/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986.json",
+  "usage_task_id": "pen-plotter.faultfix",
+  "machine_id": "pen-plotter",
+  "phase": "debugging",
+  "scope": "Buffer/parser cancellation step in a hypothesized host-plot failure recovery; no restored host communication.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "Only buffer/parser clearing within host-failure recovery; excludes paper faults and dry-pen replacement. Shared navigation encounters across task routes remain unresolved, so route counts are not deduplicated interface visits.",
+  "allocation_rule": "Use only existing pen-plotter.faultfix action frequencies in debugging; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome.",
+    "Cancellation loses pending output; this is a conditional analytical workflow, not authorization to operate a real plotter."
+  ],
+  "configurations": [
+    {
+      "id": "draftpro-clear-host-buffer-conditional",
+      "requirement": "Assume the documented HP 7570A DraftPro, self-test passed, with front-panel keys available. Operator has identified stale/failed pending host output and deliberately chosen cancellation.",
+      "start_state": "front-panel-idle",
+      "edge_ids": [
+        "t10"
+      ],
+      "time_shares_by_state": {
+        "front-panel-idle": 0.3,
+        "clear-buffer": 0.7
+      },
+      "rationale": "t10: Clear; conditions: no extra edge condition; S1 PDF p.38 / printed p.3-19.",
+      "edge_evidence": [
+        {
+          "edge_id": "t10",
+          "from": "front-panel-idle",
+          "to": "clear-buffer",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.38 / printed p.3-19",
+              "quote": "Pressing the CLEAR button clears the HP-GL buffer, cancels any"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

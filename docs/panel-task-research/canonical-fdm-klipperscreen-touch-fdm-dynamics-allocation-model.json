@@ -1,0 +1,173 @@
+{
+  "id": "canonical-fdm-klipperscreen-touch-fdm-dynamics",
+  "title": "Separate canonical task ledger: fdm-dynamics — fdm-klipperscreen-touch",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "fdm-dynamics",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "Access one configured dynamics calibration form, not a live process monitor.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "fdm-dynamics",
+    "machine_id": "fdm",
+    "phase": "maintenance",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "inspection/hour/model-specific service trigger",
+    "rationale": "Calibrate input shaping, pressure advance or retraction: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "shaper",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). input_shaper in printer.config_sections; authorized maintenance calibration intended. No sending values. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "more",
+      "edge_ids": [
+        "t018"
+      ],
+      "time_shares_by_state": {
+        "more": 0.2,
+        "input-shaper": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t018",
+            "from": "more",
+            "to": "input-shaper",
+            "action": "Tap \"Input Shaper\"",
+            "conditions": "enable: 'input_shaper' in printer.config_sections",
+            "evidence": [
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:109",
+                "quote": "[menu __main more input_shaper]"
+              },
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:112",
+                "quote": "panel: input_shaper"
+              },
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:113",
+                "quote": "enable: {{ 'input_shaper' in printer.config_sections }}"
+              },
+              {
+                "source": "S64",
+                "locator": "panels__menu.py:79",
+                "quote": "b.connect(\"clicked\", self.menu_item_clicked, item)"
+              },
+              {
+                "source": "S44",
+                "locator": "ks_includes__screen_panel.py:83",
+                "quote": "self._screen.show_panel(item[\"panel\"], **panel_args)"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "input-shaper",
+          "title": "Input Shaper panel",
+          "kind": "other",
+          "features": [
+            "Shaper type/frequency choices, confirmation before sending (input_shaper.py:147)"
+          ],
+          "labels": [
+            "Input Shaper"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S59",
+              "locator": "panels__input_shaper.py:18",
+              "quote": "class Panel(ScreenPanel):"
+            },
+            {
+              "source": "S83",
+              "locator": "screen.py:391",
+              "quote": "def _load_panel(panel):"
+            }
+          ]
+        },
+        "purpose": "Access one configured dynamics calibration form, not a live process monitor.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    },
+    {
+      "id": "retraction",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). Compatible firmware retraction configured; maintenance retraction calibration intended. No slider edits or Send. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "extrude",
+      "edge_ids": [
+        "t081"
+      ],
+      "time_shares_by_state": {
+        "extrude": 0.2,
+        "retraction": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t081",
+            "from": "extrude",
+            "to": "retraction",
+            "action": "Tap \"Retraction\"",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S54",
+                "locator": "panels__extrude.py:61",
+                "quote": "\"clicked\", self.menu_item_clicked, {\"panel\": \"retraction\"}"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "retraction",
+          "title": "Retraction panel",
+          "kind": "settings",
+          "features": [
+            "Three sliders with a send button each"
+          ],
+          "labels": [
+            "Retraction Length (mm)",
+            "Retraction Speed (mm/s)",
+            "Unretract Extra Length (mm)"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S73",
+              "locator": "panels__retraction.py:11",
+              "quote": "class Panel(ScreenPanel):"
+            },
+            {
+              "source": "S83",
+              "locator": "screen.py:391",
+              "quote": "def _load_panel(panel):"
+            }
+          ]
+        },
+        "purpose": "Access one configured dynamics calibration form, not a live process monitor.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

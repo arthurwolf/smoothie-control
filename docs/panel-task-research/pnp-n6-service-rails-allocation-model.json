@@ -1,0 +1,67 @@
+{
+  "id": "pnp-n6-service-rails",
+  "title": "I.C.T N6: open rail-feeding inspection controls",
+  "interface_id": "pnp-ict-n6-neoden4-software",
+  "source_file": "docs/research/panel-research/data/pnp-ict-n6-neoden4-software.json",
+  "usage_task_id": "pnp.service",
+  "machine_id": "pnp",
+  "phase": "maintenance",
+  "scope": "Inspect rail-feeding test controls during existing service of feeder motion; no independent service event is added.",
+  "assumption_status": "Illustrative analyst route choice and attention allocation; not observed usage, installed-capability prevalence, empirical time or measured screen visits.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "allocation_rule": "Allocate parent active-attention budget × parent panel fraction × 0.5 route probability × 0.2 disjoint subtask attention share. State shares partition only this allocated budget, not occurrences. Route executions inherit parent occurrences × 0.5; count every explicit state entry as an encounter. Other parent attention stays unresolved. Configuration alternatives are mutually exclusive and never summed.",
+  "limits": [
+    "Partial graph route only; the endpoint is not proof the parent task or machine procedure is complete.",
+    "Existing owner-action occurrence ranges and active-attention/panel-fraction inputs are inherited unchanged. No new timings, counts, cadence or measured visits are supplied.",
+    "Each state entry is one modeled encounter; repeated entries count again. Shared navigation encounters across separate workflows remain unresolved and must not be summed as measured visits.",
+    "Screen states may be groups within one view rather than separate full-screen pages. Complete interface scores and all other task allocations remain unresolved.",
+    "Any motion, vacuum, test, feed or calibration commands named here are documented potential operator actions; no hardware is actuated by this model.",
+    "The graph records entering rail controls, not a complete physical test, successful service or safe return."
+  ],
+  "configurations": [
+    {
+      "id": "rail-equipped-authorized-service",
+      "requirement": "Machine has rails and an authorized service session already requires rail-motion inspection; machine/manual safety conditions govern any potential test This is a hypothetical installed-capability/configuration selection, not an assertion about a real installation.",
+      "start_state": "main",
+      "edge_ids": [
+        "t23",
+        "t25"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "manual-test": 0.2,
+        "rails": 0.7
+      },
+      "rationale": [
+        {
+          "edge_id": "t23",
+          "from": "main",
+          "to": "manual-test",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.16 Chapter 3"
+            }
+          ],
+          "rationale": "Use only the recorded Manual test tab transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t25",
+          "from": "manual-test",
+          "to": "rails",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.17 \"2. Rail control\""
+            }
+          ],
+          "rationale": "Use only the recorded Rail control (section) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

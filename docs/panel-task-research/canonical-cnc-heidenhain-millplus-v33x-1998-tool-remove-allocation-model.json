@@ -1,0 +1,69 @@
+{
+  "id": "canonical-cnc-heidenhain-millplus-v33x-1998-tool-remove",
+  "title": "Separate canonical machining task: Access worn-tool removal workflow",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "tool-replace",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "Isolated access worn-tool removal workflow portion of canonical tool-replace; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Installed compatible tool magazine management and known worn tool selected; competent service state. Removal/status context only; sample Busy/Fertig does not establish actual removal, replacement or verified offsets."
+  ],
+  "configurations": [
+    {
+      "id": "tool-remove",
+      "requirement": "Installed compatible tool magazine management and known worn tool selected; competent service state. Removal/status context only; sample Busy/Fertig does not establish actual removal, replacement or verified offsets. Source identity: V331/00 981101. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t100",
+        "t101"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.15,
+        "tool-management": 0.15,
+        "tool-remove": 0.7
+      },
+      "rationale": "Endpoint title: Werkzeug dem Werkzeugmagazin entnehmen (Beispiel). Features: Status window shows Busy / Fertig and tool position P 10. Installed compatible tool magazine management and known worn tool selected; competent service state. Removal/status context only; sample Busy/Fertig does not establish actual removal, replacement or verified offsets. Cited transitions: t100: proc-control -> tool-management; Automation > Werkzeugverwaltung; recorded condition: Menu path read from the figure on PDF p.95.; S1 PDF p.95 / printed p.85 / §15.7 | t101: tool-management -> tool-remove; softkey Manueller WZ-Tausch > Werkzeug entfernen; recorded condition: none additional; S1 PDF p.96 / printed p.86 / §15.7.1",
+      "edge_evidence": [
+        {
+          "id": "t100",
+          "from": "proc-control",
+          "to": "tool-management",
+          "action": "Automation > Werkzeugverwaltung",
+          "conditions": "Menu path read from the figure on PDF p.95.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.95 / printed p.85 / §15.7",
+              "quote": "15.7 Werkzeugverwaltung"
+            }
+          ]
+        },
+        {
+          "id": "t101",
+          "from": "tool-management",
+          "to": "tool-remove",
+          "action": "softkey Manueller WZ-Tausch > Werkzeug entfernen",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.96 / printed p.86 / §15.7.1",
+              "quote": "15.7.1 Werkzeug dem Werkzeugmagazin entnehmen (Beispiel)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

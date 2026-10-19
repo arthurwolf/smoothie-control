@@ -1,0 +1,145 @@
+{
+  "id": "canonical-setup-fdm-stratasys-dimension-bst-sst-1200-2006-network-address",
+  "title": "Separate optional commissioning ledger: network-address — Stratasys Dimension BST 1200 / SST 1200 display panel and four-key keypad (2006)",
+  "interface_id": "fdm-stratasys-dimension-bst-sst-1200-2006",
+  "source_file": "docs/research/panel-research/data/fdm-stratasys-dimension-bst-sst-1200-2006.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "network-address",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access static IP, subnet and gateway digit fields.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "User Guide April 2006. Documented Dynamic network-admin initial branch; Static IP opens fields. No Done/reset. Selected machine-family context: fdm. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "maintenance",
+      "edge_ids": [
+        "t003",
+        "t005"
+      ],
+      "time_shares_by_state": {
+        "maintenance": 0.3333333333333333,
+        "net_dynamic": 0.3333333333333333,
+        "net_edit": 0.3333333333333333
+      },
+      "rationale": {
+        "purpose": "Access static IP, subnet and gateway digit fields.",
+        "source_edges": [
+          {
+            "id": "t003",
+            "from": "maintenance",
+            "to": "net_dynamic",
+            "action": "Set Network key",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.23 (printed p.23)",
+                "quote": "Press Set Network. The top window displays: Network"
+              }
+            ]
+          },
+          {
+            "id": "t005",
+            "from": "net_dynamic",
+            "to": "net_edit",
+            "action": "Static IP key",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.24 (printed p.24)",
+                "quote": "Press Static IP to display current settings."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "net_edit",
+          "title": "Static address entry (IP / NM / GW)",
+          "depth": 4,
+          "kind": "settings",
+          "labels": [
+            "IP Address: 192.000.000.001",
+            "NM Address: 255.255.000.000",
+            "GW Address: 198.000.000.001",
+            "Increment",
+            "Next Digit",
+            "Last Digit",
+            "Done"
+          ],
+          "features": [
+            "Cursor under the first digit (does not blink)",
+            "Moving past the last IP digit moves to NM, then GW"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.24 (printed p.24)",
+              "quote": "IP Address: 192.000.000.001"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.24 (printed p.24)",
+              "quote": "Press Increment to increase the value one digit at a time."
+            }
+          ],
+          "image": {
+            "src": "assets/fdm-stratasys-dimension-bst-sst-1200-2006/recon-net_edit.svg",
+            "type": "reconstruction",
+            "alt": "RECONSTRUCTION: Static address entry (IP / NM / GW) - IP Address: 192.000.000.001 / NM Address: 255.255.000.000 / GW Address: 198.000.000.001 / Increment / Next Digit / Last Digit / Done / Factory default values as listed in the guide; row order and fourth row not documented.",
+            "source": "S1",
+            "locator": "PDF p.24 (printed = PDF page)",
+            "note": "RECONSTRUCTION of the 4-line LCD: only text quoted in the guide is shown; undocumented rows are hatched; key labels are those the guide names (their position and which of the four context displays carries them are not documented)."
+          }
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "network-address",
+    "machine_id": "fdm",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "configuration change or commissioning",
+    "owner_rationale": "Configure address and connection parameters: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

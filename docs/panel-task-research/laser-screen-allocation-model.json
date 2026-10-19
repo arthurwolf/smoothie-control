@@ -1,0 +1,83 @@
+{
+  "id": "ruida-single-layer-process-adjustment",
+  "title": "Inspect and save one selected laser layer’s process settings",
+  "interface_id": "laser-ruida-rdc6445g-panel",
+  "source_file": "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json",
+  "usage_task_id": "laser.process",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "One isolated layer-parameter subworkflow within Choose power/speed/passes and frame boundary; no file selection, job execution, framing or complete interface score.",
+  "assumption_status": "Illustrative analyst allocation, not measured operator time, route choice, installed capability prevalence or visits. Source establishes navigation and layer editing only.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "allocation_rule": "For each existing laser.process action in a selected scenario, use only that action’s existing occurrences and parent panel-attention budget. Route occurrences = parent occurrences × 0.5. Allocated panel attention = parent panel attention × 0.5 route probability × 0.5 subtask share. Allocate this budget by the supplied state shares; leave all remaining parent attention unresolved. Each entry in [main, layer-list, layer-params, main] is one encounter, so main has two encounters per route. State time shares are totals across all encounters of that state, not additional per-encounter budgets. Frequency never uses time shares or subtask attention share.",
+  "limits": [
+    "Only the chosen laser.process action owns this route; do not also charge it to file selection, ready/start or monitoring.",
+    "The route is a conditional illustration, not a recommendation to modify any live machine or evidence that these settings are appropriate for any material.",
+    "No new task timings, occurrence ranges, workload counts or installation claims are introduced. Existing action frequencies and panel fractions are analyst assumptions already recorded in usage-model.json.",
+    "Within layer-params, selecting the Write entry and pressing Enter is required to save; merely editing then Esc does not save. The source graph does not model that in-state operation as an additional transition or screen encounter.",
+    "No passes control, framing, laser activation, motion, full job sequence or other screen allocation is inferred. The remaining parent task is unresolved.",
+    "The contiguous route uses only explicit source transitions; alternative global Speed/Power dialogs, file-loading routes with conflicting key labels, and inferred menu returns are excluded.",
+    "This isolated route cannot establish complete interface importance, measured dwell time or measured visits."
+  ],
+  "configurations": [
+    {
+      "id": "idle-unlocked-file-with-layer-information",
+      "requirement": "Analyst-selected configuration: an RDC6445G/S-HMI controller with the documented layer-editing capability, unlocked and idle/finished, already previewing a file containing layer information. Assume one selected layer is inspected/edited and saved via Write. These are applicability assumptions, not assertions about an installed machine. No rotary, wireless, autofocus or second laser channel capability is assumed.",
+      "start_state": "main",
+      "edge_ids": [
+        "t005",
+        "t006",
+        "t007"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "layer-list": 0.15,
+        "layer-params": 0.75
+      },
+      "rationale": "t005: Enter from main moves the cursor to the layer list only when a file with layer information is already previewed (S2 PDF p.41 / printed p.34 §8.4). t006: Up/Down selects a layer and Enter opens its parameters (S2 PDF p.42 / printed p.35 §8.4). Parameter editing and Write+Enter saving occur inside layer-params; the same source says otherwise parameters are not saved. t007: Esc returns directly to main (S2 PDF p.42 / printed p.35 §8.4). Source main-screen conditions permit all keys when idle/finished and note password prompting when locked (S2 PDF pp.39–40 / printed pp.32–33 §8.2); the selected configuration excludes running/paused/locked operation. Shares 0.10/0.15/0.75 are analyst assumptions with no empirical dwell-time evidence.",
+      "edge_evidence": [
+        {
+          "edge_id": "t005",
+          "from": "main",
+          "to": "layer-list",
+          "conditions": "A file with layer information is previewed",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.41 / printed p.34 §8.4",
+              "quote": "User can push <Enter> key to let the cursor move to the first layer"
+            }
+          ]
+        },
+        {
+          "edge_id": "t006",
+          "from": "layer-list",
+          "to": "layer-params",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.42 / printed p.35 §8.4",
+              "quote": "push <Enter> key to check the selected layer’s parameters"
+            }
+          ]
+        },
+        {
+          "edge_id": "t007",
+          "from": "layer-params",
+          "to": "main",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.42 / printed p.35 §8.4",
+              "quote": "Press the <Esc> key interface to disappear and return to the main interface."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst subtask attention partition excludes other explicitly scoped models sharing this parent. Shared route encounters remain unresolved and cannot be summed."
+}

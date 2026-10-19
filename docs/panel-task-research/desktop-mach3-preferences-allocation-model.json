@@ -1,0 +1,36 @@
+{
+  "id": "desktop-mach3-preferences",
+  "title": "Mach3 Mill (Artsoft) Windows desktop controller - screen set (Rev 1.84 manual): Inspect initial units preference",
+  "interface_id": "desktop-mach3",
+  "source_file": "docs/research/panel-research/data/desktop-mach3.json",
+  "usage_task_id": "cnc-mill.preferences",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Isolated inspect initial units preference subtask of 'Set units, language, access permissions and local preferences'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect initial units preference subtask's attention within setup / cnc-mill.preferences. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Mach3Mill1.84 manual1.84-B1, shipped screen-set selection buttons retained; settings units control is relevant, other settings excluded; screenshot Mach2 header ambiguity retained."
+  ],
+  "configurations": [
+    {
+      "id": "preferences",
+      "requirement": "Mach3Mill1.84 manual1.84-B1, shipped screen-set selection buttons retained; settings units control is relevant, other settings excluded; screenshot Mach2 header ambiguity retained.",
+      "start_state": "program_run",
+      "edge_ids": [
+        "t4"
+      ],
+      "time_shares_by_state": {
+        "program_run": 0.3,
+        "settings": 0.7
+      },
+      "rationale": "Source identity: Release 1.84; manual Rev 1.84-B1 (14 April 2006). Mach3Mill1.84 manual1.84-B1, shipped screen-set selection buttons retained; settings units control is relevant, other settings excluded; screenshot Mach2 header ambiguity retained. Endpoint features: Run-time settings, limit overrides and units toggle; MPG/encoder displays; Tool-change location and reference point controls. Recorded route: t4: program_run -> settings; Click 'Settings Alt6' tab (keyboard shortcut as printed on the tab); condition: Screen selection buttons are shared by all screens in the shipped screen set; the Screen Designer can remove them (PDF p.69).; S1 PDF p.141-143 / printed 11-1..11-3 screen-tab bar; S1 PDF p.70 / printed 6-2 §6.2.1.3"
+    }
+  ]
+}

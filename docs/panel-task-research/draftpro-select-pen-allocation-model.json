@@ -1,0 +1,51 @@
+{
+  "id": "draftpro-select-pen",
+  "title": "Pick a loaded carousel pen",
+  "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",
+  "source_file": "docs/research/panel-research/data/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986.json",
+  "usage_task_id": "pen-plotter.process",
+  "machine_id": "pen-plotter",
+  "phase": "day-to-day",
+  "scope": "Pen-selection subtask only, no physical pen replenishment or drawing.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Carousel pick component only, separate from pen storage and speed setting. Shared navigation encounters across task routes remain unresolved, so route counts are not deduplicated interface visits.",
+  "allocation_rule": "Use only existing pen-plotter.process action frequencies in day-to-day; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome."
+  ],
+  "configurations": [
+    {
+      "id": "draftpro-select-pen-conditional",
+      "requirement": "Assume the documented HP 7570A DraftPro, self-test passed, with front-panel keys available. A compatible pen is already loaded in chosen carousel slot; no empty-slot success assumed.",
+      "start_state": "front-panel-idle",
+      "edge_ids": [
+        "t23"
+      ],
+      "time_shares_by_state": {
+        "front-panel-idle": 0.3,
+        "pen-select": 0.7
+      },
+      "rationale": "t23: Pen Select 1-8; conditions: no extra edge condition; S1 PDF p.40 / printed p.3-21.",
+      "edge_evidence": [
+        {
+          "edge_id": "t23",
+          "from": "front-panel-idle",
+          "to": "pen-select",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.40 / printed p.3-21",
+              "quote": "Pressing any Pen Select button causes the plotter to pick"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

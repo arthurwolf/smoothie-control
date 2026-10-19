@@ -1,0 +1,39 @@
+{
+  "id": "haas-ngc-alarm-context",
+  "title": "haas ngc: open current/history alarm context",
+  "interface_id": "cnc-haas-next-gen-control",
+  "source_file": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+  "usage_task_id": "cnc-mill.alarm",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.25,
+  "subtask_partition_assumption": "Alarm/context display access only; physical safe-stop and preserved record outcomes excluded. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "alarm-display",
+      "requirement": "Hypothetical configuration only: Haas NGC 96-8210 Rev N, December 2020; exact software revision unknown; no assumption of unchanged newer firmware behavior. Fault occurred and externally handled safe interruption assumed. Visited-state conditions: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t019"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.3,
+        "alarms": 0.7
+      },
+      "rationale": "Alarm/messages display entry. Active alarm/history/key-history subnavigation is not an edge and is not invented. Exact source edges: t019: [ALARMS]; condition: none stated; S1 PDF p.89 / printed p.67. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

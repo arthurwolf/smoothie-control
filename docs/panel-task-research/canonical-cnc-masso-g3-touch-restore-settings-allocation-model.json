@@ -1,0 +1,52 @@
+{
+  "id": "canonical-cnc-masso-g3-touch-restore-settings",
+  "title": "Separate canonical machining task: Access settings save/load context",
+  "interface_id": "cnc-masso-g3-touch",
+  "source_file": "docs/research/panel-research/data/cnc-masso-g3-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "restore-config",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated access settings save/load context portion of canonical restore-config; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Admin authorization and independently identified correct known configuration; Save&Load Settings page access only, no restored settings, restart or compatibility success inferred."
+  ],
+  "configurations": [
+    {
+      "id": "restore-settings",
+      "requirement": "Admin authorization and independently identified correct known configuration; Save&Load Settings page access only, no restored settings, restart or compatibility success inferred. Source identity: docs for software 4 and 5; screenshots incl. v4.01.3a; latest release note S16 = 5.13. Recorded visited-state prerequisites: f1-setup: Password: Admin (default HTG). Screen opens read-only without it. Horizontal/Vertical layouts have same screens. | set-saveload: Admin password. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "f1-setup",
+      "edge_ids": [
+        "t039"
+      ],
+      "time_shares_by_state": {
+        "f1-setup": 0.3,
+        "set-saveload": 0.7
+      },
+      "rationale": "Endpoint title: Save & Load Settings. Features: Settings window of F1 Setup; docs table lists each setting. Admin authorization and independently identified correct known configuration; Save&Load Settings page access only, no restored settings, restart or compatibility success inferred. Cited transitions: t039: f1-setup -> set-saveload; Select Save & Load Settings in the Machine Settings list; recorded condition: none additional; S11 Where: F1-Setup",
+      "edge_evidence": [
+        {
+          "id": "t039",
+          "from": "f1-setup",
+          "to": "set-saveload",
+          "action": "Select Save & Load Settings in the Machine Settings list",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S11",
+              "locator": "Where: F1-Setup"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "haas-ngc-baseline-settings-access",
+  "title": "haas ngc: open verified baseline settings for external recording",
+  "interface_id": "cnc-haas-next-gen-control",
+  "source_file": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+  "usage_task_id": "cnc-mill.backup",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Baseline settings-display access only; external recording/recovery workflow unresolved. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "baseline-settings",
+      "requirement": "Hypothetical configuration only: Haas NGC 96-8210 Rev N, December 2020; exact software revision unknown; no assumption of unchanged newer firmware behavior. Baseline independently verified; intended external record of existing settings, with authority to view them. Visited-state conditions: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.; settings: Tab list is the union of tab names mentioned in S1 text; complete tab bar not shown in a figure.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t021"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.3,
+        "settings": 0.7
+      },
+      "rationale": "Settings display access only; no recorded file, export or verified recovery procedure. Exact source edges: t021: [SETTING]; condition: none stated; S1 PDF p.86 / printed p.64. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

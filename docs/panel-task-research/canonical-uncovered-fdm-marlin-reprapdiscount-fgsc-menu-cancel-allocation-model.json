@@ -1,0 +1,94 @@
+{
+  "id": "canonical-uncovered-fdm-marlin-reprapdiscount-fgsc-menu-cancel",
+  "title": "Access Stop Print confirmation; stop before accepting cancellation.",
+  "interface_id": "fdm-marlin-reprapdiscount-fgsc-menu",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-reprapdiscount-fgsc-menu.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "cancel",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access Stop Print confirmation; stop before accepting cancellation.",
+  "assumption_status": "Analyst partial-access assumptions only; existing supplemental cadence, duration and attention intervals unchanged.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve 2.5% of this canonical owner attention for the named access/inspection subtask, assumed disjoint from all currently registered subtask budgets. Shared screen encounters remain unresolved; alternatives are never summed.",
+  "allocation_rule": "Existing supplemental parent attention × 0.5 route probability × 0.05 subtask share × normalized state share. Canonical-exclusive ledger never adds to composite demand.",
+  "limits": [
+    "No new frequency, duration, measured visit or installation claim.",
+    "No inferred save, return, execution or successful procedure.",
+    "Partial access only; complete interface and screen scores remain null.",
+    "Source reconstructions do not establish visual acceptance."
+  ],
+  "configurations": [
+    {
+      "id": "documented-access-1",
+      "requirement": "Status screen open with printing active; Marlin 2.1.2.5 compiled for enabled RepRapDiscount Full Graphic Smart Controller, encoder and MACHINE_CAN_STOP. All source node compile-time assumptions remain conditional.",
+      "start_state": "status",
+      "edge_ids": [
+        "t003",
+        "t005"
+      ],
+      "time_shares_by_state": {
+        "status": 0.3333333333333333,
+        "main_printing": 0.3333333333333333,
+        "stop_confirm": 0.3333333333333333
+      },
+      "rationale": {
+        "purpose": "Access Stop Print confirmation; stop before accepting cancellation.",
+        "source_edges": [
+          {
+            "id": "t003",
+            "from": "status",
+            "to": "main_printing",
+            "action": "Click encoder on status screen while printing",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "printing active",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "menu_main.cpp lines 245-271"
+              }
+            ]
+          },
+          {
+            "id": "t005",
+            "from": "main_printing",
+            "to": "stop_confirm",
+            "action": "Stop Print",
+            "input": "encoder",
+            "type": "modal",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "menu_main.cpp lines 254-261"
+              }
+            ]
+          }
+        ],
+        "source_version": {
+          "machine": "Any FDM printer fitted with a RepRapDiscount Full Graphic Smart Controller (128x64 graphic LCD, rotary encoder with click, kill button)",
+          "controller": "RepRapDiscount Full Graphic Smart Controller (REPRAP_DISCOUNT_FULL_GRAPHIC_SMART_CONTROLLER)",
+          "software_firmware": "Marlin",
+          "version": "Marlin 2.1.2.5 (git tag 2.1.2.5; GitHub release published 2024-11-19)",
+          "year_basis": "S11 line 38: '#define CONFIGURATION_H_VERSION 02010205' (Marlin 2.1.2.5); S17 (GitHub release API JSON, saved): tag_name \"2.1.2.5\", published_at \"2024-11-19T04:24:42Z\". The controller hardware is older; year is the firmware release year only.",
+          "year": 2024,
+          "era": "post2010"
+        },
+        "limits": "Arrival at the explicit start is unresolved. No inferred return, save, successful task outcome or measured visit."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "profiles": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "phase": "day-to-day",
+    "machine_id": "fdm",
+    "source": "supplemental-model.json",
+    "commissioning_episode_counts": null
+  }
+}

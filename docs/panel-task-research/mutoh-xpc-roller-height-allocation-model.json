@@ -1,0 +1,55 @@
+{
+  "id": "mutoh-xpc-roller-height",
+  "title": "Mutoh XP-C diagnostics: roller-height measurement start",
+  "interface_id": "plotter-mutoh-xp-c-lcd-diagnostics-1994",
+  "source_file": "docs/research/panel-research/data/plotter-mutoh-xp-c-lcd-diagnostics-1994.json",
+  "usage_task_id": "vinyl-plotter.service",
+  "machine_id": "vinyl-plotter",
+  "phase": "maintenance",
+  "scope": "Start the source roller/height measurement and stop at measuring; no inferred completion or registration is used.",
+  "assumption_status": "Hypothetical analyst allocation conditional on source-compatible service access and relevant owner task; not observed use or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "roller-height measurement start is allocated a disjoint attention slice from every other named subtask of this phase/owner. Alternative test/configuration variants never sum; shared entry encounters remain unresolved.",
+  "allocation_rule": "Parent panel-attention budget = existing owner action active attention × panel fraction. Allocate only that budget × 0.5 route probability × 0.1 disjoint subtask share (5 percent), leaving the rest unresolved. Route encounter frequency inherits parent occurrences × 0.5 only. Never multiply occurrences by time share, add configuration alternatives, or sum normalized partial indices.",
+  "limits": [
+    "This is a navigation/attention hypothesis, not authorization or evidence of qualified service, hardware operation or successful diagnosis/calibration. Manufacturer service safety prerequisites and actual capability/installation remain unverified.",
+    "All route probabilities and normalized attention shares are illustrative analyst assumptions. Counts and active attention derive only from the chosen existing owner action; no new timing, cadence or frequency is introduced.",
+    "Repeated route entries are encounters; shared diagnostic-menu encounters across models remain unresolved and are not additive measured visits. Complete interface importance and normal-operation screens remain unresolved.",
+    "No power cycling, implicit EXIT return, F4 No destination or inferred graph transition is used. Endpoints do not assert procedure completion.",
+    "Controller is a cutting plotter despite its research graph other-cnc label: usage-model corpus reconciliation explicitly maps this graph to vinyl-plotter, not pen-plotter.",
+    "Entry arrows on ADJUST page 06 are contradictory. Starting at ro-start deliberately avoids claiming a resolved key assignment."
+  ],
+  "configurations": [
+    {
+      "id": "selected-service-context",
+      "requirement": "Hypothetical matching Mutoh XP-620C/XP-940C/XP-1250C service interface, Maintenance Manual AP-74620 (1994), ROM version unspecified. Already in the stated diagnostic page; mode-entry power cycle and inferred MENU page transitions are excluded. Correct MEASURE HEIGHT start screen has already been reached independently; source-prescribed compatible pen is already placed in head.",
+      "start_state": "ro-start",
+      "edge_ids": [
+        "t083"
+      ],
+      "time_shares_by_state": {
+        "ro-start": 0.5,
+        "ro-meas": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t083",
+          "from": "ro-start",
+          "to": "ro-meas",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.118 / printed p.8-32",
+              "quote": "Measure the height at intervals of about 40.96 mm.",
+              "note": "figure arrow labelled [F4]"
+            }
+          ],
+          "rationale": "Use only recorded F4 (START) transition; do not infer a success, data registration or unrecorded return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst simplification, not measured dwell time."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "resin-anycubic-photon-touch-service-optics",
+  "title": "Anycubic Photon (original) touchscreen menu: Inspect optical test after cleaning",
+  "interface_id": "resin-anycubic-photon-touch",
+  "source_file": "docs/research/panel-research/data/resin-anycubic-photon-touch.json",
+  "usage_task_id": "resin.service",
+  "machine_id": "resin",
+  "phase": "maintenance",
+  "scope": "Isolated inspect optical test after cleaning portion of 'Inspect tank wear and clean optical surfaces per procedure'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only inspect optical test after cleaning attention is reserved within maintenance/resin.service; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Optical service procedure requires screen inspection; correct safety/vat conditions established externally. Screen test is not print profile editing or demonstrated optical cleanliness."
+  ],
+  "configurations": [
+    {
+      "id": "service-optics",
+      "requirement": "Optical service procedure requires screen inspection; correct safety/vat conditions established externally. Screen test is not print profile editing or demonstrated optical cleanliness. Chosen endpoint: NEXT (exposure test image).",
+      "start_state": "tools",
+      "edge_ids": [
+        "t013",
+        "t016"
+      ],
+      "time_shares_by_state": {
+        "tools": 0.15,
+        "detection": 0.15,
+        "next": 0.7
+      },
+      "rationale": "Source version: manual file dated 20180208. Optical service procedure requires screen inspection; correct safety/vat conditions established externally. Screen test is not print profile editing or demonstrated optical cleanliness. Endpoint recorded features: Test image shown; 'Start Exposure' button; return icon. Recorded route: t013: tools -> detection; Touch DETECTION; condition: none additional recorded; S1 PDF p.10 (printed 6) legend | t016: detection -> next; Touch NEXT; condition: none additional recorded; S1 PDF p.9 (printed 5) fig. '5. Répertoire des menus'; S1 PDF p.10 (printed 6) legend"
+    }
+  ]
+}

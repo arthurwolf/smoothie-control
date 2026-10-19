@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-mitsubishi-meldas-m64-coordinate-frames",
+  "title": "Separate canonical machining task: Inspect work and machine positions",
+  "interface_id": "cnc-mitsubishi-meldas-m64",
+  "source_file": "docs/research/panel-research/data/cnc-mitsubishi-meldas-m64.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "coordinates",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect work and machine positions portion of canonical coordinates; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "MONITOR page1 already open; view relative/G54/machine position with block monitor only. No coordinate changes or offset edits."
+  ],
+  "configurations": [
+    {
+      "id": "coordinate-frames",
+      "requirement": "MONITOR page1 already open; view relative/G54/machine position with block monitor only. No coordinate changes or offset edits. Source identity: BNP-B2342B(CHI-S). Recorded visited-state prerequisites: monitor_relative: MONITOR function key, menu page 1. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "monitor_relative",
+      "edge_ids": [
+        "t1"
+      ],
+      "time_shares_by_state": {
+        "monitor_relative": 0.3,
+        "position_coord": 0.7
+      },
+      "rationale": "Endpoint title: MONITOR - Coordinate values screen (坐标值). Features: Relative, workpiece (G54) and machine positions with block monitor. MONITOR page1 already open; view relative/G54/machine position with block monitor only. No coordinate changes or offset edits. Cited transitions: t1: monitor_relative -> position_coord; 坐标值 (menu softkey); recorded condition: none additional; S1 PDF p.46 / printed I-27",
+      "edge_evidence": [
+        {
+          "id": "t1",
+          "from": "monitor_relative",
+          "to": "position_coord",
+          "action": "坐标值 (menu softkey)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.46 / printed I-27",
+              "quote": "显示坐标值画面"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

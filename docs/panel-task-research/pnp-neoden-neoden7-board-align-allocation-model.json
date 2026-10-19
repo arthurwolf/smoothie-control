@@ -1,0 +1,39 @@
+{
+  "id": "pnp-neoden-neoden7-board-align",
+  "title": "NeoDen7 high-speed pick and place - on-machine operation software (12 in display, mouse/keyboard): Align PCB origin",
+  "interface_id": "pnp-neoden-neoden7",
+  "source_file": "docs/research/panel-research/data/pnp-neoden-neoden7.json",
+  "usage_task_id": "pnp.surface",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Isolated align pcb origin portion of 'Fixture board and locate fiducials'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only align pcb origin attention is reserved within day-to-day/pnp.surface; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Existing board file selected, correct Mag Fixture/Rail and single/panelized/mirror variant chosen; one origin target alignment only. OK returns to PCB editor, without inferred file save."
+  ],
+  "configurations": [
+    {
+      "id": "board-align",
+      "requirement": "Existing board file selected, correct Mag Fixture/Rail and single/panelized/mirror variant chosen; one origin target alignment only. OK returns to PCB editor, without inferred file save. Chosen endpoint: Edit: PCB information tab (feed setting, panelized PCB origin: single / panelized / mirror, skip).",
+      "start_state": "file-list",
+      "edge_ids": [
+        "t1",
+        "t10",
+        "t11"
+      ],
+      "time_shares_by_state": {
+        "file-list": 0.15,
+        "vision-align": 0.15,
+        "edit-pcb": 0.7
+      },
+      "rationale": "Source version: User Manual V1.01. Existing board file selected, correct Mag Fixture/Rail and single/panelized/mirror variant chosen; one origin target alignment only. OK returns to PCB editor, without inferred file save. Endpoint recorded features: PCB feed: Mag Fixture (positioning pins) or Rail with feed (Forward/Backward); Panelized PCB Origin (SMD1 coordinates) pane with Single board / Panelized board / Mirror board sub-tabs on the same screen (manual §2.1.2); Left bottom is collected first, then left top and right top; Creat panelized list generates the panel list; Skip (No/Yes/Auto) per panel and a Skip test Align (§2.1.2.2, §2.1.2.5); PCB angle correction is locked in panelized mode (§2.1.2.4); Manual programming checkbox switches between manual and import-file mode. Recorded route: t1: file-list -> edit-pcb; select file then edit (or add new file); condition: none additional recorded; S1 PDF p.8 (printed p.4) §2.1 Edit on the Interface | t10: edit-pcb -> vision-align; Align (SMD1 position / left bottom / left top / right top); condition: none additional recorded; S1 PDF p.10 (printed p.6) §2.1.2.1 Single board; S1 PDF p.11 (printed p.7) §2.1.2.2 Panelized board | t11: vision-align -> edit-pcb; Ok; condition: returns to previous interface; S1 PDF p.11 (printed p.7) §2.1.2.1 Single board (continued); S1 PDF p.11 (printed p.7) §2.1.2.2 Panelized board"
+    }
+  ]
+}

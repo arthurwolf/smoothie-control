@@ -1,0 +1,67 @@
+{
+  "id": "808d-mill-setup-compensation-review",
+  "title": "Siemens 808D milling: inspect coordinate/tool compensation data",
+  "interface_id": "cnc-siemens-808d-milling-ppu",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+  "usage_task_id": "cnc-mill.calibrate",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "One isolated supported access/inspection subworkflow inside the named existing milling action; initial context assumed explicitly.",
+  "assumption_status": "Illustrative analyst route-choice probability and disjoint attention assumptions; not measured visits, timings, frequencies or installation facts.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One selected compensation table per occurrence, disjoint from measurement. Shared navigation encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; all remaining panel attention unresolved. Occurrences derive only from owner task row and route probability; attention share never creates/subdivides event counts.",
+  "limits": [
+    "Isolated analytical operator-panel subworkflow only, not a complete interface score or measured behavior, time, frequency, route choice or installation prevalence.",
+    "Use only occurrences from the matching existing cnc-mill action; no new timings or counts. Frequency = owner action occurrences * route probability, never multiplied by attention fraction.",
+    "Budget = owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are mutually exclusive analytical alternatives and never summed. Initial state plus each edge endpoint is one encounter; shared encounters across isolated models remain uncoalesced and unresolved.",
+    "No unrecorded save, return, movement, actual start, restart, completed machining, safe-stop, verified repair or physical quality outcome is inferred. No hardware action is performed by this research.",
+    "Source operating-area entries are used only from their recorded origin. Explicit initial contexts do not invent arrival paths or universal area-key availability.",
+    "The graph edge t034 is excluded: source node notes do not establish that Simult record belongs to the program-control submenu. Inferred probe/work-measurement/settings arrivals remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "tool-wear",
+      "requirement": "Hypothetical SINUMERIK 808D milling V4.7.4, 01/2017 manual configuration; actual installation not asserted. Offset area open; known tool and intended length/radius wear-compensation inspection. Source state conditions: offset-area: ; tool-wear: ",
+      "start_state": "offset-area",
+      "edge_ids": [
+        "t015"
+      ],
+      "time_shares_by_state": {
+        "offset-area": 0.3,
+        "tool-wear": 0.7
+      },
+      "rationale": "Wear table access only; no input or cursor move that activates compensation. Per-edge provenance: t015: Softkey Tool wear; condition none stated; S1 PDF/printed p.45. Attention shares are analyst assumptions: 70% final state, 30% across other distinct visited states; repeated entries retain separate encounters."
+    },
+    {
+      "id": "work-offset",
+      "requirement": "Hypothetical SINUMERIK 808D milling V4.7.4, 01/2017 manual configuration; actual installation not asserted. Offset area open; known configured work-offset convention and intended coordinate-compensation verification. Source state conditions: offset-area: ; wp-offsets-list: Offset operating area",
+      "start_state": "offset-area",
+      "edge_ids": [
+        "t048"
+      ],
+      "time_shares_by_state": {
+        "offset-area": 0.3,
+        "wp-offsets-list": 0.7
+      },
+      "rationale": "G500/G54-G59 offset table access; no immediately active value edit. Per-edge provenance: t048: Softkey Work offset; condition none stated; S1 PDF/printed p.55. Attention shares are analyst assumptions: 70% final state, 30% across other distinct visited states; repeated entries retain separate encounters."
+    },
+    {
+      "id": "compensation-calculator",
+      "requirement": "Hypothetical 808D milling V4.7.4, 01/2017 configuration; actual installation not asserted. Offset area already open; known valid tool compensation inputs are available externally and the operator intends an arithmetic compensation check. Calculator access only; no expression, Accept, active compensation change or physical calibration result.",
+      "start_state": "offset-area",
+      "edge_ids": [
+        "t015",
+        "t016"
+      ],
+      "time_shares_by_state": {
+        "offset-area": 0.15,
+        "tool-wear": 0.15,
+        "calculator": 0.7
+      },
+      "rationale": "Offset area already open; known valid tool compensation inputs are available externally and the operator intends an arithmetic compensation check. Calculator access only; no expression, Accept, active compensation change or physical calibration result. Per-edge provenance: t015: Softkey Tool wear; condition none stated; S1 PDF/printed p.45 | t016: Press calculator (=) key with cursor in an input field; condition none stated; S1 PDF/printed p.45. All attention shares are analyst assumptions."
+    }
+  ]
+}

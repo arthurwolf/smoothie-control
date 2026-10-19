@@ -1,0 +1,352 @@
+{
+  "id": "canonical-plasma-hypertherm-powermax-sync-lcd-component-identity",
+  "title": "Separate canonical task ledger: service-escalate — Hypertherm Powermax65/85/105 SYNC plasma power supply - monochrome LCD with adjustment knob (operator manual 810470 rev 4.1)",
+  "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "service-escalate",
+  "machine_id": "plasma",
+  "phase": "debugging",
+  "scope": "Gather one relevant component identity/firmware display for escalation.",
+  "assumption_status": "Hypothetical canonical-exclusive allocation of unchanged supplemental ledger assumptions; not empirical behavior or additive to composite timelines.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only this named substep; other models for the same owner reserve distinct named attention (e.g. identity versus log gathering). Shared navigation encounters remain unresolved and cannot be deduplicated into measured visits. Alternative configurations never sum. Canonical/composite demand may overlap semantically and never sums.",
+  "allocation_rule": "Existing supplemental owner/profile frequency × active minutes × panel fraction × probability × subtask share; normalized state weights allocate attention. Encounters use existing owner frequency × probability × state-entry count, never subtask attention share. No new frequency/duration.",
+  "limits": [
+    "Exact supplemental machine/phase/profile eligibility only; no commissioning count substituted.",
+    "No actual installation, measured visits, safe physical state, successful edit/save/run/repair or complete interface importance.",
+    "Explicit starts and per-edge conditions apply; no undocumented return.",
+    "Settings/editors are not live telemetry; unallocated owner attention remains unresolved."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "service-escalate",
+    "machine_id": "plasma",
+    "phase": "debugging",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "conditional fault event",
+    "owner_rationale": "Escalate unresolved fault with version and logs: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency/duration."
+  },
+  "configurations": [
+    {
+      "id": "option-1",
+      "requirement": "Operator Manual 810470 Revision 4.1 (English). Choose LCD/control board, DSP/power board, or torch board appropriate to the independently diagnosed unresolved fault. Alternatives are not cumulative checks. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t05",
+        "t16"
+      ],
+      "time_shares_by_state": {
+        "status": 0.25,
+        "main-menu": 0.25,
+        "sub-sysinfo": 0.25,
+        "lcd-ctrl-info": 0.25
+      },
+      "rationale": {
+        "purpose": "Gather one relevant component identity/firmware display for escalation.",
+        "source_edges": [
+          {
+            "id": "t01",
+            "from": "status",
+            "to": "main-menu",
+            "action": "Push and hold the Amperage/Gas selector button for 2 seconds",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.88 (PDF p.88 = printed p.88)",
+                "quote": "To go to the main menu screen, push and hold"
+              }
+            ]
+          },
+          {
+            "id": "t05",
+            "from": "main-menu",
+            "to": "sub-sysinfo",
+            "action": "Select icon 2 (System Information)",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.90 (PDF p.90 = printed p.90)",
+                "quote": "To go to the System Information submenu, select"
+              }
+            ]
+          },
+          {
+            "id": "t16",
+            "from": "sub-sysinfo",
+            "to": "lcd-ctrl-info",
+            "action": "Select icon 1 (LCD/control PCB information)",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.90 (PDF p.90 = printed p.90)",
+                "quote": "LCD/control PCB information – Select this icon to see service-related information"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "lcd-ctrl-info",
+          "title": "LCD/Control PCB Information screen (LCD/CTRL BD INFO)",
+          "depth": 3,
+          "kind": "status",
+          "labels": [
+            "LCD/CTRL BD INFO",
+            "P/N",
+            "PCB",
+            "F/W",
+            "FDC",
+            "S/N",
+            "MFG"
+          ],
+          "features": [
+            "Service-related firmware information"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.165 (PDF p.165 = printed p.165)",
+              "quote": "LCD/Control PCB Information screen"
+            }
+          ],
+          "image": {
+            "type": "screenshot",
+            "alt": "LCD/CTRL BD INFO screen",
+            "source": "S1",
+            "locator": "p.165 figure",
+            "note": "Crop of the figure in the official Hypertherm operator manual (rendered at 200 dpi from the PDF page).",
+            "src": "assets/plasma-hypertherm-powermax-sync-lcd/lcd-ctrl-info.png"
+          }
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    },
+    {
+      "id": "option-2",
+      "requirement": "Operator Manual 810470 Revision 4.1 (English). Choose LCD/control board, DSP/power board, or torch board appropriate to the independently diagnosed unresolved fault. Alternatives are not cumulative checks. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t05",
+        "t17"
+      ],
+      "time_shares_by_state": {
+        "status": 0.25,
+        "main-menu": 0.25,
+        "sub-sysinfo": 0.25,
+        "dsp-pwr-info": 0.25
+      },
+      "rationale": {
+        "purpose": "Gather one relevant component identity/firmware display for escalation.",
+        "source_edges": [
+          {
+            "id": "t01",
+            "from": "status",
+            "to": "main-menu",
+            "action": "Push and hold the Amperage/Gas selector button for 2 seconds",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.88 (PDF p.88 = printed p.88)",
+                "quote": "To go to the main menu screen, push and hold"
+              }
+            ]
+          },
+          {
+            "id": "t05",
+            "from": "main-menu",
+            "to": "sub-sysinfo",
+            "action": "Select icon 2 (System Information)",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.90 (PDF p.90 = printed p.90)",
+                "quote": "To go to the System Information submenu, select"
+              }
+            ]
+          },
+          {
+            "id": "t17",
+            "from": "sub-sysinfo",
+            "to": "dsp-pwr-info",
+            "action": "Select icon 2 (DSP and power PCB information)",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.90 (PDF p.90 = printed p.90)",
+                "quote": "DSP and power PCB information – Select this icon to see service-related"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "dsp-pwr-info",
+          "title": "DSP PCB and Power PCB Information screen (DSP&PWR BD INFO)",
+          "depth": 3,
+          "kind": "status",
+          "labels": [
+            "DSP&PWR BD INFO",
+            "P/N",
+            "PCB",
+            "F/W",
+            "FDC",
+            "S/N",
+            "MFG",
+            "PWR"
+          ],
+          "features": [
+            "Service-related information"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.166 (PDF p.166 = printed p.166)",
+              "quote": "DSP PCB and Power PCB Information screen"
+            }
+          ],
+          "image": {
+            "type": "screenshot",
+            "alt": "DSP&PWR BD INFO screen",
+            "source": "S1",
+            "locator": "p.166 figure",
+            "note": "Crop of the figure in the official Hypertherm operator manual (rendered at 200 dpi from the PDF page).",
+            "src": "assets/plasma-hypertherm-powermax-sync-lcd/dsp-pwr-info.png"
+          }
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    },
+    {
+      "id": "option-3",
+      "requirement": "Operator Manual 810470 Revision 4.1 (English). Choose LCD/control board, DSP/power board, or torch board appropriate to the independently diagnosed unresolved fault. Alternatives are not cumulative checks. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t05",
+        "t18"
+      ],
+      "time_shares_by_state": {
+        "status": 0.25,
+        "main-menu": 0.25,
+        "sub-sysinfo": 0.25,
+        "torch-pcb-info": 0.25
+      },
+      "rationale": {
+        "purpose": "Gather one relevant component identity/firmware display for escalation.",
+        "source_edges": [
+          {
+            "id": "t01",
+            "from": "status",
+            "to": "main-menu",
+            "action": "Push and hold the Amperage/Gas selector button for 2 seconds",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.88 (PDF p.88 = printed p.88)",
+                "quote": "To go to the main menu screen, push and hold"
+              }
+            ]
+          },
+          {
+            "id": "t05",
+            "from": "main-menu",
+            "to": "sub-sysinfo",
+            "action": "Select icon 2 (System Information)",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.90 (PDF p.90 = printed p.90)",
+                "quote": "To go to the System Information submenu, select"
+              }
+            ]
+          },
+          {
+            "id": "t18",
+            "from": "sub-sysinfo",
+            "to": "torch-pcb-info",
+            "action": "Select icon 3 (Torch information)",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.90 (PDF p.90 = printed p.90)",
+                "quote": "Torch information – Select this icon to see service-related information about the"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "torch-pcb-info",
+          "title": "Torch PCB Information screen (TORCH BD INFO)",
+          "depth": 3,
+          "kind": "status",
+          "labels": [
+            "TORCH BD INFO",
+            "P/N",
+            "PCB",
+            "F/W",
+            "FDC",
+            "S/N",
+            "MFG",
+            "TYP"
+          ],
+          "features": [
+            "Torch lead type TYP values SH, SM, BH, BM"
+          ],
+          "conditions": "SmartSYNC torch connected",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.167 (PDF p.167 = printed p.167)",
+              "quote": "Torch PCB Information screen"
+            }
+          ],
+          "image": {
+            "type": "screenshot",
+            "alt": "TORCH BD INFO screen",
+            "source": "S1",
+            "locator": "p.167 figure",
+            "note": "Crop of the figure in the official Hypertherm operator manual (rendered at 200 dpi from the PDF page).",
+            "src": "assets/plasma-hypertherm-powermax-sync-lcd/torch-pcb-info.png"
+          }
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    }
+  ]
+}

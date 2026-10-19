@@ -1,0 +1,38 @@
+{
+  "id": "millplus-network-server-access",
+  "title": "MillPlus: inspect available network server",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "usage_task_id": "cnc-mill.connect",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "One isolated supported subworkflow inside the named existing milling action; initial context is explicitly assumed.",
+  "assumption_status": "Analyst-selected route probability and attention partitions, not observed behavior, frequencies, timings or hardware acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.3,
+  "subtask_partition_assumption": "Only network-server selection attention, excluding physical connection and profile setup. Distinct subtask attention only; shared navigation encounters are not coalesced.",
+  "allocation_rule": "Parent action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Derive occurrences only from the existing action; probabilities apply to occurrences, attention fractions do not.",
+  "limits": [
+    "Partial analytical panel access/inspection route only; no complete interface score, measured screen visits, empirical route probability or installation prevalence.",
+    "Only matching existing cnc-mill timeline-action occurrences are used; no new frequency or active duration is introduced.",
+    "Panel budget equals existing owner panel attention times route probability times subtask share; all remainder stays unresolved. Route occurrence uses owner occurrences times route probability only.",
+    "Alternative configurations must not be summed. Initial state plus every edge endpoint is an encounter; shared encounters across separate routes are uncoalesced and unresolved.",
+    "No unrecorded save, return, activation, START, physical motion, cut completion, successful repair or safety/quality acceptance is inferred. Endpoint may differ from start.",
+    "Builder-specific functions and capabilities require explicit hypothetical configuration; source evidence does not establish actual installation."
+  ],
+  "configurations": [
+    {
+      "id": "ethernet",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t95"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "ethernet-server": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Management process level already open; Ethernet interface and configured server assumed. Visited-state conditions: ethernet-server: Needs Ethernet interface.",
+      "rationale": "Network-server selection access fits connecting the machine/network. No connection completion follows. Edge provenance: t95: Installieren > Netzwerk; condition: Menu path read from the figure on PDF p.56.; S1 PDF p.56 / printed p.46 / §9.8.1. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    }
+  ]
+}

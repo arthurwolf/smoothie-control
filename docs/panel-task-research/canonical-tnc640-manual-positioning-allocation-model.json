@@ -1,0 +1,97 @@
+{
+  "id": "canonical-tnc640-manual-positioning",
+  "title": "Separate canonical task ledger: mdi — cnc-heidenhain-tnc640",
+  "interface_id": "cnc-heidenhain-tnc640",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-tnc640.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "mdi",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Access Positioning with Manual Data Input for bounded simple positioning preparation, separate from saved NC program authoring.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "mdi",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "bounded permitted manual command, primarily setup/diagnosis; does not imply unrestricted command execution",
+    "owner_rationale": "Enter a limited manual command: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "manual-data-input",
+      "requirement": "NC software 340590-09 / 340591-09 / 340595-09; User's manual ID 892903-27, 10/2018. A bounded permitted manual positioning operation is intended; no NC START or machine motion is part of this route. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "manual-op",
+      "edge_ids": [
+        "t002"
+      ],
+      "time_shares_by_state": {
+        "manual-op": 0.2,
+        "mdi": 0.8
+      },
+      "rationale": {
+        "purpose": "Access Positioning with Manual Data Input for bounded simple positioning preparation, separate from saved NC program authoring.",
+        "source_edges": [
+          {
+            "id": "t002",
+            "from": "manual-op",
+            "to": "mdi",
+            "action": "Select Positioning with Manual Data Input operating mode key",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.2 = printed p.2 Inside front cover key list",
+                "quote": "Positioning with Manual Data Input"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "mdi",
+          "title": "Positioning with Manual Data Input",
+          "kind": "other",
+          "features": [
+            "Layout options: NC program; NC program + status display; NC program + workpiece; NC program + collision objects and workpiece",
+            "For simple traversing movements such as face milling or pre-positioning"
+          ],
+          "labels": [
+            "Positioning w/ Manual Data Input",
+            "NC program",
+            "STATUS OVERVIEW",
+            "STATUS POS.",
+            "STATUS TOOL",
+            "STATUS COORD. TRANSF.",
+            "STATUS OF Q PARAM"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.69 = printed p.69 §3.3 Positioning with Manual Data Input",
+              "quote": "This mode of operation is used for programming simple traversing"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

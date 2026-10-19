@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-heidenhain-millplus-v33x-1998-delete-file",
+  "title": "Separate canonical machining task: Access obsolete-file deletion confirmation",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "storage-housekeeping",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "Isolated access obsolete-file deletion confirmation portion of canonical storage-housekeeping; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Retention check completed externally and exact obsolete file known; stop at file-selection/Nein-Ja confirmation context, without inferred deletion or recovered capacity."
+  ],
+  "configurations": [
+    {
+      "id": "delete-file",
+      "requirement": "Retention check completed externally and exact obsolete file known; stop at file-selection/Nein-Ja confirmation context, without inferred deletion or recovered capacity. Source identity: V331/00 981101. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t88"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "delete-file": 0.7
+      },
+      "rationale": "Endpoint title: Datei löschen (Festplatte > Datei löschen). Features: File list left, program name entry right; confirmation Nein / Ja. Retention check completed externally and exact obsolete file known; stop at file-selection/Nein-Ja confirmation context, without inferred deletion or recovered capacity. Cited transitions: t88: proc-control -> delete-file; Festplatte > Datei löschen; recorded condition: Menu path read from the figure on PDF p.48.; S1 PDF p.48 / printed p.38 / §9.7.1",
+      "edge_evidence": [
+        {
+          "id": "t88",
+          "from": "proc-control",
+          "to": "delete-file",
+          "action": "Festplatte > Datei löschen",
+          "conditions": "Menu path read from the figure on PDF p.48.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.48 / printed p.38 / §9.7.1",
+              "quote": "9.7.1 Datei löschen"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

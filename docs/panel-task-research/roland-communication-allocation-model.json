@@ -1,0 +1,471 @@
+{
+  "id": "roland-communication",
+  "title": "Inspect host connection parameters",
+  "interface_id": "cutter-roland-camm1-gx24-lcd-2005",
+  "source_file": "docs/research/panel-research/data/cutter-roland-camm1-gx24-lcd-2005.json",
+  "usage_task_id": "vinyl-plotter.connect",
+  "machine_id": "vinyl-plotter",
+  "phase": "setup",
+  "scope": "Host interface/serial parameter inspection only; host profile and successful connection excluded.",
+  "assumption_status": "Illustrative analyst applicability, probability, disjoint attention partition and state weights; not measured behavior or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Host interface/serial parameter inspection only; host profile and successful connection excluded. This allocation covers only that isolated attention segment; other models with the same owner use separate segments. Shared navigation encounters remain unresolved and are not deduplicated visits. Configuration alternatives are mutually exclusive route choices, not additional production tasks.",
+  "allocation_rule": "Use occurrences ONLY from the existing vinyl-plotter.connect action in setup for each existing scenario; commissioning episodes for setup, existing 30-day occurrences otherwise. Encounters = owner occurrence × route probability × state entries; repeated entries count separately. Panel budget = parent panel attention × route probability × subtask share; distribute once by aggregate state time shares. Remainder unresolved. No new duration or frequency.",
+  "limits": [
+    "Partial workflow only; no full interface importance score, empirical visits, actual operation or successful physical outcome.",
+    "Installed capabilities and stated conditions are hypothetical selected configurations, not claims about actual machines.",
+    "State weights are normalized analyst assumptions; starting-context navigation is excluded.",
+    "No unrecorded save, return, test execution, completion or error recovery is inferred."
+  ],
+  "configurations": [
+    {
+      "id": "interface",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect interface only; serial branches require AUTO or SERIAL already selected; do not combine parameter alternatives or claim a working link.",
+      "start_state": "io",
+      "edge_ids": [
+        "t103"
+      ],
+      "time_shares_by_state": {
+        "io": 0.3,
+        "io_edit": 0.7
+      },
+      "rationale": "t103: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+      "edge_evidence": [
+        {
+          "edge_id": "t103",
+          "from": "io",
+          "to": "io_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow I/O -> AUTO/USB/SERIAL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "baud",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect baud only; serial branches require AUTO or SERIAL already selected; do not combine parameter alternatives or claim a working link.",
+      "start_state": "io",
+      "edge_ids": [
+        "t103",
+        "t105",
+        "t108"
+      ],
+      "time_shares_by_state": {
+        "io": 0.09999999999999999,
+        "io_edit": 0.09999999999999999,
+        "baud": 0.09999999999999999,
+        "baud_edit": 0.7
+      },
+      "rationale": "t103: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t105: Right key (AUTO or SERIAL only); condition: AUTO or SERIAL selected; S1 referenceguide_016.htm (Setting the Communication Type), S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t108: Right key; condition: none additional recorded; S1 referenceguide_016.htm (Using the Serial Connection)",
+      "edge_evidence": [
+        {
+          "edge_id": "t103",
+          "from": "io",
+          "to": "io_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow I/O -> AUTO/USB/SERIAL"
+            }
+          ]
+        },
+        {
+          "edge_id": "t105",
+          "from": "io_edit",
+          "to": "baud",
+          "conditions": "AUTO or SERIAL selected",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Setting the Communication Type)",
+              "quote": "Select AUTO or SERIAL , and then pres the"
+            },
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Dotted blue box \"Can be specified only when AUTO or SERIAL is selected\""
+            }
+          ]
+        },
+        {
+          "edge_id": "t108",
+          "from": "baud",
+          "to": "baud_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Using the Serial Connection)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-bits",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect data-bits only; serial branches require AUTO or SERIAL already selected; do not combine parameter alternatives or claim a working link.",
+      "start_state": "io",
+      "edge_ids": [
+        "t103",
+        "t105",
+        "t106",
+        "t113"
+      ],
+      "time_shares_by_state": {
+        "io": 0.075,
+        "io_edit": 0.075,
+        "baud": 0.075,
+        "data_bits": 0.075,
+        "data_bits_edit": 0.7
+      },
+      "rationale": "t103: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t105: Right key (AUTO or SERIAL only); condition: AUTO or SERIAL selected; S1 referenceguide_016.htm (Setting the Communication Type), S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t106: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t113: Right key; condition: none additional recorded; S1 referenceguide_016.htm (Using the Serial Connection)",
+      "edge_evidence": [
+        {
+          "edge_id": "t103",
+          "from": "io",
+          "to": "io_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow I/O -> AUTO/USB/SERIAL"
+            }
+          ]
+        },
+        {
+          "edge_id": "t105",
+          "from": "io_edit",
+          "to": "baud",
+          "conditions": "AUTO or SERIAL selected",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Setting the Communication Type)",
+              "quote": "Select AUTO or SERIAL , and then pres the"
+            },
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Dotted blue box \"Can be specified only when AUTO or SERIAL is selected\""
+            }
+          ]
+        },
+        {
+          "edge_id": "t106",
+          "from": "baud",
+          "to": "data_bits",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up keys within the serial box; \"to [HAND.]\" / \"to [BAUD]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t113",
+          "from": "data_bits",
+          "to": "data_bits_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Using the Serial Connection)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stop-bits",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect stop-bits only; serial branches require AUTO or SERIAL already selected; do not combine parameter alternatives or claim a working link.",
+      "start_state": "io",
+      "edge_ids": [
+        "t103",
+        "t105",
+        "t106",
+        "t111",
+        "t118"
+      ],
+      "time_shares_by_state": {
+        "io": 0.06,
+        "io_edit": 0.06,
+        "baud": 0.06,
+        "data_bits": 0.06,
+        "stop_bits": 0.06,
+        "stop_bits_edit": 0.7
+      },
+      "rationale": "t103: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t105: Right key (AUTO or SERIAL only); condition: AUTO or SERIAL selected; S1 referenceguide_016.htm (Setting the Communication Type), S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t106: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t111: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t118: Right key; condition: none additional recorded; S1 referenceguide_016.htm (Using the Serial Connection)",
+      "edge_evidence": [
+        {
+          "edge_id": "t103",
+          "from": "io",
+          "to": "io_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow I/O -> AUTO/USB/SERIAL"
+            }
+          ]
+        },
+        {
+          "edge_id": "t105",
+          "from": "io_edit",
+          "to": "baud",
+          "conditions": "AUTO or SERIAL selected",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Setting the Communication Type)",
+              "quote": "Select AUTO or SERIAL , and then pres the"
+            },
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Dotted blue box \"Can be specified only when AUTO or SERIAL is selected\""
+            }
+          ]
+        },
+        {
+          "edge_id": "t106",
+          "from": "baud",
+          "to": "data_bits",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up keys within the serial box; \"to [HAND.]\" / \"to [BAUD]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t111",
+          "from": "data_bits",
+          "to": "stop_bits",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up keys within the serial box; \"to [HAND.]\" / \"to [BAUD]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t118",
+          "from": "stop_bits",
+          "to": "stop_bits_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Using the Serial Connection)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parity",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect parity only; serial branches require AUTO or SERIAL already selected; do not combine parameter alternatives or claim a working link.",
+      "start_state": "io",
+      "edge_ids": [
+        "t103",
+        "t105",
+        "t106",
+        "t111",
+        "t116",
+        "t123"
+      ],
+      "time_shares_by_state": {
+        "io": 0.049999999999999996,
+        "io_edit": 0.049999999999999996,
+        "baud": 0.049999999999999996,
+        "data_bits": 0.049999999999999996,
+        "stop_bits": 0.049999999999999996,
+        "parity": 0.049999999999999996,
+        "parity_edit": 0.7
+      },
+      "rationale": "t103: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t105: Right key (AUTO or SERIAL only); condition: AUTO or SERIAL selected; S1 referenceguide_016.htm (Setting the Communication Type), S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t106: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t111: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t116: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t123: Right key; condition: none additional recorded; S1 referenceguide_016.htm (Using the Serial Connection)",
+      "edge_evidence": [
+        {
+          "edge_id": "t103",
+          "from": "io",
+          "to": "io_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow I/O -> AUTO/USB/SERIAL"
+            }
+          ]
+        },
+        {
+          "edge_id": "t105",
+          "from": "io_edit",
+          "to": "baud",
+          "conditions": "AUTO or SERIAL selected",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Setting the Communication Type)",
+              "quote": "Select AUTO or SERIAL , and then pres the"
+            },
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Dotted blue box \"Can be specified only when AUTO or SERIAL is selected\""
+            }
+          ]
+        },
+        {
+          "edge_id": "t106",
+          "from": "baud",
+          "to": "data_bits",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up keys within the serial box; \"to [HAND.]\" / \"to [BAUD]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t111",
+          "from": "data_bits",
+          "to": "stop_bits",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up keys within the serial box; \"to [HAND.]\" / \"to [BAUD]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t116",
+          "from": "stop_bits",
+          "to": "parity",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up keys within the serial box; \"to [HAND.]\" / \"to [BAUD]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t123",
+          "from": "parity",
+          "to": "parity_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Using the Serial Connection)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "handshake",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect handshake only; serial branches require AUTO or SERIAL already selected; do not combine parameter alternatives or claim a working link.",
+      "start_state": "io",
+      "edge_ids": [
+        "t103",
+        "t105",
+        "t127",
+        "t128"
+      ],
+      "time_shares_by_state": {
+        "io": 0.075,
+        "io_edit": 0.075,
+        "baud": 0.075,
+        "hand": 0.075,
+        "hand_edit": 0.7
+      },
+      "rationale": "t103: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t105: Right key (AUTO or SERIAL only); condition: AUTO or SERIAL selected; S1 referenceguide_016.htm (Setting the Communication Type), S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t127: Up key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t128: Right key; condition: none additional recorded; S1 referenceguide_016.htm (Using the Serial Connection)",
+      "edge_evidence": [
+        {
+          "edge_id": "t103",
+          "from": "io",
+          "to": "io_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow I/O -> AUTO/USB/SERIAL"
+            }
+          ]
+        },
+        {
+          "edge_id": "t105",
+          "from": "io_edit",
+          "to": "baud",
+          "conditions": "AUTO or SERIAL selected",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Setting the Communication Type)",
+              "quote": "Select AUTO or SERIAL , and then pres the"
+            },
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Dotted blue box \"Can be specified only when AUTO or SERIAL is selected\""
+            }
+          ]
+        },
+        {
+          "edge_id": "t127",
+          "from": "baud",
+          "to": "hand",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up keys within the serial box"
+            }
+          ]
+        },
+        {
+          "edge_id": "t128",
+          "from": "hand",
+          "to": "hand_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_016.htm (Using the Serial Connection)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "cnc-siemens-sinumerik-840c-oem-windows-1997-datum",
+  "title": "Siemens SINUMERIK 840C OEM Version for Windows (SW 6): Inspect work coordinate offsets",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "usage_task_id": "cnc-mill.surface",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect work coordinate offsets subtask of 'Set work coordinate and probe stock'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect work coordinate offsets subtask's attention within day-to-day / cnc-mill.surface. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Program parameters bar available; only required zero offsets are part of stock datum setting."
+  ],
+  "configurations": [
+    {
+      "id": "datum",
+      "requirement": "Program parameters bar available; only required zero offsets are part of stock datum setting.",
+      "start_state": "panel",
+      "edge_ids": [
+        "t001",
+        "t014",
+        "t017"
+      ],
+      "time_shares_by_state": {
+        "panel": 0.09999999999999999,
+        "area-switchover": 0.09999999999999999,
+        "param": 0.09999999999999999,
+        "param-zero": 0.7
+      },
+      "rationale": "Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Program parameters bar available; only required zero offsets are part of stock datum setting. Endpoint features: Input menu for zero offsets. Recorded route: t001: panel -> area-switchover; Press the DATA AREA key; condition: none additionally recorded; S1 PDF p.17 / printed p.1-6; S1 PDF p.70 / printed p.4-3 | t014: area-switchover -> param; Press PARAMETER softkey; condition: none additionally recorded; S1 PDF p.155 / printed p.5-2 | t017: param -> param-zero; Press softkey Zero offset; condition: Via Program parameters softkey bar; S1 PDF p.164 / printed p.5-11"
+    }
+  ]
+}

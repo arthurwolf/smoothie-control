@@ -1,0 +1,71 @@
+{
+  "id": "840d-shopmill-job-directory",
+  "title": "840D ShopMill: open selected program-management variant",
+  "interface_id": "cnc-siemens-840d-shopmill-2004",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-840d-shopmill-2004.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One supported isolated subworkflow within the existing owner action, with explicitly assumed initial context and configuration.",
+  "assumption_status": "Analyst route-choice and disjoint attention-partition assumptions; not empirical time, frequency, visits, installed options or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Program-directory access only, disjoint from existing-plan graphic preview and simulation-view inspection. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Owner occurrences times probability define route encounters; no new timing or frequency assumptions.",
+  "limits": [
+    "Isolated partial route, not a complete screen/interface score, measured behavior, visit count, duration, frequency, route probability or installation prevalence.",
+    "Occurrences derive only from the named existing machine/phase/task row. Frequency uses existing action occurrences times route probability; attention share does not create a new event count.",
+    "Panel budget = parent action panel attention * route_execution_probability * subtask_panel_budget_share; all remainder unresolved.",
+    "Configurations are mutually exclusive alternative contexts/methods and never summed. Initial state and each edge endpoint are encounters; shared encounters across models remain uncoalesced and unresolved.",
+    "No unrecorded arrival, return, save, program start, stopped state, successful repair, machining completion or physical acceptance is inferred. Research performs no machine actuation.",
+    "Programming pages are used only when a documented inspection route fits the existing task. Missing edges stay missing; no authoring workflow is invented.",
+    "Modelled capabilities, builder configuration, operating context and suitable authority are analyst conditions, never evidence that an installation actually possesses them."
+  ],
+  "configurations": [
+    {
+      "id": "generic-manager",
+      "requirement": "Analytical configuration for 10.04 Edition, ShopMill 6.4 only; no actual installation assertion. Manual context; generic Program Manager entry chosen.",
+      "start_state": "manual",
+      "edge_ids": [
+        "t1",
+        "t13"
+      ],
+      "time_shares_by_state": {
+        "manual": 0.15,
+        "main_menu": 0.15,
+        "prog_manager": 0.7
+      },
+      "rationale": "Program area access only; Input/opening edge to process plan is inferred and excluded. Source edges: t1: Menu select / horizontal softkey bar change; condition: none stated; S1 PDF p.39 / printed p.1-39 | t13: Program softkey or Program Manager key; condition: none stated; S1 PDF p.42 / printed p.1-42. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "pcu20-manager",
+      "requirement": "Analytical configuration for 10.04 Edition, ShopMill 6.4 only; no actual installation assertion. PCU20 configuration assumed.",
+      "start_state": "manual",
+      "edge_ids": [
+        "t1",
+        "t54"
+      ],
+      "time_shares_by_state": {
+        "manual": 0.15,
+        "main_menu": 0.15,
+        "fm_pcu20": 0.7
+      },
+      "rationale": "Program directory access only. Source edges: t1: Menu select / horizontal softkey bar change; condition: none stated; S1 PDF p.39 / printed p.1-39 | t54: Program manager on PCU 20 variant; condition: PCU 20 hardware variant; S1 PDF p.349 / printed p.6-349. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "pcu50-manager",
+      "requirement": "Analytical configuration for 10.04 Edition, ShopMill 6.4 only; no actual installation assertion. PCU50 configuration assumed.",
+      "start_state": "manual",
+      "edge_ids": [
+        "t1",
+        "t55"
+      ],
+      "time_shares_by_state": {
+        "manual": 0.15,
+        "main_menu": 0.15,
+        "fm_pcu50": 0.7
+      },
+      "rationale": "NC/hard-disk directory access only. Source edges: t1: Menu select / horizontal softkey bar change; condition: none stated; S1 PDF p.39 / printed p.1-39 | t55: Program manager on PCU 50 variant; condition: PCU 50 hardware variant; S1 PDF p.366 / printed p.6-366. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    }
+  ]
+}

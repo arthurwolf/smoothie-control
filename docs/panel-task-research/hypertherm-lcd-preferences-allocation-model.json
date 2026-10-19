@@ -1,0 +1,96 @@
+{
+  "id": "hypertherm-lcd-preferences",
+  "title": "Inspect brightness, contrast and status-field preferences",
+  "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
+  "usage_task_id": "plasma.preferences",
+  "machine_id": "plasma",
+  "phase": "setup",
+  "scope": "Display-preference inspection only; no access, language or general machine configuration.",
+  "assumption_status": "Analyst conditional applicability, probability, attention partition and state shares; not measured use, durations, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "Reserved only for display preferences; other preference attention remains unresolved. Shared navigation encounters across subworkflows are unresolved; summing route encounter counts is not a deduplicated interface visit estimate.",
+  "allocation_rule": "Existing plasma.preferences action owns the whole route in setup. Use its existing commissioning-episode occurrences for setup and existing 30-day occurrences otherwise; multiply only by route probability for route occurrence demand. Panel allocation = existing parent panel attention × probability × subtask share. Distribute this amount by normalized aggregate state shares. Each entry is one encounter, including repeated states. All remaining attention stays unresolved; no new frequency or duration is introduced.",
+  "limits": [
+    "Partial navigation/readout workflow only; no complete interface score or measured visits.",
+    "Capabilities and prerequisites are selected analyst assumptions, not actual installation evidence. No physical machine or torch is operated.",
+    "Normalized state shares emphasize the principal readout/setting screen; all weights are explicit illustrative analyst allocations, not measured dwell times.",
+    "No successful save, repair, cutting, homing or physical procedure follows merely from reaching a screen.",
+    "All inferred leaf-return edges t26–t33/t35/t36 are excluded; leaf-ending models do not claim a return."
+  ],
+  "configurations": [
+    {
+      "id": "lcd-preferences-conditional",
+      "requirement": "Assume a documented Powermax SYNC LCD power supply with access to status/menu navigation. Brightness/contrast menu is applicable. Explicit home return t34 is used; no actual setting change is asserted.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t07",
+        "t22",
+        "t34"
+      ],
+      "time_shares_by_state": {
+        "status": 0.1,
+        "main-menu": 0.1,
+        "sub-settings": 0.1,
+        "lcd-display": 0.7
+      },
+      "rationale": "t01: Push and hold the Amperage/Gas selector button for 2 seconds; condition none additional recorded on edge; S1 p.88 (PDF p.88 = printed p.88). t07: Select icon 4 (Settings); condition none additional recorded on edge; S1 p.92 (PDF p.92 = printed p.92). t22: Select icon 1 (Brightness and contrast); condition none additional recorded on edge; S1 p.92 (PDF p.92 = printed p.92). t34: Push the button to go back to the status screen; condition none additional recorded on edge; S1 p.83 (PDF p.83 = printed p.83). Endpoint screen conditions: Default screen; the STA/XT fields only show when set to on in LCD DISPLAY.",
+      "edge_evidence": [
+        {
+          "edge_id": "t01",
+          "from": "status",
+          "to": "main-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.88 (PDF p.88 = printed p.88)",
+              "quote": "To go to the main menu screen, push and hold"
+            }
+          ]
+        },
+        {
+          "edge_id": "t07",
+          "from": "main-menu",
+          "to": "sub-settings",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.92 (PDF p.92 = printed p.92)",
+              "quote": "To go to the System Settings submenu, select"
+            }
+          ]
+        },
+        {
+          "edge_id": "t22",
+          "from": "sub-settings",
+          "to": "lcd-display",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.92 (PDF p.92 = printed p.92)",
+              "quote": "Brightness and contrast – Select this icon to adjust the brightness and contrast of"
+            }
+          ]
+        },
+        {
+          "edge_id": "t34",
+          "from": "lcd-display",
+          "to": "status",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.83 (PDF p.83 = printed p.83)",
+              "quote": "When you are done, push the"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

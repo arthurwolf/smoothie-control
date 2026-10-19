@@ -1,0 +1,40 @@
+{
+  "id": "haas-classic-tooling-service",
+  "title": "haas classic: inspect tooling inventory context",
+  "interface_id": "cnc-haas-vf-classic-mill-control-2005",
+  "source_file": "docs/research/panel-research/data/cnc-haas-vf-classic-mill-control-2005.json",
+  "usage_task_id": "cnc-mill.service",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Only inspect tooling inventory context attention within this phase/action; no physical work or programming assigned. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1.",
+    "Only keypad-to-ATM operator route is supported for this purpose. Calculator cycle order and editor cycles are inferred; programming templates are not job selection."
+  ],
+  "configurations": [
+    {
+      "id": "atm-enabled",
+      "requirement": "Hypothetical configuration only: Haas Classic VF mill 96-8000 Rev L, June 2005; ATM routes require Parameter315 bit28 =1. Classic mill ATM enabled, Parameter315 bit28=1; relevant tool group already configured. No F4 subwindow transition is added. Visited-state conditions: keypad: Always available on the pendant; tool-group: ATM enabled",
+      "start_state": "keypad",
+      "edge_ids": [
+        "t014"
+      ],
+      "time_shares_by_state": {
+        "keypad": 0.3,
+        "tool-group": 0.7
+      },
+      "rationale": "Visible tool/group/H-CODE/D-CODE context supports tooling service inspection only; physical inspection/lubrication/chip removal unresolved. Exact source edges: t014: Press CURNT COMDS, then PAGE UP once; condition: none stated; S1 PDF p.54 / printed p.47. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

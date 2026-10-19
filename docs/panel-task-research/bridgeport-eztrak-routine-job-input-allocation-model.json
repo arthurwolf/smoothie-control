@@ -1,0 +1,51 @@
+{
+  "id": "bridgeport-eztrak-routine-job-input",
+  "title": "Access routine part-program selection",
+  "interface_id": "cnc-bridgeport-ez-trak-1994",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Existing part-program file selection access only; preview review separately allocated.",
+  "assumption_status": "Illustrative analyst applicability, route probability, disjoint attention partition and normalized state weights; not observed visits, frequency, duration or actual installed configuration.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Existing part-program file selection access only; preview review separately allocated. Only this isolated attention segment is allocated; other same-owner routes use separate segments. Configuration alternatives are mutually exclusive, never summed as additional tasks. Shared encounters remain unresolved and are not deduplicated interface visits.",
+  "allocation_rule": "Derive occurrences ONLY from the existing cnc-mill.select action in day-to-day in each cnc-mill scenario; use commissioning episodes for setup and existing 30-day events otherwise. Encounters = action occurrences × route probability × entries; repeated states count as repeated encounters. Panel budget = parent panel attention × probability × subtask share, distributed once by aggregate state shares. Remaining parent attention unresolved. No new timings or frequencies.",
+  "limits": [
+    "Partial source-supported route only; no complete interface score, empirical usage or successful procedure claim.",
+    "Starting-context navigation is excluded. Stated installed options and conditions are hypothetical selections, not claims about actual machines. No machine is actuated.",
+    "No inferred return, save, cycle start/completion, recovered machine or accepted workpiece is added.",
+    "Programming/canned-cycle creation, unmapped diagnostic screens and physical inspection remain outside this allocation."
+  ],
+  "configurations": [
+    {
+      "id": "load",
+      "requirement": "Assume the exact documented Bridgeport EZ-TRAK SX/DX (PCNC knee mill) CRT and soft-key operator interface (Programming and Operations Manual, August 1994 Rev. F) controller/manual variant. The named start display is already reached. RUN mode reached and appropriate local .PGM file exists; no file acceptance or loading transition invented.",
+      "start_state": "run",
+      "edge_ids": [
+        "t104"
+      ],
+      "time_shares_by_state": {
+        "run": 0.3,
+        "load": 0.7
+      },
+      "rationale": "t104: <cursor LEFT> LOAD; condition: none additional recorded; S1 PDF p.84 / printed p.9-2",
+      "edge_evidence": [
+        {
+          "edge_id": "t104",
+          "from": "run",
+          "to": "load",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.84 / printed p.9-2",
+              "quote": "When the LOAD command is selected, the file list shown"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

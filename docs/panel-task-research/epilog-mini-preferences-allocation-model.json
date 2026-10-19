@@ -1,0 +1,79 @@
+{
+  "id": "epilog-mini-preferences",
+  "title": "Inspect local units or job-retention preference",
+  "interface_id": "laser-epilog-mini-helix-2009",
+  "source_file": "docs/research/panel-research/data/laser-epilog-mini-helix-2009.json",
+  "usage_task_id": "laser.preferences",
+  "machine_id": "laser",
+  "phase": "setup",
+  "scope": "Local units/auto-delete preference inspection only; no write or access-control claim.",
+  "assumption_status": "Analyst route applicability, probability, attention partition and state weights; not observed usage, timings, frequency or actual installed options.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Local units/auto-delete preference inspection only; no write or access-control claim. Attention excludes other subworkflows with this owner; alternatives are mutually exclusive configurations, not extra tasks. Shared navigation encounters remain unresolved; no deduplicated interface visit claim.",
+  "allocation_rule": "Use only existing laser.preferences occurrences in setup in each laser scenario (commissioning episodes for setup, existing 30-day events otherwise). Encounters = owner occurrences × probability × state entries; repeated state entries count separately. Panel attention budget = parent attention × probability × subtask share; apply aggregate normalized state shares once. Remaining attention unresolved; no new timing/count.",
+  "limits": [
+    "Isolated partial route; no complete interface score, measured visits, successful physical process or full procedure.",
+    "Options and start contexts are explicit hypothetical selections, not assertions of actual installation. No machine is operated.",
+    "In-state adjustments and unrecorded confirmations, inferred returns and completion screens are excluded.",
+    "Source screen reconstructions and ambiguous/opaque parameter meanings remain uncertain; entry access does not establish calibration success."
+  ],
+  "configurations": [
+    {
+      "id": "units",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. Inspect Sys Units; no change/save.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t047"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.3,
+        "cal_sysunits": 0.7
+      },
+      "rationale": "t047: Reset + X/Y Off simultaneously; condition: Each key combination opens a different setting; S1 PDF p.149 (printed p.135)",
+      "edge_evidence": [
+        {
+          "edge_id": "t047",
+          "from": "job_ready",
+          "to": "cal_sysunits",
+          "conditions": "Each key combination opens a different setting",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.149 (printed p.135)",
+              "quote": "two key combination of the above keyboard buttons."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retention",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. Inspect Auto Delete; no deletion or changed policy.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t045"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.3,
+        "cal_autodel": 0.7
+      },
+      "rationale": "t045: Reset + Job simultaneously; condition: Each key combination opens a different setting; S1 PDF p.149 (printed p.135)",
+      "edge_evidence": [
+        {
+          "edge_id": "t045",
+          "from": "job_ready",
+          "to": "cal_autodel",
+          "conditions": "Each key combination opens a different setting",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.149 (printed p.135)",
+              "quote": "two key combination of the above keyboard buttons."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

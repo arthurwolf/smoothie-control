@@ -1,0 +1,38 @@
+{
+  "id": "desktop-linuxcnc-axis-fault-status",
+  "title": "LinuxCNC AXIS GUI: Inspect LinuxCNC controller status",
+  "interface_id": "desktop-linuxcnc-axis",
+  "source_file": "docs/research/panel-research/data/desktop-linuxcnc-axis.json",
+  "usage_task_id": "cnc-mill.faultfix",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated inspect linuxcnc controller status subtask of 'Read alarm, inspect setup/tool, safely recover and prove'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect linuxcnc controller status subtask's attention within debugging / cnc-mill.faultfix. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Milling installation; relevant controller fault investigation requires linuxcnctop status. No fault clearance or source-unmapped calibration panel inferred."
+  ],
+  "configurations": [
+    {
+      "id": "fault-status",
+      "requirement": "Milling installation; relevant controller fault investigation requires linuxcnctop status. No fault clearance or source-unmapped calibration panel inferred.",
+      "start_state": "main",
+      "edge_ids": [
+        "t003",
+        "t016"
+      ],
+      "time_shares_by_state": {
+        "main": 0.15,
+        "machine": 0.15,
+        "status": 0.7
+      },
+      "rationale": "Source identity: LinuxCNC docs page last updated 2026-10-11 (release number not stated on page). Milling installation; relevant controller fault investigation requires linuxcnctop status. No fault clearance or source-unmapped calibration panel inferred. Endpoint features: linuxcnctop status window. Recorded route: t003: main -> machine; Click Machine menu; condition: none additionally recorded; S1 §2.1 Menu Items | t016: machine -> status; Show LinuxCNC Status; condition: none additionally recorded; S1 §2.1.2"
+    }
+  ]
+}

@@ -1,0 +1,572 @@
+{
+  "id": "canonical-cnc-okuma-osp-e100-macman-2003-production-reports-review",
+  "title": "Review one MacMan machining, operation or operation-history report",
+  "interface_id": "cnc-okuma-osp-e100-macman-2003",
+  "source_file": "docs/research/panel-research/data/cnc-okuma-osp-e100-macman-2003.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "production-reports",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "Isolated access and review of one today-report family, with three mutually alternative configurations; no backup, report configuration or outcome inferred.",
+  "assumption_status": "Route probability0.5, disjoint attention share0.1 and normalized state weights0.1/0.15/0.75 are explicit analyst assumptions, not observed visits/dwell/behavior. Existing supplemental owner monthly frequency, active minutes and panel fraction remain unchanged.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only access and review of a single report family per occurrence. Configurations are alternatives, not three added reports/visits. Other report tasks/attention unresolved; shared navigation encounters not deduplicated or treated as measured. Never add canonical ledger to composite totals.",
+  "allocation_rule": "Existing supplemental frequency × active minutes × panel fraction ×0.5×0.1 allocates partial attention, then normalized state weights. Encounters use owner frequency ×0.5×each explicit entry; attention share does not scale encounter count. No new cadence/duration.",
+  "limits": [
+    "Hypothetical matching OSP-E100 MacMan machining-center installation (cnc-mill chosen from mill/lathe alternatives), SC34-008-R6 sixth edition March2003, retained Chinese source figures. MacMan main already open during an authorized production-report stewardship review; report data available. Choose one report family per modeled occurrence. No parameter mode, reason-selection input, file output, backup, count correction or machine action included.",
+    "Source screenshots contain sample reports dated2003/03/12; values are source examples, not measurements from any present machine.",
+    "End at displayed report page. No update, prior-day/period switch, paging, output/export, production decision, cause recording, backup/configuration or inferred return.",
+    "Individual full interface/screen importance scores and cross-route encounter overlap remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "mach-today-review",
+      "requirement": "Hypothetical matching OSP-E100 MacMan machining-center installation (cnc-mill chosen from mill/lathe alternatives), SC34-008-R6 sixth edition March2003, retained Chinese source figures. MacMan main already open during an authorized production-report stewardship review; report data available. Choose one report family per modeled occurrence. No parameter mode, reason-selection input, file output, backup, count correction or machine action included.",
+      "start_state": "main",
+      "edge_ids": [
+        "t003",
+        "t005"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "report-menu": 0.15,
+        "mach-today": 0.75
+      },
+      "rationale": {
+        "purpose": "Image visibly shows today machining report: program rows, start date/time, machining count and time columns, with date/report/page controls. This is production-job report review, not configuration.",
+        "source_edges": [
+          {
+            "id": "t003",
+            "from": "main",
+            "to": "report-menu",
+            "action": "Press F3 结果信息",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.9 / printed p.3 (figure EIOSPKKU1004R01, screen transition diagram)",
+                "quote": "屏幕转换图"
+              }
+            ]
+          },
+          {
+            "id": "t005",
+            "from": "report-menu",
+            "to": "mach-today",
+            "action": "Press F1 加工业绩",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.9 / printed p.3 (figure EIOSPKKU1004R01, screen transition diagram)",
+                "quote": "屏幕转换图"
+              }
+            ]
+          }
+        ],
+        "visited_source_roles": [
+          {
+            "id": "main",
+            "title": "MacMan main screen (latest machining report, F-key bar)",
+            "labels": [
+              "MacMan",
+              "开始",
+              "运行中",
+              "其中工装准备",
+              "主程序",
+              "开始日",
+              "开始时间",
+              "加工数目",
+              "UP",
+              "DOWN",
+              "加工时间",
+              "F1 非运行理设定",
+              "F3 结果信息",
+              "F4 故障信息",
+              "F6 Network",
+              "F8 更新"
+            ],
+            "features": [
+              "Header status area shows whether a main program is selected (开始) and running (运行中) and the current non-operating reason",
+              "Latest machining report listing up to 16 main programs; left/right cursor keys scroll the report items",
+              "[+1]/[-1] cursor buttons with WRITE correct the workpiece count (UP/DOWN columns)",
+              "F6 Network is shown only on specifications with network function (e.g. DNC-T)"
+            ],
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.12 / printed p.6",
+                "quote": "最近的加工报告被显示"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.13 / printed p.7",
+                "quote": "调整工件计数数值"
+              }
+            ],
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/main.png",
+              "type": "screenshot",
+              "alt": "MacMan main screen (latest machining report, F-key bar)",
+              "source": "S1",
+              "locator": "PDF p.10 / printed p.4",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.10; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.13, 0.79, 0.43)."
+            }
+          },
+          {
+            "id": "report-menu",
+            "title": "Report menu (结果信息): blank report area with F-key bar",
+            "labels": [
+              "F1 加工业绩",
+              "F2 运行业绩",
+              "F3 运行履历",
+              "F7 退出 -> 回到前一屏幕"
+            ],
+            "features": [
+              "Pressing F1, F2 or F3 shows the machining, operation or operation-history report"
+            ],
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.16 / printed p.10",
+                "quote": "显示报告信息"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.16 / printed p.10",
+                "quote": "相应的加工或操作报告屏幕被显示"
+              }
+            ],
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/report-menu.png",
+              "type": "screenshot",
+              "alt": "Report menu (结果信息): blank report area with F-key bar",
+              "source": "S1",
+              "locator": "PDF p.16 / printed p.10",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.16; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.125, 0.79, 0.43)."
+            }
+          },
+          {
+            "id": "mach-today",
+            "title": "Machining report, today (日报 今天)",
+            "labels": [
+              "F1 日报(今天)",
+              "F2 日报(前一天)",
+              "F3 期间",
+              "F5 页↓",
+              "F6 文件输出",
+              "F7 结束",
+              "F8 更新",
+              "主程序",
+              "开始日",
+              "开始时间",
+              "加工数目",
+              "UP",
+              "DOWN",
+              "加工时间"
+            ],
+            "features": [
+              "Up to 16 main programs per page; F5 turns the page; left/right cursor scrolls items"
+            ],
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.19 / printed p.13",
+                "quote": "每日加工报告 ( 今天 )"
+              }
+            ],
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/mach-today.png",
+              "type": "screenshot",
+              "alt": "Machining report, today (日报 今天)",
+              "source": "S1",
+              "locator": "PDF p.19 / printed p.13",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.19; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.165, 0.79, 0.48)."
+            }
+          }
+        ],
+        "limits": "Only access to/review of one displayed today-report page. Do not infer refresh/page/date changes, report export, data alteration, management decision or return."
+      }
+    },
+    {
+      "id": "op-today-review",
+      "requirement": "Hypothetical matching OSP-E100 MacMan machining-center installation (cnc-mill chosen from mill/lathe alternatives), SC34-008-R6 sixth edition March2003, retained Chinese source figures. MacMan main already open during an authorized production-report stewardship review; report data available. Choose one report family per modeled occurrence. No parameter mode, reason-selection input, file output, backup, count correction or machine action included.",
+      "start_state": "main",
+      "edge_ids": [
+        "t003",
+        "t006"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "report-menu": 0.15,
+        "op-today": 0.75
+      },
+      "rationale": {
+        "purpose": "Image visibly shows operation report with H:M:S and percentage bars for powered/run/cutting/non-operating time and categorized downtime, spindle/external-input/alarm time. This supports utilization and downtime report review.",
+        "source_edges": [
+          {
+            "id": "t003",
+            "from": "main",
+            "to": "report-menu",
+            "action": "Press F3 结果信息",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.9 / printed p.3 (figure EIOSPKKU1004R01, screen transition diagram)",
+                "quote": "屏幕转换图"
+              }
+            ]
+          },
+          {
+            "id": "t006",
+            "from": "report-menu",
+            "to": "op-today",
+            "action": "Press F2 运行业绩",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.9 / printed p.3 (figure EIOSPKKU1004R01, screen transition diagram)",
+                "quote": "屏幕转换图"
+              }
+            ]
+          }
+        ],
+        "visited_source_roles": [
+          {
+            "id": "main",
+            "title": "MacMan main screen (latest machining report, F-key bar)",
+            "labels": [
+              "MacMan",
+              "开始",
+              "运行中",
+              "其中工装准备",
+              "主程序",
+              "开始日",
+              "开始时间",
+              "加工数目",
+              "UP",
+              "DOWN",
+              "加工时间",
+              "F1 非运行理设定",
+              "F3 结果信息",
+              "F4 故障信息",
+              "F6 Network",
+              "F8 更新"
+            ],
+            "features": [
+              "Header status area shows whether a main program is selected (开始) and running (运行中) and the current non-operating reason",
+              "Latest machining report listing up to 16 main programs; left/right cursor keys scroll the report items",
+              "[+1]/[-1] cursor buttons with WRITE correct the workpiece count (UP/DOWN columns)",
+              "F6 Network is shown only on specifications with network function (e.g. DNC-T)"
+            ],
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.12 / printed p.6",
+                "quote": "最近的加工报告被显示"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.13 / printed p.7",
+                "quote": "调整工件计数数值"
+              }
+            ],
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/main.png",
+              "type": "screenshot",
+              "alt": "MacMan main screen (latest machining report, F-key bar)",
+              "source": "S1",
+              "locator": "PDF p.10 / printed p.4",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.10; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.13, 0.79, 0.43)."
+            }
+          },
+          {
+            "id": "report-menu",
+            "title": "Report menu (结果信息): blank report area with F-key bar",
+            "labels": [
+              "F1 加工业绩",
+              "F2 运行业绩",
+              "F3 运行履历",
+              "F7 退出 -> 回到前一屏幕"
+            ],
+            "features": [
+              "Pressing F1, F2 or F3 shows the machining, operation or operation-history report"
+            ],
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.16 / printed p.10",
+                "quote": "显示报告信息"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.16 / printed p.10",
+                "quote": "相应的加工或操作报告屏幕被显示"
+              }
+            ],
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/report-menu.png",
+              "type": "screenshot",
+              "alt": "Report menu (结果信息): blank report area with F-key bar",
+              "source": "S1",
+              "locator": "PDF p.16 / printed p.10",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.16; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.125, 0.79, 0.43)."
+            }
+          },
+          {
+            "id": "op-today",
+            "title": "Operation report, today (运行业绩 今天)",
+            "labels": [
+              "加电时间",
+              "运行时间",
+              "切削",
+              "非运行时间",
+              "内准备",
+              "操作员离位",
+              "待机",
+              "机床维护",
+              "其它",
+              "主轴旋转时间",
+              "外部输入时间",
+              "报警发生时间",
+              "F1 日报(今天)",
+              "F2 日报(前一天)",
+              "期间",
+              "F6 文件输出",
+              "F7 结束",
+              "F8 更新"
+            ],
+            "features": [
+              "Bar graph shows each item as a percentage of NC operating time; times in [H:M:S]"
+            ],
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.24 / printed p.18",
+                "quote": "每日运行报告 ( 今天 )"
+              }
+            ],
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/op-today.png",
+              "type": "screenshot",
+              "alt": "Operation report, today (运行业绩 今天)",
+              "source": "S1",
+              "locator": "PDF p.24 / printed p.18",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.24; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.165, 0.79, 0.475)."
+            }
+          }
+        ],
+        "limits": "Only access to/review of one displayed today-report page. Do not infer refresh/page/date changes, report export, data alteration, management decision or return."
+      }
+    },
+    {
+      "id": "hist-today-review",
+      "requirement": "Hypothetical matching OSP-E100 MacMan machining-center installation (cnc-mill chosen from mill/lathe alternatives), SC34-008-R6 sixth edition March2003, retained Chinese source figures. MacMan main already open during an authorized production-report stewardship review; report data available. Choose one report family per modeled occurrence. No parameter mode, reason-selection input, file output, backup, count correction or machine action included.",
+      "start_state": "main",
+      "edge_ids": [
+        "t003",
+        "t007"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "report-menu": 0.15,
+        "hist-today": 0.75
+      },
+      "rationale": {
+        "purpose": "Image visibly shows dated time-axis chart with five hourly columns and colored operating/non-operating category intervals. This supports historical production/operation report review; it is not editing a reason or clearing a fault.",
+        "source_edges": [
+          {
+            "id": "t003",
+            "from": "main",
+            "to": "report-menu",
+            "action": "Press F3 结果信息",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.9 / printed p.3 (figure EIOSPKKU1004R01, screen transition diagram)",
+                "quote": "屏幕转换图"
+              }
+            ]
+          },
+          {
+            "id": "t007",
+            "from": "report-menu",
+            "to": "hist-today",
+            "action": "Press F3 运行履历",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.9 / printed p.3 (figure EIOSPKKU1004R01, screen transition diagram)",
+                "quote": "屏幕转换图"
+              }
+            ]
+          }
+        ],
+        "visited_source_roles": [
+          {
+            "id": "main",
+            "title": "MacMan main screen (latest machining report, F-key bar)",
+            "labels": [
+              "MacMan",
+              "开始",
+              "运行中",
+              "其中工装准备",
+              "主程序",
+              "开始日",
+              "开始时间",
+              "加工数目",
+              "UP",
+              "DOWN",
+              "加工时间",
+              "F1 非运行理设定",
+              "F3 结果信息",
+              "F4 故障信息",
+              "F6 Network",
+              "F8 更新"
+            ],
+            "features": [
+              "Header status area shows whether a main program is selected (开始) and running (运行中) and the current non-operating reason",
+              "Latest machining report listing up to 16 main programs; left/right cursor keys scroll the report items",
+              "[+1]/[-1] cursor buttons with WRITE correct the workpiece count (UP/DOWN columns)",
+              "F6 Network is shown only on specifications with network function (e.g. DNC-T)"
+            ],
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.12 / printed p.6",
+                "quote": "最近的加工报告被显示"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.13 / printed p.7",
+                "quote": "调整工件计数数值"
+              }
+            ],
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/main.png",
+              "type": "screenshot",
+              "alt": "MacMan main screen (latest machining report, F-key bar)",
+              "source": "S1",
+              "locator": "PDF p.10 / printed p.4",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.10; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.13, 0.79, 0.43)."
+            }
+          },
+          {
+            "id": "report-menu",
+            "title": "Report menu (结果信息): blank report area with F-key bar",
+            "labels": [
+              "F1 加工业绩",
+              "F2 运行业绩",
+              "F3 运行履历",
+              "F7 退出 -> 回到前一屏幕"
+            ],
+            "features": [
+              "Pressing F1, F2 or F3 shows the machining, operation or operation-history report"
+            ],
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.16 / printed p.10",
+                "quote": "显示报告信息"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.16 / printed p.10",
+                "quote": "相应的加工或操作报告屏幕被显示"
+              }
+            ],
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/report-menu.png",
+              "type": "screenshot",
+              "alt": "Report menu (结果信息): blank report area with F-key bar",
+              "source": "S1",
+              "locator": "PDF p.16 / printed p.10",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.16; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.125, 0.79, 0.43)."
+            }
+          },
+          {
+            "id": "hist-today",
+            "title": "Operation history timeline, today (运行履历 今天)",
+            "labels": [
+              "运行履历",
+              "<<(1)",
+              "<(2)",
+              ">(8)",
+              ">>(9)",
+              "F1 日报(今天)",
+              "F2 日报(前一天)",
+              "F6 文件输出",
+              "F7 结束",
+              "F8 更新"
+            ],
+            "features": [
+              "10-minute interval time chart of machine ON/OFF state, five hours per page",
+              "Cursor on [<<][<][>][>>] plus WRITE moves back 4 h / 1 h or forward 1 h / 4 h"
+            ],
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.28 / printed p.22",
+                "quote": "每日运行历史记录 ( 今天 )"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.29 / printed p.23",
+                "quote": "每页显示五个小时的运行历史记录"
+              }
+            ],
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/hist-today.png",
+              "type": "screenshot",
+              "alt": "Operation history timeline, today (运行履历 今天)",
+              "source": "S1",
+              "locator": "PDF p.28 / printed p.22",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.28; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.165, 0.79, 0.475)."
+            }
+          }
+        ],
+        "limits": "Only access to/review of one displayed today-report page. Do not infer refresh/page/date changes, report export, data alteration, management decision or return."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "task_id": "production-reports",
+    "machine_id": "cnc-mill",
+    "phase": "maintenance",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job/shift/configuration stewardship event",
+    "owner_rationale": "Review utilization, downtime and job reports: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "existing_owner_reservation": 0,
+    "combined_owner_reservation": 0.05
+  }
+}

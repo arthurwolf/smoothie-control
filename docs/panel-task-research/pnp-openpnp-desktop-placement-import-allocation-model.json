@@ -1,0 +1,36 @@
+{
+  "id": "pnp-openpnp-desktop-placement-import",
+  "title": "OpenPnP desktop software (Java) - pick and place machine control UI: Inspect board placement import context",
+  "interface_id": "pnp-openpnp-desktop",
+  "source_file": "docs/research/panel-research/data/pnp-openpnp-desktop.json",
+  "usage_task_id": "pnp.process",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect board placement import context portion of 'Import placements, map feeders and test first placements'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only inspect board placement import context attention is reserved within day-to-day/pnp.process; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Existing board definition selected; CAD placement import button available but import dialog unmapped. Allocate only placement-list/import-context inspection."
+  ],
+  "configurations": [
+    {
+      "id": "placement-import",
+      "requirement": "Existing board definition selected; CAD placement import button available but import dialog unmapped. Allocate only placement-list/import-context inspection. Chosen endpoint: Boards tab.",
+      "start_state": "main",
+      "edge_ids": [
+        "t-main-boards"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "boards": 0.7
+      },
+      "rationale": "Source version: OpenPnP wiki User Manual, last edited 2025-07-31 (software release number not stated; screenshots from mixed releases). Existing board definition selected; CAD placement import button available but import dialog unmapped. Allocate only placement-list/import-context inspection. Endpoint recorded features: Top list of board definitions (.board.xml), bottom Placements table; Buttons: add/new, remove, copy, remove unused, import placements from CAD, viewer; Right-click multi-select to change side, type, enabled, error handling. Recorded route: t-main-boards: main -> boards; Click tab \"Boards\"; condition: none additional recorded; S1 §The Tabs"
+    }
+  ]
+}

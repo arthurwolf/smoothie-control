@@ -1,0 +1,70 @@
+{
+  "id": "siemens-system3-baseline-output",
+  "title": "System 3T: initiate selected baseline data output without backup-completion claim.",
+  "interface_id": "cnc-siemens-sinumerik-system3-1988",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-system3-1988.json",
+  "usage_task_id": "lathe.backup",
+  "owner_action_label": "Record verified baseline configuration and recovery procedure",
+  "machine_id": "lathe",
+  "phase": "setup",
+  "scope": "System 3T: initiate selected baseline data output without backup-completion claim.",
+  "assumption_status": "Hypothetical analyst allocation, not measured usage or installed option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "System 3T: initiate selected baseline data output without backup-completion claim. This is a disjoint attention slice of this exact parent/phase; alternative variants never add. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 subtask attention share. Remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; state shares distribute attention, not frequencies. Alternatives do not sum.",
+  "limits": [
+    "Probabilities and normalized attention shares are analyst assumptions, with no new durations, cadence or measured visits.",
+    "Each entry is an encounter; shared encounters across models remain unresolved. No complete interface score or empirical importance claim.",
+    "Routes are source-only partial access/transition hypotheses, not authorization or evidence of motion, qualified service, successful calibration/transfer, safety or acceptance.",
+    "No inferred mode-entry, page order, return or save is used. Endpoints do not imply a completed procedure.",
+    "Source-compatible mode/options are explicit hypothetical conditions; actual installation, machine-builder interlocks and physical outcomes are unverified."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "SINUMERIK System 3, Basic Version 4C; Edition 08.88 (individual pages dated E02.85 to E08.88). Already at 3T AUTOMATIC; choose relevant existing tool-offset/machine-data output type and required selector/program-number fields before Start28; receiver independently prepared. No successful file/verified recovery claim.",
+      "start_state": "automatic",
+      "edge_ids": [
+        "t7_automatic_to_data_output",
+        "t24_data_output_to_data_output_active"
+      ],
+      "time_shares_by_state": {
+        "automatic": 0.3333333333333333,
+        "data_output": 0.3333333333333333,
+        "data_output_active": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t7_automatic_to_data_output",
+          "from": "automatic",
+          "to": "data_output",
+          "conditions": "3T display",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.22 / printed 2-2",
+              "quote": "Operating mode data output (mode selector switch No. 31)"
+            }
+          ],
+          "rationale": "Use recorded transition and cited source conditions only; no implicit navigation, edit, physical motion, completion or success."
+        },
+        {
+          "edge_id": "t24_data_output_to_data_output_active",
+          "from": "data_output",
+          "to": "data_output_active",
+          "conditions": "Data type and program number entered first",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.22 / printed 2-2",
+              "quote": "Start data output (key No. 28)"
+            }
+          ],
+          "rationale": "Use recorded transition and cited source conditions only; no implicit navigation, edit, physical motion, completion or success."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell time."
+    }
+  ]
+}

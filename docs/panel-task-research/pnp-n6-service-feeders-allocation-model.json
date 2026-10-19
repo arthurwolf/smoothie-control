@@ -1,0 +1,67 @@
+{
+  "id": "pnp-n6-service-feeders",
+  "title": "I.C.T N6: open feeder/peel linkage test controls",
+  "interface_id": "pnp-ict-n6-neoden4-software",
+  "source_file": "docs/research/panel-research/data/pnp-ict-n6-neoden4-software.json",
+  "usage_task_id": "pnp.service",
+  "machine_id": "pnp",
+  "phase": "maintenance",
+  "scope": "Inspect feed-box and peel-box linked motion test controls as a separate existing-service subtask.",
+  "assumption_status": "Illustrative analyst route choice and attention allocation; not observed usage, installed-capability prevalence, empirical time or measured screen visits.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "allocation_rule": "Allocate parent active-attention budget × parent panel fraction × 0.5 route probability × 0.2 disjoint subtask attention share. State shares partition only this allocated budget, not occurrences. Route executions inherit parent occurrences × 0.5; count every explicit state entry as an encounter. Other parent attention stays unresolved. Configuration alternatives are mutually exclusive and never summed.",
+  "limits": [
+    "Partial graph route only; the endpoint is not proof the parent task or machine procedure is complete.",
+    "Existing owner-action occurrence ranges and active-attention/panel-fraction inputs are inherited unchanged. No new timings, counts, cadence or measured visits are supplied.",
+    "Each state entry is one modeled encounter; repeated entries count again. Shared navigation encounters across separate workflows remain unresolved and must not be summed as measured visits.",
+    "Screen states may be groups within one view rather than separate full-screen pages. Complete interface scores and all other task allocations remain unresolved.",
+    "Any motion, vacuum, test, feed or calibration commands named here are documented potential operator actions; no hardware is actuated by this model.",
+    "Feeder test is a manual heading; screen groups are Left feeders and Right feeders. No extra click counts or full linkage test result is inferred."
+  ],
+  "configurations": [
+    {
+      "id": "installed-feedbox-peelbox-service",
+      "requirement": "Matching left/right feed-box and peel-box hardware is installed and selected for authorized service; no tray-only installation is assumed This is a hypothetical installed-capability/configuration selection, not an assertion about a real installation.",
+      "start_state": "main",
+      "edge_ids": [
+        "t23",
+        "t27"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "manual-test": 0.2,
+        "feeder-test": 0.7
+      },
+      "rationale": [
+        {
+          "edge_id": "t23",
+          "from": "main",
+          "to": "manual-test",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.16 Chapter 3"
+            }
+          ],
+          "rationale": "Use only the recorded Manual test tab transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t27",
+          "from": "manual-test",
+          "to": "feeder-test",
+          "source_conditions": "[label-audit:description-not-label] 'Feeder test' is the manual heading (PDF p.17); the on-screen group boxes are 'Left feeders' and 'Right feeders'",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.17 \"4. Feeder test\""
+            }
+          ],
+          "rationale": "Use only the recorded Left feeders / Right feeders lists (manual section 4 \"Feeder test\") transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

@@ -1,0 +1,67 @@
+{
+  "id": "hypertherm-manual-gas",
+  "title": "Enter and leave manual gas-pressure mode",
+  "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
+  "usage_task_id": "plasma.process",
+  "machine_id": "plasma",
+  "phase": "day-to-day",
+  "scope": "Optional manual gas-mode selection only; excludes a particular pressure value, actual gas adjustment and all cutting.",
+  "assumption_status": "Analyst conditional applicability, probability, attention partition and state shares; not measured use, durations, frequency or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "Manual-gas mode is a distinct optional portion of process-setting attention, separate from cartridge-information inspection. Shared navigation encounters across subworkflows are unresolved; summing route encounter counts is not a deduplicated interface visit estimate.",
+  "allocation_rule": "Existing plasma.process action owns the whole route in day-to-day. Use its existing commissioning-episode occurrences for setup and existing 30-day occurrences otherwise; multiply only by route probability for route occurrence demand. Panel allocation = existing parent panel attention × probability × subtask share. Distribute this amount by normalized aggregate state shares. Each entry is one encounter, including repeated states. All remaining attention stays unresolved; no new frequency or duration is introduced.",
+  "limits": [
+    "Partial navigation/readout workflow only; no complete interface score or measured visits.",
+    "Capabilities and prerequisites are selected analyst assumptions, not actual installation evidence. No physical machine or torch is operated.",
+    "Normalized state shares emphasize the principal readout/setting screen; all weights are explicit illustrative analyst allocations, not measured dwell times.",
+    "No successful save, repair, cutting, homing or physical procedure follows merely from reaching a screen.",
+    "All inferred leaf-return edges t26–t33/t35/t36 are excluded; leaf-ending models do not claim a return.",
+    "Manual gas applicability may differ from normal automatic gas operation; probability is an analyst scenario assumption, not recommended practice."
+  ],
+  "configurations": [
+    {
+      "id": "manual-gas-conditional",
+      "requirement": "Assume a documented Powermax SYNC LCD power supply with access to status/menu navigation. Experienced-operator configuration only: torch-lock switch is in the documented green ready-to-fire position and manual gas mode is applicable. This hypothetical condition is not an instruction to ready a real torch. No firing is represented.",
+      "start_state": "status",
+      "edge_ids": [
+        "t02",
+        "t03"
+      ],
+      "time_shares_by_state": {
+        "status": 0.2,
+        "manual-gas": 0.8
+      },
+      "rationale": "t02: Push and hold the Automatic / manual gas pressure setting mode selector until its green LED comes on (about 2 seconds); condition Torch-lock switch in green ready-to-fire position; experienced operators only; S1 p.74 (PDF p.74 = printed p.74). t03: Push the gas pressure mode button again to go back to automatic gas pressure mode; condition none additional recorded on edge; S1 p.75 (PDF p.75 = printed p.75). Endpoint screen conditions: Default screen; the STA/XT fields only show when set to on in LCD DISPLAY.",
+      "edge_evidence": [
+        {
+          "edge_id": "t02",
+          "from": "status",
+          "to": "manual-gas",
+          "conditions": "Torch-lock switch in green ready-to-fire position; experienced operators only",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.74 (PDF p.74 = printed p.74)",
+              "quote": "until the green LED next to the button comes on to go into manual gas"
+            }
+          ]
+        },
+        {
+          "edge_id": "t03",
+          "from": "manual-gas",
+          "to": "status",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.75 (PDF p.75 = printed p.75)",
+              "quote": "To go back to automatic gas pressure mode, push"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

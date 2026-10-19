@@ -1,0 +1,106 @@
+{
+  "id": "canonical-cnc-mitsubishi-meldas-m64-backup-restore",
+  "title": "Separate canonical machining task: Access documented configuration restore context",
+  "interface_id": "cnc-mitsubishi-meldas-m64",
+  "source_file": "docs/research/panel-research/data/cnc-mitsubishi-meldas-m64.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "restore-config",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated access documented configuration restore context portion of canonical restore-config; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Authorized service, appropriate controller serial/known backup and emergency-stop state independently established before backup/restore operation. Preparation next-page/Y+INPUT path documented; stop at backup/restore screen, no actual restore or parameter change."
+  ],
+  "configurations": [
+    {
+      "id": "backup-restore",
+      "requirement": "Authorized service, appropriate controller serial/known backup and emergency-stop state independently established before backup/restore operation. Preparation next-page/Y+INPUT path documented; stop at backup/restore screen, no actual restore or parameter change. Source identity: BNP-B2342B(CHI-S). Recorded visited-state prerequisites: tool_offset: Power-up shows tool offset menu on the TOOL/PARAM key (p.I-120) | prep_dialog: Not shown at power-on | backup_open: Reached from the preparation screen with the next-page key | backup_screen: EMERGENCY STOP required before operation. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "tool_offset",
+      "edge_ids": [
+        "t9",
+        "t12",
+        "t13",
+        "t14"
+      ],
+      "time_shares_by_state": {
+        "tool_offset": 0.075,
+        "work_coord": 0.075,
+        "prep_dialog": 0.075,
+        "backup_open": 0.075,
+        "backup_screen": 0.7
+      },
+      "rationale": "Endpoint title: TOOL/PARAM - Parameter backup screen (BACKUP). Features: Backup / restore entries with save date and controller serial number. Authorized service, appropriate controller serial/known backup and emergency-stop state independently established before backup/restore operation. Preparation next-page/Y+INPUT path documented; stop at backup/restore screen, no actual restore or parameter change. Cited transitions: t9: tool_offset -> work_coord; 菜单 key, then 工件坐标 (parameter menu); recorded condition: Parameter menu opened with the 菜单 key (p.I-120); softkey label shown as 工件 in figures; S1 PDF p.139 / printed I-120; S1 PDF p.140 / printed I-121 | t12: work_coord -> prep_dialog; 准备 (menu softkey); recorded condition: none additional; S1 PDF p.167 / printed I-148 | t13: prep_dialog -> backup_open; 次页 (next-page key); recorded condition: Per p.I-149: pressing next-page key on the preparation screen; S1 PDF p.168 / printed I-149 | t14: backup_open -> backup_screen; Enter \"Y\" in the setting area, then INPUT; recorded condition: none additional; S1 PDF p.168 / printed I-149",
+      "edge_evidence": [
+        {
+          "id": "t9",
+          "from": "tool_offset",
+          "to": "work_coord",
+          "action": "菜单 key, then 工件坐标 (parameter menu)",
+          "conditions": "Parameter menu opened with the 菜单 key (p.I-120); softkey label shown as 工件 in figures",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.139 / printed I-120",
+              "quote": "键来显示参数菜单"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.140 / printed I-121",
+              "quote": "显示工件坐标补偿的画面"
+            }
+          ]
+        },
+        {
+          "id": "t12",
+          "from": "work_coord",
+          "to": "prep_dialog",
+          "action": "准备 (menu softkey)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.167 / printed I-148",
+              "quote": "显示“开启准备参数”画面"
+            }
+          ]
+        },
+        {
+          "id": "t13",
+          "from": "prep_dialog",
+          "to": "backup_open",
+          "action": "次页 (next-page key)",
+          "conditions": "Per p.I-149: pressing next-page key on the preparation screen",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.168 / printed I-149",
+              "quote": "将会显示参数备份的画面"
+            }
+          ]
+        },
+        {
+          "id": "t14",
+          "from": "backup_open",
+          "to": "backup_screen",
+          "action": "Enter \"Y\" in the setting area, then INPUT",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.168 / printed I-149",
+              "quote": "将开启参数备份的画面"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

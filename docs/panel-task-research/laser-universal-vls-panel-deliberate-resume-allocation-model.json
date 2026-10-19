@@ -1,0 +1,52 @@
+{
+  "id": "laser-universal-vls-panel-deliberate-resume",
+  "title": "Universal Laser Systems VersaLASER keypad (POWER/START/PAUSE/UP/DOWN + 2 LEDs) - 2008: choose deliberate VLS resume or restart",
+  "interface_id": "laser-universal-vls-panel",
+  "source_file": "docs/research/panel-research/data/laser-universal-vls-panel.json",
+  "usage_task_id": "laser.verify",
+  "machine_id": "laser",
+  "phase": "debugging",
+  "scope": "One isolated documented subworkflow within the named laser action; starting context and installed variant assumed explicitly.",
+  "assumption_status": "Analyst-selected route probability and disjoint attention assumptions, not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "One selected resume-or-from-beginning restart method, never combined; no invented pause-to-ready route. Shared encounters unresolved; controller installations are alternatives, and combined owner reservation across this proposal is also constrained <=1.",
+  "allocation_rule": "Parent laser action panel attention * probability * subtask share; remainder unresolved. Use only existing action occurrences times probability for route occurrence; no new cadence/duration.",
+  "limits": [
+    "Isolated partial analytical route only; not a complete screen/interface score or measured visits, timings, frequencies, installation prevalence or route probabilities.",
+    "Occurrences derive only from the matching existing laser machine/phase/task action. Route occurrences = owner occurrences * probability; attention share never creates event counts.",
+    "Budget = existing parent panel attention * route_execution_probability * subtask_panel_budget_share; all remaining attention unresolved.",
+    "Configurations are mutually exclusive context/method/variant alternatives, never summed. Initial state plus each edge endpoint is an encounter; shared encounters remain uncoalesced and unresolved.",
+    "No invented save, return, changed parameter, actual machine command, accepted calibration, completed cut, safe physical state or quality outcome. Source-documented command semantics may be described, but no real hardware is actuated by this research.",
+    "Parameter editors are not live telemetry. Idle/running/raster constraints are explicit; power/speed entry routes belong to process selection, not live-load/process monitoring.",
+    "Physical-only panels have documented light/key states only; no menu, LCD reading or unsupported panel attention is invented. Broad hubs are used only when a specific cited route fits the existing action."
+  ],
+  "configurations": [
+    {
+      "id": "source2008-resume",
+      "start_state": "paused",
+      "edge_ids": [
+        "t005"
+      ],
+      "time_shares_by_state": {
+        "paused": 0.3,
+        "running": 0.7
+      },
+      "requirement": "Hypothetical source configuration only: VLS2008 keypad/UCP installation; ready LED description conflicts with chart. Any S2-only restart configuration is explicitly2026-source only. 2008-documented paused job appropriate after external repair/safety review.",
+      "rationale": "PAUSE resumes at stopped location; no repair proof. Per-edge source: t005: PAUSE again (resumes at stopped location); condition none stated; S1 PDF p.29 (printed p.42) PAUSE. Shares are analyst attention assumptions:70% final state,30% among other distinct states; repeated entries remain encounters."
+    },
+    {
+      "id": "source2026-restart",
+      "start_state": "paused",
+      "edge_ids": [
+        "t006"
+      ],
+      "time_shares_by_state": {
+        "paused": 0.3,
+        "running": 0.7
+      },
+      "requirement": "Hypothetical source configuration only: VLS2008 keypad/UCP installation; ready LED description conflicts with chart. Any S2-only restart configuration is explicitly2026-source only. Later S2 2026.02.0103 behavior explicitly supported on hypothetical installation; not asserted for2008 panel; appropriate full replay authorized externally.",
+      "rationale": "START while paused restarts from beginning according to S2 only; no success inferred. Per-edge source: t006: START while paused (restarts job from beginning); condition Source S2 (2026); not in S1; S2 PDF p.60 (printed p.60) PAUSE. Shares are analyst attention assumptions:70% final state,30% among other distinct states; repeated entries remain encounters."
+    }
+  ]
+}

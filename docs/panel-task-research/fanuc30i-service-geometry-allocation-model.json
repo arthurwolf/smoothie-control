@@ -1,0 +1,83 @@
+{
+  "id": "fanuc30i-service-geometry",
+  "title": "Fanuc 30i: tool geometry inspection",
+  "interface_id": "cnc-fanuc-30i-lathe-2004",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-30i-lathe-2004.json",
+  "usage_task_id": "lathe.calibrate",
+  "owner_action_label": "Set X/Z tool geometry and nose compensation",
+  "machine_id": "lathe",
+  "phase": "maintenance",
+  "scope": "Inspect X/Z/R/T records before compensation setting, without measuring/writing.",
+  "assumption_status": "Illustrative analyst route hypothesis, not observed usage or actual installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Inspect X/Z/R/T records before compensation setting, without measuring/writing. Disjoint attention slice from all other named slices of this phase/owner; alternative configurations never sum. Shared entry encounters remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 disjoint subtask share only. Remainder unresolved. Encounter occurrences inherit only parent occurrences × 0.5; state shares allocate attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities and attention shares are analyst assumptions; no new timings, frequencies or empirical visits.",
+    "Every entry is an encounter; cross-model shared encounters remain unresolved and partial scores cannot establish complete interface importance.",
+    "Access only: no inferred parameter/offset write, program edit, cycle start, machine motion, safe stopping, repair/calibration success or qualified service.",
+    "Exact source variant/options/mode are hypothetical conditions, not installation claims. Machine-builder controls and physical procedures remain unverified.",
+    "20-TA is not claimed identical to 0-T. 30i relative/monitor/graph figures are M-series illustrations; T-series visual layout remains unknown. Generic/inferred returns excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "B-63944EN/02 (common) and B-63944EN-1/02 (lathe), Jun 2004. Already at absolute position; neither geometry nor wear split applied.",
+      "start_state": "pos-abs",
+      "edge_ids": [
+        "t019"
+      ],
+      "time_shares_by_state": {
+        "pos-abs": 0.5,
+        "offset-tool": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t019",
+          "from": "pos-abs",
+          "to": "offset-tool",
+          "conditions": "Neither geometry nor wear offset applied",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.380 / printed p.358",
+              "quote": "Press chapter selection soft key [OFFSET] or press OFFSET SETTING several times until the tool compensation screen is displayed."
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    },
+    {
+      "id": "configuration-2",
+      "requirement": "B-63944EN/02 (common) and B-63944EN-1/02 (lathe), Jun 2004. Already at absolute position; tool geometry offset applied.",
+      "start_state": "pos-abs",
+      "edge_ids": [
+        "t021"
+      ],
+      "time_shares_by_state": {
+        "pos-abs": 0.5,
+        "offset-geom": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t021",
+          "from": "pos-abs",
+          "to": "offset-geom",
+          "conditions": "Tool geometry offset applied",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.380 / printed p.358",
+              "quote": "Different screens are displayed depending on whether tool geometry offset, wear offset, or neither is applied."
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

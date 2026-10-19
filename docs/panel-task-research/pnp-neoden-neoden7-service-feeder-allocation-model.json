@@ -1,0 +1,36 @@
+{
+  "id": "pnp-neoden-neoden7-service-feeder",
+  "title": "NeoDen7 high-speed pick and place - on-machine operation software (12 in display, mouse/keyboard): Inspect global feeder alignment view",
+  "interface_id": "pnp-neoden-neoden7",
+  "source_file": "docs/research/panel-research/data/pnp-neoden-neoden7.json",
+  "usage_task_id": "pnp.service",
+  "machine_id": "pnp",
+  "phase": "maintenance",
+  "scope": "Isolated inspect global feeder alignment view portion of 'Clean nozzles, inspect vacuum/feeder motion and cameras'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only inspect global feeder alignment view attention is reserved within maintenance/pnp.service; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "System setup already open, correct feeder selected; service inspection concerns feeder pick location/motion, not global camera calibration. Feed button availability does not prove a feed action or movement."
+  ],
+  "configurations": [
+    {
+      "id": "service-feeder",
+      "requirement": "System setup already open, correct feeder selected; service inspection concerns feeder pick location/motion, not global camera calibration. Feed button availability does not prove a feed action or movement. Chosen endpoint: Vision align for feeder position.",
+      "start_state": "system",
+      "edge_ids": [
+        "t29"
+      ],
+      "time_shares_by_state": {
+        "system": 0.3,
+        "feed-align": 0.7
+      },
+      "rationale": "Source version: User Manual V1.01. System setup already open, correct feeder selected; service inspection concerns feeder pick location/motion, not global camera calibration. Feed button availability does not prove a feed action or movement. Endpoint recorded features: Align feeder pick position with Feed. Recorded route: t29: system -> feed-align; Click to align; condition: none additional recorded; S1 PDF p.27 (printed p.23) §2.3.1 Feeder configuration"
+    }
+  ]
+}

@@ -1,0 +1,430 @@
+{
+  "verdict": "recommend-minimal-conserved-sensitivity-contract; implementation-not-applied",
+  "scope": {
+    "tasks": 15,
+    "missing_task_phase_pairs": 17,
+    "mode": "bounded read-only design review; does not mark allocation/score coverage complete"
+  },
+  "contract": {
+    "root_owner": "One immutable task_id × machine_id × workload_profile monthly envelope; machine scenarios/controllers remain alternatives, not summed installations. Keep legacy phase as reference metadata, not evidence that the entire monthly envelope occurs only in that phase.",
+    "existing_numeric_fields": "Preserve frequency, minutes, panel_fraction and all machine/profile overrides byte-equivalently in authored base records. Resolve effective overrides before computing any budgets.",
+    "proposed_additive_metadata": {
+      "phase_partition": {
+        "schema_version": 1,
+        "legacy_owner_phase": "existing phase value unchanged",
+        "monthly_units": "expected occurrences per30calendar days",
+        "applicable_phases": "canonical phases excluding setup",
+        "sensitivity_parameter": "w_phase >=0 and finite, sum over applicable nonsetup phases=1",
+        "scenario_policy": "named joint simplex scenarios, not independent per-phase intervals; no selected empirical/default point estimate",
+        "phase_assignment_rule": "Each occurrence is assigned once by initiating task purpose/context. Cross-phase task duration cannot itself create another occurrence.",
+        "commissioning": "Separate episode stream with explicit commissioning_episode_count or unknown; never include setup in monthly share simplex."
+      }
+    },
+    "equations": [
+      "For one jointly selected parent envelope realization F,D,A and phase vector w: F_p=w_p*F; H_p=F_p*D*A. Thus sum_p F_p=F and sum_p H_p=F*D*A.",
+      "For existing interval endpoints under fixed w and common nonnegative D,A: F_p=[w_p*F_low,w_p*F_high], H_p=[w_p*F_low*D_low*A_low,w_p*F_high*D_high*A_high]. Endpoints and shares are coupled across phases, not independently selectable.",
+      "Route subworkflow attention in phase p is H_p*q_route*s_subtask; encounters use F_p*q_route*explicit entry count, never subtask attention share. Existing q,s,state weights unchanged.",
+      "Commissioning uses C_episode*D*A separately; no addition to recurring monthly demand and no frequency-to-episode conversion."
+    ],
+    "route_owner_compatibility": "Retain all authored usage_task_id/machine_id/phase values and model IDs. Root resolver accepts model phase only if canonical applicability and partition scenario permit it. Existing owner_action_instance_id strings for legacy phase can remain aliases; add explicit root_owner_id, partition_scenario_id and phase_slice_id as provenance, without silently treating old full-envelope results as unchanged.",
+    "budget_guard": "For each interface × root task × machine/profile × sensitivity scenario, require per-phase sum(q*s)<=1 and explicitly disjoint subtask assumptions; also assert sum_p w_p*sum_routes_in_p(q*s)<=1. Alternative configurations count once. Across controller interfaces budgets are conditional alternatives, never population totals.",
+    "canonical_composite_boundary": "Canonical-exclusive remains prohibited for globally composite-mapped IDs; exact-ID absence is not proof of semantic independence. Never add canonical totals or phase scenarios to composite totals.",
+    "coverage_states": "Distinguish applicable-unparameterized phase, parameterized phase without route, partial route, scenario-zero slice and structurally explicit-zero attention. Missing commissioning or phase assumptions do not imply N/A. No complete task/interface score from a partition."
+  },
+  "sensitivity_recommendation": {
+    "use_phase_share_scenarios": true,
+    "reason": "No empirical phase frequencies support a preferred split. Coupled shares expose sensitivity without duplicating monthly envelopes.",
+    "minimum_scenarios": "Preserve a legacy-phase vertex for each existing recurring owner, plus every applicable nonsetup simplex vertex. Optionally include transparently labelled interior scenarios such as equal shares or specific tradeoffs. Scenarios are alternatives, not additive workloads.",
+    "limits": "Simplex vertices bound linear budget allocation under fixed parent realizations; they do not automatically certify extrema of logarithmic scores/ranks or route-dependent nonlinear metrics. Keep parent profile/time/fraction sensitivity coupled and state unknown phase-specific duration differences.",
+    "setup_owned_records": "For tasks currently labelled setup but retaining a nonzero monthly frequency (e.g. machine-limits), exposing a maintenance slice uses an already-authored recurring assumption previously not resolved by canonical setup routes. Report this as newly exposing that separate monthly stream; do not claim generated monthly results were unchanged."
+  },
+  "conserved_examples": [
+    {
+      "task_id": "cancel",
+      "profile_id": "prototype",
+      "status": "Illustrative sensitivity scenario only; not empirical or recommended weights, not a new default",
+      "parent_frequency_per30days": [
+        0,
+        20
+      ],
+      "active_minutes_per_occurrence": [
+        0.08,
+        1.3
+      ],
+      "panel_fraction": [
+        0.8,
+        1
+      ],
+      "parent_panel_minutes_per30days": [
+        0.0,
+        26.0
+      ],
+      "phase_slices": [
+        {
+          "phase": "day-to-day",
+          "phase_share": 0.75,
+          "frequency_per30days": [
+            0.0,
+            15.0
+          ],
+          "panel_minutes_per30days": [
+            0.0,
+            19.5
+          ]
+        },
+        {
+          "phase": "debugging",
+          "phase_share": 0.25,
+          "frequency_per30days": [
+            0.0,
+            5.0
+          ],
+          "panel_minutes_per30days": [
+            0.0,
+            6.5
+          ]
+        }
+      ],
+      "conservation": {
+        "frequency_lower": 0.0,
+        "frequency_upper": 20.0,
+        "panel_minutes_lower": 0.0,
+        "panel_minutes_upper": 26.0
+      },
+      "remaining_limits": "Phase contexts may overlap in language: classify the initiating event exactly once. Source routes remain individually conditional and incomplete; no physical outcome inferred."
+    },
+    {
+      "task_id": "production-reports",
+      "profile_id": "prototype",
+      "status": "Illustrative sensitivity scenario only; not empirical or recommended weights, not a new default",
+      "parent_frequency_per30days": [
+        0,
+        20
+      ],
+      "active_minutes_per_occurrence": [
+        0.8,
+        13.0
+      ],
+      "panel_fraction": [
+        0.8,
+        1
+      ],
+      "parent_panel_minutes_per30days": [
+        0.0,
+        260.0
+      ],
+      "phase_slices": [
+        {
+          "phase": "day-to-day",
+          "phase_share": 0.25,
+          "frequency_per30days": [
+            0.0,
+            5.0
+          ],
+          "panel_minutes_per30days": [
+            0.0,
+            65.0
+          ]
+        },
+        {
+          "phase": "maintenance",
+          "phase_share": 0.75,
+          "frequency_per30days": [
+            0.0,
+            15.0
+          ],
+          "panel_minutes_per30days": [
+            0.0,
+            195.0
+          ]
+        }
+      ],
+      "conservation": {
+        "frequency_lower": 0.0,
+        "frequency_upper": 20.0,
+        "panel_minutes_lower": 0.0,
+        "panel_minutes_upper": 260.0
+      },
+      "remaining_limits": "Phase contexts may overlap in language: classify the initiating event exactly once. Source routes remain individually conditional and incomplete; no physical outcome inferred."
+    }
+  ],
+  "inventory": [
+    {
+      "task_id": "cancel",
+      "legacy_owner_phase": "day-to-day",
+      "applicable_nonsetup_phases": [
+        "day-to-day",
+        "debugging"
+      ],
+      "missing_phase_pairs": [
+        "debugging"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "not applicable by canonical task phases",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "emergency",
+      "legacy_owner_phase": "day-to-day",
+      "applicable_nonsetup_phases": [
+        "day-to-day",
+        "debugging",
+        "maintenance"
+      ],
+      "missing_phase_pairs": [
+        "debugging",
+        "maintenance",
+        "setup"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "separate unparameterized commissioning stream; no conversion from monthly frequency",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "exclude-object",
+      "legacy_owner_phase": "day-to-day",
+      "applicable_nonsetup_phases": [
+        "day-to-day",
+        "debugging"
+      ],
+      "missing_phase_pairs": [
+        "debugging"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "not applicable by canonical task phases",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "fdm-dynamics",
+      "legacy_owner_phase": "maintenance",
+      "applicable_nonsetup_phases": [
+        "maintenance"
+      ],
+      "missing_phase_pairs": [
+        "setup"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "separate unparameterized commissioning stream; no conversion from monthly frequency",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "machine-limits",
+      "legacy_owner_phase": "setup",
+      "applicable_nonsetup_phases": [
+        "maintenance"
+      ],
+      "missing_phase_pairs": [
+        "maintenance"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "existing explicit commissioning_episode_count retained",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "mdi",
+      "legacy_owner_phase": "day-to-day",
+      "applicable_nonsetup_phases": [
+        "day-to-day",
+        "debugging"
+      ],
+      "missing_phase_pairs": [
+        "debugging"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "not applicable by canonical task phases",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "network-address",
+      "legacy_owner_phase": "setup",
+      "applicable_nonsetup_phases": [
+        "debugging"
+      ],
+      "missing_phase_pairs": [
+        "debugging"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "existing explicit commissioning_episode_count retained",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "panel-input",
+      "legacy_owner_phase": "maintenance",
+      "applicable_nonsetup_phases": [
+        "maintenance",
+        "debugging"
+      ],
+      "missing_phase_pairs": [
+        "debugging"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "not applicable by canonical task phases",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "pnp-vision",
+      "legacy_owner_phase": "day-to-day",
+      "applicable_nonsetup_phases": [
+        "day-to-day"
+      ],
+      "missing_phase_pairs": [
+        "setup"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "separate unparameterized commissioning stream; no conversion from monthly frequency",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "production-reports",
+      "legacy_owner_phase": "maintenance",
+      "applicable_nonsetup_phases": [
+        "day-to-day",
+        "maintenance"
+      ],
+      "missing_phase_pairs": [
+        "day-to-day"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "not applicable by canonical task phases",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "program-archive",
+      "legacy_owner_phase": "maintenance",
+      "applicable_nonsetup_phases": [
+        "day-to-day",
+        "maintenance"
+      ],
+      "missing_phase_pairs": [
+        "day-to-day"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "not applicable by canonical task phases",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "resin-exposure-diagnosis",
+      "legacy_owner_phase": "debugging",
+      "applicable_nonsetup_phases": [
+        "debugging",
+        "maintenance"
+      ],
+      "missing_phase_pairs": [
+        "maintenance"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "not applicable by canonical task phases",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "rotary-register",
+      "legacy_owner_phase": "day-to-day",
+      "applicable_nonsetup_phases": [
+        "day-to-day"
+      ],
+      "missing_phase_pairs": [
+        "setup"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "separate unparameterized commissioning stream; no conversion from monthly frequency",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "sensors",
+      "legacy_owner_phase": "setup",
+      "applicable_nonsetup_phases": [
+        "maintenance"
+      ],
+      "missing_phase_pairs": [
+        "maintenance"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "existing explicit commissioning_episode_count retained",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    },
+    {
+      "task_id": "software-update",
+      "legacy_owner_phase": "setup",
+      "applicable_nonsetup_phases": [
+        "maintenance"
+      ],
+      "missing_phase_pairs": [
+        "maintenance"
+      ],
+      "monthly_envelope_source": "Existing effective profile frequency/minutes/panel_fraction, unchanged",
+      "commissioning_stream": "existing explicit commissioning_episode_count retained",
+      "route_reference_policy": "Keep task_id and authored model phase; resolve phase slice from root owner under named sensitivity scenario, never clone entire task envelope."
+    }
+  ],
+  "source_evidence": [
+    {
+      "file": "docs/panel-task-research/canonical_owners.py",
+      "lines": "10-15,20-26,29-52",
+      "finding": "Exactly one supplemental row per canonical task; strict model.phase equality; base profile selected; phase enters action identity and timeline. Setup counts explicitly required. Partition needs resolver adaptation, not duplicate owner rows."
+    },
+    {
+      "file": "docs/panel-task-research/canonical_coverage.py",
+      "lines": "24-46,52-56",
+      "finding": "Coverage merges machine overrides and derives units from one owner phase; missing phase set currently equals canonical phases minus one owner phase. Must distinguish root envelope, monthly partition and episode stream."
+    },
+    {
+      "file": "docs/panel-task-research/allocation_pilot.py",
+      "lines": "57-64,106,138,155-168",
+      "finding": "Canonical resolution feeds phase-specific occurrence units and action IDs; allocation groups route reservations by interface/machine/phase/task and keeps ledger separate."
+    }
+  ],
+  "necessary_implementation_requirements": [
+    "One shared effective-profile resolver: current canonical_owners selects base profiles without machine overrides while canonical_coverage merges them. None of the15 affected rows presently has overrides, but future phase contracts must not inherit this mismatch.",
+    "Validate exact allowed phase set, finite nonnegative share vectors, sum1 tolerance, unique scenario IDs, immutable numeric parent envelopes and explicit commissioning counts before verify-only/output writes. Reject bool/NaN/infinity, unknown profiles/phases and duplicate root owners.",
+    "Preserve current root scenario semantics and reference aliases; regenerate explicitly because any non-legacy phase partition changes phase-slice denominators and normalizers even though total monthly budgets conserve.",
+    "Test conservation for endpoints, effective overrides, zero parent frequency/fraction, zero phase shares, setup-only missing counts, repeated state encounters and per-phase/cross-phase disjoint budget guards.",
+    "No route cloning without checking source start/variant/module/entity/surface eligibility in the intended phase. Reusing a route does not establish completed task or physical outcome."
+  ],
+  "risks": [
+    "A shared duration/fraction across phase slices is itself an explicit conservative modelling assumption, not measured phase equivalence. Differing phase-specific times require a separately conserved joint event/attention design, not arbitrary new profiles.",
+    "Some phases have broad overlapping meanings; an event-classification rule must avoid classifying the same cancellation under both day-to-day and debugging.",
+    "Current program-archive zero-panel assumptions may coexist with source routes; phase partition does not resolve that semantic tension or justify positive demand.",
+    "Emergency existing zero-panel monthly envelope stays zero across nonsetup slices. A separate setup emergency episode model remains unknown unless expressly parameterized; no UI route can certify physical emergency response."
+  ],
+  "delegator": {
+    "attempted": true,
+    "exit_code": 1,
+    "terminal_result": "unavailable: snapshot_unavailable; scope narrowed to1path; no usable answer",
+    "fallback": "Direct bounded files and imported canonical_owners.py inspected locally."
+  },
+  "input_sha256": {
+    "docs/panel-task-research/phase-gap-review.json": "781bba47e47218fcd4378bbd7ac2a9fec01cb7b23572930abb494b0079284062",
+    "docs/panel-task-research/supplemental-model.json": "9d9c52d718bd756585a82356c47445f1ed3e0f120ce9bc37035377c60ed1ccbf",
+    "docs/panel-task-research/tasks.json": "766eb82dde7a555d7e558f01fa49e9b8db8837a0fec1e8e9537446cbdb71def2",
+    "docs/panel-task-research/mapping.json": "78b5bfe6a4c1f73b6877223b6ddb0bebc2206d51fa142e0b5dcdff1095741afa",
+    "docs/panel-task-research/canonical_coverage.py": "0bcd30629109853ed97b25f4ce0cc55f0f72c648f5b0c7ab009c27765706477a",
+    "docs/panel-task-research/allocation_pilot.py": "800971c464a642bb238db18f27cd9abe8da2dd611c627bf550c30013731aa669",
+    "docs/panel-task-research/canonical_owners.py": "2be2480e8c4a7b37b616214438322fefdca3e63c2907ef64944aed91fd343694"
+  },
+  "limits": [
+    "Proposal only; no production changes, builds, hardware, USB/process inspection or generation.",
+    "This is a model-design contract, not complete score coverage or an empirical frequency claim."
+  ],
+  "parent_disposition": {
+    "status": "Pure arithmetic, shared resolver and independent sensitivity ledger implemented and structurally qualified; phase-route integration remains open",
+    "accepted_principles": [
+      "Coupled phase-share sensitivity with conserved monthly task envelopes",
+      "Separate commissioning stream; never convert monthly incidence",
+      "No default empirical phase share",
+      "Canonical ledger remains non-additive with composite ledger"
+    ],
+    "prerequisite_fix": "Canonical route resolver now merges effective machine overrides; regression reproduced and all10 owner tests pass. Existing source-evidence hash denotes pre-fix snapshot.",
+    "qualification": {
+      "phase_arithmetic_tests": 10,
+      "shared_resolver_focused_tests": 25,
+      "phase_ledger_presentation_tests": 10,
+      "phase_ledger_generation_checks": 6,
+      "recurring_roots": 393,
+      "alternative_vectors": 849,
+      "commissioning_explicit": 168,
+      "commissioning_unknown": 60,
+      "visual_acceptance": "unverified",
+      "phase_route_gaps": "15 tasks /17 phase pairs remain open"
+    }
+  }
+}

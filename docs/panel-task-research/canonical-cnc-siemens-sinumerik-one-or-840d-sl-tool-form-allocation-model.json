@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-siemens-sinumerik-one-or-840d-sl-tool-form",
+  "title": "Separate canonical machining task: Access manual tool-change form",
+  "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "tool-change",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access manual tool-change form portion of canonical tool-change; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "JOG, known required tool/spare-tool selection and machine-specific changer configuration independently established. T,S,M tool-change context only; no physical change or M-function execution inferred."
+  ],
+  "configurations": [
+    {
+      "id": "tool-form",
+      "requirement": "JOG, known required tool/spare-tool selection and machine-specific changer configuration independently established. T,S,M tool-change context only; no physical change or M-function execution inferred. Source identity: My SINUMERIK Operate user guide, 10/2015 edition by file name. Recorded visited-state prerequisites: jog: Setup operation; milling variant shown. | tsm: JOG mode.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "jog",
+      "edge_ids": [
+        "t001"
+      ],
+      "time_shares_by_state": {
+        "jog": 0.3,
+        "tsm": 0.7
+      },
+      "rationale": "Endpoint title: T,S,M form (manual mode). Features: Tool change also with spare tool, spindle speed and direction, M functions, zero offsets, machining plane, gear stage; Selection fields open with the Select key. JOG, known required tool/spare-tool selection and machine-specific changer configuration independently established. T,S,M tool-change context only; no physical change or M-function execution inferred. Cited transitions: t001: jog -> tsm; T,S,M softkey; recorded condition: none additional; S1 PDF p.18 = printed p.18 §2.3",
+      "edge_evidence": [
+        {
+          "id": "t001",
+          "from": "jog",
+          "to": "tsm",
+          "action": "T,S,M softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.18 = printed p.18 §2.3",
+              "quote": "In TSM cycle (manual mode), you can, among"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

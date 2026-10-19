@@ -1,0 +1,41 @@
+{
+  "id": "centroid-mill-manual-datum-access",
+  "title": "Centroid CNC12 mill: open and inspect manual work-datum setup",
+  "interface_id": "cnc-centroid-acorn-pendant",
+  "source_file": "docs/research/panel-research/data/cnc-centroid-acorn-pendant.json",
+  "usage_task_id": "cnc-mill.surface",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One partial manual work-datum subworkflow: Main → Setup → Part Setup, ending while inspecting the datum controls. Not a completed touch-off, saved offset, probe cycle, full job or complete interface score.",
+  "assumption_status": "Illustrative analyst allocation, not observed use. The recorded manual supports the screen access chain; route selection, starting state and attention shares are analyst assumptions. Actual installation, machine safety/readiness, operator behavior and frequency are unverified.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.25,
+  "allocation_rule": "For each existing cnc-mill.surface action instance in the day-to-day timeline, allocate only parent active-attention × parent panel fraction × 0.5 route probability × 0.25 subtask share to this route; distribute that route panel-attention budget by the state shares. Leave the remaining parent panel budget unresolved. Derive route occurrences only as the existing action occurrences × 0.5, never multiply occurrences by attention shares and never add an independent event count. Each explicit state entry is an encounter, including repeated entries if a route is later extended; no measured visits are claimed. Apply user-profile scenarios separately, never sum alternative scenarios.",
+  "limits": [
+    "The chosen existing timeline action is cnc-mill.surface, Set work coordinate and probe stock, day-to-day sequence 2. Its existing occurrence/duration/panel-fraction assumptions remain authoritative inputs; no new timing or count is introduced.",
+    "mapping.json maps this action analytically to work-zero, probe and jog. This route covers only access and inspection for manual work-zero, not the entire composite action.",
+    "S1 is the CNC12 V.5.42+ Mill Operators Manual, a multi-controller manual with Acorn-specific differences not isolated in the source dataset. The source screenshots are manual/demo captures, not installed hardware evidence.",
+    "Choose only the stated uncustomized manual-touch-off configuration. Do not include Probe F5, Auto F4, CSR, WCS-table, digitizing or any optional-tool route, and do not infer a probe installation.",
+    "The Part Setup screen documents per-axis touch-off and Set F10, but the recorded graph has no transition representing a successful datum save. Do not invent a self-loop, a save result or completed offset-setting outcome. Motion, machine actuation, physical touch-off, saved values and their validation remain outside this allocation.",
+    "No ESC return is appended: several graph return edges explicitly assume their destination. The route stops at Part Setup, avoiding both an unsupported completed workflow and a manufactured round trip.",
+    "The 0.5 probability and 0.25 subtask share are illustrative sensitivity parameters, not calibrated estimates, prevalence, measured operator dwell or evidence that half of installations use this route. All complete screen/interface importance remains unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "manual-touch-off-controls-access",
+      "requirement": "Hypothetical CNC12 Mill V.5.42+ installation exposing the documented Main F1 Setup and Setup F1 Part bindings, with the Part Setup page available. Assume an existing datum task begins at Main and uses manual touch-off controls for inspection. No automatic probing/digitizing/CSR capability is assumed; actual installed options and custom bindings are unknown.",
+      "start_state": "main",
+      "edge_ids": [
+        "t001",
+        "t021"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "setup": 0.15,
+        "part-setup": 0.75
+      },
+      "rationale": "t001: main → setup, Press F1; graph conditions empty, supported by S1 printed p.41 / PDF p.42 §3, quote F1 - Setup. t021: setup → part-setup, Press F1; graph conditions empty, supported by S1 printed p.42 / PDF p.43 §3.1; the Setup screen quote says F1 - Part displays Part Setup menus. Endpoint content is supported by S1 printed p.49 / PDF p.50 Ch.4: select axis, jog to touch off, edit value if necessary, Set F10. Empty recorded conditions do not establish actual installation or unconditional safety. This route ends at the documented page and models inspection only; it rejects a speculative save/return/probe transition. State shares are analyst attention weights, not measured dwell times."
+    }
+  ],
+  "subtask_partition_assumption": "Analyst subtask attention partition excludes other explicitly scoped models sharing this parent. Shared route encounters remain unresolved and cannot be summed."
+}

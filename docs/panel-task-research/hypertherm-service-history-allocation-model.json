@@ -1,0 +1,82 @@
+{
+  "id": "hypertherm-service-history",
+  "title": "Inspect cumulative cartridge usage history",
+  "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
+  "usage_task_id": "plasma.backup",
+  "machine_id": "plasma",
+  "phase": "maintenance",
+  "scope": "Maintenance usage-history inspection only, not configuration backup or error-history completion.",
+  "assumption_status": "Analyst conditional applicability, probability, attention partition and state shares; not measured use, durations, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "Maintenance cartridge usage history is disjoint from service-counter transfer and baseline configuration recording. Shared navigation encounters across subworkflows are unresolved; summing route encounter counts is not a deduplicated interface visit estimate.",
+  "allocation_rule": "Existing plasma.backup action owns the whole route in maintenance. Use its existing commissioning-episode occurrences for setup and existing 30-day occurrences otherwise; multiply only by route probability for route occurrence demand. Panel allocation = existing parent panel attention × probability × subtask share. Distribute this amount by normalized aggregate state shares. Each entry is one encounter, including repeated states. All remaining attention stays unresolved; no new frequency or duration is introduced.",
+  "limits": [
+    "Partial navigation/readout workflow only; no complete interface score or measured visits.",
+    "Capabilities and prerequisites are selected analyst assumptions, not actual installation evidence. No physical machine or torch is operated.",
+    "Normalized state shares emphasize the principal readout/setting screen; all weights are explicit illustrative analyst allocations, not measured dwell times.",
+    "No successful save, repair, cutting, homing or physical procedure follows merely from reaching a screen.",
+    "All inferred leaf-return edges t26–t33/t35/t36 are excluded; leaf-ending models do not claim a return."
+  ],
+  "configurations": [
+    {
+      "id": "service-history-conditional",
+      "requirement": "Assume a documented Powermax SYNC LCD power supply with access to status/menu navigation. Cartridge history is available; inspect cumulative cartridge starts without resetting or transferring counters.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t04",
+        "t15"
+      ],
+      "time_shares_by_state": {
+        "status": 0.09999999999999999,
+        "main-menu": 0.09999999999999999,
+        "sub-cartridge-ps": 0.09999999999999999,
+        "cartridge-history": 0.7
+      },
+      "rationale": "t01: Push and hold the Amperage/Gas selector button for 2 seconds; condition none additional recorded on edge; S1 p.88 (PDF p.88 = printed p.88). t04: Select icon 1 (Cartridge and Power Supply Data) with the adjustment knob and press the selector button; condition none additional recorded on edge; S1 p.89 (PDF p.89 = printed p.89). t15: Select icon 3 (Cartridge history); condition none additional recorded on edge; S1 p.89 (PDF p.89 = printed p.89). Endpoint screen conditions: none additional recorded.",
+      "edge_evidence": [
+        {
+          "edge_id": "t01",
+          "from": "status",
+          "to": "main-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.88 (PDF p.88 = printed p.88)",
+              "quote": "To go to the main menu screen, push and hold"
+            }
+          ]
+        },
+        {
+          "edge_id": "t04",
+          "from": "main-menu",
+          "to": "sub-cartridge-ps",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.89 (PDF p.89 = printed p.89)",
+              "quote": "To go to the Cartridge and Power Supply Data submenu, select"
+            }
+          ]
+        },
+        {
+          "edge_id": "t15",
+          "from": "sub-cartridge-ps",
+          "to": "cartridge-history",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.89 (PDF p.89 = printed p.89)",
+              "quote": "Cartridge history – Select this icon to see cumulative cartridge start data for the life of"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

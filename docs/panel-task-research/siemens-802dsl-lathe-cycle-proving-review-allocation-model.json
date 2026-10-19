@@ -1,0 +1,281 @@
+{
+  "id": "siemens-802dsl-lathe-cycle-proving-review",
+  "title": "Siemens Manual Machine Plus lathe: inspect the selected first-part operation",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "usage_task_id": "lathe.process",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated partial subtask: Operation-specific parameter review before first-part proving; excludes programming new geometry, tool changes and the separate RPM/feed-mode slices. No complete parent procedure or interface score is claimed.",
+  "assumption_status": "Hypothetical source-supported route under explicit context; probability, subtask fraction and state attention are analyst sensitivity parameters. Not observed use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.3,
+  "subtask_partition_assumption": "Operation-specific parameter review before first-part proving; excludes programming new geometry, tool changes and the separate RPM/feed-mode slices. This attention reservation excludes the conceptual subtask slices named in the other models of this same phase/action; configurations are alternatives, not extra slices. Distinct action episodes/phases are separate denominators. Shared screen encounters remain uncoalesced.",
+  "allocation_rule": "Parent panel attention = existing action occurrences × existing active minutes × existing panel fraction. Allocate parent panel attention × route_execution_probability × subtask_panel_budget_share, then distribute by state shares; remainder unresolved. Encounters = existing owner occurrences × route probability × explicit entry count; attention fractions never multiply encounter counts. Never add configuration alternatives or profile scenarios.",
+  "limits": [
+    "All numerical route probabilities and attention fractions are illustrative analyst assumptions, not measurements or prevalence. Preserve existing owner-action occurrence, active-duration and panel-fraction inputs; add no event count or time estimate.",
+    "Encounter entries remain uncoalesced across routes. Re-entered states count again; shared boundaries/visits are unresolved. Alternative configurations represent mutually exclusive operation variants and never sum.",
+    "Source is a manual-derived screen graph, not machine observation. No real machine actuation occurs. Endpoint screen arrival never establishes physical success, saved values, completed production or a complete screen/interface score.",
+    "No inferred navigation edge or undocumented save/return is included. Missing source depth and parent-action attention remain unresolved.",
+    "All 17 configurations are alternative machining operations/types, not 17 operations per job. The parent action must actually contain this operation-review subtask for the selected variant; no frequency of a particular operation is sourced."
+  ],
+  "configurations": [
+    {
+      "id": "taper-first-part",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving specifically uses taper turning; inspect its angle/direction parameters only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t20"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.1,
+        "taper": 0.9
+      },
+      "rationale": "t20: main_abs → taper (Machining mode softkey (until \"Taper turning\" is displayed)); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.48 / printed p.48.  State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "radius-A",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Radius turning is already selected; choose only this recorded radius type for the first-part geometry.",
+      "start_state": "radius",
+      "edge_ids": [
+        "t22"
+      ],
+      "time_shares_by_state": {
+        "radius": 0.1,
+        "radius_a": 0.9
+      },
+      "rationale": "t22: radius → radius_a (SELECT toggle key (radius type)); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.50 / printed p.50. Do not use t21: the taper-to-radius mode sequence is inferred. No cut or return is asserted. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "radius-B",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Radius turning is already selected; choose only this recorded radius type for the first-part geometry.",
+      "start_state": "radius",
+      "edge_ids": [
+        "t22",
+        "t23"
+      ],
+      "time_shares_by_state": {
+        "radius": 0.05,
+        "radius_a": 0.05,
+        "radius_b": 0.9
+      },
+      "rationale": "t22: radius → radius_a (SELECT toggle key (radius type)); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.50 / printed p.50 | t23: radius_a → radius_b (SELECT toggle key (radius type)); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.50 / printed p.50. Do not use t21: the taper-to-radius mode sequence is inferred. No cut or return is asserted. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "radius-C",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Radius turning is already selected; choose only this recorded radius type for the first-part geometry.",
+      "start_state": "radius",
+      "edge_ids": [
+        "t22",
+        "t23",
+        "t24"
+      ],
+      "time_shares_by_state": {
+        "radius": 0.03333333333333333,
+        "radius_a": 0.03333333333333333,
+        "radius_b": 0.03333333333333333,
+        "radius_c": 0.9
+      },
+      "rationale": "t22: radius → radius_a (SELECT toggle key (radius type)); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.50 / printed p.50 | t23: radius_a → radius_b (SELECT toggle key (radius type)); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.50 / printed p.50 | t24: radius_b → radius_c (SELECT toggle key (radius type)); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.50 / printed p.50. Do not use t21: the taper-to-radius mode sequence is inferred. No cut or return is asserted. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "center-drilling",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses this exact machining operation; parameter inspection only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t26",
+        "t27"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "drill_ov": 0.05,
+        "drill_center": 0.9
+      },
+      "rationale": "t26: main_abs → drill_ov (Drilling softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.60 / printed p.60 | t27: drill_ov → drill_center (Center drilling softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.61 / printed p.61. Choose documented operation variant only; no additional Inside/Outside/direction variants, floating-tap hardware or gear actuation are inferred. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "tapping-gear",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses this exact machining operation; parameter inspection only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t26",
+        "t28",
+        "t29"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.03333333333333333,
+        "drill_ov": 0.03333333333333333,
+        "tapping": 0.03333333333333333,
+        "gear_stage": 0.9
+      },
+      "rationale": "t26: main_abs → drill_ov (Drilling softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.60 / printed p.60 | t28: drill_ov → tapping (Tapping softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.64 / printed p.64 | t29: tapping → gear_stage (SELECT toggle key on gear stage field); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.59 / printed p.59. Choose documented operation variant only; no additional Inside/Outside/direction variants, floating-tap hardware or gear actuation are inferred. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "outer-groove",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses this exact machining operation; parameter inspection only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t35",
+        "t36"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "groove_ov": 0.05,
+        "groove": 0.9
+      },
+      "rationale": "t35: main_abs → groove_ov (Groove softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.65 / printed p.65 | t36: groove_ov → groove (Grooving cycle softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.65 / printed p.65. Choose documented operation variant only; no additional Inside/Outside/direction variants, floating-tap hardware or gear actuation are inferred. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "extended-outer-groove",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses this exact machining operation; parameter inspection only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t35",
+        "t37"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "groove_ov": 0.05,
+        "groove_ext": 0.9
+      },
+      "rationale": "t35: main_abs → groove_ov (Groove softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.65 / printed p.65 | t37: groove_ov → groove_ext (Extended groove softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.72 / printed p.72. Choose documented operation variant only; no additional Inside/Outside/direction variants, floating-tap hardware or gear actuation are inferred. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "face-groove",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses this exact machining operation; parameter inspection only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t35",
+        "t37",
+        "t38"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.03333333333333333,
+        "groove_ov": 0.03333333333333333,
+        "groove_ext": 0.03333333333333333,
+        "groove_face": 0.9
+      },
+      "rationale": "t35: main_abs → groove_ov (Groove softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.65 / printed p.65 | t37: groove_ov → groove_ext (Extended groove softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.72 / printed p.72 | t38: groove_ext → groove_face (Groove position toggle (Face groove)); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.73 / printed p.73. Choose documented operation variant only; no additional Inside/Outside/direction variants, floating-tap hardware or gear actuation are inferred. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "external-thread",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses this exact machining operation; parameter inspection only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t40"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.1,
+        "thread": 0.9
+      },
+      "rationale": "t40: main_abs → thread (Thread softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.77 / printed p.77. Choose documented operation variant only; no additional Inside/Outside/direction variants, floating-tap hardware or gear actuation are inferred. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "rough-a",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses roughing cycle A in the recorded Outside-right variant; inspect parameters only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t44"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "turning_ov": 0.05,
+        "rough_a": 0.9
+      },
+      "rationale": "t43: main_abs → turning_ov (Turning softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.85 / printed p.85 | t44: turning_ov → rough_a (Roughing cycle A softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.85 / printed p.85.  State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "rough-b",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses roughing cycle B in the recorded Outside-right variant; inspect parameters only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t45"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "turning_ov": 0.05,
+        "rough_b": 0.9
+      },
+      "rationale": "t43: main_abs → turning_ov (Turning softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.85 / printed p.85 | t45: turning_ov → rough_b (Roughing cycle B softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.88 / printed p.88.  State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "rough-c",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses roughing cycle C in the recorded Outside-right variant; inspect parameters only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t46"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "turning_ov": 0.05,
+        "rough_c": 0.9
+      },
+      "rationale": "t43: main_abs → turning_ov (Turning softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.85 / printed p.85 | t46: turning_ov → rough_c (Roughing cycle C softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.91 / printed p.91.  State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "rough-d",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses roughing cycle D in the recorded Outside-right variant; inspect parameters only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t47"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "turning_ov": 0.05,
+        "rough_d": 0.9
+      },
+      "rationale": "t43: main_abs → turning_ov (Turning softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.85 / printed p.85 | t47: turning_ov → rough_d (Roughing cycle D softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.94 / printed p.94.  State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "rough-e",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses roughing cycle E in the recorded Outside-right variant; inspect parameters only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t48"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "turning_ov": 0.05,
+        "rough_e": 0.9
+      },
+      "rationale": "t43: main_abs → turning_ov (Turning softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.85 / printed p.85 | t48: turning_ov → rough_e (Roughing cycle E softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.97 / printed p.97.  State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "rough-f",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses roughing cycle F in the recorded Outside-right variant; inspect parameters only.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t49"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "turning_ov": 0.05,
+        "rough_f": 0.9
+      },
+      "rationale": "t43: main_abs → turning_ov (Turning softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.85 / printed p.85 | t49: turning_ov → rough_f (Roughing cycle F softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.99 / printed p.99.  State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "free-contour-window",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. First-part proving uses an existing free contour and its machining window, Outside-right variant.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t50",
+        "t52"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.03333333333333333,
+        "turning_ov": 0.03333333333333333,
+        "free_contour": 0.03333333333333333,
+        "contour_window": 0.9
+      },
+      "rationale": "t43: main_abs → turning_ov (Turning softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.85 / printed p.85 | t50: turning_ov → free_contour (Free contour softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.101 / printed p.101 | t52: free_contour → contour_window (Machined contour softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.103 / printed p.103. No contour creation, generated NC code or executed cut is claimed. State weights emphasize endpoint inspection; they are not measured dwell."
+    }
+  ]
+}

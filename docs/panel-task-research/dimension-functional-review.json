@@ -1,0 +1,151 @@
+{
+  "interface_id": "fdm-stratasys-dimension-bst-sst-1200-2006",
+  "scope": "Read-only source proposal for the four uncertain taxonomy-review records; parent agent integrates classifications.",
+  "manual": {
+    "title": "Stratasys Dimension BST 1200 / SST 1200 User Guide",
+    "version": "April 2006; 68 pages; PDF metadata indicates creation 2006-02-22",
+    "local_path": "docs/research/panel-research/sources/fdm-stratasys-dimension-bst-sst-1200-2006/dimension_bst_sst_1200_user_guide.pdf",
+    "sha256": "71b4161692439970fff5f34a872133f2f18c3b61092d37ba6bcb1c18988ec24f",
+    "source_note": "Stratasys-authored manual retained from a George Fox University makerhub mirror; no network retrieval in this investigation. Cited PDF page numbers equal printed page numbers per local source metadata."
+  },
+  "states": [
+    {
+      "screen_id": "test_parts",
+      "current_type": {
+        "category_id": "jobs",
+        "type_id": "job-control"
+      },
+      "proposal": {
+        "verdict": "retain",
+        "category_id": "jobs",
+        "type_id": "job-control"
+      },
+      "function": "Selects a factory-preloaded sample part and automatically starts building it. The manual recommends this to familiarize the operator with the printer before building their own file; it does not document fault isolation or diagnostic results.",
+      "labels_and_controls": [
+        "Maintenance",
+        "Test Parts",
+        "select one of the available sample parts"
+      ],
+      "evidence": [
+        "PDF p.37 (printed Operation 37): 'To familiarize yourself with the system'; press Maintenance, press Test Parts, select an available sample part; Dimension automatically starts building it."
+      ],
+      "image": {
+        "path": "docs/research/panel-research/assets/fdm-stratasys-dimension-bst-sst-1200-2006/recon-test_parts.svg",
+        "sha256": "092bd1282d54682a43c849000ea7aea5e779158499431127a2bc5a49105826b1",
+        "status": "evidence-based reconstruction; no guide photograph of this screen"
+      },
+      "limitations": "The retained pages do not name the available sample parts or show their selection screen. 'Test' here is not evidence of a diagnostic screen: the documented action is a sample build for familiarization."
+    },
+    {
+      "screen_id": "setup_maint",
+      "current_type": {
+        "category_id": "configuration",
+        "type_id": "display"
+      },
+      "proposal": {
+        "verdict": "correct",
+        "category_id": "process",
+        "type_id": "lighting-output"
+      },
+      "function": "Sets the chamber light to remain on continuously until system power-off. This is physical chamber illumination control, not LCD/interface appearance or a general maintenance hub.",
+      "labels_and_controls": [
+        "Setup Maintenance",
+        "Lights Always",
+        "Next"
+      ],
+      "evidence": [
+        "PDF p.39 (printed p.39): from Idle or Ready to Build, press Maintenance, then Next until Setup Maintenance; press Lights Always; light remains ON until system is powered OFF."
+      ],
+      "image": {
+        "path": "docs/research/panel-research/assets/fdm-stratasys-dimension-bst-sst-1200-2006/recon-setup_maint.svg",
+        "sha256": "b98a22d810582fff2cee057ff56362ecc2d7ecab1737abf026f9a55019e1f05a",
+        "status": "evidence-based reconstruction; no guide photograph of this screen"
+      },
+      "limitations": "The manual documents persistent ON behavior but does not specify the screen's full option cycle or the physical key position."
+    },
+    {
+      "screen_id": "head_maint",
+      "current_type": {
+        "category_id": "maintenance",
+        "type_id": "maintenance-hub"
+      },
+      "proposal": {
+        "verdict": "correct",
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "function": "Tests the model-material extrusion path to diagnose loss of extrusion: after the head reaches operating temperature, command forward feed, observe the right/model tip for purge, then stop. Steady flow indicates the model tip is not experiencing loss of extrusion.",
+      "labels_and_controls": [
+        "Model Drive Motor",
+        "Stopped",
+        "Forward",
+        "Stop",
+        "Select Drive",
+        "Done"
+      ],
+      "evidence": [
+        "PDF pp.61-62 (printed Troubleshooting 61-62), section 'Diagnosing Loss of Extrusion': explicitly directs entry to Head Maintenance to determine whether there is a model-material extrusion problem; press Forward after the head is at operating temperature, observe the model/right tip for extrusion, press Stop; steady flow indicates no loss at that tip."
+      ],
+      "image": {
+        "path": "docs/research/panel-research/assets/fdm-stratasys-dimension-bst-sst-1200-2006/recon-head_maint.svg",
+        "sha256": "e5a494e286d6e5a487a83972f6c1f37a09cd8c21068b1a3450e7cd7376bf4c46",
+        "status": "evidence-based reconstruction; no guide photograph of this screen"
+      },
+      "limitations": "The functional classification is strongly established by the manual's explicit diagnosis section. Reconstruction supplies the screen labels; button positions and their display-to-key mapping are not documented."
+    },
+    {
+      "screen_id": "head_support",
+      "current_type": {
+        "category_id": "maintenance",
+        "type_id": "maintenance-hub"
+      },
+      "proposal": {
+        "verdict": "correct",
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "function": "Tests the support-material extrusion path in the same loss-of-extrusion diagnosis: select the support drive, command forward feed, observe the left/support tip for purge, then stop. Steady flow indicates the support tip is not experiencing loss of extrusion.",
+      "labels_and_controls": [
+        "Support Drive Motor",
+        "Stopped",
+        "Forward",
+        "Stop",
+        "Done"
+      ],
+      "evidence": [
+        "PDF p.62 (printed p.62): after choosing Select Drive, display reads Support Drive Motor / Stopped; press Forward and watch the support/left tip for extrusion, press Stop; steady flow indicates no loss at that tip; Done returns to Maintenance, followed by the Is Material Loaded? prompt."
+      ],
+      "image": {
+        "path": "docs/research/panel-research/assets/fdm-stratasys-dimension-bst-sst-1200-2006/recon-head_support.svg",
+        "sha256": "e23a9803abc0da2b894ad74837a33991f1c42f4c00532db149ea914b8c623e53",
+        "status": "evidence-based reconstruction; no guide photograph of this screen"
+      },
+      "limitations": "The manual establishes the support-tip test and diagnosis purpose. Reconstruction supplies the screen labels; button positions and mapping are not documented."
+    }
+  ],
+  "taxonomy_basis": "The local jobs/job-control definition includes preparing and starting jobs, supporting retain for the automatically started familiarization build. The process/lighting-output definition covers direct physical illumination control, supporting correction of Setup Maintenance. The support/diagnostics definition covers inspection/testing of hardware, supporting both explicit extrusion-fault tests. These are definitions in docs/panel-task-research/catalog.json; this proposal uses only the 2006 retained manual and its explicitly marked reconstructions for machine behavior.",
+  "open_uncertainties": [
+    "The Test Parts screen's individual sample names and exact selection affordances are not evidenced in the retained manual pages or reconstruction.",
+    "All four screens use reconstructions rather than guide screenshots; exact LCD row placement and mapping of soft-key labels to physical buttons remain undocumented.",
+    "No controller firmware variant or physical unit was inspected; conclusions apply to the April 2006 guide's documented behavior, not every BST/SST revision."
+  ],
+  "investigation_limits": "No network, hardware, runtime, code-behavior, or product changes were used. Source files were read locally; only this proposal file was written.",
+  "parent_source_readback": {
+    "status": "source claims checked; integration pending",
+    "checked": "2026-10-19",
+    "limits": "Source-only functional classification; no firmware execution or rendered acceptance. Numerical demand must remain unchanged during integration."
+  },
+  "integration": {
+    "status": "qualified",
+    "generation_verification_stages": 14,
+    "python_tests": 135,
+    "bun_tests": 20,
+    "bun_assertions": 183,
+    "existing_numerical_sections_preserved_exactly": 9,
+    "authored_input_hashes_preserved": 6,
+    "corpus_records": 2101,
+    "interfaces": 83,
+    "remaining_functional_uncertainties": 104,
+    "runtime_and_rendered_acceptance": "unverified"
+  }
+}

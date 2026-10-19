@@ -1,0 +1,117 @@
+{
+  "id": "canonical-setup-fdm-bambu-x1c-touch-software-update",
+  "title": "Separate optional commissioning ledger: software-update — Bambu Lab X1 series (X1 Carbon) touchscreen",
+  "interface_id": "fdm-bambu-x1c-touch",
+  "source_file": "docs/research/panel-research/data/fdm-bambu-x1c-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "software-update",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access legacy offline package list.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "Chosen execution variant only: LEGACY first-generation X1 interface, firmware01.08.02.00 through01.08.x, sourceS7 Steps6–7. Explicit legacy Firmware Version start and correct microSD-root package. The corpus also records modern01.09.00.01 imagery; that identity does not apply to this route and no modern-to-legacy transition is inferred. Conditional installation and explicit start arrival only; no update completion or installation is modeled.",
+      "start_state": "legacy.firmware-version",
+      "edge_ids": [
+        "t061"
+      ],
+      "time_shares_by_state": {
+        "legacy.firmware-version": 0.5,
+        "legacy.update-offline": 0.5
+      },
+      "rationale": {
+        "purpose": "Access legacy offline package list.",
+        "source_edges": [
+          {
+            "id": "t061",
+            "from": "legacy.firmware-version",
+            "to": "legacy.update-offline",
+            "action": "Tap \"Update Offline\"",
+            "input": "touch",
+            "type": "deeper",
+            "conditions": "DOCUMENTED (S7 Step 6): legacy UI only.",
+            "evidence": [
+              {
+                "source": "S7",
+                "locator": "§Step 6",
+                "quote": "tap \"Update Offline\" in the lower-right corner"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "legacy.update-offline",
+          "title": "LEGACY Update Offline (firmware list)",
+          "depth": 3,
+          "kind": "menu",
+          "labels": [
+            "Update Offline",
+            "Firmware Founded in Storage",
+            "01.08.02.00"
+          ],
+          "features": [
+            "Lists firmware packages found on the microSD card root; select a version to start the update"
+          ],
+          "conditions": "LEGACY 1st-gen UI (firmware <=01.08.x, sidebar home/controls/folder/settings/HMS). NOT the 2nd-gen UI of 01.09.00.01; no documented route connects it to this graph. ",
+          "image": {
+            "src": "assets/fdm-bambu-x1c-touch/s7_update-offline-list.jpg",
+            "type": "screenshot",
+            "alt": "Legacy X1 Update Offline package list",
+            "source": "S7",
+            "locator": "§Step 7, figure update-from-sd-card-x1_en_(2).jpg",
+            "note": "1st-gen UI."
+          },
+          "evidence": [
+            {
+              "source": "S7",
+              "locator": "§Step 7",
+              "quote": "Select the firmware version and start the update process."
+            }
+          ]
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "software-update",
+    "machine_id": "fdm",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "operator-approved supported release/update event; elapsed transfer/reboot excluded",
+    "owner_rationale": "Update supported firmware/software: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

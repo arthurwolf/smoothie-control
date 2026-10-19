@@ -1,0 +1,104 @@
+{
+  "verdict": "pass_with_documentation_clarification",
+  "scope": "Independent mathematical and full-record data review of analytical shared-encounter envelopes; no empirical deduplication or task-semantic recoding. Read-only project review; only this scratch artifact written.",
+  "reviewed_files_sha256": {
+    "encounter_bounds.py": "8de0c14ab4d9fc43791e0d1a54cedf65d22855a556ed9a1218a385a324badaaa",
+    "encounter-bounds.json": "9f5afaf6abf850ae23bd008162d405ea708ee476b1d98610cd57bfcfe432bb80",
+    "screen-allocation-pilot.json": "08221b6ecbc1035b17f85c6a27ce9abf7eff9ba7a3e0d28635a7c8a346e5613d"
+  },
+  "counts": {
+    "models": 311,
+    "configurations": 465,
+    "model_scenario_configuration_results": 1395,
+    "input_state_result_rows": 4086,
+    "output_state_owner_records": 3051,
+    "parent_action_groups": 576,
+    "multiple_model_parent_groups": 213,
+    "unique_interfaces": 18,
+    "parent_budget_definitions": 192,
+    "repeated_state_configuration_pairs": 67,
+    "absent_state_alternative_pairs": 8343,
+    "missing_model_ids": 0,
+    "duplicate_model_ids": 0,
+    "numerical_or_identity_failures": 0,
+    "complete_screen_scores": 0
+  },
+  "maximum_allocated_owner_attention_fraction": 0.7999999999999999,
+  "checks": [
+    {
+      "subject": "Alternatives and missing states",
+      "verdict": "pass",
+      "evidence": "Independently recomputed each contributor as min lower/max upper over alternatives; missing state contributes [0,0]. All 3,051 output records and contributor envelopes match exactly. Example smoothieware-temperature/temp_list alternatives [0,0] and [0.75,36] produce [0,36], not their sum."
+    },
+    {
+      "subject": "Repeated entries",
+      "verdict": "pass",
+      "evidence": "Recounted every expanded route state_sequence and compared encounters_per_route, then reconstructed all input encounter ranges from usage occurrences × probability × repeated-entry count. 67 configuration/state pairs repeat. Example one-temperature-controller/watch enters twice: [0.5,24] owner occurrences × .5 × 2 = [0.5,24] encounters."
+    },
+    {
+      "subject": "Unknown overlap bound",
+      "verdict": "pass_as_conservative_outer_envelope",
+      "evidence": "For each realization, union encounter count >= every model count and <= their sum; taking expectations preserves inequalities. Max of contributor expectation lower bounds and sum of expectation upper bounds therefore safely enclose unknown overlap. The lower endpoint is not necessarily sharp or attainable."
+    },
+    {
+      "subject": "Task/profile identities and isolation",
+      "verdict": "pass",
+      "evidence": "Matched all 1,395 results to existing usage action_instance_id, machine, phase, scenario and task; verified unique result owner/config identity, unique model IDs, exact group identities and state sets. Groups retain exact interface/machine/phase/owner. No cross-parent aggregate or full score generated."
+    },
+    {
+      "subject": "Attention partition",
+      "verdict": "pass_conditional_on_declared_disjoint_subtask_assumptions",
+      "evidence": "Every model has a nonempty partition declaration. Independently reconstructed parent panel minutes, route allocation and state minutes from usage inputs and state shares. All 192 parent fraction/model lists and unresolved complements match pilot budget records, maximum fraction .8. Every state upper bound <= same-owner panel high; sums are justified only by the declared disjoint attention assumptions, not empirical proof of disjointness."
+    },
+    {
+      "subject": "Nonjoint extrema and full-score limits",
+      "verdict": "pass",
+      "evidence": "Generated method explicitly forbids adding per-state maxima or different parent actions into interface totals. Every input/output state score is null, complete_screen_scores = 0. Per-state alternative extrema can arise from different configurations."
+    },
+    {
+      "subject": "Artifact freshness",
+      "verdict": "pass",
+      "evidence": "Generated encounter-bounds input_sha256 matches the current pilot bytes; independently reconstructed generated numerical records match all outputs."
+    }
+  ],
+  "defects": [
+    {
+      "severity": "low",
+      "kind": "wording_can_imply_attainable_extrema",
+      "location": "docs/panel-task-research/encounter_bounds.py:84 (also envelope docstring at line 14)",
+      "finding": "The phrase complete sharing gives a lower bound equal to the largest route contribution can suggest that complete sharing attains the max-of-expectations endpoint. The bound is valid but may be loose even for one state and fixed configurations.",
+      "counterexample": {
+        "owner_occurrences": 1,
+        "route_A": {
+          "probability": 1,
+          "entries": 2,
+          "expected_encounters": 2
+        },
+        "route_B": {
+          "probability": 0.5,
+          "entries": 6,
+          "expected_encounters": 3
+        },
+        "reported_outer_envelope": [
+          3,
+          5
+        ],
+        "smallest_attainable_expected_union": 4,
+        "reason": "When B occurs, at least 6 entries; otherwise A still contributes 2. Even maximal allowed sharing yields .5×6 + .5×2 = 4, exceeding max(2,3)=3."
+      },
+      "proposed_correction": "Describe max(lower expectations) and sum(upper expectations) as conservative outer bounds whose endpoints need not be attainable; add this to method limitations. Do not change the safe envelope calculation."
+    }
+  ],
+  "model_id_fallback": {
+    "initial_observation": "An initial read used model.get(id, smoothieware-temperature), which would silently mislabel an unknown model as the temperature model.",
+    "current_status": "resolved_concurrently_in_project_source",
+    "evidence": "Current source uses model[id] for both contributor and model lists; all 311 current model IDs exist and are unique. No current fallback collision or mislabeled generated contributor found."
+  },
+  "remaining_limits": [
+    "The review validates numerical envelopes and ownership against supplied records, not empirical route choice, physical operation or the semantic truth of every task partition.",
+    "No claim that disjoint attention declarations establish measured disjointness.",
+    "Different source routes may impose ordering or activation constraints that tighten bounds; this intentionally conservative envelope does not solve those couplings.",
+    "No route frequency, timing, cross-parent total or complete importance score was introduced."
+  ],
+  "parent_disposition": "Accepted independent numerical/mathematical review of the explicitly hashed 311-model baseline. Changed complete-sharing wording to conservative bounds that need not be attainable; strict model identity and equal-parent-budget assertions retained. Later expanded route sets require fresh generator verification; this review is not evidence for later task semantics or rendered acceptance."
+}

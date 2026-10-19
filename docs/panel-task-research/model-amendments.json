@@ -544,5 +544,1643 @@
       0.3
     ],
     "reason": "Safety familiarization includes reading manuals and physical checks; no observation establishes panel share."
+  },
+  {
+    "scope": "supplemental commissioning episode assumptions",
+    "task_ids": [
+      "language",
+      "network-address",
+      "remote-access",
+      "display-input",
+      "theme-footer",
+      "machine-limits",
+      "toolhead-profile",
+      "material-profile",
+      "sensors",
+      "saved-config",
+      "software-update"
+    ],
+    "previous_behavior": "Proxy generator silently substituted [1,1] when a setup profile omitted commissioning counts.",
+    "commissioning_episode_count": [
+      0,
+      1
+    ],
+    "monthly_frequency": "Preserved unchanged, separate recurring configuration-change model.",
+    "reason": "Make optional initial configuration explicit; no conversion between monthly cadence and commissioning episodes. Analyst assumptions, not measured behavior or recommended update schedules."
+  },
+  {
+    "id": "canonical-phase-and-mapping-reconciliation-2026-10-18",
+    "scope": "Canonical phase applicability and composite task-purpose reconciliation",
+    "date": "2026-10-18",
+    "reason": "Resolve seven canonical/supplemental phase mismatches and remove unsupported equivalences between safety review and actual hazard response, and between configuration/history stewardship and production reporting. No task routes or numeric workload assumptions created.",
+    "changes": [
+      {
+        "task_id": "resin-z-zero",
+        "action": "move supplemental owner phase",
+        "reason": "Recurring platform/Z-zero calibration belongs to maintenance, matching the existing calibration task and composite maintenance context. Initial commissioning remains separate; monthly frequency is not an episode count."
+      },
+      {
+        "task_id": "fdm-level",
+        "action": "move supplemental owner phase",
+        "reason": "Recurring mesh/first-layer calibration belongs to maintenance, matching the existing canonical calibration scope and composite maintenance context. Preserve separate commissioning semantics; no monthly-to-episode conversion."
+      },
+      {
+        "task_id": "downtime-reason",
+        "action": "move supplemental owner phase",
+        "reason": "Recording a non-operating reason is an operational record, including preparation, absence, standby, maintenance or other causes; it does not mean the operator is performing maintenance."
+      },
+      {
+        "task_id": "handover",
+        "action": "move supplemental owner phase",
+        "reason": "The task hands over readiness and outstanding work at a job/shift boundary; this is day-to-day stewardship rather than a maintenance procedure."
+      },
+      {
+        "task_id": "emergency",
+        "action": "broaden canonical task applicability",
+        "reason": "An actual imminent hazard can arise during setup, operation, debugging or maintenance. All four phases describe applicability; retain one existing rare-response monthly envelope and zero panel fraction, never four copied occurrence budgets. Reviewing a stopping procedure is a different task."
+      },
+      {
+        "task_id": "access-control",
+        "action": "broaden canonical task applicability",
+        "reason": "Operator/service permission management includes initial commissioning and subsequent service/configuration stewardship. Maintenance applicability retains the existing monthly envelope; it does not convert recurring cadence to initial commissioning."
+      },
+      {
+        "task_id": "production-reports",
+        "action": "broaden canonical task applicability",
+        "reason": "Utilization, downtime and job reports can be reviewed during operation or periodic maintenance stewardship. Report review is distinct from saving a configuration baseline, counters or error history; phase breadth does not add occurrence budgets."
+      }
+    ],
+    "mapping_changes": [
+      {
+        "suffix": ".safety",
+        "removed_canonical_task_id": "emergency",
+        "rows": 14,
+        "reason": "Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope."
+      },
+      {
+        "suffix": ".backup",
+        "removed_canonical_task_id": "production-reports",
+        "rows": 14,
+        "reason": "The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate."
+      }
+    ],
+    "before": {
+      "tasks": [
+        {
+          "id": "emergency",
+          "category_id": "operation",
+          "title": "Respond to imminent hazard using machine emergency procedure",
+          "description": "Respond to imminent hazard using machine emergency procedure. Task unit ends when: Hazard response initiated; UI interaction is not substitute for physical safety.",
+          "machine_types": [
+            "fdm",
+            "resin",
+            "laser",
+            "mill",
+            "lathe",
+            "pnp",
+            "plasma",
+            "plotter",
+            "other-cnc"
+          ],
+          "phases": [
+            "debugging"
+          ],
+          "interaction_mode": "physical",
+          "prerequisites": [
+            "Use machine-specific manual and authorized procedure; establish safe machine state before intervention."
+          ],
+          "outcomes": [
+            "Hazard response initiated; UI interaction is not substitute for physical safety"
+          ],
+          "screen_type_hints": [
+            "emergency",
+            "stop"
+          ],
+          "basis": "inference",
+          "safety_critical": true,
+          "frequency_basis": "No observed frequency or duration claim; estimates must be modeled separately.",
+          "evidence_scope": "Analytical task hypothesis. Related screen leads are discovery candidates, not primary-source proof of this task.",
+          "related_screen_leads": [
+            {
+              "interface_id": "desktop-linuxcnc-axis",
+              "screen_id": "machine",
+              "source_id": "S1",
+              "locator": "§2.1.2 Machine Menu",
+              "url": "https://linuxcnc.org/docs/html/gui/axis.html",
+              "local": "sources/desktop-linuxcnc-axis/axis.html",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "Docs page footer: Last updated 2026-10-11 09:59:50 UTC"
+            },
+            {
+              "interface_id": "lathe-siemens-shopturn-840dsl-828d-2012",
+              "screen_id": "machine-auto",
+              "source_id": "S1",
+              "locator": "p.40-47 §1.4.1-1.4.5",
+              "url": "https://www.m3.tuc.gr/EQUIPMENT/CTX310/840D%20OPERATING%20MANUAL.pdf",
+              "local": "sources/lathe-siemens-shopturn-840dsl-828d-2012/sinumerik-840dsl-828d-turning-om-012012.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "02/2012"
+            },
+            {
+              "interface_id": "cnc-mitsubishi-meldas-m64",
+              "screen_id": "backup_screen",
+              "source_id": "S1",
+              "locator": "PDF p.168 / printed I-149",
+              "url": "https://archive.org/download/manuallib-id-81464/81464.pdf",
+              "local": "sources/cnc-mitsubishi-meldas-m64/MELDAS-M60-60S-operation-BNP-B2342B-CHI-S.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "BNP-B2342B(CHI-S), 490 PDF pages"
+            },
+            {
+              "interface_id": "fdm-klipperscreen-touch",
+              "screen_id": "settings",
+              "source_id": "S74",
+              "locator": "panels__settings.py:9",
+              "url": "https://raw.githubusercontent.com/KlipperScreen/KlipperScreen/f2eb6919c0fcbcd4bab91ba59a5708415963d2ac/panels/settings.py",
+              "local": "sources/fdm-klipperscreen-touch/panels__settings.py",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "commit f2eb6919c0fc (2026-10-02)"
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "id": "access-control",
+          "category_id": "administration",
+          "title": "Manage operator/service access where supported",
+          "description": "Manage operator/service access where supported. Task unit ends when: Authorized operations assigned appropriately.",
+          "machine_types": [
+            "fdm",
+            "resin",
+            "laser",
+            "mill",
+            "lathe",
+            "pnp",
+            "plasma",
+            "plotter",
+            "other-cnc"
+          ],
+          "phases": [
+            "setup"
+          ],
+          "interaction_mode": "screen",
+          "prerequisites": [
+            "Machine and job state permit the requested operation."
+          ],
+          "outcomes": [
+            "Authorized operations assigned appropriately"
+          ],
+          "screen_type_hints": [
+            "password",
+            "lock"
+          ],
+          "basis": "inference",
+          "safety_critical": false,
+          "frequency_basis": "No observed frequency or duration claim; estimates must be modeled separately.",
+          "evidence_scope": "Analytical task hypothesis. Related screen leads are discovery candidates, not primary-source proof of this task.",
+          "related_screen_leads": [
+            {
+              "interface_id": "cnc-masso-g3-touch",
+              "screen_id": "set-user",
+              "source_id": "S10",
+              "locator": "\"Location\": F1-Setup > User Account",
+              "url": "https://docs.masso.com.au/masso-settings/user-account-settings",
+              "local": "sources/cnc-masso-g3-touch/masso-settings_user-account-settings.html",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "docs.masso.com.au retrieved 2026-10-13"
+            },
+            {
+              "interface_id": "laser-ruida-rdc6445g-panel",
+              "screen_id": "keyboard-lock",
+              "source_id": "S2",
+              "locator": "PDF p.54 / printed p.47 §8.7.2",
+              "url": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf",
+              "local": "sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "vendor listing V1.6 (inferred mapping); firmware strings RDC-V15.01.00 / HMI-V10.00.00 in figures"
+            },
+            {
+              "interface_id": "fdm-klipperscreen-touch",
+              "screen_id": "lock",
+              "source_id": "S46",
+              "locator": "ks_includes__widgets__lockscreen.py:41",
+              "url": "https://raw.githubusercontent.com/KlipperScreen/KlipperScreen/f2eb6919c0fcbcd4bab91ba59a5708415963d2ac/ks_includes/widgets/lockscreen.py",
+              "local": "sources/fdm-klipperscreen-touch/ks_includes__widgets__lockscreen.py",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "commit f2eb6919c0fc (2026-10-02)"
+            },
+            {
+              "interface_id": "cnc-heidenhain-tnc640",
+              "screen_id": "pgm-run-full",
+              "source_id": "S1",
+              "locator": "PDF p.71 = printed p.71 §3.3",
+              "url": "https://content.heidenhain.de/doku/tnc_guide/pdf_files/TNC640/34059x-09/bhb/892903-27.pdf",
+              "local": "sources/cnc-heidenhain-tnc640/tnc640-892903-27.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "10/2018 (ID 892903-27), 604 PDF pages"
+            }
+          ],
+          "evidence": []
+        },
+        {
+          "id": "production-reports",
+          "category_id": "administration",
+          "title": "Review utilization, downtime and job reports",
+          "description": "Review utilization, downtime and job reports. Task unit ends when: Production performance interpreted with context.",
+          "machine_types": [
+            "mill",
+            "lathe",
+            "plasma",
+            "fdm"
+          ],
+          "phases": [
+            "day-to-day"
+          ],
+          "interaction_mode": "screen",
+          "prerequisites": [
+            "Machine and job state permit the requested operation."
+          ],
+          "outcomes": [
+            "Production performance interpreted with context"
+          ],
+          "screen_type_hints": [
+            "machining",
+            "report",
+            "operation",
+            "report",
+            "statistics"
+          ],
+          "basis": "inference",
+          "safety_critical": false,
+          "frequency_basis": "No observed frequency or duration claim; estimates must be modeled separately.",
+          "evidence_scope": "Analytical task hypothesis. Related screen leads are discovery candidates, not primary-source proof of this task.",
+          "related_screen_leads": [
+            {
+              "interface_id": "cnc-okuma-osp-e100-macman-2003",
+              "screen_id": "main",
+              "source_id": "S1",
+              "locator": "PDF p.12 / printed p.6",
+              "url": "https://archive.org/download/manualzilla-id-71323/71323.pdf",
+              "local": "sources/cnc-okuma-osp-e100-macman-2003/okuma-osp-e100-macman-sc34-008-r6.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "44 PDF pages; SC34-008-R6 March 2003"
+            },
+            {
+              "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+              "screen_id": "cycle_exec",
+              "source_id": "S1",
+              "locator": "PDF p.56 / printed p.56",
+              "url": "https://cache.industry.siemens.com/dl/files/102/28436102/att_41533/v1/802Dsl_BPMMP_0609_en_en-US.pdf",
+              "local": "sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "06/2009, 6FC5398-6CP10-1BA0, valid for 802D sl T/M software 1.4 SP5"
+            },
+            {
+              "interface_id": "cnc-centroid-acorn-pendant",
+              "screen_id": "utility",
+              "source_id": "S1",
+              "locator": "printed p.45 / PDF p.46 §3.7",
+              "url": "https://www.centroidcnc.com/centroid_diy/downloads/operator_manuals/centroid-cnc12-mill-operator-manual.pdf",
+              "local": "sources/cnc-centroid-acorn-pendant/centroid-cnc12-mill-operator-manual.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "CNC12 V.5.42+, PDF created 2026-07-06, 505 pages; printed page = PDF page - 1"
+            },
+            {
+              "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+              "screen_id": "meas-log-settings",
+              "source_id": "S1",
+              "locator": "PDF p.20 = printed p.20 §2.4",
+              "url": "https://static.dc.siemens.com/cnc4you/CNC-Downloads/sinumerik-operate-userguide-2015-10-bw-en.pdf",
+              "local": "sources/cnc-siemens-sinumerik-one-or-840d-sl/sinumerik-operate-2015-10.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "10/2015 (file name userguide-2015-10-bw-en), 180 PDF pages"
+            }
+          ],
+          "evidence": []
+        }
+      ],
+      "supplemental_models": [
+        {
+          "task_id": "resin-z-zero",
+          "machine_ids": [
+            "resin"
+          ],
+          "phase": "day-to-day",
+          "trigger": "new setup or safe inspection",
+          "profiles": {
+            "occasional": {
+              "frequency": [
+                0.02,
+                1
+              ],
+              "minutes": [
+                5,
+                36.0
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            },
+            "prototype": {
+              "frequency": [
+                0.06,
+                5
+              ],
+              "minutes": [
+                4.0,
+                26.0
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            },
+            "repeat-production": {
+              "frequency": [
+                0.16,
+                20
+              ],
+              "minutes": [
+                3.0,
+                20
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            }
+          },
+          "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+          "rationale": "Level resin platform and establish Z zero: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+          "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+          "aggregation_rule": "Do not sum with an existing composite timeline covering this task; replace/decompose that composite or use this supplemental ledger exclusively for this task."
+        },
+        {
+          "task_id": "fdm-level",
+          "machine_ids": [
+            "fdm"
+          ],
+          "phase": "day-to-day",
+          "trigger": "new setup or safe inspection",
+          "profiles": {
+            "occasional": {
+              "frequency": [
+                0.2,
+                8
+              ],
+              "minutes": [
+                1,
+                18.0
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            },
+            "prototype": {
+              "frequency": [
+                0.6,
+                40
+              ],
+              "minutes": [
+                0.8,
+                13.0
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            },
+            "repeat-production": {
+              "frequency": [
+                1.6,
+                160
+              ],
+              "minutes": [
+                0.6,
+                10
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            }
+          },
+          "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+          "rationale": "Level/mesh build surface and calibrate Z offset: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+          "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+          "aggregation_rule": "Do not sum with an existing composite timeline covering this task; replace/decompose that composite or use this supplemental ledger exclusively for this task."
+        },
+        {
+          "task_id": "downtime-reason",
+          "machine_ids": [
+            "cnc-mill",
+            "cnc-router",
+            "lathe"
+          ],
+          "phase": "maintenance",
+          "trigger": "job/shift/configuration stewardship event",
+          "profiles": {
+            "occasional": {
+              "frequency": [
+                0,
+                4
+              ],
+              "minutes": [
+                0.2,
+                5.4
+              ],
+              "panel_fraction": [
+                0.8,
+                1
+              ]
+            },
+            "prototype": {
+              "frequency": [
+                0,
+                20
+              ],
+              "minutes": [
+                0.16,
+                3.9
+              ],
+              "panel_fraction": [
+                0.8,
+                1
+              ]
+            },
+            "repeat-production": {
+              "frequency": [
+                0,
+                80
+              ],
+              "minutes": [
+                0.12,
+                3
+              ],
+              "panel_fraction": [
+                0.8,
+                1
+              ]
+            }
+          },
+          "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+          "rationale": "Record reason for non-operation: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+          "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+          "aggregation_rule": "Do not sum with an existing composite timeline covering this task; replace/decompose that composite or use this supplemental ledger exclusively for this task."
+        },
+        {
+          "task_id": "handover",
+          "machine_ids": [
+            "cnc-mill",
+            "cnc-router",
+            "embroidery",
+            "fdm",
+            "foam-cutter",
+            "inkjet-plotter",
+            "laser",
+            "lathe",
+            "pen-plotter",
+            "plasma",
+            "pnp",
+            "resin",
+            "vinyl-plotter",
+            "waterjet"
+          ],
+          "phase": "maintenance",
+          "trigger": "job/shift/configuration stewardship event",
+          "profiles": {
+            "occasional": {
+              "frequency": [
+                0,
+                8
+              ],
+              "minutes": [
+                2,
+                27.0
+              ],
+              "panel_fraction": [
+                0,
+                0
+              ]
+            },
+            "prototype": {
+              "frequency": [
+                0,
+                40
+              ],
+              "minutes": [
+                1.6,
+                19.5
+              ],
+              "panel_fraction": [
+                0,
+                0
+              ]
+            },
+            "repeat-production": {
+              "frequency": [
+                0,
+                160
+              ],
+              "minutes": [
+                1.2,
+                15
+              ],
+              "panel_fraction": [
+                0,
+                0
+              ]
+            }
+          },
+          "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+          "rationale": "Hand over machine state and outstanding issues: independently bounded task-unit estimate; applicable only when model supports the feature. Physical/off-machine work contributes no panel attention. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+          "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+          "aggregation_rule": "Do not sum with an existing composite timeline covering this task; replace/decompose that composite or use this supplemental ledger exclusively for this task."
+        }
+      ],
+      "timeline_mappings": [
+        {
+          "usage_task_id": "fdm.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "fdm.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "resin.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "resin.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "laser.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "laser.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "cnc-mill.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "cnc-mill.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "cnc-router.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "cnc-router.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "lathe.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "lathe.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "pnp.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "pnp.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "plasma.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "plasma.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "vinyl-plotter.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "vinyl-plotter.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "waterjet.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "waterjet.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "embroidery.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "embroidery.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "pen-plotter.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "pen-plotter.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "inkjet-plotter.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "inkjet-plotter.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "foam-cutter.safety",
+          "canonical_task_ids": [
+            "prove-safety",
+            "emergency"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "foam-cutter.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history",
+            "production-reports"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        }
+      ]
+    },
+    "after": {
+      "tasks": [
+        {
+          "id": "emergency",
+          "category_id": "operation",
+          "title": "Respond to imminent hazard using machine emergency procedure",
+          "description": "Respond to imminent hazard using machine emergency procedure. Task unit ends when: Hazard response initiated; UI interaction is not substitute for physical safety.",
+          "machine_types": [
+            "fdm",
+            "resin",
+            "laser",
+            "mill",
+            "lathe",
+            "pnp",
+            "plasma",
+            "plotter",
+            "other-cnc"
+          ],
+          "phases": [
+            "setup",
+            "day-to-day",
+            "debugging",
+            "maintenance"
+          ],
+          "interaction_mode": "physical",
+          "prerequisites": [
+            "Use machine-specific manual and authorized procedure; establish safe machine state before intervention."
+          ],
+          "outcomes": [
+            "Hazard response initiated; UI interaction is not substitute for physical safety"
+          ],
+          "screen_type_hints": [
+            "emergency",
+            "stop"
+          ],
+          "basis": "inference",
+          "safety_critical": true,
+          "frequency_basis": "No observed frequency or duration claim; estimates must be modeled separately.",
+          "evidence_scope": "Analytical task hypothesis. Related screen leads are discovery candidates, not primary-source proof of this task.",
+          "related_screen_leads": [
+            {
+              "interface_id": "desktop-linuxcnc-axis",
+              "screen_id": "machine",
+              "source_id": "S1",
+              "locator": "§2.1.2 Machine Menu",
+              "url": "https://linuxcnc.org/docs/html/gui/axis.html",
+              "local": "sources/desktop-linuxcnc-axis/axis.html",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "Docs page footer: Last updated 2026-10-11 09:59:50 UTC"
+            },
+            {
+              "interface_id": "lathe-siemens-shopturn-840dsl-828d-2012",
+              "screen_id": "machine-auto",
+              "source_id": "S1",
+              "locator": "p.40-47 §1.4.1-1.4.5",
+              "url": "https://www.m3.tuc.gr/EQUIPMENT/CTX310/840D%20OPERATING%20MANUAL.pdf",
+              "local": "sources/lathe-siemens-shopturn-840dsl-828d-2012/sinumerik-840dsl-828d-turning-om-012012.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "02/2012"
+            },
+            {
+              "interface_id": "cnc-mitsubishi-meldas-m64",
+              "screen_id": "backup_screen",
+              "source_id": "S1",
+              "locator": "PDF p.168 / printed I-149",
+              "url": "https://archive.org/download/manuallib-id-81464/81464.pdf",
+              "local": "sources/cnc-mitsubishi-meldas-m64/MELDAS-M60-60S-operation-BNP-B2342B-CHI-S.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "BNP-B2342B(CHI-S), 490 PDF pages"
+            },
+            {
+              "interface_id": "fdm-klipperscreen-touch",
+              "screen_id": "settings",
+              "source_id": "S74",
+              "locator": "panels__settings.py:9",
+              "url": "https://raw.githubusercontent.com/KlipperScreen/KlipperScreen/f2eb6919c0fcbcd4bab91ba59a5708415963d2ac/panels/settings.py",
+              "local": "sources/fdm-klipperscreen-touch/panels__settings.py",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "commit f2eb6919c0fc (2026-10-02)"
+            }
+          ],
+          "evidence": [],
+          "phase_scope_rationale": "An actual imminent hazard can arise during setup, operation, debugging or maintenance. All four phases describe applicability; retain one existing rare-response monthly envelope and zero panel fraction, never four copied occurrence budgets. Reviewing a stopping procedure is a different task."
+        },
+        {
+          "id": "access-control",
+          "category_id": "administration",
+          "title": "Manage operator/service access where supported",
+          "description": "Manage operator/service access where supported. Task unit ends when: Authorized operations assigned appropriately.",
+          "machine_types": [
+            "fdm",
+            "resin",
+            "laser",
+            "mill",
+            "lathe",
+            "pnp",
+            "plasma",
+            "plotter",
+            "other-cnc"
+          ],
+          "phases": [
+            "setup",
+            "maintenance"
+          ],
+          "interaction_mode": "screen",
+          "prerequisites": [
+            "Machine and job state permit the requested operation."
+          ],
+          "outcomes": [
+            "Authorized operations assigned appropriately"
+          ],
+          "screen_type_hints": [
+            "password",
+            "lock"
+          ],
+          "basis": "inference",
+          "safety_critical": false,
+          "frequency_basis": "No observed frequency or duration claim; estimates must be modeled separately.",
+          "evidence_scope": "Analytical task hypothesis. Related screen leads are discovery candidates, not primary-source proof of this task.",
+          "related_screen_leads": [
+            {
+              "interface_id": "cnc-masso-g3-touch",
+              "screen_id": "set-user",
+              "source_id": "S10",
+              "locator": "\"Location\": F1-Setup > User Account",
+              "url": "https://docs.masso.com.au/masso-settings/user-account-settings",
+              "local": "sources/cnc-masso-g3-touch/masso-settings_user-account-settings.html",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "docs.masso.com.au retrieved 2026-10-13"
+            },
+            {
+              "interface_id": "laser-ruida-rdc6445g-panel",
+              "screen_id": "keyboard-lock",
+              "source_id": "S2",
+              "locator": "PDF p.54 / printed p.47 §8.7.2",
+              "url": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf",
+              "local": "sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "vendor listing V1.6 (inferred mapping); firmware strings RDC-V15.01.00 / HMI-V10.00.00 in figures"
+            },
+            {
+              "interface_id": "fdm-klipperscreen-touch",
+              "screen_id": "lock",
+              "source_id": "S46",
+              "locator": "ks_includes__widgets__lockscreen.py:41",
+              "url": "https://raw.githubusercontent.com/KlipperScreen/KlipperScreen/f2eb6919c0fcbcd4bab91ba59a5708415963d2ac/ks_includes/widgets/lockscreen.py",
+              "local": "sources/fdm-klipperscreen-touch/ks_includes__widgets__lockscreen.py",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "commit f2eb6919c0fc (2026-10-02)"
+            },
+            {
+              "interface_id": "cnc-heidenhain-tnc640",
+              "screen_id": "pgm-run-full",
+              "source_id": "S1",
+              "locator": "PDF p.71 = printed p.71 §3.3",
+              "url": "https://content.heidenhain.de/doku/tnc_guide/pdf_files/TNC640/34059x-09/bhb/892903-27.pdf",
+              "local": "sources/cnc-heidenhain-tnc640/tnc640-892903-27.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "10/2018 (ID 892903-27), 604 PDF pages"
+            }
+          ],
+          "evidence": [],
+          "phase_scope_rationale": "Operator/service permission management includes initial commissioning and subsequent service/configuration stewardship. Maintenance applicability retains the existing monthly envelope; it does not convert recurring cadence to initial commissioning."
+        },
+        {
+          "id": "production-reports",
+          "category_id": "administration",
+          "title": "Review utilization, downtime and job reports",
+          "description": "Review utilization, downtime and job reports. Task unit ends when: Production performance interpreted with context.",
+          "machine_types": [
+            "mill",
+            "lathe",
+            "plasma",
+            "fdm"
+          ],
+          "phases": [
+            "day-to-day",
+            "maintenance"
+          ],
+          "interaction_mode": "screen",
+          "prerequisites": [
+            "Machine and job state permit the requested operation."
+          ],
+          "outcomes": [
+            "Production performance interpreted with context"
+          ],
+          "screen_type_hints": [
+            "machining",
+            "report",
+            "operation",
+            "report",
+            "statistics"
+          ],
+          "basis": "inference",
+          "safety_critical": false,
+          "frequency_basis": "No observed frequency or duration claim; estimates must be modeled separately.",
+          "evidence_scope": "Analytical task hypothesis. Related screen leads are discovery candidates, not primary-source proof of this task.",
+          "related_screen_leads": [
+            {
+              "interface_id": "cnc-okuma-osp-e100-macman-2003",
+              "screen_id": "main",
+              "source_id": "S1",
+              "locator": "PDF p.12 / printed p.6",
+              "url": "https://archive.org/download/manualzilla-id-71323/71323.pdf",
+              "local": "sources/cnc-okuma-osp-e100-macman-2003/okuma-osp-e100-macman-sc34-008-r6.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "44 PDF pages; SC34-008-R6 March 2003"
+            },
+            {
+              "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+              "screen_id": "cycle_exec",
+              "source_id": "S1",
+              "locator": "PDF p.56 / printed p.56",
+              "url": "https://cache.industry.siemens.com/dl/files/102/28436102/att_41533/v1/802Dsl_BPMMP_0609_en_en-US.pdf",
+              "local": "sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "06/2009, 6FC5398-6CP10-1BA0, valid for 802D sl T/M software 1.4 SP5"
+            },
+            {
+              "interface_id": "cnc-centroid-acorn-pendant",
+              "screen_id": "utility",
+              "source_id": "S1",
+              "locator": "printed p.45 / PDF p.46 §3.7",
+              "url": "https://www.centroidcnc.com/centroid_diy/downloads/operator_manuals/centroid-cnc12-mill-operator-manual.pdf",
+              "local": "sources/cnc-centroid-acorn-pendant/centroid-cnc12-mill-operator-manual.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "CNC12 V.5.42+, PDF created 2026-07-06, 505 pages; printed page = PDF page - 1"
+            },
+            {
+              "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+              "screen_id": "meas-log-settings",
+              "source_id": "S1",
+              "locator": "PDF p.20 = printed p.20 §2.4",
+              "url": "https://static.dc.siemens.com/cnc4you/CNC-Downloads/sinumerik-operate-userguide-2015-10-bw-en.pdf",
+              "local": "sources/cnc-siemens-sinumerik-one-or-840d-sl/sinumerik-operate-2015-10.pdf",
+              "relation": "Documents related controller screen; task scope remains analytical where physical/off-machine.",
+              "source_version": "10/2015 (file name userguide-2015-10-bw-en), 180 PDF pages"
+            }
+          ],
+          "evidence": [],
+          "phase_scope_rationale": "Utilization, downtime and job reports can be reviewed during operation or periodic maintenance stewardship. Report review is distinct from saving a configuration baseline, counters or error history; phase breadth does not add occurrence budgets."
+        }
+      ],
+      "supplemental_models": [
+        {
+          "task_id": "resin-z-zero",
+          "machine_ids": [
+            "resin"
+          ],
+          "phase": "maintenance",
+          "trigger": "new setup or safe inspection",
+          "profiles": {
+            "occasional": {
+              "frequency": [
+                0.02,
+                1
+              ],
+              "minutes": [
+                5,
+                36.0
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            },
+            "prototype": {
+              "frequency": [
+                0.06,
+                5
+              ],
+              "minutes": [
+                4.0,
+                26.0
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            },
+            "repeat-production": {
+              "frequency": [
+                0.16,
+                20
+              ],
+              "minutes": [
+                3.0,
+                20
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            }
+          },
+          "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+          "rationale": "Level resin platform and establish Z zero: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule. Phase reconciliation: Recurring platform/Z-zero calibration belongs to maintenance, matching the existing calibration task and composite maintenance context. Initial commissioning remains separate; monthly frequency is not an episode count.",
+          "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+          "aggregation_rule": "Do not sum with an existing composite timeline covering this task; replace/decompose that composite or use this supplemental ledger exclusively for this task."
+        },
+        {
+          "task_id": "fdm-level",
+          "machine_ids": [
+            "fdm"
+          ],
+          "phase": "maintenance",
+          "trigger": "new setup or safe inspection",
+          "profiles": {
+            "occasional": {
+              "frequency": [
+                0.2,
+                8
+              ],
+              "minutes": [
+                1,
+                18.0
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            },
+            "prototype": {
+              "frequency": [
+                0.6,
+                40
+              ],
+              "minutes": [
+                0.8,
+                13.0
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            },
+            "repeat-production": {
+              "frequency": [
+                1.6,
+                160
+              ],
+              "minutes": [
+                0.6,
+                10
+              ],
+              "panel_fraction": [
+                0.15,
+                0.6
+              ]
+            }
+          },
+          "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+          "rationale": "Level/mesh build surface and calibrate Z offset: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule. Phase reconciliation: Recurring mesh/first-layer calibration belongs to maintenance, matching the existing canonical calibration scope and composite maintenance context. Preserve separate commissioning semantics; no monthly-to-episode conversion.",
+          "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+          "aggregation_rule": "Do not sum with an existing composite timeline covering this task; replace/decompose that composite or use this supplemental ledger exclusively for this task."
+        },
+        {
+          "task_id": "downtime-reason",
+          "machine_ids": [
+            "cnc-mill",
+            "cnc-router",
+            "lathe"
+          ],
+          "phase": "day-to-day",
+          "trigger": "job/shift/configuration stewardship event",
+          "profiles": {
+            "occasional": {
+              "frequency": [
+                0,
+                4
+              ],
+              "minutes": [
+                0.2,
+                5.4
+              ],
+              "panel_fraction": [
+                0.8,
+                1
+              ]
+            },
+            "prototype": {
+              "frequency": [
+                0,
+                20
+              ],
+              "minutes": [
+                0.16,
+                3.9
+              ],
+              "panel_fraction": [
+                0.8,
+                1
+              ]
+            },
+            "repeat-production": {
+              "frequency": [
+                0,
+                80
+              ],
+              "minutes": [
+                0.12,
+                3
+              ],
+              "panel_fraction": [
+                0.8,
+                1
+              ]
+            }
+          },
+          "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+          "rationale": "Record reason for non-operation: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule. Phase reconciliation: Recording a non-operating reason is an operational record, including preparation, absence, standby, maintenance or other causes; it does not mean the operator is performing maintenance.",
+          "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+          "aggregation_rule": "Do not sum with an existing composite timeline covering this task; replace/decompose that composite or use this supplemental ledger exclusively for this task."
+        },
+        {
+          "task_id": "handover",
+          "machine_ids": [
+            "cnc-mill",
+            "cnc-router",
+            "embroidery",
+            "fdm",
+            "foam-cutter",
+            "inkjet-plotter",
+            "laser",
+            "lathe",
+            "pen-plotter",
+            "plasma",
+            "pnp",
+            "resin",
+            "vinyl-plotter",
+            "waterjet"
+          ],
+          "phase": "day-to-day",
+          "trigger": "job/shift/configuration stewardship event",
+          "profiles": {
+            "occasional": {
+              "frequency": [
+                0,
+                8
+              ],
+              "minutes": [
+                2,
+                27.0
+              ],
+              "panel_fraction": [
+                0,
+                0
+              ]
+            },
+            "prototype": {
+              "frequency": [
+                0,
+                40
+              ],
+              "minutes": [
+                1.6,
+                19.5
+              ],
+              "panel_fraction": [
+                0,
+                0
+              ]
+            },
+            "repeat-production": {
+              "frequency": [
+                0,
+                160
+              ],
+              "minutes": [
+                1.2,
+                15
+              ],
+              "panel_fraction": [
+                0,
+                0
+              ]
+            }
+          },
+          "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+          "rationale": "Hand over machine state and outstanding issues: independently bounded task-unit estimate; applicable only when model supports the feature. Physical/off-machine work contributes no panel attention. Frequency is a design envelope conditional on workload, not a recommended schedule. Phase reconciliation: The task hands over readiness and outstanding work at a job/shift boundary; this is day-to-day stewardship rather than a maintenance procedure.",
+          "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+          "aggregation_rule": "Do not sum with an existing composite timeline covering this task; replace/decompose that composite or use this supplemental ledger exclusively for this task."
+        }
+      ],
+      "timeline_mappings": [
+        {
+          "usage_task_id": "fdm.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "fdm.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "resin.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "resin.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "laser.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "laser.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "cnc-mill.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "cnc-mill.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "cnc-router.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "cnc-router.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "lathe.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "lathe.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "pnp.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "pnp.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "plasma.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "plasma.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "vinyl-plotter.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "vinyl-plotter.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "waterjet.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "waterjet.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "embroidery.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "embroidery.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "pen-plotter.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "pen-plotter.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": null
+        },
+        {
+          "usage_task_id": "inkjet-plotter.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "inkjet-plotter.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "foam-cutter.safety",
+          "canonical_task_ids": [
+            "prove-safety"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: Safety familiarization reviews stopping procedures and interlocks; it is not an occurrence of responding to an actual imminent hazard. This composite retains prove-safety only; actual emergency-response demand remains a separate alternative task envelope.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        },
+        {
+          "usage_task_id": "foam-cutter.backup",
+          "canonical_task_ids": [
+            "saved-config",
+            "backup-before-service",
+            "alarm-history"
+          ],
+          "basis": "Analytical semantic reconciliation of task goals; not a documented equivalence or observed usage measurement.",
+          "rationale": "Canonical goals jointly describe the timeline action; composite physical actions retain their physical/off-machine status. Semantic boundary: The recorded composite concerns verified baseline configuration, configuration backup, service counters and error history. It does not establish utilization, downtime or job-report review; retain configuration/history goals and keep production-reports separate.",
+          "scope_limit": "Machine-specific extension beyond original taxonomy; generic goals only, detailed process task remains unmapped."
+        }
+      ]
+    },
+    "preserved_all_profile_values_sha256": "a9ab73a6f6e7f82934f6b46fb47272847908e64e9327f9cfdcc388c5b35620c2",
+    "profile_digest_contract": "SHA256 of UTF-8 json.dumps({task_id:{profiles,machine_profile_overrides or {}} for every supplemental owner}, sort_keys=True, separators=(comma,colon), ensure_ascii=False). All frequency, duration, panel fraction and commissioning values preserved.",
+    "units_and_limits": "One existing monthly envelope per supplemental task remains unchanged. Broad task phases never create copied budgets. Setup commissioning counts remain explicit and separate from monthly frequencies. Canonical/composite ledgers remain non-additive; no procedure success or complete screen scores established.",
+    "original_records_preserved": "All148 task and148 supplemental identities, every composite mapping record and all prior amendments retained. Exact selected before/after records retained here."
   }
 ]

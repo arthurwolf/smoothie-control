@@ -1,0 +1,141 @@
+import { expect, test } from 'bun:test';
+const source = await Bun.file(new URL('./viewer.js', import.meta.url)).text();
+const start = source.indexOf('function classification_caveat(');
+if (start < 0) throw new Error('Missing classification_caveat implementation');
+let end = source.indexOf('{', start), depth = 1;
+while (depth && ++end < source.length) {
+  if (source[end] === '{') depth++;
+  if (source[end] === '}') depth--;
+}
+const caveat = new Function(`return (${source.slice(start, end + 1)});`)();
+test('shows every uncertain reason while excluding settled decisions', () => {
+  expect(caveat({individual_review_records:[{verdict:'retain',reason:'settled'},{verdict:'uncertain',reason:'mode unclear'},{verdict:'uncertain',reason:'version unclear'}]}))
+    .toBe('Functional classification uncertain: mode unclear; version unclear');
+  expect(caveat({individual_review_records:[{verdict:'correct',reason:'corrected'}]})).toBe(null);
+  expect(caveat(undefined)).toBe(null);
+});
+test('retained corpus preserves mixed-control uncertainty after twelve Bambu functional resolutions', async () => {
+  const review = await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+  expect(review.screens.filter(row=>caveat(row)!==null).length).toBe(97);
+  const loaded = review.screens.find(row => row.interface_id === 'fdm-prusa-mk4-lcd' && row.screen_id === 'home.filament.manage-filaments.loaded-filament');
+  expect(loaded.current_type_id).toBe('machine-settings');
+  expect(caveat(loaded)).toBe(null);
+  expect(loaded.entity_review_status).toBe('legacy-unverified');
+  const bambu = id => review.screens.find(row => row.interface_id === 'fdm-bambu-a1-touch' && row.screen_id === id);
+  expect(caveat(bambu('home.control'))).toContain('Functional classification uncertain');
+  expect(bambu('home.control').current_type_id).toBe('status');
+  expect(caveat(bambu('home.setting.ams-options.reset-ams'))).toBe(null);
+  expect(bambu('home.setting.ams-options.reset-ams').entity_review_status).toBe('legacy-unverified');
+  expect(bambu('mini.printing.control').individual_review_records.some(row => row.reason.includes('A1 MINI EARLIER-UI-GENERATION'))).toBe(true);
+});
+
+test('X1 Carbon mixed controls remain uncertain after seven functional resolutions', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=id=>data.screens.find(x=>x.interface_id==='fdm-bambu-x1c-touch'&&x.screen_id===id);
+ for(const id of ['controls','controls.nozzle-extruder','filament.spool.edit']) expect(caveat(row(id))).toContain('Functional classification uncertain');
+ expect(row('settings.toolbox.dry-filament').current_type_id).toBe('heating');
+ expect(row('settings.settings').current_type_id).toBe('navigation');
+});
+
+test('KlipperScreen source-supported types resolve with dedicated light, video and inventory types', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=id=>data.screens.find(x=>x.interface_id==='fdm-klipperscreen-touch'&&x.screen_id===id);
+ for(const [id,type] of [['splash','status'],['notifications','message'],['pressure-advance','machine-settings'],['move-homing','homing'],['fine-tune','process-settings'],['job-restart','job-control'],['led','lighting-output'],['camera','live-video'],['spool-editor','consumable-inventory'],['spoolman','consumable-inventory']]) {
+  expect(row(id).current_type_id).toBe(type);
+  expect(caveat(row(id))).toBe(null);
+  expect(row(id).visual_acceptance).toBe('unverified');
+ }
+});
+
+
+test('Epilog documented settings resolve function without proving native identity or edit cancellation', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ for(const [id,type] of [['cal_bed','machine-settings'],['cal_airr','process-settings'],['cal_airv','process-settings'],['cal_autodel','machine-settings'],['cal_mcx','machine-settings'],['cal_mcy','machine-settings']]) {
+  const row=data.screens.find(x=>x.interface_id==='laser-epilog-mini-helix-2009'&&x.screen_id===id);
+  expect(row.current_type_id).toBe(type);
+  expect(caveat(row)).toBe(null);
+  expect(row.visual_acceptance).toBe('unverified');
+  const reasons=row.individual_review_records.map(x=>x.reason).join(' ');
+  expect(reasons).toContain('cancellation of an already edited value is not established');
+  expect(reasons).toContain('return to job_ready are unverified');
+ }
+});
+
+
+test('FANUC selectors and Prusa SL1 menu functions resolve without clearing mixed-state holds', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ for(const [interface_id,settled,held] of [
+  ['cnc-fanuc-20ta-crt-mdi-1994',[['fk-prog-mdi','navigation'],['fk-prog-jog','navigation'],['fk-prog-tjog','navigation'],['fk-ofs','navigation']],['ofs-opr','sys-pmc','custom']],
+  ['resin-prusa-sl1-touch',[['print','navigation'],['calibration','navigation'],['settings-sensors','machine-settings'],['control','navigation']],['area-fill','platform-tank']]
+ ]) {
+  const row=id=>data.screens.find(x=>x.interface_id===interface_id&&x.screen_id===id);
+  for(const [id,type] of settled) {
+   expect(row(id).current_type_id).toBe(type);
+   expect(caveat(row(id))).toBe(null);
+   expect(row(id).visual_acceptance).toBe('unverified');
+  }
+  for(const id of held) expect(caveat(row(id))).toContain('Functional classification uncertain');
+ }
+});
+
+
+test('QIDI utility selectors resolve while mixed operation and locale policy stay uncertain', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=id=>data.screens.find(x=>x.interface_id==='fdm-qidi-q2-touch'&&x.screen_id===id);
+ for(const id of ['tools','settings-system','settings-system-2']) {
+  expect(row(id).current_type_id).toBe('navigation');
+  expect(caveat(row(id))).toBe(null);
+  expect(row(id).visual_acceptance).toBe('unverified');
+ }
+ for(const id of ['control','settings-common']) expect(caveat(row(id))).toContain('Functional classification uncertain');
+});
+
+
+test('Brother embroidery preserves composition and preparation uncertainty with documented selectors', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=id=>data.screens.find(x=>x.interface_id==='embroidery-brother-pr1000e'&&x.screen_id===id);
+ for(const id of ['pattern-type','pattern-category','pattern-list']) {
+  expect(row(id).current_type_id).toBe('file-management');
+  expect(caveat(row(id))).toBe(null);
+ }
+ for(const [id,type] of [['pattern-edit','program-editing'],['embroidery-settings','process-settings']]) {
+  expect(row(id).current_type_id).toBe(type);
+  expect(caveat(row(id))).toContain('Functional classification uncertain');
+ }
+ expect(row('embroidering').current_type_id).toBe('job-control');
+ expect(row('finished-message').current_type_id).toBe('completion');
+});
+
+
+test('Marlin contextual surfaces remain uncertain while source-defined hubs and busy popup resolve', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=id=>data.screens.find(x=>x.interface_id==='fdm-marlin-btt-tft35-touch'&&x.screen_id===id);
+ for(const [id,type] of [['load_busy','message'],['unified_move','navigation'],['connection','navigation']]) {expect(row(id).current_type_id).toBe(type);expect(caveat(row(id))).toBe(null);}
+ expect(caveat(row('marlin_mode'))).toContain('printer');
+ expect(caveat(row('print_summary'))).toContain('aborted');
+});
+test('Dimension sample build, chamber lighting and explicit extrusion diagnosis stay distinct', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=id=>data.screens.find(x=>x.interface_id==='fdm-stratasys-dimension-bst-sst-1200-2006'&&x.screen_id===id);
+ for(const [id,type] of [['test_parts','job-control'],['setup_maint','lighting-output'],['head_maint','diagnostics'],['head_support','diagnostics']]) {expect(row(id).current_type_id).toBe(type);expect(caveat(row(id))).toBe(null);}
+});
+
+
+test('Siemens exact manual states resolve while Klipper shared editor and restart taxonomy holds remain', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=(iface,id)=>data.screens.find(x=>x.interface_id===iface&&x.screen_id===id);
+ const siemens='lathe-siemens-802dsl-manual-machine-plus-2009';
+ for(const [id,type] of [['limits_all','machine-settings'],['spindle_type','process-settings'],['gear_stage','process-settings'],['thread','process-settings'],['thread_infeed','job-control'],['thread_final_infeed','process-settings']]) {expect(row(siemens,id).current_type_id).toBe(type);expect(caveat(row(siemens,id))).toBe(null);}
+ for(const [id,reason] of [['edit-main.filament','selected'],['main.tune','Z offset'],['main.setup.restart','restart'],['edit-main.tune','selected']]) expect(caveat(row('fdm-klipper-lcd-menu-cfg',id))).toContain(reason);
+});
+
+
+test('NeoDen global settings and MillPlus parameter entry resolve while six source-specific holds remain', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=(iface,id)=>data.screens.find(x=>x.interface_id===iface&&x.screen_id===id);
+ const neo='pnp-neoden-neoden7',mill='cnc-heidenhain-millplus-v33x-1998';
+ expect(row(neo,'system').current_type_id).toBe('machine-settings');expect(caveat(row(neo,'system'))).toBe(null);
+ expect(row(mill,'fst-entry').current_type_id).toBe('process-settings');expect(caveat(row(mill,'fst-entry'))).toBe(null);
+ for(const [id,reason] of [['vision-align','callers'],['mount-config','mix'],['manual-test','not documented']]) expect(caveat(row(neo,id))).toContain(reason);
+ for(const [id,reason] of [['rcu','hardware'],['control-panel','physical'],['pc-keyboard','physical']]) expect(caveat(row(mill,id))).toContain(reason);
+});

@@ -1,0 +1,53 @@
+{
+  "id": "ruida-water-fault",
+  "title": "Read a water-protection fault popup",
+  "interface_id": "laser-ruida-rdc6445g-panel",
+  "source_file": "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json",
+  "usage_task_id": "laser.alarm",
+  "machine_id": "laser",
+  "phase": "debugging",
+  "scope": "Event-triggered water-fault reading only; no continue/cancel destination, safe-stop action or repair is modelled.",
+  "assumption_status": "Illustrative analyst allocation and conditional route applicability. No measured visits, dwell times, route probabilities or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.5,
+  "allocation_rule": "Use only the existing laser.alarm action in the debugging timeline. Occurrences = its existing action frequency × route probability; setup uses commissioning-episode frequency. Panel budget = existing parent panel attention × route probability × subtask share. Distribute by state time shares; remainder stays unresolved. Each entry of the explicit route is one encounter, including repeated states. Time shares are aggregate per state across this route, not per encounter. No extra task frequency or duration is introduced. This subtask has a separate scope from other allocations of the same action.",
+  "limits": [
+    "Partial isolated route only; no complete interface or measured screen score.",
+    "Requirement is an analyst-selected capability/context, not proof of actual installation. No real machine action is performed.",
+    "State time shares allocate 70% to the endpoint and divide 30% among other distinct states as an explicit analyst assumption; they are not empirical timings.",
+    "No unrecorded return, successful save, physical actuation or job completion is inferred. Entry into a setting does not prove its application.",
+    "Different phase/action budgets remain separate. Configuration alternatives must never be summed.",
+    "Main is the source graph abstraction for this fault event, not evidence the machine was idle. Probability is conditional on the existing alarm action, not a new independent fault frequency. No unsupported post-alarm route is added."
+  ],
+  "configurations": [
+    {
+      "id": "water-fault-conditional",
+      "requirement": "Assume an installed water-protection input and a naturally occurring water fault represented by t071 while the main interface is visible. No fault is deliberately induced; no idle-only condition is added.",
+      "start_state": "main",
+      "edge_ids": [
+        "t071"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "alarm-water": 0.7
+      },
+      "rationale": "t071: Water protection fault event (no key); condition: Event-triggered; can occur during operation; keys Enter (continue) / Esc (cancel) per figure; destination after the keys not stated; S2 PDF p.62 / printed p.55 §8.10.",
+      "edge_evidence": [
+        {
+          "edge_id": "t071",
+          "from": "main",
+          "to": "alarm-water",
+          "conditions": "Event-triggered; can occur during operation; keys Enter (continue) / Esc (cancel) per figure; destination after the keys not stated",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.62 / printed p.55 §8.10",
+              "quote": "The system generates “water protection fault”, show as below:"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

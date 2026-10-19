@@ -1,0 +1,208 @@
+{
+  "id": "canonical-pnp-openpnp-desktop-placements-editor",
+  "title": "Separate canonical task ledger: edit-program — OpenPnP desktop software (Java) - pick and place machine control UI",
+  "interface_id": "pnp-openpnp-desktop",
+  "source_file": "docs/research/panel-research/data/pnp-openpnp-desktop.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Access placement definition editing only.",
+  "assumption_status": "Hypothetical canonical-exclusive allocation of unchanged supplemental ledger assumptions; not empirical behavior or additive to composite timelines.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only this named substep; other models for the same owner reserve distinct named attention (e.g. identity versus log gathering). Shared navigation encounters remain unresolved and cannot be deduplicated into measured visits. Alternative configurations never sum. Canonical/composite demand may overlap semantically and never sums.",
+  "allocation_rule": "Existing supplemental owner/profile frequency × active minutes × panel fraction × probability × subtask share; normalized state weights allocate attention. Encounters use existing owner frequency × probability × state-entry count, never subtask attention share. No new frequency/duration.",
+  "limits": [
+    "Exact supplemental machine/phase/profile eligibility only; no commissioning count substituted.",
+    "No actual installation, measured visits, safe physical state, successful edit/save/run/repair or complete interface importance.",
+    "Explicit starts and per-edge conditions apply; no undocumented return.",
+    "Settings/editors are not live telemetry; unallocated owner attention remains unresolved."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "edit-program",
+    "machine_id": "pnp",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Edit NC program or placement sequence: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency/duration."
+  },
+  "configurations": [
+    {
+      "id": "option-1",
+      "requirement": "OpenPnP wiki User Manual, last edited 2025-07-31 (software release number not stated; screenshots from mixed releases). Choose Boards definition editing or Job placements editing; Job placements are editable only with exactly one top-level board instance. Intended placement corrections independently identified. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "main",
+      "edge_ids": [
+        "t-main-boards"
+      ],
+      "time_shares_by_state": {
+        "main": 0.5,
+        "boards": 0.5
+      },
+      "rationale": {
+        "purpose": "Access placement definition editing only.",
+        "source_edges": [
+          {
+            "id": "t-main-boards",
+            "from": "main",
+            "to": "boards",
+            "action": "Click tab \"Boards\"",
+            "input": "unspecified",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§The Tabs",
+                "quote": "The tabs at the right of the window are where all job operations, job setup, and configuration take place."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "boards",
+          "title": "Boards tab",
+          "depth": 1,
+          "kind": "settings",
+          "labels": [
+            "Board Name",
+            "Width",
+            "Length",
+            "Enabled",
+            "ID",
+            "Part",
+            "Side",
+            "X",
+            "Y",
+            "Rot.",
+            "Rank",
+            "Type",
+            "Error Handling",
+            "Comments",
+            "Search"
+          ],
+          "features": [
+            "Top list of board definitions (.board.xml), bottom Placements table",
+            "Buttons: add/new, remove, copy, remove unused, import placements from CAD, viewer",
+            "Right-click multi-select to change side, type, enabled, error handling"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Boards",
+              "quote": "At the top of the Boards tab is a list of board definitions currently loaded into OpenPnP"
+            }
+          ],
+          "image": {
+            "src": "assets/pnp-openpnp-desktop/boards.png",
+            "type": "screenshot",
+            "alt": "Boards tab",
+            "source": "S1",
+            "locator": "§Boards screenshot",
+            "note": "Official OpenPnP wiki screenshot (simulated machine, Java Swing UI), resized."
+          }
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    },
+    {
+      "id": "option-2",
+      "requirement": "OpenPnP wiki User Manual, last edited 2025-07-31 (software release number not stated; screenshots from mixed releases). Choose Boards definition editing or Job placements editing; Job placements are editable only with exactly one top-level board instance. Intended placement corrections independently identified. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "main",
+      "edge_ids": [
+        "t-main-job"
+      ],
+      "time_shares_by_state": {
+        "main": 0.5,
+        "job": 0.5
+      },
+      "rationale": {
+        "purpose": "Access placement definition editing only.",
+        "source_edges": [
+          {
+            "id": "t-main-job",
+            "from": "main",
+            "to": "job",
+            "action": "Click tab \"Job\"",
+            "input": "unspecified",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§The Tabs",
+                "quote": "The tabs at the right of the window are where all job operations, job setup, and configuration take place."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "job",
+          "title": "Job tab",
+          "depth": 1,
+          "kind": "settings",
+          "labels": [
+            "Board/Panel ID",
+            "Name",
+            "Width",
+            "Length",
+            "Side",
+            "X",
+            "Y",
+            "Z",
+            "Rot.",
+            "Enabled?",
+            "Check Fids?",
+            "Enabled",
+            "ID",
+            "Part",
+            "Type",
+            "Placed",
+            "Status",
+            "Error Handling",
+            "Comments",
+            "Start",
+            "Pause",
+            "Stop",
+            "Step",
+            "Search"
+          ],
+          "features": [
+            "Top table lists boards/panels of the job with machine-coordinate locations; bottom table lists placements of the selected item",
+            "Location buttons: capture/move camera or nozzle; fiducial check; multi-placement manual alignment; viewer; feeder edit button; bell button toggles Alert/Defer error policy",
+            "Start/Pause/Stop/Step run the job; status bar shows placement counts and progress"
+          ],
+          "conditions": "Placements editable only if exactly one top-level instance of the board exists; Status values Disabled, Missing Feeder, Missing Part, Part Height, Ready",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Job Definition",
+              "quote": "The job definition is edited on the Job tab"
+            },
+            {
+              "source": "S1",
+              "locator": "§Running a Job",
+              "quote": "The Start, Pause, Stop, and Step buttons let you control the job"
+            }
+          ],
+          "image": {
+            "src": "assets/pnp-openpnp-desktop/job.png",
+            "type": "screenshot",
+            "alt": "Job tab with Boards table and Placements table",
+            "source": "S1",
+            "locator": "§Job Definition screenshot",
+            "note": "Official OpenPnP wiki screenshot (simulated machine, Java Swing UI), resized."
+          }
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    }
+  ]
+}

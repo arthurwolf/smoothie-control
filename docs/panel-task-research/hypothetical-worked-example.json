@@ -1,0 +1,265 @@
+{
+  "model_id": "hypothetical_task_state_v1",
+  "artifact_scope": "worked_fixture",
+  "scope": {
+    "scope_id": "qidi_preferences_fixture",
+    "interface_id": "fdm-qidi-q2-touch",
+    "machine_id": "fdm",
+    "user_profile_id": "occasional",
+    "configuration_id": "qidi_q2_touch_common_views",
+    "configuration_assumptions": [
+      "The retained Common and scrolled Common views are available in this configuration."
+    ],
+    "phase": "setup",
+    "horizon_unit": "commissioning_episode",
+    "horizon_length": 1,
+    "comparator_id": "qidi_two_record_fixture_only",
+    "attention_owner_id": "fdm-qidi-q2-touch"
+  },
+  "policy": {
+    "frequency_metric": "state_use_episodes",
+    "episode_phase_policy": "one_phase_per_episode",
+    "reference_scope_ids": [
+      "qidi_preferences_fixture"
+    ],
+    "selected_case_id": "base",
+    "frequency_reference": 1,
+    "attention_reference_minutes": 1,
+    "frequency_weight": 0.65,
+    "tested_frequency_weights": [
+      0.3,
+      0.65,
+      0.9
+    ],
+    "normalization": "fixed_reference_set_max_log1p",
+    "rank_policy": "descending_score_competition_ties",
+    "uncertainty_label": "tested_scenario_range_not_confidence_interval",
+    "population_prevalence": null,
+    "observed_visits": null,
+    "production_catalog_complete": false
+  },
+  "parameter_priors": {
+    "episode_count": {
+      "unit": "episodes_per_horizon",
+      "base": 1,
+      "low": 1,
+      "high": 1,
+      "basis": "analyst_assumption",
+      "rationale": "One display-preference episode in this commissioning fixture."
+    },
+    "active_minutes": {
+      "unit": "active_minutes_per_episode",
+      "base": 1,
+      "low": 0.5,
+      "high": 2,
+      "basis": "analyst_assumption",
+      "rationale": "Fixture duration; not a measured or manufacturer duration."
+    },
+    "ui_fraction": {
+      "unit": "fraction_of_active_attention",
+      "base": 1,
+      "low": 1,
+      "high": 1,
+      "basis": "analyst_assumption",
+      "rationale": "This reserved fixture episode consists entirely of UI attention."
+    },
+    "scroll_probability": {
+      "unit": "conditional_probability",
+      "base": 0.4,
+      "low": 0.2,
+      "high": 0.8,
+      "basis": "analyst_assumption",
+      "rationale": "Optional use of the scrolled viewport; not observed scrolling behavior."
+    },
+    "first_view_share_when_scrolling": {
+      "unit": "fraction_of_branch_ui_attention",
+      "base": 0.3,
+      "low": 0.1,
+      "high": 0.5,
+      "basis": "analyst_assumption",
+      "rationale": "The other viewport receives the complement; the overlapping task is charged once."
+    }
+  },
+  "cases": [
+    {
+      "case_id": "base",
+      "parameter_overrides": {}
+    },
+    {
+      "case_id": "scroll_low",
+      "parameter_overrides": {
+        "scroll_probability": 0.2
+      }
+    },
+    {
+      "case_id": "scroll_high",
+      "parameter_overrides": {
+        "scroll_probability": 0.8
+      }
+    },
+    {
+      "case_id": "duration_low",
+      "parameter_overrides": {
+        "active_minutes": 0.5
+      }
+    },
+    {
+      "case_id": "duration_high",
+      "parameter_overrides": {
+        "active_minutes": 2
+      }
+    },
+    {
+      "case_id": "attention_first",
+      "parameter_overrides": {
+        "first_view_share_when_scrolling": 0.5
+      }
+    },
+    {
+      "case_id": "attention_second",
+      "parameter_overrides": {
+        "first_view_share_when_scrolling": 0.1
+      }
+    }
+  ],
+  "records": [
+    {
+      "record_key": "fdm-qidi-q2-touch/settings-common",
+      "entity_decision": "assumed_interactive_state",
+      "attention_owner_id": "fdm-qidi-q2-touch",
+      "disposition": "modelled",
+      "source_identity_reference": "Current catalog projection: Settings - Common; configuration/machine-settings.",
+      "representation_relation": "viewport",
+      "alias_of": null,
+      "full_evidence_based_score": null,
+      "observed_visits": null,
+      "hold_reason": null
+    },
+    {
+      "record_key": "fdm-qidi-q2-touch/settings-common-2",
+      "entity_decision": "assumed_interactive_state",
+      "attention_owner_id": "fdm-qidi-q2-touch",
+      "disposition": "modelled",
+      "source_identity_reference": "Current catalog projection: same Common tab after scrolling; overlapping Timezone row; configuration/display.",
+      "representation_relation": "scrolled_viewport",
+      "alias_of": null,
+      "full_evidence_based_score": null,
+      "observed_visits": null,
+      "hold_reason": null
+    }
+  ],
+  "episodes": [
+    {
+      "episode_id": "configure_display_preferences",
+      "owner_id": "exclusive_preferences_fixture",
+      "canonical_task_ids": [
+        "display-input"
+      ],
+      "source_action_instance_ids": [],
+      "ownership_decision": "new_disjoint_episode",
+      "ownership_note": "Isolated fixture owner. Production must reserve this segment within the selected preference-task budget before adopting it; do not add it to an already complete preferences owner.",
+      "route_support": "unordered_participation_hypothesis",
+      "source_route_ids": [],
+      "event_count": {
+        "parameter_id": "episode_count",
+        "complement": false
+      },
+      "active_minutes_per_episode": {
+        "parameter_id": "active_minutes",
+        "complement": false
+      },
+      "ui_attention_fraction": {
+        "parameter_id": "ui_fraction",
+        "complement": false
+      },
+      "alternatives": [
+        {
+          "alternative_id": "no_scroll",
+          "probability": {
+            "parameter_id": "scroll_probability",
+            "complement": true
+          },
+          "active_state_keys": [
+            "fdm-qidi-q2-touch/settings-common"
+          ],
+          "participation_basis": "Use the first Common viewport without scrolling.",
+          "attention_allocations": [
+            {
+              "record_key": "fdm-qidi-q2-touch/settings-common",
+              "share": 1
+            }
+          ],
+          "unresolved_ui_share": 0
+        },
+        {
+          "alternative_id": "scroll",
+          "probability": {
+            "parameter_id": "scroll_probability",
+            "complement": false
+          },
+          "active_state_keys": [
+            "fdm-qidi-q2-touch/settings-common",
+            "fdm-qidi-q2-touch/settings-common-2"
+          ],
+          "participation_basis": "Use both retained viewports within the same preferences episode; this asserts no source-graph edge.",
+          "attention_allocations": [
+            {
+              "record_key": "fdm-qidi-q2-touch/settings-common",
+              "share": {
+                "parameter_id": "first_view_share_when_scrolling",
+                "complement": false
+              }
+            },
+            {
+              "record_key": "fdm-qidi-q2-touch/settings-common-2",
+              "share": {
+                "parameter_id": "first_view_share_when_scrolling",
+                "complement": true
+              }
+            }
+          ],
+          "unresolved_ui_share": 0
+        }
+      ]
+    }
+  ],
+  "computed": {
+    "result_scope": "two_record_fixture_only",
+    "frequency_log_denominator": 0.6931471805599453,
+    "attention_log_denominator": 0.8919980393051105,
+    "case_count": 7,
+    "weighted_evaluation_count": 21,
+    "results": [
+      {
+        "record_key": "fdm-qidi-q2-touch/settings-common",
+        "status": "estimated",
+        "state_use_episodes": 1,
+        "attention_minutes": 0.72,
+        "score": 86.279587,
+        "tested_score_range": [
+          54.130018,
+          100
+        ],
+        "tested_rank_range": [
+          1,
+          2
+        ]
+      },
+      {
+        "record_key": "fdm-qidi-q2-touch/settings-common-2",
+        "status": "estimated",
+        "state_use_episodes": 0.4,
+        "attention_minutes": 0.28,
+        "score": 41.238979,
+        "tested_score_range": [
+          18.173542,
+          81.305
+        ],
+        "tested_rank_range": [
+          1,
+          2
+        ]
+      }
+    ]
+  }
+}

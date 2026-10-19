@@ -1,0 +1,36 @@
+{
+  "id": "pnp-neoden-neoden7-mount-ready",
+  "title": "NeoDen7 high-speed pick and place - on-machine operation software (12 in display, mouse/keyboard): Access selected file mounting context",
+  "interface_id": "pnp-neoden-neoden7",
+  "source_file": "docs/research/panel-research/data/pnp-neoden-neoden7.json",
+  "usage_task_id": "pnp.ready",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Isolated access selected file mounting context portion of 'Review readiness, clearance and start'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only access selected file mounting context attention is reserved within day-to-day/pnp.ready; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Existing prepared mounting file selected and independently cleared; Mount opens production interface but does not establish actual placement start."
+  ],
+  "configurations": [
+    {
+      "id": "mount-ready",
+      "requirement": "Existing prepared mounting file selected and independently cleared; Mount opens production interface but does not establish actual placement start. Chosen endpoint: Mounting (production) screen.",
+      "start_state": "file-list",
+      "edge_ids": [
+        "t2"
+      ],
+      "time_shares_by_state": {
+        "file-list": 0.3,
+        "mounting": 0.7
+      },
+      "rationale": "Source version: User Manual V1.01. Existing prepared mounting file selected and independently cleared; Mount opens production interface but does not establish actual placement start. Endpoint recorded features: Progress blue line top-left, log column top-right, speed control (max 100%), six live pick alignment photos; Manual text names the five right-hand buttons Continuous, Step, Stop, Configuration, Exit; the screenshot labels them Start, Step(Enter), Stop(T), Config..., Exit. Recorded route: t2: file-list -> mounting; select file, click mount; condition: none additional recorded; S1 PDF p.25 (printed p.21) §2.2 File Mounting"
+    }
+  ]
+}

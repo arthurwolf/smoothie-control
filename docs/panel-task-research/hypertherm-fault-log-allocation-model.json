@@ -1,0 +1,82 @@
+{
+  "id": "hypertherm-fault-log",
+  "title": "Inspect recent power-supply fault records",
+  "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
+  "usage_task_id": "plasma.alarm",
+  "machine_id": "plasma",
+  "phase": "debugging",
+  "scope": "Historical fault-context reading only, not active alarm recovery or safe-stop completion.",
+  "assumption_status": "Analyst conditional applicability, probability, attention partition and state shares; not measured use, durations, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "Only fault-log reading is allocated; preserving context and stopping safely remain unresolved. Shared navigation encounters across subworkflows are unresolved; summing route encounter counts is not a deduplicated interface visit estimate.",
+  "allocation_rule": "Existing plasma.alarm action owns the whole route in debugging. Use its existing commissioning-episode occurrences for setup and existing 30-day occurrences otherwise; multiply only by route probability for route occurrence demand. Panel allocation = existing parent panel attention × probability × subtask share. Distribute this amount by normalized aggregate state shares. Each entry is one encounter, including repeated states. All remaining attention stays unresolved; no new frequency or duration is introduced.",
+  "limits": [
+    "Partial navigation/readout workflow only; no complete interface score or measured visits.",
+    "Capabilities and prerequisites are selected analyst assumptions, not actual installation evidence. No physical machine or torch is operated.",
+    "Normalized state shares emphasize the principal readout/setting screen; all weights are explicit illustrative analyst allocations, not measured dwell times.",
+    "No successful save, repair, cutting, homing or physical procedure follows merely from reaching a screen.",
+    "All inferred leaf-return edges t26–t33/t35/t36 are excluded; leaf-ending models do not claim a return."
+  ],
+  "configurations": [
+    {
+      "id": "fault-log-conditional",
+      "requirement": "Assume a documented Powermax SYNC LCD power supply with access to status/menu navigation. A fault has been made safe outside this model and logged history can be read. Do not infer a current fault or a safe-stop operation from a historical log.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t06",
+        "t19"
+      ],
+      "time_shares_by_state": {
+        "status": 0.09999999999999999,
+        "main-menu": 0.09999999999999999,
+        "sub-service": 0.09999999999999999,
+        "power-supply-log": 0.7
+      },
+      "rationale": "t01: Push and hold the Amperage/Gas selector button for 2 seconds; condition none additional recorded on edge; S1 p.88 (PDF p.88 = printed p.88). t06: Select icon 3 (Service); condition none additional recorded on edge; S1 p.91 (PDF p.91 = printed p.91). t19: Select icon 1 (Power supply fault log); condition none additional recorded on edge; S1 p.91 (PDF p.91 = printed p.91). Endpoint screen conditions: none additional recorded.",
+      "edge_evidence": [
+        {
+          "edge_id": "t01",
+          "from": "status",
+          "to": "main-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.88 (PDF p.88 = printed p.88)",
+              "quote": "To go to the main menu screen, push and hold"
+            }
+          ]
+        },
+        {
+          "edge_id": "t06",
+          "from": "main-menu",
+          "to": "sub-service",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.91 (PDF p.91 = printed p.91)",
+              "quote": "To go to the Service Information submenu, select"
+            }
+          ]
+        },
+        {
+          "edge_id": "t19",
+          "from": "sub-service",
+          "to": "power-supply-log",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.91 (PDF p.91 = printed p.91)",
+              "quote": "Power supply fault log – Select this icon to see the 10 most recent fault codes that"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

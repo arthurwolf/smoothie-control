@@ -1,0 +1,212 @@
+{
+  "id": "roland-cutting-process",
+  "title": "Inspect cutting process settings",
+  "interface_id": "cutter-roland-camm1-gx24-lcd-2005",
+  "source_file": "docs/research/panel-research/data/cutter-roland-camm1-gx24-lcd-2005.json",
+  "usage_task_id": "vinyl-plotter.process",
+  "machine_id": "vinyl-plotter",
+  "phase": "day-to-day",
+  "scope": "Manual force/speed/up-speed inspection only; preset loading is separately partitioned.",
+  "assumption_status": "Illustrative analyst applicability, probability, disjoint attention partition and state weights; not measured behavior or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Manual force/speed/up-speed inspection only; preset loading is separately partitioned. This allocation covers only that isolated attention segment; other models with the same owner use separate segments. Shared navigation encounters remain unresolved and are not deduplicated visits. Configuration alternatives are mutually exclusive route choices, not additional production tasks.",
+  "allocation_rule": "Use occurrences ONLY from the existing vinyl-plotter.process action in day-to-day for each existing scenario; commissioning episodes for setup, existing 30-day occurrences otherwise. Encounters = owner occurrence × route probability × state entries; repeated entries count separately. Panel budget = parent panel attention × route probability × subtask share; distribute once by aggregate state time shares. Remainder unresolved. No new duration or frequency.",
+  "limits": [
+    "Partial workflow only; no full interface importance score, empirical visits, actual operation or successful physical outcome.",
+    "Installed capabilities and stated conditions are hypothetical selected configurations, not claims about actual machines.",
+    "State weights are normalized analyst assumptions; starting-context navigation is excluded.",
+    "No unrecorded save, return, test execution, completion or error recovery is inferred."
+  ],
+  "configurations": [
+    {
+      "id": "force",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Use FORCE shortcut; no enabling or cutting result.",
+      "start_state": "cutting_conditions",
+      "edge_ids": [
+        "t073",
+        "t074"
+      ],
+      "time_shares_by_state": {
+        "cutting_conditions": 0.15,
+        "force_key": 0.15,
+        "force_edit": 0.7
+      },
+      "rationale": "t073: FORCE key; condition: none additional recorded; S1 referenceguide_007.htm (Changing the Blade Force); t074: Right key; condition: none additional recorded; S1 referenceguide_007.htm (Changing the Blade Force)",
+      "edge_evidence": [
+        {
+          "edge_id": "t073",
+          "from": "cutting_conditions",
+          "to": "force_key",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_007.htm (Changing the Blade Force)",
+              "quote": "Press the FORCE key."
+            }
+          ]
+        },
+        {
+          "edge_id": "t074",
+          "from": "force_key",
+          "to": "force_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_007.htm (Changing the Blade Force)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect cutting speed before choosing a value.",
+      "start_state": "condition",
+      "edge_ids": [
+        "t036",
+        "t037",
+        "t046"
+      ],
+      "time_shares_by_state": {
+        "condition": 0.09999999999999999,
+        "force": 0.09999999999999999,
+        "speed": 0.09999999999999999,
+        "speed_edit": 0.7
+      },
+      "rationale": "t036: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t037: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t046: Right key; condition: none additional recorded; S1 referenceguide_009.htm (Setting the Cutting Conditions)",
+      "edge_evidence": [
+        {
+          "edge_id": "t036",
+          "from": "condition",
+          "to": "force",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow from CONDITION to FORCE"
+            }
+          ]
+        },
+        {
+          "edge_id": "t037",
+          "from": "force",
+          "to": "speed",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair between the items; \"to [AREA]\" and \"to [FORCE]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t046",
+          "from": "speed",
+          "to": "speed_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_009.htm (Setting the Cutting Conditions)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upspeed",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect pen-up speed before choosing a value.",
+      "start_state": "condition",
+      "edge_ids": [
+        "t036",
+        "t037",
+        "t043",
+        "t049",
+        "t058"
+      ],
+      "time_shares_by_state": {
+        "condition": 0.06,
+        "force": 0.06,
+        "speed": 0.06,
+        "offset": 0.06,
+        "upspeed": 0.06,
+        "upspeed_edit": 0.7
+      },
+      "rationale": "t036: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t037: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t043: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t049: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t058: Right key; condition: none additional recorded; S1 referenceguide_009.htm (Setting the Cutting Conditions)",
+      "edge_evidence": [
+        {
+          "edge_id": "t036",
+          "from": "condition",
+          "to": "force",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow from CONDITION to FORCE"
+            }
+          ]
+        },
+        {
+          "edge_id": "t037",
+          "from": "force",
+          "to": "speed",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair between the items; \"to [AREA]\" and \"to [FORCE]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t043",
+          "from": "speed",
+          "to": "offset",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair between the items; \"to [AREA]\" and \"to [FORCE]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t049",
+          "from": "offset",
+          "to": "upspeed",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair between the items; \"to [AREA]\" and \"to [FORCE]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t058",
+          "from": "upspeed",
+          "to": "upspeed_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_009.htm (Setting the Cutting Conditions)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

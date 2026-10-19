@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "scope": "Five uncertain retained taxonomy-review records; source-only functional assessment",
+  "source_basis": {
+    "project_record": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+    "firmware": "BIGTREETECH-TouchScreenFirmware Vx.x.28, pinned commit 3c46b699ca7c265e3ce5c6bf5964f956a6bdb36a; release date 2025-07-17",
+    "version_basis": "The local dataset identifies this exact commit/tag and release date; assessment does not extrapolate from current upstream or identify any installed printer firmware.",
+    "evidence_limits": "All five local images are labelled reconstructions derived from pinned source, not photographs or captured screens from a particular installed printer."
+  },
+  "records": [
+    {
+      "screen_id": "marlin_mode",
+      "review_group": "job",
+      "existing_type_id": "navigation",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "assessment": "The TFT screen's defined function is an emulated character/graphic LCD transport surface. It parses display data from the connected printer firmware and converts touch/encoder input into encoder pulses. The actual printer UI content and its task are firmware/runtime-dependent. Mode selection is reached by input handling elsewhere; this screen does not itself provide a reliably classifiable selector task.",
+      "actual_controls": "When LCD_ENCODER_SUPPORT is compiled in, touch press and position generate LCD encoder pulses. Mode_CheckSwitching can open the separate mode menu on a press while not printing. The reconstructed image shows only the emulator frame, not the remote LCD contents.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/MarlinMode.c",
+          "sha256": "8fe6df2e04b750e43f2d2a3606787108eaa1cc00c78a29ffddc5f936090f2520",
+          "locator": "lines 13, 20-22, 33-55, 57-94: emulator setup, printer-data parsing loop, touch-to-encoder pulses"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/ModeSwitching.c",
+          "sha256": "0b4950126500023ab6d7ce54026f0b48d92f75fa7181bac5c1c263e660450344",
+          "locator": "lines 46-52, 62-87: enters emulator mode; a press can open the distinct mode menu when not printing"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/pin_TFT35_V3_0.h",
+          "locator": "line 144: ST7920 emulator enabled for this board configuration"
+        },
+        {
+          "file": "docs/research/panel-research/assets/fdm-marlin-btt-tft35-touch/recon-marlin-mode.svg",
+          "sha256": "48d9b06a29aa334d6f26ba6f964dc409259d7e56502bd5900feb736cdb18831c",
+          "locator": "reconstruction; note says only emulator frame is evidenced"
+        }
+      ],
+      "limitations": [
+        "No attached-printer firmware identity or runtime display capture is retained.",
+        "The emulated display may expose different printer status, menus, or controls; those contents cannot be assigned one task type from the TFT firmware snapshot.",
+        "Do not treat the mode-switch path as proof that the screen's primary function is navigation."
+      ]
+    },
+    {
+      "screen_id": "load_busy",
+      "review_group": "calibration",
+      "existing_type_id": "material-handling",
+      "proposed_disposition": "correct",
+      "proposed_type_id": "message",
+      "assessment": "This is a generic informational busy dialog, not a load/unload workflow screen. It appears when a pending host command exists and the operator presses a control while on the Load/Unload menu, unless the pending command is specifically identified as load or unload.",
+      "actual_controls": "The INFO popup has one OK acknowledgement/close action. It reports 'Busy processing, please wait...'; it does not start or complete material handling.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/LoadUnload.c",
+          "sha256": "91a9908cfba033bd5f90f5218b51e747045af6ee11308ff4756bdf3afe10a26b",
+          "locator": "lines 53-67: load/unload-specific reminders are separate branches; generic host busy branch calls LABEL_BUSY"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/Popup.c",
+          "sha256": "1e9e01c520ceb17014b3cde1272ecc6223cda3912f86f0ae469b25cd80c1328a",
+          "locator": "line 220: info popup uses the single-button bottomSingleBtn"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/language_en.ini",
+          "locator": "lines 140, 280: exact busy text and Info title"
+        },
+        {
+          "file": "docs/research/panel-research/assets/fdm-marlin-btt-tft35-touch/recon-load-busy.svg",
+          "sha256": "f9ef79888859a91959eee7b398a627bf893ae24b736803a43a3b36596d5ed8d6",
+          "locator": "reconstructed INFO dialog"
+        }
+      ],
+      "limitations": [
+        "This reconstruction represents source-defined dialog content and styling, not a captured runtime popup.",
+        "No load/unload action or material state transition is evidenced on this dialog itself."
+      ]
+    },
+    {
+      "screen_id": "unified_move",
+      "review_group": "remaining",
+      "existing_type_id": "jog",
+      "proposed_disposition": "correct",
+      "proposed_type_id": "navigation",
+      "assessment": "This is a mixed Movement utility hub linking to several different operational tasks. The screen itself is a menu/area selector; jogging is only one destination. The taxonomy's navigation type explicitly includes utility hubs, while jog describes a specific manual-positioning task.",
+      "actual_controls": "Home; Move (jog submenu); Extrude; Disarm All (M84); BabyStep; Leveling or Delta Calibration; conditional Bed Level; Back. Items vary with probe and leveling configuration.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/UnifiedMove.c",
+          "sha256": "9cef0e3417f9c5df66beff6fb7749d9284a92acb49c1752eef2b8b155d99fdb4",
+          "locator": "lines 15-43: title and mixed menu items; lines 49-78: destinations/actions; lines 37-41: conditional Bed Level"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/Configuration.h",
+          "sha256": "424b823eb8e7ea7c78fed62f77e22bf09850698041616b6c7d5850f9034fec7f",
+          "locator": "lines 1324, 1355 cited in the dataset for default bed leveling and non-Delta configuration"
+        },
+        {
+          "file": "docs/research/panel-research/assets/fdm-marlin-btt-tft35-touch/recon-unified-move.svg",
+          "sha256": "83c6e97c8918f0b179af5c5bac3d4c2c70a12c49e4c85930e27ce2a96d249be5",
+          "locator": "reconstruction based on pinned source and English labels"
+        }
+      ],
+      "limitations": [
+        "Bed Level and Delta Calibration entries are conditional; the reconstruction depicts the documented default build case.",
+        "The hub exposes controls with different machine consequences, but no single specialized workflow dominates the menu structure."
+      ]
+    },
+    {
+      "screen_id": "print_summary",
+      "review_group": "remaining",
+      "existing_type_id": "statistics",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "assessment": "This single INFO dialog is used for both successful print completion and aborted print outcomes, and may also be opened to inspect previous print data. Successful completion aligns with completion reporting; an aborted result aligns with recovery status; prior-print metrics align with a report. The retained record does not establish one exclusive primary purpose, and the screen offers acknowledgement rather than recovery controls.",
+      "actual_controls": "One OK acknowledgement. Displays filename, print time, then either 'Process aborted!' or available filament length/weight/cost; absent metrics produce a no-statistics message. It does not offer resume, retry, recovery or part-unloading actions.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/PrintingMenu.c",
+          "sha256": "725c685b6afd156319f2fb4bcc9913c8f741eeeb9daf22e551b9f5f9db35656a",
+          "locator": "lines 443-480: conditional abort versus filament metrics and INFO popup; lines 483 onward contains print screen"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/Print.c",
+          "sha256": "e1de9ad2663777ce9e0d14b26af0b46ed7faa23c30eebb5a868e97a81e1fd1c6",
+          "locator": "line 490: summary popup entry from print-file screen"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/Popup.c",
+          "sha256": "1e9e01c520ceb17014b3cde1272ecc6223cda3912f86f0ae469b25cd80c1328a",
+          "locator": "line 220: one-button INFO dialog"
+        },
+        {
+          "file": "docs/research/panel-research/assets/fdm-marlin-btt-tft35-touch/recon-print-summary.svg",
+          "sha256": "f0ada6438cb6ddc34f4abacac2175e28c996c47d48011d3f67571ca525dec562",
+          "locator": "reconstructed variable-content INFO dialog"
+        }
+      ],
+      "limitations": [
+        "The same screen and record merge completion, abort, and prior-print-summary contexts.",
+        "The reconstruction uses variable runtime data and is not a captured print outcome.",
+        "No recovery action is shown; do not infer that an aborted print is being recovered here."
+      ]
+    },
+    {
+      "screen_id": "connection",
+      "review_group": "remaining-individual",
+      "existing_type_id": "network",
+      "proposed_disposition": "correct",
+      "proposed_type_id": "navigation",
+      "assessment": "This is a mixed connection/utility hub, not network configuration detail. It links to serial-port settings but also exposes disconnect, emergency stop, shutdown, and a listening-mode toggle. The taxonomy's navigation type includes utility hubs; network specifically covers network setup and credentials, which are not the dominant contents here.",
+      "actual_controls": "S. Ports opens serial-port settings; Disconnect refreshes/releases the printer connection; EM. STOP sends M112; Shut down sends M81; ON/OFF toggles listening mode and persists the setting; Back exits.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/ConnectionSettings.c",
+          "sha256": "6c6caaa4be03e9364bf29de5af4bd1fe042bc3c76cc4652dbd3b35da9b2437a0",
+          "locator": "lines 130-152: menu contents; lines 158-191: actual actions; lines 169-173: M112; lines 176-187: M81 and persistent listening toggle"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/language_en.ini",
+          "locator": "lines 103, 108-109, 126-129, 236-237: Back, On/Off, Disconnect, emergency stop, shutdown and serial-port labels"
+        },
+        {
+          "file": "docs/research/panel-research/assets/fdm-marlin-btt-tft35-touch/recon-connection.svg",
+          "sha256": "cec620950d793e4ba7a5815936ede255518ce22a74d0da548bea590a2ca18ce1",
+          "locator": "reconstruction of the Connection hub"
+        }
+      ],
+      "limitations": [
+        "This screen's emergency-stop and shutdown actions are control consequences, not network configuration.",
+        "The recon image is source-derived, not evidence that a specific printer exposes or enables every control.",
+        "Serial settings are one submenu and do not make this entire screen a network-configuration surface."
+      ]
+    }
+  ],
+  "taxonomy_recommendation_summary": {
+    "correct": [
+      "load_busy: material-handling -> message",
+      "unified_move: jog -> navigation",
+      "connection: network -> navigation"
+    ],
+    "uncertain": [
+      "marlin_mode: retain no asserted functional type until attached-printer LCD content is known",
+      "print_summary: do not collapse success, abort, and prior-summary contexts into one specialized type without a chosen screen-level rule"
+    ]
+  },
+  "parent_source_readback": {
+    "status": "source claims checked; integration pending",
+    "checked": "2026-10-19",
+    "limits": "Source-only functional classification; no firmware execution or rendered acceptance. Numerical demand must remain unchanged during integration."
+  },
+  "integration": {
+    "status": "qualified",
+    "generation_verification_stages": 14,
+    "python_tests": 135,
+    "bun_tests": 20,
+    "bun_assertions": 183,
+    "existing_numerical_sections_preserved_exactly": 9,
+    "authored_input_hashes_preserved": 6,
+    "corpus_records": 2101,
+    "interfaces": 83,
+    "remaining_functional_uncertainties": 104,
+    "runtime_and_rendered_acceptance": "unverified"
+  }
+}

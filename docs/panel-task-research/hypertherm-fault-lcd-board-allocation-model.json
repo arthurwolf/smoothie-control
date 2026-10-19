@@ -1,0 +1,82 @@
+{
+  "id": "hypertherm-fault-lcd-board",
+  "title": "Inspect LCD/control-board identity",
+  "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
+  "usage_task_id": "plasma.faultfix",
+  "machine_id": "plasma",
+  "phase": "debugging",
+  "scope": "Control-board identity/firmware lookup during diagnosis only.",
+  "assumption_status": "Analyst conditional applicability, probability, attention partition and state shares; not measured use, durations, frequency or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Separate diagnostic information subtask: LCD/control-board identification, excluding DSP/power-board, torch and electrical/RF values. Shared navigation encounters across subworkflows are unresolved; summing route encounter counts is not a deduplicated interface visit estimate.",
+  "allocation_rule": "Existing plasma.faultfix action owns the whole route in debugging. Use its existing commissioning-episode occurrences for setup and existing 30-day occurrences otherwise; multiply only by route probability for route occurrence demand. Panel allocation = existing parent panel attention × probability × subtask share. Distribute this amount by normalized aggregate state shares. Each entry is one encounter, including repeated states. All remaining attention stays unresolved; no new frequency or duration is introduced.",
+  "limits": [
+    "Partial navigation/readout workflow only; no complete interface score or measured visits.",
+    "Capabilities and prerequisites are selected analyst assumptions, not actual installation evidence. No physical machine or torch is operated.",
+    "Normalized state shares emphasize the principal readout/setting screen; all weights are explicit illustrative analyst allocations, not measured dwell times.",
+    "No successful save, repair, cutting, homing or physical procedure follows merely from reaching a screen.",
+    "All inferred leaf-return edges t26–t33/t35/t36 are excluded; leaf-ending models do not claim a return."
+  ],
+  "configurations": [
+    {
+      "id": "fault-lcd-board-conditional",
+      "requirement": "Assume a documented Powermax SYNC LCD power supply with access to status/menu navigation. Service information is available; inspect board identification/firmware only, with no firmware update.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t05",
+        "t16"
+      ],
+      "time_shares_by_state": {
+        "status": 0.09999999999999999,
+        "main-menu": 0.09999999999999999,
+        "sub-sysinfo": 0.09999999999999999,
+        "lcd-ctrl-info": 0.7
+      },
+      "rationale": "t01: Push and hold the Amperage/Gas selector button for 2 seconds; condition none additional recorded on edge; S1 p.88 (PDF p.88 = printed p.88). t05: Select icon 2 (System Information); condition none additional recorded on edge; S1 p.90 (PDF p.90 = printed p.90). t16: Select icon 1 (LCD/control PCB information); condition none additional recorded on edge; S1 p.90 (PDF p.90 = printed p.90). Endpoint screen conditions: none additional recorded.",
+      "edge_evidence": [
+        {
+          "edge_id": "t01",
+          "from": "status",
+          "to": "main-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.88 (PDF p.88 = printed p.88)",
+              "quote": "To go to the main menu screen, push and hold"
+            }
+          ]
+        },
+        {
+          "edge_id": "t05",
+          "from": "main-menu",
+          "to": "sub-sysinfo",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.90 (PDF p.90 = printed p.90)",
+              "quote": "To go to the System Information submenu, select"
+            }
+          ]
+        },
+        {
+          "edge_id": "t16",
+          "from": "sub-sysinfo",
+          "to": "lcd-ctrl-info",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.90 (PDF p.90 = printed p.90)",
+              "quote": "LCD/control PCB information – Select this icon to see service-related information"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

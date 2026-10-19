@@ -1,0 +1,77 @@
+{
+  "id": "btt-baseline-identity",
+  "title": "BTT TFT35: baseline firmware identity inspection",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.backup",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Read firmware identity then exit Info. Recording external recovery instructions is outside this route.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "baseline firmware identity inspection is a distinct attention slice from all other named subtasks of this owner. Shared navigation encounters remain unresolved.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine."
+  ],
+  "configurations": [
+    {
+      "id": "selected-configuration",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode, BIGTREETECH-TouchScreenFirmware Vx.x.28 source commit 3c46b699ca7c, compatible Marlin. Verified baseline documentation is being prepared; Marlin firmware selected, so RRF-only WIFI/IP lines are excluded. Installation is hypothetical.",
+      "start_state": "settings",
+      "edge_ids": [
+        "t044",
+        "t077"
+      ],
+      "time_shares_by_state": {
+        "settings": 0.6666666666666666,
+        "info": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t044",
+          "from": "settings",
+          "to": "info",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S13",
+              "locator": "SettingsMenu.c line 182",
+              "quote": "case KEY_ICON_3:"
+            },
+            {
+              "source": "S13",
+              "locator": "SettingsMenu.c line 183",
+              "quote": "OPEN_MENU(menuInfo);"
+            }
+          ],
+          "rationale": "Use only the recorded action Tap Info under explicit scenario/source conditions."
+        },
+        {
+          "edge_id": "t077",
+          "from": "info",
+          "to": "settings",
+          "conditions": "Any touch exits (menuInfo ends and the menu stack pops)",
+          "evidence": [
+            {
+              "source": "S13",
+              "locator": "SettingsMenu.c line 65",
+              "quote": "void menuInfo(void)"
+            },
+            {
+              "source": "S13",
+              "locator": "SettingsMenu.c line 143",
+              "quote": "GUI_DispStringInRect(20, LCD_HEIGHT - (BYTE_HEIGHT*2), LCD_WIDTH-20, LCD_HEIGHT, (uint8_t *) textSelect(LABEL_TOUCH_TO_EXIT));"
+            }
+          ],
+          "rationale": "Use only the recorded action Touch the screen under explicit scenario/source conditions."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-fanuc-30i-lathe-2004-program-editor",
+  "title": "Separate canonical machining task: Access lathe NC EDIT mode",
+  "interface_id": "cnc-fanuc-30i-lathe-2004",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-30i-lathe-2004.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated access lathe nc edit mode portion of canonical edit-program; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "T-series installation; intended stored program selected, EDIT mode and protection permissions valid. No word edits, save or run inferred."
+  ],
+  "configurations": [
+    {
+      "id": "program-editor",
+      "requirement": "T-series installation; intended stored program selected, EDIT mode and protection permissions valid. No word edits, save or run inferred. Source identity: B-63944EN/02 (common) and B-63944EN-1/02 (lathe), Jun 2004. Recorded visited-state prerequisites: prog-edit: EDIT mode.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "prog-program",
+      "edge_ids": [
+        "t011"
+      ],
+      "time_shares_by_state": {
+        "prog-program": 0.3,
+        "prog-edit": 0.7
+      },
+      "rationale": "Endpoint title: Program word editing screen (EDIT mode). Features: Word-by-word editing; character editing also available. T-series installation; intended stored program selected, EDIT mode and protection permissions valid. No word edits, save or run inferred. Cited transitions: t011: prog-program -> prog-edit; Select EDIT mode (program edit); recorded condition: EDIT mode; S1 PDF p.1214 / printed p.1180",
+      "edge_evidence": [
+        {
+          "id": "t011",
+          "from": "prog-program",
+          "to": "prog-edit",
+          "action": "Select EDIT mode (program edit)",
+          "conditions": "EDIT mode",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.1214 / printed p.1180",
+              "quote": "A program can be edited in the EDIT mode."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

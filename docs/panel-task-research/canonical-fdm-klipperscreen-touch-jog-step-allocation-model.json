@@ -1,0 +1,123 @@
+{
+  "id": "canonical-fdm-klipperscreen-touch-jog-step",
+  "title": "Separate canonical task ledger: jog-step — fdm-klipperscreen-touch",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "jog-step",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Inspect/select the documented manual movement increment; no axis motion.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "jog-step",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "supporting a jog episode; do not add to independently measured jog aggregate",
+    "rationale": "Choose jog increment and movement rate: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "distance",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). Idle known machine; intended increment selected externally; Move Distance controls only. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "main",
+      "edge_ids": [
+        "t002"
+      ],
+      "time_shares_by_state": {
+        "main": 0.2,
+        "move": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t002",
+            "from": "main",
+            "to": "move",
+            "action": "Tap \"Move\"",
+            "conditions": "Move: always enabled",
+            "evidence": [
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:8",
+                "quote": "[menu __main move]"
+              },
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:11",
+                "quote": "panel: move"
+              },
+              {
+                "source": "S64",
+                "locator": "panels__menu.py:79",
+                "quote": "b.connect(\"clicked\", self.menu_item_clicked, item)"
+              },
+              {
+                "source": "S44",
+                "locator": "ks_includes__screen_panel.py:83",
+                "quote": "self._screen.show_panel(item[\"panel\"], **panel_args)"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "move",
+          "title": "Move panel",
+          "kind": "other",
+          "features": [
+            "Position read-outs pos_x/pos_y/pos_z are buttons that open Advanced Move (move.py:126-130)",
+            "Home opens the homing menu (move_menu.conf) unless the kinematics are delta, where it sends G28 (move.py:290-299)",
+            "Z move speeds and axis inversion come from the Settings panel (config.py:542-580)"
+          ],
+          "labels": [
+            "Move Distance (mm)",
+            "Home All",
+            "Home XY",
+            "Y+",
+            "Y-",
+            "X+",
+            "X-",
+            "Z+",
+            "Z-",
+            "X:",
+            "Y:",
+            "Z:"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S65",
+              "locator": "panels__move.py:130",
+              "quote": "self.labels[p].connect(\"clicked\", self.menu_item_clicked, {\"panel\": \"move_advanced\"})"
+            },
+            {
+              "source": "S83",
+              "locator": "screen.py:391",
+              "quote": "def _load_panel(panel):"
+            }
+          ]
+        },
+        "purpose": "Inspect/select the documented manual movement increment; no axis motion.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

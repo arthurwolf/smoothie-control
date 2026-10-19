@@ -1,0 +1,83 @@
+{
+  "id": "hypertherm-fault-rf-data",
+  "title": "Inspect optional cartridge radio-frequency diagnostic data",
+  "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
+  "usage_task_id": "plasma.faultfix",
+  "machine_id": "plasma",
+  "phase": "debugging",
+  "scope": "RF service-readout access only, not RF testing, communication repair or safety acceptance.",
+  "assumption_status": "Analyst conditional applicability, probability, attention partition and state shares; not measured use, durations, frequency or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Separate diagnostic information subtask: cartridge RF/service values, excluding board identities, generic supply electrical data and fault logs. Shared navigation encounters across subworkflows are unresolved; summing route encounter counts is not a deduplicated interface visit estimate.",
+  "allocation_rule": "Existing plasma.faultfix action owns the whole route in debugging. Use its existing commissioning-episode occurrences for setup and existing 30-day occurrences otherwise; multiply only by route probability for route occurrence demand. Panel allocation = existing parent panel attention × probability × subtask share. Distribute this amount by normalized aggregate state shares. Each entry is one encounter, including repeated states. All remaining attention stays unresolved; no new frequency or duration is introduced.",
+  "limits": [
+    "Partial navigation/readout workflow only; no complete interface score or measured visits.",
+    "Capabilities and prerequisites are selected analyst assumptions, not actual installation evidence. No physical machine or torch is operated.",
+    "Normalized state shares emphasize the principal readout/setting screen; all weights are explicit illustrative analyst allocations, not measured dwell times.",
+    "No successful save, repair, cutting, homing or physical procedure follows merely from reaching a screen.",
+    "All inferred leaf-return edges t26–t33/t35/t36 are excluded; leaf-ending models do not claim a return.",
+    "Readout prerequisites must be met; ordinary diagnosis cannot silently substitute a locked/disconnected torch."
+  ],
+  "configurations": [
+    {
+      "id": "fault-rf-data-conditional",
+      "requirement": "Assume a documented Powermax SYNC LCD power supply with access to status/menu navigation. A cartridge is installed and torch-lock is in the documented green ready-to-fire position; only qualified diagnostic context is assumed. No torch firing, physical switch manipulation or induced fault occurs in this model.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t06",
+        "t20"
+      ],
+      "time_shares_by_state": {
+        "status": 0.09999999999999999,
+        "main-menu": 0.09999999999999999,
+        "sub-service": 0.09999999999999999,
+        "rf-data": 0.7
+      },
+      "rationale": "t01: Push and hold the Amperage/Gas selector button for 2 seconds; condition none additional recorded on edge; S1 p.88 (PDF p.88 = printed p.88). t06: Select icon 3 (Service); condition none additional recorded on edge; S1 p.91 (PDF p.91 = printed p.91). t20: Select icon 2 (Radio frequency information); condition none additional recorded on edge; S1 p.91 (PDF p.91 = printed p.91). Endpoint screen conditions: A cartridge installed and torch-lock in green ready-to-fire position.",
+      "edge_evidence": [
+        {
+          "edge_id": "t01",
+          "from": "status",
+          "to": "main-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.88 (PDF p.88 = printed p.88)",
+              "quote": "To go to the main menu screen, push and hold"
+            }
+          ]
+        },
+        {
+          "edge_id": "t06",
+          "from": "main-menu",
+          "to": "sub-service",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.91 (PDF p.91 = printed p.91)",
+              "quote": "To go to the Service Information submenu, select"
+            }
+          ]
+        },
+        {
+          "edge_id": "t20",
+          "from": "sub-service",
+          "to": "rf-data",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.91 (PDF p.91 = printed p.91)",
+              "quote": "Radio frequency information – Select this icon to see service-related information"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

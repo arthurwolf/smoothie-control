@@ -1,0 +1,40 @@
+{
+  "id": "cnc-siemens-sinumerik-840c-oem-windows-1997-host-transfer",
+  "title": "Siemens SINUMERIK 840C OEM Version for Windows (SW 6): Access NCK and MMC file management",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "usage_task_id": "cnc-mill.hostjob",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Isolated access nck and mmc file management subtask of 'Configure host/file transfer and verify known test-job workflow'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access nck and mmc file management subtask's attention within setup / cnc-mill.hostjob. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Selected host workflow uses hard disk/NCK/MMC transfer; required password and keyswitch permissions available. No transfer dialog or transfer success mapped."
+  ],
+  "configurations": [
+    {
+      "id": "host-transfer",
+      "requirement": "Selected host workflow uses hard disk/NCK/MMC transfer; required password and keyswitch permissions available. No transfer dialog or transfer success mapped.",
+      "start_state": "panel",
+      "edge_ids": [
+        "t001",
+        "t025",
+        "t026"
+      ],
+      "time_shares_by_state": {
+        "panel": 0.09999999999999999,
+        "area-switchover": 0.09999999999999999,
+        "prog-menu": 0.09999999999999999,
+        "prog-dm": 0.7
+      },
+      "rationale": "Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Selected host workflow uses hard disk/NCK/MMC transfer; required password and keyswitch permissions available. No transfer dialog or transfer success mapped. Endpoint features: Manage files on hard disk or transfer files between NCK and MMC; password, keyswitch and cycle-disable status shown. Recorded route: t001: panel -> area-switchover; Press the DATA AREA key; condition: none additionally recorded; S1 PDF p.17 / printed p.1-6; S1 PDF p.70 / printed p.4-3 | t025: area-switchover -> prog-menu; Press PROGRAM softkey; condition: none additionally recorded; S1 PDF p.185 / printed p.6-2 | t026: prog-menu -> prog-dm; Press hotkey \"D\" (Data Management); condition: none additionally recorded; S1 PDF p.185 / printed p.6-2"
+    }
+  ]
+}

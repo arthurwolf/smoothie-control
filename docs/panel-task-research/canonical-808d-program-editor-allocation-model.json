@@ -1,0 +1,198 @@
+{
+  "id": "canonical-808d-program-editor",
+  "title": "Separate canonical task ledger: edit-program — cnc-siemens-808d-milling-ppu",
+  "interface_id": "cnc-siemens-808d-milling-ppu",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Access the editor for a selected saved program or a new G-code program; program text is distinct from immediate manual execution.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "edit-program",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Edit NC program or placement sequence: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "existing-program",
+      "requirement": "SINUMERIK 808D software V4.7.4; Programming and Operating Manual (Milling) 01/2017. A program, not a directory, is selected; it is not executing. Source says editor changes persist immediately, but this route makes no text changes. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "program-manager",
+      "edge_ids": [
+        "t027"
+      ],
+      "time_shares_by_state": {
+        "program-manager": 0.2,
+        "program-editor": 0.8
+      },
+      "rationale": {
+        "purpose": "Access the editor for a selected saved program or a new G-code program; program text is distinct from immediate manual execution.",
+        "source_edges": [
+          {
+            "id": "t027",
+            "from": "program-manager",
+            "to": "program-editor",
+            "action": "Select program with cursor keys, press INPUT",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.31",
+                "quote": "Press this key to open either the selected program in the program editor or the selected directory."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "program-editor",
+          "title": "Part program editor",
+          "kind": "other",
+          "features": [
+            "Edit program text; renumber block numbers in steps of 10; copy/paste/delete blocks via Mark On, Copy, DEL, Paste",
+            "Changes are stored immediately; editing only when program is not executing"
+          ],
+          "labels": [
+            "Edit",
+            "Drill.",
+            "Mill.",
+            "Cont.",
+            "Active",
+            "Simu.",
+            "Re-comp.",
+            "Execute",
+            "Renumber",
+            "Search",
+            "Mark On",
+            "Copy",
+            "Paste"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.29",
+              "quote": "Now you can edit the program text in the window."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.32",
+              "quote": "Renumbering program blocks"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "new-program",
+      "requirement": "SINUMERIK 808D software V4.7.4; Programming and Operating Manual (Milling) 01/2017. A valid MPF/SPF name and intended type are independently supplied before OK. This is the documented new-program access sequence, without inferred text entry, content or run. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "program-manager",
+      "edge_ids": [
+        "t023",
+        "t026"
+      ],
+      "time_shares_by_state": {
+        "program-manager": 0.1,
+        "new-program": 0.1,
+        "program-editor": 0.8
+      },
+      "rationale": {
+        "purpose": "Access the editor for a selected saved program or a new G-code program; program text is distinct from immediate manual execution.",
+        "source_edges": [
+          {
+            "id": "t023",
+            "from": "program-manager",
+            "to": "new-program",
+            "action": "Softkey New, then New file",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.28",
+                "quote": "To directly create a new program file, press this softkey and go to Step 4."
+              },
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.29",
+                "quote": "Press this softkey to open the window for creating a new program."
+              }
+            ]
+          },
+          {
+            "id": "t026",
+            "from": "new-program",
+            "to": "program-editor",
+            "action": "Softkey OK",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.29",
+                "quote": "Press this softkey to confirm your entry."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "program-editor",
+          "title": "Part program editor",
+          "kind": "other",
+          "features": [
+            "Edit program text; renumber block numbers in steps of 10; copy/paste/delete blocks via Mark On, Copy, DEL, Paste",
+            "Changes are stored immediately; editing only when program is not executing"
+          ],
+          "labels": [
+            "Edit",
+            "Drill.",
+            "Mill.",
+            "Cont.",
+            "Active",
+            "Simu.",
+            "Re-comp.",
+            "Execute",
+            "Renumber",
+            "Search",
+            "Mark On",
+            "Copy",
+            "Paste"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.29",
+              "quote": "Now you can edit the program text in the window."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.32",
+              "quote": "Renumbering program blocks"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "millplus-dry-run-option",
+  "title": "MillPlus: open first-article test options",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "usage_task_id": "cnc-mill.process",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One isolated supported subworkflow inside the named existing milling action; initial context is explicitly assumed.",
+  "assumption_status": "Analyst-selected route probability and attention partitions, not observed behavior, frequencies, timings or hardware acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Dry-run option review only, disjoint from test-screen graphics inspection and F/S/T/tool-data work. Distinct subtask attention only; shared navigation encounters are not coalesced.",
+  "allocation_rule": "Parent action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Derive occurrences only from the existing action; probabilities apply to occurrences, attention fractions do not.",
+  "limits": [
+    "Partial analytical panel access/inspection route only; no complete interface score, measured screen visits, empirical route probability or installation prevalence.",
+    "Only matching existing cnc-mill timeline-action occurrences are used; no new frequency or active duration is introduced.",
+    "Panel budget equals existing owner panel attention times route probability times subtask share; all remainder stays unresolved. Route occurrence uses owner occurrences times route probability only.",
+    "Alternative configurations must not be summed. Initial state plus every edge endpoint is an encounter; shared encounters across separate routes are uncoalesced and unresolved.",
+    "No unrecorded save, return, activation, START, physical motion, cut completion, successful repair or safety/quality acceptance is inferred. Endpoint may differ from start.",
+    "Builder-specific functions and capabilities require explicit hypothetical configuration; source evidence does not establish actual installation."
+  ],
+  "configurations": [
+    {
+      "id": "test-options",
+      "start_state": "proc-auto",
+      "edge_ids": [
+        "t44"
+      ],
+      "time_shares_by_state": {
+        "proc-auto": 0.3,
+        "test-option": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Prepared first-article job; automatic level open; competent external dry-run plan assumed.",
+      "rationale": "Test options expose Ohne M,S,T; no toggle or assumption that machine motion is disabled. Edge provenance: t44: Option > Testlauf; condition: Menu path read from the figure on PDF p.71.; S1 PDF p.71 / printed p.61 / §11.1.1. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    }
+  ]
+}

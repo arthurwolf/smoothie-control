@@ -1,0 +1,139 @@
+{
+  "id": "canonical-plasma-hypertherm-powermax-sync-lcd-fault-log-gathering",
+  "title": "Separate canonical task ledger: service-escalate — Hypertherm Powermax65/85/105 SYNC plasma power supply - monochrome LCD with adjustment knob (operator manual 810470 rev 4.1)",
+  "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "service-escalate",
+  "machine_id": "plasma",
+  "phase": "debugging",
+  "scope": "Gather the power-supply fault log for unresolved-fault escalation.",
+  "assumption_status": "Hypothetical canonical-exclusive allocation of unchanged supplemental ledger assumptions; not empirical behavior or additive to composite timelines.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only this named substep; other models for the same owner reserve distinct named attention (e.g. identity versus log gathering). Shared navigation encounters remain unresolved and cannot be deduplicated into measured visits. Alternative configurations never sum. Canonical/composite demand may overlap semantically and never sums.",
+  "allocation_rule": "Existing supplemental owner/profile frequency × active minutes × panel fraction × probability × subtask share; normalized state weights allocate attention. Encounters use existing owner frequency × probability × state-entry count, never subtask attention share. No new frequency/duration.",
+  "limits": [
+    "Exact supplemental machine/phase/profile eligibility only; no commissioning count substituted.",
+    "No actual installation, measured visits, safe physical state, successful edit/save/run/repair or complete interface importance.",
+    "Explicit starts and per-edge conditions apply; no undocumented return.",
+    "Settings/editors are not live telemetry; unallocated owner attention remains unresolved."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "service-escalate",
+    "machine_id": "plasma",
+    "phase": "debugging",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "conditional fault event",
+    "owner_rationale": "Escalate unresolved fault with version and logs: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency/duration."
+  },
+  "configurations": [
+    {
+      "id": "option-1",
+      "requirement": "Operator Manual 810470 Revision 4.1 (English). Independently identified escalation needs recent internal fault codes; distinct attention from component identity gathering. No communication or repair modeled. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t06",
+        "t19"
+      ],
+      "time_shares_by_state": {
+        "status": 0.25,
+        "main-menu": 0.25,
+        "sub-service": 0.25,
+        "power-supply-log": 0.25
+      },
+      "rationale": {
+        "purpose": "Gather the power-supply fault log for unresolved-fault escalation.",
+        "source_edges": [
+          {
+            "id": "t01",
+            "from": "status",
+            "to": "main-menu",
+            "action": "Push and hold the Amperage/Gas selector button for 2 seconds",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.88 (PDF p.88 = printed p.88)",
+                "quote": "To go to the main menu screen, push and hold"
+              }
+            ]
+          },
+          {
+            "id": "t06",
+            "from": "main-menu",
+            "to": "sub-service",
+            "action": "Select icon 3 (Service)",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.91 (PDF p.91 = printed p.91)",
+                "quote": "To go to the Service Information submenu, select"
+              }
+            ]
+          },
+          {
+            "id": "t19",
+            "from": "sub-service",
+            "to": "power-supply-log",
+            "action": "Select icon 1 (Power supply fault log)",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "p.91 (PDF p.91 = printed p.91)",
+                "quote": "Power supply fault log – Select this icon to see the 10 most recent fault codes that"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "power-supply-log",
+          "title": "Power Supply Log screen (POWER SUPPLY LOG)",
+          "depth": 3,
+          "kind": "status",
+          "labels": [
+            "POWER SUPPLY LOG",
+            "#",
+            "XT",
+            "FAULT"
+          ],
+          "features": [
+            "10 most recent internal component faults; knob scrolls list 0-9"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.150 (PDF p.150 = printed p.150)",
+              "quote": "Go to the Power Supply Log screen (POWER SUPPLY LOG) to see the 10 most recent internal"
+            }
+          ],
+          "image": {
+            "type": "screenshot",
+            "alt": "POWER SUPPLY LOG screens (list start and scrolled end)",
+            "source": "S1",
+            "locator": "p.150 figure",
+            "note": "Two screen states in one manual figure",
+            "src": "assets/plasma-hypertherm-powermax-sync-lcd/power-supply-log.png"
+          }
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "cnc-siemens-sinumerik-802d-first-article",
+  "title": "SINUMERIK 802D / 802D base line - milling operator panel (Operation and Programming Milling, Chinese edition 2003.11): Access first-article program controls",
+  "interface_id": "cnc-siemens-sinumerik-802d",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802d.json",
+  "usage_task_id": "cnc-mill.process",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access first-article program controls subtask of 'Select tools, spindle/coolant; dry-run first article'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access first-article program controls subtask's attention within day-to-day / cnc-mill.process. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Selected known program in AUTO before NC start; dry-run/test controls are settings, not live load telemetry."
+  ],
+  "configurations": [
+    {
+      "id": "first-article",
+      "requirement": "Selected known program in AUTO before NC start; dry-run/test controls are settings, not live load telemetry.",
+      "start_state": "auto",
+      "edge_ids": [
+        "t10"
+      ],
+      "time_shares_by_state": {
+        "auto": 0.3,
+        "program_control": 0.7
+      },
+      "rationale": "Source identity: 6FC5698-2AA10-0RP3 (2003.11), Chinese edition. Selected known program in AUTO before NC start; dry-run/test controls are settings, not live load telemetry. Endpoint features: Toggle softkeys: program test, dry-run feed, conditional stop (M01), skip, single block, rapid override. Recorded route: t10: auto -> program_control; 程序控制 (softkey); condition: none additionally recorded; S1 PDF p.57 / printed 5-5"
+    }
+  ]
+}

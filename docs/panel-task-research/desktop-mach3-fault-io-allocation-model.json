@@ -1,0 +1,36 @@
+{
+  "id": "desktop-mach3-fault-io",
+  "title": "Mach3 Mill (Artsoft) Windows desktop controller - screen set (Rev 1.84 manual): Inspect controller input/output diagnostics",
+  "interface_id": "desktop-mach3",
+  "source_file": "docs/research/panel-research/data/desktop-mach3.json",
+  "usage_task_id": "cnc-mill.faultfix",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated inspect controller input/output diagnostics subtask of 'Read alarm, inspect setup/tool, safely recover and prove'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect controller input/output diagnostics subtask's attention within debugging / cnc-mill.faultfix. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Relevant input/reference signal fault; shipped diagnostics IO LEDs and controller performance values inspected only, no actuation or repair outcome."
+  ],
+  "configurations": [
+    {
+      "id": "fault-io",
+      "requirement": "Relevant input/reference signal fault; shipped diagnostics IO LEDs and controller performance values inspected only, no actuation or repair outcome.",
+      "start_state": "program_run",
+      "edge_ids": [
+        "t5"
+      ],
+      "time_shares_by_state": {
+        "program_run": 0.3,
+        "diagnostics": 0.7
+      },
+      "rationale": "Source identity: Release 1.84; manual Rev 1.84-B1 (14 April 2006). Relevant input/reference signal fault; shipped diagnostics IO LEDs and controller performance values inspected only, no actuation or repair outcome. Endpoint features: Input and output signal LEDs (EJog, Input 1-4, Limit, Home ...); Individual axis Referenced LEDs with Ref buttons; Pulse frequency, CPU speed, queue depth; Jog controls panel. Recorded route: t5: program_run -> diagnostics; Click 'Diagnostics Alt-7' tab (keyboard shortcut as printed on the tab); condition: Screen selection buttons are shared by all screens in the shipped screen set; the Screen Designer can remove them (PDF p.69).; S1 PDF p.141-143 / printed 11-1..11-3 screen-tab bar; S1 PDF p.70 / printed 6-2 §6.2.1.3"
+    }
+  ]
+}

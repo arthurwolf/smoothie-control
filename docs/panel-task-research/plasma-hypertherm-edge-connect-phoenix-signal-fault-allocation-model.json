@@ -1,0 +1,36 @@
+{
+  "id": "plasma-hypertherm-edge-connect-phoenix-signal-fault",
+  "title": "Hypertherm EDGE Connect CNC - Phoenix software and Soft Op Con (plasma): Access diagnostic oscilloscope",
+  "interface_id": "plasma-hypertherm-edge-connect-phoenix",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-edge-connect-phoenix.json",
+  "usage_task_id": "plasma.faultfix",
+  "machine_id": "plasma",
+  "phase": "debugging",
+  "scope": "Isolated access diagnostic oscilloscope portion of 'Diagnose arc failure, consumables, air or height issue'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only access diagnostic oscilloscope attention is reserved within debugging/plasma.faultfix; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Relevant arc/height signal fault and authorized diagnostics; only logging/viewer access, no inferred saved trace, diagnosis or repair."
+  ],
+  "configurations": [
+    {
+      "id": "signal-fault",
+      "requirement": "Relevant arc/height signal fault and authorized diagnostics; only logging/viewer access, no inferred saved trace, diagnosis or repair. Chosen endpoint: Diagnostics: Oscilloscope.",
+      "start_state": "main",
+      "edge_ids": [
+        "t16"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "oscilloscope": 0.7
+      },
+      "rationale": "Source version: 809340 EDGE Connect Installation and Setup Manual Revision 5.1, January 2026 (Phoenix/Soft Op Con software version value not stated in text). Relevant arc/height signal fault and authorized diagnostics; only logging/viewer access, no inferred saved trace, diagnosis or repair. Endpoint recorded features: Log data, save/load/view oscilloscope files. Recorded route: t16: main -> oscilloscope; Setups then Diagnostics then Oscilloscope; condition: none additional recorded; S1 PDF Ch.14"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "canonical-fanuc0imc-manual-command",
+  "title": "Separate canonical task ledger: mdi — cnc-fanuc-0i-mc",
+  "interface_id": "cnc-fanuc-0i-mc",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-0i-mc.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "mdi",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Access the transient up-to-ten-line MDI program area, not the executing MEMORY program or EDIT directory.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "mdi",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "bounded permitted manual command, primarily setup/diagnosis; does not imply unrestricted command execution",
+    "owner_rationale": "Enter a limited manual command: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "mdi-access",
+      "requirement": "not stated; B-63514C/01 (BEIJING-FANUC Chinese edition of Operator's manual for 0i-MA). The retained B-63514C/01 Chinese 0i-MA manual is the actual evidence for this graph despite the graph name 0i-MC; exact installation must be compatible. MDI mode switch selected as documented. No command entry or execution edge is inferred. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "pos_abs",
+      "edge_ids": [
+        "t15"
+      ],
+      "time_shares_by_state": {
+        "pos_abs": 0.2,
+        "prog_mdi": 0.8
+      },
+      "rationale": {
+        "purpose": "Access the transient up-to-ten-line MDI program area, not the executing MEMORY program or EDIT directory.",
+        "source_edges": [
+          {
+            "id": "t15",
+            "from": "pos_abs",
+            "to": "prog_mdi",
+            "action": "MDI mode switch, then PROG function key",
+            "conditions": "MDI mode",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.468 / printed p.440",
+                "quote": "按下 MDI 方式开关"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.624 / printed p.596",
+                "quote": "按下章节选择键[MDI]"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "prog_mdi",
+          "title": "PROG - MDI program screen",
+          "kind": "other",
+          "features": [
+            "Up to 10 program lines entered from the MDI panel and executed"
+          ],
+          "labels": [
+            "PROGRAM (MDI)",
+            "O0000",
+            "MDI",
+            "[ PRGRM ]",
+            "[ MDI ]",
+            "[ CURRNT ]",
+            "[ NEXT ]",
+            "[ (OPRT) ]"
+          ],
+          "conditions": "MDI mode",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.468 / printed p.440",
+              "quote": "按下 MDI 方式开关"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.468 / printed p.440",
+              "quote": "在 MDI 方式中 通过 MDI 面板 可以编制最多 10 行的程序并被执行"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.624 / printed p.596",
+              "quote": "按下章节选择键[MDI]"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-masso-g3-touch-file-retention",
+  "title": "Separate canonical machining task: Inspect obsolete USB file entry context",
+  "interface_id": "cnc-masso-g3-touch",
+  "source_file": "docs/research/panel-research/data/cnc-masso-g3-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "storage-housekeeping",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "Isolated inspect obsolete usb file entry context portion of canonical storage-housekeeping; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Compatible USB drive, known obsolete retained-reviewed file; F6 Files exposes Delete/New/Edit buttons. Route only enters file list; no inferred Delete/confirmation or capacity recovery."
+  ],
+  "configurations": [
+    {
+      "id": "file-retention",
+      "requirement": "Compatible USB drive, known obsolete retained-reviewed file; F6 Files exposes Delete/New/Edit buttons. Route only enters file list; no inferred Delete/confirmation or capacity recovery. Source identity: docs for software 4 and 5; screenshots incl. v4.01.3a; latest release note S16 = 5.13. Recorded visited-state prerequisites: f2-run: User password asked (can be changed or removed) in docs.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "f2-run",
+      "edge_ids": [
+        "t010"
+      ],
+      "time_shares_by_state": {
+        "f2-run": 0.3,
+        "f6-files": 0.7
+      },
+      "rationale": "Endpoint title: F6 Load File. Features: Load: double-click a file or select and press Load; Toolpath drawn as preview; Esc skips it; Delete / New / Edit buttons; File types .nc .cnc .tap .wiz .txt .eia listed; Files from USB drive. Compatible USB drive, known obsolete retained-reviewed file; F6 Files exposes Delete/New/Edit buttons. Route only enters file list; no inferred Delete/confirmation or capacity recovery. Cited transitions: t010: f2-run -> f6-files; Press F6 key or the F6 LOAD FILE button; recorded condition: none additional; S1 intro",
+      "edge_evidence": [
+        {
+          "id": "t010",
+          "from": "f2-run",
+          "to": "f6-files",
+          "action": "Press F6 key or the F6 LOAD FILE button",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "intro",
+              "quote": "Open them with the F1-F6 keys or the buttons at the bottom of the screen."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

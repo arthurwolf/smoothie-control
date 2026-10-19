@@ -1,0 +1,86 @@
+{
+  "id": "prusa-mk4-preferences-language",
+  "title": "Prusa MK4 LCD: language/time preference access",
+  "interface_id": "fdm-prusa-mk4-lcd",
+  "source_file": "docs/research/panel-research/data/fdm-prusa-mk4-lcd.json",
+  "usage_task_id": "fdm.preferences",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access language/time preferences during commissioning or handoff.",
+  "assumption_status": "Hypothetical analyst allocation conditional on exact source-compatible options and parent task, not observed usage or capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Access language/time preferences during commissioning or handoff. This is a disjoint attention slice from other subtasks of the same phase/owner; alternatives never sum. Shared navigation encounters across models remain unresolved.",
+  "allocation_rule": "Allocate existing parent active attention × panel fraction × 0.5 route probability × 0.1 subtask share; leave the remainder unresolved. Encounter occurrences derive only from existing parent occurrences × 0.5. Alternatives do not add; state shares distribute attention, not frequency.",
+  "limits": [
+    "All numeric probabilities and state shares are analyst assumptions; no new timings, cadences or parent occurrences.",
+    "Every repeated entry is an encounter, not a measured visit. Shared encounters across partial models are unresolved; no complete interface importance score.",
+    "Source establishes menu labels/hierarchy, not wizard contents, cursor mechanics, outcomes, saved values or return routes. Endpoints are access only.",
+    "Installed MMU/network options and firmware compatibility are selected hypothetical conditions, never asserted actual installation. No hardware or safe-operation acceptance.",
+    "Printing routes start with the printing menu already open: inferred home-to-print t061 is excluded. Thermal/input-shaper tuning is not assigned to mesh/first-layer calibration."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Hypothetical MK4/MK4S/MK3.9/MK3.9S with xBuddy/xLCD rotary interface matching Prusa KB 413171 updated 2026-09-23; article firmware version unspecified (do not equate it to initial 4.5.4 or latest release). Idle HOME; choose language menu; no language selection or clock changes inferred.",
+      "start_state": "home",
+      "edge_ids": [
+        "t017",
+        "t021",
+        "t022"
+      ],
+      "time_shares_by_state": {
+        "home": 0.25,
+        "home.settings": 0.25,
+        "home.settings.language-and-time": 0.25,
+        "home.settings.language-and-time.language": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t017",
+          "from": "home",
+          "to": "home.settings",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "main-screen photo + §Menu structure when idle",
+              "quote": "Settings"
+            }
+          ],
+          "rationale": "Recorded menu hierarchy access only; leaf actions, edits, saved settings, wizard execution, results and returns are not inferred."
+        },
+        {
+          "edge_id": "t021",
+          "from": "home.settings",
+          "to": "home.settings.language-and-time",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "main-screen photo + §Menu structure when idle",
+              "quote": "Language and Time"
+            }
+          ],
+          "rationale": "Recorded menu hierarchy access only; leaf actions, edits, saved settings, wizard execution, results and returns are not inferred."
+        },
+        {
+          "edge_id": "t022",
+          "from": "home.settings.language-and-time",
+          "to": "home.settings.language-and-time.language",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "main-screen photo + §Menu structure when idle",
+              "quote": "Language"
+            }
+          ],
+          "rationale": "Recorded menu hierarchy access only; leaf actions, edits, saved settings, wizard execution, results and returns are not inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an explicit analyst assumption, not measured dwell time."
+    }
+  ],
+  "owner_action_label": "Set units, language, access permissions and local preferences"
+}

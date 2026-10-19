@@ -1,0 +1,79 @@
+{
+  "id": "epilog-mini-process",
+  "title": "Inspect idle power or speed",
+  "interface_id": "laser-epilog-mini-helix-2009",
+  "source_file": "docs/research/panel-research/data/laser-epilog-mini-helix-2009.json",
+  "usage_task_id": "laser.process",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "Idle process-parameter inspection only; no value change, framing or start.",
+  "assumption_status": "Analyst route applicability, probability, attention partition and state weights; not observed usage, timings, frequency or actual installed options.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Idle process-parameter inspection only; no value change, framing or start. Attention excludes other subworkflows with this owner; alternatives are mutually exclusive configurations, not extra tasks. Shared navigation encounters remain unresolved; no deduplicated interface visit claim.",
+  "allocation_rule": "Use only existing laser.process occurrences in day-to-day in each laser scenario (commissioning episodes for setup, existing 30-day events otherwise). Encounters = owner occurrences × probability × state entries; repeated state entries count separately. Panel attention budget = parent attention × probability × subtask share; apply aggregate normalized state shares once. Remaining attention unresolved; no new timing/count.",
+  "limits": [
+    "Isolated partial route; no complete interface score, measured visits, successful physical process or full procedure.",
+    "Options and start contexts are explicit hypothetical selections, not assertions of actual installation. No machine is operated.",
+    "In-state adjustments and unrecorded confirmations, inferred returns and completion screens are excluded.",
+    "Source screen reconstructions and ambiguous/opaque parameter meanings remain uncertain; entry access does not establish calibration success."
+  ],
+  "configurations": [
+    {
+      "id": "speed",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. Idle queued job; view speed only. Vector changes are not assumed during execution.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t003"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.3,
+        "speed": 0.7
+      },
+      "rationale": "t003: SPEED key; condition: no additional recorded condition; S1 PDF p.144 (printed p.130)",
+      "edge_evidence": [
+        {
+          "edge_id": "t003",
+          "from": "job_ready",
+          "to": "speed",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.144 (printed p.130)",
+              "quote": "the Speed of the job can be viewed on the control panel by pressing the SPEED button."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. Idle queued job; view power only.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t006"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.3,
+        "power": 0.7
+      },
+      "rationale": "t006: POWER key; condition: no additional recorded condition; S1 PDF p.145 (printed p.131)",
+      "edge_evidence": [
+        {
+          "edge_id": "t006",
+          "from": "job_ready",
+          "to": "power",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.145 (printed p.131)",
+              "quote": "the Power of the job can be viewed on the control panel by pressing the POWER button."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

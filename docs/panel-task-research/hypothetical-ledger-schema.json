@@ -1,0 +1,599 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hypothetical task-to-state scope ledger",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "model_id",
+    "artifact_scope",
+    "scope",
+    "policy",
+    "parameter_priors",
+    "cases",
+    "records",
+    "episodes",
+    "computed"
+  ],
+  "properties": {
+    "model_id": {
+      "$ref": "#/$defs/id"
+    },
+    "artifact_scope": {
+      "enum": [
+        "worked_fixture",
+        "production_scope"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_id",
+        "interface_id",
+        "machine_id",
+        "user_profile_id",
+        "configuration_id",
+        "configuration_assumptions",
+        "phase",
+        "horizon_unit",
+        "horizon_length",
+        "comparator_id",
+        "attention_owner_id"
+      ],
+      "properties": {
+        "scope_id": {
+          "$ref": "#/$defs/id"
+        },
+        "interface_id": {
+          "$ref": "#/$defs/id"
+        },
+        "machine_id": {
+          "$ref": "#/$defs/id"
+        },
+        "user_profile_id": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_id": {
+          "$ref": "#/$defs/id"
+        },
+        "configuration_assumptions": {
+          "$ref": "#/$defs/ids"
+        },
+        "phase": {
+          "enum": [
+            "setup",
+            "day-to-day",
+            "debugging",
+            "maintenance",
+            "steady-state"
+          ]
+        },
+        "horizon_unit": {
+          "enum": [
+            "commissioning_episode",
+            "day",
+            "conditional_event"
+          ]
+        },
+        "horizon_length": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "comparator_id": {
+          "$ref": "#/$defs/id"
+        },
+        "attention_owner_id": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frequency_metric",
+        "episode_phase_policy",
+        "reference_scope_ids",
+        "selected_case_id",
+        "frequency_reference",
+        "attention_reference_minutes",
+        "frequency_weight",
+        "tested_frequency_weights",
+        "normalization",
+        "rank_policy",
+        "uncertainty_label",
+        "population_prevalence",
+        "observed_visits",
+        "production_catalog_complete"
+      ],
+      "properties": {
+        "frequency_metric": {
+          "const": "state_use_episodes"
+        },
+        "episode_phase_policy": {
+          "const": "one_phase_per_episode"
+        },
+        "reference_scope_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "selected_case_id": {
+          "$ref": "#/$defs/id"
+        },
+        "frequency_reference": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "attention_reference_minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "frequency_weight": {
+          "$ref": "#/$defs/fraction"
+        },
+        "tested_frequency_weights": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/fraction"
+          }
+        },
+        "normalization": {
+          "const": "fixed_reference_set_max_log1p"
+        },
+        "rank_policy": {
+          "const": "descending_score_competition_ties"
+        },
+        "uncertainty_label": {
+          "const": "tested_scenario_range_not_confidence_interval"
+        },
+        "population_prevalence": {
+          "type": "null"
+        },
+        "observed_visits": {
+          "type": "null"
+        },
+        "production_catalog_complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "parameter_priors": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/prior"
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "episodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/episode"
+      }
+    },
+    "computed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result_scope",
+        "frequency_log_denominator",
+        "attention_log_denominator",
+        "case_count",
+        "weighted_evaluation_count",
+        "results"
+      ],
+      "properties": {
+        "result_scope": {
+          "$ref": "#/$defs/id"
+        },
+        "frequency_log_denominator": {
+          "$ref": "#/$defs/nonnegative"
+        },
+        "attention_log_denominator": {
+          "$ref": "#/$defs/nonnegative"
+        },
+        "case_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "weighted_evaluation_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/result"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "nonnegative": {
+      "type": "number",
+      "minimum": 0
+    },
+    "fraction": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nonnegative"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "parameter_id",
+            "complement"
+          ],
+          "properties": {
+            "parameter_id": {
+              "$ref": "#/$defs/id"
+            },
+            "complement": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "prior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "base",
+        "low",
+        "high",
+        "basis",
+        "rationale"
+      ],
+      "properties": {
+        "unit": {
+          "enum": [
+            "episodes_per_horizon",
+            "active_minutes_per_episode",
+            "fraction_of_active_attention",
+            "conditional_probability",
+            "fraction_of_branch_ui_attention"
+          ]
+        },
+        "base": {
+          "$ref": "#/$defs/nonnegative"
+        },
+        "low": {
+          "$ref": "#/$defs/nonnegative"
+        },
+        "high": {
+          "$ref": "#/$defs/nonnegative"
+        },
+        "basis": {
+          "const": "analyst_assumption"
+        },
+        "rationale": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "parameter_overrides"
+      ],
+      "properties": {
+        "case_id": {
+          "$ref": "#/$defs/id"
+        },
+        "parameter_overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/nonnegative"
+          }
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_key",
+        "entity_decision",
+        "attention_owner_id",
+        "disposition",
+        "source_identity_reference",
+        "representation_relation",
+        "alias_of",
+        "full_evidence_based_score",
+        "observed_visits",
+        "hold_reason"
+      ],
+      "properties": {
+        "record_key": {
+          "$ref": "#/$defs/id"
+        },
+        "entity_decision": {
+          "enum": [
+            "assumed_interactive_state",
+            "confirmed_interactive_state",
+            "physical_reference",
+            "unresolved_entity"
+          ]
+        },
+        "attention_owner_id": {
+          "$ref": "#/$defs/id"
+        },
+        "disposition": {
+          "enum": [
+            "modelled",
+            "physical_reference_na",
+            "configuration_na",
+            "external_owner",
+            "identity_hold",
+            "semantic_hold",
+            "alias"
+          ]
+        },
+        "source_identity_reference": {
+          "$ref": "#/$defs/id"
+        },
+        "representation_relation": {
+          "enum": [
+            "distinct_state",
+            "viewport",
+            "scrolled_viewport",
+            "crop_alias",
+            "hardware_alternative",
+            "firmware_alternative",
+            "module_alternative",
+            "caller_dependent",
+            "physical_reference"
+          ]
+        },
+        "alias_of": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "full_evidence_based_score": {
+          "type": "null"
+        },
+        "observed_visits": {
+          "type": "null"
+        },
+        "hold_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "episode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "episode_id",
+        "owner_id",
+        "canonical_task_ids",
+        "source_action_instance_ids",
+        "ownership_decision",
+        "ownership_note",
+        "route_support",
+        "source_route_ids",
+        "event_count",
+        "active_minutes_per_episode",
+        "ui_attention_fraction",
+        "alternatives"
+      ],
+      "properties": {
+        "episode_id": {
+          "$ref": "#/$defs/id"
+        },
+        "owner_id": {
+          "$ref": "#/$defs/id"
+        },
+        "canonical_task_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "source_action_instance_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "ownership_decision": {
+          "enum": [
+            "selected_composite",
+            "replacement_partition",
+            "subtask_reservation",
+            "new_disjoint_episode"
+          ]
+        },
+        "ownership_note": {
+          "$ref": "#/$defs/id"
+        },
+        "route_support": {
+          "enum": [
+            "documented_route_with_assumed_use",
+            "unordered_participation_hypothesis"
+          ]
+        },
+        "source_route_ids": {
+          "$ref": "#/$defs/ids"
+        },
+        "event_count": {
+          "$ref": "#/$defs/scalar"
+        },
+        "active_minutes_per_episode": {
+          "$ref": "#/$defs/scalar"
+        },
+        "ui_attention_fraction": {
+          "$ref": "#/$defs/scalar"
+        },
+        "alternatives": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/alternative"
+          }
+        }
+      }
+    },
+    "alternative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alternative_id",
+        "probability",
+        "active_state_keys",
+        "participation_basis",
+        "attention_allocations",
+        "unresolved_ui_share"
+      ],
+      "properties": {
+        "alternative_id": {
+          "$ref": "#/$defs/id"
+        },
+        "probability": {
+          "$ref": "#/$defs/scalar"
+        },
+        "active_state_keys": {
+          "$ref": "#/$defs/ids"
+        },
+        "participation_basis": {
+          "$ref": "#/$defs/id"
+        },
+        "active_minutes_per_episode": {
+          "$ref": "#/$defs/scalar"
+        },
+        "ui_attention_fraction": {
+          "$ref": "#/$defs/scalar"
+        },
+        "attention_allocations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "record_key",
+              "share"
+            ],
+            "properties": {
+              "record_key": {
+                "$ref": "#/$defs/id"
+              },
+              "share": {
+                "$ref": "#/$defs/scalar"
+              }
+            }
+          }
+        },
+        "unresolved_ui_share": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record_key",
+        "status",
+        "state_use_episodes",
+        "attention_minutes",
+        "score",
+        "tested_score_range",
+        "tested_rank_range"
+      ],
+      "properties": {
+        "record_key": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "enum": [
+            "estimated",
+            "explicit_zero",
+            "na",
+            "unresolved"
+          ]
+        },
+        "state_use_episodes": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "attention_minutes": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "tested_score_range": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "tested_rank_range": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

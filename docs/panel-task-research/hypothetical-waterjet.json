@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "source_model_id": "wazer_v7_ownership_v1",
+  "source_machine_id": "waterjet",
+  "baseline_machine_id": "other-cnc",
+  "basis": "analyst_assumption",
+  "observed_frequency": null,
+  "observed_duration": null,
+  "screen_graph": null,
+  "source": {
+    "url": "https://wazer.com/wp-content/uploads/2022/08/WAZER-User-Manual-V7.0-Web.pdf",
+    "sha256": "be0b847329a457712b27cf9ef83135c5b9623343153d1daad58c5d7729bb49e2",
+    "pdf_pages": [87, 107, 109]
+  },
+  "units": {
+    "triple_order": ["low", "reference", "high"],
+    "sessions": "sessions_per_30_days",
+    "jobs_per_session": "counted_cuts_per_session",
+    "novel_fraction": "novel_jobs_per_counted_cut",
+    "fault_probability": "affected_jobs_per_counted_cut",
+    "extra_idle_cycles": "additional_nonoverlapping_tank_cycles_per_30_days",
+    "runtime_hours_per_cut": "machine_runtime_hours_per_counted_cut",
+    "service_interval_hours": "machine_runtime_hours_per_service_opportunity",
+    "rate": "group_executions_per_named_driver_opportunity",
+    "multiplicity": "component_executions_per_group_execution",
+    "active_minutes": "human_active_minutes_per_component_execution",
+    "panel_fraction": "ui_active_minutes_per_human_active_minute",
+    "parent_reservations": "fraction_of_selected_baseline_active_and_ui_budget",
+    "automated_elapsed_minutes": "machine_elapsed_minutes_per_component_execution"
+  },
+  "assumptions": {
+    "jobs": "One counted job is one handled cut, including material-test jobs. Test arcs can form one job; no test cuts are added outside this workload.",
+    "runtime": "Runtime per cut is an explicit workload conversion, independent of human active duration. No actual duty cycle or elapsed observation is asserted.",
+    "cadence": "H/4 is a long-run expected count with uniformly distributed unknown carry-in service age, not a rounded monthly schedule. The four-hour prescription is modeled as followed in this selected workflow.",
+    "idle": "Extra idle cycles count only executions not already satisfying a four-hour trigger. Pre-idle and post-idle work is included within that net additional count.",
+    "rebase": "Remove the declared fraction of each already-scaled canonical parent budget, retain its nonoverlapping remainder, and insert the explicit source component. This intentionally changes the WAZER total; it does not preserve the old total.",
+    "episode_union": "Within each revised owner and phase, generic and source group executions are maximally nested: owner count is their maximum. Repeated before/after checks belong to one cut group. This is a declared hypothetical union, not observed co-occurrence.",
+    "input_owner": "Each setup or maintenance input scan chooses exactly one predominant purpose: protective proof or sensor interpretation, with equal conditional shares. Debugging scans belong only to sensor-fault. One bundle is not one full budget per input.",
+    "phase": "Source planned-maintenance and fault-diagnostic opportunities are disjoint and keep their declared purpose phase. Existing phase-vertex cases vary inherited canonical roots only. Commissioning remains separate.",
+    "effort": "New effort triples apply directly to all three profiles; no old composite duration multiplier is applied. Non-UI effort in these bounded components is assumed physical; inherited non-UI effort remains unclassified.",
+    "seals": "Expected seal effort is inspection [0.5,1,2] plus reseat probability [0,0.1,0.25] times reseat minutes [0.5,1,2], giving [0.5,1.1,2.5]. Hose-end O-rings are excluded.",
+    "scope_limit": "Eight-function extension to a generic canonical hypothesis, not exhaustive WAZER capability qualification. No composite totals or screen graph are imported. Source worlds and their baseline are alternative scenarios, never additive."
+  },
+  "runtime_hours_per_cut": [0.1, 0.25, 0.5],
+  "service_interval_hours": 4,
+  "profiles": {
+    "occasional": {"scenario_id": "waterjet--occasional", "sessions": [1, 4.5, 8], "jobs_per_session": [1, 2, 3], "novel_fraction": [0.5, 0.75, 1], "fault_probability": [0.03, 0.115, 0.2], "extra_idle_cycles": [0, 1, 2]},
+    "prototype": {"scenario_id": "waterjet--prototype", "sessions": [8, 15, 22], "jobs_per_session": [1, 3, 5], "novel_fraction": [0.4, 0.7, 1], "fault_probability": [0.02, 0.085, 0.15], "extra_idle_cycles": [0, 0.5, 1]},
+    "repeat-production": {"scenario_id": "waterjet--repeat-production", "sessions": [18, 22, 26], "jobs_per_session": [3, 11.5, 20], "novel_fraction": [0.02, 0.11, 0.2], "fault_probability": [0.005, 0.0425, 0.08], "extra_idle_cycles": [0, 0, 0.5]}
+  },
+  "parent_reservations": {"daily-clean": 0.25, "inspect-stock": 0.5, "prove-safety": 0.25, "sensors": 0.25, "sensor-fault": 0.25, "material-profile": 0.25},
+  "remainder_boundaries": {
+    "daily-clean": "General permitted surface cleaning only; excludes hose-end work and the separate tank cycle.",
+    "inspect-stock": "Stock/substrate suitability other than the two cut-bed observations; no bed adjustment.",
+    "prove-safety": "Protective behavior proof excluding the selected manual input-status bundle; no hazard-response incidence.",
+    "sensors": "Sensor configuration and interpretation changes excluding the selected manual input-status bundle.",
+    "sensor-fault": "Other sensor assessment and fault localization excluding the selected input-status bundle; detailed repairs remain excluded.",
+    "material-profile": "Ordinary profile selection and assessment excluding the selected unfamiliar-material test assessment and direct controls; the replacement expands this source owner only."
+  },
+  "boundary_exclusions": {
+    "housekeeping": "Workspace readiness and its existing assessment segment exclude tank, hose, seal and cut-bed inspection work.",
+    "initial-selftest": "Built-in commissioning self-test execution excludes the selected manual input-check bundle.",
+    "monitor-process": "Ordinary operating-value observation excludes separate flow measurements, level adjustments and material-test assessment."
+  },
+  "functions": [
+    {
+      "id": "waterjet-tank-clean", "title": "Run the controller tank-cleaning cycle", "ownership": "new_disjoint_root", "pdf_page": 87,
+      "owner_by_phase": {"maintenance": {"waterjet-tank-clean": 1}},
+      "counts": {"maintenance": {"driver": "tank_cycles", "rate": [1, 1, 1]}},
+      "multiplicity": 1, "active_minutes": [0.5, 1, 2], "panel_fraction": [0.25, 0.5, 0.75],
+      "boundary": "Active tank-cycle preparation, initiation and completion check; excludes generic surface cleaning, hose/seal service and automated running.",
+      "observed_frequency": null, "observed_duration": null, "automated_elapsed_minutes": null
+    },
+    {
+      "id": "waterjet-abrasive-path", "title": "Clean and inspect the abrasive hose end", "ownership": "replacement_component", "pdf_page": 87,
+      "owner_by_phase": {"maintenance": {"daily-clean": 1}},
+      "counts": {"maintenance": {"driver": "service_opportunities", "rate": [1, 1, 1]}},
+      "multiplicity": 1, "active_minutes": [0.5, 1, 2], "panel_fraction": [0, 0, 0],
+      "boundary": "Hose-end cleaning, wear check and reseating its two O-rings; excludes nozzle-purge UI and replacement parts.",
+      "observed_frequency": null, "observed_duration": null, "automated_elapsed_minutes": null
+    },
+    {
+      "id": "waterjet-cutbed-level", "title": "Check cut-bed level and condition", "ownership": "replacement_component", "pdf_page": 87,
+      "owner_by_phase": {"day-to-day": {"inspect-stock": 1}},
+      "counts": {"day-to-day": {"driver": "jobs", "rate": [1, 1, 1]}},
+      "multiplicity": 2, "active_minutes": [0.25, 0.5, 1], "panel_fraction": [0, 0, 0],
+      "boundary": "One physical condition/levelness check before and one after each counted cut; excludes adjustment, stock loading, printer mesh, Z offset and origin setting.",
+      "observed_frequency": null, "observed_duration": null, "automated_elapsed_minutes": null
+    },
+    {
+      "id": "waterjet-water-seals", "title": "Inspect water seals and correct seating", "ownership": "new_disjoint_root", "pdf_page": 87,
+      "owner_by_phase": {"maintenance": {"waterjet-water-seals": 1}},
+      "counts": {"maintenance": {"driver": "service_opportunities", "rate": [1, 1, 1]}},
+      "multiplicity": 1, "active_minutes": [0.5, 1.1, 2.5], "panel_fraction": [0, 0, 0],
+      "boundary": "Other water seals inspection and conditional minor reseating; excludes the hose-end pair, major repair and replacement.",
+      "observed_frequency": null, "observed_duration": null, "automated_elapsed_minutes": null
+    },
+    {
+      "id": "waterjet-abrasive-flow", "title": "Measure abrasive flow using the controller mode", "ownership": "new_disjoint_root", "pdf_page": 107,
+      "owner_by_phase": {"setup": {"waterjet-abrasive-flow": 1}, "debugging": {"waterjet-abrasive-flow": 1}, "maintenance": {"waterjet-abrasive-flow": 1}},
+      "counts": {"setup": {"driver": "commissioning", "rate": [1, 1, 1]}, "debugging": {"driver": "affected_jobs", "rate": [0, 0.25, 0.5]}, "maintenance": {"driver": "service_opportunities", "rate": [0, 0.1, 0.25]}},
+      "multiplicity": 1, "active_minutes": [2, 4, 8], "panel_fraction": [0.1, 0.25, 0.5],
+      "boundary": "One flow-mode measurement, physical collection/weighing and interpretation; excludes hose cleaning, input diagnostics, material tests and timed automated delivery.",
+      "observed_frequency": null, "observed_duration": null, "automated_elapsed_minutes": null
+    },
+    {
+      "id": "waterjet-level-setup", "title": "Adjust tank water level through the setup mode", "ownership": "new_disjoint_root", "pdf_page": 107,
+      "owner_by_phase": {"setup": {"waterjet-level-setup": 1}, "debugging": {"waterjet-level-setup": 1}},
+      "counts": {"setup": {"driver": "commissioning", "rate": [1, 1, 1]}, "debugging": {"driver": "affected_jobs", "rate": [0, 0.1, 0.25]}},
+      "multiplicity": 1, "active_minutes": [0.5, 1, 2], "panel_fraction": [0.25, 0.5, 0.75],
+      "boundary": "Active tank-water level adjustment and result check; excludes bed leveling, separate sensor diagnosis and automated elapsed operation.",
+      "observed_frequency": null, "observed_duration": null, "automated_elapsed_minutes": null
+    },
+    {
+      "id": "waterjet-input-check", "title": "Check door, water-level, service and limit inputs", "ownership": "replacement_component", "pdf_page": 107,
+      "owner_by_phase": {"setup": {"prove-safety": 0.5, "sensors": 0.5}, "maintenance": {"prove-safety": 0.5, "sensors": 0.5}, "debugging": {"sensor-fault": 1}},
+      "counts": {"setup": {"driver": "commissioning", "rate": [1, 1, 1]}, "maintenance": {"driver": "service_opportunities", "rate": [0, 0.05, 0.25]}, "debugging": {"driver": "affected_jobs", "rate": [0, 0.25, 0.5]}},
+      "multiplicity": 1, "active_minutes": [1, 2, 4], "panel_fraction": [0.25, 0.5, 0.75],
+      "boundary": "One purpose-owned bundle of relevant door/level/service/limit readings; excludes another full owner per input, SD-card readiness, panel-key tests and duplicated self-tests.",
+      "observed_frequency": null, "observed_duration": null, "automated_elapsed_minutes": null
+    },
+    {
+      "id": "waterjet-cut-rate-test", "title": "Test cutting rate for a new material", "ownership": "replacement_component", "pdf_page": 109,
+      "owner_by_phase": {"setup": {"material-profile": 1}, "day-to-day": {"material-profile": 1}},
+      "counts": {"setup": {"driver": "commissioning", "rate": [0, 0.5, 1]}, "day-to-day": {"driver": "novel_jobs", "rate": [0, 0.25, 0.5]}},
+      "multiplicity": 1, "active_minutes": [2, 4, 8], "panel_fraction": [0.1, 0.25, 0.5],
+      "boundary": "Test-specific parameter choice, direct test controls and result interpretation only; excludes general stock/consumable preparation, bed checks, generic start/monitor/quality segments and automatic cutting time.",
+      "observed_frequency": null, "observed_duration": null, "automated_elapsed_minutes": null
+    }
+  ]
+}

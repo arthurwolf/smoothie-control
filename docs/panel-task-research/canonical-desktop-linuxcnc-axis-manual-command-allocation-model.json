@@ -1,0 +1,80 @@
+{
+  "id": "canonical-desktop-linuxcnc-axis-manual-command",
+  "title": "Separate canonical machining task: Access milling MDI command entry",
+  "interface_id": "desktop-linuxcnc-axis",
+  "source_file": "docs/research/panel-research/data/desktop-linuxcnc-axis.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "mdi",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access milling mdi command entry portion of canonical mdi; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Explicit milling installation; machine on and no program running, required HAL/axis controls configured. Alternative tab starts; no entered command, execution or edit of persistent file inferred."
+  ],
+  "configurations": [
+    {
+      "id": "manual-command-1",
+      "requirement": "Explicit milling installation; machine on and no program running, required HAL/axis controls configured. Alternative tab starts; no entered command, execution or edit of persistent file inferred. Source identity: LinuxCNC docs page last updated 2026-10-11 (release number not stated on page). Recorded visited-state prerequisites: mdi: Machine on, no program running. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main",
+      "edge_ids": [
+        "t010"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "mdi": 0.7
+      },
+      "rationale": "Endpoint title: MDI tab. Features: Enter Gcode and press Enter or Go. Explicit milling installation; machine on and no program running, required HAL/axis controls configured. Alternative tab starts; no entered command, execution or edit of persistent file inferred. Cited transitions: t010: main -> mdi; Select MDI tab; recorded condition: none additional; S1 §2 AXIS Window",
+      "edge_evidence": [
+        {
+          "id": "t010",
+          "from": "main",
+          "to": "mdi",
+          "action": "Select MDI tab",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§2 AXIS Window"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manual-command-2",
+      "requirement": "Explicit milling installation; machine on and no program running, required HAL/axis controls configured. Alternative tab starts; no entered command, execution or edit of persistent file inferred. Source identity: LinuxCNC docs page last updated 2026-10-11 (release number not stated on page). Recorded visited-state prerequisites: manual: Machine on and no program running | mdi: Machine on, no program running. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "manual",
+      "edge_ids": [
+        "t011"
+      ],
+      "time_shares_by_state": {
+        "manual": 0.3,
+        "mdi": 0.7
+      },
+      "rationale": "Endpoint title: MDI tab. Features: Enter Gcode and press Enter or Go. Explicit milling installation; machine on and no program running, required HAL/axis controls configured. Alternative tab starts; no entered command, execution or edit of persistent file inferred. Cited transitions: t011: manual -> mdi; Select MDI tab; recorded condition: none additional; S1 §2 AXIS Window",
+      "edge_evidence": [
+        {
+          "id": "t011",
+          "from": "manual",
+          "to": "mdi",
+          "action": "Select MDI tab",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§2 AXIS Window"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

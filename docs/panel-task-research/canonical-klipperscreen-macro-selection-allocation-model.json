@@ -1,0 +1,201 @@
+{
+  "id": "canonical-klipperscreen-macro-selection",
+  "title": "Separate canonical task ledger: macro — fdm-klipperscreen-touch",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "macro",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access the existing Gcode Macros list to inspect/select a permitted macro; no macro editing or execution transition is documented here.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "macro",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Select or edit permitted macro: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "idle-macro-list",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). printer.gcode_macros.count > 0 and intended permitted macro exists; idle More independently reached. Only list access is allocated. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "more",
+      "edge_ids": [
+        "t012"
+      ],
+      "time_shares_by_state": {
+        "more": 0.2,
+        "macros": 0.8
+      },
+      "rationale": {
+        "purpose": "Access the existing Gcode Macros list to inspect/select a permitted macro; no macro editing or execution transition is documented here.",
+        "source_edges": [
+          {
+            "id": "t012",
+            "from": "more",
+            "to": "macros",
+            "action": "Tap \"Macros\"",
+            "conditions": "enable: printer.gcode_macros.count > 0",
+            "evidence": [
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:75",
+                "quote": "[menu __main more macros]"
+              },
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:78",
+                "quote": "panel: gcode_macros"
+              },
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:79",
+                "quote": "enable: {{ printer.gcode_macros.count > 0 }}"
+              },
+              {
+                "source": "S64",
+                "locator": "panels__menu.py:79",
+                "quote": "b.connect(\"clicked\", self.menu_item_clicked, item)"
+              },
+              {
+                "source": "S44",
+                "locator": "ks_includes__screen_panel.py:83",
+                "quote": "self._screen.show_panel(item[\"panel\"], **panel_args)"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "macros",
+          "title": "Gcode Macros panel",
+          "kind": "other",
+          "features": [
+            "Macro list; the panel has its own back() (gcode_macros.py:217)"
+          ],
+          "labels": [
+            "Macros"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S57",
+              "locator": "panels__gcode_macros.py:12",
+              "quote": "class Panel(ScreenPanel):"
+            },
+            {
+              "source": "S57",
+              "locator": "panels__gcode_macros.py:217",
+              "quote": "def back(self):"
+            },
+            {
+              "source": "S83",
+              "locator": "screen.py:391",
+              "quote": "def _load_panel(panel):"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "printing-macro-list",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). printer.gcode_macros.count > 0; active print context independently established and intended macro permitted in that state. List access is not invocation. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "print-menu",
+      "edge_ids": [
+        "t041"
+      ],
+      "time_shares_by_state": {
+        "print-menu": 0.2,
+        "macros": 0.8
+      },
+      "rationale": {
+        "purpose": "Access the existing Gcode Macros list to inspect/select a permitted macro; no macro editing or execution transition is documented here.",
+        "source_edges": [
+          {
+            "id": "t041",
+            "from": "print-menu",
+            "to": "macros",
+            "action": "Tap \"Macros\"",
+            "conditions": "enable: printer.gcode_macros.count > 0",
+            "evidence": [
+              {
+                "source": "S4",
+                "locator": "print_menu.conf:44",
+                "quote": "[menu __print macros]"
+              },
+              {
+                "source": "S4",
+                "locator": "print_menu.conf:47",
+                "quote": "panel: gcode_macros"
+              },
+              {
+                "source": "S4",
+                "locator": "print_menu.conf:48",
+                "quote": "enable: {{ printer.gcode_macros.count > 0 }}"
+              },
+              {
+                "source": "S64",
+                "locator": "panels__menu.py:79",
+                "quote": "b.connect(\"clicked\", self.menu_item_clicked, item)"
+              },
+              {
+                "source": "S44",
+                "locator": "ks_includes__screen_panel.py:83",
+                "quote": "self._screen.show_panel(item[\"panel\"], **panel_args)"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "macros",
+          "title": "Gcode Macros panel",
+          "kind": "other",
+          "features": [
+            "Macro list; the panel has its own back() (gcode_macros.py:217)"
+          ],
+          "labels": [
+            "Macros"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S57",
+              "locator": "panels__gcode_macros.py:12",
+              "quote": "class Panel(ScreenPanel):"
+            },
+            {
+              "source": "S57",
+              "locator": "panels__gcode_macros.py:217",
+              "quote": "def back(self):"
+            },
+            {
+              "source": "S83",
+              "locator": "screen.py:391",
+              "quote": "def _load_panel(panel):"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

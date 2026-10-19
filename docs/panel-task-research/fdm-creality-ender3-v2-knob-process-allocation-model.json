@@ -1,0 +1,99 @@
+{
+  "id": "fdm-creality-ender3-v2-knob-process",
+  "title": "Ender3 V2: access selected temperature/fan settings.",
+  "interface_id": "fdm-creality-ender3-v2-knob",
+  "source_file": "docs/research/panel-research/data/fdm-creality-ender3-v2-knob.json",
+  "usage_task_id": "fdm.process",
+  "owner_action_label": "Select material temperatures and fan",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Ender3 V2: access selected temperature/fan settings.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or actual firmware/option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Ender3 V2: access selected temperature/fan settings. Disjoint attention slice of exact phase/owner; alternatives never sum. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.1 disjoint subshare; remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; normalized state shares distribute attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions; no new timings, frequencies, empirical visits or full interface scores.",
+    "Each entry is an encounter; shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only partial access/transition, not hardware activity, safe operation, qualified service, successful repair/calibration/print or saved configuration.",
+    "Exact source UI generation, firmware and options are hypothetical gates, never asserted actual installation.",
+    "Temperature targets/fan or speed controls are process settings, not live telemetry. General tests/tuning are not assigned to mesh/first-layer calibration. Inferred navigation/returns/outcomes excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "main board with screen and single knob below it; Marlin (S1 p.3 'Operating System: Marlin'); S1 V1.1 Oct.2020 (old UI list); S2 cover V1.3 (UI with Home/Prepare/Control/Info tiles); firmware not tied to screens. Already HOME; temperature/fan targets only, no committed values.",
+      "start_state": "main",
+      "edge_ids": [
+        "t010",
+        "t012"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3333333333333333,
+        "main.control": 0.3333333333333333,
+        "main.control.temperature": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t010",
+          "from": "main",
+          "to": "main.control",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.20 (printed p.19) §1 Display and Controls",
+              "quote": "Control"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        },
+        {
+          "edge_id": "t012",
+          "from": "main.control",
+          "to": "main.control.temperature",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.20 (printed p.19) §1 Display and Controls",
+              "quote": "Temperature"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    },
+    {
+      "id": "configuration-2",
+      "requirement": "main board with screen and single knob below it; Marlin (S1 p.3 'Operating System: Marlin'); S1 V1.1 Oct.2020 (old UI list); S2 cover V1.3 (UI with Home/Prepare/Control/Info tiles); firmware not tied to screens. Already active printing display reached independently; Tune temperature/fan portion only, no speed or Z-offset edits.",
+      "start_state": "main.print.printing-display",
+      "edge_ids": [
+        "t004"
+      ],
+      "time_shares_by_state": {
+        "main.print.printing-display": 0.5,
+        "main.print.printing-display.tune": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t004",
+          "from": "main.print.printing-display",
+          "to": "main.print.printing-display.tune",
+          "conditions": "modifies print speed, nozzle and bed temperature, fan speed; Z offset control (exact item labels not given)",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.20 (printed p.19) §1 Display and Controls",
+              "quote": "Tune"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

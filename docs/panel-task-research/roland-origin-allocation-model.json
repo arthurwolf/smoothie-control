@@ -1,0 +1,65 @@
+{
+  "id": "roland-origin",
+  "title": "Set prepared media origin",
+  "interface_id": "cutter-roland-camm1-gx24-lcd-2005",
+  "source_file": "docs/research/panel-research/data/cutter-roland-camm1-gx24-lcd-2005.json",
+  "usage_task_id": "vinyl-plotter.surface",
+  "machine_id": "vinyl-plotter",
+  "phase": "day-to-day",
+  "scope": "Origin confirmation attention only; physical positioning excluded.",
+  "assumption_status": "Illustrative analyst applicability, probability, disjoint attention partition and state weights; not measured behavior or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Origin confirmation attention only; physical positioning excluded. This allocation covers only that isolated attention segment; other models with the same owner use separate segments. Shared navigation encounters remain unresolved and are not deduplicated visits. Configuration alternatives are mutually exclusive route choices, not additional production tasks.",
+  "allocation_rule": "Use occurrences ONLY from the existing vinyl-plotter.surface action in day-to-day for each existing scenario; commissioning episodes for setup, existing 30-day occurrences otherwise. Encounters = owner occurrence × route probability × state entries; repeated entries count separately. Panel budget = parent panel attention × route probability × subtask share; distribute once by aggregate state time shares. Remainder unresolved. No new duration or frequency.",
+  "limits": [
+    "Partial workflow only; no full interface importance score, empirical visits, actual operation or successful physical outcome.",
+    "Installed capabilities and stated conditions are hypothetical selected configurations, not claims about actual machines.",
+    "State weights are normalized analyst assumptions; starting-context navigation is excluded.",
+    "No unrecorded save, return, test execution, completion or error recovery is inferred."
+  ],
+  "configurations": [
+    {
+      "id": "origin",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Prepared idle media, tool already positioned at intended origin; holding ORIGIN and documented automatic completion are conditional.",
+      "start_state": "cutting_conditions",
+      "edge_ids": [
+        "t168",
+        "t169"
+      ],
+      "time_shares_by_state": {
+        "cutting_conditions": 0.7,
+        "origin_set": 0.3
+      },
+      "rationale": "t168: Hold ORIGIN key 1 s or longer; condition: none additional recorded; S1 referenceguide_005.htm (Setting the Origin); t169: Automatic when the setting completes; condition: none additional recorded; S1 referenceguide_005.htm (Setting the Origin)",
+      "edge_evidence": [
+        {
+          "edge_id": "t168",
+          "from": "cutting_conditions",
+          "to": "origin_set",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_005.htm (Setting the Origin)",
+              "quote": "Hold down the ORIGIN key for one second or longer."
+            }
+          ]
+        },
+        {
+          "edge_id": "t169",
+          "from": "origin_set",
+          "to": "cutting_conditions",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_005.htm (Setting the Origin)",
+              "quote": "When the setting is complete, the following screen appears."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

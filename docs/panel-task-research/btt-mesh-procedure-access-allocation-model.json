@@ -1,0 +1,281 @@
+{
+  "id": "btt-mesh-procedure-access",
+  "title": "BTT TFT35: selected mesh/probe setup access",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.calibrate",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access one installed mesh/probe procedure, with mutually exclusive mode configurations.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Mesh/probe procedure-menu access attention is disjoint from manual bed-point alignment, offset access and first-layer validation. Shared navigation encounters are unresolved. Configuration alternatives never sum.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine."
+  ],
+  "configurations": [
+    {
+      "id": "manual-mesh",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Marlin, leveling enabled, BED_LEVELING_TYPE selects MBL, DELTA_PROBE_TYPE == 0; no automated probe assumed.",
+      "start_state": "unified_move",
+      "edge_ids": [
+        "t026",
+        "t160",
+        "t166"
+      ],
+      "time_shares_by_state": {
+        "unified_move": 0.25,
+        "bed_leveling": 0.25,
+        "bed_leveling_layer2": 0.25,
+        "mbl": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t026",
+          "from": "unified_move",
+          "to": "bed_leveling",
+          "conditions": "Only when infoMachineSettings.leveling != BL_DISABLED and firmware is Marlin",
+          "evidence": [
+            {
+              "source": "S4",
+              "locator": "UnifiedMove.c line 84",
+              "quote": "case KEY_ICON_6:"
+            },
+            {
+              "source": "S4",
+              "locator": "UnifiedMove.c line 90",
+              "quote": "OPEN_MENU(menuBedLeveling);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Bed Level transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t160",
+          "from": "bed_leveling",
+          "to": "bed_leveling_layer2",
+          "conditions": "DELTA_PROBE_TYPE == 0 path (line 103)",
+          "evidence": [
+            {
+              "source": "S44",
+              "locator": "BedLeveling.c line 101",
+              "quote": "case KEY_ICON_0:"
+            },
+            {
+              "source": "S44",
+              "locator": "BedLeveling.c line 103",
+              "quote": "OPEN_MENU(menuBedLevelingLayer2);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap ABL / Bed leveling transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t166",
+          "from": "bed_leveling_layer2",
+          "to": "mbl",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S45",
+              "locator": "BedLevelingLayer2.c line 79",
+              "quote": "case KEY_ICON_0:"
+            },
+            {
+              "source": "S45",
+              "locator": "BedLevelingLayer2.c line 90",
+              "quote": "OPEN_MENU(menuMBL);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap MBL transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    },
+    {
+      "id": "bltouch",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Marlin, leveling enabled, matching ABL-compatible mode, DELTA_PROBE_TYPE == 0, installed probe is BLTouch; entry stows probe.",
+      "start_state": "unified_move",
+      "edge_ids": [
+        "t026",
+        "t160",
+        "t169"
+      ],
+      "time_shares_by_state": {
+        "unified_move": 0.25,
+        "bed_leveling": 0.25,
+        "bed_leveling_layer2": 0.25,
+        "bltouch": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t026",
+          "from": "unified_move",
+          "to": "bed_leveling",
+          "conditions": "Only when infoMachineSettings.leveling != BL_DISABLED and firmware is Marlin",
+          "evidence": [
+            {
+              "source": "S4",
+              "locator": "UnifiedMove.c line 84",
+              "quote": "case KEY_ICON_6:"
+            },
+            {
+              "source": "S4",
+              "locator": "UnifiedMove.c line 90",
+              "quote": "OPEN_MENU(menuBedLeveling);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Bed Level transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t160",
+          "from": "bed_leveling",
+          "to": "bed_leveling_layer2",
+          "conditions": "DELTA_PROBE_TYPE == 0 path (line 103)",
+          "evidence": [
+            {
+              "source": "S44",
+              "locator": "BedLeveling.c line 101",
+              "quote": "case KEY_ICON_0:"
+            },
+            {
+              "source": "S44",
+              "locator": "BedLeveling.c line 103",
+              "quote": "OPEN_MENU(menuBedLevelingLayer2);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap ABL / Bed leveling transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t169",
+          "from": "bed_leveling_layer2",
+          "to": "bltouch",
+          "conditions": "Only when the probe type is BLTouch",
+          "evidence": [
+            {
+              "source": "S45",
+              "locator": "BedLevelingLayer2.c line 111",
+              "quote": "case KEY_ICON_4:"
+            },
+            {
+              "source": "S45",
+              "locator": "BedLevelingLayer2.c line 118",
+              "quote": "OPEN_MENU(menuBLTouch);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap BLTouch transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    },
+    {
+      "id": "touchmi",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Marlin, leveling enabled, matching mode, DELTA_PROBE_TYPE == 0, installed probe is TouchMi (touchmi_sensor != 0).",
+      "start_state": "unified_move",
+      "edge_ids": [
+        "t026",
+        "t160",
+        "t168"
+      ],
+      "time_shares_by_state": {
+        "unified_move": 0.25,
+        "bed_leveling": 0.25,
+        "bed_leveling_layer2": 0.25,
+        "touchmi": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t026",
+          "from": "unified_move",
+          "to": "bed_leveling",
+          "conditions": "Only when infoMachineSettings.leveling != BL_DISABLED and firmware is Marlin",
+          "evidence": [
+            {
+              "source": "S4",
+              "locator": "UnifiedMove.c line 84",
+              "quote": "case KEY_ICON_6:"
+            },
+            {
+              "source": "S4",
+              "locator": "UnifiedMove.c line 90",
+              "quote": "OPEN_MENU(menuBedLeveling);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Bed Level transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t160",
+          "from": "bed_leveling",
+          "to": "bed_leveling_layer2",
+          "conditions": "DELTA_PROBE_TYPE == 0 path (line 103)",
+          "evidence": [
+            {
+              "source": "S44",
+              "locator": "BedLeveling.c line 101",
+              "quote": "case KEY_ICON_0:"
+            },
+            {
+              "source": "S44",
+              "locator": "BedLeveling.c line 103",
+              "quote": "OPEN_MENU(menuBedLevelingLayer2);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap ABL / Bed leveling transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t168",
+          "from": "bed_leveling_layer2",
+          "to": "touchmi",
+          "conditions": "Only when the probe type is TouchMi",
+          "evidence": [
+            {
+              "source": "S45",
+              "locator": "BedLevelingLayer2.c line 111",
+              "quote": "case KEY_ICON_4:"
+            },
+            {
+              "source": "S45",
+              "locator": "BedLevelingLayer2.c line 116",
+              "quote": "OPEN_MENU(menuTouchMi);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap TouchMi transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    },
+    {
+      "id": "removable-delta-probe",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Selected delta-probe leveling layer already open with DELTA_PROBE_TYPE == 2; stop at the attach-probe warning and do not assume the non-delta t160 entry.",
+      "start_state": "bed_leveling_layer2",
+      "edge_ids": [
+        "t170"
+      ],
+      "time_shares_by_state": {
+        "bed_leveling_layer2": 0.5,
+        "probe_warn": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t170",
+          "from": "bed_leveling_layer2",
+          "to": "probe_warn",
+          "conditions": "Only for DELTA_PROBE_TYPE == 2",
+          "evidence": [
+            {
+              "source": "S45",
+              "locator": "BedLevelingLayer2.c line 85",
+              "quote": "popupDialog(DIALOG_TYPE_ALERT, LABEL_WARNING, LABEL_CONNECT_PROBE, LABEL_CONTINUE, LABEL_CANCEL, ablStart, NULL, NULL);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap ABL start transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "epilog-mini-diagnostic-calibration",
+  "title": "Inspect calibration during focus/alignment diagnosis",
+  "interface_id": "laser-epilog-mini-helix-2009",
+  "source_file": "docs/research/panel-research/data/laser-epilog-mini-helix-2009.json",
+  "usage_task_id": "laser.faultfix",
+  "machine_id": "laser",
+  "phase": "debugging",
+  "scope": "Focus/alignment parameter diagnosis access only; physical repairs and test results excluded.",
+  "assumption_status": "Analyst route applicability, probability, attention partition and state weights; not observed usage, timings, frequency or actual installed options.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Focus/alignment parameter diagnosis access only; physical repairs and test results excluded. Attention excludes other subworkflows with this owner; alternatives are mutually exclusive configurations, not extra tasks. Shared navigation encounters remain unresolved; no deduplicated interface visit claim.",
+  "allocation_rule": "Use only existing laser.faultfix occurrences in debugging in each laser scenario (commissioning episodes for setup, existing 30-day events otherwise). Encounters = owner occurrences × probability × state entries; repeated state entries count separately. Panel attention budget = parent attention × probability × subtask share; apply aggregate normalized state shares once. Remaining attention unresolved; no new timing/count.",
+  "limits": [
+    "Isolated partial route; no complete interface score, measured visits, successful physical process or full procedure.",
+    "Options and start contexts are explicit hypothetical selections, not assertions of actual installation. No machine is operated.",
+    "In-state adjustments and unrecorded confirmations, inferred returns and completion screens are excluded.",
+    "Source screen reconstructions and ambiguous/opaque parameter meanings remain uncertain; entry access does not establish calibration success."
+  ],
+  "configurations": [
+    {
+      "id": "focus",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. Focus fault diagnosed enough to justify competent read-only parameter inspection; autofocus hardware explicitly assumed installed.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t029"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.3,
+        "cal_focusadj": 0.7
+      },
+      "rationale": "t029: Stop + X/Y Off simultaneously; condition: Each key combination opens a different setting; S1 PDF p.149 (printed p.135)",
+      "edge_evidence": [
+        {
+          "edge_id": "t029",
+          "from": "job_ready",
+          "to": "cal_focusadj",
+          "conditions": "Each key combination opens a different setting",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.149 (printed p.135)",
+              "quote": "two key combination of the above keyboard buttons."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. Raster alignment fault justifies competent read-only Laser Match inspection; no opaque timing calibration diagnosis inferred.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t031"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.3,
+        "cal_lasermatch": 0.7
+      },
+      "rationale": "t031: Stop + Job simultaneously; condition: Each key combination opens a different setting; S1 PDF p.149 (printed p.135)",
+      "edge_evidence": [
+        {
+          "edge_id": "t031",
+          "from": "job_ready",
+          "to": "cal_lasermatch",
+          "conditions": "Each key combination opens a different setting",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.149 (printed p.135)",
+              "quote": "two key combination of the above keyboard buttons."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "id": "canonical-fdm-prusa-mk3s-nozzle-change-entry",
+  "title": "Prusa MK3S: access the menu exposing Nozzle change",
+  "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+  "source_file": "docs/research/panel-research/data/fdm-prusa-mk3s-lcd-fw3-x.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "replace-fdm-nozzle",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "Reach the HW setup menu showing Nozzle change, before selecting the procedure. Physical replacement, heating, confirmation and extrusion verification remain uncovered.",
+  "assumption_status": "Analyst conditional access slice of the unchanged supplemental maintenance owner; not observed usage.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Only menu access; no procedure or outcome. Shared navigation and composite semantic overlap unresolved; never add ledgers.",
+  "allocation_rule": "Existing supplemental frequency × active minutes × panel fraction × probability × subtask share; normalized state attention. Encounters use parent frequency × probability × entry count. No new cadence/duration.",
+  "limits": [
+    "Source menu introduced in firmware 3.13.0 for matching Prusa MK3S/MK3S+; other firmware/options not assumed.",
+    "Not a nozzle diameter configuration task, completed replacement, safe isolation, heating or verified extrusion.",
+    "No undocumented transition after HW setup or implicit return.",
+    "Equal state attention is an analyst assumption; no measured dwell."
+  ],
+  "configurations": [
+    {
+      "id": "idle-matching-firmware",
+      "requirement": "Matching MK3S/MK3S+ firmware 3.13.0 menu and idle Info screen; prerequisite installation and safe maintenance conditions are outside this access-only route. Stop at the menu explicitly listing Nozzle change.",
+      "start_state": "info",
+      "edge_ids": [
+        "t001",
+        "t009",
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "info": 0.25,
+        "main-menu": 0.25,
+        "settings": 0.25,
+        "settings-hw-setup": 0.25
+      },
+      "rationale": {
+        "purpose": "Access documented Nozzle change entry menu only",
+        "source_edges": [
+          {
+            "id": "t001",
+            "from": "info",
+            "to": "main-menu",
+            "action": "Single press of Control knob on Info screen",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§intro",
+                "quote": "By single pressing the control button on the information screen, you enter the main menu."
+              }
+            ]
+          },
+          {
+            "id": "t009",
+            "from": "main-menu",
+            "to": "settings",
+            "action": "Click knob on Settings",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§Hierarchy of the LCD-menu",
+                "note": "Paraphrase/description of a figure or menu structure, not a verbatim excerpt: Click knob on Settings"
+              }
+            ]
+          },
+          {
+            "id": "t013",
+            "from": "settings",
+            "to": "settings-hw-setup",
+            "action": "Click knob on HW setup",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§Hierarchy of the LCD-menu",
+                "note": "Paraphrase/description of a figure or menu structure, not a verbatim excerpt: Click knob on HW setup"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "settings-hw-setup",
+          "title": "Settings > HW setup",
+          "depth": 3,
+          "kind": "menu",
+          "labels": [
+            "Steel sheets",
+            "Nozzle d. - 0.25 / 0.40 / 0.60 / 0.80",
+            "Nozzle change",
+            "Checks",
+            "FS Action - Pause / Continue",
+            "Fsensor detection",
+            "Experimental"
+          ],
+          "features": [],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Hierarchy of the LCD-menu",
+              "note": "Paraphrase/description of a figure or menu structure, not a verbatim excerpt: Settings > HW setup"
+            }
+          ],
+          "image": {
+            "src": "assets/fdm-prusa-mk3s-lcd-fw3-x/recon-settings-hw-setup.svg",
+            "type": "reconstruction",
+            "alt": "Reconstruction of Settings > HW setup text list",
+            "source": "S1",
+            "locator": "§Hierarchy of the LCD-menu",
+            "note": "'Experimental' is hidden until unlocked (see transitions)."
+          }
+        }
+      }
+    }
+  ]
+}

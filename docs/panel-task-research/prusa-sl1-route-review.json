@@ -1,0 +1,166 @@
+{
+  "scope": "Read-only route correction proposal for the Prusa SL1/SL1S conditional Print settings hierarchy.",
+  "primary_source": {
+    "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+    "url": "https://help.prusa3d.com/article/sl1-menu-structure_221200",
+    "sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+    "locator": "HTML lines 157-165, Menu hierarchy > Print > Print settings",
+    "source_text": "Print settings (only when starting the print); its child list contains Exposure, First layer Expo., Area Fill Threshold, Above Area Fill Threshold Settings, and Below Area Fill Threshold Settings.",
+    "applicability": "Article labels the hierarchy relevant for SL1/SL1S Speed; firmware version is not stated."
+  },
+  "current_graph": {
+    "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+    "sha256": "3cf3eb37d1525f124fd4f748840f6fc5df2b86417230088f989604e4918bee58",
+    "relevant_node_ids": [
+      "print-settings",
+      "area-fill"
+    ],
+    "relevant_edges": [
+      {
+        "id": "t003",
+        "from": "print",
+        "to": "print-settings",
+        "action": "Touch 'Print settings'",
+        "type": "deeper",
+        "condition": "Only when starting the print"
+      },
+      {
+        "id": "t004",
+        "from": "print-settings",
+        "to": "print",
+        "action": "Touch Back (top left)",
+        "type": "return"
+      },
+      {
+        "id": "t005",
+        "from": "print-settings",
+        "to": "area-fill",
+        "action": "Touch 'Area Fill Threshold'",
+        "type": "deeper",
+        "condition": "Only when starting the print"
+      },
+      {
+        "id": "t006",
+        "from": "area-fill",
+        "to": "print-settings",
+        "action": "Touch Back (top left)",
+        "type": "return"
+      }
+    ],
+    "known_discrepancy": "Graph node area-fill currently lists Above and Below as its children, whereas the official article lists all three labels as siblings under Print settings."
+  },
+  "minimal_proposal": {
+    "print-settings.labels": {
+      "set_to": [
+        "Exposure",
+        "First layer Expo.",
+        "Area Fill Threshold",
+        "Above Area Fill Threshold Settings",
+        "Below Area Fill Threshold Settings"
+      ],
+      "basis": "The official article's explicit list under Print settings."
+    },
+    "area-fill.labels": {
+      "set_to": [],
+      "basis": "The article does not place Above/Below beneath Area Fill Threshold. Keep the existing area-fill ID/title as the graph's provisional destination for selecting the Area Fill Threshold item; do not rename it, split it, assign a new native identity, or claim documented destination contents."
+    },
+    "edges": {
+      "change": "none",
+      "preserve": [
+        "t003",
+        "t004",
+        "t005",
+        "t006"
+      ],
+      "caveat": "The hierarchy and introductory Back instruction support menu labels, conditional print-start availability, and generic return-to-previous-menu behavior. They do not reveal whether the Area Fill Threshold item opens a distinct screen, an in-place control, or what its destination contains. Keep t005/t006 explicitly provisional if retained; add no edges for Above/Below and invent no return targets."
+    }
+  },
+  "identity_and_classification": {
+    "preserve_interface_id": "resin-prusa-sl1-touch",
+    "preserve_existing_screen_id": "area-fill",
+    "classification": "Remain held/uncertain. This hierarchy correction does not establish the functional purpose of the threshold controls, editability, values, actual screen layout, native identity, or firmware-specific behavior.",
+    "preserve_historical_records": [
+      "docs/panel-task-research/prusa-sl1-functional-review.json rows[1]",
+      "docs/panel-task-research/taxonomy-review.json SL1 area-fill review and previous_review"
+    ]
+  },
+  "affected_consumer_inventory": [
+    {
+      "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+      "role": "authoritative retained graph; node labels and route references"
+    },
+    {
+      "path": "docs/research/panel-research/assets/resin-prusa-sl1-touch/recon-print-settings.svg",
+      "role": "reconstruction should list the three sibling entries"
+    },
+    {
+      "path": "docs/research/panel-research/assets/resin-prusa-sl1-touch/recon-area-fill.svg",
+      "role": "current reconstruction depicts the unsupported child nesting; if retained, it must not show Above/Below as children"
+    },
+    {
+      "path": "docs/panel-task-research/resin-prusa-sl1-area-fill-entry-allocation-model.json",
+      "role": "scope/configuration references t003/t005 and attributes attention to area-fill; re-review after route correction, without inferring values or route rates from the article"
+    },
+    {
+      "path": "docs/panel-task-research/catalog.json $.screens[2063-2064]",
+      "role": "derived two screen records; preserve area-fill functional type as held only if the provisional state remains represented"
+    },
+    {
+      "path": "docs/panel-task-research/source-catalog.json $.screens[2063-2064]",
+      "role": "derived source-backed screen records; refresh from corrected graph after parent integration"
+    },
+    {
+      "path": "docs/panel-task-research/hypothetical-state-assumptions.json $.records[2064]",
+      "role": "derived area-fill state assumptions; re-evaluate only after deciding whether the provisional state remains"
+    },
+    {
+      "path": "docs/panel-task-research/route-inventory.json $.states[2064]",
+      "role": "derived route/state inventory; refresh from corrected graph"
+    },
+    {
+      "path": "docs/panel-task-research/allocation-coverage.json $.states[2064]",
+      "role": "derived allocation coverage; refresh from corrected graph"
+    },
+    {
+      "path": "docs/panel-task-research/classification-review-coverage.json $.screens[2064]",
+      "role": "derived review coverage; retain uncertainty pending purpose evidence"
+    },
+    {
+      "path": "docs/panel-task-research/scores.json (6 records for area-fill)",
+      "role": "derived scores; refresh with other projections, without turning missing mapping into zero use"
+    },
+    {
+      "path": "docs/panel-task-research/hypothetical-results.json (16 area-fill references)",
+      "role": "derived state/scope results; refresh only in the parent qualification pipeline"
+    },
+    {
+      "path": "docs/panel-task-research/taxonomy-review.json (current and previous review)",
+      "role": "historical review contract; preserve previous_review and keep current functional classification held"
+    },
+    {
+      "path": "docs/panel-task-research/prusa-sl1-functional-review.json rows[1]",
+      "role": "independent evidence review already records the sibling discrepancy and hold; preserve it"
+    },
+    {
+      "path": "docs/research/panel-research/data/index.json line 642",
+      "role": "interface index points to the retained graph; verify only if graph inventory metadata changes"
+    }
+  ],
+  "nonclaims": [
+    "No threshold value, above/below control behavior, task completion, or physical printing outcome is inferred.",
+    "No new screen node or screen image is justified for the Above/Below labels by this article alone.",
+    "No route probability, frequency, duration, or prevalence is derived from the menu hierarchy.",
+    "No new Above/Below return path is proposed."
+  ],
+  "integration_status": {
+    "status": "qualified-hierarchy-and-allocation-hold",
+    "graph_changed": true,
+    "numeric_model_changed": true,
+    "source_limit": "Menu item hierarchy does not establish a separate destination screen, widget or return path. Existing isolated area-fill allocation must not be treated as source-qualified screen demand.",
+    "authored_parameters_preserved": true,
+    "derived_images_corrected": 2,
+    "qualification_stages": 14,
+    "rendered_acceptance": "unverified",
+    "native_destination": "unverified"
+  }
+}

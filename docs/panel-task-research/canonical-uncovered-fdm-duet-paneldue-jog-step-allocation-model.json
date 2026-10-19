@@ -1,0 +1,83 @@
+{
+  "id": "canonical-uncovered-fdm-duet-paneldue-jog-step",
+  "title": "Access the jog-feedrate selector as the rate-selection part of a jog increment/rate task; no motion or rate acceptance.",
+  "interface_id": "fdm-duet-paneldue",
+  "source_file": "docs/research/panel-research/data/fdm-duet-paneldue.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "jog-step",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access the jog-feedrate selector as the rate-selection part of a jog increment/rate task; no motion or rate acceptance.",
+  "assumption_status": "Analyst partial-access assumptions only; existing supplemental cadence, duration and attention intervals unchanged.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve 2.5% of this canonical owner attention for the named access/inspection subtask, assumed disjoint from all currently registered subtask budgets. Shared screen encounters remain unresolved; alternatives are never summed.",
+  "allocation_rule": "Existing supplemental parent attention × 0.5 route probability × 0.05 subtask share × normalized state share. Canonical-exclusive ledger never adds to composite demand.",
+  "limits": [
+    "No new frequency, duration, measured visit or installation claim.",
+    "No inferred save, return, execution or successful procedure.",
+    "Partial access only; complete interface and screen scores remain null.",
+    "Source reconstructions do not establish visual acceptance."
+  ],
+  "configurations": [
+    {
+      "id": "documented-access-1",
+      "requirement": "Setup page already open; matching PanelDue 3.7.0 documented source and jog-feedrate feature available.",
+      "start_state": "setup",
+      "edge_ids": [
+        "t030"
+      ],
+      "time_shares_by_state": {
+        "setup": 0.5,
+        "feedrate_popup": 0.5
+      },
+      "rationale": {
+        "purpose": "Access the jog-feedrate selector as the rate-selection part of a jog increment/rate task; no motion or rate acceptance.",
+        "source_edges": [
+          {
+            "id": "t030",
+            "from": "setup",
+            "to": "feedrate_popup",
+            "action": "Tap Feedrate button",
+            "input": "touch",
+            "type": "modal",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "UserInterface.cpp line 2896",
+                "quote": "case evSetFeedrate:"
+              },
+              {
+                "source": "S1",
+                "locator": "UserInterface.cpp line 2898",
+                "quote": "mgr.SetPopup(feedrateAmountPopup, AutoPlace, popupY);"
+              }
+            ]
+          }
+        ],
+        "source_version": {
+          "machine": "Any machine controlled by a Duet board running RepRapFirmware (FDM and other CNC), with a PanelDue colour touch screen: 4.3 inch 480x272, or 5/7 inch 800x480",
+          "controller": "Duet3D PanelDue",
+          "software_firmware": "PanelDueFirmware",
+          "version": "PanelDueFirmware 3.7.0 (VERSION_MAIN in src/Version.hpp at master commit a041921f474a, committed 2026-05-27; GitHub release 3.7.0 published 2026-04-15, S20)",
+          "year_basis": "S20 (GitHub release API JSON, saved): tag_name \"3.7.0\", published_at \"2026-04-15T15:12:07Z\"; S16 Version.hpp line 11 defines VERSION_MAIN \"3.7.0\"; S1-S3 and the other source files are pinned at commit a041921f474a (2026-05-27, date from the GitHub commit API on 2026-10-13, not saved). Year = release year of 3.7.0.",
+          "year": 2026,
+          "era": "post2010"
+        },
+        "limits": "Arrival at the explicit start is unresolved. No inferred return, save, successful task outcome or measured visit."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "profiles": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "phase": "day-to-day",
+    "machine_id": "fdm",
+    "source": "supplemental-model.json",
+    "commissioning_episode_counts": null
+  }
+}

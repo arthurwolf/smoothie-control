@@ -1,0 +1,215 @@
+{
+  "id": "canonical-btt-tft35-rrf-macro-selection",
+  "title": "Separate canonical task ledger: macro — fdm-marlin-btt-tft35-touch",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "macro",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access the existing macro-file list in the explicitly conditional RepRapFirmware branch; no M98 invocation, busy wait or completion is inferred.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "macro",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Select or edit permitted macro: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "rrf-status-home-main",
+      "requirement": "BIGTREETECH-TouchScreenFirmware; BIGTREETECH-TouchScreenFirmware Vx.x.28 (git tag Vx.x.28 = commit 3c46b699ca7c; release published 2025-07-17); language file 'Language Version:20250130'. RepRapFirmware controller actually connected in this hypothetical TFT35 touch installation; this is not the Marlin Custom-button branch. Permitted existing macro files assumed; only list access. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "main",
+      "edge_ids": [
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "main": 0.2,
+        "rrf_macros": 0.8
+      },
+      "rationale": {
+        "purpose": "Access the existing macro-file list in the explicitly conditional RepRapFirmware branch; no M98 invocation, busy wait or completion is inferred.",
+        "source_edges": [
+          {
+            "id": "t013",
+            "from": "main",
+            "to": "rrf_macros",
+            "action": "Tap Macros",
+            "conditions": "RepRapFirmware only (Custom slot shows Macros)",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "MainPage.c line 73",
+                "quote": "case KEY_ICON_5:"
+              },
+              {
+                "source": "S1",
+                "locator": "MainPage.c line 82",
+                "quote": "OPEN_MENU(menuCallMacro);"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "rrf_macros",
+          "title": "Macros",
+          "kind": "settings",
+          "features": [
+            "list view: 5 rows per page + page-up/page-down/back buttons"
+          ],
+          "labels": [
+            "Macros",
+            "(macro folder, runtime)",
+            "(macro file, runtime)"
+          ],
+          "conditions": "RepRapFirmware only (MainPage.c: Custom slot opens the Macros list instead of the custom G-code list). Content is listed from the printer with M20; folders open, a file runs the macro with M98; Back at the root closes.",
+          "evidence": [
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 60",
+              "quote": "void menuCallMacro(void)"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 42",
+              "quote": "item->icon = CHARICON_FOLDER;"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 51",
+              "quote": "item->icon = CHARICON_FILE;"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 12",
+              "quote": "request_M20_rrf(infoFile.path, false, parseMacroListResponse);"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 30",
+              "quote": "request_M98(infoFile.path);"
+            },
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 80",
+              "quote": "strcpy(infoFile.path, \"Macros\");"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 83",
+              "quote": "case KEY_BACK:"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "rrf-classic-main",
+      "requirement": "BIGTREETECH-TouchScreenFirmware; BIGTREETECH-TouchScreenFirmware Vx.x.28 (git tag Vx.x.28 = commit 3c46b699ca7c; release published 2025-07-17); language file 'Language Version:20250130'. RepRapFirmware actually connected; TFT35 classic main infoSettings.status_screen != 1. Permitted macro files assumed. Alternative to status-home menu, never a simultaneous installation. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "main_classic",
+      "edge_ids": [
+        "t276"
+      ],
+      "time_shares_by_state": {
+        "main_classic": 0.2,
+        "rrf_macros": 0.8
+      },
+      "rationale": {
+        "purpose": "Access the existing macro-file list in the explicitly conditional RepRapFirmware branch; no M98 invocation, busy wait or completion is inferred.",
+        "source_edges": [
+          {
+            "id": "t276",
+            "from": "main_classic",
+            "to": "rrf_macros",
+            "action": "Tap Macros",
+            "conditions": "RepRapFirmware only (Custom slot shows Macros) Same slot and target as the Main menu edge t013.",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "MainPage.c line 73",
+                "quote": "case KEY_ICON_5:"
+              },
+              {
+                "source": "S1",
+                "locator": "MainPage.c line 82",
+                "quote": "OPEN_MENU(menuCallMacro);"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "rrf_macros",
+          "title": "Macros",
+          "kind": "settings",
+          "features": [
+            "list view: 5 rows per page + page-up/page-down/back buttons"
+          ],
+          "labels": [
+            "Macros",
+            "(macro folder, runtime)",
+            "(macro file, runtime)"
+          ],
+          "conditions": "RepRapFirmware only (MainPage.c: Custom slot opens the Macros list instead of the custom G-code list). Content is listed from the printer with M20; folders open, a file runs the macro with M98; Back at the root closes.",
+          "evidence": [
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 60",
+              "quote": "void menuCallMacro(void)"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 42",
+              "quote": "item->icon = CHARICON_FOLDER;"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 51",
+              "quote": "item->icon = CHARICON_FILE;"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 12",
+              "quote": "request_M20_rrf(infoFile.path, false, parseMacroListResponse);"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 30",
+              "quote": "request_M98(infoFile.path);"
+            },
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 80",
+              "quote": "strcpy(infoFile.path, \"Macros\");"
+            },
+            {
+              "source": "S65",
+              "locator": "RRFMacros.c line 83",
+              "quote": "case KEY_BACK:"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

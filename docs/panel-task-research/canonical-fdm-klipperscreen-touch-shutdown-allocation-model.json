@@ -1,0 +1,124 @@
+{
+  "id": "canonical-fdm-klipperscreen-touch-shutdown",
+  "title": "Separate canonical task ledger: shutdown — fdm-klipperscreen-touch",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "shutdown",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access explicit host/printer shutdown confirmation after external cooldown and safe parking.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "shutdown",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "completed job/session",
+    "rationale": "Park, cool and shut down machine properly: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "shutdown-question",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). Not printing. Select Shutdown rather than Restart. Power device association governs printer/host/both choices; no Accept or power-off outcome. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "main",
+      "edge_ids": [
+        "t064",
+        "t074"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "shutdown": 0.1,
+        "shutdown-confirm": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t064",
+            "from": "main",
+            "to": "shutdown",
+            "action": "Tap the action-bar shutdown button",
+            "conditions": "visible only when not printing",
+            "evidence": [
+              {
+                "source": "S47",
+                "locator": "panels__base_panel.py:60",
+                "quote": "self.control[\"shutdown\"].connect(\"clicked\", self.menu_item_clicked, self.shutdown)"
+              },
+              {
+                "source": "S47",
+                "locator": "panels__base_panel.py:369",
+                "quote": "self.control[\"shutdown\"].set_visible(not printing)"
+              }
+            ]
+          },
+          {
+            "id": "t074",
+            "from": "shutdown",
+            "to": "shutdown-confirm",
+            "action": "Tap \"Shutdown\" or \"Restart\"",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S75",
+                "locator": "panels__shutdown.py:27",
+                "quote": "poweroff.connect(\"clicked\", self.reboot_poweroff, \"shutdown\")"
+              },
+              {
+                "source": "S75",
+                "locator": "panels__shutdown.py:30",
+                "quote": "restart.connect(\"clicked\", self.reboot_poweroff, \"reboot\")"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "shutdown-confirm",
+          "title": "Shutdown / Restart",
+          "kind": "dialog",
+          "features": [
+            "Confirmation for system Restart/Shutdown from the Shutdown panel; a printer/host/both choice appears when a printer power device is associated (shutdown.py:85-99)"
+          ],
+          "labels": [
+            "Are you sure you wish to shutdown the system?",
+            "(or reboot)",
+            "Accept",
+            "Cancel"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S75",
+              "locator": "panels__shutdown.py:64",
+              "quote": "def reboot_poweroff(self, widget, method):"
+            },
+            {
+              "source": "S75",
+              "locator": "panels__shutdown.py:71",
+              "quote": "label.set_label(_(\"Are you sure you wish to shutdown the system?\"))"
+            }
+          ]
+        },
+        "purpose": "Access explicit host/printer shutdown confirmation after external cooldown and safe parking.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "cnc-siemens-sinumerik-840c-oem-windows-1997-service-version",
+  "title": "Siemens SINUMERIK 840C OEM Version for Windows (SW 6): Review MMC baseline software identity",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "usage_task_id": "cnc-mill.backup",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "Isolated review mmc baseline software identity subtask of 'Review configuration backup, service counters and error history'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this review mmc baseline software identity subtask's attention within maintenance / cnc-mill.backup. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Review software version against independently retained baseline; timeout return target is not modeled and no backup export is claimed."
+  ],
+  "configurations": [
+    {
+      "id": "service-version",
+      "requirement": "Review software version against independently retained baseline; timeout return target is not modeled and no backup export is claimed.",
+      "start_state": "area-switchover",
+      "edge_ids": [
+        "t040",
+        "t042"
+      ],
+      "time_shares_by_state": {
+        "area-switchover": 0.15,
+        "info-menu": 0.15,
+        "info-mmc": 0.7
+      },
+      "rationale": "Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Review software version against independently retained baseline; timeout return target is not modeled and no backup export is claimed. Endpoint features: MMC software version box; disappears after about 5 seconds. Recorded route: t040: area-switchover -> info-menu; Press INFORMATION softkey; condition: none additionally recorded; S1 PDF p.254 / printed p.8-3 | t042: info-menu -> info-mmc; Select MMC Information; condition: none additionally recorded; S1 PDF p.267 / printed p.8-16"
+    }
+  ]
+}

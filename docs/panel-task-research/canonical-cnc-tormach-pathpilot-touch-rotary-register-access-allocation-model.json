@@ -1,0 +1,182 @@
+{
+  "id": "canonical-cnc-tormach-pathpilot-touch-rotary-register-access",
+  "title": "Open rotary-axis center-registration controls; stop before center finding or SET CENTER FROM MCS.",
+  "interface_id": "cnc-tormach-pathpilot-touch",
+  "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "rotary-register",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Open rotary-axis center-registration controls; stop before center finding or SET CENTER FROM MCS.",
+  "assumption_status": "Partial source-grounded route; probability0.5, disjoint attention share0.1 and normalized state weights0.3/0.7 are analyst assumptions, not measured behavior. Existing supplemental frequencies, active minutes and panel fractions unchanged.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Only the named access subtask is reserved; completion and other task attention remain unresolved. Do not add this canonical ledger to composite task demand. Shared encounters are not deduplicated or added as measured visits.",
+  "allocation_rule": "Use existing canonical supplemental owner frequency × active minutes × panel fraction ×0.5×0.1 for partial attention; distribute by normalized state weights. Encounters use owner frequency ×0.5×route entries. No new cadence/duration. Config alternatives never sum.",
+  "limits": [
+    "Matching retained Tormach mill PathPilot touchscreen/PC interface; installed compatible fourth-axis accessory explicitly assumed. Settings already open and rotary registration needed, with independent correct type/orientation and machine state. Reserve only access to Find Rotary Axis Center / SET CENTER FROM MCS controls visible in source figure; selecting rotary type alone is not the registered subtask. KB snapshot2026-10-13; S2 features described for v2.10.0+, captured exact build unestablished. No homing accessory PN31921, centerfinding procedure, motion or accepted center inferred.",
+    "No complete interface score, observed visit count, completed non-operation reason record or completed rotary registration established.",
+    "This proposed isolated access route is meaningful only under the explicit task context; generic settings/alarm viewing is insufficient.",
+    "Only t058 subtab entry supported. No press of FIND CENTER/SET CENTER FROM MCS, motion, center value acceptance or completed registration inferred.",
+    "Compatible fourth-axis accessory explicitly assumed installed; correct type/orientation and machine state independently established. Optional PN31921 homing accessory not asserted.",
+    "KB source snapshot2026-10-13; general S2 text mentions v2.10.0+, but exact figure build remains unknown. Endpoint screenshot center area blurred by publisher; source graph labels provide semantic detail, not evidence of an executed procedure."
+  ],
+  "configurations": [
+    {
+      "id": "access-only",
+      "requirement": "Matching retained Tormach mill PathPilot touchscreen/PC interface; installed compatible fourth-axis accessory explicitly assumed. Settings already open and rotary registration needed, with independent correct type/orientation and machine state. Reserve only access to Find Rotary Axis Center / SET CENTER FROM MCS controls visible in source figure; selecting rotary type alone is not the registered subtask. KB snapshot2026-10-13; S2 features described for v2.10.0+, captured exact build unestablished. No homing accessory PN31921, centerfinding procedure, motion or accepted center inferred.",
+      "start_state": "settings",
+      "edge_ids": [
+        "t058"
+      ],
+      "time_shares_by_state": {
+        "settings": 0.3,
+        "settings-4th-axis": 0.7
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t058",
+            "from": "settings",
+            "to": "settings-4th-axis",
+            "action": "Select the 4th Axis Rotary sub-tab",
+            "input": "unspecified",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Specify the 4th Axis Rotary Type",
+                "quote": "To select the 4th axis"
+              }
+            ]
+          }
+        ],
+        "visited_state_roles": [
+          {
+            "id": "settings",
+            "title": "Settings tab",
+            "labels": [
+              "Settings",
+              "Mill",
+              "4th Axis Rotary",
+              "Camera(s)",
+              "Active G-Codes",
+              "Network Name",
+              "Spindle Type",
+              "Layout",
+              "ATC",
+              "Manual Tool Change",
+              "Hard Stop Referencing",
+              "Soft / Onscreen Keyboard",
+              "Show Tooltips",
+              "Enclosure Door Switch",
+              "G30/M998 Move in Z Only",
+              "USB IO Kit (PN 32616)",
+              "CNC Scanner",
+              "Conversational Feeds and Speeds",
+              "ZA Robot Arm Support",
+              "Digitizing Probe (PN 31858)",
+              "Passive Probe (PN 32309)",
+              "Tool Setter (PN 31875)",
+              "Passive Tool Setter",
+              "Limit Switches",
+              "Main",
+              "File",
+              "Settings",
+              "Offsets",
+              "Conversational",
+              "ATC",
+              "Probe / ETS",
+              "Status (F1)"
+            ],
+            "features": [
+              "Change network name",
+              "Screen orientation (landscape or portrait)",
+              "Enable the On-Screen Keyboard",
+              "Enable the USB M-Code I/O Interface Kit",
+              "Use a USB Camera",
+              "Specify the Tool Change Method",
+              "Select the Spindle Type",
+              "Enable the Door Lock Switch Kit",
+              "Specify Probing and Tool Measuring Options",
+              "Use the RapidTurn Interface",
+              "Specify the 4th Axis Rotary Type",
+              "Feeds and speeds suggestions in conversational routines",
+              "Limit a G30 Move",
+              "View Available G-Code Modes"
+            ],
+            "conditions": "",
+            "image": {
+              "src": "assets/cnc-tormach-pathpilot-touch/kb-034.png",
+              "type": "screenshot",
+              "alt": "Settings tab",
+              "source": "S2",
+              "locator": "Change the Screen Orientation, step 1 (figure kb-034)",
+              "note": "Real PathPilot screen from the KB (annotated, partly blurred); replaces the greyed wireframe"
+            },
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "Settings Tab"
+              },
+              {
+                "source": "S2",
+                "locator": "Change the Screen Orientation, step 1",
+                "quote": "Select Portrait from the Layout drop-down menu"
+              }
+            ]
+          },
+          {
+            "id": "settings-4th-axis",
+            "title": "Settings: 4th Axis Rotary",
+            "labels": [
+              "4th Axis Rotary",
+              "Choose Rotary Axis Type / Orientation",
+              "4th Axis Type",
+              "Find Rotary Axis Center",
+              "Left",
+              "Right",
+              "4th Axis Homing (PN 31921)",
+              "SET CENTER FROM MCS",
+              "FIND AXIS CENTER"
+            ],
+            "features": [],
+            "conditions": "4th axis accessory",
+            "image": {
+              "src": "assets/cnc-tormach-pathpilot-touch/kb-053.png",
+              "type": "screenshot",
+              "alt": "Settings: 4th Axis Rotary",
+              "source": "S2",
+              "locator": "Specify the 4th Axis Rotary Type (figure kb-053)",
+              "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+            },
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Specify the 4th Axis Rotary Type",
+                "quote": "To select the 4th axis that you're using"
+              }
+            ]
+          }
+        ],
+        "semantic_owner_fit": "Open rotary-axis center-registration controls; stop before center finding or SET CENTER FROM MCS.",
+        "outcome_limit": "No unrecorded choice, action, return, persistence or physical outcome inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "task_id": "rotary-register",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "only installed rotary/cylindrical capability",
+    "owner_rationale": "Register rotary axis or cylindrical stock: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "existing_owner_reservation": 0,
+    "combined_owner_reservation": 0.05
+  }
+}

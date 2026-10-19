@@ -1,0 +1,52 @@
+{
+  "id": "laser-epilog-zing-keypad-start-selected-job",
+  "title": "Epilog Zing 16/24 control panel (keypad with one-line LCD; Section 6 text still says Mini and Helix): start an externally verified stored job",
+  "interface_id": "laser-epilog-zing-keypad",
+  "source_file": "docs/research/panel-research/data/laser-epilog-zing-keypad.json",
+  "usage_task_id": "laser.ready",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "One isolated documented subworkflow within the named laser action; starting context and installed variant assumed explicitly.",
+  "assumption_status": "Analyst-selected route probability and disjoint attention assumptions, not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Start command only; job selection, physical readiness checks and cut acceptance excluded. Shared encounters unresolved; controller installations are alternatives, and combined owner reservation across this proposal is also constrained <=1.",
+  "allocation_rule": "Parent laser action panel attention * probability * subtask share; remainder unresolved. Use only existing action occurrences times probability for route occurrence; no new cadence/duration.",
+  "limits": [
+    "Isolated partial analytical route only; not a complete screen/interface score or measured visits, timings, frequencies, installation prevalence or route probabilities.",
+    "Occurrences derive only from the matching existing laser machine/phase/task action. Route occurrences = owner occurrences * probability; attention share never creates event counts.",
+    "Budget = existing parent panel attention * route_execution_probability * subtask_panel_budget_share; all remaining attention unresolved.",
+    "Configurations are mutually exclusive context/method/variant alternatives, never summed. Initial state plus each edge endpoint is an encounter; shared encounters remain uncoalesced and unresolved.",
+    "No invented save, return, changed parameter, actual machine command, accepted calibration, completed cut, safe physical state or quality outcome. Source-documented command semantics may be described, but no real hardware is actuated by this research.",
+    "Parameter editors are not live telemetry. Idle/running/raster constraints are explicit; power/speed entry routes belong to process selection, not live-load/process monitoring.",
+    "Physical-only panels have documented light/key states only; no menu, LCD reading or unsupported panel attention is invented. Broad hubs are used only when a specific cited route fits the existing action."
+  ],
+  "configurations": [
+    {
+      "id": "displayed-job",
+      "start_state": "job",
+      "edge_ids": [
+        "t010"
+      ],
+      "time_shares_by_state": {
+        "job": 0.3,
+        "running": 0.7
+      },
+      "requirement": "Hypothetical source configuration only: Zing S1 earlier edition using Machine Settings label, metadata2016; S2 February2020 Config-key redraw is not silently substituted. Correct displayed stored job verified externally; material/extraction/clearance/interlocks and authority independently resolved.",
+      "rationale": "Go starts displayed job and running timer appears. No safe completed cut. Per-edge source: t010: Go (starts displayed job); condition none stated; S1 PDF p.3 (manual p.55) Job. Shares are analyst attention assumptions:70% final state,30% among other distinct states; repeated entries remain encounters."
+    },
+    {
+      "id": "current-job",
+      "start_state": "idle",
+      "edge_ids": [
+        "t001"
+      ],
+      "time_shares_by_state": {
+        "idle": 0.3,
+        "running": 0.7
+      },
+      "requirement": "Hypothetical source configuration only: Zing S1 earlier edition using Machine Settings label, metadata2016; S2 February2020 Config-key redraw is not silently substituted. Correct current job externally selected; same external readiness conditions.",
+      "rationale": "Go enters running state. No readiness inspection or completion inferred. Per-edge source: t001: Go; condition none stated; S1 PDF p.1 (manual p.53) Go Key. Shares are analyst attention assumptions:70% final state,30% among other distinct states; repeated entries remain encounters."
+    }
+  ]
+}

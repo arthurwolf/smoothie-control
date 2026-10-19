@@ -1,0 +1,37 @@
+{
+  "id": "cnc-siemens-sinumerik-802d-preview",
+  "title": "SINUMERIK 802D / 802D base line - milling operator panel (Operation and Programming Milling, Chinese edition 2003.11): Inspect selected program simulation",
+  "interface_id": "cnc-siemens-sinumerik-802d",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802d.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect selected program simulation subtask of 'Select/upload job and verify preview'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect selected program simulation subtask's attention within day-to-day / cnc-mill.select. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Selected prepared program; source simulation requires NC start in simulation context, not actual cutting. Return follows the documented figure."
+  ],
+  "configurations": [
+    {
+      "id": "preview",
+      "requirement": "Selected prepared program; source simulation requires NC start in simulation context, not actual cutting. Return follows the documented figure.",
+      "start_state": "auto",
+      "edge_ids": [
+        "t12",
+        "t13"
+      ],
+      "time_shares_by_state": {
+        "simulation": 0.3,
+        "auto": 0.7
+      },
+      "rationale": "Source identity: 6FC5698-2AA10-0RP3 (2003.11), Chinese edition. Selected prepared program; source simulation requires NC start in simulation context, not actual cutting. Return follows the documented figure. Endpoint features: Position, remaining distance, T/D, F, S and the executing block. Recorded route: t12: auto -> simulation; 模拟 (softkey); condition: none additionally recorded; S1 PDF p.55 / printed 5-3; S1 PDF p.81 / printed 6-21 | t13: simulation -> auto; 返回<< (softkey in menu tree); condition: Return softkey appears in the menu tree figure (Fig.5-2) and on the Fig.6-31 screen; S1 PDF p.53 / printed 5-1"
+    }
+  ]
+}

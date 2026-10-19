@@ -1,0 +1,40 @@
+{
+  "id": "siemens-802dsl-lathe-program-open",
+  "title": "Siemens Manual Machine Plus lathe: open an existing machining-step program",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "usage_task_id": "lathe.select",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated partial subtask: Existing step-program file selection/opening slice; excludes simulation and free-contour reference review. No complete parent procedure or interface score is claimed.",
+  "assumption_status": "Hypothetical source-supported route under explicit context; probability, subtask fraction and state attention are analyst sensitivity parameters. Not observed use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.25,
+  "subtask_partition_assumption": "Existing step-program file selection/opening slice; excludes simulation and free-contour reference review. This attention reservation excludes the conceptual subtask slices named in the other models of this same phase/action; configurations are alternatives, not extra slices. Distinct action episodes/phases are separate denominators. Shared screen encounters remain uncoalesced.",
+  "allocation_rule": "Parent panel attention = existing action occurrences × existing active minutes × existing panel fraction. Allocate parent panel attention × route_execution_probability × subtask_panel_budget_share, then distribute by state shares; remainder unresolved. Encounters = existing owner occurrences × route probability × explicit entry count; attention fractions never multiply encounter counts. Never add configuration alternatives or profile scenarios.",
+  "limits": [
+    "All numerical route probabilities and attention fractions are illustrative analyst assumptions, not measurements or prevalence. Preserve existing owner-action occurrence, active-duration and panel-fraction inputs; add no event count or time estimate.",
+    "Encounter entries remain uncoalesced across routes. Re-entered states count again; shared boundaries/visits are unresolved. Alternative configurations represent mutually exclusive operation variants and never sum.",
+    "Source is a manual-derived screen graph, not machine observation. No real machine actuation occurs. Endpoint screen arrival never establishes physical success, saved values, completed production or a complete screen/interface score.",
+    "No inferred navigation edge or undocumented save/return is included. Missing source depth and parent-action attention remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "existing-step-program-file",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Start at the already reached Work prog. entry context; an existing compatible program is available.",
+      "start_state": "workprog_entry",
+      "edge_ids": [
+        "t55",
+        "t56",
+        "t57"
+      ],
+      "time_shares_by_state": {
+        "workprog_entry": 0.03333333333333333,
+        "workprog": 0.03333333333333333,
+        "workprog_file": 0.03333333333333333,
+        "workprog_list": 0.9
+      },
+      "rationale": "t55: workprog_entry → workprog (Work prog. softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.107 / printed p.107 | t56: workprog → workprog_file (File ... softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.108 / printed p.108 | t57: workprog_file → workprog_list (Open / program selection); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.109 / printed p.109. Do not chain t54+t55 from main_abs as two independent Work prog. presses: both cite the same action and t54 is marked same screen. Explicit start context avoids that ambiguity. No transfer/network behavior is inferred. State weights emphasize endpoint inspection; they are not measured dwell."
+    }
+  ]
+}

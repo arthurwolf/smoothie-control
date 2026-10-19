@@ -1,0 +1,81 @@
+{
+  "id": "resin-prusa-sl1-area-fill-entry",
+  "title": "Prusa SL1/SL1S: print-start area-fill settings access",
+  "interface_id": "resin-prusa-sl1-touch",
+  "source_file": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+  "usage_task_id": "resin.process",
+  "machine_id": "resin",
+  "phase": "day-to-day",
+  "scope": "Access Print settings and Area Fill Threshold while confirming print/process settings; no threshold value edit or actual print start is inferred.",
+  "assumption_status": "Illustrative analyst scenario and numeric allocation assumptions; not measured visits, operator time, route probability or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Only conditional area-fill process-setting entry is assigned; job selection, readiness/start and other layer/resin parameters remain separate and unresolved. Shared navigation encounters remain unresolved. These are disjoint attention slices by analyst construction, not empirical boundaries.",
+  "allocation_rule": "Use only the existing day-to-day resin.process action occurrences, active minutes and panel fraction. Allocate parent panel attention × 0.5 route probability × 0.2 subtask share (10 percent of parent panel budget); keep the remainder unresolved. Route executions equal parent occurrences × 0.5; every explicit state entry is an encounter. Time shares partition allocated attention and never multiply occurrence frequency. Configuration alternatives, if any, must not be summed.",
+  "limits": [
+    "Only menu access/inspection attention is represented. Leaf settings, numeric edits, saving, completion, physical inspection and operational success are not established by the menu hierarchy.",
+    "The graph provides generic Back behavior rather than proof of Back on each leaf. These routes stop at their named menu; no generic return is extrapolated.",
+    "Encounter counts inherit existing owner-action occurrences multiplied only by the assumed route probability. State attention shares do not create occurrences or timings.",
+    "Shared home/settings navigation encounters across isolated models remain unresolved and must not be summed as measured visits. All complete screen scores remain unresolved.",
+    "Source S1 is the retrieved SL1/SL1S menu-structure article with no firmware version; applicability to a hypothetical matching installation is assumed, not measured.",
+    "Both t003 and t005 require the print-start context. The graph does not document how that context is reached; it is a declared start precondition, not an inferred transition."
+  ],
+  "configurations": [
+    {
+      "id": "matching-menu-capabilities",
+      "requirement": "Operator is specifically in the source-required starting-the-print context, with a prepared job; Print settings and Area Fill Threshold are present. These are not persistent-global-setting routes. This selects a hypothetical matching installation/context without asserting actual installation.",
+      "start_state": "print",
+      "edge_ids": [
+        "t003",
+        "t005"
+      ],
+      "time_shares_by_state": {
+        "print": 0.1,
+        "print-settings": 0.3,
+        "area-fill": 0.6
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "print",
+          "to": "print-settings",
+          "conditions": "Only when starting the print (\"only when starting the print\")",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Menu hierarchy",
+              "quote": "Print settings"
+            },
+            {
+              "source": "S1",
+              "locator": "§intro paragraph",
+              "quote": "Touch each option to select them"
+            }
+          ],
+          "rationale": "Access only the named menu using the documented touch transition. Select the print-start context explicitly; this item is unavailable outside that context."
+        },
+        {
+          "edge_id": "t005",
+          "from": "print-settings",
+          "to": "area-fill",
+          "conditions": "Only when starting the print",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Menu hierarchy",
+              "quote": "Area Fill Threshold"
+            },
+            {
+              "source": "S1",
+              "locator": "§intro paragraph",
+              "quote": "Touch each option to select them"
+            }
+          ],
+          "rationale": "Access only the named menu using the documented touch transition. Select the print-start context explicitly; this item is unavailable outside that context."
+        }
+      ]
+    }
+  ],
+  "allocation_status": "held-source-route",
+  "hold_reason": "Retained Prusa SL1/SL1S menu hierarchy lists threshold and Above/Below settings as siblings; it does not establish a separate area-fill destination page, its contents or return route. Original route probability and state shares are retained as unapplied assumptions; unknown participation is not zero use."
+}

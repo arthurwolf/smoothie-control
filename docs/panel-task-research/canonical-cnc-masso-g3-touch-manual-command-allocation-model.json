@@ -1,0 +1,52 @@
+{
+  "id": "canonical-cnc-masso-g3-touch-manual-command",
+  "title": "Separate canonical machining task: Access milling MDI entry",
+  "interface_id": "cnc-masso-g3-touch",
+  "source_file": "docs/research/panel-research/data/cnc-masso-g3-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "mdi",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access milling mdi entry portion of canonical mdi; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "MASSO milling installation and user authorization; compatible source version/MDI button or Ctrl+M. Independently valid manual command; no execution or stored editor use inferred."
+  ],
+  "configurations": [
+    {
+      "id": "manual-command",
+      "requirement": "MASSO milling installation and user authorization; compatible source version/MDI button or Ctrl+M. Independently valid manual command; no execution or stored editor use inferred. Source identity: docs for software 4 and 5; screenshots incl. v4.01.3a; latest release note S16 = 5.13. Recorded visited-state prerequisites: f2-run: User password asked (can be changed or removed) in docs.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "f2-run",
+      "edge_ids": [
+        "t042"
+      ],
+      "time_shares_by_state": {
+        "f2-run": 0.3,
+        "mdi": 0.7
+      },
+      "rationale": "Endpoint title: MDI window. Features: Runs G-code by hand: single commands, outputs, or a move to home position. MASSO milling installation and user authorization; compatible source version/MDI button or Ctrl+M. Independently valid manual command; no execution or stored editor use inferred. Cited transitions: t042: f2-run -> mdi; Press MDI button (docs: bottom left; screenshot shows MDI CTRL+M bottom-right of the button grid) or Ctrl+M; recorded condition: none additional; S14 Shortcut",
+      "edge_evidence": [
+        {
+          "id": "t042",
+          "from": "f2-run",
+          "to": "mdi",
+          "action": "Press MDI button (docs: bottom left; screenshot shows MDI CTRL+M bottom-right of the button grid) or Ctrl+M",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S14",
+              "locator": "Shortcut"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

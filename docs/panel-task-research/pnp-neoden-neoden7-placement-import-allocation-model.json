@@ -1,0 +1,36 @@
+{
+  "id": "pnp-neoden-neoden7-placement-import",
+  "title": "NeoDen7 high-speed pick and place - on-machine operation software (12 in display, mouse/keyboard): Access CSV placement import",
+  "interface_id": "pnp-neoden-neoden7",
+  "source_file": "docs/research/panel-research/data/pnp-neoden-neoden7.json",
+  "usage_task_id": "pnp.process",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Isolated access csv placement import portion of 'Import placements, map feeders and test first placements'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only access csv placement import attention is reserved within day-to-day/pnp.process; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Manual programming unchecked; USB placement CSV exists and top/bottom layer chosen. File Select access only; unsupported OK/save return and successful import excluded."
+  ],
+  "configurations": [
+    {
+      "id": "placement-import",
+      "requirement": "Manual programming unchecked; USB placement CSV exists and top/bottom layer chosen. File Select access only; unsupported OK/save return and successful import excluded. Chosen endpoint: File Select dialog (import mounting file).",
+      "start_state": "comp-setup",
+      "edge_ids": [
+        "t20"
+      ],
+      "time_shares_by_state": {
+        "comp-setup": 0.3,
+        "comp-import": 0.7
+      },
+      "rationale": "Source version: User Manual V1.01. Manual programming unchecked; USB placement CSV exists and top/bottom layer chosen. File Select access only; unsupported OK/save return and successful import excluded. Endpoint recorded features: Lists CSV files on USB (e.g. \"Pick Place for PCB1.csv\"); selects file to import top/bottom layer. Recorded route: t20: comp-setup -> comp-import; File import top layer / bottom layer; condition: Manual programming not ticked; S1 PDF p.21 (printed p.17) §2.1.4.3 Import the mounting file"
+    }
+  ]
+}

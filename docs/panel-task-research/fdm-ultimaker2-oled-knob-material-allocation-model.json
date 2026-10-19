@@ -1,0 +1,70 @@
+{
+  "id": "fdm-ultimaker2-oled-knob-material",
+  "title": "Ultimaker2: access change-material sequence.",
+  "interface_id": "fdm-ultimaker2-oled-knob",
+  "source_file": "docs/research/panel-research/data/fdm-ultimaker2-oled-knob.json",
+  "usage_task_id": "fdm.material",
+  "owner_action_label": "Load/change filament",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Ultimaker2: access change-material sequence.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "Ultimaker2: access change-material sequence. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Ultimaker 2 electronics with 128x64 graphic LCD and rotary encoder button; Ultimaker2Marlin unreleased master snapshot, commit 8698fb6ad434 (committed 2018-09-16); no release number in source (STRING_CONFIG_H_AUTHOR \"Version DEV\", STRING_VERSION_CONFIG_H = __DATE__ __TIME__ build stamp). Already Main, single-extruder configuration; entry only, no sequence completion.",
+      "start_state": "main",
+      "edge_ids": [
+        "t002",
+        "t019"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3333333333333333,
+        "material_main": 0.3333333333333333,
+        "material_change": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t002",
+          "from": "main",
+          "to": "material_main",
+          "conditions": "single extruder: material menu jumps straight to material_main (S3 line 77)",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UltiLCD2.cpp line 247",
+              "quote": "lcd_change_to_menu(lcd_menu_material);"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t019",
+          "from": "material_main",
+          "to": "material_change",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S3",
+              "locator": "UltiLCD2_menu_material.cpp line 101",
+              "quote": "lcd_change_to_menu_change_material(lcd_menu_material_main_return);"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

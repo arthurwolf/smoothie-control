@@ -1,0 +1,128 @@
+{
+  "id": "canonical-setup-cnc-prototrak-smx-bedmill-2010-machine-limits",
+  "title": "Separate optional commissioning ledger: machine-limits — Southwestern Industries TRAK DPMSX / FHM bed mill with ProtoTRAK SMX CNC (conversational knee/bed mill)",
+  "interface_id": "cnc-prototrak-smx-bedmill-2010",
+  "source_file": "docs/research/panel-research/data/cnc-prototrak-smx-bedmill-2010.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "machine-limits",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Access reference positions and software limits.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "Manual P/N 24495, version 040811. Explicit SET UP mode; matching SMX bedmill 2/3-axis mode independently selected. No Z-retract/limit change. Selected machine-family context: cnc-mill. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "setup-mode",
+      "edge_ids": [
+        "t26"
+      ],
+      "time_shares_by_state": {
+        "setup-mode": 0.5,
+        "ref-posn": 0.5
+      },
+      "rationale": {
+        "purpose": "Access reference positions and software limits.",
+        "source_edges": [
+          {
+            "id": "t26",
+            "from": "setup-mode",
+            "to": "ref-posn",
+            "action": "REF POSN soft key (F3)",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.103 / printed p.98 §11.3",
+                "quote": "Reference Positions (REF POSN)"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "ref-posn",
+          "title": "Reference Positions (REF POSN)",
+          "depth": 2,
+          "kind": "settings",
+          "labels": [
+            "POSITION",
+            "STATUS",
+            "Z RETRACT",
+            "NOT SET",
+            "X HOME",
+            "Y HOME",
+            "Z LOWER LIMIT",
+            "X LIMIT",
+            "Y LIMIT",
+            "LIMITS ON/OFF",
+            "DATA FWD",
+            "DATA BACK",
+            "RETURN",
+            "Set retract position and press I/A SET."
+          ],
+          "features": [
+            "Shows retract status, home locations and software limits for all axes",
+            "Three-axis CNC cannot run until Z Retract is set"
+          ],
+          "conditions": "",
+          "image": {
+            "src": "assets/cnc-prototrak-smx-bedmill-2010/ref-posn.png",
+            "type": "screenshot",
+            "alt": "Reference Positions screen with Z RETRACT NOT SET and softkeys LIMITS ON/OFF, DATA FWD, DATA BACK, RETURN",
+            "source": "S1",
+            "locator": "PDF p.103 / printed p.98 fig.11.3",
+            "note": "manual figure (screen capture reproduced in the vendor manual)"
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.103-104 / printed p.98-99 §11.3-11.3.3 fig.11.3"
+            }
+          ]
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "machine-limits",
+    "machine_id": "cnc-mill",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "configuration change or commissioning",
+    "owner_rationale": "Configure machine geometry, travel and motion limits: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

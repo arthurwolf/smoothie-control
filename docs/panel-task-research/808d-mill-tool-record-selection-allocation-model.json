@@ -1,0 +1,59 @@
+{
+  "id": "808d-mill-tool-record-selection",
+  "title": "Siemens 808D milling: open tooling records for cutter selection",
+  "interface_id": "cnc-siemens-808d-milling-ppu",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+  "usage_task_id": "cnc-mill.process",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One isolated supported access/inspection subworkflow inside the named existing milling action; initial context assumed explicitly.",
+  "assumption_status": "Illustrative analyst route-choice probability and disjoint attention assumptions; not measured visits, timings, frequencies or installation facts.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One chosen tool-record method per occurrence; disjoint from spindle controls and dry-run settings. Shared navigation encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; all remaining panel attention unresolved. Occurrences derive only from owner task row and route probability; attention share never creates/subdivides event counts.",
+  "limits": [
+    "Isolated analytical operator-panel subworkflow only, not a complete interface score or measured behavior, time, frequency, route choice or installation prevalence.",
+    "Use only occurrences from the matching existing cnc-mill action; no new timings or counts. Frequency = owner action occurrences * route probability, never multiplied by attention fraction.",
+    "Budget = owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are mutually exclusive analytical alternatives and never summed. Initial state plus each edge endpoint is one encounter; shared encounters across isolated models remain uncoalesced and unresolved.",
+    "No unrecorded save, return, movement, actual start, restart, completed machining, safe-stop, verified repair or physical quality outcome is inferred. No hardware action is performed by this research.",
+    "Source operating-area entries are used only from their recorded origin. Explicit initial contexts do not invent arrival paths or universal area-key availability.",
+    "The graph edge t034 is excluded: source node notes do not establish that Simult record belongs to the program-control submenu. Inferred probe/work-measurement/settings arrivals remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "existing-edge-record",
+      "requirement": "Hypothetical SINUMERIK 808D milling V4.7.4, 01/2017 manual configuration; actual installation not asserted. Offset area open; appropriate existing tool selected before Edges key. Source state conditions: offset-area: ; tool-list: ; tool-list-edges: A tool must exist; select it first",
+      "start_state": "offset-area",
+      "edge_ids": [
+        "t010",
+        "t014"
+      ],
+      "time_shares_by_state": {
+        "offset-area": 0.15,
+        "tool-list": 0.15,
+        "tool-list-edges": 0.7
+      },
+      "rationale": "Tool list/cutting-edge menu inspection only; no new/reset/delete edge command. Per-edge provenance: t010: Softkey Tool list; condition none stated; S1 PDF/printed p.20 | t014: Softkey Edges; condition none stated; S1 PDF/printed p.22. Attention shares are analyst assumptions: 70% final state, 30% across other distinct visited states; repeated entries retain separate encounters."
+    },
+    {
+      "id": "new-installed-tool-record",
+      "requirement": "Hypothetical SINUMERIK 808D milling V4.7.4, 01/2017 manual configuration; actual installation not asserted. A suitable physically installed milling cutter requires a new valid tool record; tool number externally established. Source state conditions: offset-area: ; tool-list: ; new-tool-types: ; new-milling-tool: ",
+      "start_state": "offset-area",
+      "edge_ids": [
+        "t010",
+        "t011",
+        "t012",
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "offset-area": 0.09999999999999999,
+        "tool-list": 0.7,
+        "new-tool-types": 0.09999999999999999,
+        "new-milling-tool": 0.09999999999999999
+      },
+      "rationale": "Documented milling-tool dialog and OK creates a tool-list record; this is a data-record outcome supported by the exact edge, not proof of a physical tool installation or calibration. Per-edge provenance: t010: Softkey Tool list; condition none stated; S1 PDF/printed p.20 | t011: Softkey New tool; condition none stated; S1 PDF/printed p.20 | t012: Softkey Milling tool; condition none stated; S1 PDF/printed p.21 | t013: Softkey OK; condition none stated; S1 PDF/printed p.21. Attention shares are analyst assumptions: 70% final state, 30% across other distinct visited states; repeated entries retain separate encounters."
+    }
+  ]
+}

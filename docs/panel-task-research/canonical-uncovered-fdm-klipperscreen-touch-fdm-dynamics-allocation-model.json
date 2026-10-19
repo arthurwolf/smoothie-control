@@ -1,0 +1,78 @@
+{
+  "id": "canonical-uncovered-fdm-klipperscreen-touch-fdm-dynamics",
+  "title": "Inspect pressure-advance settings as one isolated dynamics-maintenance subtask; no parameter entry or calibration result.",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "fdm-dynamics",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "Inspect pressure-advance settings as one isolated dynamics-maintenance subtask; no parameter entry or calibration result.",
+  "assumption_status": "Analyst partial-access assumptions only; existing supplemental cadence, duration and attention intervals unchanged.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve 2.5% of this canonical owner attention for the named access/inspection subtask, assumed disjoint from all currently registered subtask budgets. Shared screen encounters remain unresolved; alternatives are never summed.",
+  "allocation_rule": "Existing supplemental parent attention × 0.5 route probability × 0.05 subtask share × normalized state share. Canonical-exclusive ledger never adds to composite demand.",
+  "limits": [
+    "No new frequency, duration, measured visit or installation claim.",
+    "No inferred save, return, execution or successful procedure.",
+    "Partial access only; complete interface and screen scores remain null.",
+    "Source reconstructions do not establish visual acceptance."
+  ],
+  "configurations": [
+    {
+      "id": "documented-access-1",
+      "requirement": "Extrude panel already open; matching pinned KlipperScreen commit and configured extruder/pressure-advance capability. Pinned source commit f2eb6919c0fcbcd4bab91ba59a5708415963d2ac.",
+      "start_state": "extrude",
+      "edge_ids": [
+        "t080"
+      ],
+      "time_shares_by_state": {
+        "extrude": 0.5,
+        "pressure-advance": 0.5
+      },
+      "rationale": {
+        "purpose": "Inspect pressure-advance settings as one isolated dynamics-maintenance subtask; no parameter entry or calibration result.",
+        "source_edges": [
+          {
+            "id": "t080",
+            "from": "extrude",
+            "to": "pressure-advance",
+            "action": "Tap \"Pressure advance\"",
+            "input": "touch",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S54",
+                "locator": "panels__extrude.py:58",
+                "quote": "\"clicked\", self.menu_item_clicked, {\"panel\": \"pressure_advance\"}"
+              }
+            ]
+          }
+        ],
+        "source_version": {
+          "machine": "Any Klipper printer with a small HDMI/GPIO touchscreen (docs screenshots are 480x320)",
+          "controller": "Host SBC (e.g. Raspberry Pi) running KlipperScreen, talking to Klipper through Moonraker",
+          "software_firmware": "KlipperScreen",
+          "version": "master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag)",
+          "year_basis": "All code and config files are pinned to commit f2eb6919c0fc dated 2026-10-02; Read the Docs pages S1/S2 are unversioned latest; docs screenshots are pinned to the same commit but may be older images.",
+          "year": 2026,
+          "era": "post2010"
+        },
+        "limits": "Arrival at the explicit start is unresolved. No inferred return, save, successful task outcome or measured visit."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "profiles": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "phase": "maintenance",
+    "machine_id": "fdm",
+    "source": "supplemental-model.json",
+    "commissioning_episode_counts": null
+  }
+}

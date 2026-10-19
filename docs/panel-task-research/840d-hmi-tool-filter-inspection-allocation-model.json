@@ -1,0 +1,39 @@
+{
+  "id": "840d-hmi-tool-filter-inspection",
+  "title": "840D HMI Advanced: inspect tool-selection hit list",
+  "interface_id": "cnc-siemens-840d-hmi-advanced-2004",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-840d-hmi-advanced-2004.json",
+  "usage_task_id": "cnc-mill.process",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One supported isolated subworkflow within the existing owner action, with explicitly assumed initial context and configuration.",
+  "assumption_status": "Analyst route-choice and disjoint attention-partition assumptions; not empirical time, frequency, visits, installed options or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Tool-selection hit-list attention only; spindle/coolant settings and first-article proof unresolved. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Owner occurrences times probability define route encounters; no new timing or frequency assumptions.",
+  "limits": [
+    "Isolated partial route, not a complete screen/interface score, measured behavior, visit count, duration, frequency, route probability or installation prevalence.",
+    "Occurrences derive only from the named existing machine/phase/task row. Frequency uses existing action occurrences times route probability; attention share does not create a new event count.",
+    "Panel budget = parent action panel attention * route_execution_probability * subtask_panel_budget_share; all remainder unresolved.",
+    "Configurations are mutually exclusive alternative contexts/methods and never summed. Initial state and each edge endpoint are encounters; shared encounters across models remain uncoalesced and unresolved.",
+    "No unrecorded arrival, return, save, program start, stopped state, successful repair, machining completion or physical acceptance is inferred. Research performs no machine actuation.",
+    "Programming pages are used only when a documented inspection route fits the existing task. Missing edges stay missing; no authoring workflow is invented.",
+    "Modelled capabilities, builder configuration, operating context and suitable authority are analyst conditions, never evidence that an installation actually possesses them."
+  ],
+  "configurations": [
+    {
+      "id": "tool-hit-list",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. Tool management/filter screen already open; suitable Filter 1-6 and tool population known; no inferred Parameters arrival.",
+      "start_state": "tool_jobfilter",
+      "edge_ids": [
+        "t12"
+      ],
+      "time_shares_by_state": {
+        "tool_jobfilter": 0.3,
+        "tool_loadlist": 0.7
+      },
+      "rationale": "Recorded filter selection enters tool hit list, supporting cutter selection only; no loading or batch job started. Source edges: t12: Filter softkey (Filter 1-6) starting selection of a hit list; condition: none stated; S1 PDF p.226 / printed p.5-226. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    }
+  ]
+}

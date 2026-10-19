@@ -1,0 +1,36 @@
+{
+  "id": "plasma-hypertherm-edge-connect-phoenix-service-test",
+  "title": "Hypertherm EDGE Connect CNC - Phoenix software and Soft Op Con (plasma): Review height parameters before service test cut",
+  "interface_id": "plasma-hypertherm-edge-connect-phoenix",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-edge-connect-phoenix.json",
+  "usage_task_id": "plasma.calibrate",
+  "machine_id": "plasma",
+  "phase": "maintenance",
+  "scope": "Isolated review height parameters before service test cut portion of 'Verify pierce/cut height and voltage on test cut'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only review height parameters before service test cut attention is reserved within maintenance/plasma.calibrate; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Relevant installed plasma/THC configuration; post-service pierce/cut height and voltage test independently planned. Parameter inspection is not live telemetry or completed test-cut calibration."
+  ],
+  "configurations": [
+    {
+      "id": "service-test",
+      "requirement": "Relevant installed plasma/THC configuration; post-service pierce/cut height and voltage test independently planned. Parameter inspection is not live telemetry or completed test-cut calibration. Chosen endpoint: Process screen (Sensor THC / Plasma 1 or 2).",
+      "start_state": "main",
+      "edge_ids": [
+        "t15"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "process": 0.7
+      },
+      "rationale": "Source version: 809340 EDGE Connect Installation and Setup Manual Revision 5.1, January 2026 (Phoenix/Soft Op Con software version value not stated in text). Relevant installed plasma/THC configuration; post-service pierce/cut height and voltage test independently planned. Parameter inspection is not live telemetry or completed test-cut calibration. Endpoint recorded features: Cut process and THC parameters; Manual or Automatic operating mode on Plasma Process screen. Recorded route: t15: main -> process; Setups > Process; condition: none additional recorded; S1 PDF Ch.8"
+    }
+  ]
+}

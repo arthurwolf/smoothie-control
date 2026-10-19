@@ -1,0 +1,102 @@
+{
+  "id": "fdm-marlin-reprapdiscount-fgsc-menu-travel",
+  "title": "Marlin FGSC: access selected axis jog editor.",
+  "interface_id": "fdm-marlin-reprapdiscount-fgsc-menu",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-reprapdiscount-fgsc-menu.json",
+  "usage_task_id": "fdm.home",
+  "owner_action_label": "Home/reference axes and verify travel",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Marlin FGSC: access selected axis jog editor.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "Marlin FGSC: access selected axis jog editor. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "RepRapDiscount Full Graphic Smart Controller (REPRAP_DISCOUNT_FULL_GRAPHIC_SMART_CONTROLLER); Marlin 2.1.2.5 (git tag 2.1.2.5; GitHub release published 2024-11-19). Already main_idle; axis and step selected independently, no encoder rotation/commit/motion.",
+      "start_state": "main_idle",
+      "edge_ids": [
+        "t010",
+        "t012",
+        "t014",
+        "t016"
+      ],
+      "time_shares_by_state": {
+        "main_idle": 0.2,
+        "motion": 0.2,
+        "move_axis": 0.2,
+        "move_distance": 0.2,
+        "move_edit": 0.2
+      },
+      "rationale": [
+        {
+          "edge_id": "t010",
+          "from": "main_idle",
+          "to": "motion",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "menu_main.cpp line 327",
+              "quote": "SUBMENU(MSG_MOTION, menu_motion)"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t012",
+          "from": "motion",
+          "to": "move_axis",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "menu_motion.cpp line 325",
+              "quote": "SUBMENU(MSG_MOVE_AXIS, menu_move)"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t014",
+          "from": "move_axis",
+          "to": "move_distance",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "menu_motion.cpp lines 216-227",
+              "quote": "SUBMENU_N(X_AXIS, MSG_MOVE_N, ... _menu_move_distance ...)"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t016",
+          "from": "move_distance",
+          "to": "move_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "menu_motion.cpp lines 172-174",
+              "quote": "_goto_manual_move(10) ... _goto_manual_move(0.1f)"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "id": "hypertherm-process-cartridge",
+  "title": "Inspect installed cartridge identity and process data",
+  "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
+  "usage_task_id": "plasma.process",
+  "machine_id": "plasma",
+  "phase": "day-to-day",
+  "scope": "Consumable/process selection information only, excluding installing a cartridge, setting current/feed and pierce controls.",
+  "assumption_status": "Analyst conditional applicability, probability, attention partition and state shares; not measured use, durations, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "The cartridge-information subtask is separate from manual gas setting and all physical consumable work. Shared navigation encounters across subworkflows are unresolved; summing route encounter counts is not a deduplicated interface visit estimate.",
+  "allocation_rule": "Existing plasma.process action owns the whole route in day-to-day. Use its existing commissioning-episode occurrences for setup and existing 30-day occurrences otherwise; multiply only by route probability for route occurrence demand. Panel allocation = existing parent panel attention × probability × subtask share. Distribute this amount by normalized aggregate state shares. Each entry is one encounter, including repeated states. All remaining attention stays unresolved; no new frequency or duration is introduced.",
+  "limits": [
+    "Partial navigation/readout workflow only; no complete interface score or measured visits.",
+    "Capabilities and prerequisites are selected analyst assumptions, not actual installation evidence. No physical machine or torch is operated.",
+    "Normalized state shares emphasize the principal readout/setting screen; all weights are explicit illustrative analyst allocations, not measured dwell times.",
+    "No successful save, repair, cutting, homing or physical procedure follows merely from reaching a screen.",
+    "All inferred leaf-return edges t26–t33/t35/t36 are excluded; leaf-ending models do not claim a return."
+  ],
+  "configurations": [
+    {
+      "id": "process-cartridge-conditional",
+      "requirement": "Assume a documented Powermax SYNC LCD power supply with access to status/menu navigation. A compatible Hypertherm cartridge is installed. Read its recorded data and use documented t25 home return; no replacement or cut is inferred.",
+      "start_state": "status",
+      "edge_ids": [
+        "t01",
+        "t04",
+        "t13",
+        "t25"
+      ],
+      "time_shares_by_state": {
+        "status": 0.1,
+        "main-menu": 0.1,
+        "sub-cartridge-ps": 0.1,
+        "cartridge-data": 0.7
+      },
+      "rationale": "t01: Push and hold the Amperage/Gas selector button for 2 seconds; condition none additional recorded on edge; S1 p.88 (PDF p.88 = printed p.88). t04: Select icon 1 (Cartridge and Power Supply Data) with the adjustment knob and press the selector button; condition none additional recorded on edge; S1 p.89 (PDF p.89 = printed p.89). t13: Select icon 1 (Cartridge data); condition none additional recorded on edge; S1 p.89 (PDF p.89 = printed p.89). t25: Push the button to go back to the status screen; condition none additional recorded on edge; S1 p.77 (PDF p.77 = printed p.77). Endpoint screen conditions: Default screen; the STA/XT fields only show when set to on in LCD DISPLAY.",
+      "edge_evidence": [
+        {
+          "edge_id": "t01",
+          "from": "status",
+          "to": "main-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.88 (PDF p.88 = printed p.88)",
+              "quote": "To go to the main menu screen, push and hold"
+            }
+          ]
+        },
+        {
+          "edge_id": "t04",
+          "from": "main-menu",
+          "to": "sub-cartridge-ps",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.89 (PDF p.89 = printed p.89)",
+              "quote": "To go to the Cartridge and Power Supply Data submenu, select"
+            }
+          ]
+        },
+        {
+          "edge_id": "t13",
+          "from": "sub-cartridge-ps",
+          "to": "cartridge-data",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.89 (PDF p.89 = printed p.89)",
+              "quote": "Cartridge data – Select this icon to see data about the Hypertherm cartridge that is"
+            }
+          ]
+        },
+        {
+          "edge_id": "t25",
+          "from": "cartridge-data",
+          "to": "status",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.77 (PDF p.77 = printed p.77)",
+              "quote": "When you are done, push the"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

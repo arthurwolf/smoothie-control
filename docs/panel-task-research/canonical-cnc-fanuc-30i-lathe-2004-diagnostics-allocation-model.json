@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-fanuc-30i-lathe-2004-diagnostics",
+  "title": "Separate canonical machining task: Inspect lathe interlock diagnostic status",
+  "interface_id": "cnc-fanuc-30i-lathe-2004",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-30i-lathe-2004.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "sensor-fault",
+  "machine_id": "lathe",
+  "phase": "debugging",
+  "scope": "Isolated inspect lathe interlock diagnostic status portion of canonical sensor-fault; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Relevant inposition/start-interlock/speed-arrival/stop-position sensor issue; T-series diagnostic screen valid, read only. No parameter writes, localized fault or repair inferred."
+  ],
+  "configurations": [
+    {
+      "id": "diagnostics",
+      "requirement": "Relevant inposition/start-interlock/speed-arrival/stop-position sensor issue; T-series diagnostic screen valid, read only. No parameter writes, localized fault or repair inferred. Source identity: B-63944EN/02 (common) and B-63944EN-1/02 (lathe), Jun 2004. Recorded visited-state prerequisites: pos-abs: Position screen is what the manual says to check after power-on unless an alarm screen is displayed. | sys-dgnos: Multi-page; select by PAGE key or number plus [N SRCH].. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "pos-abs",
+      "edge_ids": [
+        "t040"
+      ],
+      "time_shares_by_state": {
+        "pos-abs": 0.3,
+        "sys-dgnos": 0.7
+      },
+      "rationale": "Endpoint title: Self-diagnosis screen. Features: Inposition Check, Feedrate Override 0%, Jog Feed Override 0%, Inter/Start Lock on, Speed Arrival on, Wait Revolution, Stop Position Coder, Feed Stop. Relevant inposition/start-interlock/speed-arrival/stop-position sensor issue; T-series diagnostic screen valid, read only. No parameter writes, localized fault or repair inferred. Cited transitions: t040: pos-abs -> sys-dgnos; Press function key SYSTEM, then soft key [DGNOS]; recorded condition: none additional; S1 PDF p.1062 / printed p.1028",
+      "edge_evidence": [
+        {
+          "id": "t040",
+          "from": "pos-abs",
+          "to": "sys-dgnos",
+          "action": "Press function key SYSTEM, then soft key [DGNOS]",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.1062 / printed p.1028",
+              "quote": "Press the [DGNOS] chapter selection soft key."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

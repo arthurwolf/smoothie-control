@@ -1,0 +1,86 @@
+{
+  "id": "fdm-ultimaker-s5-touch-commission-bed",
+  "title": "Ultimaker S5: access manual build-plate leveling.",
+  "interface_id": "fdm-ultimaker-s5-touch",
+  "source_file": "docs/research/panel-research/data/fdm-ultimaker-s5-touch.json",
+  "usage_task_id": "fdm.calibrate",
+  "owner_action_label": "Run mesh/first-layer verification",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Ultimaker S5: access manual build-plate leveling.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "Ultimaker S5: access manual build-plate leveling. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "touchscreen at the front of the printer; User manual EN v2.4 (01/2020 per the Ultimaker file name; PDF creation date 2020-01-06). Already Main, manual leveling only, no run/result.",
+      "start_state": "main",
+      "edge_ids": [
+        "t003",
+        "t005",
+        "t006"
+      ],
+      "time_shares_by_state": {
+        "main": 0.25,
+        "main.preferences-overview": 0.25,
+        "main.preferences-overview.maintenance": 0.25,
+        "main.preferences-overview.maintenance.build-plate": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "main",
+          "to": "main.preferences-overview",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.17 (printed p.16) §4.1 Interface",
+              "quote": "Preferences overview"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t005",
+          "from": "main.preferences-overview",
+          "to": "main.preferences-overview.maintenance",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.23-24 (printed p.22-23) §4.5 calibration procedures",
+              "quote": "Maintenance"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t006",
+          "from": "main.preferences-overview.maintenance",
+          "to": "main.preferences-overview.maintenance.build-plate",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.23-24 (printed p.22-23) §4.5 calibration procedures",
+              "quote": "Build plate"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

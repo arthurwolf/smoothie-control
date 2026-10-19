@@ -1,0 +1,48 @@
+{
+  "interface_id": "fdm-smoothieware-glcd-panel",
+  "source_file": "docs/research/panel-research/data/fdm-smoothieware-glcd-panel.json",
+  "machine_id": "fdm",
+  "assumption_status": "Illustrative analyst assumptions; no measured route choice, operator time, installation prevalence or screen visits.",
+  "id": "glcd-flow-setting",
+  "title": "Smoothieware GLCD: inspect or adjust extrusion flow",
+  "usage_task_id": "fdm.process",
+  "phase": "day-to-day",
+  "scope": "One illustrative isolated supported subtask; other parent activities and complete screen importance remain unresolved.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "allocation_rule": "Inherit existing parent action occurrences and attention. Route probability affects encounters; subtask share partitions attention only. Keep remaining parent budget unresolved.",
+  "subtask_partition_assumption": "Contrast is local preference attention. Flow-setting attention excludes temperature setting; navigation encounters may overlap and cannot be summed.",
+  "limits": [
+    "Numeric probabilities and state attention shares are analyst assumptions, not measurements.",
+    "Only the specifically selected entry is represented: shared generic editor states do not imply use of every setting.",
+    "Pinned firmware source supports transitions, not an installed machine or physical outcome.",
+    "No full workflow or interface importance is established."
+  ],
+  "configurations": [
+    {
+      "id": "glcd-flow-setting-supported",
+      "requirement": "Heaters and extruder controls present; select Flow rate in Settings. No extrusion, motor motion, calibration result or persistent save is inferred.",
+      "start_state": "watch",
+      "edge_ids": [
+        "t02",
+        "t08",
+        "t26",
+        "t35",
+        "t36",
+        "t38",
+        "t37",
+        "t33",
+        "t24",
+        "t03"
+      ],
+      "time_shares_by_state": {
+        "watch": 0.05,
+        "main_menu": 0.1,
+        "prepare_screen": 0.1,
+        "extruder_screen": 0.15,
+        "extruder_settings": 0.2,
+        "extruder_value": 0.4
+      }
+    }
+  ]
+}

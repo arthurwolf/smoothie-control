@@ -1,0 +1,82 @@
+{
+  "id": "canonical-cnc-siemens-sinumerik-802sc-program-editor",
+  "title": "Separate canonical machining task: Access existing or new NC editor",
+  "interface_id": "cnc-siemens-sinumerik-802sc",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802sc.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access existing or new nc editor portion of canonical edit-program; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "802S/C base-line milling substitute, not 802D. Existing nonexecuting program selected, or alternative already-prepared new-program dialog; editor stores immediately but route does not establish corrections."
+  ],
+  "configurations": [
+    {
+      "id": "program-editor-1",
+      "requirement": "802S/C base-line milling substitute, not 802D. Existing nonexecuting program selected, or alternative already-prepared new-program dialog; editor stores immediately but route does not establish corrections. Source identity: Operation and Programming Milling, 08/2003 Edition. Recorded visited-state prerequisites: editor: Program not being executed. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "prog_overview",
+      "edge_ids": [
+        "t33"
+      ],
+      "time_shares_by_state": {
+        "prog_overview": 0.3,
+        "editor": 0.7
+      },
+      "rationale": "Endpoint title: Program editor window. Features: Edit part programs; changes stored immediately; user-assignable softkeys 1-4; contour support. 802S/C base-line milling substitute, not 802D. Existing nonexecuting program selected, or alternative already-prepared new-program dialog; editor stores immediately but route does not establish corrections. Cited transitions: t33: prog_overview -> editor; Open (softkey); recorded condition: none additional; S1 PDF p.62 / printed 6-4 §6.2",
+      "edge_evidence": [
+        {
+          "id": "t33",
+          "from": "prog_overview",
+          "to": "editor",
+          "action": "Open (softkey)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.62 / printed 6-4 §6.2",
+              "quote": "Pressing the Open softkey calls the editor for the selected program"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "program-editor-2",
+      "requirement": "802S/C base-line milling substitute, not 802D. Existing nonexecuting program selected, or alternative already-prepared new-program dialog; editor stores immediately but route does not establish corrections. Source identity: Operation and Programming Milling, 08/2003 Edition. Recorded visited-state prerequisites: editor: Program not being executed. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "new_program",
+      "edge_ids": [
+        "t31"
+      ],
+      "time_shares_by_state": {
+        "new_program": 0.3,
+        "editor": 0.7
+      },
+      "rationale": "Endpoint title: Program editor window. Features: Edit part programs; changes stored immediately; user-assignable softkeys 1-4; contour support. 802S/C base-line milling substitute, not 802D. Existing nonexecuting program selected, or alternative already-prepared new-program dialog; editor stores immediately but route does not establish corrections. Cited transitions: t31: new_program -> editor; OK (softkey); recorded condition: none additional; S1 PDF p.61 / printed 6-3 §6.1",
+      "edge_evidence": [
+        {
+          "id": "t31",
+          "from": "new_program",
+          "to": "editor",
+          "action": "OK (softkey)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.61 / printed 6-3 §6.1",
+              "quote": "The new part program file is generated and is now ready for editing."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

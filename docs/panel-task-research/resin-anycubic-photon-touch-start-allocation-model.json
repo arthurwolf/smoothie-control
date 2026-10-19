@@ -1,0 +1,36 @@
+{
+  "id": "resin-anycubic-photon-touch-start",
+  "title": "Anycubic Photon (original) touchscreen menu: Start independently selected print",
+  "interface_id": "resin-anycubic-photon-touch",
+  "source_file": "docs/research/panel-research/data/resin-anycubic-photon-touch.json",
+  "usage_task_id": "resin.ready",
+  "machine_id": "resin",
+  "phase": "day-to-day",
+  "scope": "Isolated start independently selected print portion of 'Review readiness, clearance and start'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only start independently selected print attention is reserved within day-to-day/resin.ready; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Known compatible file already selected by an independently established path; resin/platform/vat and clearance independently verified. Recorded start reaches printing display, not successful physical print."
+  ],
+  "configurations": [
+    {
+      "id": "start",
+      "requirement": "Known compatible file already selected by an independently established path; resin/platform/vat and clearance independently verified. Recorded start reaches printing display, not successful physical print. Chosen endpoint: Printing in progress.",
+      "start_state": "click-files",
+      "edge_ids": [
+        "t019"
+      ],
+      "time_shares_by_state": {
+        "click-files": 0.3,
+        "printing": 0.7
+      },
+      "rationale": "Source version: manual file dated 20180208. Known compatible file already selected by an independently established path; resin/platform/vat and clearance independently verified. Recorded start reaches printing display, not successful physical print. Endpoint recorded features: Large preview of the current layer with progress bar and percentage; Stop icon, Pause icon, Settings (gear) icon; File name, total time, elapsed time and layer count 9/1401 in the sample (icon-only; icon meanings of the clock lines are not captioned). Recorded route: t019: click-files -> printing; Touch the start icon (Click to start printing); condition: none additional recorded; S1 PDF p.19 (printed 15) Fig.(13) step 3"
+    }
+  ]
+}

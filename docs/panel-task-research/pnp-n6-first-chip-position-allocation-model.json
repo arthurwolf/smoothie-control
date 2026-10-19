@@ -1,0 +1,83 @@
+{
+  "id": "pnp-n6-first-chip-position",
+  "title": "I.C.T N6: first-chip position alignment",
+  "interface_id": "pnp-ict-n6-neoden4-software",
+  "source_file": "docs/research/panel-research/data/pnp-ict-n6-neoden4-software.json",
+  "usage_task_id": "pnp.surface",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Capture one first-chip reference position in the board-layout group, separate from fiducial capture and board-feed alignment.",
+  "assumption_status": "Illustrative analyst route choice and attention allocation; not observed usage, installed-capability prevalence, empirical time or measured screen visits.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "allocation_rule": "Allocate parent active-attention budget × parent panel fraction × 0.5 route probability × 0.2 disjoint subtask attention share. State shares partition only this allocated budget, not occurrences. Route executions inherit parent occurrences × 0.5; count every explicit state entry as an encounter. Other parent attention stays unresolved. Configuration alternatives are mutually exclusive and never summed.",
+  "limits": [
+    "Partial graph route only; the endpoint is not proof the parent task or machine procedure is complete.",
+    "Existing owner-action occurrence ranges and active-attention/panel-fraction inputs are inherited unchanged. No new timings, counts, cadence or measured visits are supplied.",
+    "Each state entry is one modeled encounter; repeated entries count again. Shared navigation encounters across separate workflows remain unresolved and must not be summed as measured visits.",
+    "Screen states may be groups within one view rather than separate full-screen pages. Complete interface scores and all other task allocations remain unresolved.",
+    "Any motion, vacuum, test, feed or calibration commands named here are documented potential operator actions; no hardware is actuated by this model.",
+    "Do not extrapolate the panelized three-corner workflow. The source groups this in panelized/first-chip setup; the explicit single-PCB mode avoids mixing configurations.",
+    "The panel aggregate share is split equally between its two encounters; graph return is panel/PCB-information context, not a newly inferred editor return."
+  ],
+  "configurations": [
+    {
+      "id": "single-board-left-bottom",
+      "requirement": "Editor already open; select a single PCB with rows and columns equal to one and the left-bottom position only This is a hypothetical installed-capability/configuration selection, not an assertion about a real installation.",
+      "start_state": "edit",
+      "edge_ids": [
+        "t5",
+        "t6",
+        "t7"
+      ],
+      "time_shares_by_state": {
+        "edit": 0.1,
+        "panel": 0.3,
+        "vision-align": 0.6
+      },
+      "rationale": [
+        {
+          "edge_id": "t5",
+          "from": "edit",
+          "to": "panel",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.6 §2"
+            }
+          ],
+          "rationale": "Use only the recorded Panelized PCB first chip setup group, click Align transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t6",
+          "from": "panel",
+          "to": "vision-align",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.6 §2 (1)"
+            }
+          ],
+          "rationale": "Use only the recorded Align transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t7",
+          "from": "vision-align",
+          "to": "panel",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.7 §2",
+              "quote": "it will return to the \"PCB information\" automatically"
+            }
+          ],
+          "rationale": "Use only the recorded Save (returns automatically to PCB information) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

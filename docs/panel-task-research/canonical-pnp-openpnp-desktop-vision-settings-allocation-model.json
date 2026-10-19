@@ -1,0 +1,110 @@
+{
+  "id": "canonical-pnp-openpnp-desktop-vision-settings",
+  "title": "Separate canonical task ledger: pnp-vision — OpenPnP desktop software (Java) - pick and place machine control UI",
+  "interface_id": "pnp-openpnp-desktop",
+  "source_file": "docs/research/panel-research/data/pnp-openpnp-desktop.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "pnp-vision",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Access bottom/fiducial vision settings only.",
+  "assumption_status": "Hypothetical canonical-exclusive allocation of unchanged supplemental ledger assumptions; not empirical behavior or additive to composite timelines.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only this named substep; other models for the same owner reserve distinct named attention (e.g. identity versus log gathering). Shared navigation encounters remain unresolved and cannot be deduplicated into measured visits. Alternative configurations never sum. Canonical/composite demand may overlap semantically and never sums.",
+  "allocation_rule": "Existing supplemental owner/profile frequency × active minutes × panel fraction × probability × subtask share; normalized state weights allocate attention. Encounters use existing owner frequency × probability × state-entry count, never subtask attention share. No new frequency/duration.",
+  "limits": [
+    "Exact supplemental machine/phase/profile eligibility only; no commissioning count substituted.",
+    "No actual installation, measured visits, safe physical state, successful edit/save/run/repair or complete interface importance.",
+    "Explicit starts and per-edge conditions apply; no undocumented return.",
+    "Settings/editors are not live telemetry; unallocated owner attention remains unresolved."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "pnp-vision",
+    "machine_id": "pnp",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job or new setup",
+    "owner_rationale": "Select vision settings for alignment: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency/duration."
+  },
+  "configurations": [
+    {
+      "id": "option-1",
+      "requirement": "OpenPnP wiki User Manual, last edited 2025-07-31 (software release number not stated; screenshots from mixed releases). Choose a supported configured vision system; setting values and successful alignment are outside this route. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "main",
+      "edge_ids": [
+        "t-main-vision"
+      ],
+      "time_shares_by_state": {
+        "main": 0.5,
+        "vision": 0.5
+      },
+      "rationale": {
+        "purpose": "Access bottom/fiducial vision settings only.",
+        "source_edges": [
+          {
+            "id": "t-main-vision",
+            "from": "main",
+            "to": "vision",
+            "action": "Click tab \"Vision\"",
+            "input": "unspecified",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§The Tabs",
+                "quote": "The tabs at the right of the window are where all job operations, job setup, and configuration take place."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "vision",
+          "title": "Vision tab",
+          "depth": 1,
+          "kind": "settings",
+          "labels": [
+            "Vision"
+          ],
+          "features": [
+            "Setup bottom and fiducial vision settings"
+          ],
+          "conditions": "Only the one-line description exists in S1",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§The Tabs",
+              "quote": "Vision : Setup bottom and ficucial vision settings."
+            },
+            {
+              "source": "S8",
+              "locator": "VisionSettingsPanel.java lines 82-138",
+              "quote": "splitPane.setOrientation(JSplitPane.VERTICAL_SPLIT);"
+            },
+            {
+              "source": "S13",
+              "locator": "translations.properties lines 1963, 1966-1967",
+              "quote": "VisionSettingsPanel.Action.NewSettings=New Settings"
+            }
+          ],
+          "image": {
+            "src": "assets/pnp-openpnp-desktop/recon-vision.svg",
+            "type": "reconstruction",
+            "alt": "RECONSTRUCTION of the Vision tab from VisionSettingsPanel.java",
+            "source": "S8",
+            "locator": "VisionSettingsPanel.java lines 79-176; VisionSettingsTableModel.java lines 14-16; translations.properties lines 1957-1967",
+            "note": "Evidenced: vertical split pane with a table (columns Name, Assigned To) above and a tabbed pane of configuration wizards below; Type filter combo (BottomVision, FiducialVision); actions New Settings, Delete Settings, Copy Vision Settings to Clipboard, Create Vision Settings from Clipboard. Not evidenced: toolbar placement, wizard tab names, row data, pixel layout. No official screenshot of the Vision tab found."
+          }
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    }
+  ]
+}

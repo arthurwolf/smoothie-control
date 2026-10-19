@@ -1,0 +1,113 @@
+{
+  "id": "foam-axis-jog-increment-access",
+  "title": "Access jog increment and movement-rate controls",
+  "interface_id": "desktop-linuxcnc-axis",
+  "source_file": "docs/research/panel-research/data/desktop-linuxcnc-axis.json",
+  "usage_task_id": "jog-step",
+  "machine_id": "foam-cutter",
+  "phase": "day-to-day",
+  "scope": "Machine on and no program running; relevant axis and jog controls connected/configured. Default documented increments are selectable controls, not recommended physical step sizes. No jog movement asserted.",
+  "assumption_status": "Analyst conditional installation, route probability and disjoint attention assumptions only. Not observed prevalence, timing, visits or actual foam-machine qualification.",
+  "route_execution_probability": 0.2,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only the stated narrow access subtask of this owner; all other attention unresolved. Different owners remain separate. Generic manual-tab navigation shared between origin and jog-setting routes is unresolved, not measured additive encounters. Canonical and composite ledgers never sum.",
+  "allocation_rule": "Use existing owner frequency/occurrences × active duration × panel fraction × route probability × subtask attention share, normalized across visited states. Encounters use existing owner occurrences × route probability × explicit state entry count, without attention share. No new frequency or duration.",
+  "limits": [
+    "Partial route only; complete screen scores remain null.",
+    "Conditional LinuxCNC-controlled hot-wire installation with compatible AXIS configuration; corpus reconciliation is an analytical family alternative, not proof of installed hardware or operational qualification.",
+    "No inferred saves, returns, file transfers, command execution or physical outcomes.",
+    "No wire temperature, tension, four-axis synchronization, quality or thermal safety evidence inferred from generic mill-oriented figures.",
+    "Retained source graph explicitly lists unmapped foam-mode layouts. Generic controls only; screenshot does not establish hot-wire-specific appearance or UV-axis registration."
+  ],
+  "configurations": [
+    {
+      "id": "documented-access",
+      "requirement": "LinuxCNC docs page last updated 2026-10-11 (release number not stated on page). Machine on and no program running; relevant axis and jog controls connected/configured. Default documented increments are selectable controls, not recommended physical step sizes. No jog movement asserted. Start at AXIS main window in the explicitly stated context; no preceding path inferred. Conditional foam-mode installation assumption: [DISPLAY] FOAM = 1 in the matching INI, as documented in S1 §10 Using AXIS in Foam Cutting mode. This establishes only software mode selection, not installed hot-wire hardware, mapped foam-mode layout or operational qualification. Every visited Manual Control state requires machine on and no program running, with relevant axis/jog controls configured and connected; default increments are not physical recommendations.",
+      "start_state": "main",
+      "edge_ids": [
+        "t009"
+      ],
+      "time_shares_by_state": {
+        "main": 0.2,
+        "manual": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t009",
+            "from": "main",
+            "to": "manual",
+            "action": "Select Manual Control tab",
+            "input": "touch",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§2 AXIS Window"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "manual",
+          "title": "Manual Control tab",
+          "depth": 1,
+          "kind": "other",
+          "labels": [
+            "AXIS",
+            "Continuous",
+            "Home All / Home Axis",
+            "Touch Off",
+            "Tool Touch Off",
+            "Override Limits",
+            "Spindle",
+            "Coolant (Mist, Flood)"
+          ],
+          "features": [
+            "Jog axis +/- by buttons or keys",
+            "Jog increments default 0.1000 0.0100 0.0010 0.0001",
+            "Items hidden when HAL pins unconnected"
+          ],
+          "conditions": "Machine on and no program running",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§2.5 Manual Control",
+              "quote": "While the machine is turned on but not running a program, the items in the Manual Control tab can be used"
+            }
+          ],
+          "image": {
+            "src": "assets/desktop-linuxcnc-axis/manual-control.png",
+            "type": "screenshot",
+            "alt": "Manual Control tab of the AXIS left pane (axis, jog mode, Home All, Touch Off, Tool Touch Off, spindle)",
+            "source": "S1",
+            "locator": "Figure 1 (axis.png), crop box 306x402 at +0+84 (left pane, tabs Manual Control [F3] / MDI [F5])",
+            "note": "Crop of the full-window screenshot; shows the manual tab content incl. Axis X/Y/Z, jog +/- and Continuous, Home All, Touch Off, Tool Touch Off, Spindle row."
+          }
+        },
+        "source_conditions": "All source endpoint conditions and edge conditions retained; blank edge conditions do not prove unconditional capability.",
+        "scope_limit": "Machine on and no program running; relevant axis and jog controls connected/configured. Default documented increments are selectable controls, not recommended physical step sizes. No jog movement asserted.",
+        "independent_review_conditions": {
+          "source": "S1",
+          "locator": "§10 Using AXIS in Foam Cutting mode",
+          "condition": "[DISPLAY] FOAM = 1; only generic access controls modeled; foam-specific preview/layout remains unmapped."
+        }
+      }
+    }
+  ],
+  "owner_ledger": "canonical-exclusive",
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "jog-step",
+    "machine_id": "foam-cutter",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "supporting a jog episode; do not add to independently measured jog aggregate",
+    "owner_rationale": "Choose jog increment and movement rate: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule."
+  }
+}

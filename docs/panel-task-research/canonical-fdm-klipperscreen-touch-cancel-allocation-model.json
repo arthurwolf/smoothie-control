@@ -1,0 +1,103 @@
+{
+  "id": "canonical-fdm-klipperscreen-touch-cancel",
+  "title": "Separate canonical task ledger: cancel — fdm-klipperscreen-touch",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "cancel",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access job-cancellation confirmation; no cancellation branch is inferred.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "cancel",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job/run event",
+    "rationale": "Cancel job with confirmation where applicable: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "cancel-dialog",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). Printing or paused; deliberate cancellation intended. Stop before the ambiguous Cancel Print/Go Back combined edge. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "job-status",
+      "edge_ids": [
+        "t100"
+      ],
+      "time_shares_by_state": {
+        "job-status": 0.2,
+        "job-cancel": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t100",
+            "from": "job-status",
+            "to": "job-cancel",
+            "action": "Tap \"Cancel\"",
+            "conditions": "while printing or paused",
+            "evidence": [
+              {
+                "source": "S60",
+                "locator": "panels__job_status.py:412",
+                "quote": "self.buttons[\"cancel\"].connect(\"clicked\", self.cancel)"
+              },
+              {
+                "source": "S60",
+                "locator": "panels__job_status.py:499",
+                "quote": "def cancel(self, widget):"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "job-cancel",
+          "title": "Cancel",
+          "kind": "dialog",
+          "features": [
+            "Exclude Object appears only when more than one object is defined (job_status.py:505-506); it opens the Exclude Object panel (job_status.py:512-514)"
+          ],
+          "labels": [
+            "Are you sure you wish to cancel this print?",
+            "Exclude Object",
+            "Cancel Print",
+            "Go Back"
+          ],
+          "conditions": "Opened by Cancel on Job Status",
+          "evidence": [
+            {
+              "source": "S60",
+              "locator": "panels__job_status.py:499",
+              "quote": "def cancel(self, widget):"
+            },
+            {
+              "source": "S60",
+              "locator": "panels__job_status.py:511",
+              "quote": "def cancel_confirm(self, dialog, response_id):"
+            }
+          ]
+        },
+        "purpose": "Access job-cancellation confirmation; no cancellation branch is inferred.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

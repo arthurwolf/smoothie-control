@@ -1,6 +1,6 @@
 # Machine-task evidence handoff
 
-148 practical task types in 10 categories, across commissioning, everyday work, fault recovery and maintenance. Nine normalized machine families: FDM, resin, laser, mill/router, lathe, pick-and-place, plasma, plotter/cutter, other researched CNC. Physical and off-machine steps remain visible: a UI-only taxonomy would systematically undervalue setup, handling and inspection.
+155 practical task types in 10 categories, across commissioning, everyday work, fault recovery and maintenance. Nine normalized machine families: FDM, resin, laser, mill/router, lathe, pick-and-place, plasma, plotter/cutter, other researched CNC. Physical and off-machine steps remain visible: a UI-only taxonomy would systematically undervalue setup, handling and inspection.
 
 ## Evidence discipline
 

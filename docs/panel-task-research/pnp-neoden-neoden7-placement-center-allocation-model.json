@@ -1,0 +1,37 @@
+{
+  "id": "pnp-neoden-neoden7-placement-center",
+  "title": "NeoDen7 high-speed pick and place - on-machine operation software (12 in display, mouse/keyboard): Inspect first-placement component center",
+  "interface_id": "pnp-neoden-neoden7",
+  "source_file": "docs/research/panel-research/data/pnp-neoden-neoden7.json",
+  "usage_task_id": "pnp.process",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect first-placement component center portion of 'Import placements, map feeders and test first placements'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only inspect first-placement component center attention is reserved within day-to-day/pnp.process; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Prepared component row and compatible up-looking camera; inspect/align component center using selected nozzle. Recorded save/OK returns to Component setup; no successful placement or physical calibration asserted."
+  ],
+  "configurations": [
+    {
+      "id": "placement-center",
+      "requirement": "Prepared component row and compatible up-looking camera; inspect/align component center using selected nozzle. Recorded save/OK returns to Component setup; no successful placement or physical calibration asserted. Chosen endpoint: Edit: Component setup tab (component list and Mark list).",
+      "start_state": "comp-setup",
+      "edge_ids": [
+        "t16",
+        "t17"
+      ],
+      "time_shares_by_state": {
+        "comp-align": 0.3,
+        "comp-setup": 0.7
+      },
+      "rationale": "Source version: User Manual V1.01. Prepared component row and compatible up-looking camera; inspect/align component center using selected nozzle. Recorded save/OK returns to Component setup; no successful placement or physical calibration asserted. Endpoint recorded features: Component list (stack, nozzle, name, value, footprint, X/Y, angle, skip); manual programming or CSV import; Mark list pane on the left of the same tab: Panelized / Single mark point, Manual / Auto alignment, per-mark Pos X/Pos Y, Min, Max, light source and brightness columns (headers truncated in the screenshot); the manual text names min/max, light source (inner/external) and brightness (§2.1.3.3); Move up / Move down / move to head position (manual) = \"Move to first\" button (screenshot). Recorded route: t16: comp-setup -> comp-align; Align (component row); condition: none additional recorded; S1 PDF p.17 (printed p.13) §2.1.4.1 Manual programming | t17: comp-align -> comp-setup; save / Ok; condition: none additional recorded; S1 PDF p.18 (printed p.14) §2.1.4.1 Component edit"
+    }
+  ]
+}

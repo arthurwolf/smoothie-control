@@ -1,6 +1,6 @@
 # Supplemental canonical task demand ledger
 
-The supplemental JSON models all **148 distinct canonical task identifiers**, with three explicit workload profiles each (444 baseline profile records), normalized to the fourteen machine-family identifiers used in `usage-model.json`. No canonical identifier is intentionally omitted. Existing `usage-model.json` is unchanged.
+The supplemental JSON models all **163 distinct canonical task identifiers**, with three explicit workload profiles each (489 baseline profile records), normalized to the fourteen machine-family identifiers used in `usage-model.json`. No canonical identifier is intentionally omitted. Existing `usage-model.json` is unchanged.
 
 This is a coverage appendix, not empirical time-and-motion research. Every numerical value is an **analyst assumption**. The input taxonomy describes what people may do; manuals support task existence and selected maintenance prescriptions, not these demand rates. User-profile prevalence is unknown. Profile weights must never be described as measured population percentages.
 
@@ -10,7 +10,7 @@ This is a coverage appendix, not empirical time-and-motion research. Every numer
 
 Installation tasks have zero steady-state monthly frequency and one event per commissioning episode. Their minutes remain meaningful for a setup timeline. Other configuration tasks recur only on changes and also occur during initial setup; these are not automatically monthly mandatory chores. Automatic self-test, preheat, homing, calibration or transfer may eliminate human panel visits on a specific machine. Apply actual feature/support and automation flags before use.
 
-All 148 tasks have explicit task-specific count and duration overrides rather than relying on a single category average. Some examples:
+All 163 tasks have explicit task-specific count and duration overrides rather than relying on a single category average. Some examples:
 
 - Supported firmware update: 0–0.5 events/month across profiles, 3–20 active minutes before experience multiplier. This is a hypothetical demand envelope, not a recommendation to update every two months. Automated transfer/reboot waiting is excluded.
 - Limited manual command entry: occasional 0–16 events/month, 0.2–3 active minutes. Frequent/production profiles increase event counts; applicability excludes embroidery. The model does not authorize unrestricted machine commands.
@@ -36,6 +36,6 @@ Use a canonical task's frequency × active time × panel fraction as its total p
 
 ## Uncertainty and plausibility
 
-These are broad conditional envelopes, not confidence intervals, observations, or quantiles. Upper endpoints for all 148 tasks cannot be summed into a feasible single-operator calendar; tasks are alternatives and triggered subsets. For realistic timelines constrain total operator hours, job counts, new-setup counts, maintenance schedules and fault events together. Commissioning must remain a separate horizon. Declared service cadence anchors are copied separately and do not assert observed adherence.
+These are broad conditional envelopes, not confidence intervals, observations, or quantiles. Upper endpoints for all 163 tasks cannot be summed into a feasible single-operator calendar; tasks are alternatives and triggered subsets. For realistic timelines constrain total operator hours, job counts, new-setup counts, maintenance schedules and fault events together. Commissioning must remain a separate horizon. Declared service cadence anchors are copied separately and do not assert observed adherence.
 
 Recommended scoring presentation: show task count/time ranges and evidence labels, retain per-profile rankings, vary profile mix and frequency/time weights, and display safety criticality/discoverability independently. High-ranking frequent navigation is a symptom of routes, not proof it deserves more interface space than the underlying task.

@@ -1,0 +1,70 @@
+{
+  "id": "fdm-lulzbot-taz5-glcd-2016-service-baseline",
+  "title": "LulzBot TAZ5: access EEPROM configuration review.",
+  "interface_id": "fdm-lulzbot-taz5-glcd-2016",
+  "source_file": "docs/research/panel-research/data/fdm-lulzbot-taz5-glcd-2016.json",
+  "usage_task_id": "fdm.backup",
+  "owner_action_label": "Review configuration backup, service counters and error history",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "LulzBot TAZ5: access EEPROM configuration review.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "LulzBot TAZ5: access EEPROM configuration review. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Graphic LCD controller (128x64 style) with selection knob, SD card slot on the left side of the case (S1 PDF p.55); Manual 5.0-20160225. Already Status; Save/Load/Factory choices only, no command.",
+      "start_state": "status",
+      "edge_ids": [
+        "t001",
+        "t005"
+      ],
+      "time_shares_by_state": {
+        "status": 0.3333333333333333,
+        "main-menu": 0.3333333333333333,
+        "configuration": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t001",
+          "from": "status",
+          "to": "main-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.57 / printed p.57 Using the Selection Knob",
+              "quote": "From the main Status screen, press the knob to move into the menu screen"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t005",
+          "from": "main-menu",
+          "to": "configuration",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.59 / printed p.59 Z Offset",
+              "quote": "Configuration -> Advanced Settings -> Z Offset"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

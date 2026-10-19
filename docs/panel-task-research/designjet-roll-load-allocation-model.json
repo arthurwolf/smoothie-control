@@ -1,0 +1,67 @@
+{
+  "id": "designjet-roll-load",
+  "title": "Enter roll-loading and edge-alignment prompts",
+  "interface_id": "plotter-hp-designjet-650c-lcd-quickref-1993",
+  "source_file": "docs/research/panel-research/data/plotter-hp-designjet-650c-lcd-quickref-1993.json",
+  "usage_task_id": "inkjet-plotter.material",
+  "machine_id": "inkjet-plotter",
+  "phase": "day-to-day",
+  "scope": "Roll-loading prompt sequence only; no completion or return to STATUS asserted.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "Roll branch only; excludes sheet-loading and later margin/format configuration. Shared navigation encounters across task routes remain unresolved, so route counts are not deduplicated interface visits.",
+  "allocation_rule": "Use only existing inkjet-plotter.material action frequencies in day-to-day; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome.",
+    "Return t35 is inferred in graph and excluded."
+  ],
+  "configurations": [
+    {
+      "id": "designjet-roll-load-conditional",
+      "requirement": "Assume the documented HP DesignJet 650C, idle with STATUS display and Full menu mode already selected. Roll is on spindle and operator reaches the instruction to raise the lever.",
+      "start_state": "status-display",
+      "edge_ids": [
+        "t33",
+        "t34"
+      ],
+      "time_shares_by_state": {
+        "status-display": 0.15,
+        "load-roll": 0.15,
+        "align-edges-prompt": 0.7
+      },
+      "rationale": "t33: Down arrow next to display (roll), then media type, Enter; conditions: no extra edge condition; S1 PDF p.5 / printed p.4. t34: Raise media lever when instructed; conditions: no extra edge condition; S1 PDF p.5 / printed p.4 step 7-8.",
+      "edge_evidence": [
+        {
+          "edge_id": "t33",
+          "from": "status-display",
+          "to": "load-roll",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.5 / printed p.4",
+              "quote": "Scroll until your media type displays and press"
+            }
+          ]
+        },
+        {
+          "edge_id": "t34",
+          "from": "load-roll",
+          "to": "align-edges-prompt",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.5 / printed p.4 step 7-8",
+              "quote": "displays, pull the left and right edges of the roll"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

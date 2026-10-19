@@ -1,0 +1,40 @@
+{
+  "id": "840d-shopmill-existing-plan-graphic",
+  "title": "840D ShopMill: inspect graphic for an existing process plan",
+  "interface_id": "cnc-siemens-840d-shopmill-2004",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-840d-shopmill-2004.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One supported isolated subworkflow within the existing owner action, with explicitly assumed initial context and configuration.",
+  "assumption_status": "Analyst route-choice and disjoint attention-partition assumptions; not empirical time, frequency, visits, installed options or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Existing-plan graphic inspection only, disjoint from directory access and simulation views. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Owner occurrences times probability define route encounters; no new timing or frequency assumptions.",
+  "limits": [
+    "Isolated partial route, not a complete screen/interface score, measured behavior, visit count, duration, frequency, route probability or installation prevalence.",
+    "Occurrences derive only from the named existing machine/phase/task row. Frequency uses existing action occurrences times route probability; attention share does not create a new event count.",
+    "Panel budget = parent action panel attention * route_execution_probability * subtask_panel_budget_share; all remainder unresolved.",
+    "Configurations are mutually exclusive alternative contexts/methods and never summed. Initial state and each edge endpoint are encounters; shared encounters across models remain uncoalesced and unresolved.",
+    "No unrecorded arrival, return, save, program start, stopped state, successful repair, machining completion or physical acceptance is inferred. Research performs no machine actuation.",
+    "Programming pages are used only when a documented inspection route fits the existing task. Missing edges stay missing; no authoring workflow is invented.",
+    "Modelled capabilities, builder configuration, operating context and suitable authority are analyst conditions, never evidence that an installation actually possesses them."
+  ],
+  "configurations": [
+    {
+      "id": "plan-graphic",
+      "requirement": "Analytical configuration for 10.04 Edition, ShopMill 6.4 only; no actual installation assertion. Existing appropriate process plan already open; no inferred program-opening arrival.",
+      "start_state": "process_plan",
+      "edge_ids": [
+        "t15",
+        "t16"
+      ],
+      "time_shares_by_state": {
+        "process_plan": 0.7,
+        "program_graphic": 0.3
+      },
+      "rationale": "Help toggles graphic and back. No program edits or new contour authoring. Source edges: t15: Help key; condition: none stated; S1 PDF p.43 / printed p.1-43 | t16: Help key; condition: none stated; S1 PDF p.43 / printed p.1-43. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    }
+  ]
+}

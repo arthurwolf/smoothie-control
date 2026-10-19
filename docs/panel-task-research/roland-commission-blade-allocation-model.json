@@ -1,0 +1,139 @@
+{
+  "id": "roland-commission-blade",
+  "title": "Inspect blade force or offset for test calibration",
+  "interface_id": "cutter-roland-camm1-gx24-lcd-2005",
+  "source_file": "docs/research/panel-research/data/cutter-roland-camm1-gx24-lcd-2005.json",
+  "usage_task_id": "vinyl-plotter.calibrate",
+  "machine_id": "vinyl-plotter",
+  "phase": "setup",
+  "scope": "Calibration parameter inspection only; physical test cut and interpretation excluded.",
+  "assumption_status": "Illustrative analyst applicability, probability, disjoint attention partition and state weights; not measured behavior or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Calibration parameter inspection only; physical test cut and interpretation excluded. This allocation covers only that isolated attention segment; other models with the same owner use separate segments. Shared navigation encounters remain unresolved and are not deduplicated visits. Configuration alternatives are mutually exclusive route choices, not additional production tasks.",
+  "allocation_rule": "Use occurrences ONLY from the existing vinyl-plotter.calibrate action in setup for each existing scenario; commissioning episodes for setup, existing 30-day occurrences otherwise. Encounters = owner occurrence × route probability × state entries; repeated entries count separately. Panel budget = parent panel attention × route probability × subtask share; distribute once by aggregate state time shares. Remainder unresolved. No new duration or frequency.",
+  "limits": [
+    "Partial workflow only; no full interface importance score, empirical visits, actual operation or successful physical outcome.",
+    "Installed capabilities and stated conditions are hypothetical selected configurations, not claims about actual machines.",
+    "State weights are normalized analyst assumptions; starting-context navigation is excluded.",
+    "No unrecorded save, return, test execution, completion or error recovery is inferred."
+  ],
+  "configurations": [
+    {
+      "id": "force",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Blade calibration requested; inspect FORCE edit; no test-cut execution edge.",
+      "start_state": "condition",
+      "edge_ids": [
+        "t036",
+        "t040"
+      ],
+      "time_shares_by_state": {
+        "condition": 0.15,
+        "force": 0.15,
+        "force_edit": 0.7
+      },
+      "rationale": "t036: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t040: Right key; condition: none additional recorded; S1 referenceguide_009.htm (Setting the Cutting Conditions)",
+      "edge_evidence": [
+        {
+          "edge_id": "t036",
+          "from": "condition",
+          "to": "force",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow from CONDITION to FORCE"
+            }
+          ]
+        },
+        {
+          "edge_id": "t040",
+          "from": "force",
+          "to": "force_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_009.htm (Setting the Cutting Conditions)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offset",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Blade calibration requested; inspect OFFSET edit; no test-cut execution edge.",
+      "start_state": "condition",
+      "edge_ids": [
+        "t036",
+        "t037",
+        "t043",
+        "t052"
+      ],
+      "time_shares_by_state": {
+        "condition": 0.075,
+        "force": 0.075,
+        "speed": 0.075,
+        "offset": 0.075,
+        "offset_edit": 0.7
+      },
+      "rationale": "t036: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t037: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t043: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t052: Right key; condition: none additional recorded; S1 referenceguide_009.htm (Setting the Cutting Conditions)",
+      "edge_evidence": [
+        {
+          "edge_id": "t036",
+          "from": "condition",
+          "to": "force",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow from CONDITION to FORCE"
+            }
+          ]
+        },
+        {
+          "edge_id": "t037",
+          "from": "force",
+          "to": "speed",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair between the items; \"to [AREA]\" and \"to [FORCE]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t043",
+          "from": "speed",
+          "to": "offset",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair between the items; \"to [AREA]\" and \"to [FORCE]\" arrows"
+            }
+          ]
+        },
+        {
+          "edge_id": "t052",
+          "from": "offset",
+          "to": "offset_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_009.htm (Setting the Cutting Conditions)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

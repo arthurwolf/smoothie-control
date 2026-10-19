@@ -1,0 +1,39 @@
+{
+  "id": "laser-trotec-speedy-panel-start-prepared-plate",
+  "title": "Trotec Speedy 300 keypad (buttons + status LED display): start prepared JobControl plate",
+  "interface_id": "laser-trotec-speedy-panel",
+  "source_file": "docs/research/panel-research/data/laser-trotec-speedy-panel.json",
+  "usage_task_id": "laser.ready",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "One isolated documented subworkflow within the named laser action; starting context and installed variant assumed explicitly.",
+  "assumption_status": "Analyst-selected route probability and disjoint attention assumptions, not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Panel start command only; physical readiness and acceptance excluded. Shared encounters unresolved; controller installations are alternatives, and combined owner reservation across this proposal is also constrained <=1.",
+  "allocation_rule": "Parent laser action panel attention * probability * subtask share; remainder unresolved. Use only existing action occurrences times probability for route occurrence; no new cadence/duration.",
+  "limits": [
+    "Isolated partial analytical route only; not a complete screen/interface score or measured visits, timings, frequencies, installation prevalence or route probabilities.",
+    "Occurrences derive only from the matching existing laser machine/phase/task action. Route occurrences = owner occurrences * probability; attention share never creates event counts.",
+    "Budget = existing parent panel attention * route_execution_probability * subtask_panel_budget_share; all remaining attention unresolved.",
+    "Configurations are mutually exclusive context/method/variant alternatives, never summed. Initial state plus each edge endpoint is an encounter; shared encounters remain uncoalesced and unresolved.",
+    "No invented save, return, changed parameter, actual machine command, accepted calibration, completed cut, safe physical state or quality outcome. Source-documented command semantics may be described, but no real hardware is actuated by this research.",
+    "Parameter editors are not live telemetry. Idle/running/raster constraints are explicit; power/speed entry routes belong to process selection, not live-load/process monitoring.",
+    "Physical-only panels have documented light/key states only; no menu, LCD reading or unsupported panel attention is invented. Broad hubs are used only when a specific cited route fits the existing action."
+  ],
+  "configurations": [
+    {
+      "id": "jobcontrol-start",
+      "start_state": "ready",
+      "edge_ids": [
+        "t003"
+      ],
+      "time_shares_by_state": {
+        "ready": 0.3,
+        "running": 0.7
+      },
+      "requirement": "Hypothetical source configuration only: Speedy300 manual8011 dated2015-07-28, JobControl PC; no LCD. Appropriate jobs positioned on selected JobControl plate; independent material/extraction/guarding/clearance checks completed.",
+      "rationale": "START(REPEAT) enters running/emitting state per source; no completed cut. Per-edge source: t003: START (REPEAT) key; condition none stated; S1 PDF p.32 (manual p.32/60) item 7. Shares are analyst attention assumptions:70% final state,30% among other distinct states; repeated entries remain encounters."
+    }
+  ]
+}

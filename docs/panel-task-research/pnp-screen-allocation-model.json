@@ -1,0 +1,73 @@
+{
+  "id": "pnp-n6-one-mark-alignment",
+  "title": "I.C.T N6: align and save one PCB mark from the file editor",
+  "interface_id": "pnp-ict-n6-neoden4-software",
+  "source_file": "docs/research/panel-research/data/pnp-ict-n6-neoden4-software.json",
+  "usage_task_id": "pnp.surface",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "One partial subworkflow within board fixturing/fiducial location: from an already-open file editor, enter mark settings, align one mark using the camera and save back to mark settings. Not all marks, job readiness, production or a complete interface score.",
+  "assumption_status": "Illustrative analyst assumptions; no measured route selection, installation prevalence, operator attention, timings or screen visits. Source edges document navigation, not usage frequency.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.3,
+  "allocation_rule": "For each existing day-to-day pnp.surface action, inherit that action occurrence count without adding an event. Expected route executions equal parent occurrences multiplied by 0.5. Allocate only parent active attention multiplied by parent panel fraction multiplied by route_execution_probability multiplied by subtask_panel_budget_share. The remaining 85 percent of parent panel budget stays unresolved. State time shares partition only the allocated subworkflow budget; they do not alter occurrence counts. Each route entry is an encounter, including both visits to mark; distribute the mark aggregate attention share equally across its two encounters. All encounters are analyst-implied by this selected route, not measured visits.",
+  "limits": [
+    "One hypothetical configuration is selected; it does not assert this capability or configuration is installed on any real machine.",
+    "The route starts at edit with a file already open. The exact button opening Edit is undocumented, so t1 is deliberately excluded and no startup/navigation cost is inferred.",
+    "Only one mark alignment is represented. The source describes 2-3 marks for a single PCB; neither repetition over all marks nor a completed board-alignment procedure is inferred.",
+    "Physical board fixturing, other marks, automatic mark acquisition, material assignment, all other task attention and complete interface scores remain unresolved.",
+    "No return from mark settings to edit/main is assumed: no such edge is recorded. No Save action beyond the recorded t10 return is inferred.",
+    "The mark and other editor groups are source graph screen states, potentially regions of the same application view; entries are graph encounters rather than proof of distinct full-screen transitions.",
+    "No new timing, task occurrence range, cadence or machine actuation is introduced. The source is manual V1.0; software version and touch versus mouse input remain unspecified."
+  ],
+  "configurations": [
+    {
+      "id": "manual-programming-single-pcb-one-mark",
+      "requirement": "Assume a single PCB, a file already open in the PCB editor, camera alignment capability available, manual-programming status selected and one mark coordinate requiring capture. These are scenario conditions, not a claim about an actual installation.",
+      "start_state": "edit",
+      "edge_ids": [
+        "t8",
+        "t9",
+        "t10"
+      ],
+      "time_shares_by_state": {
+        "edit": 0.1,
+        "mark": 0.3,
+        "vision-align": 0.6
+      },
+      "rationale": [
+        {
+          "edge_id": "t8",
+          "from": "edit",
+          "to": "mark",
+          "source": "S1",
+          "locator": "PDF p.7 §3",
+          "conditions": "No extra condition recorded. PCB mark settings is a descriptive settings-group name; the label audit does not establish a printed button caption. Treat this as entering the recorded group, not an invented click target."
+        },
+        {
+          "edge_id": "t9",
+          "from": "mark",
+          "to": "vision-align",
+          "source": "S1",
+          "locator": "PDF p.9 §3",
+          "conditions": "Manual programming status is explicitly required. The source says the camera goes to collect the mark coordinate; Align on Mark row is descriptive rather than an evidenced exact button caption."
+        },
+        {
+          "edge_id": "t10",
+          "from": "vision-align",
+          "to": "mark",
+          "source": "S1",
+          "locator": "PDF p.9 §3",
+          "conditions": "Save returns to the caller: source quote is save it and go back. This return is accepted only in the mark-settings caller context established by t9."
+        }
+      ],
+      "encounter_sequence": [
+        "edit",
+        "mark",
+        "vision-align",
+        "mark"
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst subtask attention partition excludes other explicitly scoped models sharing this parent. Shared route encounters remain unresolved and cannot be summed."
+}

@@ -1,0 +1,51 @@
+{
+  "id": "siemens-802dsl-lathe-clearance-limits",
+  "title": "Siemens Manual Machine Plus lathe: inspect limit-stop setup for readiness",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "usage_task_id": "lathe.ready",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated partial subtask: Limit-stop clearance/readiness slice, excluding program-execution form entry. No complete parent procedure or interface score is claimed.",
+  "assumption_status": "Hypothetical source-supported route under explicit context; probability, subtask fraction and state attention are analyst sensitivity parameters. Not observed use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Limit-stop clearance/readiness slice, excluding program-execution form entry. This attention reservation excludes the conceptual subtask slices named in the other models of this same phase/action; configurations are alternatives, not extra slices. Distinct action episodes/phases are separate denominators. Shared screen encounters remain uncoalesced.",
+  "allocation_rule": "Parent panel attention = existing action occurrences × existing active minutes × existing panel fraction. Allocate parent panel attention × route_execution_probability × subtask_panel_budget_share, then distribute by state shares; remainder unresolved. Encounters = existing owner occurrences × route probability × explicit entry count; attention fractions never multiply encounter counts. Never add configuration alternatives or profile scenarios.",
+  "limits": [
+    "All numerical route probabilities and attention fractions are illustrative analyst assumptions, not measurements or prevalence. Preserve existing owner-action occurrence, active-duration and panel-fraction inputs; add no event count or time estimate.",
+    "Encounter entries remain uncoalesced across routes. Re-entered states count again; shared boundaries/visits are unresolved. Alternative configurations represent mutually exclusive operation variants and never sum.",
+    "Source is a manual-derived screen graph, not machine observation. No real machine actuation occurs. Endpoint screen arrival never establishes physical success, saved values, completed production or a complete screen/interface score.",
+    "No inferred navigation edge or undocumented save/return is included. Missing source depth and parent-action attention remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "one-axis-limit-field",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. JOG state already reached; operator checks limit-stop fields against independently established safe clearance.",
+      "start_state": "main_jog",
+      "edge_ids": [
+        "t10"
+      ],
+      "time_shares_by_state": {
+        "main_jog": 0.1,
+        "endstop_x": 0.9
+      },
+      "rationale": "t10: main_jog → endstop_x (Set stop softkey / limit-stop fields); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.28 / printed p.28. No physical clearance or correct limit value is established. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "all-limit-stops",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. All-axis limit setup specifically required and values already established safely.",
+      "start_state": "main_jog",
+      "edge_ids": [
+        "t10",
+        "t11"
+      ],
+      "time_shares_by_state": {
+        "main_jog": 0.05,
+        "endstop_x": 0.05,
+        "limits_all": 0.9
+      },
+      "rationale": "t10: main_jog → endstop_x (Set stop softkey / limit-stop fields); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.28 / printed p.28 | t11: endstop_x → limits_all (Set limit stops for all axes); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.27 / printed p.27. Graph represents all-set state; this is not evidence that the real machine was configured safely. State weights emphasize endpoint inspection; they are not measured dwell."
+    }
+  ]
+}

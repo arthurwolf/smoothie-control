@@ -1,0 +1,469 @@
+{
+  "id": "canonical-808d-guided-cycle",
+  "title": "Separate canonical task ledger: conversational — cnc-siemens-808d-milling-ppu",
+  "interface_id": "cnc-siemens-808d-milling-ppu",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Access one intended guided contour/cycle or automatic face-milling parameter form; parameter-page alternatives are not separate production tasks.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "conversational",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Create guided machining cycle: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "drill82",
+      "requirement": "SINUMERIK 808D software V4.7.4; Programming and Operating Manual (Milling) 01/2017. Existing non-executing program editor; CYCLE82 parameter preparation only. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "program-editor",
+      "edge_ids": [
+        "t078"
+      ],
+      "time_shares_by_state": {
+        "program-editor": 0.2,
+        "cycle82-input": 0.8
+      },
+      "rationale": {
+        "purpose": "Access one intended guided contour/cycle or automatic face-milling parameter form; parameter-page alternatives are not separate production tasks.",
+        "source_edges": [
+          {
+            "id": "t078",
+            "from": "program-editor",
+            "to": "cycle82-input",
+            "action": "Drill. softkey, then CYCLE82 softkey",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.158",
+                "quote": "Press this softkey to open the window for CYCLE82. Parameterize the cycle as desired."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "cycle82-input",
+          "title": "Cycle input screen: CYCLE82 (drilling, counterboring)",
+          "kind": "wizard",
+          "features": [
+            "Parameter list with help graphic; Modal call softkey for drilling cycles; OK transfers the cycle as a separate program block"
+          ],
+          "labels": [
+            "CYCLE82",
+            "Retract plane, absolute",
+            "RTP",
+            "RFP",
+            "SDIS",
+            "DP",
+            "DPR",
+            "DTB",
+            "Modal call",
+            "Cancel",
+            "OK"
+          ],
+          "conditions": "Program editor, Drill. softkey then the CYCLE82 softkey",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.158",
+              "quote": "Press this softkey to open the window for CYCLE82. Parameterize the cycle as desired."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.158",
+              "quote": "Confirm your settings with this softkey. The cycle is then automatically transferred to the"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "drill83",
+      "requirement": "SINUMERIK 808D software V4.7.4; Programming and Operating Manual (Milling) 01/2017. Existing non-executing program editor; CYCLE83 parameter preparation only. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "program-editor",
+      "edge_ids": [
+        "t079"
+      ],
+      "time_shares_by_state": {
+        "program-editor": 0.2,
+        "cycle83-input": 0.8
+      },
+      "rationale": {
+        "purpose": "Access one intended guided contour/cycle or automatic face-milling parameter form; parameter-page alternatives are not separate production tasks.",
+        "source_edges": [
+          {
+            "id": "t079",
+            "from": "program-editor",
+            "to": "cycle83-input",
+            "action": "Drill. softkey, then CYCLE83 softkey",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.163",
+                "quote": "Press this softkey to open the window for CYCLE83. Parameterize the cycle as desired."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "cycle83-input",
+          "title": "Cycle input screen: CYCLE83 (deep-hole drilling)",
+          "kind": "wizard",
+          "features": [
+            "Parameter list with help graphic; VARI and AXN are selection fields"
+          ],
+          "labels": [
+            "CYCLE83",
+            "Retract plane, absolute",
+            "RTP",
+            "RFP",
+            "SDIS",
+            "DP",
+            "DPR",
+            "FDEP",
+            "FDPR",
+            "DAM",
+            "DTB",
+            "DTS",
+            "FRF",
+            "VARI",
+            "AXN",
+            "MDEP",
+            "VRT",
+            "DTD",
+            "DIS1",
+            "Modal call",
+            "Cancel",
+            "OK"
+          ],
+          "conditions": "Program editor, Drill. softkey then the CYCLE83 softkey",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.163",
+              "quote": "Press this softkey to open the window for CYCLE83. Parameterize the cycle as desired."
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "tap84",
+      "requirement": "SINUMERIK 808D software V4.7.4; Programming and Operating Manual (Milling) 01/2017. Existing non-executing program editor; rigid tapping capability and intended cycle assumed; no actual tapping. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "program-editor",
+      "edge_ids": [
+        "t080"
+      ],
+      "time_shares_by_state": {
+        "program-editor": 0.2,
+        "cycle84-input": 0.8
+      },
+      "rationale": {
+        "purpose": "Access one intended guided contour/cycle or automatic face-milling parameter form; parameter-page alternatives are not separate production tasks.",
+        "source_edges": [
+          {
+            "id": "t080",
+            "from": "program-editor",
+            "to": "cycle84-input",
+            "action": "Drill. softkey, then CYCLE84 softkey",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.168",
+                "quote": "Press this softkey to open the window for CYCLE84. Parameterize the cycle as desired."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "cycle84-input",
+          "title": "Cycle input screen: CYCLE84 (rigid tapping)",
+          "kind": "wizard",
+          "features": [
+            "Parameter list with help graphic; grayed PSYS fields are not editable"
+          ],
+          "labels": [
+            "CYCLE84",
+            "Retract plane, absolute",
+            "RTP",
+            "RFP",
+            "SDIS",
+            "DP",
+            "DPR",
+            "DTB",
+            "SDAC",
+            "MPIT",
+            "PIT",
+            "POSS",
+            "SST",
+            "SST1",
+            "AXN",
+            "PSYS",
+            "VARI",
+            "DAM",
+            "VRT",
+            "Modal call",
+            "Cancel",
+            "OK"
+          ],
+          "conditions": "Program editor, Drill. softkey then the CYCLE84 softkey",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.168",
+              "quote": "Press this softkey to open the window for CYCLE84. Parameterize the cycle as desired."
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "contour72",
+      "requirement": "SINUMERIK 808D software V4.7.4; Programming and Operating Manual (Milling) 01/2017. Existing non-executing program editor; CYCLE72 contour-subroutine name independently known, no contour transfer inferred. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "program-editor",
+      "edge_ids": [
+        "t082"
+      ],
+      "time_shares_by_state": {
+        "program-editor": 0.2,
+        "cycle72-input": 0.8
+      },
+      "rationale": {
+        "purpose": "Access one intended guided contour/cycle or automatic face-milling parameter form; parameter-page alternatives are not separate production tasks.",
+        "source_edges": [
+          {
+            "id": "t082",
+            "from": "program-editor",
+            "to": "cycle72-input",
+            "action": "Mill. softkey, then CYCLE72 softkey",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.199",
+                "quote": "Press this softkey to open the window for CYCLE72. Enter a name in the first input field."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "cycle72-input",
+          "title": "Cycle input screen: CYCLE72 (contour milling)",
+          "kind": "wizard",
+          "features": [
+            "Milling cycle with two extra vertical softkeys: New file and Attach contour, which link the contour subroutine"
+          ],
+          "labels": [
+            "CYCLE72",
+            "Name of contour subroutine",
+            "_KNAME",
+            "_RTP",
+            "_RFP",
+            "_SDIS",
+            "_DP",
+            "_MID",
+            "_FAL",
+            "_FALD",
+            "_FFP1",
+            "_FFD",
+            "_VARI",
+            "_RL",
+            "_AS1",
+            "_LP1",
+            "_FF3",
+            "_AS2",
+            "_LP2",
+            "New file",
+            "Attach contour",
+            "Cancel",
+            "OK"
+          ],
+          "conditions": "Program editor, Mill. softkey then the CYCLE72 softkey",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.199",
+              "quote": "Press this softkey to open the window for CYCLE72. Enter a name in the first input field."
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "free-contour",
+      "requirement": "SINUMERIK 808D software V4.7.4; Programming and Operating Manual (Milling) 01/2017. Existing non-executing program editor; start-point form access only; no Accept/transfer inferred. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "program-editor",
+      "edge_ids": [
+        "t071"
+      ],
+      "time_shares_by_state": {
+        "program-editor": 0.2,
+        "contour-start-point": 0.8
+      },
+      "rationale": {
+        "purpose": "Access one intended guided contour/cycle or automatic face-milling parameter form; parameter-page alternatives are not separate production tasks.",
+        "source_edges": [
+          {
+            "id": "t071",
+            "from": "program-editor",
+            "to": "contour-start-point",
+            "action": "Softkey Cont.",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.308",
+                "quote": "Press this softkey to open the contour editor window."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "contour-start-point",
+          "title": "Contour editor: Start point",
+          "kind": "wizard",
+          "features": [
+            "Free contour editor (FKE); plane, start point X/Y abs, approach, free text; graphics area with zoom and cross-hair; pole softkey for polar coordinates"
+          ],
+          "labels": [
+            "Start point",
+            "Selected plane:",
+            "Programming plane: G17",
+            "Start point:",
+            "Approach start pt: G0",
+            "Free text input:",
+            "Follower element",
+            "Auto zoom",
+            "Zoom +",
+            "Zoom -",
+            "Info",
+            "Alter-native",
+            "Pole",
+            "Accept element",
+            "Cancel"
+          ],
+          "conditions": "Program editor with a program opened; Cont. softkey",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.308",
+              "quote": "Press this softkey to open the contour editor window."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.310",
+              "quote": "Save the settings for the start point."
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "jog-face",
+      "requirement": "SINUMERIK 808D software V4.7.4; Programming and Operating Manual (Milling) 01/2017. JOG face-milling task intended; the controller automatically creates its program. Only form access is allocated, with no cut or stored program claimed. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "jog-mode",
+      "edge_ids": [
+        "t039"
+      ],
+      "time_shares_by_state": {
+        "jog-mode": 0.2,
+        "jog-face-milling": 0.8
+      },
+      "rationale": {
+        "purpose": "Access one intended guided contour/cycle or automatic face-milling parameter form; parameter-page alternatives are not separate production tasks.",
+        "source_edges": [
+          {
+            "id": "t039",
+            "from": "jog-mode",
+            "to": "jog-face-milling",
+            "action": "Softkey Face cutt.",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.293",
+                "quote": "Use this function to prepare a blank for the subsequent machining without creating a special part program."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "jog-face-milling",
+          "title": "Face milling window (JOG mode)",
+          "kind": "wizard",
+          "features": [
+            "Prepares a blank without writing a part program; the control creates the program automatically",
+            "Parameters 1-13: tool number, tool offset number, work offset, retraction plane, safety distance, path feedrate, spindle speed, spindle direction, roughing/finishing, X0/Y0/Z0 blank position, X1/Y1/Z1 cutting dimension, DXY/DZ cutting length, UZ stock allowance in Z",
+            "A selection softkey chooses the cutting path of the tool"
+          ],
+          "labels": [
+            "Face milling",
+            "Finish. allowance depth",
+            "T",
+            "D",
+            "Work offset",
+            "RTP",
+            "SDIS",
+            "F",
+            "S",
+            "Direction:",
+            "Mach.",
+            "X0",
+            "Y0",
+            "Z0",
+            "X1",
+            "Y1",
+            "Z1",
+            "DXY",
+            "DZ",
+            "UZ"
+          ],
+          "conditions": "JOG mode; opened with the Face cutt. softkey (p.289 item 5)",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.293",
+              "quote": "Use this function to prepare a blank for the subsequent machining without creating a special part program."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.294",
+              "quote": "The system now automatically creates the part program."
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

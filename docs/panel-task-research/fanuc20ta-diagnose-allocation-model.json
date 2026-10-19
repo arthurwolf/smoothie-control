@@ -1,0 +1,115 @@
+{
+  "id": "fanuc20ta-diagnose",
+  "title": "Fanuc 20-TA: diagnostic data inspection",
+  "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-20ta-crt-mdi-1994.json",
+  "usage_task_id": "lathe.faultfix",
+  "owner_action_label": "Diagnose finish/dimensional/alarm issue and re-prove",
+  "machine_id": "lathe",
+  "phase": "debugging",
+  "scope": "Inspect diagnosis data for an existing alarm issue, without repair or re-proving.",
+  "assumption_status": "Illustrative analyst route hypothesis, not observed usage or actual installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Inspect diagnosis data for an existing alarm issue, without repair or re-proving. Disjoint attention slice from all other named slices of this phase/owner; alternative configurations never sum. Shared entry encounters remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 disjoint subtask share only. Remainder unresolved. Encounter occurrences inherit only parent occurrences × 0.5; state shares allocate attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities and attention shares are analyst assumptions; no new timings, frequencies or empirical visits.",
+    "Every entry is an encounter; cross-model shared encounters remain unresolved and partial scores cannot establish complete interface importance.",
+    "Access only: no inferred parameter/offset write, program edit, cycle start, machine motion, safe stopping, repair/calibration success or qualified service.",
+    "Exact source variant/options/mode are hypothetical conditions, not installation claims. Machine-builder controls and physical procedures remain unverified.",
+    "20-TA is not claimed identical to 0-T. 30i relative/monitor/graph figures are M-series illustrations; T-series visual layout remains unknown. Generic/inferred returns excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Operator's Manual GFZ-62204E/02 (B-62204E/02), December 1994. CRT/MDI context; relevant diagnosis known from fault context.",
+      "start_state": "mdi-panel",
+      "edge_ids": [
+        "t005",
+        "t084"
+      ],
+      "time_shares_by_state": {
+        "mdi-panel": 0.3333333333333333,
+        "fk-sys": 0.3333333333333333,
+        "sys-diag": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t005",
+          "from": "mdi-panel",
+          "to": "fk-sys",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.260 / printed p.248",
+              "quote": "Soft key transition triggered by the function key"
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        },
+        {
+          "edge_id": "t084",
+          "from": "fk-sys",
+          "to": "sys-diag",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.260 / printed p.248",
+              "quote": "[DGNOS]"
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    },
+    {
+      "id": "configuration-2",
+      "requirement": "Operator's Manual GFZ-62204E/02 (B-62204E/02), December 1994. CRT/MDI context; PMC option hypothetically installed and relevant alarm context; read only.",
+      "start_state": "mdi-panel",
+      "edge_ids": [
+        "t005",
+        "t086"
+      ],
+      "time_shares_by_state": {
+        "mdi-panel": 0.3333333333333333,
+        "fk-sys": 0.3333333333333333,
+        "sys-pmc": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t005",
+          "from": "mdi-panel",
+          "to": "fk-sys",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.260 / printed p.248",
+              "quote": "Soft key transition triggered by the function key"
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        },
+        {
+          "edge_id": "t086",
+          "from": "fk-sys",
+          "to": "sys-pmc",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.260 / printed p.248",
+              "quote": "[PMC]"
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

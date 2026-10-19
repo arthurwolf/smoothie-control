@@ -1,0 +1,36 @@
+{
+  "id": "pnp-neoden-neoden7-panel-component-generation",
+  "title": "Inspect panelized placement generation",
+  "interface_id": "pnp-neoden-neoden7",
+  "source_file": "docs/research/panel-research/data/pnp-neoden-neoden7.json",
+  "usage_task_id": "pnp.process",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect panelized placement generation subtask of existing owner; endpoint access/inspection only, not completed procedure or full score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only inspect panelized placement generation attention, disjoint from other subtasks of this owner; alternatives never sum and shared encounters remain uncoalesced.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "NeoDen7 V1.01 manual, existing prepared board placement data; submodule batch dialog already open independently. Choose required rectangular/circular panel variant; inspect row/column/alignment-point generation form without inferred generation/save outcome."
+  ],
+  "configurations": [
+    {
+      "id": "panel-component-generation",
+      "requirement": "NeoDen7 V1.01 manual, existing prepared board placement data; submodule batch dialog already open independently. Choose required rectangular/circular panel variant; inspect row/column/alignment-point generation form without inferred generation/save outcome.",
+      "start_state": "comp-batch",
+      "edge_ids": [
+        "t19"
+      ],
+      "time_shares_by_state": {
+        "comp-batch": 0.3,
+        "comp-batch-gen": 0.7
+      },
+      "rationale": "NeoDen7 V1.01 manual, existing prepared board placement data; submodule batch dialog already open independently. Choose required rectangular/circular panel variant; inspect row/column/alignment-point generation form without inferred generation/save outcome. Endpoint features: Rectangular (rows x columns) or circular panel generation; even/odd counts need 2 or 3 aligned points (screenshot hint: \"Odd columns(asymmetrical),please select thre...\"). t19: comp-batch -> comp-batch-gen; Submodule / producing component in batches; condition none additionally recorded; S1 PDF p.19 (printed p.15) §2.1.4.1 Batch generate component"
+    }
+  ]
+}

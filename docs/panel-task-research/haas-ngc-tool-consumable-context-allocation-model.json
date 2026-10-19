@@ -1,0 +1,41 @@
+{
+  "id": "haas-ngc-tool-consumable-context",
+  "title": "haas ngc: open tool-life/load management context",
+  "interface_id": "cnc-haas-next-gen-control",
+  "source_file": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+  "usage_task_id": "cnc-mill.consumables",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Consumable-tool management access only; physical indication and replenishment unallocated. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "atm",
+      "requirement": "Hypothetical configuration only: Haas NGC 96-8210 Rev N, December 2020; exact software revision unknown; no assumption of unchanged newer firmware behavior. ATM installed/enabled; specific consumable cutter inspection is intended; actual replacement indication determined independently. Visited-state conditions: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.; current-commands: Menu list as in T2.5/T2.6; text under Current Commands lists Timers, Macros, Active Codes, ATM, Calculator, Media.; atm: ATM is an optional feature per manual references; option status not stated in these pages.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t010",
+        "t014"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.15,
+        "current-commands": 0.15,
+        "atm": 0.7
+      },
+      "rationale": "Tool-management context access only; no wear indication, replacement, limit reset or replenishment asserted. Exact source edges: t010: [CURRENT COMMANDS]; condition: none stated; S1 PDF p.75 / printed p.53 | t014: Select Advanced Tool Management tab; condition: Tab selection keys (cursor keys) not stated for this menu; \"select\" per S1 wording.; S1 PDF p.75 / printed p.53 §Current Commands. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

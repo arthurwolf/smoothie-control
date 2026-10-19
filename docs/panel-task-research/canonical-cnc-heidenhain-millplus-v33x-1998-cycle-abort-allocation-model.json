@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-heidenhain-millplus-v33x-1998-cycle-abort",
+  "title": "Separate canonical machining task: Access cycle-abort control",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "cancel",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access cycle-abort control portion of canonical cancel; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "A cycle is in the independently established execution context and cancellation is intended. Source maps abort control, not measured stopping or completed safe state; no destination beyond recorded node invented."
+  ],
+  "configurations": [
+    {
+      "id": "cycle-abort",
+      "requirement": "A cycle is in the independently established execution context and cancellation is intended. Source maps abort control, not measured stopping or completed safe state; no destination beyond recorded node invented. Source identity: V331/00 981101. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "run",
+      "edge_ids": [
+        "t52"
+      ],
+      "time_shares_by_state": {
+        "run": 0.3,
+        "cycle-abort": 0.7
+      },
+      "rationale": "Endpoint title: Zyklus abbrechen (Ausführen: Bearbeiten). Features: Softkey Zyklus abbrechen. A cycle is in the independently established execution context and cancellation is intended. Source maps abort control, not measured stopping or completed safe state; no destination beyond recorded node invented. Cited transitions: t52: run -> cycle-abort; softkey Zyklus abbrechen; recorded condition: none additional; S1 PDF p.82 / printed p.72 / §13.4",
+      "edge_evidence": [
+        {
+          "id": "t52",
+          "from": "run",
+          "to": "cycle-abort",
+          "action": "softkey Zyklus abbrechen",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.82 / printed p.72 / §13.4",
+              "quote": "13.4 Zyklus abbrechen"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "draftpro-error-indication",
+  "title": "Read an I/O or plotting-command error LED",
+  "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",
+  "source_file": "docs/research/panel-research/data/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986.json",
+  "usage_task_id": "pen-plotter.alarm",
+  "machine_id": "pen-plotter",
+  "phase": "debugging",
+  "scope": "Event-driven error indication only; no stop, error-code decoding or recovery.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "LED alarm/context reading only; no physical diagnosis or repair. Shared navigation encounters across task routes remain unresolved, so route counts are not deduplicated interface visits.",
+  "allocation_rule": "Use only existing pen-plotter.alarm action frequencies in debugging; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome."
+  ],
+  "configurations": [
+    {
+      "id": "draftpro-error-indication-conditional",
+      "requirement": "Assume the documented HP 7570A DraftPro, self-test passed, with front-panel keys available. I/O or unmasked HP-GL error occurs while not in View mode; event is not deliberately induced.",
+      "start_state": "front-panel-idle",
+      "edge_ids": [
+        "t19"
+      ],
+      "time_shares_by_state": {
+        "front-panel-idle": 0.3,
+        "error-flash": 0.7
+      },
+      "rationale": "t19: I/O or HP-GL error occurs; conditions: Not possible while in View state; S1 PDF p.41 / printed p.3-22.",
+      "edge_evidence": [
+        {
+          "edge_id": "t19",
+          "from": "front-panel-idle",
+          "to": "error-flash",
+          "conditions": "Not possible while in View state",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.41 / printed p.3-22",
+              "quote": "When flashing, the LED indicates that an I/O error or an unmasked"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

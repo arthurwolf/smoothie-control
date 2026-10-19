@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "scope": "Read-only WAZER V7 documentary screen/route proposal; no project graph, numerical allocation, runtime or hardware acceptance.",
+  "source": {
+    "path": "docs/panel-task-research/sources/wazer-user-manual-v7.pdf",
+    "sha256": "be0b847329a457712b27cf9ef83135c5b9623343153d1daad58c5d7729bb49e2",
+    "bytes": 20571460,
+    "version": "WAZER User Manual V7.0; installed controller firmware unpinned",
+    "page_convention": "one-based PDF = printed + 6"
+  },
+  "pages": [
+    {
+      "pdf": 65,
+      "printed": 59,
+      "evidence": "Main menu has Select Cut File and Setup & Maintenance. > marks selectable field; OK confirms; Left-Arrow returns to previous menu. No menu image on this page."
+    },
+    {
+      "pdf": 107,
+      "printed": 101,
+      "evidence": "Six Maintenance functions described; function instructions are on UI screen, exact instruction layouts not shown."
+    },
+    {
+      "pdf": 113,
+      "printed": 107,
+      "evidence": "Cleaning Out the Tank numbered procedure: navigate Setup & Maintenance > Maintenance > Tank Cleaning; press Start; allow cycle to finish; navigate separately to Used Abr. Collect; run until flow clear; press okay to end collection. Automatic destination after either operation unstated."
+    },
+    {
+      "pdf": 123,
+      "printed": 117,
+      "evidence": "Tank Cleaning Cycle procedure plus actual manual Maintenance screen image, six entries and selection marker at Tank Cleaning."
+    },
+    {
+      "pdf": 87,
+      "printed": 81,
+      "evidence": "Maintenance set after every four runtime hours, plus idle-period recommendations; do not equate this prescription with observed cadence."
+    }
+  ],
+  "screens": [
+    {
+      "id": "main-menu",
+      "entity_kind": "documented-screen-text",
+      "title": "Main menu",
+      "labels": [
+        "Select Cut File",
+        "Setup & Maintenance"
+      ],
+      "classification_proposal": [
+        "overview",
+        "navigation"
+      ],
+      "native_image": null,
+      "layout_known": false
+    },
+    {
+      "id": "setup-maintenance",
+      "entity_kind": "documented-menu-path",
+      "title": "Setup & Maintenance",
+      "labels": [
+        "Maintenance"
+      ],
+      "classification_proposal": [
+        "overview",
+        "navigation"
+      ],
+      "native_image": null,
+      "layout_known": false,
+      "limits": "Menu path establishes intermediate hierarchy, not complete contents or separate page layout."
+    },
+    {
+      "id": "maintenance",
+      "entity_kind": "manual-screen-image",
+      "title": "Maintenance",
+      "labels": [
+        "Used Abr. Collect",
+        "Nozzle Purge",
+        "Abr. Flow Rate",
+        "Tank Cleaning",
+        "Abr. Pickup Cleaning",
+        "Water Level Setup"
+      ],
+      "classification_proposal": [
+        "overview",
+        "navigation"
+      ],
+      "native_image": "images/wazer-maintenance-source.jpg",
+      "image_sha256": "fbbe394665814addcfdd32d4526c5601b94903c9bf164d36739aabe7fa57592c",
+      "image_pdf_page": 123,
+      "image_printed_page": 117,
+      "layout_known": true,
+      "limits": "Source image establishes menu only. Function-selection state is not the execution screen."
+    },
+    {
+      "id": "tank-cleaning-instructions",
+      "entity_kind": "unknown-destination",
+      "title": "Tank Cleaning instruction/execution state",
+      "labels": [],
+      "classification_proposal": null,
+      "native_image": null,
+      "limits": "Start action and UI instructions documented; title, prompts, pre-start/running state separation, progress, stop/cancel and completion destinations unknown."
+    },
+    {
+      "id": "used-abrasive-collect",
+      "entity_kind": "unknown-destination",
+      "title": "Used Abr. Collect execution state",
+      "labels": [],
+      "classification_proposal": null,
+      "native_image": null,
+      "limits": "Documented okay action ends collection, not evidence of destination, screen title or exact button label capitalization."
+    }
+  ],
+  "route": [
+    {
+      "from": "main-menu",
+      "to": "setup-maintenance",
+      "action": "Select Setup & Maintenance; OK confirms selection",
+      "evidence": "PDF65/printed59 + PDF113/printed107",
+      "status": "documented hierarchy; intermediate layout unknown"
+    },
+    {
+      "from": "setup-maintenance",
+      "to": "maintenance",
+      "action": "Select Maintenance",
+      "evidence": "PDF113/printed107; PDF123/printed117",
+      "status": "documented path"
+    },
+    {
+      "from": "maintenance",
+      "to": "tank-cleaning-instructions",
+      "action": "Select Tank Cleaning",
+      "evidence": "PDF113/printed107; PDF123/printed117",
+      "status": "function selection documented; destination identity unknown"
+    },
+    {
+      "from": "tank-cleaning-instructions",
+      "to": null,
+      "action": "Start",
+      "evidence": "PDF113/printed107 step4; PDF123/printed117",
+      "status": "begins cycle; separate running screen not established"
+    },
+    {
+      "from": "maintenance",
+      "to": "used-abrasive-collect",
+      "action": "Select Used Abr. Collect",
+      "evidence": "PDF113/printed107 step6",
+      "status": "documented separate navigation after cycle; no automatic return edge established"
+    },
+    {
+      "from": "used-abrasive-collect",
+      "to": null,
+      "action": "press okay when flow clear",
+      "evidence": "PDF113/printed107 step7",
+      "status": "ends collection; destination unknown"
+    }
+  ],
+  "back_navigation": {
+    "rule": "Left-Arrow takes user to previous menu",
+    "evidence": "PDF65/printed59",
+    "safe_scope": "menu navigation only; no applying this to active high-pressure cycles, cancellation, or confirming exact previous destination after execution"
+  },
+  "task_mapping": {
+    "primary": "waterjet-tank-clean",
+    "phase": "maintenance; also before/after idle periods per source",
+    "followup": "Used Abr. Collect is part of detailed cleaning-out-tank procedure, not proof every tank-cleaning mode automatically starts it",
+    "preconditions": [
+      "Prepare machine as for cut with water supply and WAZER/Pump Box powered",
+      "Remove material and fastening screws",
+      "Raise nozzle height to avoid bed collision"
+    ],
+    "numerical_frequency": null,
+    "active_minutes": null,
+    "allocation_status": "Source route is partial; enough for documented menu coverage and task relevance, insufficient for complete state-level attention allocation. No measurements or importance scores derived."
+  },
+  "cadence_conflict": "Printed81 four-runtime-hour maintenance set; printed107 and117 recommend tank cleaning after every cut, with117 repeat-until-minimal condition. Preserve contextual prescriptions rather than reduce to one measured frequency.",
+  "visual_acceptance": "Inspected extracted PDF pages65,107,123 and source image; no running controller, no research HTML rendering.",
+  "catalogue_expansion": {
+    "source_graph": "docs/research/panel-research/data/waterjet-wazer-v7.json",
+    "screens": 17,
+    "transitions": 14,
+    "added_actual_figures": 10,
+    "added_text_only_placeholders": 6,
+    "reviewed_pdf_pages": [
+      65,
+      67,
+      69,
+      71,
+      73,
+      75,
+      77,
+      78,
+      79,
+      107,
+      108,
+      110,
+      121,
+      123
+    ],
+    "limits": [
+      "Coverage is partial despite a full141-page manual pass. Maintenance remains initial documentary-subgraph identity, not machine startup.",
+      "Ten added complete displayed panel figures; six text-only menu/message placeholders. Native page boundaries for text-only menu branches are unproven.",
+      "Move origin, Check Cut Extents, Dry Run, Restart Cut and feed-rate override are documented functions (PDF75/77); separate screen layouts, destination identities and return routes remain unknown.",
+      "No direct edge is claimed between abrasive checklist, fastening, height-setting and final-check selection: intervening prompts/menu identities are incompletely documented.",
+      "PAUSING is a shutdown status, not proof of the paused-choice screen. No PAUSING→cancel-confirmation edge is inferred.",
+      "Maintenance utility execution/instruction pages, specific input/output test pages and error layouts remain unpictured; no invented destination nodes.",
+      "Wam browser software screenshots PDF95–103 are excluded from this onboard-interface expansion and require a separate software interface identity.",
+      "No task cadence, probabilities, time allocations, population weights, native runtime or physical behavior established."
+    ],
+    "allocation": "All added states unresolved; empty eligible documentary configuration unchanged."
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "draftpro-selftest-fault",
+  "title": "Read failed power-on self-test indication",
+  "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",
+  "source_file": "docs/research/panel-research/data/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986.json",
+  "usage_task_id": "pen-plotter.alarm",
+  "machine_id": "pen-plotter",
+  "phase": "debugging",
+  "scope": "One isolated documented front-panel operation within the named existing task; no completed drawing, physical acceptance or full workflow.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Power-on fault reading is distinct from I/O/HP-GL flashing-error reading; no safe-stop or power-off action follows in the route. Shared navigation encounters across workflows remain unresolved.",
+  "allocation_rule": "Use only existing pen-plotter.alarm action frequencies in debugging; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome."
+  ],
+  "configurations": [
+    {
+      "id": "draftpro-selftest-fault-conditional",
+      "requirement": "Assume an already running power-on test naturally fails; Table 3-3 determines the indication. No failure is induced.",
+      "start_state": "power-on-self-test",
+      "edge_ids": [
+        "t2"
+      ],
+      "time_shares_by_state": {
+        "power-on-self-test": 0.3,
+        "self-test-error": 0.7
+      },
+      "rationale": "t2: A test step fails; condition Failure combinations per Table 3-3; [{'source': 'S1', 'locator': 'PDF p.32 / printed p.3-13', 'quote': 'An error will cause the test to stop, which prevents normal plotter operation.'}]",
+      "edge_evidence": [
+        {
+          "edge_id": "t2",
+          "from": "power-on-self-test",
+          "to": "self-test-error",
+          "conditions": "Failure combinations per Table 3-3",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.32 / printed p.3-13",
+              "quote": "An error will cause the test to stop, which prevents normal plotter operation."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

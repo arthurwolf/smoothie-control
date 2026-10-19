@@ -1,0 +1,54 @@
+{
+  "id": "fanuc-substitute-repair-test-context",
+  "title": "fanuc substitute: open selected repair-test view",
+  "interface_id": "cnc-fanuc-0i-mc",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-0i-mc.json",
+  "usage_task_id": "cnc-mill.verify",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One selected repair-test interface method; no actual machine restart or physical repair acceptance. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "mdi-test-entry",
+      "requirement": "Hypothetical configuration only: SUBSTITUTED FANUC 0i-MA Chinese operator manual B-63514C/01; assigned graph ID says 0i-MC, but no 0i-MC equivalence is established. Date/software revision unknown. Repair completed externally; MDI mode selected by recorded transition, suitable validated test block planned. Visited-state conditions: pos_abs: Initial screen chosen by the researcher as the first Part III display; the power-on screen is not established; prog_mdi: MDI mode",
+      "start_state": "pos_abs",
+      "edge_ids": [
+        "t15"
+      ],
+      "time_shares_by_state": {
+        "pos_abs": 0.3,
+        "prog_mdi": 0.7
+      },
+      "rationale": "MDI test-program window access only; no input, execution or successful repair. Exact source edges: t15: MDI mode switch, then PROG function key; condition: MDI mode; S1 PDF p.468 / printed p.440; S1 PDF p.624 / printed p.596. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    },
+    {
+      "id": "memory-test-check",
+      "requirement": "Hypothetical configuration only: SUBSTITUTED FANUC 0i-MA Chinese operator manual B-63514C/01; assigned graph ID says 0i-MC, but no 0i-MC equivalence is established. Date/software revision unknown. MEMORY mode and suitable repair verification program externally initiated. Visited-state conditions: pos_abs: Initial screen chosen by the researcher as the first Part III display; the power-on screen is not established; prog_content: MEMORY or MDI mode; prog_check: MEMORY mode",
+      "start_state": "pos_abs",
+      "edge_ids": [
+        "t8",
+        "t11"
+      ],
+      "time_shares_by_state": {
+        "pos_abs": 0.15,
+        "prog_content": 0.15,
+        "prog_check": 0.7
+      },
+      "rationale": "Active test-program check context only; no inferred start/return or accepted result. Exact source edges: t8: PROG function key, then [PRGRM]; condition: MEMORY or MDI mode; S1 PDF p.620 / printed p.592 | t11: [CHECK] (soft key); condition: MEMORY mode; S1 PDF p.623 / printed p.595. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

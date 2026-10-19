@@ -1,0 +1,38 @@
+{
+  "id": "ddcsv-router-commission-step-access",
+  "title": "DDCSV router: select step mode for a subsequent travel check",
+  "interface_id": "cnc-ddcsv1-1-offline-controller-2015",
+  "source_file": "docs/research/panel-research/data/cnc-ddcsv1-1-offline-controller-2015.json",
+  "usage_task_id": "cnc-router.home",
+  "machine_id": "cnc-router",
+  "phase": "setup",
+  "scope": "One isolated panel subworkflow within the named existing action; entry context is assumed, not reached by an invented route.",
+  "assumption_status": "Analyst route-choice and attention assumptions, not observed installation, behavior, timings, frequencies or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only manual-mode access for travel verification; excludes referencing, actual moves and clearance observations.",
+  "allocation_rule": "Allocate existing owner action panel attention * route_execution_probability * subtask_panel_budget_share. Derive route frequency from owner action occurrences * probability only, never from attention share. All other attention is unresolved.",
+  "limits": [
+    "Partial analytical route, not a measured visit count or complete interface score; no machine operation is performed by this research.",
+    "Occurrences derive only from the existing matching cnc-router timeline action; no new frequency or duration is introduced.",
+    "No inferred page-cycle, mode-cycle, save, cancel, return, machining completion or physical verification is included.",
+    "Each initial state and each edge endpoint is an encounter. Shared encounters across isolated models remain uncoalesced and unresolved; configurations are alternatives, never summed.",
+    "All numerical probabilities and attention shares are analyst assumptions; unallocated parent attention remains unresolved.",
+    "The source does not document a homing transition here. No homing or travel verification outcome is allocated."
+  ],
+  "configurations": [
+    {
+      "id": "step-travel-check-entry",
+      "requirement": "Machine referencing is handled outside this route; controller is already READY and the intended travel check uses manual step mode. No axis key is pressed in this route.",
+      "start_state": "ready-loaded",
+      "edge_ids": [
+        "t014"
+      ],
+      "time_shares_by_state": {
+        "ready-loaded": 0.3,
+        "step-mode": 0.7
+      },
+      "rationale": "The owner includes verifying travel. Selecting step mode is only the access portion of that verification, not evidence of homing, movement or adequate travel. t014: Press the 'mod switch' key until feed status shows step; recorded condition: none stated; source S1 PDF p.45 / printed p.43 3.3.3 Manually adjust the position of spindle."
+    }
+  ]
+}

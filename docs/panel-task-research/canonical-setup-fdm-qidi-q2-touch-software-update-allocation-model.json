@@ -1,0 +1,122 @@
+{
+  "id": "canonical-setup-fdm-qidi-q2-touch-software-update",
+  "title": "Separate optional commissioning ledger: software-update — QIDI Q2 landscape touchscreen with left sidebar",
+  "interface_id": "fdm-qidi-q2-touch",
+  "source_file": "docs/research/panel-research/data/fdm-qidi-q2-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "software-update",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access System update detection controls.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "Update Detection row shows V1.1.1 in the System settings screenshot. Matching Q2 wiki UI; approved online or USB offline method independently chosen. No detection/download/install action. Selected machine-family context: fdm. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "settings-common",
+      "edge_ids": [
+        "t010"
+      ],
+      "time_shares_by_state": {
+        "settings-common": 0.5,
+        "settings-system": 0.5
+      },
+      "rationale": {
+        "purpose": "Access System update detection controls.",
+        "source_edges": [
+          {
+            "id": "t010",
+            "from": "settings-common",
+            "to": "settings-system",
+            "action": "Tap tab 'System'",
+            "input": "touch",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§Settings, figure img06.png (remote file /q2/ai_detection.png) [quote is text inside the screenshot image, not in the page HTML; verified by viewing the local image]",
+                "quote": "System"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "settings-system",
+          "title": "Settings - System",
+          "depth": 1,
+          "kind": "settings",
+          "labels": [
+            "Accumulated Printing: 03d 06h 03m",
+            "Update Detection",
+            "V1.1.1",
+            "System Status",
+            "Normal",
+            "Export System Logs"
+          ],
+          "features": [
+            "Update detection: online or offline (USB) firmware update",
+            "System status details",
+            "Export system logs"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Settings, figure img10.png (remote file /q2/update.png) [quote is text inside the screenshot image, not in the page HTML; verified by viewing the local image]",
+              "note": "Text visible inside the cited figure (not in page text): Update Detection"
+            }
+          ],
+          "image": {
+            "src": "assets/fdm-qidi-q2-touch/settings-system.png",
+            "type": "screenshot",
+            "alt": "Settings System tab",
+            "source": "S1",
+            "locator": "UI introduction page, figure img10.png (/q2/update.png)",
+            "note": "Official QIDI wiki screenshot with vendor callout annotations"
+          }
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "software-update",
+    "machine_id": "fdm",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "operator-approved supported release/update event; elapsed transfer/reboot excluded",
+    "owner_rationale": "Update supported firmware/software: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

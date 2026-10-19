@@ -1,0 +1,69 @@
+{
+  "id": "canonical-cnc-haas-vf-classic-mill-control-2005-guided-template",
+  "title": "Separate canonical machining task: Access visual quick-code template",
+  "interface_id": "cnc-haas-vf-classic-mill-control-2005",
+  "source_file": "docs/research/panel-research/data/cnc-haas-vf-classic-mill-control-2005.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access visual quick-code template portion of canonical conversational; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "EDIT mode, compatible VQC template selected with arrows/WRITE. Use documented HELP pull-down path, avoiding inferred Quick Code press count; stop at data form, no posted code or execution."
+  ],
+  "configurations": [
+    {
+      "id": "guided-template",
+      "requirement": "EDIT mode, compatible VQC template selected with arrows/WRITE. Use documented HELP pull-down path, avoiding inferred Quick Code press count; stop at data form, no posted code or execution. Source identity: 96-8000 rev L, June 2005. Recorded visited-state prerequisites: adv-editor: Edit mode | vqc-cat: Edit mode. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "adv-editor",
+      "edge_ids": [
+        "t010",
+        "t011"
+      ],
+      "time_shares_by_state": {
+        "adv-editor": 0.15,
+        "vqc-cat": 0.15,
+        "vqc-bolt": 0.7
+      },
+      "rationale": "Endpoint title: Visual Quick Code: bolt-hole circle data entry screen (G70 BOLT HOLE CIRCLE). Features: After values are entered a window asks where to place the G-code: Select/Create a Program, Add to Current Program, MDI, or Cancel. EDIT mode, compatible VQC template selected with arrows/WRITE. Use documented HELP pull-down path, avoiding inferred Quick Code press count; stop at data form, no posted code or execution. Cited transitions: t010: adv-editor -> vqc-cat; HELP (pull-down menu); recorded condition: none additional; S1 PDF p.80 / printed p.73 | t011: vqc-cat -> vqc-bolt; Select template with arrow keys, press WRITE; recorded condition: none additional; S1 PDF p.80 / printed p.73",
+      "edge_evidence": [
+        {
+          "id": "t010",
+          "from": "adv-editor",
+          "to": "vqc-cat",
+          "action": "HELP (pull-down menu)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.80 / printed p.73",
+              "quote": "is to use the pull down menus in the Advanced Editor under HELP."
+            }
+          ]
+        },
+        {
+          "id": "t011",
+          "from": "vqc-cat",
+          "to": "vqc-bolt",
+          "action": "Select template with arrow keys, press WRITE",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.80 / printed p.73",
+              "quote": "Pressing Write will display an outline of the part and wait for"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

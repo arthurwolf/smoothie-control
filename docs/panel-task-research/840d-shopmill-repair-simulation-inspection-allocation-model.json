@@ -1,0 +1,52 @@
+{
+  "id": "840d-shopmill-repair-simulation-inspection",
+  "title": "840D ShopMill: inspect repair-verification simulation view",
+  "interface_id": "cnc-siemens-840d-shopmill-2004",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-840d-shopmill-2004.json",
+  "usage_task_id": "cnc-mill.verify",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "One supported isolated subworkflow within the existing owner action, with explicitly assumed initial context and configuration.",
+  "assumption_status": "Analyst route-choice and disjoint attention-partition assumptions; not empirical time, frequency, visits, installed options or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One software-verification display inspection; actual repair test, deliberate machine restart and quality proof unresolved. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Owner occurrences times probability define route encounters; no new timing or frequency assumptions.",
+  "limits": [
+    "Isolated partial route, not a complete screen/interface score, measured behavior, visit count, duration, frequency, route probability or installation prevalence.",
+    "Occurrences derive only from the named existing machine/phase/task row. Frequency uses existing action occurrences times route probability; attention share does not create a new event count.",
+    "Panel budget = parent action panel attention * route_execution_probability * subtask_panel_budget_share; all remainder unresolved.",
+    "Configurations are mutually exclusive alternative contexts/methods and never summed. Initial state and each edge endpoint are encounters; shared encounters across models remain uncoalesced and unresolved.",
+    "No unrecorded arrival, return, save, program start, stopped state, successful repair, machining completion or physical acceptance is inferred. Research performs no machine actuation.",
+    "Programming pages are used only when a documented inspection route fits the existing task. Missing edges stay missing; no authoring workflow is invented.",
+    "Modelled capabilities, builder configuration, operating context and suitable authority are analyst conditions, never evidence that an installation actually possesses them."
+  ],
+  "configurations": [
+    {
+      "id": "plan-to-three-plane",
+      "requirement": "Analytical configuration for 10.04 Edition, ShopMill 6.4 only; no actual installation assertion. Existing job already in simulation plan view; simulation entry not inferred. Repair performed externally; relevant repaired program already in selected simulation context.",
+      "start_state": "sim_plan",
+      "edge_ids": [
+        "t49"
+      ],
+      "time_shares_by_state": {
+        "sim_plan": 0.3,
+        "sim_3plane": 0.7
+      },
+      "rationale": "Documented three-plane view switch only; no actual simulation start or physical motion assumed. Source edges: t49: 3-Plane View softkey; condition: none stated; S1 PDF p.334 / printed p.5-334. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "volume-section",
+      "requirement": "Analytical configuration for 10.04 Edition, ShopMill 6.4 only; no actual installation assertion. Existing job already in 3D simulation volume view; no inferred 3-plane-to-volume route. Repair performed externally; relevant repaired program already in selected simulation context.",
+      "start_state": "sim_3d",
+      "edge_ids": [
+        "t51"
+      ],
+      "time_shares_by_state": {
+        "sim_3d": 0.3,
+        "sim_cut": 0.7
+      },
+      "rationale": "Documented Cut open section display only; no inferred Back or machining result. Source edges: t51: Cut open softkey; condition: none stated; S1 PDF p.338 / printed p.5-338. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    }
+  ]
+}

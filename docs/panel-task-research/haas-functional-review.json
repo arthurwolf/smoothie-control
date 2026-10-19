@@ -1,0 +1,386 @@
+{
+  "scope": "Read-only primary-source classification of all five currently uncertain Haas NGC graph states; no graph/catalog/model changes.",
+  "taxonomy_type_count": 45,
+  "sources": {
+    "S1": {
+      "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+      "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99"
+    },
+    "S2": {
+      "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+      "sha256": "390223dc5558096a1c1af924bcf96a1228985814e0ab4ff98ae2156fa7ca9e6c"
+    },
+    "graph": {
+      "path": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+      "sha256": "c2abd283ce537bea74bf5c976b346b428206d355cd91971094cc647d7fd238f2"
+    },
+    "catalog": {
+      "path": "docs/panel-task-research/catalog.json",
+      "sha256": "8f48a3c1f131214b0474561506509794ec8df19b2f318d447740525b5c6cccb6"
+    },
+    "coverage": {
+      "path": "docs/panel-task-research/classification-review-coverage.json",
+      "sha256": "5bef6bcf2b4aeb76777724f468189f7eed25325e94274ab55d85da108f84337d"
+    }
+  },
+  "manual_versions": {
+    "S1": "Mill Operator Manual 96-8210 Rev N, December 2020",
+    "S2": "Mill Operator Manual 96-8210 Rev T, March 2023"
+  },
+  "counts": {
+    "retain": 2,
+    "correction": 0,
+    "hold": 3
+  },
+  "rows": [
+    {
+      "verdict": "hold",
+      "proposed": null,
+      "capabilities": "S2 §5.2.2 says MDI accepts NC commands that CYCLE START executes without a formal program, and may save the input as a numbered program. S1 distinguishes [MDI] from [EDIT] and [LIST PROGRAM]; the latter reach editing, management, transfer, optional VPS and background editing.",
+      "locators": [
+        "S1 PDF p.63 / printed p.41 T2.6 note: [EDIT]/[LIST PROGRAM] can show editors without changing running mode",
+        "S1 PDF p.73 / printed p.51 T2.17: [MDI] yields EDIT: MDI; [EDIT] and [LIST PROGRAM] are separate",
+        "S2 PDF p.201 / printed p.179 §5.2.1: block selection available in MDI and Program Editor",
+        "S2 PDF p.202 / printed p.180 §5.2.2, F5.2: MDI command entry and execution"
+      ],
+      "visual": "S2 F5.2 is a partial native EDIT: MDI input-pane image with a torn lower edge; it does not show the full EDIT editor, VPS, or background editor.",
+      "alternatives": [
+        {
+          "pair": [
+            "programs",
+            "command-entry"
+          ],
+          "condition": "For a separately scoped EDIT: MDI input page."
+        },
+        {
+          "pair": [
+            "programs",
+            "program-editing"
+          ],
+          "condition": "For a separately scoped EDIT program editor or background editor."
+        }
+      ],
+      "reason": "The recorded EDIT / MDI entity merges distinct mode keys and screen purposes; the pictured MDI child alone does not classify the composite.",
+      "compound_id": "cnc-haas-next-gen-control/edit-mdi",
+      "current_pair": [
+        "programs",
+        "command-entry"
+      ]
+    },
+    {
+      "verdict": "hold",
+      "proposed": null,
+      "capabilities": "[OFFSET] opens TOOL and WORK tabs. TOOL works with tool number, length and diameter geometry/wear, plus option-dependent coolant position. WORK edits part-zero work coordinates and has probing actions.",
+      "locators": [
+        "S1 PDF p.63 / printed p.41 T2.6: [OFFSET] opens Tool/Work tabbed menu",
+        "S1 PDF p.75 / printed p.53 T2.19: distinct TOOL and WORK functions",
+        "S2 PDF p.187 / printed p.165 F4.40: native TOOL offset display",
+        "S2 PDF p.192 / printed p.170 F4.44: native WORK offset display"
+      ],
+      "visual": "S2 F4.40 and F4.44 visibly show different active tables; retained catalog crop shows only TOOL, not a dominant parent task.",
+      "alternatives": [
+        {
+          "pair": [
+            "materials",
+            "tool-management"
+          ],
+          "condition": "For separately represented TOOL tab."
+        },
+        {
+          "pair": [
+            "calibration",
+            "work-coordinate"
+          ],
+          "condition": "For separately represented WORK tab."
+        },
+        {
+          "pair": [
+            "overview",
+            "navigation"
+          ],
+          "condition": "Only for a proven tab selector without either active offset-table purpose; current figures do not establish this."
+        }
+      ],
+      "reason": "Tool offsets and work coordinates are separate functional domains; primary task of the combined record is not established.",
+      "compound_id": "cnc-haas-next-gen-control/offsets",
+      "current_pair": [
+        "calibration",
+        "work-coordinate"
+      ]
+    },
+    {
+      "verdict": "retain",
+      "proposed": [
+        "support",
+        "alarms"
+      ],
+      "capabilities": "The [ALARMS] display includes ACTIVE ALARM, ALARM HISTORY and ALARM VIEWER, plus persistent MESSAGES and a KEY HISTORY of up to 2000 keystrokes. Alarm history and definitions are searchable by number/text followed by F1.",
+      "locators": [
+        "S1 PDF p.63 / printed p.41 T2.6: [ALARMS] opens alarm viewer and message screens",
+        "S1 PDF p.89 / printed p.67 §Alarms and Messages Display: stated purpose; ACTIVE ALARM, MESSAGES, ALARM HISTORY",
+        "S1 PDF p.90 / printed p.68: ALARM VIEWER, KEY HISTORY, persistent message procedure"
+      ],
+      "visual": "S1 cited pages have text but no native screen figure. Retained recon-alarms.svg is a reconstruction of documented labels, not layout proof.",
+      "alternatives": [
+        {
+          "pair": [
+            "interaction",
+            "message"
+          ],
+          "condition": "Generic reusable operator prompts differ from persistent operator notes in this composite."
+        },
+        {
+          "pair": [
+            "support",
+            "statistics"
+          ],
+          "condition": "Only a separately modeled historical report or key-history child might fit."
+        }
+      ],
+      "reason": "The manual introduces the display chiefly for current alarms, history and definitions; those are three of five named tabs. Other tabs remain explicit secondary facets.",
+      "compound_id": "cnc-haas-next-gen-control/alarms",
+      "current_pair": [
+        "support",
+        "alarms"
+      ]
+    },
+    {
+      "verdict": "hold",
+      "proposed": null,
+      "capabilities": "[DIAGNOSTIC] opens Features, Compensation, Diagnostics and Maintenance. Diagnostics > I/O shows probe input/output values; GAUGES shows a coolant gauge. Maintenance > Touchscreen calibrates, tests and restores default touch settings.",
+      "locators": [
+        "S1 PDF p.63 / printed p.41 T2.6: four [DIAGNOSTIC] top-level tabs",
+        "S1 PDF p.88 / printed p.66: coolant gauge also under DIAGNOSTICS > GAUGES",
+        "S1 PDF p.104 / printed p.82 §2.5.5 and F2.43: Maintenance > Touchscreen procedure/native figure",
+        "S1 PDF p.254 / printed p.232: Diagnostics > I/O route for probe values"
+      ],
+      "visual": "S1 F2.43 visibly depicts the Maintenance > Touchscreen child, not a root Diagnostics screen or I/O screen; it cannot establish a diagnostic primary task for the aggregate.",
+      "alternatives": [
+        {
+          "pair": [
+            "support",
+            "diagnostics"
+          ],
+          "condition": "For a separately represented Diagnostics > I/O hardware-state child."
+        },
+        {
+          "pair": [
+            "configuration",
+            "display"
+          ],
+          "condition": "Possible for separately scoped touch configuration; calibration/testing could instead be specialist service work."
+        },
+        {
+          "pair": [
+            "overview",
+            "navigation"
+          ],
+          "condition": "Only if a native root screen proves this is merely the four-tab selector."
+        }
+      ],
+      "reason": "The shared key routes to diagnostic, maintenance and other areas; the graph native image only proves one maintenance child.",
+      "compound_id": "cnc-haas-next-gen-control/diagnostics",
+      "current_pair": [
+        "support",
+        "diagnostics"
+      ]
+    },
+    {
+      "verdict": "retain",
+      "proposed": [
+        "configuration",
+        "machine-settings"
+      ],
+      "capabilities": "[SETTING] allows changing user settings. The SETTINGS tab groups machine-behavior settings; users select groups, jump by setting number, and enter numeric or selected values. Separate GRAPHICS tab simulates a program without axis movement; NOTIFICATIONS tab configures alarm alerts.",
+      "locators": [
+        "S1 PDF p.63 / printed p.41 T2.6: [SETTING] displays/allows changing user settings",
+        "S1 PDF p.86 / printed p.64 §Settings/Graphics: SETTINGS changes machine behavior; GRAPHICS simulates",
+        "S1 PDF p.90 / printed p.68 §Alarm Notifications: separate NOTIFICATIONS tab",
+        "S1 PDF p.457 / printed p.435 §9.1.1 List of Settings: group navigation, setting-number jump and value changes"
+      ],
+      "visual": "No native SETTINGS root figure in cited pages. Retained recon-settings.svg is a label reconstruction; S1 p.86 F2.26 is Active Codes, not Settings.",
+      "alternatives": [
+        {
+          "pair": [
+            "programs",
+            "preview"
+          ],
+          "condition": "For a separately represented GRAPHICS simulation tab."
+        },
+        {
+          "pair": [
+            "configuration",
+            "network"
+          ],
+          "condition": "For an actual separate network-configuration workflow, not a Network group label."
+        },
+        {
+          "pair": [
+            "overview",
+            "navigation"
+          ],
+          "condition": "Only if an independent pure selector is represented; T2.6 and §9.1.1 document setting edits here."
+        }
+      ],
+      "reason": "The named SETTINGS tab and key have explicit, detailed machine-setting edit purpose; GRAPHICS and NOTIFICATIONS should remain separate facets, not be treated as setting edits.",
+      "compound_id": "cnc-haas-next-gen-control/settings",
+      "current_pair": [
+        "configuration",
+        "machine-settings"
+      ]
+    }
+  ],
+  "limits": [
+    "2020 and 2023 manual revisions differ; no controller software-version equivalence is established.",
+    "No machine was operated. Source pages and figures do not prove runtime, hardware or physical behavior.",
+    "Conditional child-state alternatives do not reassign task associations or numerical demand."
+  ],
+  "integration_status": {
+    "status": "qualified-five-holds",
+    "catalog_changed": false,
+    "numerical_inputs_changed": false,
+    "parent_source_readback": "2020 manual Settings/Graphics and Alarms/Messages text confirms separate settings/graphics purposes and five alarm-display facets. Composite-entity dominance still requires explicit review; tab count alone is not usage evidence.",
+    "source_hashes_verified": [
+      "S1",
+      "S2",
+      "graph"
+    ],
+    "native_visual": "unverified",
+    "empirical_usage": "unverified",
+    "resolution": "All five aggregate entities remain uncertain. Specific tab functions do not establish the primary function or default native content of the recorded parent. Earlier two retain proposals are superseded; no classification or numerical changes approved.",
+    "stages": 10,
+    "python_tests": 128,
+    "bun_tests": 16,
+    "bun_assertions": 144,
+    "numerical_sections_exact": 9,
+    "authored_workload_inputs_exact": 5,
+    "source_graph": "exact",
+    "unrelated_catalog_records": "exact",
+    "rendered_acceptance": "unverified"
+  },
+  "followup_source_challenge": {
+    "scope": "Independent read-only challenge of five Haas NGC classifications as exact aggregate graph entities, not newly split child screens.",
+    "source_versions": {
+      "manual_2020": "96-8210 Rev N, December 2020",
+      "manual_2023": "96-8210 Rev T, March 2023"
+    },
+    "source_files": {
+      "manual_2020": {
+        "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+        "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99"
+      },
+      "manual_2023": {
+        "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+        "sha256": "390223dc5558096a1c1af924bcf96a1228985814e0ab4ff98ae2156fa7ca9e6c"
+      },
+      "graph": {
+        "path": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+        "sha256": "c2abd283ce537bea74bf5c976b346b428206d355cd91971094cc647d7fd238f2"
+      },
+      "catalog": {
+        "path": "docs/panel-task-research/catalog.json",
+        "sha256": "8f48a3c1f131214b0474561506509794ec8df19b2f318d447740525b5c6cccb6"
+      },
+      "coverage": {
+        "path": "docs/panel-task-research/classification-review-coverage.json",
+        "sha256": "5bef6bcf2b4aeb76777724f468189f7eed25325e94274ab55d85da108f84337d"
+      }
+    },
+    "taxonomy_type_count": 45,
+    "counts": {
+      "challenged_prior_retain": 2,
+      "affirmed_prior_hold": 3,
+      "recommended_retain": 0,
+      "recommended_correction": 0,
+      "recommended_hold": 5
+    },
+    "rows": [
+      {
+        "compound_id": "cnc-haas-next-gen-control/edit-mdi",
+        "graph_title": "EDIT / MDI mode",
+        "current_pair": [
+          "programs",
+          "command-entry"
+        ],
+        "prior_proposal_pair": null,
+        "verification_judgment": "hold",
+        "relation_to_prior_review": "affirm_previous_hold",
+        "finding": "The graph merges [EDIT], [MDI] and [LIST PROGRAM] into one EDIT / MDI node and t002 permits any of those keys. The manual distinguishes MDI command execution from editor/background-edit functions. The partial native F5.2 image is only the MDI child.",
+        "primary_and_graph_locators": "S1 PDF p.63 / printed p.41 T2.6 note; p.73 / printed p.51 T2.17; S2 PDF p.201-202 / printed p.179-180 §5.2.1-5.2.2 and F5.2.",
+        "conditional_alternatives": "programs/command-entry only if narrowed to the pictured EDIT: MDI input page; programs/program-editing for a separate editor child.",
+        "visual_or_identity_limit": "No native image or primary text proves one primary purpose for the combined graph node."
+      },
+      {
+        "compound_id": "cnc-haas-next-gen-control/offsets",
+        "graph_title": "Offsets display",
+        "current_pair": [
+          "calibration",
+          "work-coordinate"
+        ],
+        "prior_proposal_pair": null,
+        "verification_judgment": "hold",
+        "relation_to_prior_review": "affirm_previous_hold",
+        "finding": "The [OFFSET] parent routes to both TOOL and WORK, which have different editable domains; the catalog crop is TOOL only.",
+        "primary_and_graph_locators": "S1 PDF p.63 / printed p.41 T2.6; p.75 / printed p.53 T2.19; S2 PDF p.187 / printed p.165 F4.40 TOOL; p.192 / printed p.170 F4.44 WORK.",
+        "conditional_alternatives": "materials/tool-management for TOOL; calibration/work-coordinate for WORK; overview/navigation only for a separately established pure selector.",
+        "visual_or_identity_limit": "Neither source establishes TOOL or WORK as primary for the combined record."
+      },
+      {
+        "compound_id": "cnc-haas-next-gen-control/alarms",
+        "graph_title": "Alarms and Messages",
+        "current_pair": [
+          "support",
+          "alarms"
+        ],
+        "prior_proposal_pair": [
+          "support",
+          "alarms"
+        ],
+        "verification_judgment": "hold",
+        "relation_to_prior_review": "challenge_previous_retain",
+        "finding": "The prior retain relied on the alarm-oriented area title and three alarm-related tabs, but the actual graph is an aggregate menu. Transition t019 says press [ALARMS], then select a tab. The manual explicitly includes MESSAGES as persistent operator-note editing and KEY HISTORY as a keystroke log, neither an abnormal-condition presentation. Counting tabs is not proof of dominant purpose or default landing.",
+        "primary_and_graph_locators": "S1 PDF p.63 / printed p.41 T2.6: key shows Alarm viewer and Message screens; p.89 / printed p.67 §Alarms and Messages Display: press [ALARMS], then choose ACTIVE ALARM, MESSAGES or ALARM HISTORY; p.90 / printed p.68: ALARM VIEWER, KEY HISTORY, Add Messages. Graph transition t019.",
+        "conditional_alternatives": "support/alarms for separate ACTIVE ALARM, ALARM HISTORY or ALARM VIEWER child; overview/navigation could fit a verified selector-only root, but current source does not prove native root behavior.",
+        "visual_or_identity_limit": "No native parent screenshot or default-selected tab evidence. Retained recon-alarms.svg only reconstructs documented labels, so support/alarms for the whole compound ID remains uncertain."
+      },
+      {
+        "compound_id": "cnc-haas-next-gen-control/diagnostics",
+        "graph_title": "Diagnostics",
+        "current_pair": [
+          "support",
+          "diagnostics"
+        ],
+        "prior_proposal_pair": null,
+        "verification_judgment": "hold",
+        "relation_to_prior_review": "affirm_previous_hold",
+        "finding": "The [DIAGNOSTIC] parent mixes Features, Compensation, Diagnostics and Maintenance; the native F2.43 image depicts Maintenance > Touchscreen, not root diagnostics.",
+        "primary_and_graph_locators": "S1 PDF p.63 / printed p.41 T2.6; p.88 / printed p.66 GAUGES reference; p.104 / printed p.82 §2.5.5 and F2.43; p.254 / printed p.232 Diagnostics > I/O probe example.",
+        "conditional_alternatives": "support/diagnostics for an I/O child; configuration/display or support/service-calibration for a scoped touchscreen child depending its primary action; overview/navigation for a verified root-only selector.",
+        "visual_or_identity_limit": "The native child image does not establish a parent diagnostic task."
+      },
+      {
+        "compound_id": "cnc-haas-next-gen-control/settings",
+        "graph_title": "Settings",
+        "current_pair": [
+          "configuration",
+          "machine-settings"
+        ],
+        "prior_proposal_pair": [
+          "configuration",
+          "machine-settings"
+        ],
+        "verification_judgment": "hold",
+        "relation_to_prior_review": "challenge_previous_retain",
+        "finding": "T2.6 describes [SETTING] as allowing user-setting changes, but p.86 explicitly says to select the SETTINGS tab after pressing the key and offers a separate GRAPHICS simulation tab; p.90 adds NOTIFICATIONS. §9.1.1 proves editing only inside SETTINGS. Graph t021 ends at the aggregate Settings node, and its labels/features include all these tabs. A summary of the key and a detailed child procedure do not establish whole-parent dominant purpose.",
+        "primary_and_graph_locators": "S1 PDF p.63 / printed p.41 T2.6: [SETTING] summary; p.86 / printed p.64 §Settings/Graphics: select SETTINGS for machine behavior changes or GRAPHICS for stationary-axis program simulation; p.90 / printed p.68: NOTIFICATIONS tab; p.457 / printed p.435 §9.1.1: setting edit procedure only inside SETTINGS. Graph transition t021.",
+        "conditional_alternatives": "configuration/machine-settings for separate SETTINGS tab; programs/preview for separate GRAPHICS tab; overview/navigation only if a pure selector root is evidenced.",
+        "visual_or_identity_limit": "No native Settings-root screenshot or default-selected tab evidence. S1 p.86 F2.26 is Active Codes, not Settings; recon-settings.svg is not a native figure."
+      }
+    ],
+    "limits": [
+      "2020 and 2023 primary manuals do not establish controller software-version equivalence.",
+      "Source text and retained figures do not constitute native-screen completeness, runtime observation or physical-machine proof.",
+      "No task associations, numerical demand, graph nodes, catalog records or classifications were changed."
+    ]
+  }
+}

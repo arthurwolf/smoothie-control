@@ -1,0 +1,54 @@
+{
+  "id": "siemens-system3-reference",
+  "title": "System 3T: access reference-point controls without reference motion.",
+  "interface_id": "cnc-siemens-sinumerik-system3-1988",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-system3-1988.json",
+  "usage_task_id": "lathe.home",
+  "owner_action_label": "Home/reference axes and verify travel",
+  "machine_id": "lathe",
+  "phase": "setup",
+  "scope": "System 3T: access reference-point controls without reference motion.",
+  "assumption_status": "Hypothetical analyst allocation, not measured usage or installed option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "System 3T: access reference-point controls without reference motion. This is a disjoint attention slice of this exact parent/phase; alternative variants never add. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 subtask attention share. Remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; state shares distribute attention, not frequencies. Alternatives do not sum.",
+  "limits": [
+    "Probabilities and normalized attention shares are analyst assumptions, with no new durations, cadence or measured visits.",
+    "Each entry is an encounter; shared encounters across models remain unresolved. No complete interface score or empirical importance claim.",
+    "Routes are source-only partial access/transition hypotheses, not authorization or evidence of motion, qualified service, successful calibration/transfer, safety or acceptance.",
+    "No inferred mode-entry, page order, return or save is used. Endpoints do not imply a completed procedure.",
+    "Source-compatible mode/options are explicit hypothetical conditions; actual installation, machine-builder interlocks and physical outcomes are unverified."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "SINUMERIK System 3, Basic Version 4C; Edition 08.88 (individual pages dated E02.85 to E08.88). Already at 3T AUTOMATIC display; choose reference mode. No direction keys or claim REFERENCE POINT REACHED.",
+      "start_state": "automatic",
+      "edge_ids": [
+        "t21_automatic_to_reference_point"
+      ],
+      "time_shares_by_state": {
+        "automatic": 0.5,
+        "reference_point": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t21_automatic_to_reference_point",
+          "from": "automatic",
+          "to": "reference_point",
+          "conditions": "3T display",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.132 / printed 10-1",
+              "quote": "Reference point approach mode (selector switch No. 31)"
+            }
+          ],
+          "rationale": "Use recorded transition and cited source conditions only; no implicit navigation, edit, physical motion, completion or success."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell time."
+    }
+  ]
+}

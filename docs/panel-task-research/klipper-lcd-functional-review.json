@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "interface_id": "fdm-klipper-lcd-menu-cfg",
+  "scope": "Four unique uncertain states in taxonomy-review.json; pinned local source and reconstruction review",
+  "source_basis": {
+    "project_record": "docs/research/panel-research/data/fdm-klipper-lcd-menu-cfg.json",
+    "source_version": "Retained dataset identifies Klipper source commit c7d572441f7d6d6d7f887df5c0fa8cec69d14980; relevant menu.cfg/menu.py history is also described in that dataset.",
+    "version_boundary": "This report uses only the retained local snapshot and its declared commit identity. It does not infer installed printer firmware, configuration, enabled hardware, or current upstream behavior.",
+    "image_boundary": "Every image below is a labelled source-derived reconstruction, not a photograph or capture of a particular printer display. Sample values, physical bezel/colors, and some LCD fonts are not evidence of a specific installation."
+  },
+  "records": [
+    {
+      "screen_id": "edit-main.filament",
+      "existing_type_id": "material-handling",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "proposed_category_id": null,
+      "known_primary_actions": [
+        "Edit hotend 0 target temperature; on click the retained config sends M104 T0 S...",
+        "Edit a positive extrusion feed distance; on click it sends G1 E... with saved/restored G-code state."
+      ],
+      "assessment": "The single reconstructed editor state represents either of two different selected inputs. Temperature is process heating; extrusion feed advances filament but does not by itself identify loading/unloading. The display does not retain which input is selected as the canonical state. Keep uncertain rather than classify the shared edit state as material handling or heating.",
+      "controls": "A rotary encoder or up/down input adjusts the selected numeric value in configured increments; click enters/leaves edit mode and executes the selected item's G-code when editing ends. The source-defined display marks active editing with '*'. Back/exit does not leave while editing.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+          "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+          "locator": "lines 601-609: hotend target input and M104; lines 647-656: Feed input and positive G1 E command"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+          "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+          "locator": "lines 542-578: bounded increments and click toggles editing; lines 885-889: back is blocked while editing; lines 933-936: click executes input G-code"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu_keys.py",
+          "sha256": "3e12c6c89bfa6d083853a73f2c724c4bfa4e41a782442a8ed419b685dba458df",
+          "locator": "lines 9, 82-86: 0.8 second long-click event behavior"
+        },
+        {
+          "file": "docs/research/panel-research/assets/fdm-klipper-lcd-menu-cfg/recon-edit-main.filament.svg",
+          "sha256": "c1d470287327244a1f605e19e7a7a32bff531ce685c8aa440606b6e7332f986f",
+          "locator": "labelled input-edit reconstruction; values are sample values"
+        }
+      ],
+      "limitations": [
+        "The same source class and reconstruction cover different input items; the chosen field changes the domain task.",
+        "The positive feed value is an extrusion action, not an explicit load/unload workflow; separate menu commands implement fast/slow load and unload.",
+        "No hardware config or runtime capture establishes which field or extruder is present on any particular printer."
+      ]
+    },
+    {
+      "screen_id": "main.tune",
+      "existing_type_id": "process-settings",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "proposed_category_id": null,
+      "known_primary_actions": [
+        "Change speed factor (M220).",
+        "Change extrusion flow factor (M221).",
+        "Change homing-origin Z offset in the range -5 to +5."
+      ],
+      "assessment": "This is a direct-value settings list, not a navigation/utility hub. Two rows change process rates and fit process-settings; the third changes Z offset and fits a leveling/first-layer offset task more closely. The rows share one Tune list, so a single screen-level type would collapse distinct actions. Keep uncertain.",
+      "controls": "Select a row; click to edit the numeric value; rotate/up-down to change it. Speed and Flow are realtime and dispatch after a 0.25-second settle; Offset Z is not marked realtime and applies on click. The list includes '..' to return.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+          "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+          "locator": "lines 98-130: Tune list; Speed factor/M220; Flow factor/M221; homing_origin.z input"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+          "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+          "locator": "lines 475-484: realtime changes run after 0.25 seconds; lines 542-578, 626-632: input increments and editor indication"
+        },
+        {
+          "file": "docs/research/panel-research/assets/fdm-klipper-lcd-menu-cfg/recon-main.tune.svg",
+          "sha256": "603c791c5eae411f74946adec005c4a9275451b9665ddec3e9ebf6f69510b5b2",
+          "locator": "labelled 16x4 Tune list reconstruction; sample values and physical display appearance are not installation evidence"
+        }
+      ],
+      "limitations": [
+        "The retained menu configuration includes all three controls; their availability and values in an installed printer can vary with configuration.",
+        "The source does not support reclassifying the whole screen as a navigation hub: each item is an editable value, not a route to another area.",
+        "No specific printer's active limits, offsets, or current values are established by the reconstruction."
+      ]
+    },
+    {
+      "screen_id": "main.setup.restart",
+      "existing_type_id": "machine-settings",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "proposed_category_id": null,
+      "known_primary_actions": [
+        "Restart host via RESTART.",
+        "Restart firmware via FIRMWARE_RESTART."
+      ],
+      "assessment": "The controls are precisely identified as two restart commands and are enabled only when the retained config does not report Printing. They do not edit machine/controller settings, so machine-settings is not an evidenced functional match. The available taxonomy has a firmware/software update type, but these commands restart rather than inspect, obtain, install, or confirm an update. No restart-specific type is defined; keep uncertain rather than force either category.",
+      "controls": "A list with '..', Restart host, and Restart FW. Selecting an enabled command dispatches the corresponding G-code; the two commands target distinct host/firmware restart scopes.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+          "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+          "locator": "lines 669-683: Restart list; host RESTART and firmware FIRMWARE_RESTART; both disabled while printer is reported Printing"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+          "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+          "locator": "lines 581-599, 601-657, 926-939: list/back navigation, display, and command invocation semantics"
+        },
+        {
+          "file": "docs/research/panel-research/assets/fdm-klipper-lcd-menu-cfg/recon-main.setup.restart.svg",
+          "sha256": "a9f5d52876a3bcc47feeef4ee476eb67cb6b4b4c8cc855ead393b130fe77274f",
+          "locator": "labelled Restart list reconstruction"
+        }
+      ],
+      "limitations": [
+        "The retained source shows configured menu commands, not a printer-specific host/MCU configuration or proof that commands succeed on hardware.",
+        "A restart list with two related actions is not an area-selector or utility hub; the unresolved issue is taxonomy fit, not unknown control behavior."
+      ]
+    },
+    {
+      "screen_id": "edit-main.tune",
+      "existing_type_id": "process-settings",
+      "proposed_disposition": "uncertain",
+      "proposed_type_id": null,
+      "proposed_category_id": null,
+      "known_primary_actions": [
+        "Edit Speed factor (process rate).",
+        "Edit Flow factor (extrusion rate).",
+        "Edit Z offset (position/first-layer offset)."
+      ],
+      "assessment": "The reconstructed edit state is the same bounded rotary numeric editor applied to three Tune values. The first two are process settings; Z offset is a distinct offset/leveling task. This is not a hub and not a generic keyboard: the selected machine value determines the action. Keep uncertain at the shared-state level rather than selecting process-settings solely because two of three fields use it.",
+      "controls": "While editing, rotate/up-down to increment or decrement within the selected field's bounds; click runs the item action and exits editing; long-click runs the long_click event and keeps the editor active. Realtime values dispatch after a 0.25-second settle. Back and timeout do not exit while a value is being edited.",
+      "evidence": [
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+          "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+          "locator": "lines 103-130: three different Tune values and actions; Speed/Flow realtime, Z offset not marked realtime"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+          "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+          "locator": "lines 475-484, 542-578, 885-910, 926-939: realtime dispatch, bounded edits, click/back/timeout behavior"
+        },
+        {
+          "file": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu_keys.py",
+          "sha256": "3e12c6c89bfa6d083853a73f2c724c4bfa4e41a782442a8ed419b685dba458df",
+          "locator": "lines 9, 82-86: long-click event threshold and dispatch"
+        },
+        {
+          "file": "docs/research/panel-research/assets/fdm-klipper-lcd-menu-cfg/recon-edit-main.tune.svg",
+          "sha256": "792404323c33dd6ba9f5eabb3fe1d50522afddfa9f94b34563d13065219a6de0",
+          "locator": "labelled edit-state reconstruction; sample values and glyph rendering limits are noted in the source dataset"
+        }
+      ],
+      "limitations": [
+        "The exact domain action varies with the selected input row, even though editing mechanics are shared.",
+        "The source supports a constrained rotary numeric editor, not a keyboard/keypad; the taxonomy's generic entry type would classify interaction form rather than the field's operational task.",
+        "The reconstruction does not identify which input is selected in a real installation or establish runtime/physical behavior."
+      ]
+    }
+  ],
+  "summary": {
+    "retain": [],
+    "correct": [],
+    "uncertain": [
+      "edit-main.filament: temperature target versus extrusion feed; material-handling is not established for both",
+      "main.tune: process-rate values mixed with Z offset; list is a direct-settings detail, not a navigation hub",
+      "main.setup.restart: host/firmware restart commands are known, but no taxonomy type describes restart operations",
+      "edit-main.tune: shared editor state applies to process-rate and Z-offset tasks; editor mechanics do not settle task type"
+    ]
+  },
+  "integration_status": {
+    "status": "qualified",
+    "date": "2026-10-19",
+    "verification": "14 stages; 138 Python tests; 21 Bun tests; 199 assertions",
+    "corpus_records": 2102,
+    "functional_uncertainties": 99,
+    "preservation": "All existing members of nine hypothetical numerical sections and seven authored inputs exact. Six existing execution-state type proxies intentionally corrected; six new infeed proxies remain incomplete.",
+    "visual_runtime_acceptance": "unverified"
+  }
+}

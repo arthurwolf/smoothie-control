@@ -1,0 +1,82 @@
+{
+  "id": "canonical-cnc-siemens-sinumerik-one-or-840d-sl-cycle-forms",
+  "title": "Separate canonical machining task: Access guided machining-cycle form",
+  "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access guided machining-cycle form portion of canonical conversational; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Appropriate existing ShopMill or programGUIDE editor already open; choose one installed cycle family and correct machining plane. Alternatives are separate editor variants; no acceptance/run inferred."
+  ],
+  "configurations": [
+    {
+      "id": "cycle-forms-1",
+      "requirement": "Appropriate existing ShopMill or programGUIDE editor already open; choose one installed cycle family and correct machining plane. Alternatives are separate editor variants; no acceptance/run inferred. Source identity: My SINUMERIK Operate user guide, 10/2015 edition by file name. Recorded visited-state prerequisites: editor-shopmill: ShopMill/ShopTurn programs.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "editor-shopmill",
+      "edge_ids": [
+        "t026"
+      ],
+      "time_shares_by_state": {
+        "editor-shopmill": 0.3,
+        "cycle-screen": 0.7
+      },
+      "rationale": "Endpoint title: Cycle parameter screen (e.g. circular pocket). Features: Parameter form with animated 3D help graphic; tooltip per field; Graphic view softkey. Appropriate existing ShopMill or programGUIDE editor already open; choose one installed cycle family and correct machining plane. Alternatives are separate editor variants; no acceptance/run inferred. Cited transitions: t026: editor-shopmill -> cycle-screen; Select machining-step softkey (Drilling, Milling...); recorded condition: none additional; S1 PDF p.16 = printed p.16 §2.2",
+      "edge_evidence": [
+        {
+          "id": "t026",
+          "from": "editor-shopmill",
+          "to": "cycle-screen",
+          "action": "Select machining-step softkey (Drilling, Milling...)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.16 = printed p.16 §2.2",
+              "quote": "Animated elements help you for the parame-"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cycle-forms-2",
+      "requirement": "Appropriate existing ShopMill or programGUIDE editor already open; choose one installed cycle family and correct machining plane. Alternatives are separate editor variants; no acceptance/run inferred. Source identity: My SINUMERIK Operate user guide, 10/2015 edition by file name. Recorded visited-state prerequisites: editor-guide: programGUIDE programs.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "editor-guide",
+      "edge_ids": [
+        "t027"
+      ],
+      "time_shares_by_state": {
+        "editor-guide": 0.3,
+        "cycle-screen": 0.7
+      },
+      "rationale": "Endpoint title: Cycle parameter screen (e.g. circular pocket). Features: Parameter form with animated 3D help graphic; tooltip per field; Graphic view softkey. Appropriate existing ShopMill or programGUIDE editor already open; choose one installed cycle family and correct machining plane. Alternatives are separate editor variants; no acceptance/run inferred. Cited transitions: t027: editor-guide -> cycle-screen; Select cycle softkey (Drill., Mill....); recorded condition: none additional; S1 PDF p.16 = printed p.16 §2.2",
+      "edge_evidence": [
+        {
+          "id": "t027",
+          "from": "editor-guide",
+          "to": "cycle-screen",
+          "action": "Select cycle softkey (Drill., Mill....)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.16 = printed p.16 §2.2",
+              "quote": "Animated elements help you for the parame-"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

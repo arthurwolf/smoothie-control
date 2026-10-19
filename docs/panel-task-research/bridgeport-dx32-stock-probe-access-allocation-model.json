@@ -1,0 +1,109 @@
+{
+  "id": "bridgeport-dx32-stock-probe-access",
+  "title": "Access workpiece probing or geometry review",
+  "interface_id": "cnc-bridgeport-dx32-1993",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-dx32-1993.json",
+  "usage_task_id": "cnc-mill.surface",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Stock-probe/derived-point access only; no actual probe movement, datum write or accepted measurement.",
+  "assumption_status": "Illustrative analyst applicability, route probability, disjoint attention partition and normalized state weights; not observed visits, frequency, duration or actual installed configuration.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Stock-probe/derived-point access only; no actual probe movement, datum write or accepted measurement. Only this isolated attention segment is allocated; other same-owner routes use separate segments. Configuration alternatives are mutually exclusive, never summed as additional tasks. Shared encounters remain unresolved and are not deduplicated interface visits.",
+  "allocation_rule": "Derive occurrences ONLY from the existing cnc-mill.surface action in day-to-day in each cnc-mill scenario; use commissioning episodes for setup and existing 30-day events otherwise. Encounters = action occurrences × route probability × entries; repeated states count as repeated encounters. Panel budget = parent panel attention × probability × subtask share, distributed once by aggregate state shares. Remaining parent attention unresolved. No new timings or frequencies.",
+  "limits": [
+    "Partial source-supported route only; no complete interface score, empirical usage or successful procedure claim.",
+    "Starting-context navigation is excluded. Stated installed options and conditions are hypothetical selections, not claims about actual machines. No machine is actuated.",
+    "No inferred return, save, cycle start/completion, recovered machine or accepted workpiece is added.",
+    "Programming/canned-cycle creation, unmapped diagnostic screens and physical inspection remain outside this allocation."
+  ],
+  "configurations": [
+    {
+      "id": "probe",
+      "requirement": "Assume the exact documented Bridgeport DX32 CNC (BOSS SX/32, V2XT / Explorer 1) PC-AT text-and-function-key operator interface (Operators Manual, February 1993) controller/manual variant. The named start display is already reached. PROBE option explicitly assumed installed and stock safely prepared; stop at probe-point keypad before executing a probe.",
+      "start_state": "basic",
+      "edge_ids": [
+        "t16",
+        "t23"
+      ],
+      "time_shares_by_state": {
+        "basic": 0.15,
+        "jog": 0.15,
+        "jog-probe": 0.7
+      },
+      "rationale": "t16: [9] JOG; condition: none additional recorded; S1 PDF p.26 / printed p.26; t23: <.> PROBEPT; condition: PROBE option; S1 PDF p.29 / printed p.29",
+      "edge_evidence": [
+        {
+          "edge_id": "t16",
+          "from": "basic",
+          "to": "jog",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.26 / printed p.26",
+              "quote": "[9] JOG. Calls the JOG screen."
+            }
+          ]
+        },
+        {
+          "edge_id": "t23",
+          "from": "jog",
+          "to": "jog-probe",
+          "conditions": "PROBE option",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.29 / printed p.29",
+              "quote": "<.> selects the PROBEPT mode [PROBE Option]."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geometry",
+      "requirement": "Assume the exact documented Bridgeport DX32 CNC (BOSS SX/32, V2XT / Explorer 1) PC-AT text-and-function-key operator interface (Operators Manual, February 1993) controller/manual variant. The named start display is already reached. Stored points already measured and available; inspect geometry keypad without claiming calculated result or coordinate setting.",
+      "start_state": "basic",
+      "edge_ids": [
+        "t16",
+        "t24"
+      ],
+      "time_shares_by_state": {
+        "basic": 0.15,
+        "jog": 0.15,
+        "jog-geom": 0.7
+      },
+      "rationale": "t16: [9] JOG; condition: none additional recorded; S1 PDF p.26 / printed p.26; t24: [F4] GEOM; condition: none additional recorded; S1 PDF p.29 / printed p.29",
+      "edge_evidence": [
+        {
+          "edge_id": "t16",
+          "from": "basic",
+          "to": "jog",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.26 / printed p.26",
+              "quote": "[9] JOG. Calls the JOG screen."
+            }
+          ]
+        },
+        {
+          "edge_id": "t24",
+          "from": "jog",
+          "to": "jog-geom",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.29 / printed p.29",
+              "quote": "[F4] selects the GEOMETRY mode."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

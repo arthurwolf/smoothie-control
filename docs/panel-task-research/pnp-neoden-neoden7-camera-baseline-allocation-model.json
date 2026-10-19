@@ -1,0 +1,62 @@
+{
+  "id": "pnp-neoden-neoden7-camera-baseline",
+  "title": "NeoDen7 high-speed pick and place - on-machine operation software (12 in display, mouse/keyboard): Access nozzle-camera calibration aligners",
+  "interface_id": "pnp-neoden-neoden7",
+  "source_file": "docs/research/panel-research/data/pnp-neoden-neoden7.json",
+  "usage_task_id": "pnp.calibrate",
+  "machine_id": "pnp",
+  "phase": "setup",
+  "scope": "Isolated access nozzle-camera calibration aligners portion of 'Calibrate cameras/nozzles and vacuum detection'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only access nozzle-camera calibration aligners attention is reserved within setup/pnp.calibrate; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "NeoDen7 manual V1.01, apparent V7.0.4 UI text not fully legible; System setup already open by an independently established path. Authorized nozzle-position access and compatible camera/nozzle configuration. Three configurations are alternative single calibration targets, not cumulative procedures."
+  ],
+  "configurations": [
+    {
+      "id": "camera-baseline-1",
+      "requirement": "NeoDen7 manual V1.01, apparent V7.0.4 UI text not fully legible; System setup already open by an independently established path. Authorized nozzle-position access and compatible camera/nozzle configuration. Three configurations are alternative single calibration targets, not cumulative procedures. Chosen endpoint: Fiducial Camera Position align (Nozzle trail).",
+      "start_state": "system",
+      "edge_ids": [
+        "t31"
+      ],
+      "time_shares_by_state": {
+        "system": 0.3,
+        "fid-cam": 0.7
+      },
+      "rationale": "Source version: User Manual V1.01. NeoDen7 manual V1.01, apparent V7.0.4 UI text not fully legible; System setup already open by an independently established path. Authorized nozzle-position access and compatible camera/nozzle configuration. Three configurations are alternative single calibration targets, not cumulative procedures. Endpoint recorded features: Nozzle #1 / #6 Trail buttons; manual text: trail is done if the offset is within 10mm (text). Recorded route: t31: system -> fid-cam; Fiducial Camera Position: Click to align; condition: none additional recorded; S1 PDF p.29 (printed p.25) §2.3.2.1 Fiducial Camera Position"
+    },
+    {
+      "id": "camera-baseline-2",
+      "requirement": "NeoDen7 manual V1.01, apparent V7.0.4 UI text not fully legible; System setup already open by an independently established path. Authorized nozzle-position access and compatible camera/nozzle configuration. Three configurations are alternative single calibration targets, not cumulative procedures. Chosen endpoint: IC Camera Position align.",
+      "start_state": "system",
+      "edge_ids": [
+        "t32"
+      ],
+      "time_shares_by_state": {
+        "system": 0.3,
+        "ic-cam": 0.7
+      },
+      "rationale": "Source version: User Manual V1.01. NeoDen7 manual V1.01, apparent V7.0.4 UI text not fully legible; System setup already open by an independently established path. Authorized nozzle-position access and compatible camera/nozzle configuration. Three configurations are alternative single calibration targets, not cumulative procedures. Endpoint recorded features: Lens rotation overlays 360-degree rotated nozzle; align nozzle #1-#6 centers. Recorded route: t32: system -> ic-cam; IC Camera Position: Click to align; condition: none additional recorded; S1 PDF p.29 (printed p.25) §2.3.2.2 IC Camera Position"
+    },
+    {
+      "id": "camera-baseline-3",
+      "requirement": "NeoDen7 manual V1.01, apparent V7.0.4 UI text not fully legible; System setup already open by an independently established path. Authorized nozzle-position access and compatible camera/nozzle configuration. Three configurations are alternative single calibration targets, not cumulative procedures. Chosen endpoint: Flying Camera Position configuration.",
+      "start_state": "system",
+      "edge_ids": [
+        "t33"
+      ],
+      "time_shares_by_state": {
+        "system": 0.3,
+        "fly-cam": 0.7
+      },
+      "rationale": "Source version: User Manual V1.01. NeoDen7 manual V1.01, apparent V7.0.4 UI text not fully legible; System setup already open by an independently established path. Authorized nozzle-position access and compatible camera/nozzle configuration. Three configurations are alternative single calibration targets, not cumulative procedures. Endpoint recorded features: Six camera panes (one per nozzle) with crosshairs and Photograph / Ok / Cancel buttons (Figure (2.4.2-3)); text: Configuration on the component position pane opens the photograph page, align the cross to the nozzle center; Waste box position is set in the component position pane. Recorded route: t33: system -> fly-cam; Configuration (Flying Camera Position); condition: none additional recorded; S1 PDF p.31 (printed p.27) §2.3.2.3 Flying Camera Position"
+    }
+  ]
+}

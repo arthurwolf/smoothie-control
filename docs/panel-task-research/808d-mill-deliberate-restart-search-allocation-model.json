@@ -1,0 +1,39 @@
+{
+  "id": "808d-mill-deliberate-restart-search",
+  "title": "Siemens 808D milling: open interruption/target-block restart controls",
+  "interface_id": "cnc-siemens-808d-milling-ppu",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+  "usage_task_id": "cnc-mill.verify",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "One isolated supported access/inspection subworkflow inside the named existing milling action; initial context assumed explicitly.",
+  "assumption_status": "Illustrative analyst route-choice probability and disjoint attention assumptions; not measured visits, timings, frequencies or installation facts.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Restart-position selection attention only, disjoint from repair test controls. Shared navigation encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; all remaining panel attention unresolved. Occurrences derive only from owner task row and route probability; attention share never creates/subdivides event counts.",
+  "limits": [
+    "Isolated analytical operator-panel subworkflow only, not a complete interface score or measured behavior, time, frequency, route choice or installation prevalence.",
+    "Use only occurrences from the matching existing cnc-mill action; no new timings or counts. Frequency = owner action occurrences * route probability, never multiplied by attention fraction.",
+    "Budget = owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are mutually exclusive analytical alternatives and never summed. Initial state plus each edge endpoint is one encounter; shared encounters across isolated models remain uncoalesced and unresolved.",
+    "No unrecorded save, return, movement, actual start, restart, completed machining, safe-stop, verified repair or physical quality outcome is inferred. No hardware action is performed by this research.",
+    "Source operating-area entries are used only from their recorded origin. Explicit initial contexts do not invent arrival paths or universal area-key availability.",
+    "The graph edge t034 is excluded: source node notes do not establish that Simult record belongs to the program-control submenu. Inferred probe/work-measurement/settings arrivals remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "restart-search",
+      "requirement": "Hypothetical SINUMERIK 808D milling V4.7.4, 01/2017 manual configuration; actual installation not asserted. Repair externally completed; AUTO mode and valid intended restart/interruption context known. Source state conditions: machine-main: The figure is shown in AUTO mode; by default after start-up the control is in REF.POINT mode (p.19); block-search: AUTO mode",
+      "start_state": "machine-main",
+      "edge_ids": [
+        "t032"
+      ],
+      "time_shares_by_state": {
+        "machine-main": 0.3,
+        "block-search": 0.7
+      },
+      "rationale": "Block-search window access only; no target confirmation or actual resumed machining. Per-edge provenance: t032: Softkey Block search; condition none stated; S1 PDF/printed p.43. Attention shares are analyst assumptions: 70% final state, 30% across other distinct visited states; repeated entries retain separate encounters."
+    }
+  ]
+}

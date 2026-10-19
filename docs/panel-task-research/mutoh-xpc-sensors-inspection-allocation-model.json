@@ -1,0 +1,86 @@
+{
+  "id": "mutoh-xpc-sensors-inspection",
+  "title": "Mutoh XP-C diagnostics: tracking-related sensor-page inspection",
+  "interface_id": "plotter-mutoh-xp-c-lcd-diagnostics-1994",
+  "source_file": "docs/research/panel-research/data/plotter-mutoh-xp-c-lcd-diagnostics-1994.json",
+  "usage_task_id": "vinyl-plotter.faultfix",
+  "machine_id": "vinyl-plotter",
+  "phase": "debugging",
+  "scope": "Browse only the first three sensor pages; do not exercise sensors or infer healthy/faulty values.",
+  "assumption_status": "Hypothetical analyst allocation conditional on source-compatible service access and relevant owner task; not observed use or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "tracking-related sensor-page inspection is allocated a disjoint attention slice from every other named subtask of this phase/owner. Alternative test/configuration variants never sum; shared entry encounters remain unresolved.",
+  "allocation_rule": "Parent panel-attention budget = existing owner action active attention × panel fraction. Allocate only that budget × 0.5 route probability × 0.1 disjoint subtask share (5 percent), leaving the rest unresolved. Route encounter frequency inherits parent occurrences × 0.5 only. Never multiply occurrences by time share, add configuration alternatives, or sum normalized partial indices.",
+  "limits": [
+    "This is a navigation/attention hypothesis, not authorization or evidence of qualified service, hardware operation or successful diagnosis/calibration. Manufacturer service safety prerequisites and actual capability/installation remain unverified.",
+    "All route probabilities and normalized attention shares are illustrative analyst assumptions. Counts and active attention derive only from the chosen existing owner action; no new timing, cadence or frequency is introduced.",
+    "Repeated route entries are encounters; shared diagnostic-menu encounters across models remain unresolved and are not additive measured visits. Complete interface importance and normal-operation screens remain unresolved.",
+    "No power cycling, implicit EXIT return, F4 No destination or inferred graph transition is used. Endpoints do not assert procedure completion.",
+    "Controller is a cutting plotter despite its research graph other-cnc label: usage-model corpus reconciliation explicitly maps this graph to vinyl-plotter, not pen-plotter.",
+    "Pencil/drive-current/PCB/slot pages are excluded from this route because their relation to this particular media-tracking diagnosis is not established."
+  ],
+  "configurations": [
+    {
+      "id": "selected-service-context",
+      "requirement": "Hypothetical matching Mutoh XP-620C/XP-940C/XP-1250C service interface, Maintenance Manual AP-74620 (1994), ROM version unspecified. Already in the stated diagnostic page; mode-entry power cycle and inferred MENU page transitions are excluded. Existing tracking/media fault warrants read-only inspection of stocker/cover, paper/arm and head/mechanism/roll status on the first three sensor pages.",
+      "start_state": "dm01",
+      "edge_ids": [
+        "t027",
+        "t028",
+        "t030"
+      ],
+      "time_shares_by_state": {
+        "dm01": 0.25,
+        "sensor1": 0.25,
+        "sensor2": 0.25,
+        "sensor3": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t027",
+          "from": "dm01",
+          "to": "sensor1",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.98 / printed p.8-12",
+              "quote": "Press the F3 key to select"
+            }
+          ],
+          "rationale": "Use only recorded F3 (SENSOR) transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t028",
+          "from": "sensor1",
+          "to": "sensor2",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.98 / printed p.8-12",
+              "note": "figure arrow labelled [F1] pointing down between the two screens"
+            }
+          ],
+          "rationale": "Use only recorded F1 transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t030",
+          "from": "sensor2",
+          "to": "sensor3",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.98 / printed p.8-12",
+              "note": "figure arrow labelled [F1] pointing down between the two screens"
+            }
+          ],
+          "rationale": "Use only recorded F1 transition; do not infer a success, data registration or unrecorded return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst simplification, not measured dwell time."
+    }
+  ]
+}

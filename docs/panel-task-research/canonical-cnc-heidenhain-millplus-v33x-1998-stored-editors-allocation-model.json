@@ -1,0 +1,98 @@
+{
+  "id": "canonical-cnc-heidenhain-millplus-v33x-1998-stored-editors",
+  "title": "Separate canonical machining task: Access stored program editor",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access stored program editor portion of canonical edit-program; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "MillPlusV33x German manual; known existing program/file selected. Alternative DIN editor or file editor for files>1Mbyte; plain file editor lacks block checking/ICP/technology/graphic test. No save, parse validity or run inferred."
+  ],
+  "configurations": [
+    {
+      "id": "stored-editors-1",
+      "requirement": "MillPlusV33x German manual; known existing program/file selected. Alternative DIN editor or file editor for files>1Mbyte; plain file editor lacks block checking/ICP/technology/graphic test. No save, parse validity or run inferred. Source identity: V331/00 981101. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "proc-program",
+      "edge_ids": [
+        "t54",
+        "t56"
+      ],
+      "time_shares_by_state": {
+        "proc-program": 0.15,
+        "prog-select": 0.15,
+        "din-editor": 0.7
+      },
+      "rationale": "Endpoint title: DIN/ISO-Editor (Editor: DIN). Features: Text editing of the program blocks with softkeys Unterstützung / ICP / Technologie / Speichern. MillPlusV33x German manual; known existing program/file selected. Alternative DIN editor or file editor for files>1Mbyte; plain file editor lacks block checking/ICP/technology/graphic test. No save, parse validity or run inferred. Cited transitions: t54: proc-program -> prog-select; NC-Programm > Auswählen (select existing program); recorded condition: Menu path read from the figure on PDF p.64.; S1 PDF p.64 / printed p.54 / §10.5 | t56: prog-select -> din-editor; Enter; recorded condition: none additional; S1 PDF p.65 / printed p.55 / §10.6 (p.55)",
+      "edge_evidence": [
+        {
+          "id": "t54",
+          "from": "proc-program",
+          "to": "prog-select",
+          "action": "NC-Programm > Auswählen (select existing program)",
+          "conditions": "Menu path read from the figure on PDF p.64.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.64 / printed p.54 / §10.5",
+              "quote": "10.5 Programm auswählen (Hauptprogramm / Makro)"
+            }
+          ]
+        },
+        {
+          "id": "t56",
+          "from": "prog-select",
+          "to": "din-editor",
+          "action": "Enter",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.65 / printed p.55 / §10.6 (p.55)",
+              "quote": "10.6 Speichern auf Festplatte"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stored-editors-2",
+      "requirement": "MillPlusV33x German manual; known existing program/file selected. Alternative DIN editor or file editor for files>1Mbyte; plain file editor lacks block checking/ICP/technology/graphic test. No save, parse validity or run inferred. Source identity: V331/00 981101. Recorded visited-state prerequisites: file-editor: No ICP / Technologie / graphic test in file editor.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t94"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "file-editor": 0.7
+      },
+      "rationale": "Endpoint title: Dateieditor (Festplatte: Datei editieren). Features: Plain-text editor for files > 1 Mbyte without block checking. MillPlusV33x German manual; known existing program/file selected. Alternative DIN editor or file editor for files>1Mbyte; plain file editor lacks block checking/ICP/technology/graphic test. No save, parse validity or run inferred. Cited transitions: t94: proc-control -> file-editor; Festplatte > Datei editieren; recorded condition: Menu path read from the figure on PDF p.69.; S1 PDF p.69 / printed p.59 / §10.13",
+      "edge_evidence": [
+        {
+          "id": "t94",
+          "from": "proc-control",
+          "to": "file-editor",
+          "action": "Festplatte > Datei editieren",
+          "conditions": "Menu path read from the figure on PDF p.69.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.69 / printed p.59 / §10.13",
+              "quote": "10.13 Dateieditor"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

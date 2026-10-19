@@ -1,0 +1,191 @@
+{
+  "id": "canonical-fdm-marlin-btt-tft35-touch-completion-review",
+  "title": "Separate canonical task ledger: completion-review — fdm-marlin-btt-tft35-touch",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "completion-review",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access or acknowledge the print-summary popup after a completed job.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "completion-review",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "completed job/session",
+    "rationale": "Acknowledge completion and inspect summary: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "completed-summary",
+      "requirement": "BIGTREETECH-TouchScreenFirmware; BIGTREETECH-TouchScreenFirmware Vx.x.28 (git tag Vx.x.28 = commit 3c46b699ca7c; release published 2025-07-17); language file 'Language Version:20250130'. Job independently completed successfully, not merely stopped/aborted. Choose info-box/open summary branch; OK dismisses popup only. No summary content beyond recorded labels is invented. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "printing",
+      "edge_ids": [
+        "t130",
+        "t131"
+      ],
+      "time_shares_by_state": {
+        "printing": 0.2,
+        "print_summary": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t130",
+            "from": "printing",
+            "to": "print_summary",
+            "action": "Tap the info box / print finished",
+            "conditions": "Summary popup also appears automatically when the print stops",
+            "evidence": [
+              {
+                "source": "S12",
+                "locator": "PrintingMenu.c line 750",
+                "quote": "case PS_KEY_INFOBOX:"
+              },
+              {
+                "source": "S12",
+                "locator": "PrintingMenu.c line 657",
+                "quote": "printSummaryPopup();"
+              }
+            ]
+          },
+          {
+            "id": "t131",
+            "from": "print_summary",
+            "to": "printing",
+            "action": "Tap OK",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S12",
+                "locator": "PrintingMenu.c line 480",
+                "quote": "popupReminder(DIALOG_TYPE_INFO, infoPrintSummary.name, showInfo);"
+              },
+              {
+                "source": "S21",
+                "locator": "Popup.c line 156",
+                "quote": "case KEY_POPUP_CONFIRM:"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "printing",
+          "title": "Printing screen",
+          "kind": "status",
+          "features": [
+            "First four cells are live icons (nozzle, bed, fan, timer; a second set shows Z layer, speed; chamber and flow variants), progress bar, Pause/Resume, BabyStep, More, Stop"
+          ],
+          "labels": [
+            "Pause",
+            "Resume",
+            "BabyStep",
+            "More",
+            "Stop",
+            "Main",
+            "Back"
+          ],
+          "conditions": "Slot 5 shows a model-preview icon (ICON_PREVIEW) instead of BabyStep when a preview bitmap exists; when the print has finished slot 4 becomes Main Screen and slot 7 Back (PrintingMenu.c 520-534); live icons rotate on a timer",
+          "evidence": [
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 495",
+              "quote": "{ICON_NULL,                    LABEL_BABYSTEP},"
+            },
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 496",
+              "quote": "{ICON_MORE,                    LABEL_MORE},"
+            },
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 497",
+              "quote": "{ICON_STOP,                    LABEL_STOP},"
+            },
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 71",
+              "quote": "static const uint8_t printingIcon[] = {ICON_PRINTING_NOZZLE, ICON_PRINTING_BED,    ICON_PRINTING_FAN,"
+            },
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 84",
+              "quote": "curmenu->items[KEY_ICON_4].icon = paused ? ICON_RESUME : ICON_PAUSE;"
+            },
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 520",
+              "quote": "printingItems.items[KEY_ICON_5].icon = (infoFile.source < FS_ONBOARD_MEDIA && isPrintModelIcon()) ? ICON_PREVIEW : ICON_BABYSTEP;"
+            },
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 526",
+              "quote": "printingItems.items[KEY_ICON_4].label.index = LABEL_MAIN_SCREEN;"
+            },
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 533",
+              "quote": "printingItems.items[KEY_ICON_7].icon = ICON_BACK;"
+            },
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 74",
+              "quote": "static const uint8_t printingIcon2nd[] = {ICON_PRINTING_CHAMBER, ICON_PRINTING_FLOW};"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 123",
+              "quote": "label_pause:Pause"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 124",
+              "quote": "label_resume:Resume"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 286",
+              "quote": "label_babystep:BabyStep"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 279",
+              "quote": "label_more:More"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 122",
+              "quote": "label_stop:Stop"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 328",
+              "quote": "label_main_screen:Main"
+            }
+          ]
+        },
+        "purpose": "Access or acknowledge the print-summary popup after a completed job.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

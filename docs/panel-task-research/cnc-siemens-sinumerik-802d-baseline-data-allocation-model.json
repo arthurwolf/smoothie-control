@@ -1,0 +1,38 @@
+{
+  "id": "cnc-siemens-sinumerik-802d-baseline-data",
+  "title": "SINUMERIK 802D / 802D base line - milling operator panel (Operation and Programming Milling, Chinese edition 2003.11): Review machine-data baseline",
+  "interface_id": "cnc-siemens-sinumerik-802d",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802d.json",
+  "usage_task_id": "cnc-mill.backup",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "Isolated review machine-data baseline subtask of 'Review configuration backup, service counters and error history'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this review machine-data baseline subtask's attention within maintenance / cnc-mill.backup. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Authorized service access; SYSTEM already open. Read general then axis data against an independently available baseline; no export or backup completion claimed."
+  ],
+  "configurations": [
+    {
+      "id": "baseline-data",
+      "requirement": "Authorized service access; SYSTEM already open. Read general then axis data against an independently available baseline; no export or backup completion claimed.",
+      "start_state": "system",
+      "edge_ids": [
+        "t25",
+        "t26"
+      ],
+      "time_shares_by_state": {
+        "system": 0.15,
+        "md_general": 0.15,
+        "md_axis": 0.7
+      },
+      "rationale": "Source identity: 6FC5698-2AA10-0RP3 (2003.11), Chinese edition. Authorized service access; SYSTEM already open. Read general then axis data against an independently available baseline; no export or backup completion claimed. Endpoint features: Per-axis machine data; axis chosen with 轴+ / 轴-. Recorded route: t25: system -> md_general; 机床数据 (softkey) then 通用数据; condition: Softkey sequence from the Fig.7-2 menu tree and p.87 text; S1 PDF p.87 / printed 7-3; S1 PDF p.86 / printed 7-2 | t26: md_general -> md_axis; 轴数据 (softkey); condition: none additionally recorded; S1 PDF p.87 / printed 7-3"
+    }
+  ]
+}

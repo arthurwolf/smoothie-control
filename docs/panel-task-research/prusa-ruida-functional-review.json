@@ -1,0 +1,2357 @@
+{
+  "schema": 1,
+  "scope": "Exactly32 Prusa/Ruida uncertain functional classifications; task participation implications retained separately, not automatically applied.",
+  "reviews": [
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.control",
+      "category_id": "overview",
+      "type_id": "navigation",
+      "verdict": "resolved",
+      "reason": "Mixed utility hub for motion, temperature, homing, readiness, maintenance and tests; some entries are direct actions. Retained 2026-10-13 article has no firmware version. Idle branch; Loading Test requires MMU. Menu hierarchy and reconstruction do not verify a separate native screen or an active procedure.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Control"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "print-menu",
+      "category_id": "jobs",
+      "type_id": "job-control",
+      "verdict": "resolved",
+      "reason": "Printing-context aggregate includes Pause, Stop and access to Tune/Info; no Start, Resume or progress readout is established here. Retained 2026-10-13 article has no firmware version. The article's structure heading does not prove one native screen matching the catalogue aggregate.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure during printing > Tune; Info; Message History; Pause; Stop"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "print-menu.tune",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "verdict": "resolved",
+      "reason": "Print speed, nozzle/bed temperature, fan speed and flow establish process adjustment; filament change, object cancellation and settings branches remain secondary functions. Retained 2026-10-13 article has no firmware version. Printing caller is documented, but exact enabled controls, application timing and native screen identity are unverified.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure during printing > Tune"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.filament",
+      "category_id": "materials",
+      "type_id": "material-handling",
+      "verdict": "resolved",
+      "reason": "Load, unload, change and purge entries establish a material-operation selector, with a separate profile-management branch. Retained 2026-10-13 article has no firmware version. Idle branch; only explicitly marked MMU operations require MMU. Reconstruction does not prove a separate native screen or a running loading procedure.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Filament"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.filament.manage-filaments",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Edit, Reorder and Enable Filaments manage configured filament definitions and availability, not documented physical loading. Retained 2026-10-13 article has no firmware version. This idle, non-MMU-labelled branch must remain distinct from the later MMU-only Manage Filaments entry. Native screen identity, individual editor behavior and persistence details remain unverified.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Filament > Manage Filaments > Loaded filament; Edit Filaments; Reorder Filaments; Enable Filaments"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.filament.manage-filaments.loaded-filament",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Buddy v6.2.6 routes the controller-recorded loaded filament type to standard filament detail, conditionally through a multi-tool chooser. User and AdHoc parameters are editable; built-in Preset properties are read-only but Preset/User visibility is editable. This supports material-definition configuration, with conditional material-profile and tool-library components. The original P4 manual firmware remains unstated; compiled and installed applicability is unconfirmed; native screen identity remains legacy-unverified. No physical loading, active preheat, successful write or observed demand is established.",
+      "source_locator": "packet-turn4.txt; Prusa-Firmware-Buddy v6.2.6, commit bd60d646c0b63aec6178c7cff996c0262b48a2ca; screen_menu_filament.hpp:12-20; MItem_menus.hpp:44-45; screen_filament_management.hpp:10-16; screen_filaments_loaded.cpp:8-49; screen_filament_detail.hpp:83-116; screen_filament_detail.cpp:16-180; filament.hpp and filament.cpp:186-269."
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.settings.input-shaper",
+      "category_id": "calibration",
+      "type_id": "thermal-motion-calibration",
+      "verdict": "resolved",
+      "reason": "Calibration, X/Y filter and frequency parameters, and Restore defaults establish the existing motion-tuning domain. This is a parameter menu with calibration access, not proof of an active procedure. Retained 2026-10-13 article has no firmware version; idle caller. Calibration prerequisites, persistence and native screen identity remain unverified.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Settings > Input shaper"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "print-menu.tune.input-shaper",
+      "category_id": "calibration",
+      "type_id": "thermal-motion-calibration",
+      "verdict": "resolved",
+      "reason": "The repeated filter/frequency, Calibration and Restore defaults subtree supports the same motion-tuning type. Retained 2026-10-13 article has no firmware version. Printing-menu presence does not establish enabled calibration or immediate application. Its alias to the idle caller remains an analyst identity assumption; native screen equivalence is unverified.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure during printing > Tune > Input Shaper"
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "tune",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "verdict": "resolved",
+      "reason": "Speed, nozzle/bed temperature, fan speed and flow support mixed live process adjustment, with material and configuration entries retained. Source describes the menu introduced in firmware 3.13.0, not every 3.x build. Printing only; brightness additionally requires Q3/2019+ Einsy 1.1a hardware. Reconstruction does not verify native screen identity.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Tune (during the printing process only)"
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "tune-fil-sensor",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Fil. sensor On/Off configures enablement rather than displaying a sensor measurement or test. Source scope is the menu introduced in firmware 3.13.0; during printing only. Persistence is unspecified. A single nested item does not prove a distinct native screen or its independence from Settings > Filament sensor.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Tune > Fil. sensor > Fil. sensor [On/Off]"
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "settings-filament-sensor",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Sensor, runout and autoload On/Off options plus Continue/Pause response choices configure controller behavior. Source scope is the menu introduced in firmware 3.13.0; narrower availability and persistence are unspecified. Reconstructed hierarchy does not verify native screen identity or equivalence with the Tune sensor entry.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Settings > Filament sensor"
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "settings-hw-setup",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Explicit nozzle-diameter choices support broad hardware configuration within a mixed settings/procedure menu. Source scope is the menu introduced in firmware 3.13.0. Experimental is hidden until unlocked; labels do not establish execution of Nozzle change or other child procedures. Reconstructed native screen identity remains unverified.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Settings > HW setup"
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "hw-checks",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Nozzle, Model and Firmware warn/strict/none choices configure checking policies; they do not perform or report diagnostic tests. Source scope is the menu introduced in firmware 3.13.0. Persistence and adjoining-item nesting are unspecified. Reconstruction does not establish a distinct native screen.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Settings > HW setup > Checks"
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "hw-experimental",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "The supplied official article independently documents ALTFAN detection policy, E-cool motor-driver configuration and the Fake serial number action. Retain configuration classification with separate control-scoped task associations. The article dates menu introduction to 3.9.1 and the serial-number check to 3.11.0; 3.13.0 is the retained P3 hierarchy context. Article revision, installed firmware/hardware applicability and legacy-unverified native identity remain unresolved. Preserve advanced-user, motor and genuine-board warnings; no operation, physical result or observed demand is established.",
+      "source_locator": "packet-turn4.txt > OFFICIAL EXPERIMENTAL ARTICLE BODY > introduction, Altfan detection, E-cool mode, Fake serial number; https://help.prusa3d.com/article/experimental-menu-mk3-s-_161213?product=mk3s; retrieved 2026-10-18; article revision unstated."
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "calibration",
+      "category_id": "overview",
+      "type_id": "navigation",
+      "verdict": "resolved",
+      "reason": "Lists distinct homing, tests, leveling, geometry, heater and thermal-model procedures, making this parent a procedure-selection hub. Source scope is the menu introduced in firmware 3.13.0; per-entry hardware applicability is incompletely specified. Child execution, one automatic sequence and a separately captured native screen are not established.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Calibration"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.control.loading-test-only-available-when-mmu-is-",
+      "category_id": "support",
+      "type_id": "diagnostics",
+      "verdict": "resolved",
+      "reason": "Test Filament 1-5 establishes a purpose-specific loading-test selector, not a read-only result or ordinary loading procedure. Retained 2026-10-13 article has no firmware version. Idle branch and MMU installation required despite empty stored conditions. Preserve the exact truncated key; native screen identity and test execution/results remain unverified.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Control > Loading Test (Only Available when MMU is installed) > Test Filament 1-5"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.control.calibrations-tests",
+      "category_id": "overview",
+      "type_id": "navigation",
+      "verdict": "resolved",
+      "reason": "Eight entries select heterogeneous component tests and geometry, gears or sensor calibrations. This parent is a procedure hub, not evidence of all tests executing in sequence. Retained 2026-10-13 article has no firmware version; idle branch. Child prerequisites and reconstructed native screen identity remain unverified.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Control > Calibrations & tests > numbered entries 1-8"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.settings.hardware",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Printer Type choices and Printhead/G-code-check branches establish mixed hardware configuration with procedure access. Retained 2026-10-13 article has no firmware version; idle branch spans MK4/S and MK3.9/S. Listed model choices do not prove identical capabilities across builds. Reconstruction does not verify native screen identity.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Settings > Hardware"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.settings.hardware.printhead",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Nozzle and Nextruder characteristics establish installed-printhead configuration; Calibrate Filament sensor is additional procedure access. Retained 2026-10-13 article has no firmware version; idle branch and hardware options remain conditional. Field-level editability, persistence, procedure execution and native screen identity are unverified.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Settings > Hardware > Printhead"
+    },
+    {
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "screen_id": "home.info.sensor-info",
+      "category_id": "support",
+      "type_id": "diagnostics",
+      "verdict": "resolved",
+      "reason": "Component temperatures, loadcell/sensor values, fan values, voltages and currents support read-only diagnostic inspection; no editing or test execution is documented. Retained 2026-10-13 article has no firmware version; idle branch. FINDA is MMU-only and MMU current does not prove installed hardware. Native screen identity remains unverified.",
+      "source_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Info > Sensor Info"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-sweep",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "verdict": "resolved",
+      "reason": "Generic user-editor Read/Write instructions plus scanning-only rates, accelerations and mode support process settings. Speckle depends on special mode; axis-limit constraints remain. V1.6 mapping is inferred and firmware applicability unconfirmed. Retained category association does not verify each field on Fig. 8.5.1-3, job-state availability or a separate native screen.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-44 / printed 36-37, Fig. 8.5.1-3; 9.2(2) Scanning parameters, PDF 68-69 / printed 61-62"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-feeding",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Documented waits and progressive U-axis feeding/compensation configure automatic feeder behavior; they do not establish a feed command on this page. Relevant feeding hardware/mode is required. V1.6 mapping is inferred and firmware applicability unconfirmed. Exact field-to-figure allocation, job-state availability and native screen identity remain unverified.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-44 / printed 36-37, Fig. 8.5.1-4; 9.2(3) Feeding parameters, PDF 69 / printed 62"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-goscale",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "verdict": "resolved",
+      "reason": "Bordering mode and frame extension configure process output/geometry rather than prove an executed frame operation. Idle speed/power dependencies and boundary prompts remain. V1.6 mapping is inferred and firmware applicability unconfirmed. Exact field-to-Fig. 8.5.1-5 allocation, job-state availability and native screen identity remain unverified.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-45 / printed 36-38, Fig. 8.5.1-5; 9.2 Go scale parameters (second item 4), PDF 69-70 / printed 62-63"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-return",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Retained Return category uses the documented user-parameter editor; Back Position separately corroborates post-job parking configuration. It does not prove a homing command or that this exact field occupies Fig. 8.5.1-7. V1.6 mapping is inferred and firmware applicability unconfirmed. Job-state availability, exact fields and native screen identity remain unverified.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-45 / printed 36-38, Fig. 8.5.1-7; contextual 9.2(5) Other user parameters > Back Position, PDF 70 / printed 63"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-focusing",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "verdict": "resolved",
+      "reason": "Focus geometry and contact/non-contact options support focus setup; the separate Focus-key operation does not make this an active autofocus screen. Focus Setting requires autofocus; material thickness is inactive in described contact modes. V1.6 mapping is inferred and firmware applicability unconfirmed. Exact figure fields, job-state availability and native screen identity remain unverified.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-45 / printed 36-38, Fig. 8.5.1-8; 9.2(5) focus explanations, PDF 70-71 / printed 63-64; distinguish 8.11, PDF 62 / printed 55"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-workspeed",
+      "category_id": "process",
+      "type_id": "process-settings",
+      "verdict": "uncertain",
+      "reason": "Holding value only: generic user-parameter editing is established, but Working speed fields are absent from extracted figure text and not tied to an explanatory group. Do not substitute the separate Speed-key dialog or manufacturer key parameters. V1.6 mapping is inferred; firmware/job-state applicability, exact figure fields and native screen identity remain unverified.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-45 / printed 36-38, Fig. 8.5.1-9; distinct Speed dialog in 8.2, PDF 40-41 / printed 33-34"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-rotating",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "uncertain",
+      "reason": "Holding value only: generic user-parameter editing and the retained Rotating label do not supply rotary fields or control semantics. No enable, diameter, steps-per-revolution or axis-substitution control may be invented. V1.6 mapping is inferred; firmware/hardware applicability, exact Fig. 8.5.1-10 contents and native screen identity remain unverified.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-45 / printed 36-38, Fig. 8.5.1-10; no rotary field explanation in supplied 9.2"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "user-other",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Resolve only the broad editable controller/defaults role supported by the user-editor instructions. The similarly named Other user parameters explanatory group is not a verified screen inventory; do not transplant its focus/return/array/backlash fields. V1.6 mapping is inferred; firmware/job-state applicability, exact figure fields and native screen identity remain unverified.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-45 / printed 36-38, Fig. 8.5.1-11; contextual 9.2(5) Other user parameters, PDF 70-71 / printed 63-64"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "controller",
+      "category_id": "overview",
+      "type_id": "navigation",
+      "verdict": "resolved",
+      "reason": "Documented entries open Language, Screen origin, Wireless panel, IP Setting and System Info interfaces, establishing a utility gateway. Child settings/readouts must not be copied onto the parent. V1.6 mapping is inferred and firmware applicability unconfirmed. Child-specific conditions and the parent's unverified native screen identity remain.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.6 and Fig. 8.6, PDF 49 / printed 42; 8.6.1-8.6.5, PDF 49-52 / printed 42-45"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "manual-setting",
+      "category_id": "configuration",
+      "type_id": "machine-settings",
+      "verdict": "resolved",
+      "reason": "Continue/Manual selection and Write Parameters configure subsequent direction-key movement; fixed distance is ineffective in Continue mode. Editing arrows here are not proven to jog axes. V1.6 mapping is inferred and firmware applicability unconfirmed. Exact persistence, job-state availability and native screen identity remain unverified.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.7.3 Manual setting and Fig. 8.7.3, PDF 54-55 / printed 47-48"
+    },
+    {
+      "interface_id": "laser-ruida-rdc6445g-panel",
+      "screen_id": "prompt-reset",
+      "category_id": "overview",
+      "type_id": "status",
+      "verdict": "resolved",
+      "reason": "The reset prompt reports a current transitional system state; it is not a configuration control or documented confirmation. Trigger, controls and equivalence to the separate axis-reset prompt are unknown. V1.6 mapping is inferred; pictured firmware strings do not establish applicability. Retained crop metadata does not verify native screen identity.",
+      "source_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.10 Prompt and alarm information > Prompt, Fig. 8.10-1, PDF 62 / printed 55; distinguish 8.7.1, PDF 53 / printed 46"
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "support",
+      "category_id": "support",
+      "type_id": "help",
+      "verdict": "uncertain",
+      "reason": "Holding value only: immediate identity/status, links and diagnostic destinations leave the mixed parent's primary function unresolved. Retained full-length export is 3.10.0-4481; the hierarchy describes the menu introduced in 3.13.0. Preserve Einsy/MiniRambo, MMU and network conditions. One simultaneously visible screen and transfer of child readings to this parent are unverified.",
+      "source_locator": "https://help.prusa3d.com/article/support-menu-mk3-s-_235548 | Introduction; Immediate info; diagnostic headings; https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Support"
+    }
+  ],
+  "source_manifest": [
+    {
+      "path": "/home/arthur/dev/smoothieware/smoothie-control/docs/research/panel-research/sources/fdm-prusa-mk4-lcd/lcd-menu-mk4-s-mk3-9-s_413171.html",
+      "sha256": "c6553ff339ea30f7d7ccf1008097588639edd68fe836d0bf602b79ecf3fa7490",
+      "extraction": "HTML readable text excluding scripts/styles/navigation/header/footer"
+    },
+    {
+      "path": "/home/arthur/dev/smoothieware/smoothie-control/docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/lcd-menu-original-prusa-i3_142322.html",
+      "sha256": "0b38863fd5f47aa537cab4f9883de51895854d2142faa60966d45ef94f567b0f",
+      "extraction": "HTML readable text excluding scripts/styles/navigation/header/footer"
+    },
+    {
+      "path": "/home/arthur/dev/smoothieware/smoothie-control/docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/support-menu-mk3-s-_235548.html",
+      "sha256": "705464ae4a3c6f0f094d639dddcf18660d3780cb84cc06fd174b6115a1e3f301",
+      "extraction": "HTML readable text excluding scripts/styles/navigation/header/footer"
+    },
+    {
+      "path": "/home/arthur/dev/smoothieware/smoothie-control/docs/research/panel-research/sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+      "sha256": "583029e681321af43f59d229c33a711a333cc5d686f342a9f8bb97a8e9db1544",
+      "extraction": "pdftotext -layout complete PDF"
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/MItem_menus.hpp",
+      "sha256": "84050d61899070e7acf205f719a032653d7862aa6c0793d0312b966150685e31",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/commit-v6.2.6.json",
+      "sha256": "0ccee2830bf59eeae31c8a98bfdd38a3df9d59e204e06b1ffea03a275a715074",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/filament.cpp",
+      "sha256": "9443fb2480b4b7d97bb6d78ab0f3080e88f8bddaf9e708a6ddd5f88bce1d77cf",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/filament.hpp",
+      "sha256": "6e2ba8c4f08b7a86340a82777d96843df469967540d5201f01eacae35fe0e8dc",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/provenance.json",
+      "sha256": "c65e766ae5cac6d12e0c072a0dc2c081a3be02bc58515128ddbace3b456bfba4",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/release-v6.2.6.json",
+      "sha256": "6aa2fe105984094e70e9928364300948d9a153a34426dfb8743abe7bf3b98822",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/screen_filament_detail.cpp",
+      "sha256": "f4ce86ff68091e95532f6438fca01e7cbdb90fcbbe0c2c0d85db23345fbc03f3",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/screen_filament_detail.hpp",
+      "sha256": "d63d967299a890df9701d30c7d62ce8f2925f80808c9c5f6d64b5386e3f45373",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/screen_filament_management.hpp",
+      "sha256": "14be51b1b1671ba8a01e86b8eff21ab547913a05fd2256af4e3f451f6d3cda15",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/screen_filaments_loaded.cpp",
+      "sha256": "1e2db42c20ea7cecfdea0459278cd3dc5b8b0666dc05b94b7753c49fc75e6039",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament/screen_menu_filament.hpp",
+      "sha256": "cbf75a7ae4f23733f0bb3b516111849eb2e76737a8d654dca49998dd6bac8f2d",
+      "extraction": "Retained official source; version-specific evidence only, never executed."
+    },
+    {
+      "path": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html",
+      "sha256": "069e127a8c5fd2eabb57364806dff09ba9529411214bb3d0be1741b2df4a8f48",
+      "extraction": "Public official experimental-menu article; no runtime proof."
+    }
+  ],
+  "independent_review": {
+    "review_scope": "Independent read-only adjudication of recovered 32-row Prusa MK4, MK3S and Ruida RDC6445G proposal against its retained primary-source packet and repository catalogue.",
+    "input": {
+      "proposal": "proposal.json",
+      "packet_path": "/home/arthur/dev/.astra-calls/2026-10-18-panel-taxonomy-primary-followup/packet.txt",
+      "packet_sha256": "9e7b78a823fb12d77c6afb1e8fea570fc079d8f8991d0b185fd1ed904e1c308d"
+    },
+    "source_files": [
+      {
+        "path": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/lcd-menu-mk4-s-mk3-9-s_413171.html",
+        "sha256": "c6553ff339ea30f7d7ccf1008097588639edd68fe836d0bf602b79ecf3fa7490"
+      },
+      {
+        "path": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/lcd-menu-original-prusa-i3_142322.html",
+        "sha256": "0b38863fd5f47aa537cab4f9883de51895854d2142faa60966d45ef94f567b0f"
+      },
+      {
+        "path": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/support-menu-mk3-s-_235548.html",
+        "sha256": "705464ae4a3c6f0f094d639dddcf18660d3780cb84cc06fd174b6115a1e3f301"
+      },
+      {
+        "path": "docs/research/panel-research/sources/laser-ruida-rdc6445g-panel/RDC6445G-S-Control-System-manual.pdf",
+        "sha256": "583029e681321af43f59d229c33a711a333cc5d686f342a9f8bb97a8e9db1544"
+      }
+    ],
+    "coverage": {
+      "rows": 32,
+      "unique_keys": 32,
+      "keys_present_in_source_catalog": 32,
+      "category_type_pairs_valid": true,
+      "resolved": 28,
+      "uncertain": 4,
+      "resolved_category_type_corrections": 12,
+      "uncertain_rows_with_proposed_pair_different_from_catalog": 1
+    },
+    "verdict": "Accept all 28 resolved assignments as defensible functional classifications, subject to their authored version, condition, and reconstructed-screen caveats. Retain four uncertain rows as unresolved holds; their proposed labels are hypotheses only and must not be counted as resolved classifications.",
+    "resolved_corrections": [
+      {
+        "key": "fdm-prusa-mk4-lcd|print-menu.tune",
+        "from": {
+          "category_id": "jobs",
+          "type_id": "job-control"
+        },
+        "to": {
+          "category_id": "process",
+          "type_id": "process-settings"
+        },
+        "recommendation": "accept",
+        "basis": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure during printing > Tune"
+      },
+      {
+        "key": "fdm-prusa-mk4-lcd|home.filament.manage-filaments",
+        "from": {
+          "category_id": "materials",
+          "type_id": "material-handling"
+        },
+        "to": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "recommendation": "accept",
+        "basis": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Filament > Manage Filaments > Loaded filament; Edit Filaments; Reorder Filaments; Enable Filaments"
+      },
+      {
+        "key": "fdm-prusa-mk3s-lcd-fw3-x|tune-fil-sensor",
+        "from": {
+          "category_id": "support",
+          "type_id": "diagnostics"
+        },
+        "to": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "recommendation": "accept",
+        "basis": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Tune > Fil. sensor > Fil. sensor [On/Off]"
+      },
+      {
+        "key": "fdm-prusa-mk3s-lcd-fw3-x|settings-filament-sensor",
+        "from": {
+          "category_id": "support",
+          "type_id": "diagnostics"
+        },
+        "to": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "recommendation": "accept",
+        "basis": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Settings > Filament sensor"
+      },
+      {
+        "key": "fdm-prusa-mk3s-lcd-fw3-x|hw-checks",
+        "from": {
+          "category_id": "support",
+          "type_id": "diagnostics"
+        },
+        "to": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "recommendation": "accept",
+        "basis": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Settings > HW setup > Checks"
+      },
+      {
+        "key": "fdm-prusa-mk3s-lcd-fw3-x|calibration",
+        "from": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "to": {
+          "category_id": "overview",
+          "type_id": "navigation"
+        },
+        "recommendation": "accept",
+        "basis": "https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Calibration"
+      },
+      {
+        "key": "fdm-prusa-mk4-lcd|home.control.calibrations-tests",
+        "from": {
+          "category_id": "support",
+          "type_id": "diagnostics"
+        },
+        "to": {
+          "category_id": "overview",
+          "type_id": "navigation"
+        },
+        "recommendation": "accept",
+        "basis": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Control > Calibrations & tests > numbered entries 1-8"
+      },
+      {
+        "key": "laser-ruida-rdc6445g-panel|user-sweep",
+        "from": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "to": {
+          "category_id": "process",
+          "type_id": "process-settings"
+        },
+        "recommendation": "accept",
+        "basis": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-44 / printed 36-37, Fig. 8.5.1-3; 9.2(2) Scanning parameters, PDF 68-69 / printed 61-62"
+      },
+      {
+        "key": "laser-ruida-rdc6445g-panel|user-feeding",
+        "from": {
+          "category_id": "process",
+          "type_id": "process-settings"
+        },
+        "to": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "recommendation": "accept",
+        "basis": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-44 / printed 36-37, Fig. 8.5.1-4; 9.2(3) Feeding parameters, PDF 69 / printed 62"
+      },
+      {
+        "key": "laser-ruida-rdc6445g-panel|user-goscale",
+        "from": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "to": {
+          "category_id": "process",
+          "type_id": "process-settings"
+        },
+        "recommendation": "accept",
+        "basis": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-45 / printed 36-38, Fig. 8.5.1-5; 9.2 Go scale parameters (second item 4), PDF 69-70 / printed 62-63"
+      },
+      {
+        "key": "laser-ruida-rdc6445g-panel|controller",
+        "from": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "to": {
+          "category_id": "overview",
+          "type_id": "navigation"
+        },
+        "recommendation": "accept",
+        "basis": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.6 and Fig. 8.6, PDF 49 / printed 42; 8.6.1-8.6.5, PDF 49-52 / printed 42-45"
+      },
+      {
+        "key": "laser-ruida-rdc6445g-panel|prompt-reset",
+        "from": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "to": {
+          "category_id": "overview",
+          "type_id": "status"
+        },
+        "recommendation": "accept",
+        "basis": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.10 Prompt and alarm information > Prompt, Fig. 8.10-1, PDF 62 / printed 55; distinguish 8.7.1, PDF 53 / printed 46"
+      }
+    ],
+    "uncertain_rows": [
+      {
+        "key": "fdm-prusa-mk4-lcd|home.filament.manage-filaments.loaded-filament",
+        "catalog_pair": {
+          "category_id": "materials",
+          "type_id": "material-handling"
+        },
+        "proposed_pair": {
+          "category_id": "materials",
+          "type_id": "material-handling"
+        },
+        "recommendation": "hold-unresolved",
+        "reason": "Holding value only: Name, Visible, temperature and material attributes do not establish whether this record edits, displays or opens them; no physical loading is documented. Retained 2026-10-13 article has no firmware version. Do not import sibling Edit Filaments behavior or merge the separate MMU-only branch. Native screen identity and control semantics remain unresolved.",
+        "primary_locator": "https://help.prusa3d.com/article/lcd-menu-mk4-s-mk3-9-s_413171 | Menu structure when idle > Filament > Manage Filaments > Loaded filament"
+      },
+      {
+        "key": "laser-ruida-rdc6445g-panel|user-workspeed",
+        "catalog_pair": {
+          "category_id": "process",
+          "type_id": "process-settings"
+        },
+        "proposed_pair": {
+          "category_id": "process",
+          "type_id": "process-settings"
+        },
+        "recommendation": "hold-unresolved",
+        "reason": "Holding value only: generic user-parameter editing is established, but Working speed fields are absent from extracted figure text and not tied to an explanatory group. Do not substitute the separate Speed-key dialog or manufacturer key parameters. V1.6 mapping is inferred; firmware/job-state applicability, exact figure fields and native screen identity remain unverified.",
+        "primary_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-45 / printed 36-38, Fig. 8.5.1-9; distinct Speed dialog in 8.2, PDF 40-41 / printed 33-34"
+      },
+      {
+        "key": "laser-ruida-rdc6445g-panel|user-rotating",
+        "catalog_pair": {
+          "category_id": "configuration",
+          "type_id": "firmware"
+        },
+        "proposed_pair": {
+          "category_id": "configuration",
+          "type_id": "machine-settings"
+        },
+        "recommendation": "hold-unresolved",
+        "reason": "Holding value only: generic user-parameter editing and the retained Rotating label do not supply rotary fields or control semantics. No enable, diameter, steps-per-revolution or axis-substitution control may be invented. V1.6 mapping is inferred; firmware/hardware applicability, exact Fig. 8.5.1-10 contents and native screen identity remain unverified.",
+        "primary_locator": "https://rdacs.oss-cn-shenzhen.aliyuncs.com/manual/20260824/e5827003-76c9-46ae-91a0-4e34970b5461.pdf | 8.5.1, PDF 43-45 / printed 36-38, Fig. 8.5.1-10; no rotary field explanation in supplied 9.2"
+      },
+      {
+        "key": "fdm-prusa-mk3s-lcd-fw3-x|support",
+        "catalog_pair": {
+          "category_id": "support",
+          "type_id": "help"
+        },
+        "proposed_pair": {
+          "category_id": "support",
+          "type_id": "help"
+        },
+        "recommendation": "hold-unresolved",
+        "reason": "Holding value only: immediate identity/status, links and diagnostic destinations leave the mixed parent's primary function unresolved. Retained full-length export is 3.10.0-4481; the hierarchy describes the menu introduced in 3.13.0. Preserve Einsy/MiniRambo, MMU and network conditions. One simultaneously visible screen and transfer of child readings to this parent are unverified.",
+        "primary_locator": "https://help.prusa3d.com/article/support-menu-mk3-s-_235548 | Introduction; Immediate info; diagnostic headings; https://help.prusa3d.com/article/lcd-menu-original-prusa-i3_142322 | Hierarchy of the LCD-menu > Support"
+      }
+    ],
+    "source_assessment": [
+      {
+        "area": "MK4",
+        "locators": [
+          "Prusa LCD menu (MK4/S, MK3.9/S), Menu structure when idle; Menu structure during printing"
+        ],
+        "finding": "The classifications track listed actions and options: Tune is mixed process control; Manage Filaments is definition/configuration; calibration and test parents are selection hubs. Preserve the article’s lack of firmware version, MMU gates, idle/printing conditions, and the fact the article does not prove each reconstructed row is a separate native screen."
+      },
+      {
+        "area": "MK3S",
+        "locators": [
+          "Prusa LCD menu (Original Prusa i3), Hierarchy of the LCD-menu (introduced with firmware 3.13.0)",
+          "Prusa Support menu (MK3/S/+), Introduction and Immediate info"
+        ],
+        "finding": "Tune is process adjustment; filament sensor, checks, hardware setup, experimental controls are configuration; Calibration is a procedure selector. Do not generalize the hierarchy to every 3.x build; retain specific hardware/firmware conditions. The Support parent mixes identifiers, links, diagnostics and readings; retained full-length export is firmware 3.10.0-4481 while hierarchy claims 3.13 introduction, so holding its parent function is justified."
+      },
+      {
+        "area": "Ruida",
+        "locators": [
+          "RDC6445G/S Control System manual, §8.5.1, PDF pp.43-45 / printed pp.36-38, Figs.8.5.1-3 through 8.5.1-11",
+          "§9.2(2)-(5), PDF pp.68-71 / printed pp.61-64",
+          "§8.2, PDF pp.40-41 / printed pp.33-34",
+          "§8.6, PDF p.49 / printed p.42",
+          "§8.7.3, PDF pp.54-55 / printed pp.47-48",
+          "§8.10, PDF p.62 / printed p.55"
+        ],
+        "finding": "Accept Sweep and Go scale as process settings, Feeding and Return as controller configuration, Focusing as process setup, Controller as a navigation gateway, Manual setting as movement-mode configuration, and Reset popup as a transient status. Section 9.2 corroborates only some field groups; it does not prove each pictured field belongs to that exact tab. The manual is V1.6 and does not establish firmware applicability or native screen identity; preserve those limits."
+      }
+    ],
+    "limitations": [
+      "This review checks classifications and evidence boundaries, not screenshot/native-screen identity or runtime behavior.",
+      "The 32-row proposal is complete for the consultation roster; it is not a new audit of non-target screens.",
+      "Proposal names one uncertain Ruida rotary classification as configuration/machine-settings, but the supplied evidence only supports a “Rotating” label without fields or semantics; do not integrate that pair as resolved."
+    ]
+  },
+  "response_sha256": "67140cc8c4eef58ec452d425d393f7dbea14a39ca196e6e93ffa7b4c75fbdbf8",
+  "integration": {
+    "resolved": 28,
+    "changed_types": 12,
+    "retained_uncertain": 4,
+    "task_assumptions_changed": false,
+    "verification": "Classification-only ten-stage qualification passed120 Python tests,12 Bun tests/42 assertions, model/atlas verifiers and audit freshness; configurations and canonical/source timelines preserved."
+  },
+  "task_participation_review": {
+    "scope": "Task-participation review only for the exact recovered 32-key Prusa/Ruida roster; analytical links are not observed usage.",
+    "source_files": {
+      "tasks": "docs/panel-task-research/tasks.json (155 canonical tasks)",
+      "states": "docs/panel-task-research/hypothetical-state-assumptions.json",
+      "functional_review": "response.txt sections C and D",
+      "primary_sources": "Exact local files and locators in review entries; source review does not establish physical-screen boundaries."
+    },
+    "coverage": {
+      "proposal_keys": 32,
+      "matched_current_state_records": 32,
+      "missing_task_ids": 0,
+      "rows_recommended_for_task_link_replacement": 19,
+      "rows_recommended_for_unresolved_task_hold": 13
+    },
+    "integration_rules": [
+      "Only direct task matches are in task_ids. conditional_task_ids are leads, not approved task rows.",
+      "Gateway rows refer to tasks reachable through the menu; leaf-task execution stays on the child state.",
+      "Keep existing alias, ownership, component and weight relationships. The two Input Shaper caller records share one alias state and must not be counted as independent.",
+      "For a held unresolved task association use entity_status unresolved, an empty task_ids list, and exclude it from eligible scored configurations so its result remains null, not zero. Keep an enum role only if schema requires it; do not treat the role as evidence.",
+      "Do not infer usage rates, mandatory visits, duration, task prevalence or workload from these links."
+    ],
+    "recommendations": [
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.control",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.control",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "select-file",
+            "job-review"
+          ],
+          "role": "read",
+          "component_id": "fdm-prusa-mk4-lcd:navigation",
+          "relationship": "distinct state",
+          "attention_role_weight": 2,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "home",
+            "jog",
+            "fdm-preheat"
+          ],
+          "role": "read",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Replace select-file/job-review: the Control gateway exposes Move axis, Temperature and Auto home. These IDs represent access to documented child actions; their completion belongs to the operation, not the menu-selection act. No file selection or job-review is listed.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Control > Move axis; Temperature; Auto home.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "print-menu",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:print-menu",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "start",
+            "monitor-progress",
+            "pause",
+            "resume",
+            "cancel"
+          ],
+          "role": "glance",
+          "component_id": "fdm-prusa-mk4-lcd:job-control",
+          "relationship": "distinct state",
+          "attention_role_weight": 1,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "print running"
+        },
+        "recommendation": {
+          "task_ids": [
+            "pause",
+            "cancel"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Pause and Stop support task participation. Remove start, monitor-progress and resume: none is established on this aggregate. cancel is a canonical outcome-level approximation for Stop; do not infer start/resume.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Menu structure during printing > Pause; Stop; Tune; Info; Message History.",
+          "source_conditions": "Print running; article explicitly limits this aggregate to the printing context."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "print-menu.tune",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:print-menu.tune",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "start",
+            "monitor-progress",
+            "pause",
+            "resume",
+            "cancel"
+          ],
+          "role": "glance",
+          "component_id": "fdm-prusa-mk4-lcd:job-control",
+          "relationship": "distinct state",
+          "attention_role_weight": 1,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "override-feed",
+            "override-temperature"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [
+            "material-change-midjob",
+            "exclude-object"
+          ],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Replace inherited whole-job control bundle with feed/speed/flow and temperature/fan adjustment. The page also exposes Change filament and object cancellation; attach those only as secondary conditional paths below. Do not treat object cancellation as whole-job cancel.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Menu structure during printing > Tune > Print Speed, nozzle/bed temperature, fan speed, flow; Change filament; Cancel object.",
+          "source_conditions": "Print running."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.filament",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.filament",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "fdm-load",
+            "fdm-unload"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk4-lcd:material-handling",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "fdm-load",
+            "fdm-unload"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Direct load/unload/change entries support these tasks. This does not make every MMU-only child unconditional or establish mandatory visits.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Menu structure when idle > Filament > Load filament; Unload filament; Change filament; MMU-specific entries carry their listed gates.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.filament.manage-filaments",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.filament.manage-filaments",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "fdm-load",
+            "fdm-unload"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk4-lcd:material-handling",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "tool-library"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Replace physical load/unload links with library maintenance: Edit Filaments, Reorder Filaments and Enable Filaments. Do not imply specific profile fields or persistence from this parent.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Menu structure when idle > Filament > Manage Filaments > Edit Filaments; Reorder Filaments; Enable Filaments.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.filament.manage-filaments.loaded-filament",
+        "source_classification_verdict": "uncertain",
+        "state_id": "fdm-prusa-mk4-lcd:home.filament.manage-filaments.loaded-filament",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "fdm-load",
+            "fdm-unload"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk4-lcd:material-handling",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "read",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved: attributes are listed, but edit/display/open semantics are unknown. Empty task IDs here mean unknown association and must yield unresolved/null, never an explicit zero. Keep existing edit role only as structural metadata if the schema requires an enum.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Menu structure when idle > Filament > Manage Filaments > Loaded filament; exact control behavior unspecified.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.settings.input-shaper",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.settings.input-shaper",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "fdm-dynamics",
+            "calibrate-motion",
+            "fdm-extrusion"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk4-lcd:thermal-motion-calibration",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "fdm-dynamics"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [
+            "calibrate-motion"
+          ],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Input-shaper filter/frequency tuning and calibration access fit print-dynamics calibration. Remove fdm-extrusion. calibrate-motion is only a conditional broader proxy; its current definition is positioning scale/squareness/compensation and does not directly name input shaping.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Menu structure when idle > Settings > Input shaper > Calibration; X/Y filter and frequency; Restore defaults.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "print-menu.tune.input-shaper",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.settings.input-shaper",
+        "current": {
+          "entity_status": "alias",
+          "task_ids": [
+            "fdm-dynamics",
+            "calibrate-motion",
+            "fdm-extrusion"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk4-lcd:thermal-motion-calibration",
+          "relationship": "same settings view through alternate caller",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "fdm-dynamics"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [
+            "calibrate-motion"
+          ],
+          "recommendation": "preserve-alias-with-task-correction",
+          "model_status": "assumed_state",
+          "rationale": "Same task boundary as the idle Input Shaper view. Preserve alias status, same-settings-view relationship, caller_state_ids, component and weight; this is not a second independent task occurrence.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Menu structure during printing > Tune > Input Shaper, same filter/frequency/calibration subtree.",
+          "source_conditions": "Printing-menu presence does not establish calibration enabled or immediate application."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "tune",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk3s-lcd-fw3-x:tune",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "material-profile"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk3s-lcd-fw3-x:process-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Present only during the printing process"
+        },
+        "recommendation": {
+          "task_ids": [
+            "override-feed",
+            "override-temperature"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [
+            "material-change-midjob"
+          ],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Replace material-profile with live process adjustments. Speed/flow map to override-feed; nozzle/bed/fan adjustments map to override-temperature. Filament change is a secondary in-menu operation and may be linked conditionally.",
+          "source_locator": "P3: LCD menu (Original Prusa i3), Hierarchy of the LCD-menu; menu introduced in firmware 3.13.0, relevant MK3S/MK3S+. Tune (during printing only): Speed, Nozzle, Bed, Fan speed, Flow.",
+          "source_conditions": "During printing only; brightness additionally requires Q3/2019+ Einsy 1.1a."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "tune-fil-sensor",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk3s-lcd-fw3-x:tune-fil-sensor",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "sensor-fault",
+            "motion-fault",
+            "logs"
+          ],
+          "role": "read",
+          "component_id": "fdm-prusa-mk3s-lcd-fw3-x:diagnostics",
+          "relationship": "distinct state",
+          "attention_role_weight": 2,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "During printing"
+        },
+        "recommendation": {
+          "task_ids": [
+            "sensors"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "The On/Off control configures filament-sensor enablement. Remove diagnostic read, motion-fault and logs links; no reading, test or log appears on this row.",
+          "source_locator": "P3: LCD menu (Original Prusa i3), Hierarchy of the LCD-menu; menu introduced in firmware 3.13.0, relevant MK3S/MK3S+. Tune > Fil. sensor > Fil. sensor On/Off.",
+          "source_conditions": "During printing only; menu introduced in firmware 3.13.0."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "settings-filament-sensor",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk3s-lcd-fw3-x:settings-filament-sensor",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "sensor-fault",
+            "motion-fault",
+            "logs"
+          ],
+          "role": "read",
+          "component_id": "fdm-prusa-mk3s-lcd-fw3-x:diagnostics",
+          "relationship": "distinct state",
+          "attention_role_weight": 2,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "sensors"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Sensor enablement, runout/autoload and response policy fit sensor configuration. Remove motion-fault and logs.",
+          "source_locator": "P3: LCD menu (Original Prusa i3), Hierarchy of the LCD-menu; menu introduced in firmware 3.13.0, relevant MK3S/MK3S+. Settings > Filament sensor > Fil. sensor; F. runout; F. autoload; FS action Continue/Pause.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "settings-hw-setup",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk3s-lcd-fw3-x:settings-hw-setup",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk3s-lcd-fw3-x:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "toolhead-profile"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Nozzle diameter and hardware setup support installed-head configuration. Remove generic machine-limits and unsupported sensor work; do not charge child procedure execution to the parent.",
+          "source_locator": "P3: LCD menu (Original Prusa i3), Hierarchy of the LCD-menu; menu introduced in firmware 3.13.0, relevant MK3S/MK3S+. Settings > HW setup > Steel sheets; Nozzle diameter; Nozzle change; Checks; Experimental.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "hw-checks",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk3s-lcd-fw3-x:hw-checks",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "sensor-fault",
+            "motion-fault",
+            "logs"
+          ],
+          "role": "read",
+          "component_id": "fdm-prusa-mk3s-lcd-fw3-x:diagnostics",
+          "relationship": "distinct state",
+          "attention_role_weight": 2,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "read",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved for task scoring: warn/strict/none checking policies are configuration, but no current canonical task describes configuring those policies. They are not diagnostic tests, sensor inspection or log reading. Do not turn missing task coverage into zero.",
+          "source_locator": "P3: LCD menu (Original Prusa i3), Hierarchy of the LCD-menu; menu introduced in firmware 3.13.0, relevant MK3S/MK3S+. Settings > HW setup > Checks > Nozzle/Model/Firmware warn, strict or none.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "hw-experimental",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk3s-lcd-fw3-x:hw-experimental",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk3s-lcd-fw3-x:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Hidden until unlocked"
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "edit",
+          "conditional_task_ids": [
+            "sensors"
+          ],
+          "recommendation": "hold-unresolved-with-limited-candidate",
+          "model_status": "unresolved",
+          "rationale": "No supported task for the aggregate experimental options. ALTFAN detection is a conditional sensors candidate only; E-cool and Fake serial number semantics are insufficiently described. Remove machine-limits/toolhead-profile and hold task association unresolved unless the component is split by option.",
+          "source_locator": "P3: LCD menu (Original Prusa i3), Hierarchy of the LCD-menu; menu introduced in firmware 3.13.0, relevant MK3S/MK3S+. Settings > HW setup > Experimental; hidden by 2-3 s selector hold; ALTFAN detection, E-cool mode, Fake serial number.",
+          "source_conditions": "Hidden until unlocked within HW setup."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "calibration",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk3s-lcd-fw3-x:calibration",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk3s-lcd-fw3-x:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "home",
+            "fdm-level",
+            "calibrate-motion"
+          ],
+          "role": "read",
+          "conditional_task_ids": [
+            "initial-selftest"
+          ],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Treat this as a gateway to named child tasks, not execution of all procedures at once. Home, Z/mesh work and XYZ calibration have existing task definitions. initial-selftest is conditional only for initial commissioning; omit generic diagnostics/logs links and preserve per-child prerequisites.",
+          "source_locator": "P3: LCD menu (Original Prusa i3), Hierarchy of the LCD-menu; menu introduced in firmware 3.13.0, relevant MK3S/MK3S+. Calibration > Auto home; Calibrate XYZ/Z; Mesh Bed Leveling; Selftest; other calibration destinations.",
+          "source_conditions": "Task IDs represent paths to individual listed children; no claim that every child is required on each visit."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.control.loading-test-only-available-when-mmu-is-",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.control.loading-test-only-available-when-mmu-is-",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "sensor-fault",
+            "motion-fault",
+            "logs"
+          ],
+          "role": "read",
+          "component_id": "fdm-prusa-mk4-lcd:diagnostics",
+          "relationship": "distinct state",
+          "attention_role_weight": 2,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "read",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved: this is a per-filament loading-test selector. sensor-fault/motion-fault/logs do not describe running this test; run-service-diagnostic-test is explicitly limited to documented Mutoh service tests, and fdm-mmu is channel assignment/preload rather than validation.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Control > Loading Test (MMU installed) > Test Filament 1-5.",
+          "source_conditions": "MMU installation required; idle Control branch."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.control.calibrations-tests",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.control.calibrations-tests",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "sensor-fault",
+            "motion-fault",
+            "logs"
+          ],
+          "role": "read",
+          "component_id": "fdm-prusa-mk4-lcd:diagnostics",
+          "relationship": "distinct state",
+          "attention_role_weight": 2,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "sensors"
+          ],
+          "role": "read",
+          "conditional_task_ids": [
+            "initial-selftest"
+          ],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Keep this as a procedure-selection gateway only. Map Auto home, Z alignment/leveling and XYZ calibration to their existing child task definitions. Do not attach generic fault/log tasks to the menu or claim it executes every test.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Control > Calibrations & tests > eight numbered entries including fan/axis/loadcell/heater tests, Z alignment and sensor calibration.",
+          "source_conditions": "Individual child hardware prerequisites remain conditional.",
+          "parent_adaptation": "Parent correction of reviewer overreach: the documented eight-entry hub includes filament-sensor calibration, supporting access to sensor configuration/checking. Auto home and XYZ calibration are not listed here; no homing or complete positioning/first-layer procedure is inferred."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.settings.hardware",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.settings.hardware",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk4-lcd:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "toolhead-profile"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Printer Type/Printhead/G-code-check settings support hardware/profile configuration. Remove machine-limits and broad sensors links.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Settings > Hardware > Printer Type; Printhead; G-code checks.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.settings.hardware.printhead",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.settings.hardware.printhead",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "fdm-prusa-mk4-lcd:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "toolhead-profile"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [
+            "sensors"
+          ],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Nozzle and Nextruder characteristics support installed printhead configuration. Sensor calibration is separate child work, not execution by this parent.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Settings > Hardware > Printhead > nozzle/Nextruder characteristics; Calibrate Filament sensor.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.info.sensor-info",
+        "source_classification_verdict": "resolved",
+        "state_id": "fdm-prusa-mk4-lcd:home.info.sensor-info",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "sensor-fault",
+            "motion-fault",
+            "logs"
+          ],
+          "role": "read",
+          "component_id": "fdm-prusa-mk4-lcd:diagnostics",
+          "relationship": "distinct state",
+          "attention_role_weight": 2,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "sensor-fault"
+          ],
+          "role": "read",
+          "conditional_task_ids": [
+            "motion-fault"
+          ],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Measured sensor values support sensor-fault inspection. motion-fault is conditional only when a listed measurement is relevant to the diagnosed motion issue. Remove logs.",
+          "source_locator": "P4: LCD menu (MK4/S, MK3.9/S), Menu structure when idle / during printing; firmware version unstated; catalogue snapshot 2026-10-13. Info > Sensor Info > loadcell/sensor readings, temperatures, fan values, voltage/current.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-sweep",
+        "source_classification_verdict": "resolved",
+        "state_id": "laser-ruida-rdc6445g-panel:user-sweep",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Reached by Up/Down on the category column of the user-parameter screen"
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold task mapping unresolved: scanner speeds, accelerations, line-feed and mode are specific laser-process settings, but no existing task names scanning-parameter setup. laser-layer is per-layer speed/power/pass assignment, not established as this global user table; do not substitute machine limits, toolhead profile or sensors.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.5.1 Fig.8.5.1-3 PDF p.44/printed p.37; §9.2(2) Scanning parameters PDF pp.68-69/printed pp.61-62.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-feeding",
+        "source_classification_verdict": "resolved",
+        "state_id": "laser-ruida-rdc6445g-panel:user-feeding",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "material-profile",
+            "laser-focus",
+            "laser-layer"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:process-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Reached by Up/Down on the category column of the user-parameter screen"
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold task mapping unresolved. Delay/progressive U-axis feeder settings configure a feeder sequence, but canonical pnp-feeders is loading/assigning placement feeders, while fdm-mmu is printer channels; neither represents this automatic feeder behavior. No physical feeding event is established.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.5.1 Fig.8.5.1-4 PDF p.44/printed p.37; §9.2(3) Feeding parameters PDF p.69/printed p.62.",
+          "source_conditions": "Requires relevant automatic-feeding hardware/mode; retain existing category-column navigation condition."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-goscale",
+        "source_classification_verdict": "resolved",
+        "state_id": "laser-ruida-rdc6445g-panel:user-goscale",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Reached by Up/Down on the category column of the user-parameter screen"
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved. Border mode/frame extension configure output geometry, but laser-frame is the task of executing a job-boundary trace; the source does not show that operation on this settings page. Existing machine-limits/toolhead/sensors links are unsupported.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.5.1 Fig.8.5.1-5 PDF p.45/printed p.38; §9.2 Go scale parameters PDF pp.69-70/printed pp.62-63.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-return",
+        "source_classification_verdict": "resolved",
+        "state_id": "laser-ruida-rdc6445g-panel:user-return",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Reached by Up/Down on the category column of the user-parameter screen"
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved for current task taxonomy. Post-job Return/Back Position configuration is not the same task as parking/shutting down now; no existing canonical task cleanly captures editing an automatic return default.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.5.1 Fig.8.5.1-7 PDF p.45/printed p.38; contextual §9.2(5) Back Position PDF p.70/printed p.63.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-focusing",
+        "source_classification_verdict": "resolved",
+        "state_id": "laser-ruida-rdc6445g-panel:user-focusing",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "material-profile",
+            "laser-focus",
+            "laser-layer"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:process-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Reached by Up/Down on the category column of the user-parameter screen"
+        },
+        "recommendation": {
+          "task_ids": [
+            "laser-focus"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Focus geometry and material thickness map directly to setting focus for current material. Preserve autofocus/contact-mode constraints. Do not add layer or material-profile work solely from thickness.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.5.1 Fig.8.5.1-8 PDF p.45/printed p.38; §9.2(5) Focus Setting PDF pp.70-71/printed pp.63-64.",
+          "source_conditions": "Focus Setting requires autofocus; material-thickness control inactive for the described contact modes."
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-workspeed",
+        "source_classification_verdict": "uncertain",
+        "state_id": "laser-ruida-rdc6445g-panel:user-workspeed",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "material-profile",
+            "laser-focus",
+            "laser-layer"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:process-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Reached by Up/Down on the category column of the user-parameter screen"
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved. Generic user-parameter editing is known, but no speed fields or mapping to the layer-speed task are established for this category. Do not import §8.2 Speed-key values.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.5.1 Fig.8.5.1-9 PDF p.45/printed p.38; separate Speed-key dialog §8.2 PDF pp.40-41/printed pp.33-34.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-rotating",
+        "source_classification_verdict": "uncertain",
+        "state_id": "laser-ruida-rdc6445g-panel:user-rotating",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Reached by Up/Down on the category column of the user-parameter screen"
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved. No canonical rotary task is supported until the controls are known; do not infer rotary registration, machine limits or toolhead configuration from the tab label.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.5.1 Fig.8.5.1-10 PDF p.45/printed p.38; supplied §9.2 lacks rotary control explanation.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-other",
+        "source_classification_verdict": "resolved",
+        "state_id": "laser-ruida-rdc6445g-panel:user-other",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Reached by Up/Down on the category column of the user-parameter screen"
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved for task mapping. The generic editor behavior is established, but the figure’s parameter inventory is not. Do not assign all tasks in the similarly named §9.2 explanatory group or keep generic limits/head/sensor links.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.5.1 Fig.8.5.1-11 PDF p.45/printed p.38; §9.2(5) broad Other user parameters explanation PDF pp.70-71/printed pp.63-64.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "controller",
+        "source_classification_verdict": "resolved",
+        "state_id": "laser-ruida-rdc6445g-panel:controller",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "language",
+            "display-input",
+            "network-address"
+          ],
+          "role": "read",
+          "conditional_task_ids": [
+            "connect-network"
+          ],
+          "recommendation": "gateway-child-paths",
+          "model_status": "assumed_state",
+          "rationale": "Navigation gateway to child configuration/information screens. Keep role read and treat task links as routes to Language, Screen origin and IP Setting children; parent itself performs no edits. Wireless panel may require a distinct connection task only if its child function is clarified.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.6/Fig.8.6 PDF p.49/printed p.42; §8.6.1-8.6.5 PDF pp.49-52/printed pp.42-45.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "manual-setting",
+        "source_classification_verdict": "resolved",
+        "state_id": "laser-ruida-rdc6445g-panel:manual-setting",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": ""
+        },
+        "recommendation": {
+          "task_ids": [
+            "jog-step"
+          ],
+          "role": "edit",
+          "conditional_task_ids": [],
+          "recommendation": "replace",
+          "model_status": "assumed_state",
+          "rationale": "Continue/Manual and movement increment settings configure later manual-key movement. This supports choosing jog increment/rate, not the separate jog task of moving an axis.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.7.3/Fig.8.7.3 PDF pp.54-55/printed pp.47-48.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "prompt-reset",
+        "source_classification_verdict": "resolved",
+        "state_id": "laser-ruida-rdc6445g-panel:prompt-reset",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "machine-limits",
+            "toolhead-profile",
+            "sensors"
+          ],
+          "role": "edit",
+          "component_id": "laser-ruida-rdc6445g-panel:machine-settings",
+          "relationship": "distinct state",
+          "attention_role_weight": 4,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Pop-up; trigger not specified (S2 §8.10 lists reset as an example of a pop-up prompt)"
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "read",
+          "conditional_task_ids": [],
+          "recommendation": "hold-unresolved",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved for task scoring. A transient reset status message is neither an alarm, configuration edit, homing event nor confirmed user action; trigger and prompt controls are unknown.",
+          "source_locator": "R: RuiDa RDC6445G/S Control System manual V1.6 association inferred; firmware applicability and native screen identity unconfirmed. §8.10 Prompt and alarm information, Fig.8.10-1 PDF p.62/printed p.55; distinguish §8.7.1 axis reset.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "support",
+        "source_classification_verdict": "uncertain",
+        "state_id": "fdm-prusa-mk3s-lcd-fw3-x:support",
+        "current": {
+          "entity_status": "assumed_state",
+          "task_ids": [
+            "read-alarm",
+            "service-escalate",
+            "prove-safety"
+          ],
+          "role": "read",
+          "component_id": "fdm-prusa-mk3s-lcd-fw3-x:help",
+          "relationship": "distinct state",
+          "attention_role_weight": 2,
+          "allocation_scope": "task component before views; no screenshot-count multiplier",
+          "source_conditions": "Entries for Einsy Rambo (MK3/S/+) only partly present on MiniRambo (MK2/MK2.5/S). Screenshot shows firmware 3.10.0-4481 (May 6 2021), not 3.13+."
+        },
+        "recommendation": {
+          "task_ids": [],
+          "role": "read",
+          "conditional_task_ids": [
+            "logs"
+          ],
+          "recommendation": "hold-unresolved-with-limited-candidate",
+          "model_status": "unresolved",
+          "rationale": "Hold unresolved pending aggregate boundary/version reconciliation. Remove read-alarm, service-escalate and prove-safety: those outcomes are not documented on this parent. logs is only a conditional child path if this record is proven to include the Dump memory entry; do not attach child sensor readings to the parent.",
+          "source_locator": "P3S: Support menu (MK3/S/+), Introduction and Immediate info; retained image export identifies firmware 3.10.0-4481 (2021-05-06); hierarchy evidence is P3 (3.13.0). Introduction/Immediate info; P3 Support list including Dump memory; retained 3.10 export versus 3.13 hierarchy.",
+          "source_conditions": null
+        },
+        "preserve": [
+          "component_id",
+          "relationship",
+          "attention_owner_id",
+          "attention_role_weight",
+          "allocation_scope",
+          "caller_state_ids",
+          "source_conditions unless a source-backed correction is stated above"
+        ],
+        "numeric_model_change": "none; this review recommends semantic participation links only; no frequencies, durations, source workload values, counts or scores."
+      }
+    ]
+  },
+  "task_participation_integration": {
+    "status": "qualified",
+    "held_state_ids": [
+      "fdm-prusa-mk4-lcd:home.filament.manage-filaments.loaded-filament",
+      "fdm-prusa-mk3s-lcd-fw3-x:hw-checks",
+      "fdm-prusa-mk3s-lcd-fw3-x:hw-experimental",
+      "fdm-prusa-mk4-lcd:home.control.loading-test-only-available-when-mmu-is-",
+      "laser-ruida-rdc6445g-panel:user-sweep",
+      "laser-ruida-rdc6445g-panel:user-feeding",
+      "laser-ruida-rdc6445g-panel:user-goscale",
+      "laser-ruida-rdc6445g-panel:user-return",
+      "laser-ruida-rdc6445g-panel:user-workspeed",
+      "laser-ruida-rdc6445g-panel:user-rotating",
+      "laser-ruida-rdc6445g-panel:user-other",
+      "laser-ruida-rdc6445g-panel:prompt-reset",
+      "fdm-prusa-mk3s-lcd-fw3-x:support"
+    ],
+    "source_workload_parameters_changed": false,
+    "parent_adaptations": [
+      "MK4 Calibrations & tests maps only to documented sensor-calibration access; unsupported reviewer Auto home/XYZ suggestions rejected."
+    ],
+    "verification": "Ten-stage qualification passed121 Python tests,12 Bun tests/42 assertions, hypothetical/atlas verifiers and audit freshness. Canonical/source timelines and source model are unchanged.15 total registry holds remain unresolved/null; empirical and rendered acceptance unverified."
+  },
+  "figure_evidence_followup": {
+    "date": "2026-10-18",
+    "reviews": [
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-workspeed",
+        "category_id": "process",
+        "type_id": "process-settings",
+        "verdict": "resolved",
+        "reason": "Visible Z work speed and U work speed fields in mm/s, with Read/Write and the common editing instructions, establish a work-rate parameter editor; executed motion is not established. The Write label is legible despite its clipped control edge. Applies conditionally to the documented User parameters > Working speed view. V1.6 edition association is inferred; firmware/hardware applicability is unconfirmed; native screen identity remains legacy-unverified. Figure values are illustrative, not validated or observed operating values.",
+        "source_locator": "S2 RDC6445G/S manual, sec.8.5.1, PDF p.45 / printed p.38, Fig.8.5.1-9; common editing instructions PDF pp.43-44 / printed pp.36-37; attached crop e3d37c7dc18f129a3700357f4a3f7ac7d922ce98c06fd802cd3cb55f1f44faf8.png"
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-rotating",
+        "category_id": "configuration",
+        "type_id": "machine-settings",
+        "verdict": "resolved",
+        "reason": "Visible Enable roating, Circle pulse with no displayed unit, and Diameter in mm, with Read/Write, establish rotary-related parameter setup; steps/revolution, axis substitution and an executed rotation or calibration are not established. Applies conditionally to the documented User parameters > Rotating view. V1.6 edition association is inferred; firmware/hardware applicability is unconfirmed; native screen identity remains legacy-unverified. Figure values are illustrative, not validated or observed operating values.",
+        "source_locator": "S2 RDC6445G/S manual, sec.8.5.1, PDF p.45 / printed p.38, Fig.8.5.1-10; common editing instructions PDF pp.43-44 / printed pp.36-37; attached crop d3e7f53ed50f30582bc6717f8caac609c93041613b6e0bd12d9bf60e5047e840.png"
+      },
+      {
+        "interface_id": "laser-ruida-rdc6445g-panel",
+        "screen_id": "user-other",
+        "category_id": "configuration",
+        "type_id": "machine-settings",
+        "verdict": "resolved",
+        "reason": "Visible Array processing plus Backlash X and Backlash Y (both in mm), with Read/Write, establish a mixed controller/axis parameter editor. The S-dir Array option mapping and executed backlash measurement, calibration or physical compensation are not established. Applies conditionally to the documented User parameters > Other view. V1.6 edition association is inferred; firmware/hardware applicability is unconfirmed; native screen identity remains legacy-unverified. Figure values are illustrative, not validated or observed operating values.",
+        "source_locator": "S2 RDC6445G/S manual, sec.8.5.1, PDF p.45 / printed p.38, Fig.8.5.1-11; common editing instructions PDF pp.43-44 / printed pp.36-37; sec.9.2(5) Array Mode PDF p.70 / printed p.63 and Backlash X/Y PDF p.71 / printed p.64; attached crop d4d2284f2e715ee67b1f69951142db48f865b0e3eb3f51067f11c334e9e7a1ec.png"
+      }
+    ],
+    "response_sha256": "e026e73953ea628f8ede08510a84e18f72a446cfaecbe97d4b68a7db832a7fe9",
+    "independent_review": "Original three crops inspected independently; all inventory and taxonomy pairs accepted.",
+    "integration": "Qualified121 Python tests,12 Bun tests/42 assertions, both verifiers/audit freshness;158 uncertain functions remain; canonical/source timelines unchanged.",
+    "fields": {
+      "user-workspeed": [
+        "Z work speed (mm/s)",
+        "U work speed (mm/s)"
+      ],
+      "user-rotating": [
+        "Enable roating",
+        "Circle pulse (no displayed unit)",
+        "Diameter (mm)"
+      ],
+      "user-other": [
+        "Array processing (S-dir Array shown)",
+        "Backlash X (mm)",
+        "Backlash Y (mm)"
+      ]
+    }
+  },
+  "new_task_association_followup": {
+    "date": "2026-10-18",
+    "links": {
+      "fdm-prusa-mk3s-lcd-fw3-x:hw-checks": "configure-gcode-check-policy",
+      "laser-ruida-rdc6445g-panel:user-sweep": "configure-laser-scan-parameters",
+      "laser-ruida-rdc6445g-panel:user-feeding": "configure-automatic-feed-sequence",
+      "laser-ruida-rdc6445g-panel:user-goscale": "configure-laser-border-output"
+    },
+    "independent_review": "Four links accepted after current160-task definitions matched documented settings; edit role weight4 for checking-policy editor.",
+    "preserved": "Owner/component/caller/conditions/allocation scopes and existing workload parameters; return state held due unknown field mapping.",
+    "limits": "Task participation is source-supported, numerical attention remains a conditional hypothetical allocation; no observed visits or completed machine action.",
+    "qualification": "121 Python tests,12 Bun tests/42 assertions, both verifiers/audit freshness pass;54315 numeric conditional results; canonical/source timelines unchanged; exactly4 states and4 configuration memberships changed;11 unresolved task associations remain."
+  },
+  "literal_parameter_task_followup": {
+    "date": "2026-10-18",
+    "links": {
+      "laser-ruida-rdc6445g-panel:user-workspeed": "configure-ruida-work-speeds",
+      "laser-ruida-rdc6445g-panel:user-rotating": "configure-rotary-controller-parameters",
+      "laser-ruida-rdc6445g-panel:user-other": "configure-array-processing-option"
+    },
+    "independent_review": "Three conditional editor links accepted; adapted array outcome so S-dir Array remains an illustration, not a required selection; work-speed type hint corrected to process-settings.",
+    "backlash": "Held separately: visible X/Y entry is not a verified positioning-calibration outcome; no partial allocation accepted.",
+    "limits": "Setup-only analytical scenarios, not observed frequency/duration, native identity or physical operation.",
+    "qualification": "121 Python tests;12 Bun tests/42 assertions; both verifiers and completion-audit freshness passed. Corrected preservation comparison passes: all4209 existing episodes/26880 decisions unchanged,9 new setup actions;12 waterjet-source timelines unchanged with only inapplicable newtask decisions and inventory metadata added. Exactly3 new state/config memberships;return evidence narrative only;8 associations unresolved. 54360 numeric conditional results. Rendered and empirical acceptance unverified."
+  },
+  "return_figure_followup": {
+    "date": "2026-10-18",
+    "response_sha256": "d9805f69800d7917af187ff30d2546b324d61254979cac598615217c89291e22",
+    "figure_sha256": "1c4b5aef075393d74b11fe0b1607e0e5ff855fda730b20afc42006861c686075",
+    "source_locator": "S2 §8.5.1 Fig.8.5.1-7 PDF45/printed38; common editor PDF43–44/printed36–37; §9.2(5) Back Position PDF70/printed63",
+    "fields": [
+      "Return position: Origin",
+      "Docking point X: mm",
+      "Docking point Y: mm",
+      "Read",
+      "Write (right extent clipped, label legible)"
+    ],
+    "decision": "Retain direct task association hold, emptytask_ids and reference exclusion; strengthen evidence_scope and explicitly exclude docking coordinates.",
+    "independent_review": "Accepted source review; no explicit Return position to Back Position equivalence; no Origin translation, unseen option enumeration, coordinate semantics, write or physical evidence inferred.",
+    "qualification": "121 Python tests;12 Bun tests/42 assertions; both verifiers and completion-audit freshness passed. Corrected preservation comparison passes: all4209 existing episodes/26880 decisions unchanged,9 new setup actions;12 waterjet-source timelines unchanged with only inapplicable newtask decisions and inventory metadata added. Exactly3 new state/config memberships;return evidence narrative only;8 associations unresolved. 54360 numeric conditional results. Rendered and empirical acceptance unverified."
+  },
+  "printer_primary_source_addendum": {
+    "date": "2026-10-18",
+    "status": "independent-review-integrated; aggregate participation held",
+    "loaded_filament": {
+      "source_directory": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament",
+      "version": "v6.2.6",
+      "commit": "bd60d646c0b63aec6178c7cff996c0262b48a2ca",
+      "direct_branch": "screen_filament_management.hpp:10-15 includes MI_LOADED_FILAMENT independently of MI_EDIT_FILAMENTS; screen_filaments_loaded.cpp:43-47 opens ScreenFilamentDetail for single-tool path.",
+      "editability": "Name, three temperatures, abrasive and filtration parameters enabled only for customizable user/ad-hoc types; preset parameter controls disabled. Visible changes list visibility, hidden for ad-hoc types.",
+      "limits": "The retained article does not identify firmware; matching version-specific source is not proof of its runtime identity or universal equivalence."
+    },
+    "experimental": {
+      "source": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html",
+      "sha256": "069e127a8c5fd2eabb57364806dff09ba9529411214bb3d0be1741b2df4a8f48",
+      "url": "https://help.prusa3d.com/article/experimental-menu-mk3-s-_161213?product=mk3s",
+      "documented_conditions": "Menu introduced3.9.1; serial check from3.11.0. Article revision unknown.",
+      "altfan": "Alternative hotend fan detection policy; Off runs fan100 percent. Specific custom PWM entry explicitly unavailable.",
+      "e_cool": "TMC2130 StealthChop current-feedback policy. Vendor-tested only with Prusa motors; third-party motor damage warning, default disabled. No operating recommendation inferred.",
+      "fake_serial": "Non-Prusa Einsy boards lacking burned serial may write nonblank EEPROM identity for service checks. Vendor warns against using it on genuine Prusa Einsy boards.",
+      "limits": "Research observations only; no machine setting changed, operation performed, usage measured or native screen identity proved."
+    },
+    "response_sha256": "635c2b8f0f48c6ca74e5ba3a1850b349f8f57e8ee3f4dbc9338d4152c47fbc1d",
+    "qualified_associations": [
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.filament.manage-filaments.loaded-filament",
+        "task_id": "material-profile",
+        "component_id": "fdm-prusa-mk4-lcd:machine-settings",
+        "roles": [
+          "read",
+          "edit"
+        ],
+        "control_scope": [
+          "Nozzle Temperature",
+          "Nozzle Preheat Temperature",
+          "Bed Temperature",
+          "Is Abrasive",
+          "Requires Filtration"
+        ],
+        "conditions": [
+          "The record represents the supplied v6.2.6 standard detail function; original manual firmware and installed applicability remain unconfirmed.",
+          "The purpose is material/process parameter selection or review.",
+          "Preset properties are read-only; User/AdHoc properties are customizable.",
+          "Do not assign duplicate completion credit to tool-library for the same goal."
+        ],
+        "coverage": "Conditional task component; no proof of material appropriateness or whole-task completion.",
+        "source_locator": "Buddy v6.2.6 pinned commit; screen_filaments_loaded.cpp:43-49; screen_filament_detail.hpp:98-116; screen_filament_detail.cpp:16-180; filament.cpp:186-223.",
+        "source_directory": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament"
+      },
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.filament.manage-filaments.loaded-filament",
+        "task_id": "tool-library",
+        "component_id": "fdm-prusa-mk4-lcd:machine-settings",
+        "roles": [
+          "read",
+          "edit"
+        ],
+        "control_scope": [
+          "Name and parameters of reusable User records",
+          "Visible for Preset/User records"
+        ],
+        "conditions": [
+          "The purpose is reusable-record or visibility stewardship.",
+          "Preset properties remain read-only; Preset/User visibility is separately configurable.",
+          "AdHoc storage alone does not establish reusable-library membership.",
+          "Original manual firmware, installed applicability and legacy-unverified native identity remain unresolved."
+        ],
+        "coverage": "Conditional task component; no proof of record accuracy or separate completion when shared with material-profile.",
+        "source_locator": "Buddy v6.2.6 pinned commit; screen_filament_detail.cpp:16-155; filament.hpp filament-kind definitions; filament.cpp:186-269.",
+        "source_directory": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/firmware-v6.2.6-loaded-filament"
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "hw-experimental",
+        "task_id": "configure-alternative-hotend-fan-detection",
+        "component_id": "fdm-prusa-mk3s-lcd-fw3-x:machine-settings",
+        "roles": [
+          "read",
+          "edit"
+        ],
+        "control_scope": [
+          "Altfan detection / Altfan det. [On/Off]"
+        ],
+        "conditions": [
+          "Proposed task definition accepted within the research catalogue.",
+          "Hidden Experimental option and applicable firmware/hardware are present.",
+          "The goal and alternative-fan circumstances match the documented policy configuration.",
+          "Opening the aggregate menu does not establish interaction with this control."
+        ],
+        "coverage": "Control-specific policy review/selection; automatic detection and physical fan performance excluded.",
+        "source_locator": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html > Altfan detection; retrieved 2026-10-18; installed applicability and native identity unverified."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "hw-experimental",
+        "task_id": "configure-extruder-ecool-mode",
+        "component_id": "fdm-prusa-mk3s-lcd-fw3-x:machine-settings",
+        "roles": [
+          "read",
+          "edit"
+        ],
+        "control_scope": [
+          "E-cool mode [On/Off]"
+        ],
+        "conditions": [
+          "Proposed task definition accepted within the research catalogue.",
+          "Hidden Experimental option and applicable firmware/hardware are present.",
+          "Preserve Prusa-motor testing limits, possible third-party motor damage, disabled default and user-risk warning.",
+          "Opening the aggregate menu does not establish interaction with this control."
+        ],
+        "coverage": "Control-specific motor-driver setting review/selection; calibration and measured cooling excluded.",
+        "source_locator": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html > E-cool mode; retrieved 2026-10-18; separate feature introduction, installed applicability and native identity unverified."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "hw-experimental",
+        "task_id": "remote-access",
+        "component_id": "fdm-prusa-mk3s-lcd-fw3-x:machine-settings",
+        "roles": [
+          "edit"
+        ],
+        "control_scope": [
+          "Fake serial number"
+        ],
+        "conditions": [
+          "A non-Prusa Einsy board lacks a burned-in serial and the documented remote-service serial check is relevant.",
+          "Do not use this function on a genuine Prusa Einsy board.",
+          "Preserve hidden-menu and applicable-firmware conditions.",
+          "Opening the menu or writing a substitute value does not establish client connection."
+        ],
+        "coverage": "Conditional prerequisite only; the connected-client task outcome remains outside the demonstrated component.",
+        "source_locator": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html > Fake serial number; serial-number check documented from firmware 3.11.0; native identity legacy-unverified."
+      }
+    ],
+    "state_deltas": [
+      {
+        "interface_id": "fdm-prusa-mk4-lcd",
+        "screen_id": "home.filament.manage-filaments.loaded-filament",
+        "state_id": "fdm-prusa-mk4-lcd:home.filament.manage-filaments.loaded-filament",
+        "entity_status": "unresolved",
+        "task_ids": [],
+        "role": "edit",
+        "type_id": "machine-settings",
+        "component_id": "fdm-prusa-mk4-lcd:machine-settings",
+        "source_review_status": "legacy-unverified",
+        "source_conditions": "Original P4 firmware unstated. Supplemental behavior is pinned to Buddy v6.2.6 and conditional on compiled/installed applicability. The entry uses a recorded non-none filament type for an enabled tool; a multi-tool chooser is conditional. Standard detail has filament-kind-specific editability; separate preheat mode is outside this state association.",
+        "rationale": "Source function is resolved as material-definition configuration. User/AdHoc properties are editable; built-in Preset properties are read-only while Preset/User visibility is configurable. Proposed task participation is goal-qualified material-profile or tool-library. The edit role denotes supported capability, not universal editability. Native identity, installed applicability, successful writes, physical behavior and observed demand remain unverified.",
+        "participation_basis": "Control- and goal-qualified source associations are supplied separately. Retain the flat-state participation hold; no unconditional task allocation, numerical change or claim of nonuse.",
+        "hold_reason": "The flat task_ids list does not preserve the supplied goal, filament-kind and standard-context qualifications. Retain empty task_ids as unresolved participation rather than zero demand; the previous lack-of-function-evidence reason is superseded."
+      },
+      {
+        "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+        "screen_id": "hw-experimental",
+        "state_id": "fdm-prusa-mk3s-lcd-fw3-x:hw-experimental",
+        "entity_status": "unresolved",
+        "task_ids": [],
+        "role": "edit",
+        "type_id": "machine-settings",
+        "component_id": "fdm-prusa-mk3s-lcd-fw3-x:machine-settings",
+        "source_review_status": "legacy-unverified",
+        "source_conditions": "Hidden until unlocked within HW setup. Advanced-user feature; individual ALTFAN, E-cool and Fake serial number hardware/firmware conditions and vendor warnings apply.",
+        "rationale": "The three control functions are independently documented. ALTFAN and E-cool warrant separate bounded task definitions; Fake serial number supports only a conditional remote-access prerequisite. The official article dates menu introduction to 3.9.1 and the serial-number check to 3.11.0; 3.13.0 remains the original P3 hierarchy context. Article revision, installed applicability, native identity, successful operations and observed demand remain unverified.",
+        "participation_basis": "Use only the supplied option-qualified research associations. Retain the aggregate participation hold; no menu-wide task fanout, numerical allocation or claim of nonuse.",
+        "hold_reason": "One aggregate state spans three distinct conditional functions. Two task definitions remain proposals, and the remote-access relationship is prerequisite-only. A flat task_ids list would omit the option and applicability qualifications; retain unresolved participation rather than zero demand."
+      }
+    ],
+    "new_task_ids": [
+      "configure-alternative-hotend-fan-detection",
+      "configure-extruder-ecool-mode"
+    ],
+    "limits": "Five control- and goal-qualified documentary relationships retained as evidence only. Both aggregate task_ids remain empty, entity_status unresolved, and excluded from all numerical state/config allocations. New task envelopes are separate analytical hypotheses; no observed usage, native identity or runtime/physical acceptance.",
+    "qualification": "122 Python tests;12 Bun tests/45 assertions; both offline/model verifiers and completion-audit freshness passed. All2077 records retained,165 task definitions,163 generic models and2 source-specific templates held with unknown demand;336 held-unknown decisions emit0 episodes. Prior163 task/model/owner rows exactly preserved; configuration membership unchanged and8 aggregate holds retained. Native/runtime, rendered and empirical acceptance unverified. Independent semantic review passed: held-unknown precedes machine exclusion, no episodes or false zero/inapplicability; source-scenario validator and numerical verifier preserve exclusion."
+  },
+  "remaining_printer_hold_followup": {
+    "date": "2026-10-18",
+    "mode": "independent read-only task-gap review, parent source readback",
+    "loading_test": {
+      "state_id": "fdm-prusa-mk4-lcd:home.control.loading-test-only-available-when-mmu-is-",
+      "decision": "retain unresolved task association",
+      "evidence": "docs/research/panel-research/sources/fdm-prusa-mk4-lcd/lcd-menu-mk4-s-mk3-9-s_413171.html:577-585",
+      "finding": "MMU-installed selector with Test Filament1-5 labels; no test procedure, result or validation outcome. Firmware unstated. Neither channel preload nor verified extrusion can be inferred.",
+      "new_task": "Not justified by selector labels alone."
+    },
+    "support": {
+      "state_id": "fdm-prusa-mk3s-lcd-fw3-x:support",
+      "decision": "retain unresolved aggregate participation",
+      "evidence": [
+        "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/support-menu-mk3-s-_235548.html > Immediate info through Voltages",
+        "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/lcd-menu-original-prusa-i3_142322.html > Support hierarchy"
+      ],
+      "finding": "Mixed hardware/firmware and real-time sensor/calibration/fan/belt/temperature/voltage children. Dump memory is in the main hierarchy; it is not described in the retained Support article body. Preserve Einsy/MiniRambo distinctions and image firmware3.10.0 versus hierarchy3.13.0.",
+      "new_task": "No generic opening/reading-support task; child-specific logs/sensor outcomes must remain separately evidenced."
+    },
+    "preservation": "Read-only review adds evidence boundary, no task, state link, numerical allocation or native identity change."
+  }
+}

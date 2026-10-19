@@ -1,0 +1,54 @@
+{
+  "id": "cnc-prototrak-smx-bedmill-2010-job",
+  "title": "ProtoTRAK SMX: access existing program input/output choices.",
+  "interface_id": "cnc-prototrak-smx-bedmill-2010",
+  "source_file": "docs/research/panel-research/data/cnc-prototrak-smx-bedmill-2010.json",
+  "usage_task_id": "cnc-mill.select",
+  "owner_action_label": "Select/upload job and verify preview",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "ProtoTRAK SMX: access existing program input/output choices.",
+  "assumption_status": "Analyst hypothetical route conditional on exact owner task, source variant and options; not observed usage.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "ProtoTRAK SMX: access existing program input/output choices. Disjoint attention slice of this exact phase/owner; alternatives never sum. Cross-model shared encounters remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 disjoint attention share only. Remainder unresolved. Occurrences derive only from parent occurrences × 0.5; normalized state shares are attention, not frequency. Configuration alternatives do not add.",
+  "limits": [
+    "All numbers are analyst assumptions, not measured dwell/frequency. No new cadence, timings or full interface scores.",
+    "Each entry is an encounter; cross-model shared navigation remains unresolved, not additive measured visits.",
+    "No hardware activity, successful repair/calibration/transfer, accepted first article, qualified service or safe-operation acceptance is established.",
+    "Exact modules/options/firmware and machine-builder requirements are hypothetical conditions, never actual installation claims.",
+    "Programming, implicit/inferred navigation, unsupported saves/returns and unrecorded procedure outcomes remain gaps."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "ProtoTRAK SMX CNC (CRT/LCD display pendant with 8 soft keys F1-F8 and hard keys); ProtoTRAK SMX software; SYS screen in manual shows 'Version 5.00 BETA 14 (120104...)'; Manual P/N 24495, version 040811. Already Select Mode; existing job selection only, no OPEN completion/new program.",
+      "start_state": "select-mode",
+      "edge_ids": [
+        "t06"
+      ],
+      "time_shares_by_state": {
+        "select-mode": 0.5,
+        "prog-inout": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t06",
+          "from": "select-mode",
+          "to": "prog-inout",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.113 / printed p.108 §13.0",
+              "quote": "From the Select Mode screen, press the PROG IN/OUT softkey."
+            }
+          ],
+          "rationale": "Use only documented transition under its conditions. Endpoint is access unless an explicit action branch is stated; no success, saved values, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

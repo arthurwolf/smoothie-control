@@ -1,0 +1,36 @@
+{
+  "id": "cnc-siemens-sinumerik-840c-oem-windows-1997-dryrun",
+  "title": "Siemens SINUMERIK 840C OEM Version for Windows (SW 6): Inspect dry-run feed settings",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "usage_task_id": "cnc-mill.process",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect dry-run feed settings subtask of 'Select tools, spindle/coolant; dry-run first article'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect dry-run feed settings subtask's attention within day-to-day / cnc-mill.process. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Program parameters bar available and a first-article dry run is intended; allocate dry-run feed setting only, excluding unrelated working limits and thread constants."
+  ],
+  "configurations": [
+    {
+      "id": "dryrun",
+      "requirement": "Program parameters bar available and a first-article dry run is intended; allocate dry-run feed setting only, excluding unrelated working limits and thread constants.",
+      "start_state": "param",
+      "edge_ids": [
+        "t023"
+      ],
+      "time_shares_by_state": {
+        "param": 0.3,
+        "param-set": 0.7
+      },
+      "rationale": "Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Program parameters bar available and a first-article dry run is intended; allocate dry-run feed setting only, excluding unrelated working limits and thread constants. Endpoint features: Two softkey pages; ETC key expands; Working area limitation, general data (dry run feedrate, variable increment weighting, smoothing constant for thread). Recorded route: t023: param -> param-set; Press softkey Setting data; condition: Via Program parameters softkey bar; S1 PDF p.171 / printed p.5-18"
+    }
+  ]
+}

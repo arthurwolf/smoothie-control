@@ -1,0 +1,70 @@
+{
+  "id": "fanuc20ta-load-monitor",
+  "title": "Fanuc 20-TA: spindle/load monitor access",
+  "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-20ta-crt-mdi-1994.json",
+  "usage_task_id": "lathe.monitor",
+  "owner_action_label": "Check spindle/load, override and wear compensation",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Inspect spindle/servo load and speed as monitoring slice.",
+  "assumption_status": "Illustrative analyst route hypothesis, not observed usage or actual installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Inspect spindle/servo load and speed as monitoring slice. Disjoint attention slice from all other named slices of this phase/owner; alternative configurations never sum. Shared entry encounters remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 disjoint subtask share only. Remainder unresolved. Encounter occurrences inherit only parent occurrences × 0.5; state shares allocate attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities and attention shares are analyst assumptions; no new timings, frequencies or empirical visits.",
+    "Every entry is an encounter; cross-model shared encounters remain unresolved and partial scores cannot establish complete interface importance.",
+    "Access only: no inferred parameter/offset write, program edit, cycle start, machine motion, safe stopping, repair/calibration success or qualified service.",
+    "Exact source variant/options/mode are hypothetical conditions, not installation claims. Machine-builder controls and physical procedures remain unverified.",
+    "20-TA is not claimed identical to 0-T. 30i relative/monitor/graph figures are M-series illustrations; T-series visual layout remains unknown. Generic/inferred returns excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Operator's Manual GFZ-62204E/02 (B-62204E/02), December 1994. CRT/MDI context; OPM parameter 3111 bit5 already enabled; no parameter changes.",
+      "start_state": "mdi-panel",
+      "edge_ids": [
+        "t001",
+        "t025"
+      ],
+      "time_shares_by_state": {
+        "mdi-panel": 0.3333333333333333,
+        "fk-pos": 0.3333333333333333,
+        "pos-monitor": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t001",
+          "from": "mdi-panel",
+          "to": "fk-pos",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.250 / printed p.238",
+              "quote": "Soft key transition triggered by the function key"
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        },
+        {
+          "edge_id": "t025",
+          "from": "fk-pos",
+          "to": "pos-monitor",
+          "conditions": "Continuous menu key first",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.250 / printed p.238",
+              "quote": "[MONI]"
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

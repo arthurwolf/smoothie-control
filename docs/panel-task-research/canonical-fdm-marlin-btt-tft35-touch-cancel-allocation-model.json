@@ -1,0 +1,128 @@
+{
+  "id": "canonical-fdm-marlin-btt-tft35-touch-cancel",
+  "title": "Separate canonical task ledger: cancel — fdm-marlin-btt-tft35-touch",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "cancel",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access the documented active-print Stop confirmation.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "cancel",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job/run event",
+    "rationale": "Cancel job with confirmation where applicable: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "stop-question",
+      "requirement": "BIGTREETECH-TouchScreenFirmware; BIGTREETECH-TouchScreenFirmware Vx.x.28 (git tag Vx.x.28 = commit 3c46b699ca7c; release published 2025-07-17); language file 'Language Version:20250130'. Running or paused print; intentional cancellation. No confirm, abort result or inferred return. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "printing",
+      "edge_ids": [
+        "t127"
+      ],
+      "time_shares_by_state": {
+        "printing": 0.2,
+        "stop_confirm": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t127",
+            "from": "printing",
+            "to": "stop_confirm",
+            "action": "Tap Stop",
+            "conditions": "While a print is running or paused",
+            "evidence": [
+              {
+                "source": "S12",
+                "locator": "PrintingMenu.c line 738",
+                "quote": "popupDialog(DIALOG_TYPE_ALERT, LABEL_WARNING, LABEL_STOP_PRINT, LABEL_CONFIRM, LABEL_CANCEL, abortPrint, NULL, NULL);"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "stop_confirm",
+          "title": "Warning",
+          "kind": "dialog",
+          "features": [
+            "ALERT dialog"
+          ],
+          "labels": [
+            "Warning",
+            "Stop printing?",
+            "OK",
+            "Cancel"
+          ],
+          "conditions": "Confirm runs abortPrint",
+          "evidence": [
+            {
+              "source": "S12",
+              "locator": "PrintingMenu.c line 738",
+              "quote": "popupDialog(DIALOG_TYPE_ALERT, LABEL_WARNING, LABEL_STOP_PRINT, LABEL_CONFIRM, LABEL_CANCEL, abortPrint, NULL, NULL);"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 135",
+              "quote": "label_warning:Warning"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 170",
+              "quote": "label_stop_print:Stop printing?"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 133",
+              "quote": "label_confirm:OK"
+            },
+            {
+              "source": "S18",
+              "locator": "language_en.ini line 134",
+              "quote": "label_cancel:Cancel"
+            },
+            {
+              "source": "S33",
+              "locator": "GUI.c line 1305",
+              "quote": "void GUI_DrawWindow(const WINDOW * window, const uint8_t * title, const uint8_t * inf, bool actionBar)"
+            },
+            {
+              "source": "S34",
+              "locator": "Popup.h line 70",
+              "quote": "#define popupDialog(_type, _title, _msg, _oktext, _canceltext, _ok_action, _cancel_action, _loop_action) \\"
+            },
+            {
+              "source": "S21",
+              "locator": "Popup.c line 214",
+              "quote": "popupDrawPage(popup_type, bottomDoubleBtn, popup_title, popup_msg, popup_ok, popup_cancel);"
+            }
+          ]
+        },
+        "purpose": "Access the documented active-print Stop confirmation.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

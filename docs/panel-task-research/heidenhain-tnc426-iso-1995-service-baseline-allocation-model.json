@@ -1,0 +1,54 @@
+{
+  "id": "heidenhain-tnc426-iso-1995-service-baseline",
+  "title": "TNC 426 ISO: review MOD software identity against service records.",
+  "interface_id": "cnc-heidenhain-tnc426-iso-1995",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-tnc426-iso-1995.json",
+  "usage_task_id": "cnc-mill.backup",
+  "owner_action_label": "Review configuration backup, service counters and error history",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "TNC 426 ISO: review MOD software identity against service records.",
+  "assumption_status": "Hypothetical analyst allocation conditional on exact controller/mode/options and owner task; not observed use or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "TNC 426 ISO: review MOD software identity against service records. Disjoint attention slice of the exact owner/phase, with configuration alternatives never summed. Shared entry encounters across models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 subtask share; remainder unresolved. Encounter occurrences derive only from existing parent occurrences × 0.5. State shares distribute attention, not frequencies. No adding alternative configurations.",
+  "limits": [
+    "All probabilities and normalized shares are analyst assumptions; no new duration, cadence, measured visits or complete interface importance.",
+    "Each repeated entry is an encounter. Shared navigation encounters across partial models remain unresolved and uncoalesced.",
+    "Source-only partial access, not hardware operation, qualified service, successful simulation/repair/calibration, physical safety acceptance, export or saved settings.",
+    "Exact machine-builder controls/options must match hypothetical requirements; no actual installed capability or prevalence is asserted.",
+    "Programming mode may be traversed only to reach task-relevant file/test/calculation controls; no new program creation, contour/cycle definition, or unrelated programming task is allocated. Inferred returns/selection edges excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "HEIDENHAIN TNC 426 / TNC 425 / TNC 415 B / TNC 407 (ISO programming); NC software numbers listed on PDF p.4 of S1; User's Manual ISO Programming, October 1995. Already Manual Operation; mode-applicable software identity only, no configuration export.",
+      "start_state": "manual-operation",
+      "edge_ids": [
+        "t5"
+      ],
+      "time_shares_by_state": {
+        "manual-operation": 0.5,
+        "mod": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t5",
+          "from": "manual-operation",
+          "to": "mod",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.290 / printed p.10-3",
+              "quote": "MOD Select MOD functions."
+            }
+          ],
+          "rationale": "Recorded access only; do not infer program editing, simulation execution, values applied, machine motion, outcomes or implicit returns."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

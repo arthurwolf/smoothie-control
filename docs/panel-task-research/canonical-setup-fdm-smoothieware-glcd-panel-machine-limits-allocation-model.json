@@ -1,0 +1,126 @@
+{
+  "id": "canonical-setup-fdm-smoothieware-glcd-panel-machine-limits",
+  "title": "Separate optional commissioning ledger: machine-limits — Smoothieware panel UI on RepRapDiscount Full Graphic Smart Controller (128x64 GLCD, 3D-printer build)",
+  "interface_id": "fdm-smoothieware-glcd-panel",
+  "source_file": "docs/research/panel-research/data/fdm-smoothieware-glcd-panel.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "machine-limits",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access acceleration and axis steps/mm list.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "Smoothieware master commit 38e2cc083db0e4f768535a9bf2d32cdf104ea980 (2026-07-19). Matching GLCD source; edits can apply live, so stop before value edit or command. Selected machine-family context: fdm. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "main_menu",
+      "edge_ids": [
+        "t10"
+      ],
+      "time_shares_by_state": {
+        "main_menu": 0.5,
+        "configure_screen": 0.5
+      },
+      "rationale": {
+        "purpose": "Access acceleration and axis steps/mm list.",
+        "source_edges": [
+          {
+            "id": "t10",
+            "from": "main_menu",
+            "to": "configure_screen",
+            "action": "Configure",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S5",
+                "locator": "src/screens_3dprinter_MainMenuScreen.cpp:143"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "configure_screen",
+          "title": "Configure (ModifyValues list)",
+          "depth": 2,
+          "kind": "settings",
+          "labels": [
+            "Back",
+            "def Accele",
+            "X steps/mm",
+            "Y steps/mm",
+            "Z steps/mm",
+            "Z Home Ofs",
+            "Contrast"
+          ],
+          "features": [
+            "'def Acceleration' is shown truncated as 'def Accele' (10-char limit)",
+            "Sends M204 S, changes steps/mm live, M206 Z, LCD contrast 0-255 applied instantly"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S5",
+              "locator": "src/screens_3dprinter_MainMenuScreen.cpp:46-93",
+              "note": "Description of the code at the cited lines (not a literal source quote): setupConfigureScreen addMenuItem(...)"
+            },
+            {
+              "source": "S14",
+              "locator": "src/screens_ModifyValuesScreen.cpp:163-170",
+              "note": "Description of the code at the cited lines (not a literal source quote): 10-char truncation"
+            }
+          ],
+          "image": {
+            "src": "assets/fdm-smoothieware-glcd-panel/recon-configure_screen.svg",
+            "type": "reconstruction",
+            "alt": "Reconstruction of Configure (ModifyValues list) on a 128x64 GLCD (text layout only)",
+            "source": "S5",
+            "locator": "S5 :46-93",
+            "note": "RECONSTRUCTION: text rows/labels evidenced from source; example values, pixel font, glyphs not evidenced. Values illustrative."
+          }
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "machine-limits",
+    "machine_id": "fdm",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "configuration change or commissioning",
+    "owner_rationale": "Configure machine geometry, travel and motion limits: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

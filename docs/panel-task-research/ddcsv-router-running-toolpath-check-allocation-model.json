@@ -1,0 +1,37 @@
+{
+  "id": "ddcsv-router-running-toolpath-check",
+  "title": "DDCSV router: open toolpath during cut monitoring",
+  "interface_id": "cnc-ddcsv1-1-offline-controller-2015",
+  "source_file": "docs/research/panel-research/data/cnc-ddcsv1-1-offline-controller-2015.json",
+  "usage_task_id": "cnc-router.monitor",
+  "machine_id": "cnc-router",
+  "phase": "day-to-day",
+  "scope": "One isolated panel subworkflow within the named existing action; entry context is assumed, not reached by an invented route.",
+  "assumption_status": "Analyst route-choice and attention assumptions, not observed installation, behavior, timings, frequencies or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.25,
+  "subtask_partition_assumption": "Running toolpath-display inspection is disjoint from the separate READY feed-value inspection; physical cutting observations and shared contexts remain unresolved.",
+  "allocation_rule": "Allocate existing owner action panel attention * route_execution_probability * subtask_panel_budget_share. Derive route frequency from owner action occurrences * probability only, never from attention share. All other attention is unresolved.",
+  "limits": [
+    "Partial analytical route, not a measured visit count or complete interface score; no machine operation is performed by this research.",
+    "Occurrences derive only from the existing matching cnc-router timeline action; no new frequency or duration is introduced.",
+    "No inferred page-cycle, mode-cycle, save, cancel, return, machining completion or physical verification is included.",
+    "Each initial state and each edge endpoint is an encounter. Shared encounters across isolated models remain uncoalesced and unresolved; configurations are alternatives, never summed.",
+    "All numerical probabilities and attention shares are analyst assumptions; unallocated parent attention remains unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "running-display-inspection",
+      "requirement": "Automatic job is already running with coordinate display visible; operator elects the documented toolpath display.",
+      "start_state": "auto-running",
+      "edge_ids": [
+        "t006"
+      ],
+      "time_shares_by_state": {
+        "auto-running": 0.25,
+        "toolpath": 0.75
+      },
+      "rationale": "The owner includes attending the cut. This allocates only a running display inspection; it cannot prove actual cutter clearance, chip quality or hold-down integrity. t006: Press the 'Tool path display switch' key; recorded condition: none stated; source S1 PDF p.39 / printed p.37 3.3.2 1) Start automatic operation."
+    }
+  ]
+}

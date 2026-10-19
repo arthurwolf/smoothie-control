@@ -1,0 +1,83 @@
+{
+  "id": "siemens840d-legacy-datum",
+  "title": "Siemens 840D: access one work-datum preparation method.",
+  "interface_id": "cnc-siemens-840d-hmi-embedded-2004",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-840d-hmi-embedded-2004.json",
+  "usage_task_id": "cnc-mill.surface",
+  "owner_action_label": "Set work coordinate and probe stock",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Siemens 840D: access one work-datum preparation method.",
+  "assumption_status": "Hypothetical analyst allocation, not measured usage or installed option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Siemens 840D: access one work-datum preparation method. This is a disjoint attention slice of this exact parent/phase; alternative variants never add. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 subtask attention share. Remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; state shares distribute attention, not frequencies. Alternatives do not sum.",
+  "limits": [
+    "Probabilities and normalized attention shares are analyst assumptions, with no new durations, cadence or measured visits.",
+    "Each entry is an encounter; shared encounters across models remain unresolved. No complete interface score or empirical importance claim.",
+    "Routes are source-only partial access/transition hypotheses, not authorization or evidence of motion, qualified service, successful calibration/transfer, safety or acceptance.",
+    "No inferred mode-entry, page order, return or save is used. Endpoints do not imply a completed procedure.",
+    "Source-compatible mode/options are explicit hypothetical conditions; actual installation, machine-builder interlocks and physical outcomes are unverified."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "SINUMERIK 840D powerline / 810D powerline / 840Di; 03.04 Edition, HMI Embedded. Already in documented JOG basic screen reached independently; select actual-value dialog only, no OK or offset write.",
+      "start_state": "jog_basic",
+      "edge_ids": [
+        "t7"
+      ],
+      "time_shares_by_state": {
+        "jog_basic": 0.5,
+        "mach_setactual": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t7",
+          "from": "jog_basic",
+          "to": "mach_setactual",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.82 / printed p.4-82",
+              "quote": "Set actual value assigns the 1st base offset, rough."
+            }
+          ],
+          "rationale": "Use recorded transition and cited source conditions only; no implicit navigation, edit, physical motion, completion or success."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell time."
+    },
+    {
+      "id": "configuration-2",
+      "requirement": "SINUMERIK 840D powerline / 810D powerline / 840Di; 03.04 Edition, HMI Embedded. Already in documented JOG basic screen reached independently; Scratch method relevant; no touching/motion/measurement or OK.",
+      "start_state": "jog_basic",
+      "edge_ids": [
+        "t9"
+      ],
+      "time_shares_by_state": {
+        "jog_basic": 0.5,
+        "jog_scratch": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t9",
+          "from": "jog_basic",
+          "to": "jog_scratch",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.94 / printed p.4-94",
+              "quote": "1. Press softkey \"Scratch\":"
+            }
+          ],
+          "rationale": "Use recorded transition and cited source conditions only; no implicit navigation, edit, physical motion, completion or success."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell time."
+    }
+  ]
+}

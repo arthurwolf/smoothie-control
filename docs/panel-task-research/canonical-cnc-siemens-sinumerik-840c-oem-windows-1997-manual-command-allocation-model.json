@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-siemens-sinumerik-840c-oem-windows-1997-manual-command",
+  "title": "Separate canonical machining task: Access channel manual block input",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "mdi",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access channel manual block input portion of canonical mdi; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Correct mode group/channel chosen; MDA1..6 transient block context, independently safe command prepared. No execution or stored program editing inferred."
+  ],
+  "configurations": [
+    {
+      "id": "manual-command",
+      "requirement": "Correct mode group/channel chosen; MDA1..6 transient block context, independently safe command prepared. No execution or stored program editing inferred. Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Recorded visited-state prerequisites: machine: Entered via Machine softkey or Machine Area key. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "machine",
+      "edge_ids": [
+        "t010"
+      ],
+      "time_shares_by_state": {
+        "machine": 0.3,
+        "mode-mda": 0.7
+      },
+      "rationale": "Endpoint title: MDA mode. Features: Execute individual blocks entered via keyboard; programs MDA1..6 per channel. Correct mode group/channel chosen; MDA1..6 transient block context, independently safe command prepared. No execution or stored program editing inferred. Cited transitions: t010: machine -> mode-mda; Press the MDA mode key on the machine control panel; recorded condition: Separate mode per mode group; S1 PDF p.71 / printed p.4-4",
+      "edge_evidence": [
+        {
+          "id": "t010",
+          "from": "machine",
+          "to": "mode-mda",
+          "action": "Press the MDA mode key on the machine control panel",
+          "conditions": "Separate mode per mode group",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.71 / printed p.4-4",
+              "quote": "The mode can be selected via the machine control panel."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

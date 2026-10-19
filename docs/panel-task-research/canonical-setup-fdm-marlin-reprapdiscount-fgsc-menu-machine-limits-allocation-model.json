@@ -1,0 +1,178 @@
+{
+  "id": "canonical-setup-fdm-marlin-reprapdiscount-fgsc-menu-machine-limits",
+  "title": "Separate optional commissioning ledger: machine-limits — Marlin 2.1.2.5 text menu tree on the RepRapDiscount Full Graphic Smart Controller (128x64 ST7920 + encoder)",
+  "interface_id": "fdm-marlin-reprapdiscount-fgsc-menu",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-reprapdiscount-fgsc-menu.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "machine-limits",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access Advanced Settings motion configuration.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "Marlin 2.1.2.5 (git tag 2.1.2.5; GitHub release published 2024-11-19). Marlin build with Configuration/Advanced Settings enabled; jerk versus junction deviation conditional on firmware. No write. Selected machine-family context: fdm. Hypothetical matching installation only; arrival at explicit start is outside this partial route. Explicit compile variant: SLIM_LCD_MENUS is disabled and the selected motion-limit items are available; jerk versus junction-deviation remains conditional on firmware. No assumption of unrelated optional backlash or thermal menus.",
+      "start_state": "configuration",
+      "edge_ids": [
+        "t024"
+      ],
+      "time_shares_by_state": {
+        "configuration": 0.5,
+        "advanced": 0.5
+      },
+      "rationale": {
+        "purpose": "Access Advanced Settings motion configuration.",
+        "source_edges": [
+          {
+            "id": "t024",
+            "from": "configuration",
+            "to": "advanced",
+            "action": "Advanced Settings",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S4",
+                "locator": "menu_configuration.cpp line 494",
+                "quote": "SUBMENU(MSG_ADVANCED_SETTINGS, menu_advanced_settings)"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "advanced",
+          "title": "Advanced Settings menu",
+          "depth": 3,
+          "kind": "settings",
+          "labels": [
+            "Configuration",
+            "Set Home Offsets",
+            "Max Speed (mm/s)",
+            "Acceleration",
+            "Jerk",
+            "Steps/mm",
+            "Backlash",
+            "Temperature",
+            "Filament"
+          ],
+          "features": [
+            "Home offset, max speed, acceleration, jerk or junction deviation, steps per mm and further submenus"
+          ],
+          "conditions": "Most items hidden with SLIM_LCD_MENUS; Backlash needs BACKLASH_GCODE; Temperature needs PID/MPC; Filament needs volumetrics or ADVANCED_PAUSE_FEATURE (S8 lines 669-780)",
+          "evidence": [
+            {
+              "source": "S8",
+              "locator": "menu_advanced.cpp line 677",
+              "quote": "BACK_ITEM(MSG_CONFIGURATION)"
+            },
+            {
+              "source": "S8",
+              "locator": "menu_advanced.cpp line 699",
+              "quote": "SUBMENU(MSG_MAX_SPEED, menu_advanced_velocity)"
+            },
+            {
+              "source": "S8",
+              "locator": "menu_advanced.cpp line 702",
+              "quote": "SUBMENU(MSG_ACCELERATION,"
+            },
+            {
+              "source": "S8",
+              "locator": "menu_advanced.cpp line 727",
+              "quote": "SUBMENU(MSG_STEPS_PER_MM,"
+            },
+            {
+              "source": "S10",
+              "locator": "language_en.h line 105",
+              "quote": "Set Home Offsets"
+            },
+            {
+              "source": "S10",
+              "locator": "language_en.h line 391",
+              "quote": "Max Speed (mm/s)"
+            },
+            {
+              "source": "S10",
+              "locator": "language_en.h line 400",
+              "quote": "Acceleration"
+            },
+            {
+              "source": "S10",
+              "locator": "language_en.h line 384",
+              "quote": "Jerk"
+            },
+            {
+              "source": "S10",
+              "locator": "language_en.h line 416",
+              "quote": "Steps/mm"
+            },
+            {
+              "source": "S10",
+              "locator": "language_en.h line 826",
+              "quote": "Backlash"
+            },
+            {
+              "source": "S10",
+              "locator": "language_en.h line 423",
+              "quote": "Temperature"
+            },
+            {
+              "source": "S10",
+              "locator": "language_en.h line 425",
+              "quote": "Filament"
+            }
+          ],
+          "image": {
+            "src": "assets/fdm-marlin-reprapdiscount-fgsc-menu/recon-advanced.svg",
+            "type": "reconstruction",
+            "alt": "Text reconstruction of the Marlin \"Advanced Settings\" menu",
+            "source": "S8",
+            "locator": "menu_advanced.cpp lines 669-749",
+            "note": "Row text from language_en.h strings and the menu source order; no official screenshot used; glyph shapes, 128x64 pixel layout, scrolling and cursor are not evidenced. "
+          }
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "machine-limits",
+    "machine_id": "fdm",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "configuration change or commissioning",
+    "owner_rationale": "Configure machine geometry, travel and motion limits: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

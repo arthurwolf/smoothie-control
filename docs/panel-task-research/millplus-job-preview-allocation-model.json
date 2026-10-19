@@ -1,0 +1,79 @@
+{
+  "id": "millplus-job-preview",
+  "title": "MillPlus: inspect existing job graphics",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One isolated supported subworkflow inside the named existing milling action; initial context is explicitly assumed.",
+  "assumption_status": "Analyst-selected route probability and attention partitions, not observed behavior, frequencies, timings or hardware acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.3,
+  "subtask_partition_assumption": "One selected existing-job preview representation per occurrence, disjoint from selection and transfer; graphics variants are alternatives. Distinct subtask attention only; shared navigation encounters are not coalesced.",
+  "allocation_rule": "Parent action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Derive occurrences only from the existing action; probabilities apply to occurrences, attention fractions do not.",
+  "limits": [
+    "Partial analytical panel access/inspection route only; no complete interface score, measured screen visits, empirical route probability or installation prevalence.",
+    "Only matching existing cnc-mill timeline-action occurrences are used; no new frequency or active duration is introduced.",
+    "Panel budget equals existing owner panel attention times route probability times subtask share; all remainder stays unresolved. Route occurrence uses owner occurrences times route probability only.",
+    "Alternative configurations must not be summed. Initial state plus every edge endpoint is an encounter; shared encounters across separate routes are uncoalesced and unresolved.",
+    "No unrecorded save, return, activation, START, physical motion, cut completion, successful repair or safety/quality acceptance is inferred. Endpoint may differ from start.",
+    "Builder-specific functions and capabilities require explicit hypothetical configuration; source evidence does not establish actual installation."
+  ],
+  "configurations": [
+    {
+      "id": "wireframe",
+      "start_state": "proc-auto",
+      "edge_ids": [
+        "t46"
+      ],
+      "time_shares_by_state": {
+        "proc-auto": 0.3,
+        "wireframe": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Appropriate existing job selected externally; automatic level open; wireframe inspection intended.",
+      "rationale": "Toolpath graphic inspection fits preview; no physical clearance proof. Edge provenance: t46: Grafik > Drahtmodell; condition: Menu path read from the figure on PDF p.73.; S1 PDF p.73 / printed p.63 / §11.2.4. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "solid",
+      "start_state": "proc-auto",
+      "edge_ids": [
+        "t47"
+      ],
+      "time_shares_by_state": {
+        "proc-auto": 0.3,
+        "solid": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Appropriate existing job selected externally; solid simulation capability assumed.",
+      "rationale": "Solid-surface simulation inspection only. Edge provenance: t47: Grafik > Vollflächen; condition: Menu path read from the figure on PDF p.74.; S1 PDF p.74 / printed p.64 / §11.2.6. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "ipp-existing-preview",
+      "start_state": "ipp-main",
+      "edge_ids": [
+        "t72",
+        "t73"
+      ],
+      "time_shares_by_state": {
+        "ipp-main": 0.7,
+        "ipp-edit-graphics": 0.3
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Existing IPP job already open in IPP main context; no authoring or missing arrival edges inferred.",
+      "rationale": "Existing IPP simulation view and documented return only. Edge provenance: t72: Grafische Darstellung icon softkey; condition: none stated; S1 PDF p.146 / printed p.136 / §21.5.5 (p.136) | t73: Zurück; condition: none stated; S1 PDF p.146 / printed p.136 / §21.5.5 (p.136). Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "icp-existing-preview",
+      "start_state": "icp-edit",
+      "edge_ids": [
+        "t63",
+        "t66"
+      ],
+      "time_shares_by_state": {
+        "icp-edit": 0.7,
+        "icp-graphics": 0.3
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Existing contour already open in ICP editing context; this occurrence only inspects contour, without edits.",
+      "rationale": "Existing contour graphics and documented return; editor presence is a starting condition, not allocated program authoring. Edge provenance: t63: Grafische Darstellung icon softkey; condition: none stated; S1 PDF p.127 / printed p.117 / §20.4.4 | t66: Zurück; condition: Figure note: Softkey Zurück shown in the figure on PDF p.127.; S1 PDF p.127 / printed p.117 / §20.4.4. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    }
+  ]
+}

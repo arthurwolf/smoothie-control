@@ -1,0 +1,52 @@
+{
+  "id": "centroid-mill-job-preview-inspection",
+  "title": "Centroid CNC12 mill: inspect a previously loaded job backplot",
+  "interface_id": "cnc-centroid-acorn-pendant",
+  "source_file": "docs/research/panel-research/data/cnc-centroid-acorn-pendant.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Preview-only fraction of job-selection/review, beginning with an already loaded job at Main. Two rendering configurations are alternatives.",
+  "assumption_status": "Analyst hypothesis conditional on stated capabilities, starting state and task variant. Route probability 0.5 and all attention weights are sensitivity assumptions, not manufacturer cadence, observed behavior or calibrated dwell.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.35,
+  "allocation_rule": "For the existing owner action in this phase, route encounters = existing occurrence range × route probability × explicit state-entry count. Route panel attention = existing action occurrences × existing active minutes × existing panel fraction × route probability × subtask_panel_budget_share; distribute by time_shares_by_state. Leave the rest unresolved. Distinct same-action models reserve nonoverlapping conceptual subtask attention; their probability×share reservations must sum to at most 1, including the existing datum-access model. Alternatives within configurations are never summed.",
+  "limits": [
+    "Illustrative isolated analyst route, not empirical visits, elapsed times, measured attention or population prevalence. CNC12 multi-controller manual coverage does not prove this actual Acorn installation or physical acceptance.",
+    "No new occurrence, duration or panel fraction is introduced. Use only the selected existing action in the selected phase/profile scenario; profile scenarios and configuration alternatives never sum.",
+    "Each entry in the explicit state sequence is one modeled encounter, including repeated states. Navigation shared between task boundaries remains unresolved; do not add encounters into a measured session total or aggregate partial indices into complete interface scores.",
+    "The route stops at its explicit endpoint. No save, posted program, probe cycle, material change, completed repair or inferred ESC return is invented. Screen content evidence is not evidence of completing its internal operations.",
+    "Do not concatenate the file-chooser route with this route: no graph edge proves selection succeeded and returned to Main. It is a separately conditioned preview subtask."
+  ],
+  "configurations": [
+    {
+      "id": "accelerated-backplot",
+      "requirement": "Hypothetical uncustomized CNC12 Mill V.5.42+ bindings as recorded; no actual installation or operator behavior asserted. Choose accelerated graphics; current job already loaded, no legacy override.",
+      "start_state": "main",
+      "edge_ids": [
+        "t015"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "graph": 0.9
+      },
+      "rationale": "t015: main → graph; Press F8; recorded conditions: none stated (not proof of unconditional installation/safety); S1 printed p.41 / PDF p.42 §3. S1 printed pp.45–46 / PDF pp.46–47 §3.8 describes accelerated backplot. Mouse/touch gestures require attached device; no such gesture edge is assumed."
+    },
+    {
+      "id": "temporary-legacy-backplot",
+      "requirement": "Hypothetical uncustomized CNC12 Mill V.5.42+ bindings as recorded; no actual installation or operator behavior asserted. Choose temporary legacy graphics through Shift+F1, without changing Parameter 260 or asserting pointer-device attachment.",
+      "start_state": "main",
+      "edge_ids": [
+        "t015",
+        "t048"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "graph": 0.15,
+        "graph-legacy": 0.75
+      },
+      "rationale": "t015: main → graph; Press F8; recorded conditions: none stated (not proof of unconditional installation/safety); S1 printed p.41 / PDF p.42 §3 | t048: graph → graph-legacy; Press Shift+F1; recorded conditions: none stated (not proof of unconditional installation/safety); S1 printed p.47 / PDF p.48. t048 expressly supports temporary legacy activation; S1 printed p.47 / PDF p.48. This alternative must not be added to accelerated configuration."
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

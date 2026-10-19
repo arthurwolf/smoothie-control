@@ -1,0 +1,36 @@
+{
+  "id": "cnc-siemens-sinumerik-802d-tool-fault",
+  "title": "SINUMERIK 802D / 802D base line - milling operator panel (Operation and Programming Milling, Chinese edition 2003.11): Inspect tool life limits after a tool fault",
+  "interface_id": "cnc-siemens-sinumerik-802d",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802d.json",
+  "usage_task_id": "cnc-mill.faultfix",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated inspect tool life limits after a tool fault subtask of 'Read alarm, inspect setup/tool, safely recover and prove'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect tool life limits after a tool fault subtask's attention within debugging / cnc-mill.faultfix. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Tool-monitoring function is installed and table already open; set/warning/remaining values are tool-life information, not live spindle load."
+  ],
+  "configurations": [
+    {
+      "id": "tool-fault",
+      "requirement": "Tool-monitoring function is installed and table already open; set/warning/remaining values are tool-life information, not live spindle load.",
+      "start_state": "tool_offset",
+      "edge_ids": [
+        "t17"
+      ],
+      "time_shares_by_state": {
+        "tool_offset": 0.3,
+        "tool_monitor": 0.7
+      },
+      "rationale": "Source identity: 6FC5698-2AA10-0RP3 (2003.11), Chinese edition. Tool-monitoring function is installed and table already open; set/warning/remaining values are tool-life information, not live spindle load. Endpoint features: Each monitoring type shown as 4 columns: set value, warning value, remaining value, validity. Recorded route: t17: tool_offset -> tool_monitor; 刀具监控 (softkey); condition: Softkey name evidenced only by the bottom softkey bar of Fig.3-12, not by prose; S1 PDF p.35 / printed 3-9; S1 PDF p.36 / printed 3-10"
+    }
+  ]
+}

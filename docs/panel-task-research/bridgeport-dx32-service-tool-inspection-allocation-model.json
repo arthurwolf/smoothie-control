@@ -1,0 +1,51 @@
+{
+  "id": "bridgeport-dx32-service-tool-inspection",
+  "title": "Inspect tooling after routine service",
+  "interface_id": "cnc-bridgeport-dx32-1993",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-dx32-1993.json",
+  "usage_task_id": "cnc-mill.service",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "Tool-table inspection supporting physical tooling service only; lubrication/coolant/chip work excluded.",
+  "assumption_status": "Illustrative analyst applicability, route probability, disjoint attention partition and normalized state weights; not observed visits, frequency, duration or actual installed configuration.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Tool-table inspection supporting physical tooling service only; lubrication/coolant/chip work excluded. Only this isolated attention segment is allocated; other same-owner routes use separate segments. Configuration alternatives are mutually exclusive, never summed as additional tasks. Shared encounters remain unresolved and are not deduplicated interface visits.",
+  "allocation_rule": "Derive occurrences ONLY from the existing cnc-mill.service action in maintenance in each cnc-mill scenario; use commissioning episodes for setup and existing 30-day events otherwise. Encounters = action occurrences × route probability × entries; repeated states count as repeated encounters. Panel budget = parent panel attention × probability × subtask share, distributed once by aggregate state shares. Remaining parent attention unresolved. No new timings or frequencies.",
+  "limits": [
+    "Partial source-supported route only; no complete interface score, empirical usage or successful procedure claim.",
+    "Starting-context navigation is excluded. Stated installed options and conditions are hypothetical selections, not claims about actual machines. No machine is actuated.",
+    "No inferred return, save, cycle start/completion, recovered machine or accepted workpiece is added.",
+    "Programming/canned-cycle creation, unmapped diagnostic screens and physical inspection remain outside this allocation."
+  ],
+  "configurations": [
+    {
+      "id": "tool",
+      "requirement": "Assume the exact documented Bridgeport DX32 CNC (BOSS SX/32, V2XT / Explorer 1) PC-AT text-and-function-key operator interface (Operators Manual, February 1993) controller/manual variant. The named start display is already reached. Routine physical tooling inspection occurs outside route; compare recorded tool entries only; no software service counters inferred.",
+      "start_state": "setup",
+      "edge_ids": [
+        "t30"
+      ],
+      "time_shares_by_state": {
+        "setup": 0.3,
+        "tool-table": 0.7
+      },
+      "rationale": "t30: [7] SET T//; condition: none additional recorded; S1 PDF p.38 / printed p.38",
+      "edge_evidence": [
+        {
+          "edge_id": "t30",
+          "from": "setup",
+          "to": "tool-table",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.38 / printed p.38",
+              "quote": "[7] SET T//. This enables Data Entry of TLO and DIA values."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

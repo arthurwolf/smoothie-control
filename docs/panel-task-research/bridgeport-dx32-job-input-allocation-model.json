@@ -1,0 +1,79 @@
+{
+  "id": "bridgeport-dx32-job-input",
+  "title": "Access part-program file selection",
+  "interface_id": "cnc-bridgeport-dx32-1993",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-dx32-1993.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Disk-to-controller program-selection access only; directory browsing separately allocated.",
+  "assumption_status": "Illustrative analyst applicability, route probability, disjoint attention partition and normalized state weights; not observed visits, frequency, duration or actual installed configuration.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Disk-to-controller program-selection access only; directory browsing separately allocated. Only this isolated attention segment is allocated; other same-owner routes use separate segments. Configuration alternatives are mutually exclusive, never summed as additional tasks. Shared encounters remain unresolved and are not deduplicated interface visits.",
+  "allocation_rule": "Derive occurrences ONLY from the existing cnc-mill.select action in day-to-day in each cnc-mill scenario; use commissioning episodes for setup and existing 30-day events otherwise. Encounters = action occurrences × route probability × entries; repeated states count as repeated encounters. Panel budget = parent panel attention × probability × subtask share, distributed once by aggregate state shares. Remaining parent attention unresolved. No new timings or frequencies.",
+  "limits": [
+    "Partial source-supported route only; no complete interface score, empirical usage or successful procedure claim.",
+    "Starting-context navigation is excluded. Stated installed options and conditions are hypothetical selections, not claims about actual machines. No machine is actuated.",
+    "No inferred return, save, cycle start/completion, recovered machine or accepted workpiece is added.",
+    "Programming/canned-cycle creation, unmapped diagnostic screens and physical inspection remain outside this allocation."
+  ],
+  "configurations": [
+    {
+      "id": "basic-load",
+      "requirement": "Assume the exact documented Bridgeport DX32 CNC (BOSS SX/32, V2XT / Explorer 1) PC-AT text-and-function-key operator interface (Operators Manual, February 1993) controller/manual variant. The named start display is already reached. Existing compatible part program on disk; stop at LOAD selection before Y/download.",
+      "start_state": "basic",
+      "edge_ids": [
+        "t20"
+      ],
+      "time_shares_by_state": {
+        "basic": 0.3,
+        "load-cnc": 0.7
+      },
+      "rationale": "t20: [F7] LOAD; condition: none additional recorded; S1 PDF p.27 / printed p.27",
+      "edge_evidence": [
+        {
+          "edge_id": "t20",
+          "from": "basic",
+          "to": "load-cnc",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.27 / printed p.27",
+              "quote": "[F7] LOAD. Loads the part program text stored on disk to the CNC."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup-load",
+      "requirement": "Assume the exact documented Bridgeport DX32 CNC (BOSS SX/32, V2XT / Explorer 1) PC-AT text-and-function-key operator interface (Operators Manual, February 1993) controller/manual variant. The named start display is already reached. Existing compatible part program on disk; same selection subtask from SETUP context, not an extra task.",
+      "start_state": "setup",
+      "edge_ids": [
+        "t32"
+      ],
+      "time_shares_by_state": {
+        "setup": 0.3,
+        "load-cnc": 0.7
+      },
+      "rationale": "t32: [F7] DSKCNC; condition: none additional recorded; S1 PDF p.38 / printed p.38",
+      "edge_evidence": [
+        {
+          "edge_id": "t32",
+          "from": "setup",
+          "to": "load-cnc",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.38 / printed p.38",
+              "quote": "[F7] DSKCNC. Loads partprogram data stored on disk to the CNC."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-centroid-acorn-pendant-shutdown-menu",
+  "title": "Separate canonical machining task: Access documented shutdown choices",
+  "interface_id": "cnc-centroid-acorn-pendant",
+  "source_file": "docs/research/panel-research/data/cnc-centroid-acorn-pendant.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "shutdown",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access documented shutdown choices portion of canonical shutdown; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Independent safe parking/cooling and job completion prerequisites; menu contains Poweroff/System Prompt/Exit CNC12. No poweroff, OS exit or physical manufacturer-approved final state inferred."
+  ],
+  "configurations": [
+    {
+      "id": "shutdown-menu",
+      "requirement": "Independent safe parking/cooling and job completion prerequisites; menu contains Poweroff/System Prompt/Exit CNC12. No poweroff, OS exit or physical manufacturer-approved final state inferred. Source identity: CNC12 V.5.42+ (S1 cover); screen figures include older builds (Acorn Mill v4.99 BETA Feb 10 2023 in setup figure; Intercon Mill v5.00). Recorded visited-state prerequisites: main: Digitize only with option; labels from manual figure (printed p.41). Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main",
+      "edge_ids": [
+        "t019"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "shutdown": 0.7
+      },
+      "rationale": "Endpoint title: F10 Shutdown menu. Features: Park machine near home; Poweroff shuts down control; System Prompt opens command line (type exit); Exit CNC12 exits software. Independent safe parking/cooling and job completion prerequisites; menu contains Poweroff/System Prompt/Exit CNC12. No poweroff, OS exit or physical manufacturer-approved final state inferred. Cited transitions: t019: main -> shutdown; Press F10; recorded condition: none additional; S1 printed p.41 / PDF p.42 §3",
+      "edge_evidence": [
+        {
+          "id": "t019",
+          "from": "main",
+          "to": "shutdown",
+          "action": "Press F10",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "printed p.41 / PDF p.42 §3",
+              "quote": "F10 - Shut down"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "bridgeport-eztrak-reference",
+  "title": "Follow documented reference-to-basic transition",
+  "interface_id": "cnc-bridgeport-ez-trak-1994",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+  "usage_task_id": "cnc-mill.home",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Documented homing/reference and coordinate-entry display transition only; physical travel acceptance excluded.",
+  "assumption_status": "Illustrative analyst applicability, route probability, disjoint attention partition and normalized state weights; not observed visits, frequency, duration or actual installed configuration.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Documented homing/reference and coordinate-entry display transition only; physical travel acceptance excluded. Only this isolated attention segment is allocated; other same-owner routes use separate segments. Configuration alternatives are mutually exclusive, never summed as additional tasks. Shared encounters remain unresolved and are not deduplicated interface visits.",
+  "allocation_rule": "Derive occurrences ONLY from the existing cnc-mill.home action in setup in each cnc-mill scenario; use commissioning episodes for setup and existing 30-day events otherwise. Encounters = action occurrences × route probability × entries; repeated states count as repeated encounters. Panel budget = parent panel attention × probability × subtask share, distributed once by aggregate state shares. Remaining parent attention unresolved. No new timings or frequencies.",
+  "limits": [
+    "Partial source-supported route only; no complete interface score, empirical usage or successful procedure claim.",
+    "Starting-context navigation is excluded. Stated installed options and conditions are hypothetical selections, not claims about actual machines. No machine is actuated.",
+    "No inferred return, save, cycle start/completion, recovered machine or accepted workpiece is added.",
+    "Programming/canned-cycle creation, unmapped diagnostic screens and physical inspection remain outside this allocation."
+  ],
+  "configurations": [
+    {
+      "id": "reference",
+      "requirement": "Assume the exact documented Bridgeport EZ-TRAK SX/DX (PCNC knee mill) CRT and soft-key operator interface (Programming and Operations Manual, August 1994 Rev. F) controller/manual variant. The named start display is already reached. Machine genuinely at NOT HOMED startup; competent operator has checked travel clearance and variant-specific reference procedure. Edge explicitly bundles MOV ABS/homing and zero entries; no independent precision/physical-travel proof claimed.",
+      "start_state": "startup",
+      "edge_ids": [
+        "t1"
+      ],
+      "time_shares_by_state": {
+        "startup": 0.3,
+        "basic": 0.7
+      },
+      "rationale": "t1: 3 MOV ABS then + (homing), then 0 + ENTER for X Y Z; condition: After homing the screen returns to BASIC OPERATIONS.; S1 PDF p.23 / printed p.3-3",
+      "edge_evidence": [
+        {
+          "edge_id": "t1",
+          "from": "startup",
+          "to": "basic",
+          "conditions": "After homing the screen returns to BASIC OPERATIONS.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.23 / printed p.3-3",
+              "quote": "the screen returns to the BASIC"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

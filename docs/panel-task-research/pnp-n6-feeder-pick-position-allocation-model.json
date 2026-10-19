@@ -1,0 +1,83 @@
+{
+  "id": "pnp-n6-feeder-pick-position",
+  "title": "I.C.T N6: one feeder pick-position alignment",
+  "interface_id": "pnp-ict-n6-neoden4-software",
+  "source_file": "docs/research/panel-research/data/pnp-ict-n6-neoden4-software.json",
+  "usage_task_id": "pnp.process",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Map a component feeder pick position during new setup; stop in camera alignment without claiming save or a physical pick test.",
+  "assumption_status": "Illustrative analyst route choice and attention allocation; not observed usage, installed-capability prevalence, empirical time or measured screen visits.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "allocation_rule": "Allocate parent active-attention budget × parent panel fraction × 0.5 route probability × 0.2 disjoint subtask attention share. State shares partition only this allocated budget, not occurrences. Route executions inherit parent occurrences × 0.5; count every explicit state entry as an encounter. Other parent attention stays unresolved. Configuration alternatives are mutually exclusive and never summed.",
+  "limits": [
+    "Partial graph route only; the endpoint is not proof the parent task or machine procedure is complete.",
+    "Existing owner-action occurrence ranges and active-attention/panel-fraction inputs are inherited unchanged. No new timings, counts, cadence or measured visits are supplied.",
+    "Each state entry is one modeled encounter; repeated entries count again. Shared navigation encounters across separate workflows remain unresolved and must not be summed as measured visits.",
+    "Screen states may be groups within one view rather than separate full-screen pages. Complete interface scores and all other task allocations remain unresolved.",
+    "Any motion, vacuum, test, feed or calibration commands named here are documented potential operator actions; no hardware is actuated by this model.",
+    "No vision-align to feeder-basic return edge exists; do not reuse mark/chip Save returns, which belong to different callers."
+  ],
+  "configurations": [
+    {
+      "id": "one-applied-tape-feeder",
+      "requirement": "Editor already open; select one tape-component feeder, tick Apply, and have a component presented at its pick position This is a hypothetical installed-capability/configuration selection, not an assertion about a real installation.",
+      "start_state": "edit",
+      "edge_ids": [
+        "t14",
+        "t15",
+        "t19"
+      ],
+      "time_shares_by_state": {
+        "edit": 0.05,
+        "feeder-cfg": 0.15,
+        "feeder-basic": 0.3,
+        "vision-align": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t14",
+          "from": "edit",
+          "to": "feeder-cfg",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.11 §5"
+            }
+          ],
+          "rationale": "Use only the recorded Feeder settings (tab) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t15",
+          "from": "feeder-cfg",
+          "to": "feeder-basic",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.11 (2) Feeder Configuration"
+            }
+          ],
+          "rationale": "Use only the recorded Select feeder, tick Apply (Feeder basic information) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t19",
+          "from": "feeder-basic",
+          "to": "vision-align",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.13",
+              "quote": "Pick position X/Y: First have to lock the position of component on the feeder"
+            }
+          ],
+          "rationale": "Use only the recorded Align (pick position) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

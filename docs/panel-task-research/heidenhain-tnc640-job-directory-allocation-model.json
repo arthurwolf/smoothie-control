@@ -1,0 +1,131 @@
+{
+  "id": "heidenhain-tnc640-job-directory",
+  "title": "TNC 640: inspect job directory or recent-file choices.",
+  "interface_id": "cnc-heidenhain-tnc640",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-tnc640.json",
+  "usage_task_id": "cnc-mill.select",
+  "owner_action_label": "Select/upload job and verify preview",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "TNC 640: inspect job directory or recent-file choices.",
+  "assumption_status": "Hypothetical analyst allocation conditional on exact controller/mode/options and owner task; not observed use or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "TNC 640: inspect job directory or recent-file choices. Disjoint attention slice of the exact owner/phase, with configuration alternatives never summed. Shared entry encounters across models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 subtask share; remainder unresolved. Encounter occurrences derive only from existing parent occurrences × 0.5. State shares distribute attention, not frequencies. No adding alternative configurations.",
+  "limits": [
+    "All probabilities and normalized shares are analyst assumptions; no new duration, cadence, measured visits or complete interface importance.",
+    "Each repeated entry is an encounter. Shared navigation encounters across partial models remain unresolved and uncoalesced.",
+    "Source-only partial access, not hardware operation, qualified service, successful simulation/repair/calibration, physical safety acceptance, export or saved settings.",
+    "Exact machine-builder controls/options must match hypothetical requirements; no actual installed capability or prevalence is asserted.",
+    "Programming mode may be traversed only to reach task-relevant file/test/calculation controls; no new program creation, contour/cycle definition, or unrelated programming task is allocated. Inferred returns/selection edges excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "HEIDENHAIN TNC 640 / TNC 640 E / Programming Station, 19-inch screen with integrated operating panel, optional touchscreen; NC software 340590-09 / 340591-09 / 340595-09; User's manual ID 892903-27, 10/2018. Already Manual operation; Programming traversed solely for file management; no editor mutation.",
+      "start_state": "manual-op",
+      "edge_ids": [
+        "t003",
+        "t008"
+      ],
+      "time_shares_by_state": {
+        "manual-op": 0.3333333333333333,
+        "programming": 0.3333333333333333,
+        "file-mgr": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "manual-op",
+          "to": "programming",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.52 = printed p.52 §2.3",
+              "quote": "The control switches to the Programming mode"
+            }
+          ],
+          "rationale": "Recorded access only; do not infer program editing, simulation execution, values applied, machine motion, outcomes or implicit returns."
+        },
+        {
+          "edge_id": "t008",
+          "from": "programming",
+          "to": "file-mgr",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.53 = printed p.53 §2.3 Creating a new NC program",
+              "quote": "Press the PGM MGT key"
+            }
+          ],
+          "rationale": "Recorded access only; do not infer program editing, simulation execution, values applied, machine motion, outcomes or implicit returns."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    },
+    {
+      "id": "configuration-2",
+      "requirement": "HEIDENHAIN TNC 640 / TNC 640 E / Programming Station, 19-inch screen with integrated operating panel, optional touchscreen; NC software 340590-09 / 340591-09 / 340595-09; User's manual ID 892903-27, 10/2018. Already Manual operation; recent-files choice instead of directory only; no OK/selection return inferred.",
+      "start_state": "manual-op",
+      "edge_ids": [
+        "t003",
+        "t008",
+        "t010"
+      ],
+      "time_shares_by_state": {
+        "manual-op": 0.25,
+        "programming": 0.25,
+        "file-mgr": 0.25,
+        "last-files": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "manual-op",
+          "to": "programming",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.52 = printed p.52 §2.3",
+              "quote": "The control switches to the Programming mode"
+            }
+          ],
+          "rationale": "Recorded access only; do not infer program editing, simulation execution, values applied, machine motion, outcomes or implicit returns."
+        },
+        {
+          "edge_id": "t008",
+          "from": "programming",
+          "to": "file-mgr",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.53 = printed p.53 §2.3 Creating a new NC program",
+              "quote": "Press the PGM MGT key"
+            }
+          ],
+          "rationale": "Recorded access only; do not infer program editing, simulation execution, values applied, machine motion, outcomes or implicit returns."
+        },
+        {
+          "edge_id": "t010",
+          "from": "file-mgr",
+          "to": "last-files",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.114 = printed p.114 §Choosing one of the last files",
+              "quote": "Display the last ten files selected: Press the"
+            }
+          ],
+          "rationale": "Recorded access only; do not infer program editing, simulation execution, values applied, machine motion, outcomes or implicit returns."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

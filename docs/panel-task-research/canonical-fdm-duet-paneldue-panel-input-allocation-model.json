@@ -1,0 +1,135 @@
+{
+  "id": "canonical-fdm-duet-paneldue-panel-input",
+  "title": "Separate canonical task ledger: panel-input — fdm-duet-paneldue",
+  "interface_id": "fdm-duet-paneldue",
+  "source_file": "docs/research/panel-research/data/fdm-duet-paneldue.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "panel-input",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "Access the documented four-spot touch alignment procedure.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "panel-input",
+    "machine_id": "fdm",
+    "phase": "maintenance",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "inspection/hour/model-specific service trigger",
+    "rationale": "Test panel keys, LEDs and touch alignment: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "touch-align",
+      "requirement": "PanelDueFirmware; PanelDueFirmware 3.7.0 (VERSION_MAIN in src/Version.hpp at master commit a041921f474a, committed 2026-05-27; GitHub release 3.7.0 published 2026-04-15, S20). Maintenance panel input check intended; select Calibrate touch, not Mirror/Invert. No fourth-spot completion or alignment accuracy claim. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "setup",
+      "edge_ids": [
+        "t022"
+      ],
+      "time_shares_by_state": {
+        "setup": 0.2,
+        "touch_calibration": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t022",
+            "from": "setup",
+            "to": "touch_calibration",
+            "action": "Tap Calibrate touch (also Mirror display, Invert display)",
+            "conditions": "runs the four-spot procedure and then restores the Setup root",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "UserInterface.cpp line 2660",
+                "quote": "case evCalTouch:"
+              },
+              {
+                "source": "S1",
+                "locator": "UserInterface.cpp line 2850",
+                "quote": "case evInvertX:"
+              },
+              {
+                "source": "S1",
+                "locator": "UserInterface.cpp line 2855",
+                "quote": "case evInvertY:"
+              },
+              {
+                "source": "S11",
+                "locator": "PanelDue.cpp line 787",
+                "quote": "mgr.SetRoot(touchCalibInstruction);"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "touch_calibration",
+          "title": "Touch calibration",
+          "kind": "wizard",
+          "features": [
+            "Full-screen prompt; four calibration dots are shown one at a time (top centre, right centre, bottom centre, left centre); each must be touched; also runs after Mirror display / Invert display, and at first start when settings are uninitialised"
+          ],
+          "labels": [
+            "Touch the spot"
+          ],
+          "conditions": "No Back route: the page returns to the previous root automatically after the fourth touch.",
+          "evidence": [
+            {
+              "source": "S11",
+              "locator": "PanelDue.cpp line 784",
+              "quote": "void CalibrateTouch()"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1253",
+              "quote": "touchCalibInstruction = new StaticTextField(DisplayY/2 - 10, 0, DisplayX, TextAlignment::Centre, strings->touchTheSpot);"
+            },
+            {
+              "source": "S2",
+              "locator": "Strings.hpp line 201",
+              "quote": "\"Touch the spot\","
+            },
+            {
+              "source": "S11",
+              "locator": "PanelDue.cpp line 794",
+              "quote": "DoTouchCalib(DisplayX/2, touchCalibMargin, DisplayX/2, DisplayY - 1 - touchCalibMargin, true, nvData.ymin);"
+            },
+            {
+              "source": "S11",
+              "locator": "PanelDue.cpp line 800",
+              "quote": "DoTouchCalib(DisplayX - touchCalibMargin - 1, DisplayY/2, touchCalibMargin, DisplayY/2, false, nvData.xmax);"
+            },
+            {
+              "source": "S11",
+              "locator": "PanelDue.cpp line 807",
+              "quote": "DoTouchCalib(touchCalibMargin, DisplayY/2, touchCalibMargin, DisplayY/2, false, nvData.xmin);"
+            },
+            {
+              "source": "S11",
+              "locator": "PanelDue.cpp line 757",
+              "quote": "const PixelNumber touchCircleRadius = DisplayY/32;"
+            }
+          ]
+        },
+        "purpose": "Access the documented four-spot touch alignment procedure.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

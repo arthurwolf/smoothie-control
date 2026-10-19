@@ -1,0 +1,54 @@
+{
+  "id": "haas-ngc-fault-context-inspection",
+  "title": "haas ngc: inspect relevant diagnostic/modal data",
+  "interface_id": "cnc-haas-next-gen-control",
+  "source_file": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+  "usage_task_id": "cnc-mill.faultfix",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One selected diagnostic-data view per investigation; no repair or re-proving outcome. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "diagnostics-entry",
+      "requirement": "Hypothetical configuration only: Haas NGC 96-8210 Rev N, December 2020; exact software revision unknown; no assumption of unchanged newer firmware behavior. Specific fault investigation requires diagnostics; competent authorized service and externally safe state assumed. Visited-state conditions: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.; diagnostics: Sub-tab nesting for I/O/GAUGES is inferred from text mentions, not shown in a figure.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t020"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.3,
+        "diagnostics": 0.7
+      },
+      "rationale": "Diagnostic area entry only; no inferred I/O/GAUGES subtab or signal forcing. Exact source edges: t020: [DIAGNOSTIC]; condition: none stated; S1 PDF p.63 / printed p.41 T2.6. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    },
+    {
+      "id": "modal-context",
+      "requirement": "Hypothetical configuration only: Haas NGC 96-8210 Rev N, December 2020; exact software revision unknown; no assumption of unchanged newer firmware behavior. Specific setup/tool fault requires active codes; no active alarm so modal values are displayed. Visited-state conditions: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.; current-commands: Menu list as in T2.5/T2.6; text under Current Commands lists Timers, Macros, Active Codes, ATM, Calculator, Media.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t010",
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.15,
+        "current-commands": 0.15,
+        "active-codes": 0.7
+      },
+      "rationale": "Read tool/work-offset/modal context only, no correction or proof. Exact source edges: t010: [CURRENT COMMANDS]; condition: none stated; S1 PDF p.75 / printed p.53 | t013: Select Active Codes tab; condition: Tab selection keys (cursor keys) not stated for this menu; \"select\" per S1 wording.; S1 PDF p.75 / printed p.53 §Current Commands. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

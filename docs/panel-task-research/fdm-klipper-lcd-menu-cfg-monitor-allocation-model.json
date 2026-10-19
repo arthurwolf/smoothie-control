@@ -1,0 +1,69 @@
+{
+  "id": "fdm-klipper-lcd-menu-cfg-monitor",
+  "title": "Klipper LCD: return to live status display.",
+  "interface_id": "fdm-klipper-lcd-menu-cfg",
+  "source_file": "docs/research/panel-research/data/fdm-klipper-lcd-menu-cfg.json",
+  "usage_task_id": "fdm.monitor",
+  "owner_action_label": "Inspect first layer/progress",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Klipper LCD: return to live status display.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "Klipper LCD: return to live status display. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Character or small graphic LCD driven by the Klipper host; rotary encoder with click (and optional back, up/down, kill buttons); Klipper git commit c7d572441f7d6d6d7f887df5c0fa8cec69d14980 (master HEAD on 2026-10-13T02:07:10Z); latest release tag v0.13.0. menu.py last changed 2021-02-20 (5a7fbe671e) and menu.cfg last changed 2022-11-03 (342d3f1414), so both are byte-identical to the 342d3f1 versions retrieved earlier. Already main menu with no input editing; default16x4 home during independently active print, actual display group fixed; no target edit.",
+      "start_state": "main",
+      "edge_ids": [
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "main": 0.5,
+        "home": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t013",
+          "from": "main",
+          "to": "home",
+          "conditions": "stack has one container: back() pops it and sets running False (menu.py:899-901); display then draws the home group (display.py:222-241)",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "menu.py:586-590",
+              "quote": "self._itemBack = self.manager.menuitem_from("
+            },
+            {
+              "source": "S2",
+              "locator": "menu.py:880-901",
+              "quote": "def back(self, force=False, update=True):"
+            },
+            {
+              "source": "S4",
+              "locator": "display.py:222-241",
+              "quote": "Update normal display"
+            },
+            {
+              "source": "S2",
+              "locator": "menu.py:937-939",
+              "quote": "current.run_script('gcode', event=event)"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

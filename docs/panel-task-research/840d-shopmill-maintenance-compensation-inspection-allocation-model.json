@@ -1,0 +1,52 @@
+{
+  "id": "840d-shopmill-maintenance-compensation-inspection",
+  "title": "840D ShopMill: inspect tool/work compensation data",
+  "interface_id": "cnc-siemens-840d-shopmill-2004",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-840d-shopmill-2004.json",
+  "usage_task_id": "cnc-mill.calibrate",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "One supported isolated subworkflow within the existing owner action, with explicitly assumed initial context and configuration.",
+  "assumption_status": "Analyst route-choice and disjoint attention-partition assumptions; not empirical time, frequency, visits, installed options or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One selected compensation-data check; actual tool measurement and physical compensation validation unallocated. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Owner occurrences times probability define route encounters; no new timing or frequency assumptions.",
+  "limits": [
+    "Isolated partial route, not a complete screen/interface score, measured behavior, visit count, duration, frequency, route probability or installation prevalence.",
+    "Occurrences derive only from the named existing machine/phase/task row. Frequency uses existing action occurrences times route probability; attention share does not create a new event count.",
+    "Panel budget = parent action panel attention * route_execution_probability * subtask_panel_budget_share; all remainder unresolved.",
+    "Configurations are mutually exclusive alternative contexts/methods and never summed. Initial state and each edge endpoint are encounters; shared encounters across models remain uncoalesced and unresolved.",
+    "No unrecorded arrival, return, save, program start, stopped state, successful repair, machining completion or physical acceptance is inferred. Research performs no machine actuation.",
+    "Programming pages are used only when a documented inspection route fits the existing task. Missing edges stay missing; no authoring workflow is invented.",
+    "Modelled capabilities, builder configuration, operating context and suitable authority are analyst conditions, never evidence that an installation actually possesses them."
+  ],
+  "configurations": [
+    {
+      "id": "tool-wear",
+      "requirement": "Analytical configuration for 10.04 Edition, ShopMill 6.4 only; no actual installation assertion. Tools area already open; intended known-tool geometry/wear compensation check.",
+      "start_state": "tools_list",
+      "edge_ids": [
+        "t36"
+      ],
+      "time_shares_by_state": {
+        "tools_list": 0.3,
+        "tools_wear": 0.7
+      },
+      "rationale": "Tool-wear list access; no inferred wear-entry/confirmation edge. Source edges: t36: Tool wear softkey; condition: none stated; S1 PDF p.141 / printed p.2-141. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "work-offsets",
+      "requirement": "Analytical configuration for 10.04 Edition, ShopMill 6.4 only; no actual installation assertion. Tools area already open; intended coordinate-compensation review with known work-offset conventions.",
+      "start_state": "tools_list",
+      "edge_ids": [
+        "t42"
+      ],
+      "time_shares_by_state": {
+        "tools_list": 0.3,
+        "work_offsets": 0.7
+      },
+      "rationale": "Work-offset list access only; no value edit or inferred return. Source edges: t42: Work offset softkey; condition: none stated; S1 PDF p.164 / printed p.2-164. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    }
+  ]
+}

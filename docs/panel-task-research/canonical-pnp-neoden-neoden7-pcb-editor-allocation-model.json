@@ -1,0 +1,229 @@
+{
+  "id": "canonical-pnp-neoden-neoden7-pcb-editor",
+  "title": "Separate canonical task ledger: edit-program — NeoDen7 high-speed pick and place - on-machine operation software (12 in display, mouse/keyboard)",
+  "interface_id": "pnp-neoden-neoden7",
+  "source_file": "docs/research/panel-research/data/pnp-neoden-neoden7.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Access PCB programming fields for an intended program correction.",
+  "assumption_status": "Hypothetical canonical-exclusive allocation of unchanged supplemental ledger assumptions; not empirical behavior or additive to composite timelines.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only this named substep; other models for the same owner reserve distinct named attention (e.g. identity versus log gathering). Shared navigation encounters remain unresolved and cannot be deduplicated into measured visits. Alternative configurations never sum. Canonical/composite demand may overlap semantically and never sums.",
+  "allocation_rule": "Existing supplemental owner/profile frequency × active minutes × panel fraction × probability × subtask share; normalized state weights allocate attention. Encounters use existing owner frequency × probability × state-entry count, never subtask attention share. No new frequency/duration.",
+  "limits": [
+    "Exact supplemental machine/phase/profile eligibility only; no commissioning count substituted.",
+    "No actual installation, measured visits, safe physical state, successful edit/save/run/repair or complete interface importance.",
+    "Explicit starts and per-edge conditions apply; no undocumented return.",
+    "Settings/editors are not live telemetry; unallocated owner attention remains unresolved."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "edit-program",
+    "machine_id": "pnp",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Edit NC program or placement sequence: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency/duration."
+  },
+  "configurations": [
+    {
+      "id": "option-1",
+      "requirement": "User Manual V1.01. Independently selected file; choose the supported manual-programming or import configuration. Rail/Mag Fixture and panel mode must match intended job; no tab click or save inferred. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "file-list",
+      "edge_ids": [
+        "t1"
+      ],
+      "time_shares_by_state": {
+        "file-list": 0.5,
+        "edit-pcb": 0.5
+      },
+      "rationale": {
+        "purpose": "Access PCB programming fields for an intended program correction.",
+        "source_edges": [
+          {
+            "id": "t1",
+            "from": "file-list",
+            "to": "edit-pcb",
+            "action": "select file then edit (or add new file)",
+            "input": "unspecified",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.8 (printed p.4) §2.1 Edit on the Interface",
+                "quote": "select the file and edit"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "edit-pcb",
+          "title": "Edit: PCB information tab (feed setting, panelized PCB origin: single / panelized / mirror, skip)",
+          "depth": 1,
+          "kind": "settings",
+          "labels": [
+            "File:Test",
+            "PCB information",
+            "Feeder settings",
+            "Component setup",
+            "PCB Feed Setting",
+            "Mag Fixtur",
+            "Rail",
+            "Forward",
+            "Backward",
+            "Panelized PCB Origin(SMD1 Coordinates)",
+            "Single board",
+            "Panelized board",
+            "Mirror board",
+            "SMD1 position:",
+            "Align",
+            "PCB Angle:",
+            "Angle detect",
+            "Rows",
+            "Columns",
+            "Right top:",
+            "Left top:",
+            "Left bottom:",
+            "Creat panelized list",
+            "X",
+            "Y",
+            "Angle",
+            "Skip",
+            "Position",
+            "No",
+            "Yes",
+            "Auto",
+            "Skip test:",
+            "Mirror type",
+            "Row panelized",
+            "Column panelized",
+            "Rows:",
+            "Columns:",
+            "Original RT:",
+            "Original LT:",
+            "Original LB:",
+            "Mirror LB:",
+            "panelized reference",
+            "Panelized board",
+            "Save",
+            "<< Back",
+            "Manual programming"
+          ],
+          "features": [
+            "PCB feed: Mag Fixture (positioning pins) or Rail with feed (Forward/Backward); Panelized PCB Origin (SMD1 coordinates) pane with Single board / Panelized board / Mirror board sub-tabs on the same screen (manual §2.1.2)",
+            "Left bottom is collected first, then left top and right top; Creat panelized list generates the panel list; Skip (No/Yes/Auto) per panel and a Skip test Align (§2.1.2.2, §2.1.2.5)",
+            "PCB angle correction is locked in panelized mode (§2.1.2.4)",
+            "Manual programming checkbox switches between manual and import-file mode"
+          ],
+          "conditions": "Mag Fixture disables the PCB feed setting controls; Rail enables them. Single/Panelized/Mirror sub-tab selects which origin fields are active.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.8 (printed p.4) §2.1 Edit on the Interface",
+              "quote": "Figure (2.1) is the edit interface"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.9 (printed p.5) §2.1.1.1 Mag Fixture",
+              "quote": "When you select \"Mag Fixture\", the function key of PCB feed setting and setting operation part will be banned."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.9 (printed p.5) §2.1.1.2 Rail",
+              "quote": "First select the \"rail\", the setting operation part will be available."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.10 (printed p.6) §2.1.2 Panelized PCB origin (SMD1 coordinate)"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.10 (printed p.6) §2.1.2.1 Single board",
+              "quote": "Click \"single board setting\", you will see the \"align\" button of the SMD1 position"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.11 (printed p.7) §2.1.2.2 Panelized board"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.12 (printed p.8) §2.1.2.2 Panelized board (continued)",
+              "quote": "After setup, click \"create panelized list\", the panelized list will be generated accordingly in the blank."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.12 (printed p.8) §2.1.2.3 Mirror board",
+              "quote": "Mirror board includes row panelized and column panelized"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.13 (printed p.9) §2.1.2.4 PCB angle correction"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.14 (printed p.10) §2.1.2.4 PCB angle correction (continued)",
+              "quote": "Under panelized PCB model, \"PCB angle\" is locked."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.14 (printed p.10) §2.1.2.5 Skip marked panels",
+              "quote": "Choose \"Auto\" from \"Skip\" option of panelized list"
+            }
+          ],
+          "image": {
+            "src": "assets/pnp-neoden-neoden7/pcb-info.png",
+            "type": "screenshot",
+            "alt": "Edit screen, PCB information tab with Panelized board sub-tab",
+            "source": "S1",
+            "locator": "PDF p.9 (printed p.5) Figure (2.1) / (2.1.1)",
+            "note": "Official manual figure (embedded image extracted from the PDF, resized); Fig (2.1) edit interface, PCB information tab with Panelized board sub-tab selected. Cropped single/panelized/mirror/skip panes are in additional_images."
+          },
+          "additional_images": [
+            {
+              "src": "assets/pnp-neoden-neoden7/single.png",
+              "type": "screenshot",
+              "alt": "Single board tab",
+              "source": "S1",
+              "locator": "PDF p.11 (printed p.7) Figure (2.1.2.1)",
+              "note": "Official manual figure (embedded image extracted from the PDF, resized); cropped pane of the same screen, shows Single board mode"
+            },
+            {
+              "src": "assets/pnp-neoden-neoden7/panel.png",
+              "type": "screenshot",
+              "alt": "Panelized board tab",
+              "source": "S1",
+              "locator": "PDF p.11 (printed p.7) Figure (2.1.2.2)",
+              "note": "Official manual figure (embedded image extracted from the PDF, resized); cropped pane of the same screen, shows Panelized board mode"
+            },
+            {
+              "src": "assets/pnp-neoden-neoden7/mirror.png",
+              "type": "screenshot",
+              "alt": "Mirror board tab",
+              "source": "S1",
+              "locator": "PDF p.12 (printed p.8) Figure (2.1.2.3)",
+              "note": "Official manual figure (embedded image extracted from the PDF, resized); cropped pane of the same screen, shows Mirror board mode"
+            },
+            {
+              "src": "assets/pnp-neoden-neoden7/skiplist.png",
+              "type": "screenshot",
+              "alt": "Panelized list with Skip dropdown",
+              "source": "S1",
+              "locator": "PDF p.14 (printed p.10) Figure (2.1.2.4)",
+              "note": "Official manual figure (embedded image extracted from the PDF, resized); cropped pane of the same screen, shows Panelized list with Skip column and Skip test"
+            }
+          ]
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    }
+  ]
+}

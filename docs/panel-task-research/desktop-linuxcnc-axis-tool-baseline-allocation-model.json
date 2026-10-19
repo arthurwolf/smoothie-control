@@ -1,0 +1,38 @@
+{
+  "id": "desktop-linuxcnc-axis-tool-baseline",
+  "title": "LinuxCNC AXIS GUI: Access initial tool touch-off",
+  "interface_id": "desktop-linuxcnc-axis",
+  "source_file": "docs/research/panel-research/data/desktop-linuxcnc-axis.json",
+  "usage_task_id": "cnc-mill.calibrate",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Isolated access initial tool touch-off subtask of 'Measure tools and verify coordinate compensation'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access initial tool touch-off subtask's attention within setup / cnc-mill.calibrate. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Explicitly choose milling installation, AXIS documentation updated 2026-10-11, actual release unknown; machine on and not running, correct tool and offset context known."
+  ],
+  "configurations": [
+    {
+      "id": "tool-baseline",
+      "requirement": "Explicitly choose milling installation, AXIS documentation updated 2026-10-11, actual release unknown; machine on and not running, correct tool and offset context known.",
+      "start_state": "main",
+      "edge_ids": [
+        "t009",
+        "t014"
+      ],
+      "time_shares_by_state": {
+        "main": 0.15,
+        "manual": 0.15,
+        "tooltouchoff": 0.7
+      },
+      "rationale": "Source identity: LinuxCNC docs page last updated 2026-10-11 (release number not stated on page). Explicitly choose milling installation, AXIS documentation updated 2026-10-11, actual release unknown; machine on and not running, correct tool and offset context known. Endpoint features: Changes tool length/offset so tool tip matches entered coordinate. Recorded route: t009: main -> manual; Select Manual Control tab; condition: none additionally recorded; S1 §2 AXIS Window | t014: manual -> tooltouchoff; Tool Touch Off button; condition: none additionally recorded; S1 §2.5 Tool Touch Off"
+    }
+  ]
+}

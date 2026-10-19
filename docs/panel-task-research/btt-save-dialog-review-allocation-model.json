@@ -1,0 +1,73 @@
+{
+  "id": "btt-save-dialog-review",
+  "title": "BTT TFT35: inspect EEPROM-save confirmation and cancel",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.backup",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "Review the save affordance without changing controller persistence; this is not a backup or verified readback.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "This slice covers only inspect eeprom-save confirmation and cancel; it excludes every other named subtask allocated to this owner. Shared navigation encounters are unresolved. Configuration alternatives never sum.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine."
+  ],
+  "configurations": [
+    {
+      "id": "selected-configuration",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. EEPROM == 1 and parameter review is already open; operator intentionally cancels the confirmation without saving.",
+      "start_state": "parameter_settings",
+      "edge_ids": [
+        "t087",
+        "t098"
+      ],
+      "time_shares_by_state": {
+        "parameter_settings": 0.6666666666666666,
+        "eeprom_save_a": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t087",
+          "from": "parameter_settings",
+          "to": "eeprom_save_a",
+          "conditions": "Only if EEPROM == 1",
+          "evidence": [
+            {
+              "source": "S56",
+              "locator": "ParameterSettings.c line 310",
+              "quote": "popupDialog(DIALOG_TYPE_ALERT, title.index, LABEL_EEPROM_SAVE_INFO, LABEL_CONFIRM, LABEL_CANCEL,"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Save (EEPROM) transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t098",
+          "from": "eeprom_save_a",
+          "to": "parameter_settings",
+          "conditions": "Dialog closes (CLOSE_MENU) then runs its action callback",
+          "evidence": [
+            {
+              "source": "S21",
+              "locator": "Popup.c line 163",
+              "quote": "case KEY_POPUP_CANCEL:"
+            },
+            {
+              "source": "S21",
+              "locator": "Popup.c line 164",
+              "quote": "CLOSE_MENU();"
+            }
+          ],
+          "rationale": "Use only the recorded Cancel transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    }
+  ]
+}

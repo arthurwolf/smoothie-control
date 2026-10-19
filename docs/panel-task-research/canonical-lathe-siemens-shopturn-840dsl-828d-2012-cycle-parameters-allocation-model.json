@@ -1,0 +1,53 @@
+{
+  "id": "canonical-lathe-siemens-shopturn-840dsl-828d-2012-cycle-parameters",
+  "title": "Separate canonical machining task: Access guided turning cycle parameters",
+  "interface_id": "lathe-siemens-shopturn-840dsl-828d-2012",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-shopturn-840dsl-828d-2012.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated access guided turning cycle parameters portion of canonical conversational; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Known ShopTurn machining schedule and selected block/cycle already open; parameter form/animated help only. No inferred Accept/Cancel, generated values or machining."
+  ],
+  "configurations": [
+    {
+      "id": "cycle-parameters",
+      "requirement": "Known ShopTurn machining schedule and selected block/cycle already open; parameter form/animated help only. No inferred Accept/Cancel, generated values or machining. Source identity: Operating Manual Turning, 02/2012 edition (cover 'P 01/2012'), order no. 6FC5398-8CP40-3BA0. Recorded visited-state prerequisites: shopturn-schedule: Block names follow the control's configured language (German in the figure). Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "shopturn-schedule",
+      "edge_ids": [
+        "t10"
+      ],
+      "time_shares_by_state": {
+        "shopturn-schedule": 0.3,
+        "shopturn-params": 0.7
+      },
+      "rationale": "Endpoint title: ShopTurn editor: parameter screen with dynamic help display. Features: Parameter form for a cycle with animated help display; parameters highlighted in graphic; fields colored orange (selected), light orange (edit), pink (incorrect); Accept saves values to the program; Cancel closes without accepting; Graphic view toggles help display and programming graphics. Known ShopTurn machining schedule and selected block/cycle already open; parameter form/animated help only. No inferred Accept/Cancel, generated values or machining. Cited transitions: t10: shopturn-schedule -> shopturn-params; <Cursor right> key on a block; recorded condition: none additional; S1 p.224 §7.2",
+      "edge_evidence": [
+        {
+          "id": "t10",
+          "from": "shopturn-schedule",
+          "to": "shopturn-params",
+          "action": "<Cursor right> key on a block",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.224 §7.2",
+              "quote": "Press the <Cursor right> key to open a selected program block or cycle in the machining schedule."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

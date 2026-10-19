@@ -1,0 +1,38 @@
+{
+  "id": "ddcsv-router-job-file-load",
+  "title": "DDCSV router: select and load a routine job file",
+  "interface_id": "cnc-ddcsv1-1-offline-controller-2015",
+  "source_file": "docs/research/panel-research/data/cnc-ddcsv1-1-offline-controller-2015.json",
+  "usage_task_id": "cnc-router.select",
+  "machine_id": "cnc-router",
+  "phase": "day-to-day",
+  "scope": "One isolated panel subworkflow within the named existing action; entry context is assumed, not reached by an invented route.",
+  "assumption_status": "Analyst route-choice and attention assumptions, not observed installation, behavior, timings, frequencies or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.3,
+  "subtask_partition_assumption": "Routine local-file selection/loading attention, excluding upload and preview.",
+  "allocation_rule": "Allocate existing owner action panel attention * route_execution_probability * subtask_panel_budget_share. Derive route frequency from owner action occurrences * probability only, never from attention share. All other attention is unresolved.",
+  "limits": [
+    "Partial analytical route, not a measured visit count or complete interface score; no machine operation is performed by this research.",
+    "Occurrences derive only from the existing matching cnc-router timeline action; no new frequency or duration is introduced.",
+    "No inferred page-cycle, mode-cycle, save, cancel, return, machining completion or physical verification is included.",
+    "Each initial state and each edge endpoint is an encounter. Shared encounters across isolated models remain uncoalesced and unresolved; configurations are alternatives, never summed.",
+    "All numerical probabilities and attention shares are analyst assumptions; unallocated parent attention remains unresolved.",
+    "The running toolpath display is not treated as a pre-run preview."
+  ],
+  "configurations": [
+    {
+      "id": "routine-file-selection",
+      "requirement": "File page already open, appropriate local file available and selected; file upload and pre-run preview are not inferred.",
+      "start_state": "file-page",
+      "edge_ids": [
+        "t004"
+      ],
+      "time_shares_by_state": {
+        "file-page": 0.7,
+        "ready-loaded": 0.3
+      },
+      "rationale": "The existing action explicitly includes job selection. Loading returns to the processing page; the route ends there. t004: Press the 'enter/select' key on the chosen file; recorded condition: none stated; source S1 PDF p.39 / printed p.37 3.3.1 step 4) Load the G code file."
+    }
+  ]
+}

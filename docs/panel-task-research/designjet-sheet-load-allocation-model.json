@@ -1,0 +1,51 @@
+{
+  "id": "designjet-sheet-load",
+  "title": "Enter sheet-loading prompts",
+  "interface_id": "plotter-hp-designjet-650c-lcd-quickref-1993",
+  "source_file": "docs/research/panel-research/data/plotter-hp-designjet-650c-lcd-quickref-1993.json",
+  "usage_task_id": "inkjet-plotter.material",
+  "machine_id": "inkjet-plotter",
+  "phase": "day-to-day",
+  "scope": "Sheet-loading prompt prefix only, not completed insertion/alignment or printing.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "Sheet branch only; sheet and roll models are disjoint assumed media choices. Shared navigation encounters across task routes remain unresolved, so route counts are not deduplicated interface visits.",
+  "allocation_rule": "Use only existing inkjet-plotter.material action frequencies in day-to-day; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome."
+  ],
+  "configurations": [
+    {
+      "id": "designjet-sheet-load-conditional",
+      "requirement": "Assume the documented HP DesignJet 650C, idle with STATUS display and Full menu mode already selected. A sheet has been inserted and the chosen branch is sheet/media-type selection.",
+      "start_state": "status-display",
+      "edge_ids": [
+        "t32"
+      ],
+      "time_shares_by_state": {
+        "status-display": 0.3,
+        "load-sheet": 0.7
+      },
+      "rationale": "t32: Up arrow next to display (sheet), then media type, Enter; conditions: no extra edge condition; S1 PDF p.3 / printed p.1.",
+      "edge_evidence": [
+        {
+          "edge_id": "t32",
+          "from": "status-display",
+          "to": "load-sheet",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.3 / printed p.1",
+              "quote": "Scroll until your media type displays and press"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "pnp-n6-setup-individual",
+  "title": "I.C.T N6: one individual nozzle correction",
+  "interface_id": "pnp-ict-n6-neoden4-software",
+  "source_file": "docs/research/panel-research/data/pnp-ict-n6-neoden4-software.json",
+  "usage_task_id": "pnp.calibrate",
+  "machine_id": "pnp",
+  "phase": "setup",
+  "scope": "Enter only the one individual nozzle correction specialist subworkflow during commissioning; stop in its recorded camera/adjustment state.",
+  "assumption_status": "Illustrative analyst route choice and attention allocation; not observed usage, installed-capability prevalence, empirical time or measured screen visits.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.25,
+  "allocation_rule": "Allocate parent active-attention budget × parent panel fraction × 0.5 route probability × 0.25 disjoint subtask attention share. State shares partition only this allocated budget, not occurrences. Route executions inherit parent occurrences × 0.5; count every explicit state entry as an encounter. Other parent attention stays unresolved. Configuration alternatives are mutually exclusive and never summed.",
+  "limits": [
+    "Partial graph route only; the endpoint is not proof the parent task or machine procedure is complete.",
+    "Existing owner-action occurrence ranges and active-attention/panel-fraction inputs are inherited unchanged. No new timings, counts, cadence or measured visits are supplied.",
+    "Each state entry is one modeled encounter; repeated entries count again. Shared navigation encounters across separate workflows remain unresolved and must not be summed as measured visits.",
+    "Screen states may be groups within one view rather than separate full-screen pages. Complete interface scores and all other task allocations remain unresolved.",
+    "Any motion, vacuum, test, feed or calibration commands named here are documented potential operator actions; no hardware is actuated by this model.",
+    "No password-entry-to-System edge is recorded; authorization is an explicit start precondition, not an inferred bypass.",
+    "The graph does not record Save/Cancel returns from this specialist target; no successful calibration, persistence, all-nozzle repetition or return is inferred."
+  ],
+  "configurations": [
+    {
+      "id": "authorized-calibration-session",
+      "requirement": "Factory-feeder configuration is already open; the recorded System tab is then selected; authorized password-protected System access has already been obtained legitimately; the source-specific nozzle/camera hardware is available This is a hypothetical installed-capability/configuration selection, not an assertion about a real installation.",
+      "start_state": "factory-feeder",
+      "edge_ids": [
+        "t33",
+        "t35"
+      ],
+      "time_shares_by_state": {
+        "factory-feeder": 0.1,
+        "system": 0.2,
+        "nozzle-correct": 0.7
+      },
+      "rationale": [
+        {
+          "edge_id": "t33",
+          "from": "factory-feeder",
+          "to": "system",
+          "source_conditions": "Password protected",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.21 §4"
+            }
+          ],
+          "rationale": "Use only the recorded System configuration (tab) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t35",
+          "from": "system",
+          "to": "nozzle-correct",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.22 (3)"
+            }
+          ],
+          "rationale": "Use only the recorded Correct nozzle 1 to 4: Test transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

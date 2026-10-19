@@ -1,0 +1,40 @@
+{
+  "id": "siemens-802dsl-lathe-thread-rework",
+  "title": "Siemens Manual Machine Plus lathe: inspect thread recutting preparation after a dimensional issue",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "usage_task_id": "lathe.faultfix",
+  "machine_id": "lathe",
+  "phase": "debugging",
+  "scope": "Isolated partial subtask: Conditional thread-workpiece rework preparation only; excludes machine-alarm diagnosis and proof of repaired hardware. No complete parent procedure or interface score is claimed.",
+  "assumption_status": "Hypothetical source-supported route under explicit context; probability, subtask fraction and state attention are analyst sensitivity parameters. Not observed use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Conditional thread-workpiece rework preparation only; excludes machine-alarm diagnosis and proof of repaired hardware. This attention reservation excludes the conceptual subtask slices named in the other models of this same phase/action; configurations are alternatives, not extra slices. Distinct action episodes/phases are separate denominators. Shared screen encounters remain uncoalesced.",
+  "allocation_rule": "Parent panel attention = existing action occurrences × existing active minutes × existing panel fraction. Allocate parent panel attention × route_execution_probability × subtask_panel_budget_share, then distribute by state shares; remainder unresolved. Encounters = existing owner occurrences × route probability × explicit entry count; attention fractions never multiply encounter counts. Never add configuration alternatives or profile scenarios.",
+  "limits": [
+    "All numerical route probabilities and attention fractions are illustrative analyst assumptions, not measurements or prevalence. Preserve existing owner-action occurrence, active-duration and panel-fraction inputs; add no event count or time estimate.",
+    "Encounter entries remain uncoalesced across routes. Re-entered states count again; shared boundaries/visits are unresolved. Alternative configurations represent mutually exclusive operation variants and never sum.",
+    "Source is a manual-derived screen graph, not machine observation. No real machine actuation occurs. Endpoint screen arrival never establishes physical success, saved values, completed production or a complete screen/interface score.",
+    "No inferred navigation edge or undocumented save/return is included. Missing source depth and parent-action attention remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "existing-thread-recut-angle",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Only a thread/part-dimensional fault variant where deliberate recutting is applicable and safe; existing thread location/angle has independently been determined.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t40",
+        "t41",
+        "t42"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.03333333333333333,
+        "thread": 0.03333333333333333,
+        "thread_repair_dlg": 0.03333333333333333,
+        "thread_infeed": 0.9
+      },
+      "rationale": "t40: main_abs → thread (Thread softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.77 / printed p.77 | t41: thread → thread_repair_dlg (Thread repair softkey); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.81 / printed p.81 | t42: thread_repair_dlg → thread_infeed (Accept angle then OK); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.82 / printed p.82. Endpoint infeed/execute preparation remains Machining not started. Thread repair means workpiece rework, not repair of the controller or machine. No NC Start is supplied. State weights emphasize endpoint inspection; they are not measured dwell."
+    }
+  ]
+}

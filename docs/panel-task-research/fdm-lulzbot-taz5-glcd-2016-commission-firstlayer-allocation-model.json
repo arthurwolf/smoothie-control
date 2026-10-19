@@ -1,0 +1,102 @@
+{
+  "id": "fdm-lulzbot-taz5-glcd-2016-commission-firstlayer",
+  "title": "LulzBot TAZ5: inspect Z-offset first-layer setting.",
+  "interface_id": "fdm-lulzbot-taz5-glcd-2016",
+  "source_file": "docs/research/panel-research/data/fdm-lulzbot-taz5-glcd-2016.json",
+  "usage_task_id": "fdm.calibrate",
+  "owner_action_label": "Run mesh/first-layer verification",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "LulzBot TAZ5: inspect Z-offset first-layer setting.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "LulzBot TAZ5: inspect Z-offset first-layer setting. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Graphic LCD controller (128x64 style) with selection knob, SD card slot on the left side of the case (S1 PDF p.55); Manual 5.0-20160225. Already Status; mesh/first-layer verification context only; no Z edit or general motion tuning.",
+      "start_state": "status",
+      "edge_ids": [
+        "t001",
+        "t005",
+        "t007",
+        "t008"
+      ],
+      "time_shares_by_state": {
+        "status": 0.2,
+        "main-menu": 0.2,
+        "configuration": 0.2,
+        "advanced": 0.2,
+        "z-offset": 0.2
+      },
+      "rationale": [
+        {
+          "edge_id": "t001",
+          "from": "status",
+          "to": "main-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.57 / printed p.57 Using the Selection Knob",
+              "quote": "From the main Status screen, press the knob to move into the menu screen"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t005",
+          "from": "main-menu",
+          "to": "configuration",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.59 / printed p.59 Z Offset",
+              "quote": "Configuration -> Advanced Settings -> Z Offset"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t007",
+          "from": "configuration",
+          "to": "advanced",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.59 / printed p.59 Z Offset",
+              "quote": "Configuration -> Advanced Settings -> Z Offset"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t008",
+          "from": "advanced",
+          "to": "z-offset",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.59 / printed p.59 Z Offset",
+              "quote": "Configuration -> Advanced Settings -> Z Offset"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

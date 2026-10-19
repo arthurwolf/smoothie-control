@@ -1,0 +1,52 @@
+{
+  "id": "fanuc-substitute-travel-position-context",
+  "title": "fanuc substitute: inspect coordinate references before travel verification",
+  "interface_id": "cnc-fanuc-0i-mc",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-0i-mc.json",
+  "usage_task_id": "cnc-mill.home",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Coordinate-reference display access portion of travel verification only; homing and travel proof unresolved. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "overall-position",
+      "requirement": "Hypothetical configuration only: SUBSTITUTED FANUC 0i-MA Chinese operator manual B-63514C/01; assigned graph ID says 0i-MC, but no 0i-MC equivalence is established. Date/software revision unknown. Known externally referenced milling machine; travel-verification preparation requires machine/absolute/relative coordinate readout. Visited-state conditions: pos_abs: Initial screen chosen by the researcher as the first Part III display; the power-on screen is not established",
+      "start_state": "pos_abs",
+      "edge_ids": [
+        "t3"
+      ],
+      "time_shares_by_state": {
+        "pos_abs": 0.3,
+        "pos_all": 0.7
+      },
+      "rationale": "Overall coordinate-display access only; no home/movement command or valid travel claim. Exact source edges: t3: [ALL] (soft key); condition: none stated; S1 PDF p.612 / printed p.584. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    },
+    {
+      "id": "relative-position-context",
+      "requirement": "Hypothetical configuration only: SUBSTITUTED FANUC 0i-MA Chinese operator manual B-63514C/01; assigned graph ID says 0i-MC, but no 0i-MC equivalence is established. Date/software revision unknown. Known externally referenced milling machine; travel-verification preparation requires machine/absolute/relative coordinate readout. Visited-state conditions: pos_abs: Initial screen chosen by the researcher as the first Part III display; the power-on screen is not established This alternative inspects the existing relative-coordinate reference only.",
+      "start_state": "pos_abs",
+      "edge_ids": [
+        "t1"
+      ],
+      "time_shares_by_state": {
+        "pos_abs": 0.3,
+        "pos_rel": 0.7
+      },
+      "rationale": "Inspect relative position reference context before externally performed travel verification. No ORIGIN/PRESET operation, movement or verified travel. Exact edge t1: [REL] (soft key); S1 PDF p.610 / printed p.582. Numerical shares are analyst assumptions."
+    }
+  ]
+}

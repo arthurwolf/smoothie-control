@@ -1,0 +1,123 @@
+{
+  "id": "canonical-uncovered-fdm-prusa-mk3s-lcd-fw3-x-fdm-thermal",
+  "title": "Inspect thermistor readings or supply voltages while diagnosing temperature/heating faults; alternative evidence-reading branches.",
+  "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+  "source_file": "docs/research/panel-research/data/fdm-prusa-mk3s-lcd-fw3-x.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "fdm-thermal",
+  "machine_id": "fdm",
+  "phase": "debugging",
+  "scope": "Inspect thermistor readings or supply voltages while diagnosing temperature/heating faults; alternative evidence-reading branches.",
+  "assumption_status": "Analyst partial-access assumptions only; existing supplemental cadence, duration and attention intervals unchanged.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve 2.5% of this canonical owner attention for the named access/inspection subtask, assumed disjoint from all currently registered subtask budgets. Shared screen encounters remain unresolved; alternatives are never summed.",
+  "allocation_rule": "Existing supplemental parent attention \u00d7 0.5 route probability \u00d7 0.05 subtask share \u00d7 normalized state share. Canonical-exclusive ledger never adds to composite demand.",
+  "limits": [
+    "No new frequency, duration, measured visit or installation claim.",
+    "No inferred save, return, execution or successful procedure.",
+    "Partial access only; complete interface and screen scores remain null.",
+    "Source reconstructions do not establish visual acceptance."
+  ],
+  "configurations": [
+    {
+      "id": "documented-access-1",
+      "requirement": "Support menu already open; conditional thermistors and voltage sensing supported by installed firmware. Corpus mixes menu 3.13.0, screenshot 3.10.0 and reconstruction source v3.13.2; route existence is supported but exact combined layout is not verified. Route corroborated in v3.13.2 Firmware/ultralcd.cpp:1679\u20131684; voltage submenu additionally requires VOLT_BED_PIN or VOLT_PWR_PIN.",
+      "start_state": "support",
+      "edge_ids": [
+        "t033"
+      ],
+      "time_shares_by_state": {
+        "support": 0.5,
+        "support-temps": 0.5
+      },
+      "rationale": {
+        "purpose": "Inspect thermistor readings or supply voltages while diagnosing temperature/heating faults; alternative evidence-reading branches.",
+        "source_edges": [
+          {
+            "id": "t033",
+            "from": "support",
+            "to": "support-temps",
+            "action": "Click knob on Temperatures",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Support_menu_EXPORT.jpg list rows with right-arrow glyph",
+                "quote": "Temperatures"
+              }
+            ]
+          }
+        ],
+        "source_version": {
+          "machine": "Original Prusa i3 MK3S / MK3S+",
+          "controller": "Einsy Rambo with 20x4 character LCD (blue) + rotary knob + reset button",
+          "software_firmware": "Prusa-Firmware (MK3 family)",
+          "version": "menu per KB article for 3.13.0; Support screenshot from 3.10.0-4481",
+          "year_basis": "not established: S2 screenshot shows firmware 3.10.0-4481 dated May 6 2021 (a firmware build date, not the MK3S release year); no corpus source states the release year",
+          "year": null,
+          "era": "post2010"
+        },
+        "limits": "Arrival at the explicit start is unresolved. No inferred return, save, successful task outcome or measured visit.",
+        "parent_version_review": "Both route actions corroborated in pinned v3.13.2 source; retained screenshot depicts 3.10.0 and is not evidence of exact v3.13.2 appearance."
+      }
+    },
+    {
+      "id": "documented-access-2",
+      "requirement": "Support menu already open; conditional thermistors and voltage sensing supported by installed firmware. Corpus mixes menu 3.13.0, screenshot 3.10.0 and reconstruction source v3.13.2; route existence is supported but exact combined layout is not verified. Route corroborated in v3.13.2 Firmware/ultralcd.cpp:1679\u20131684; voltage submenu additionally requires VOLT_BED_PIN or VOLT_PWR_PIN.",
+      "start_state": "support",
+      "edge_ids": [
+        "t034"
+      ],
+      "time_shares_by_state": {
+        "support": 0.5,
+        "support-volts": 0.5
+      },
+      "rationale": {
+        "purpose": "Inspect thermistor readings or supply voltages while diagnosing temperature/heating faults; alternative evidence-reading branches.",
+        "source_edges": [
+          {
+            "id": "t034",
+            "from": "support",
+            "to": "support-volts",
+            "action": "Click knob on Voltages",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Support_menu_EXPORT.jpg list rows with right-arrow glyph",
+                "quote": "Voltages"
+              }
+            ]
+          }
+        ],
+        "source_version": {
+          "machine": "Original Prusa i3 MK3S / MK3S+",
+          "controller": "Einsy Rambo with 20x4 character LCD (blue) + rotary knob + reset button",
+          "software_firmware": "Prusa-Firmware (MK3 family)",
+          "version": "menu per KB article for 3.13.0; Support screenshot from 3.10.0-4481",
+          "year_basis": "not established: S2 screenshot shows firmware 3.10.0-4481 dated May 6 2021 (a firmware build date, not the MK3S release year); no corpus source states the release year",
+          "year": null,
+          "era": "post2010"
+        },
+        "limits": "Arrival at the explicit start is unresolved. No inferred return, save, successful task outcome or measured visit.",
+        "parent_version_review": "Both route actions corroborated in pinned v3.13.2 source; retained screenshot depicts 3.10.0 and is not evidence of exact v3.13.2 appearance."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "profiles": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "phase": "debugging",
+    "machine_id": "fdm",
+    "source": "supplemental-model.json",
+    "commissioning_episode_counts": null
+  }
+}

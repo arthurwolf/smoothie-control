@@ -1,0 +1,75 @@
+{
+  "id": "fdm-makerbot-replicator2-lcd-material",
+  "title": "MakerBot Replicator2: access Change Filament.",
+  "interface_id": "fdm-makerbot-replicator2-lcd",
+  "source_file": "docs/research/panel-research/data/fdm-makerbot-replicator2-lcd.json",
+  "usage_task_id": "fdm.material",
+  "owner_action_label": "Load/change filament",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "MakerBot Replicator2: access Change Filament.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "MakerBot Replicator2: access Change Filament. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "20x4 character LCD with five buttons UP/DOWN/LEFT/RIGHT/CENTER (S1 ButtonArray); git commit 207c6db181565dacba22a0d4cc271dbe71cfcd7a (2014-08-26T15:46:49Z, GitHub API); current_version.txt 7.6.1.1.0; splash shows Firmware Version 7.6. Already Main, compatible filament procedure; no extrusion/completion.",
+      "start_state": "main",
+      "edge_ids": [
+        "t003",
+        "t010"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3333333333333333,
+        "utilities": 0.3333333333333333,
+        "filament-menu": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "main",
+          "to": "utilities",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "Menu.cc:2778",
+              "quote": "interface::pushScreen(&utils);"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t010",
+          "from": "utilities",
+          "to": "filament-menu",
+          "conditions": "queueScreen CHANGE_FILAMENT_SCREEN",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "Menu.cc:2861",
+              "quote": "interface::queueScreen(InterfaceBoard::CHANGE_FILAMENT_SCREEN);"
+            },
+            {
+              "source": "S4",
+              "locator": "InterfaceBoard.cc:107-108",
+              "quote": "case CHANGE_FILAMENT_SCREEN: pushScreen(&filamentScreen);"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

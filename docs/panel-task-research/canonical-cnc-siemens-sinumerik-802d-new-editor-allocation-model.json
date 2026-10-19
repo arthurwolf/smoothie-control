@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-siemens-sinumerik-802d-new-editor",
+  "title": "Separate canonical machining task: Access named NC program editor",
+  "interface_id": "cnc-siemens-sinumerik-802d",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802d.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access named nc program editor portion of canonical edit-program; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Program naming dialog already open; valid new MPF/SPF name prepared and no program executing. Immediate storage behavior is documented, but no edit/save result is inferred from entry."
+  ],
+  "configurations": [
+    {
+      "id": "new-editor",
+      "requirement": "Program naming dialog already open; valid new MPF/SPF name prepared and no program executing. Immediate storage behavior is documented, but no edit/save result is inferred from entry. Source identity: 6FC5698-2AA10-0RP3 (2003.11), Chinese edition. Recorded visited-state prerequisites: program_new: Opened with softkey 新程序 in the Program area | editor: Part program must not be in execution. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "program_new",
+      "edge_ids": [
+        "t22"
+      ],
+      "time_shares_by_state": {
+        "program_new": 0.3,
+        "editor": 0.7
+      },
+      "rationale": "Endpoint title: Program area - Part program editor. Features: Editing is stored immediately; softkeys for block marking/copy/paste/delete, search, renumber, drilling and milling cycle support, recompile, simulation. Program naming dialog already open; valid new MPF/SPF name prepared and no program executing. Immediate storage behavior is documented, but no edit/save result is inferred from entry. Cited transitions: t22: program_new -> editor; 确认 (softkey); recorded condition: none additional; S1 PDF p.63 / printed 6-3",
+      "edge_evidence": [
+        {
+          "id": "t22",
+          "from": "program_new",
+          "to": "editor",
+          "action": "确认 (softkey)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.63 / printed 6-3",
+              "quote": "按“确认”键接收输入，生成新程序文件。现在可以对新程序进行编辑。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

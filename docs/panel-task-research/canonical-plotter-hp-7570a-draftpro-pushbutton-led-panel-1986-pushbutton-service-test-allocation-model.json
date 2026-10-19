@@ -1,0 +1,107 @@
+{
+  "id": "canonical-plotter-hp-7570a-draftpro-pushbutton-led-panel-1986-pushbutton-service-test",
+  "title": "Separate canonical task ledger: panel-input — HP 7570A DraftPro pen plotter front panel (pushbuttons + LEDs, 1986)",
+  "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",
+  "source_file": "docs/research/panel-research/data/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "panel-input",
+  "machine_id": "pen-plotter",
+  "phase": "maintenance",
+  "scope": "Access documented front-panel pushbutton service test only.",
+  "assumption_status": "Hypothetical canonical-exclusive allocation of unchanged supplemental ledger assumptions; not empirical behavior or additive to composite timelines.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only this named substep; other models for the same owner reserve distinct named attention (e.g. identity versus log gathering). Shared navigation encounters remain unresolved and cannot be deduplicated into measured visits. Alternative configurations never sum. Canonical/composite demand may overlap semantically and never sums.",
+  "allocation_rule": "Existing supplemental owner/profile frequency × active minutes × panel fraction × probability × subtask share; normalized state weights allocate attention. Encounters use existing owner frequency × probability × state-entry count, never subtask attention share. No new frequency/duration.",
+  "limits": [
+    "Exact supplemental machine/phase/profile eligibility only; no commissioning count substituted.",
+    "No actual installation, measured visits, safe physical state, successful edit/save/run/repair or complete interface importance.",
+    "Explicit starts and per-edge conditions apply; no undocumented return.",
+    "Settings/editors are not live telemetry; unallocated owner attention remains unresolved."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "panel-input",
+    "machine_id": "pen-plotter",
+    "phase": "maintenance",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "inspection/hour/model-specific service trigger",
+    "owner_rationale": "Test panel keys, LEDs and touch alignment: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency/duration."
+  },
+  "configurations": [
+    {
+      "id": "option-1",
+      "requirement": "Printed November 1986, Revision A December 1986. Explicit service context: plotter OFF, rear TEST switch 11 and RESERVED switch 9 set to I, then power ON as the recorded transition requires. No test pass or qualified-service claim. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "front-panel-idle",
+      "edge_ids": [
+        "t24"
+      ],
+      "time_shares_by_state": {
+        "front-panel-idle": 0.5,
+        "pushbutton-test": 0.5
+      },
+      "rationale": {
+        "purpose": "Access documented front-panel pushbutton service test only.",
+        "source_edges": [
+          {
+            "id": "t24",
+            "from": "front-panel-idle",
+            "to": "pushbutton-test",
+            "action": "Plotter OFF, rear switches TEST (11) and RESERVED (9) to I, power ON",
+            "input": "unspecified",
+            "type": "modal",
+            "conditions": "Service mode",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.129 / printed p.8-21",
+                "quote": "Set the rear panel TEST switch (11) and the RESERVED switch (9) to the I (on) position."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "pushbutton-test",
+          "title": "Front panel pushbutton test (service mode)",
+          "depth": 1,
+          "kind": "other",
+          "labels": [
+            "Press each front panel pushbutton in the indicated sequence (1-22)",
+            "SPEED LED flashing"
+          ],
+          "features": [
+            "Rear TEST switch (11) and RESERVED switch (9) set to I, then power ON",
+            "22-key sequence of icons shown"
+          ],
+          "conditions": "Service: plotter OFF, rear switches 11 and 9 to I, then ON",
+          "image": {
+            "src": "assets/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986/pushbutton-test-fig-8-7.png",
+            "type": "screenshot",
+            "alt": "Figure 8-7 and the 22-step key sequence",
+            "source": "S1",
+            "locator": "PDF p.130 / printed p.8-22; PDF p.129 / printed p.8-21 section 8-22",
+            "note": "Crop of Figure 8-7 and the sequence."
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.129 / printed p.8-21",
+              "quote": "Set the rear panel TEST switch (11) and the RESERVED switch (9) to the I (on) position."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.130 / printed p.8-22",
+              "quote": "Press each front panel pushbutton in the indicated sequence."
+            }
+          ]
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    }
+  ]
+}

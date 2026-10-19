@@ -1,0 +1,54 @@
+{
+  "id": "cnc-tormach-pathpilot-touch-fault-tool",
+  "title": "PathPilot: inspect tool/work compensation for identified setup fault.",
+  "interface_id": "cnc-tormach-pathpilot-touch",
+  "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+  "usage_task_id": "cnc-mill.faultfix",
+  "owner_action_label": "Read alarm, inspect setup/tool, safely recover and prove",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "PathPilot: inspect tool/work compensation for identified setup fault.",
+  "assumption_status": "Analyst hypothetical route conditional on exact owner task, source variant and options; not observed usage.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "PathPilot: inspect tool/work compensation for identified setup fault. Disjoint attention slice of this exact phase/owner; alternatives never sum. Cross-model shared encounters remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 disjoint attention share only. Remainder unresolved. Occurrences derive only from parent occurrences × 0.5; normalized state shares are attention, not frequency. Configuration alternatives do not add.",
+  "limits": [
+    "All numbers are analyst assumptions, not measured dwell/frequency. No new cadence, timings or full interface scores.",
+    "Each entry is an encounter; cross-model shared navigation remains unresolved, not additive measured visits.",
+    "No hardware activity, successful repair/calibration/transfer, accepted first article, qualified service or safe-operation acceptance is established.",
+    "Exact modules/options/firmware and machine-builder requirements are hypothetical conditions, never actual installation claims.",
+    "Programming, implicit/inferred navigation, unsupported saves/returns and unrecorded procedure outcomes remain gaps."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Tormach PathPilot controller with display (touch optional; on-screen keyboard setting); PathPilot; KB pages current 2026-10-13; S2 text documents features 'in PathPilot v2.10.0 and later'; image filenames dated 2025-03-03..2025-03-17; S1 update-dialog image shows an older v2.0.4 package list. Already Main; relevant tool/setup issue identified; read only, no edits or recovery.",
+      "start_state": "main",
+      "edge_ids": [
+        "t003"
+      ],
+      "time_shares_by_state": {
+        "main": 0.5,
+        "offsets": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "main",
+          "to": "offsets",
+          "conditions": "Tab-select gesture is implied by tab grouping; exact touch/click not stated",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "Notebook Section",
+              "quote": "Activities are grouped into the following tabs"
+            }
+          ],
+          "rationale": "Use only documented transition under its conditions. Endpoint is access unless an explicit action branch is stated; no success, saved values, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

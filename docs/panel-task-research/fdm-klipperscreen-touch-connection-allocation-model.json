@@ -1,0 +1,116 @@
+{
+  "id": "fdm-klipperscreen-touch-connection",
+  "title": "KlipperScreen: access configured printer connections.",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "usage_task_id": "fdm.connect",
+  "owner_action_label": "Connect machine/network and select machine profile",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "KlipperScreen: access configured printer connections.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "KlipperScreen: access configured printer connections. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Host SBC (e.g. Raspberry Pi) running KlipperScreen, talking to Klipper through Moonraker; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). Already ready Main; Settings printer connections, no switching/connection outcome.",
+      "start_state": "main",
+      "edge_ids": [
+        "t001",
+        "t020",
+        "t087"
+      ],
+      "time_shares_by_state": {
+        "main": 0.25,
+        "more": 0.25,
+        "settings": 0.25,
+        "settings-printers": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t001",
+          "from": "main",
+          "to": "more",
+          "conditions": "Menu item without panel or method opens a sub-menu",
+          "evidence": [
+            {
+              "source": "S3",
+              "locator": "main_menu.conf:25",
+              "quote": "[menu __main more]"
+            },
+            {
+              "source": "S64",
+              "locator": "panels__menu.py:104",
+              "quote": "b.connect(\"clicked\", self._screen._go_to_submenu, key)"
+            },
+            {
+              "source": "S83",
+              "locator": "screen.py:676",
+              "quote": "self.show_panel(\"menu\", disname, panel_name=name, items=menuitems)"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t020",
+          "from": "more",
+          "to": "settings",
+          "conditions": "always enabled",
+          "evidence": [
+            {
+              "source": "S3",
+              "locator": "main_menu.conf:120",
+              "quote": "[menu __main more settings]"
+            },
+            {
+              "source": "S3",
+              "locator": "main_menu.conf:123",
+              "quote": "panel: settings"
+            },
+            {
+              "source": "S64",
+              "locator": "panels__menu.py:79",
+              "quote": "b.connect(\"clicked\", self.menu_item_clicked, item)"
+            },
+            {
+              "source": "S44",
+              "locator": "ks_includes__screen_panel.py:83",
+              "quote": "self._screen.show_panel(item[\"panel\"], **panel_args)"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t087",
+          "from": "settings",
+          "to": "settings-printers",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S74",
+              "locator": "panels__settings.py:17",
+              "quote": "{\"printers\": {\"name\": _(\"Printer Connections\"), \"type\": \"menu\", \"menu\": \"printers\"}}"
+            },
+            {
+              "source": "S44",
+              "locator": "ks_includes__screen_panel.py:337",
+              "quote": "open_menu.connect(\"clicked\", self.load_menu, option[\"menu\"], option[\"name\"])"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

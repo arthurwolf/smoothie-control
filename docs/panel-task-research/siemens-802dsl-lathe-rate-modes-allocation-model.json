@@ -1,0 +1,62 @@
+{
+  "id": "siemens-802dsl-lathe-rate-modes",
+  "title": "Siemens Manual Machine Plus lathe: inspect first-part feed/spindle modes",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "usage_task_id": "lathe.process",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated partial subtask: Feed-value/unit or spindle-mode verification slice; excludes the separately reserved RPM limit and machining-cycle review. No complete parent procedure or interface score is claimed.",
+  "assumption_status": "Hypothetical source-supported route under explicit context; probability, subtask fraction and state attention are analyst sensitivity parameters. Not observed use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Feed-value/unit or spindle-mode verification slice; excludes the separately reserved RPM limit and machining-cycle review. This attention reservation excludes the conceptual subtask slices named in the other models of this same phase/action; configurations are alternatives, not extra slices. Distinct action episodes/phases are separate denominators. Shared screen encounters remain uncoalesced.",
+  "allocation_rule": "Parent panel attention = existing action occurrences × existing active minutes × existing panel fraction. Allocate parent panel attention × route_execution_probability × subtask_panel_budget_share, then distribute by state shares; remainder unresolved. Encounters = existing owner occurrences × route probability × explicit entry count; attention fractions never multiply encounter counts. Never add configuration alternatives or profile scenarios.",
+  "limits": [
+    "All numerical route probabilities and attention fractions are illustrative analyst assumptions, not measurements or prevalence. Preserve existing owner-action occurrence, active-duration and panel-fraction inputs; add no event count or time estimate.",
+    "Encounter entries remain uncoalesced across routes. Re-entered states count again; shared boundaries/visits are unresolved. Alternative configurations represent mutually exclusive operation variants and never sum.",
+    "Source is a manual-derived screen graph, not machine observation. No real machine actuation occurs. Endpoint screen arrival never establishes physical success, saved values, completed production or a complete screen/interface score.",
+    "No inferred navigation edge or undocumented save/return is included. Missing source depth and parent-action attention remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "feed-value",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Machining entry box already open and a feed-value review is required.",
+      "start_state": "entry_box",
+      "edge_ids": [
+        "t16"
+      ],
+      "time_shares_by_state": {
+        "entry_box": 0.1,
+        "feed_value": 0.9
+      },
+      "rationale": "t16: entry_box → feed_value (Select field F with cursor keys, then enter value + INPUT); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.43 / printed p.43. The recorded action includes value input; no machine motion or successful cut follows. State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "feed-unit",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Machining entry box already open and feed-unit review is required.",
+      "start_state": "entry_box",
+      "edge_ids": [
+        "t17"
+      ],
+      "time_shares_by_state": {
+        "entry_box": 0.1,
+        "feed_type": 0.9
+      },
+      "rationale": "t17: entry_box → feed_type (Select feed unit toggle field); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.44 / printed p.44.  State weights emphasize endpoint inspection; they are not measured dwell."
+    },
+    {
+      "id": "spindle-mode",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Machining entry box already open and spindle-mode review is required.",
+      "start_state": "entry_box",
+      "edge_ids": [
+        "t18"
+      ],
+      "time_shares_by_state": {
+        "entry_box": 0.1,
+        "spindle_type": 0.9
+      },
+      "rationale": "t18: entry_box → spindle_type (Select spindle toggle field); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.44 / printed p.44.  State weights emphasize endpoint inspection; they are not measured dwell."
+    }
+  ]
+}

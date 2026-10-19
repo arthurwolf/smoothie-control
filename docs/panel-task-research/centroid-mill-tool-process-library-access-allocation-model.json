@@ -1,0 +1,41 @@
+{
+  "id": "centroid-mill-tool-process-library-access",
+  "title": "Centroid CNC12 mill: inspect tool spindle/coolant settings",
+  "interface_id": "cnc-centroid-acorn-pendant",
+  "source_file": "docs/research/panel-research/data/cnc-centroid-acorn-pendant.json",
+  "usage_task_id": "cnc-mill.process",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Inspect per-tool spindle/speed/coolant library controls; not physical tool installation or dry-run completion.",
+  "assumption_status": "Analyst hypothesis conditional on stated capabilities, starting state and task variant. Route probability 0.5 and all attention weights are sensitivity assumptions, not manufacturer cadence, observed behavior or calibrated dwell.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.35,
+  "allocation_rule": "For the existing owner action in this phase, route encounters = existing occurrence range × route probability × explicit state-entry count. Route panel attention = existing action occurrences × existing active minutes × existing panel fraction × route probability × subtask_panel_budget_share; distribute by time_shares_by_state. Leave the rest unresolved. Distinct same-action models reserve nonoverlapping conceptual subtask attention; their probability×share reservations must sum to at most 1, including the existing datum-access model. Alternatives within configurations are never summed.",
+  "limits": [
+    "Illustrative isolated analyst route, not empirical visits, elapsed times, measured attention or population prevalence. CNC12 multi-controller manual coverage does not prove this actual Acorn installation or physical acceptance.",
+    "No new occurrence, duration or panel fraction is introduced. Use only the selected existing action in the selected phase/profile scenario; profile scenarios and configuration alternatives never sum.",
+    "Each entry in the explicit state sequence is one modeled encounter, including repeated states. Navigation shared between task boundaries remains unresolved; do not add encounters into a measured session total or aggregate partial indices into complete interface scores.",
+    "The route stops at its explicit endpoint. No save, posted program, probe cycle, material change, completed repair or inferred ESC return is invented. Screen content evidence is not evidence of completing its internal operations.",
+    "Internal library edits/Save F10 and actual tool/spindle/coolant actuation have no modeled transition."
+  ],
+  "configurations": [
+    {
+      "id": "tool-library-controls",
+      "requirement": "Hypothetical uncustomized CNC12 Mill V.5.42+ bindings as recorded; no actual installation or operator behavior asserted. Choose standard Tool Library with existing tool entries; no ATC or tool-life option assumed.",
+      "start_state": "main",
+      "edge_ids": [
+        "t001",
+        "t023",
+        "t033"
+      ],
+      "time_shares_by_state": {
+        "main": 0.05,
+        "setup": 0.1,
+        "tool-setup": 0.15,
+        "tool-lib": 0.7
+      },
+      "rationale": "t001: main → setup; Press F1; recorded conditions: none stated (not proof of unconditional installation/safety); S1 printed p.41 / PDF p.42 §3 | t023: setup → tool-setup; Press F2; recorded conditions: none stated (not proof of unconditional installation/safety); S1 printed p.42 / PDF p.43 §3.1 | t033: tool-setup → tool-lib; Press F2; recorded conditions: none stated (not proof of unconditional installation/safety); S1 printed p.60 / PDF p.61 §5. The t033 edge citation shares a partial offset-library quote; Tool Setup screen explicitly names F2 Tool Library and endpoint S1 printed p.64 / PDF p.65 §5.2 establishes per-tool coolant/spindle/speed controls. Do not claim save or export."
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

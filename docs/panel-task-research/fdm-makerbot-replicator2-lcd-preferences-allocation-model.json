@@ -1,0 +1,70 @@
+{
+  "id": "fdm-makerbot-replicator2-lcd-preferences",
+  "title": "MakerBot Replicator2: access general local preferences.",
+  "interface_id": "fdm-makerbot-replicator2-lcd",
+  "source_file": "docs/research/panel-research/data/fdm-makerbot-replicator2-lcd.json",
+  "usage_task_id": "fdm.preferences",
+  "owner_action_label": "Set units, language, access permissions and local preferences",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "MakerBot Replicator2: access general local preferences.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "MakerBot Replicator2: access general local preferences. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "20x4 character LCD with five buttons UP/DOWN/LEFT/RIGHT/CENTER (S1 ButtonArray); git commit 207c6db181565dacba22a0d4cc271dbe71cfcd7a (2014-08-26T15:46:49Z, GitHub API); current_version.txt 7.6.1.1.0; splash shows Firmware Version 7.6. Already Main; sound/help/LED only, no tool count/heated plate reconfiguration.",
+      "start_state": "main",
+      "edge_ids": [
+        "t004",
+        "t021"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3333333333333333,
+        "info": 0.3333333333333333,
+        "settings": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t004",
+          "from": "main",
+          "to": "info",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "Menu.cc:2782",
+              "quote": "interface::pushScreen(&info);"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t021",
+          "from": "info",
+          "to": "settings",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "Menu.cc:2951",
+              "quote": "interface::pushScreen(&set);"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

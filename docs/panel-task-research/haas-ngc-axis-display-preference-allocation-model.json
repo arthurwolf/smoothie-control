@@ -1,0 +1,42 @@
+{
+  "id": "haas-ngc-axis-display-preference",
+  "title": "Haas NGC: inspect axis-display preference",
+  "interface_id": "cnc-haas-next-gen-control",
+  "source_file": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+  "usage_task_id": "cnc-mill.preferences",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Axis-display inclusion preference inspection only, disjoint from settings-group entry and clock/timezone review. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "axis-display-selector",
+      "requirement": "Haas NGC 96-8210 Rev N December2020, exact software revision unknown. Known intended local axis-display preference; Position tab active before ALTER, at most five displayed axes. No actual installation assumption.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t006",
+        "t007",
+        "t008"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.15,
+        "position": 0.7,
+        "axis-selector": 0.15
+      },
+      "rationale": "Open Positions, inspect axis selector, return with documented ALTER. No axis checkbox toggle or saved display change asserted. Per-edge provenance: t006: [POSITION]; condition none stated; S1 PDF p.63 / printed p.41 T2.6 | t007: [ALTER] while a Positions tab is active; condition none stated; S1 PDF p.91 / printed p.69 | t008: [ALTER]; condition none stated; S1 PDF p.92 / printed p.70. Shares are analyst assumptions; Position is visited twice and remains two encounters with aggregate state attention."
+    }
+  ]
+}

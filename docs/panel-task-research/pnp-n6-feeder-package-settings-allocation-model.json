@@ -1,0 +1,110 @@
+{
+  "id": "pnp-n6-feeder-package-settings",
+  "title": "I.C.T N6: inspect per-file feeder-package settings",
+  "interface_id": "pnp-ict-n6-neoden4-software",
+  "source_file": "docs/research/panel-research/data/pnp-ict-n6-neoden4-software.json",
+  "usage_task_id": "pnp.material",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Inspect the applicable feeder package settings while verifying replenished feeder assignments; actual material loading is outside the panel route.",
+  "assumption_status": "Illustrative analyst route choice and attention allocation; not observed usage, installed-capability prevalence, empirical time or measured screen visits.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "allocation_rule": "Allocate parent active-attention budget × parent panel fraction × 0.5 route probability × 0.2 disjoint subtask attention share. State shares partition only this allocated budget, not occurrences. Route executions inherit parent occurrences × 0.5; count every explicit state entry as an encounter. Other parent attention stays unresolved. Configuration alternatives are mutually exclusive and never summed.",
+  "limits": [
+    "Partial graph route only; the endpoint is not proof the parent task or machine procedure is complete.",
+    "Existing owner-action occurrence ranges and active-attention/panel-fraction inputs are inherited unchanged. No new timings, counts, cadence or measured visits are supplied.",
+    "Each state entry is one modeled encounter; repeated entries count again. Shared navigation encounters across separate workflows remain unresolved and must not be summed as measured visits.",
+    "Screen states may be groups within one view rather than separate full-screen pages. Complete interface scores and all other task allocations remain unresolved.",
+    "Any motion, vacuum, test, feed or calibration commands named here are documented potential operator actions; no hardware is actuated by this model.",
+    "Tape/feed-box and tray/tube are mutually exclusive configuration alternatives. Do not add their budgets or visits.",
+    "This inspects settings for verification; source does not document the full physical replenishment and reassignment procedure or a return edge."
+  ],
+  "configurations": [
+    {
+      "id": "tape-component-feedbox",
+      "requirement": "Editor already open; select tape components, one matching feed-box feeder and tick Apply; feed-box information is locked for tray components This is a hypothetical installed-capability/configuration selection, not an assertion about a real installation.",
+      "start_state": "edit",
+      "edge_ids": [
+        "t14",
+        "t16"
+      ],
+      "time_shares_by_state": {
+        "edit": 0.1,
+        "feeder-cfg": 0.25,
+        "feedbox": 0.65
+      },
+      "rationale": [
+        {
+          "edge_id": "t14",
+          "from": "edit",
+          "to": "feeder-cfg",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.11 §5"
+            }
+          ],
+          "rationale": "Use only the recorded Feeder settings (tab) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t16",
+          "from": "feeder-cfg",
+          "to": "feedbox",
+          "source_conditions": "Locked for tray components",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.12"
+            }
+          ],
+          "rationale": "Use only the recorded Select feeder, tick Apply (Feed-box information) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        }
+      ]
+    },
+    {
+      "id": "tray-component-package",
+      "requirement": "Editor already open; select tray/tube components and a matching special feeder and tick Apply; tray information is locked for tape components This is a hypothetical installed-capability/configuration selection, not an assertion about a real installation.",
+      "start_state": "edit",
+      "edge_ids": [
+        "t14",
+        "t17"
+      ],
+      "time_shares_by_state": {
+        "edit": 0.1,
+        "feeder-cfg": 0.25,
+        "tray": 0.65
+      },
+      "rationale": [
+        {
+          "edge_id": "t14",
+          "from": "edit",
+          "to": "feeder-cfg",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.11 §5"
+            }
+          ],
+          "rationale": "Use only the recorded Feeder settings (tab) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t17",
+          "from": "feeder-cfg",
+          "to": "tray",
+          "source_conditions": "Locked for tape components",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.12"
+            }
+          ],
+          "rationale": "Use only the recorded Select feeder, tick Apply (Tray feeder information) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

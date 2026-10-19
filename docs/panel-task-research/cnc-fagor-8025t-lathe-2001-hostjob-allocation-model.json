@@ -1,0 +1,70 @@
+{
+  "id": "cnc-fagor-8025t-lathe-2001-hostjob",
+  "title": "Fagor 8025T: access commissioning input/output choices.",
+  "interface_id": "cnc-fagor-8025t-lathe-2001",
+  "source_file": "docs/research/panel-research/data/cnc-fagor-8025t-lathe-2001.json",
+  "usage_task_id": "lathe.hostjob",
+  "owner_action_label": "Configure host/file transfer and verify known test-job workflow",
+  "machine_id": "lathe",
+  "phase": "setup",
+  "scope": "Fagor 8025T: access commissioning input/output choices.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Fagor 8025T: access commissioning input/output choices. Disjoint attention slice of this exact phase/owner; alternatives never add. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 attention subshare; remainder unresolved. Encounter occurrences inherit only parent occurrences × 0.5. State shares distribute attention, not frequencies. Alternatives never sum.",
+  "limits": [
+    "Numbers are analyst assumptions; no new timing, cadence, measured visits or complete interface scores.",
+    "Each entry is an encounter. Shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only access does not establish edits/saves, machine movement, safe-stop, qualified service, repair/calibration/test success or transfer completion.",
+    "Exact source/controller/options/mode are hypothetical gates; actual installed capability and machine-builder physical procedures remain unverified.",
+    "Programming remains excluded except inspecting existing program/job data legitimately owned by the chosen task. Threshold/settings pages are never presented as live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Fagor 8025/8030 CNC with monitor, soft keys F1-F7, OP MODE key and control panel; Software version 7.6 (July 2001), manual Ref. 0107 new-features sheet in the same PDF. Already monitor/panel context; known test-program transfer workflow, DNC OFF for operations0-5; no receive/send action.",
+      "start_state": "panel",
+      "edge_ids": [
+        "t001",
+        "t004"
+      ],
+      "time_shares_by_state": {
+        "panel": 0.3333333333333333,
+        "opmode": 0.3333333333333333,
+        "peripherals": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t001",
+          "from": "panel",
+          "to": "opmode",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.34 / printed p.9",
+              "quote": "Press OP MODE: The list of 10 modes will appear on the screen."
+            }
+          ],
+          "rationale": "Recorded transition and source conditions only. No implicit write, motion, procedure success or return; endpoint is access unless explicitly specified."
+        },
+        {
+          "edge_id": "t004",
+          "from": "opmode",
+          "to": "peripherals",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.72 / printed p.47",
+              "quote": "Press key 7. The screen will display:"
+            }
+          ],
+          "rationale": "Recorded transition and source conditions only. No implicit write, motion, procedure success or return; endpoint is access unless explicitly specified."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an explicit analyst assumption, not measured dwell."
+    }
+  ]
+}

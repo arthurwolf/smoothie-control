@@ -1,0 +1,38 @@
+{
+  "id": "resin-elegoo-saturn3-ultra-touch-baseline",
+  "title": "ELEGOO Saturn 3 Ultra 4.0-inch capacitive touch screen (system EL3D-4.0): Record machine version baseline",
+  "interface_id": "resin-elegoo-saturn3-ultra-touch",
+  "source_file": "docs/research/panel-research/data/resin-elegoo-saturn3-ultra-touch.json",
+  "usage_task_id": "resin.backup",
+  "machine_id": "resin",
+  "phase": "setup",
+  "scope": "Isolated record machine version baseline portion of 'Record verified baseline configuration and recovery procedure'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only record machine version baseline attention is reserved within setup/resin.backup; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Record displayed machine version and information externally after independent verification; no complete configuration export/recovery procedure or firmware update."
+  ],
+  "configurations": [
+    {
+      "id": "baseline",
+      "requirement": "Record displayed machine version and information externally after independent verification; no complete configuration export/recovery procedure or firmware update. Chosen endpoint: System Settings.",
+      "start_state": "home",
+      "edge_ids": [
+        "t003",
+        "t024"
+      ],
+      "time_shares_by_state": {
+        "home": 0.15,
+        "system-list": 0.15,
+        "system-settings": 0.7
+      },
+      "rationale": "Source version: User manual file 11.101.0070B ... 20240809-V1 (PDF Title metadata). Record displayed machine version and information externally after independent verification; no complete configuration export/recovery procedure or firmware update. Endpoint recorded features: Machine version name; Machine information; IP address; Machine sound switch; Format U disk or local file; Printer error message log; After-sales information. Recorded route: t003: home -> system-list; Tap System tile; condition: none additional recorded; S1 PDF p.9 / printed p.05 'Main Interface' figure, leader line to System List | t024: system-list -> system-settings; Tap System settings tile; condition: none additional recorded; S1 PDF p.13 / printed p.09 'System Settings' figure"
+    }
+  ]
+}

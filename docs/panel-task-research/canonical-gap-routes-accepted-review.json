@@ -1,0 +1,138 @@
+{
+  "verdict": "accept both complete model objects as isolated access-only proposals; no complete procedure acceptance",
+  "sourceimage_findings": [
+    {
+      "model_id": "canonical-cnc-okuma-osp-e100-macman-2003-downtime-reason-access",
+      "verdict": "accept-access-only",
+      "owner_purpose_finding": "Main source image visibly has the non-operating-reason setup softkey at bottom left. Reason image explicitly prompts selection of a non-operating reason and visibly lists F1 preparation, F2 operator away, F3 waiting, F4 machine maintenance, F5 other with descriptions. This is operator classification input, not merely an alarm/status readout.",
+      "source_images": [
+        {
+          "state_id": "main",
+          "path": "docs/research/panel-research/assets/cnc-okuma-osp-e100-macman-2003/main.png",
+          "source": "S1",
+          "locator": "PDF p.10 / printed p.4",
+          "visual_inspection": "Inspected retained local source raster via view_image; no browser or rendered HTML involved."
+        },
+        {
+          "state_id": "reason",
+          "path": "docs/research/panel-research/assets/cnc-okuma-osp-e100-macman-2003/reason.png",
+          "source": "S1",
+          "locator": "PDF p.14 / printed p.8",
+          "visual_inspection": "Inspected retained local source raster via view_image; no browser or rendered HTML involved."
+        }
+      ],
+      "route_edges": [
+        {
+          "id": "t001",
+          "from": "main",
+          "to": "reason",
+          "action": "Press F1 非运行理设定",
+          "input": "button",
+          "type": "deeper",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.9 / printed p.3 (figure EIOSPKKU1004R01, screen transition diagram)",
+              "quote": "屏幕转换图"
+            }
+          ]
+        }
+      ],
+      "profiles_validated": [
+        "occasional",
+        "prototype",
+        "repeat-production"
+      ],
+      "combined_owner_reservation": 0.05,
+      "rejected_claims_and_limits": [
+        "No source graph edge selects/commits a reason. Accepted t001 ends at selector; no recorded reason/outcome claimed.",
+        "March2003 MacMan SC34-008-R6 edition; choose hypothetical cnc-mill installation from mill/lathe alternatives. Main menu already open; preceding navigation excluded.",
+        "Day-to-day phase matches parent-repaired canonical owner; no cadence or duration changed."
+      ]
+    },
+    {
+      "model_id": "canonical-cnc-tormach-pathpilot-touch-rotary-register-access",
+      "verdict": "accept-access-only",
+      "owner_purpose_finding": "Settings source image visibly exposes 4th Axis Rotary subtab. Endpoint source image visibly has a Find Rotary Axis Center region with Y/Z center coordinate fields, Stock Diameter/Measured Diameter, Work Offset G54, FIND CENTER axis controls and SET CENTER FROM MCS. Those center-registration controls substantiate registration-access purpose beyond the prominent axis-type dropdown. Source intentionally blurs most center-panel details; small text is not independently transcribed or requalified.",
+      "source_images": [
+        {
+          "state_id": "settings",
+          "path": "docs/research/panel-research/assets/cnc-tormach-pathpilot-touch/kb-034.png",
+          "source": "S2",
+          "locator": "Change the Screen Orientation, step 1 (figure kb-034)",
+          "visual_inspection": "Inspected retained local source raster via view_image; no browser or rendered HTML involved."
+        },
+        {
+          "state_id": "settings-4th-axis",
+          "path": "docs/research/panel-research/assets/cnc-tormach-pathpilot-touch/kb-053.png",
+          "source": "S2",
+          "locator": "Specify the 4th Axis Rotary Type (figure kb-053)",
+          "visual_inspection": "Inspected retained local source raster via view_image; no browser or rendered HTML involved."
+        }
+      ],
+      "route_edges": [
+        {
+          "id": "t058",
+          "from": "settings",
+          "to": "settings-4th-axis",
+          "action": "Select the 4th Axis Rotary sub-tab",
+          "input": "unspecified",
+          "type": "lateral",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "Specify the 4th Axis Rotary Type",
+              "quote": "To select the 4th axis"
+            }
+          ]
+        }
+      ],
+      "profiles_validated": [
+        "occasional",
+        "prototype",
+        "repeat-production"
+      ],
+      "combined_owner_reservation": 0.05,
+      "rejected_claims_and_limits": [
+        "Only t058 subtab entry supported. No press of FIND CENTER/SET CENTER FROM MCS, motion, center value acceptance or completed registration inferred.",
+        "Compatible fourth-axis accessory explicitly assumed installed; correct type/orientation and machine state independently established. Optional PN31921 homing accessory not asserted.",
+        "KB source snapshot2026-10-13; general S2 text mentions v2.10.0+, but exact figure build remains unknown. Endpoint screenshot center area blurred by publisher; source graph labels provide semantic detail, not evidence of an executed procedure."
+      ]
+    }
+  ],
+  "input_sha256": {
+    "/media/arthur/tmp/smoothie-panel-task-research-20261018/canonical-gap-routes-phase-repaired.json": "ee358eea35abfa749298ab028b504ecc6a1495152d8c35df6b4684be98a6a67b",
+    "docs/research/panel-research/assets/cnc-okuma-osp-e100-macman-2003/main.png": "26d484a1ea0fc52e7e49293483670c3f5464d41ccb9d51dc9e3d58701dd6384c",
+    "docs/research/panel-research/assets/cnc-okuma-osp-e100-macman-2003/reason.png": "4e92c0e53cdef56cc9bab2898ab810eba4c21841bd70aaf33cc0e97d20a52489",
+    "docs/research/panel-research/data/cnc-okuma-osp-e100-macman-2003.json": "ee471eb8ba503fcc468460cbbb6c151a853b4886677e8d6dabbacfe246c1d593",
+    "docs/research/panel-research/assets/cnc-tormach-pathpilot-touch/kb-034.png": "2a23ede5fc78945be485ad987087c4af39bde0bd1ecdee5027179eb823f32a69",
+    "docs/research/panel-research/assets/cnc-tormach-pathpilot-touch/kb-053.png": "5b595b2db7c46e9b57db0258ba0ee081be08c914b0fb95aae03a114276aec50b",
+    "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json": "8fa12d29ec5c58aeefd69c65428ad2134bb5e078e01b3d4a4fa17675b0f44c14",
+    "docs/panel-task-research/supplemental-model.json": "9d9c52d718bd756585a82356c47445f1ed3e0f120ce9bc37035377c60ed1ccbf",
+    "docs/panel-task-research/usage-model.json": "5d30f14b4f573fef8497269d0e6319274f4279f1b0c57a5a43899dc149f963e0",
+    "docs/panel-task-research/mapping.json": "819f4d8cc3271b8dc21994299fae255294913f7f9970b309a30bd08ba628b8b6",
+    "docs/panel-task-research/catalog.json": "865773acf79a9a58081aadc430887d808356a7138a3d28f9b8f35406f0881f47",
+    "docs/panel-task-research/canonical-allocation-registry.json": "de0c7f0d75a3dad6ee9f31d9b4edbaf1f4afb838391b609cc6c70486a93fa2c7"
+  },
+  "validation": {
+    "models": 2,
+    "configurations": 2,
+    "visited_source_images_inspected": 4,
+    "source_edges_exact_and_contiguous": true,
+    "explicit_starts_preserved": true,
+    "canonical_owner_profiles_resolved": 6,
+    "phase": "day-to-day for both, matching current corrected supplemental owners",
+    "entity_and_attention_surface_guards_passed": true,
+    "machine_eligibility_preserved": true,
+    "maximum_combined_owner_reservation": 0.05,
+    "no_new_cadence_duration_outcomes": true,
+    "no_registry_or_production_edits": true
+  },
+  "scope_limit": "Source image inspection establishes visible selector/center-control purpose only. No HTML/browser/hardware/motion, stored reason, center registration outcome or full interface score established.",
+  "parent_disposition": {
+    "accepted_models": 2,
+    "reason": "Parent inspected actual cited route actions, task purpose and conditions; exact owner, graph/module, source edge continuity and combined reservations rechecked. All routes partial and canonical demand non-additive."
+  }
+}

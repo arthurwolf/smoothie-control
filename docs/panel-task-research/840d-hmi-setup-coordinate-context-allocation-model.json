@@ -1,0 +1,52 @@
+{
+  "id": "840d-hmi-setup-coordinate-context",
+  "title": "840D HMI Advanced: inspect coordinate compensation context",
+  "interface_id": "cnc-siemens-840d-hmi-advanced-2004",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-840d-hmi-advanced-2004.json",
+  "usage_task_id": "cnc-mill.calibrate",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "One supported isolated subworkflow within the existing owner action, with explicitly assumed initial context and configuration.",
+  "assumption_status": "Analyst route-choice and disjoint attention-partition assumptions; not empirical time, frequency, visits, installed options or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One selected frame/swivel inspection method; tool measurements and physical compensation validation unresolved. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Owner occurrences times probability define route encounters; no new timing or frequency assumptions.",
+  "limits": [
+    "Isolated partial route, not a complete screen/interface score, measured behavior, visit count, duration, frequency, route probability or installation prevalence.",
+    "Occurrences derive only from the named existing machine/phase/task row. Frequency uses existing action occurrences times route probability; attention share does not create a new event count.",
+    "Panel budget = parent action panel attention * route_execution_probability * subtask_panel_budget_share; all remainder unresolved.",
+    "Configurations are mutually exclusive alternative contexts/methods and never summed. Initial state and each edge endpoint are encounters; shared encounters across models remain uncoalesced and unresolved.",
+    "No unrecorded arrival, return, save, program start, stopped state, successful repair, machining completion or physical acceptance is inferred. Research performs no machine actuation.",
+    "Programming pages are used only when a documented inspection route fits the existing task. Missing edges stay missing; no authoring workflow is invented.",
+    "Modelled capabilities, builder configuration, operating context and suitable authority are analyst conditions, never evidence that an installation actually possesses them."
+  ],
+  "configurations": [
+    {
+      "id": "system-frames",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. SW6.x milling frame display and known coordinate conventions assumed; intended compensation inspection. Visited-state restrictions: basic_screen: Machine operating area with JOG mode shown",
+      "start_state": "basic_screen",
+      "edge_ids": [
+        "t10"
+      ],
+      "time_shares_by_state": {
+        "basic_screen": 0.3,
+        "mach_frames": 0.7
+      },
+      "rationale": "Read system-frame/active compensation context; no frame change or verified compensation. Source edges: t10: Display system frames (softkey); condition: none stated; S1 PDF p.133 / printed p.4-133. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "non-nc-swivel",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. Milling installation has rotary axes without NC-controlled swivel; intended coordinate-compensation orientation inspection. Visited-state restrictions: basic_screen: Machine operating area with JOG mode shown",
+      "start_state": "basic_screen",
+      "edge_ids": [
+        "t9"
+      ],
+      "time_shares_by_state": {
+        "basic_screen": 0.3,
+        "mach_swivel": 0.7
+      },
+      "rationale": "Only swivel-adjustment display access; no swivel activation or proven kinematics. Source edges: t9: Swivel adjustment vertical softkey; condition: Only with rotary axes without NC-controlled swivel (see source); S1 PDF p.129 / printed p.4-129. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-centroid-acorn-pendant-program-editor",
+  "title": "Separate canonical machining task: Access current stored job editor",
+  "interface_id": "cnc-centroid-acorn-pendant",
+  "source_file": "docs/research/panel-research/data/cnc-centroid-acorn-pendant.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access current stored job editor portion of canonical edit-program; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "CNC12/Acorn retained manual identity; machine not moving and intended current job selected, as source warns against editing while moving. No changes/save/run inferred."
+  ],
+  "configurations": [
+    {
+      "id": "program-editor",
+      "requirement": "CNC12/Acorn retained manual identity; machine not moving and intended current job selected, as source warns against editing while moving. No changes/save/run inferred. Source identity: CNC12 V.5.42+ (S1 cover); screen figures include older builds (Acorn Mill v4.99 BETA Feb 10 2023 in setup figure; Intercon Mill v5.00). Recorded visited-state prerequisites: main: Digitize only with option; labels from manual figure (printed p.41). Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main",
+      "edge_ids": [
+        "t011"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "edit": 0.7
+      },
+      "rationale": "Endpoint title: F6 Edit. Features: Opens current job in a text editor; Warning: do not edit a file while machine is moving. CNC12/Acorn retained manual identity; machine not moving and intended current job selected, as source warns against editing while moving. No changes/save/run inferred. Cited transitions: t011: main -> edit; Press F6; recorded condition: none additional; S1 printed p.41 / PDF p.42 §3",
+      "edge_evidence": [
+        {
+          "id": "t011",
+          "from": "main",
+          "to": "edit",
+          "action": "Press F6",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "printed p.41 / PDF p.42 §3",
+              "quote": "F6 - Edit"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

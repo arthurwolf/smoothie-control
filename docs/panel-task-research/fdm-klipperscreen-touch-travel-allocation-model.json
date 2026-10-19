@@ -1,0 +1,90 @@
+{
+  "id": "fdm-klipperscreen-touch-travel",
+  "title": "KlipperScreen: access homing controls.",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "usage_task_id": "fdm.home",
+  "owner_action_label": "Home/reference axes and verify travel",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "KlipperScreen: access homing controls.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "KlipperScreen: access homing controls. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Host SBC (e.g. Raspberry Pi) running KlipperScreen, talking to Klipper through Moonraker; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). Already ready Main; non-delta kinematics, since delta sends G28 directly; no home button in resulting panel.",
+      "start_state": "main",
+      "edge_ids": [
+        "t002",
+        "t083"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3333333333333333,
+        "move": 0.3333333333333333,
+        "move-homing": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t002",
+          "from": "main",
+          "to": "move",
+          "conditions": "Move: always enabled",
+          "evidence": [
+            {
+              "source": "S3",
+              "locator": "main_menu.conf:8",
+              "quote": "[menu __main move]"
+            },
+            {
+              "source": "S3",
+              "locator": "main_menu.conf:11",
+              "quote": "panel: move"
+            },
+            {
+              "source": "S64",
+              "locator": "panels__menu.py:79",
+              "quote": "b.connect(\"clicked\", self.menu_item_clicked, item)"
+            },
+            {
+              "source": "S44",
+              "locator": "ks_includes__screen_panel.py:83",
+              "quote": "self._screen.show_panel(item[\"panel\"], **panel_args)"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t083",
+          "from": "move",
+          "to": "move-homing",
+          "conditions": "delta kinematics send G28 directly instead",
+          "evidence": [
+            {
+              "source": "S65",
+              "locator": "panels__move.py:292",
+              "quote": "def home(self, widget):"
+            },
+            {
+              "source": "S65",
+              "locator": "panels__move.py:299",
+              "quote": "self._screen.show_panel(\"menu\", disname, items=menuitems)"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

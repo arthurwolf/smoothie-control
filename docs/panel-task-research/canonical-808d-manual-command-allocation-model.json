@@ -1,0 +1,100 @@
+{
+  "id": "canonical-808d-manual-command",
+  "title": "Separate canonical task ledger: mdi — cnc-siemens-808d-milling-ppu",
+  "interface_id": "cnc-siemens-808d-milling-ppu",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "mdi",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Access MDA for a bounded permitted manual test command; file loading/saving and stored-program authoring are excluded.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "mdi",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "bounded permitted manual command, primarily setup/diagnosis; does not imply unrestricted command execution",
+    "owner_rationale": "Enter a limited manual command: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "mda-access",
+      "requirement": "SINUMERIK 808D software V4.7.4; Programming and Operating Manual (Milling) 01/2017. Machine area independently reached; operator intends a permitted bounded MDA command. No entered line or Cycle Start is mapped. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "machine-main",
+      "edge_ids": [
+        "t038"
+      ],
+      "time_shares_by_state": {
+        "machine-main": 0.2,
+        "mda-mode": 0.8
+      },
+      "rationale": {
+        "purpose": "Access MDA for a bounded permitted manual test command; file loading/saving and stored-program authoring are excluded.",
+        "source_edges": [
+          {
+            "id": "t038",
+            "from": "machine-main",
+            "to": "mda-mode",
+            "action": "Press MACHINE key, then MDA key",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF/printed p.27",
+                "quote": "Switch to \"MDA\" mode."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "mda-mode",
+          "title": "MDA mode",
+          "kind": "status",
+          "features": [
+            "MDA and ROV are named in the text (PDF/printed p.27) but are not among the visible softkeys of the p.297 crop",
+            "Enter a test program (T1 D1, G00 X0 Y0 Z5), Load file loads a program, ROV makes feedrate override control rapid traverse"
+          ],
+          "labels": [
+            "G function",
+            "Auxiliary function",
+            "Save file",
+            "Delete file",
+            "Load file"
+          ],
+          "conditions": "MACHINE key then MDA key",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.27",
+              "quote": "Switch to \"MDA\" mode."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF/printed p.297 (A.2.3) softkey images",
+              "note": "image crop provenance; 200 dpi page render, cropped"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

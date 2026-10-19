@@ -13,11 +13,22 @@ class Resources(HTMLParser):
         for k,v in attrs:
             if k in ('src','href','poster') and v and not v.startswith('#'):self.refs.append((tag,k,v))
 r=Resources();r.feed(DOC.read_text())
+source_urls={source['url'] for ledger in ['screen-allocation-pilot.json', 'canonical-allocation.json']
+             for item in read(ledger)['models'] for source in item['source_documents']
+             if (source.get('url') or '').startswith(('https://','http://'))}
+source_urls.update(source['url'] for source in read('profile-prevalence-evidence.json')['sources']
+                   if source['url'].startswith('https://'))
 for tag,key,ref in r.refs:
+    if tag=='a' and key=='href' and ref in source_urls:
+        continue # Optional primary citations do not make offline runtime assets remote.
     assert not re.match(r'^[a-z]+:',ref) and not ref.startswith('//'),ref
     assert ref.startswith('panel-task-research/'),ref
     assert (ROOT.parent/ref).is_file(),ref
 c=read('catalog.json');m=read('mapping.json');t=read('tasks.json');u=read('usage-model.json');sup=read('supplemental-model.json');scores=read('scores.json');audit=read('allocation-audit.json')
+reconciliation_ids=[row['graph_id'] for row in u['corpus_reconciliation']]
+assert len(set(reconciliation_ids))==len(reconciliation_ids), 'Duplicate usage reconciliation graph'
+assert set(reconciliation_ids)=={row['id'] for row in c['interfaces']}, 'Usage reconciliation/catalogue identity drift'
+assert u['validation']['corpus_graphs_reconciled']==len(reconciliation_ids), 'Stale usage reconciliation summary'
 for name, expected in read('input-manifest.json').items():
     assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==expected, 'Input drift: '+name
 payload=(ROOT/'data.js').read_text().strip()
@@ -29,7 +40,8 @@ by_identity={(s['interface_id'],s['screen_id']):s for s in c['screens']}
 for correction in m.get('corrections',[]):
     screen=by_identity[correction['interface_id'],correction['screen_id']]
     assert (screen['category_id'],screen['type_id'])==(correction['category_id'],correction['type_id'])
-assert len({(s['interface_id'],s['screen_id']) for s in c['screens']})==2077
+source_identities={(s['interface_id'],s['screen_id']) for s in read('source-catalog.json')['screens']}
+assert set(by_identity)==source_identities and len(c['screens'])==len(source_identities)
 assert {t['id'] for t in t['tasks']}=={x['task_id'] for x in sup['canonical_task_models']}
 manifest=read('image-manifest.json')
 for ref,entry in manifest.items():
@@ -39,7 +51,16 @@ for ref,entry in manifest.items():
         for x in re.findall(r'(?:href|src)=["\']([^"\']+)',text):assert x.startswith('#') or x.startswith('data:'),(ref,x)
 assert len(u['scenarios'])==42
 assert sum(len(s['timelines']) for s in u['scenarios'])==168
+eligibility={(e['interface_id'],e['screen_id']):e for e in m.get('screen_eligibility',[])}
+assert f"{len(scores)-sum(s['score'] is None for s in scores):,} of {len(scores):,} records currently have numeric proxies and {sum(s['score'] is None for s in scores):,} remain explicitly unscored" in (ROOT.parent/'panel-task-research.html').read_text()
 for s in scores:
+    entity=by_identity[s['interface_id'],s['screen_id']]
+    if entity.get('entity_kind')=='physical-reference':
+        assert all(s.get(field) is None for field in ('score','screen_score','visits','panel_minutes','rank_low','rank_high')), 'Physical reference inherited numerical demand'
+    rule=eligibility.get((s['interface_id'],s['screen_id']))
+    if rule and s['machine_id'] not in rule['machine_ids']:
+        assert s['score'] is None and s['visits'] is None and s['panel_minutes'] is None
+        assert s['eligibility_status']=='excluded by explicit module rule'
     assert s['screen_score'] is None and s['score_entity']=='functional_type_proxy'
     assert s['functional_type_proxy_score']==s['score']
     if s['score'] is not None:
@@ -61,4 +82,4 @@ for a in audit:
     rows=[s for s in scores if s['interface_id']==a['interface_id'] and s['machine_id']+'--'+s['profile_id']==a['scenario_id'] and s['phase']==a['phase']]
     unique={s['type_id']:s for s in rows if s['score'] is not None}
     for i in (0,1):assert math.isclose(sum(s['panel_minutes'][i] for s in unique.values()),a['allocated_panel_minutes'][i],rel_tol=1e-9,abs_tol=1e-6)
-print(json.dumps({'type':'result','status':'pass','screens':2077,'unique_images':len(manifest),'canonical_tasks':148,'scenarios':42,'timelines':168,'score_records':len(scores),'allocation_groups':len(audit),'rendering':'unverified: browser file protocol security gate rejected local document; no workaround attempted'}))
+print(json.dumps({'type':'result','status':'pass','screens':len(c['screens']),'unique_images':len(manifest),'canonical_tasks':len(t['tasks']),'scenarios':42,'timelines':168,'score_records':len(scores),'allocation_groups':len(audit),'rendering':'unverified: browser file protocol security gate rejected local document; no workaround attempted'}))

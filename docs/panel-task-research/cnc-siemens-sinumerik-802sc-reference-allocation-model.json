@@ -1,0 +1,38 @@
+{
+  "id": "cnc-siemens-sinumerik-802sc-reference",
+  "title": "SINUMERIK 802S/C base line - milling operator panel (OP) menus, Operation and Programming 08/2003: Access reference-point approach",
+  "interface_id": "cnc-siemens-sinumerik-802sc",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802sc.json",
+  "usage_task_id": "cnc-mill.home",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Isolated access reference-point approach subtask of 'Home/reference axes and verify travel'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access reference-point approach subtask's attention within setup / cnc-mill.home. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "802S/C base line SW4 milling substitute, not 802D; correct machine-specific reference sequence remains outside this display route."
+  ],
+  "configurations": [
+    {
+      "id": "reference",
+      "requirement": "802S/C base line SW4 milling substitute, not 802D; correct machine-specific reference sequence remains outside this display route.",
+      "start_state": "main_menu",
+      "edge_ids": [
+        "t1",
+        "t11"
+      ],
+      "time_shares_by_state": {
+        "main_menu": 0.15,
+        "machine_jog": 0.15,
+        "jog_ref": 0.7
+      },
+      "rationale": "Source identity: Operation and Programming Milling, 08/2003 Edition. 802S/C base line SW4 milling substitute, not 802D; correct machine-specific reference sequence remains outside this display route. Endpoint features: Shows whether axes have to be referenced (reference-point approach only in Jog mode). Recorded route: t1: main_menu -> machine_jog; Machine (softkey) / Machine area key; condition: none additionally recorded; S1 PDF p.14 / printed 1-4 §1.2; S1 PDF p.15 / printed 1-5 §1.3 softkey overview chart | t11: machine_jog -> jog_ref; Ref key (machine control panel); condition: none additionally recorded; S1 PDF p.25 / printed 2-1 §2"
+    }
+  ]
+}

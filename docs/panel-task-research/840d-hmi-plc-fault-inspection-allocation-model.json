@@ -1,0 +1,105 @@
+{
+  "id": "840d-hmi-plc-fault-inspection",
+  "title": "840D HMI Advanced: inspect relevant PLC diagnostic context",
+  "interface_id": "cnc-siemens-840d-hmi-advanced-2004",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-840d-hmi-advanced-2004.json",
+  "usage_task_id": "cnc-mill.faultfix",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "One supported isolated subworkflow within the existing owner action, with explicitly assumed initial context and configuration.",
+  "assumption_status": "Analyst route-choice and disjoint attention-partition assumptions; not empirical time, frequency, visits, installed options or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One selected PLC inspection/filtering method per fault diagnosis; disjoint from Safety Integrated view inspection. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Owner occurrences times probability define route encounters; no new timing or frequency assumptions.",
+  "limits": [
+    "Isolated partial route, not a complete screen/interface score, measured behavior, visit count, duration, frequency, route probability or installation prevalence.",
+    "Occurrences derive only from the named existing machine/phase/task row. Frequency uses existing action occurrences times route probability; attention share does not create a new event count.",
+    "Panel budget = parent action panel attention * route_execution_probability * subtask_panel_budget_share; all remainder unresolved.",
+    "Configurations are mutually exclusive alternative contexts/methods and never summed. Initial state and each edge endpoint are encounters; shared encounters across models remain uncoalesced and unresolved.",
+    "No unrecorded arrival, return, save, program start, stopped state, successful repair, machining completion or physical acceptance is inferred. Research performs no machine actuation.",
+    "Programming pages are used only when a documented inspection route fits the existing task. Missing edges stay missing; no authoring workflow is invented.",
+    "Modelled capabilities, builder configuration, operating context and suitable authority are analyst conditions, never evidence that an installation actually possesses them.",
+    "PLC symbols are conditional on prerequisites mentioned by source; no privilege escalation or value modification is modelled."
+  ],
+  "configurations": [
+    {
+      "id": "sort",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. Milling fault episode; PLC symbol prerequisites satisfied and builder symbols/interpretation available to authorized service personnel. Externally safe interrupted state assumed. Visited-state restrictions: basic_screen: Machine operating area with JOG mode shown",
+      "start_state": "basic_screen",
+      "edge_ids": [
+        "t47",
+        "t48"
+      ],
+      "time_shares_by_state": {
+        "basic_screen": 0.15,
+        "plc_symbols": 0.15,
+        "plc_sort": 0.7
+      },
+      "rationale": "Open sort options without choosing an inferred return. Source edges: t47: Diagnosis area, PLC status, PLC symbols softkey; condition: none stated; S1 PDF p.428 / printed p.8-428 | t48: Sort (vertical softkey); condition: none stated; S1 PDF p.428 / printed p.8-428. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "filter",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. Milling fault episode; PLC symbol prerequisites satisfied and builder symbols/interpretation available to authorized service personnel. Externally safe interrupted state assumed. Visited-state restrictions: basic_screen: Machine operating area with JOG mode shown",
+      "start_state": "basic_screen",
+      "edge_ids": [
+        "t47",
+        "t49",
+        "t55"
+      ],
+      "time_shares_by_state": {
+        "basic_screen": 0.15,
+        "plc_symbols": 0.7,
+        "plc_filter": 0.15
+      },
+      "rationale": "Inspect filter categories and use documented OK return; resulting filter contents are not asserted. Source edges: t47: Diagnosis area, PLC status, PLC symbols softkey; condition: none stated; S1 PDF p.428 / printed p.8-428 | t49: Filter (vertical softkey); condition: none stated; S1 PDF p.429 / printed p.8-429 | t55: OK; condition: none stated; S1 PDF p.429 / printed p.8-429. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "search",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. Milling fault episode; PLC symbol prerequisites satisfied and builder symbols/interpretation available to authorized service personnel. Externally safe interrupted state assumed. Visited-state restrictions: basic_screen: Machine operating area with JOG mode shown",
+      "start_state": "basic_screen",
+      "edge_ids": [
+        "t47",
+        "t50",
+        "t56"
+      ],
+      "time_shares_by_state": {
+        "basic_screen": 0.15,
+        "plc_symbols": 0.7,
+        "plc_search": 0.15
+      },
+      "rationale": "Inspect symbol search and choose the documented Abort branch; no search result asserted. Source edges: t47: Diagnosis area, PLC status, PLC symbols softkey; condition: none stated; S1 PDF p.428 / printed p.8-428 | t50: Search (vertical softkey); condition: none stated; S1 PDF p.429 / printed p.8-429 | t56: OK (starts search) / Abort; condition: none stated; S1 PDF p.429 / printed p.8-429. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "details",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. Milling fault episode; PLC symbol prerequisites satisfied and builder symbols/interpretation available to authorized service personnel. Externally safe interrupted state assumed. Visited-state restrictions: basic_screen: Machine operating area with JOG mode shown",
+      "start_state": "basic_screen",
+      "edge_ids": [
+        "t47",
+        "t51",
+        "t57"
+      ],
+      "time_shares_by_state": {
+        "basic_screen": 0.15,
+        "plc_symbols": 0.7,
+        "plc_details": 0.15
+      },
+      "rationale": "Inspect symbol details and choose Abort branch; no Accept/update asserted. Source edges: t47: Diagnosis area, PLC status, PLC symbols softkey; condition: none stated; S1 PDF p.428 / printed p.8-428 | t51: Details (vertical softkey); condition: none stated; S1 PDF p.430 / printed p.8-430 | t57: Accept / Abort softkey; condition: none stated; S1 PDF p.430 / printed p.8-430. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "operand-values",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. Milling fault episode; PLC symbol prerequisites satisfied and builder symbols/interpretation available to authorized service personnel. Externally safe interrupted state assumed. Visited-state restrictions: basic_screen: Machine operating area with JOG mode shown",
+      "start_state": "basic_screen",
+      "edge_ids": [
+        "t47",
+        "t52"
+      ],
+      "time_shares_by_state": {
+        "basic_screen": 0.15,
+        "plc_symbols": 0.15,
+        "plc_status": 0.7
+      },
+      "rationale": "Read PLC symbol/operand status values; no Modify, forcing or inferred return. Source edges: t47: Diagnosis area, PLC status, PLC symbols softkey; condition: none stated; S1 PDF p.428 / printed p.8-428 | t52: Switch to PLC status screen; condition: none stated; S1 PDF p.431 / printed p.8-431. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    }
+  ]
+}

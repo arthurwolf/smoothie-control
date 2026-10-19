@@ -1,0 +1,79 @@
+{
+  "id": "epilog-mini-start",
+  "title": "Start already selected job",
+  "interface_id": "laser-epilog-mini-helix-2009",
+  "source_file": "docs/research/panel-research/data/laser-epilog-mini-helix-2009.json",
+  "usage_task_id": "laser.ready",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "Final start-key attention only; all physical readiness review excluded.",
+  "assumption_status": "Analyst route applicability, probability, attention partition and state weights; not observed usage, timings, frequency or actual installed options.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Final start-key attention only; all physical readiness review excluded. Attention excludes other subworkflows with this owner; alternatives are mutually exclusive configurations, not extra tasks. Shared navigation encounters remain unresolved; no deduplicated interface visit claim.",
+  "allocation_rule": "Use only existing laser.ready occurrences in day-to-day in each laser scenario (commissioning episodes for setup, existing 30-day events otherwise). Encounters = owner occurrences × probability × state entries; repeated state entries count separately. Panel attention budget = parent attention × probability × subtask share; apply aggregate normalized state shares once. Remaining attention unresolved; no new timing/count.",
+  "limits": [
+    "Isolated partial route; no complete interface score, measured visits, successful physical process or full procedure.",
+    "Options and start contexts are explicit hypothetical selections, not assertions of actual installation. No machine is operated.",
+    "In-state adjustments and unrecorded confirmations, inferred returns and completion screens are excluded.",
+    "Source screen reconstructions and ambiguous/opaque parameter meanings remain uncertain; entry access does not establish calibration success."
+  ],
+  "configurations": [
+    {
+      "id": "queued",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. Correct queued job and safe readiness already verified outside route; GO begins execution, not completion.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t001"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.3,
+        "job_running": 0.7
+      },
+      "rationale": "t001: GO key; condition: no additional recorded condition; S1 PDF p.148 (printed p.134)",
+      "edge_evidence": [
+        {
+          "edge_id": "t001",
+          "from": "job_ready",
+          "to": "job_running",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.148 (printed p.134)",
+              "quote": "GO This key is used to start a job."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stored",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. Correct stored job already displayed and safe readiness verified outside route.",
+      "start_state": "job_select",
+      "edge_ids": [
+        "t011"
+      ],
+      "time_shares_by_state": {
+        "job_select": 0.3,
+        "job_running": 0.7
+      },
+      "rationale": "t011: GO key; condition: no additional recorded condition; S1 PDF p.148 (printed p.134)",
+      "edge_evidence": [
+        {
+          "edge_id": "t011",
+          "from": "job_select",
+          "to": "job_running",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.148 (printed p.134)",
+              "quote": "Pressing the GO button will start the job that is displayed on the control"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

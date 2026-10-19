@@ -1,0 +1,53 @@
+{
+  "id": "canonical-lathe-siemens-802dsl-manual-machine-plus-2009-increment",
+  "title": "Separate canonical machining task: Inspect handwheel increment weighting",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "jog-step",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect handwheel increment weighting portion of canonical jog-step; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "JOG main screen after reference approach and configured handwheel; inspect increment weighting only, no movement or measured resolution acceptance."
+  ],
+  "configurations": [
+    {
+      "id": "increment",
+      "requirement": "JOG main screen after reference approach and configured handwheel; inspect increment weighting only, no movement or measured resolution acceptance. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main_jog",
+      "edge_ids": [
+        "t6"
+      ],
+      "time_shares_by_state": {
+        "main_jog": 0.3,
+        "increment": 0.7
+      },
+      "rationale": "Endpoint title: Handwheel increment weighting (100 INC). Features: Current increment setting shown top left. JOG main screen after reference approach and configured handwheel; inspect increment weighting only, no movement or measured resolution acceptance. Cited transitions: t6: main_jog -> increment; INCREMENT key (handwheel increment weighting); recorded condition: none additional; S1 PDF p.20 / printed p.20",
+      "edge_evidence": [
+        {
+          "id": "t6",
+          "from": "main_jog",
+          "to": "increment",
+          "action": "INCREMENT key (handwheel increment weighting)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.20 / printed p.20",
+              "quote": "2. Select handwheel increment weighting using the <INCREMENT> key."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

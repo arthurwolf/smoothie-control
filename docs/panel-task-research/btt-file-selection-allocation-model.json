@@ -1,0 +1,124 @@
+{
+  "id": "btt-file-selection",
+  "title": "BTT TFT35: browse one selected local media view",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.select",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Browse TFT SD and reach a G-code start confirmation, stopping before execution.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "File-browsing attention excludes final start confirmation and printing; folder/material/language alternatives do not become new owner events. Shared navigation encounters are unresolved. Configuration alternatives never sum.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine."
+  ],
+  "configurations": [
+    {
+      "id": "list-view",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Readable TFT SD inserted; list mode enabled; known .gcode file present; no power-loss recovery file.",
+      "start_state": "print_source",
+      "edge_ids": [
+        "t103",
+        "t115"
+      ],
+      "time_shares_by_state": {
+        "print_source": 0.3333333333333333,
+        "print_files": 0.3333333333333333,
+        "print_confirm": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t103",
+          "from": "print_source",
+          "to": "print_files",
+          "conditions": "List view when the list-mode setting is on (infoSettings.file_listmode)",
+          "evidence": [
+            {
+              "source": "S11",
+              "locator": "Print.c line 428",
+              "quote": "case PRINT_KEY_TFT_SD:"
+            },
+            {
+              "source": "S11",
+              "locator": "Print.c line 440",
+              "quote": "OPEN_MENU(menuPrintFromSource);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap TFT SD transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t115",
+          "from": "print_files",
+          "to": "print_confirm",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S11",
+              "locator": "Print.c line 190",
+              "quote": "popupDialog(DIALOG_TYPE_QUESTION, LABEL_PRINT, temp_info, LABEL_CONFIRM, LABEL_CANCEL, startPrinting, exitFolder, NULL);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap a G-code file transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    },
+    {
+      "id": "icon-view",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Readable TFT SD inserted; list mode disabled; known .gcode file present; no power-loss recovery file.",
+      "start_state": "print_source",
+      "edge_ids": [
+        "t104",
+        "t116"
+      ],
+      "time_shares_by_state": {
+        "print_source": 0.3333333333333333,
+        "print_files_icons": 0.3333333333333333,
+        "print_confirm": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t104",
+          "from": "print_source",
+          "to": "print_files_icons",
+          "conditions": "Icon view when list mode is off",
+          "evidence": [
+            {
+              "source": "S11",
+              "locator": "Print.c line 428",
+              "quote": "case PRINT_KEY_TFT_SD:"
+            },
+            {
+              "source": "S11",
+              "locator": "Print.c line 440",
+              "quote": "OPEN_MENU(menuPrintFromSource);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap TFT SD transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t116",
+          "from": "print_files_icons",
+          "to": "print_confirm",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S11",
+              "locator": "Print.c line 190",
+              "quote": "popupDialog(DIALOG_TYPE_QUESTION, LABEL_PRINT, temp_info, LABEL_CONFIRM, LABEL_CANCEL, startPrinting, exitFolder, NULL);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap a G-code file transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    }
+  ]
+}

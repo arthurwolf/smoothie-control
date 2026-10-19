@@ -1,0 +1,40 @@
+{
+  "id": "cnc-siemens-sinumerik-840c-oem-windows-1997-baseline-version",
+  "title": "Siemens SINUMERIK 840C OEM Version for Windows (SW 6): Record control baseline version information",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "usage_task_id": "cnc-mill.backup",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Isolated record control baseline version information subtask of 'Record verified baseline configuration and recovery procedure'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this record control baseline version information subtask's attention within setup / cnc-mill.backup. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Record displayed NCK version/control type externally; no notebook password, export, recovery validation or inferred return."
+  ],
+  "configurations": [
+    {
+      "id": "baseline-version",
+      "requirement": "Record displayed NCK version/control type externally; no notebook password, export, recovery validation or inferred return.",
+      "start_state": "panel",
+      "edge_ids": [
+        "t001",
+        "t040",
+        "t041"
+      ],
+      "time_shares_by_state": {
+        "panel": 0.09999999999999999,
+        "area-switchover": 0.09999999999999999,
+        "info-menu": 0.09999999999999999,
+        "info-nc": 0.7
+      },
+      "rationale": "Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Record displayed NCK version/control type externally; no notebook password, export, recovery validation or inferred return. Endpoint features: NC info shows NCK software versions and control type; UMS shows user memory submodule contents; Notebook is password protected. Recorded route: t001: panel -> area-switchover; Press the DATA AREA key; condition: none additionally recorded; S1 PDF p.17 / printed p.1-6; S1 PDF p.70 / printed p.4-3 | t040: area-switchover -> info-menu; Press INFORMATION softkey; condition: none additionally recorded; S1 PDF p.254 / printed p.8-3 | t041: info-menu -> info-nc; Press NC INFORMATION; condition: none additionally recorded; S1 PDF p.266 / printed p.8-15"
+    }
+  ]
+}

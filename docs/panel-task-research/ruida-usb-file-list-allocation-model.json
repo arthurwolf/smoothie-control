@@ -1,0 +1,53 @@
+{
+  "id": "ruida-usb-file-list",
+  "title": "Inspect removable-drive job files",
+  "interface_id": "laser-ruida-rdc6445g-panel",
+  "source_file": "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json",
+  "usage_task_id": "laser.select",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "Removable-drive listing subtask only, distinct from selecting an already stored file for preview.",
+  "assumption_status": "Illustrative analyst allocation and conditional route applicability. No measured visits, dwell times, route probabilities or installation prevalence.",
+  "route_execution_probability": 0.3,
+  "subtask_panel_budget_share": 0.5,
+  "allocation_rule": "Use only the existing laser.select action in the day-to-day timeline. Occurrences = its existing action frequency × route probability; setup uses commissioning-episode frequency. Panel budget = existing parent panel attention × route probability × subtask share. Distribute by state time shares; remainder stays unresolved. Each entry of the explicit route is one encounter, including repeated states. Time shares are aggregate per state across this route, not per encounter. No extra task frequency or duration is introduced. This subtask has a separate scope from other allocations of the same action.",
+  "limits": [
+    "Partial isolated route only; no complete interface or measured screen score.",
+    "Requirement is an analyst-selected capability/context, not proof of actual installation. No real machine action is performed.",
+    "State time shares allocate 70% to the endpoint and divide 30% among other distinct states as an explicit analyst assumption; they are not empirical timings.",
+    "No unrecorded return, successful save, physical actuation or job completion is inferred. Entry into a setting does not prove its application.",
+    "Different phase/action budgets remain separate. Configuration alternatives must never be summed.",
+    "Copy-to-memory, drive detection timing, transfer success and return route are not represented. File names are limited to the documented eight-character display behavior."
+  ],
+  "configurations": [
+    {
+      "id": "usb-file-list-conditional",
+      "requirement": "Assume the documented RDC6445G/S-HMI capability, idle/finished and unlocked, with operator access to the recorded menu. Assume file manager already open and an inserted FAT16/FAT32 drive with eligible root-directory files. Start at memory-file and stop at udisk-file.",
+      "start_state": "memory-file",
+      "edge_ids": [
+        "t065"
+      ],
+      "time_shares_by_state": {
+        "memory-file": 0.3,
+        "udisk-file": 0.7
+      },
+      "rationale": "t065: U disk+ ; condition: no additional edge condition recorded; S2 PDF p.60 / printed p.53 §8.8.4.",
+      "edge_evidence": [
+        {
+          "edge_id": "t065",
+          "from": "memory-file",
+          "to": "udisk-file",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.60 / printed p.53 §8.8.4",
+              "quote": "If the “U disk” entry in figure 8.8-1 is pressed, the system will show as figure 8.8-4"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

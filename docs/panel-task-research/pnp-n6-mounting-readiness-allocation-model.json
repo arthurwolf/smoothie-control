@@ -1,0 +1,54 @@
+{
+  "id": "pnp-n6-mounting-readiness",
+  "title": "I.C.T N6: open selected file mounting controls",
+  "interface_id": "pnp-ict-n6-neoden4-software",
+  "source_file": "docs/research/panel-research/data/pnp-ict-n6-neoden4-software.json",
+  "usage_task_id": "pnp.ready",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "From application header context select a known file and enter its Mounting page for readiness review; stop before asserting the Continuous/Step start action.",
+  "assumption_status": "Illustrative analyst route choice and attention allocation; not observed usage, installed-capability prevalence, empirical time or measured screen visits.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "allocation_rule": "Allocate parent active-attention budget × parent panel fraction × 0.5 route probability × 0.2 disjoint subtask attention share. State shares partition only this allocated budget, not occurrences. Route executions inherit parent occurrences × 0.5; count every explicit state entry as an encounter. Other parent attention stays unresolved. Configuration alternatives are mutually exclusive and never summed.",
+  "limits": [
+    "Partial graph route only; the endpoint is not proof the parent task or machine procedure is complete.",
+    "Existing owner-action occurrence ranges and active-attention/panel-fraction inputs are inherited unchanged. No new timings, counts, cadence or measured visits are supplied.",
+    "Each state entry is one modeled encounter; repeated entries count again. Shared navigation encounters across separate workflows remain unresolved and must not be summed as measured visits.",
+    "Screen states may be groups within one view rather than separate full-screen pages. Complete interface scores and all other task allocations remain unresolved.",
+    "Any motion, vacuum, test, feed or calibration commands named here are documented potential operator actions; no hardware is actuated by this model.",
+    "File-operation body is not pictured. This models the documented text transition only and does not reconstruct unseen selection controls.",
+    "Entering Mounting is not proof of machine start, readiness acceptance, collision clearance or completed job."
+  ],
+  "configurations": [
+    {
+      "id": "known-selected-local-file",
+      "requirement": "A valid local mounting file and matching board/tool/material setup are already available; select that file and click Mount as documented This is a hypothetical installed-capability/configuration selection, not an assertion about a real installation.",
+      "start_state": "main",
+      "edge_ids": [
+        "t22"
+      ],
+      "time_shares_by_state": {
+        "main": 0.2,
+        "mounting": 0.8
+      },
+      "rationale": [
+        {
+          "edge_id": "t22",
+          "from": "main",
+          "to": "mounting",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.15",
+              "quote": "First select one file, click\"mount\""
+            }
+          ],
+          "rationale": "Use only the recorded Select file, click Mount transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

@@ -1,0 +1,259 @@
+{
+  "id": "foam-axis-origin-access",
+  "title": "Access the stock-axis origin Touch Off dialog",
+  "interface_id": "desktop-linuxcnc-axis",
+  "source_file": "docs/research/panel-research/data/desktop-linuxcnc-axis.json",
+  "usage_task_id": "foam-cutter.surface",
+  "machine_id": "foam-cutter",
+  "phase": "day-to-day",
+  "scope": "Partial one-axis G5x stock-origin access only. Does not establish dual-end registration, all UV axes, actual coordinate commit or wire clearance. Assume intended axis and work offset correctly selected independently.",
+  "assumption_status": "Analyst conditional installation, route probability and disjoint attention assumptions only. Not observed prevalence, timing, visits or actual foam-machine qualification.",
+  "route_execution_probability": 0.2,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only the stated narrow access subtask of this owner; all other attention unresolved. Different owners remain separate. Generic manual-tab navigation shared between origin and jog-setting routes is unresolved, not measured additive encounters. Canonical and composite ledgers never sum.",
+  "allocation_rule": "Use existing owner frequency/occurrences × active duration × panel fraction × route probability × subtask attention share, normalized across visited states. Encounters use existing owner occurrences × route probability × explicit state entry count, without attention share. No new frequency or duration.",
+  "limits": [
+    "Partial route only; complete screen scores remain null.",
+    "Conditional LinuxCNC-controlled hot-wire installation with compatible AXIS configuration; corpus reconciliation is an analytical family alternative, not proof of installed hardware or operational qualification.",
+    "No inferred saves, returns, file transfers, command execution or physical outcomes.",
+    "No wire temperature, tension, four-axis synchronization, quality or thermal safety evidence inferred from generic mill-oriented figures.",
+    "Retained source graph explicitly lists unmapped foam-mode layouts. Generic controls only; screenshot does not establish hot-wire-specific appearance or UV-axis registration."
+  ],
+  "configurations": [
+    {
+      "id": "documented-access",
+      "requirement": "LinuxCNC docs page last updated 2026-10-11 (release number not stated on page). Partial one-axis G5x stock-origin access only. Does not establish dual-end registration, all UV axes, actual coordinate commit or wire clearance. Assume intended axis and work offset correctly selected independently. Start at AXIS main window in the explicitly stated context; no preceding path inferred. Conditional foam-mode installation assumption: [DISPLAY] FOAM = 1 in the matching INI, as documented in S1 §10 Using AXIS in Foam Cutting mode. This establishes only software mode selection, not installed hot-wire hardware, mapped foam-mode layout or operational qualification. Every visited Manual Control state requires machine on and no program running, with relevant axis/jog controls configured and connected; default increments are not physical recommendations.",
+      "start_state": "main",
+      "edge_ids": [
+        "t009",
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "main": 0.1,
+        "manual": 0.1,
+        "touchoff": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t009",
+            "from": "main",
+            "to": "manual",
+            "action": "Select Manual Control tab",
+            "input": "touch",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§2 AXIS Window"
+              }
+            ]
+          },
+          {
+            "id": "t013",
+            "from": "manual",
+            "to": "touchoff",
+            "action": "Touch Off button or END key",
+            "input": "unspecified",
+            "type": "modal",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§2.5 Touch Off",
+                "quote": "By pressing Touch Off or the END key"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "touchoff",
+          "title": "Touch Off window",
+          "depth": 2,
+          "kind": "dialog",
+          "labels": [
+            "Touch Off"
+          ],
+          "features": [
+            "Sets G5x offset of current axis to entered value; expressions allowed"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§2.5 Touch Off"
+            }
+          ],
+          "image": {
+            "src": "sources/desktop-linuxcnc-axis/touchoff.png",
+            "type": "screenshot",
+            "alt": "Touch Off window",
+            "source": "S1",
+            "locator": "Figure 4",
+            "note": "Figure of the official AXIS docs page."
+          }
+        },
+        "source_conditions": "All source endpoint conditions and edge conditions retained; blank edge conditions do not prove unconditional capability.",
+        "scope_limit": "Partial one-axis G5x stock-origin access only. Does not establish dual-end registration, all UV axes, actual coordinate commit or wire clearance. Assume intended axis and work offset correctly selected independently.",
+        "independent_review_conditions": {
+          "source": "S1",
+          "locator": "§10 Using AXIS in Foam Cutting mode",
+          "condition": "[DISPLAY] FOAM = 1; only generic access controls modeled; foam-specific preview/layout remains unmapped."
+        }
+      }
+    }
+  ],
+  "composite_owner_evidence": [
+    {
+      "scenario_id": "foam-cutter--occasional",
+      "profile_id": "occasional",
+      "row": {
+        "sequence": 2,
+        "task_id": "foam-cutter.surface",
+        "task_label": "Set dual-end/stock origin and wire clearance",
+        "screen_type_tags": [
+          "work-offset",
+          "jog"
+        ],
+        "trigger": "per job preparation",
+        "occurrences_per_30_days": [
+          1,
+          24
+        ],
+        "active_minutes_per_occurrence": [
+          2,
+          18.0
+        ],
+        "panel_fraction_range": [
+          0.45,
+          0.75
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "foam-cutter-corpus"
+        ],
+        "active_minutes_per_30_days": [
+          2,
+          432.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.08489,
+        "event_granularity": "Per-job preparation/validation. Parameters can be reused while physical stock/substrate still needs handling.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "foam-cutter--occasional/day-to-day/2/foam-cutter.surface",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "scenario_id": "foam-cutter--prototype",
+      "profile_id": "prototype",
+      "row": {
+        "sequence": 2,
+        "task_id": "foam-cutter.surface",
+        "task_label": "Set dual-end/stock origin and wire clearance",
+        "screen_type_tags": [
+          "work-offset",
+          "jog"
+        ],
+        "trigger": "per job preparation",
+        "occurrences_per_30_days": [
+          8,
+          110
+        ],
+        "active_minutes_per_occurrence": [
+          1.6,
+          13.0
+        ],
+        "panel_fraction_range": [
+          0.45,
+          0.75
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "foam-cutter-corpus"
+        ],
+        "active_minutes_per_30_days": [
+          12.8,
+          1430.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.086056,
+        "event_granularity": "Per-job preparation/validation. Parameters can be reused while physical stock/substrate still needs handling.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "foam-cutter--prototype/day-to-day/2/foam-cutter.surface",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "scenario_id": "foam-cutter--repeat-production",
+      "profile_id": "repeat-production",
+      "row": {
+        "sequence": 2,
+        "task_id": "foam-cutter.surface",
+        "task_label": "Set dual-end/stock origin and wire clearance",
+        "screen_type_tags": [
+          "work-offset",
+          "jog"
+        ],
+        "trigger": "per job preparation",
+        "occurrences_per_30_days": [
+          54,
+          520
+        ],
+        "active_minutes_per_occurrence": [
+          1.2,
+          10
+        ],
+        "panel_fraction_range": [
+          0.45,
+          0.75
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "foam-cutter-corpus"
+        ],
+        "active_minutes_per_30_days": [
+          64.8,
+          5200
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.093347,
+        "event_granularity": "Per-job preparation/validation. Parameters can be reused while physical stock/substrate still needs handling.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "foam-cutter--repeat-production/day-to-day/2/foam-cutter.surface",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    }
+  ]
+}

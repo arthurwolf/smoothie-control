@@ -1,0 +1,87 @@
+{
+  "id": "mutoh-xpc-post-service-feed",
+  "title": "Mutoh XP-C diagnostics: post-service feed-all test",
+  "interface_id": "plotter-mutoh-xp-c-lcd-diagnostics-1994",
+  "source_file": "docs/research/panel-research/data/plotter-mutoh-xp-c-lcd-diagnostics-1994.json",
+  "usage_task_id": "vinyl-plotter.serviceproof",
+  "machine_id": "vinyl-plotter",
+  "phase": "maintenance",
+  "scope": "Follow feed-all test from start to feed-end; test output quality and successful repair remain unverified.",
+  "assumption_status": "Hypothetical analyst allocation conditional on source-compatible service access and relevant owner task; not observed use or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "post-service feed-all test is allocated a disjoint attention slice from every other named subtask of this phase/owner. Alternative test/configuration variants never sum; shared entry encounters remain unresolved.",
+  "allocation_rule": "Parent panel-attention budget = existing owner action active attention × panel fraction. Allocate only that budget × 0.5 route probability × 0.1 disjoint subtask share (5 percent), leaving the rest unresolved. Route encounter frequency inherits parent occurrences × 0.5 only. Never multiply occurrences by time share, add configuration alternatives, or sum normalized partial indices.",
+  "limits": [
+    "This is a navigation/attention hypothesis, not authorization or evidence of qualified service, hardware operation or successful diagnosis/calibration. Manufacturer service safety prerequisites and actual capability/installation remain unverified.",
+    "All route probabilities and normalized attention shares are illustrative analyst assumptions. Counts and active attention derive only from the chosen existing owner action; no new timing, cadence or frequency is introduced.",
+    "Repeated route entries are encounters; shared diagnostic-menu encounters across models remain unresolved and are not additive measured visits. Complete interface importance and normal-operation screens remain unresolved.",
+    "No power cycling, implicit EXIT return, F4 No destination or inferred graph transition is used. Endpoints do not assert procedure completion.",
+    "Controller is a cutting plotter despite its research graph other-cnc label: usage-model corpus reconciliation explicitly maps this graph to vinyl-plotter, not pen-plotter.",
+    "t060 source has conflicting F-key figure/text; the explicit automatic-completion branch avoids asserting either disputed end-key mapping. No waiting duration is invented."
+  ],
+  "configurations": [
+    {
+      "id": "selected-service-context",
+      "requirement": "Hypothetical matching Mutoh XP-620C/XP-940C/XP-1250C service interface, Maintenance Manual AP-74620 (1994), ROM version unspecified. Already in the stated diagnostic page; mode-entry power cycle and inferred MENU page transitions are excluded. Relevant media/pen service completed independently; source-prescribed pen/stocker/paper preparation available; select automatic normal feed completion branch of t060, not a mixed manual-end branch.",
+      "start_state": "dm04",
+      "edge_ids": [
+        "t058",
+        "t059",
+        "t060"
+      ],
+      "time_shares_by_state": {
+        "dm04": 0.25,
+        "lf-start": 0.25,
+        "lf-run": 0.25,
+        "lf-end": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t058",
+          "from": "dm04",
+          "to": "lf-start",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.107 / printed p.8-21",
+              "quote": "Select menu at left and set the paper.",
+              "note": "figure arrow labelled [F1]"
+            }
+          ],
+          "rationale": "Use only recorded F1 (PCL-FEED) transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t059",
+          "from": "lf-start",
+          "to": "lf-run",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.107 / printed p.8-21",
+              "quote": "Press the F1 key (start) to startplotting."
+            }
+          ],
+          "rationale": "Use only recorded F1 (START) transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t060",
+          "from": "lf-run",
+          "to": "lf-end",
+          "conditions": "Figure on PDF p.107 draws an [F1] arrow between FEED ALL TEST and FEED END; Step 2 text says FEED END follows when feeding finishes or F2 (end) is pressed",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.107 / printed p.8-21",
+              "quote": "have pressed the F2 key (end)."
+            }
+          ],
+          "rationale": "Use only recorded Automatic on completion, or F2 (END) transition; do not infer a success, data registration or unrecorded return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst simplification, not measured dwell time."
+    }
+  ]
+}

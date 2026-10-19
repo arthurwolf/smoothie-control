@@ -1,0 +1,350 @@
+{
+  "id": "remaining-eztrak-feature-fields",
+  "title": "Partial guided geometry fields in EZ-TRAK saved-program authoring",
+  "interface_id": "cnc-bridgeport-ez-trak-1994",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "From an independently established MDI saved-PARTPROGRAM authoring context, access compensation or line/arc blend geometry parameters and optionally inspect that geometry preview. These are guided machining geometry fields, not transient MDI execution, live telemetry or physical cutting. No save or generated-program correctness inferred.",
+  "assumption_status": "Analyst conditional probability and attention assumptions, not observed use. Alternative canonical ledger never added to composite demand.",
+  "route_execution_probability": 0.2,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve previously unallocated operation-specific field access, excluding generic editor/face access portions reserved by existing models. This is an explicit analyst attention partition requiring integration review; encounters may overlap and remain unresolved. Configurations are alternatives, never summed.",
+  "allocation_rule": "Unchanged supplemental frequency × active minutes × panel fraction × probability × disjoint attention share; normalized state weights. Encounters use frequency × probability × explicit state-entry count without attention share. Remaining budget unresolved; canonical and composite ledgers never added.",
+  "limits": [
+    "No new timing or frequency.",
+    "No inferred save, return, machine actuation or physical success.",
+    "All complete screen scores null.",
+    "Conditional starting states are assumed, preceding paths not invented.",
+    "Independent review establishes source-record/image-file support only, not pixel/manual reacceptance, installed capability, operational safety or physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "conversational",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Create guided machining cycle: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule."
+  },
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation. Hypothetical matching installation only; no installed-option prevalence asserted. F4 selects COMP 1BLK, F5 COMP:RPT.",
+      "start_state": "mdi",
+      "edge_ids": [
+        "t83"
+      ],
+      "time_shares_by_state": {
+        "mdi": 0.2,
+        "comp_on": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t83",
+            "from": "mdi",
+            "to": "comp_on",
+            "action": "F2 COMPON",
+            "input": "key",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.65 / printed p.7-9",
+                "quote": "F2 COMPON This instruction turns on the cutter compensation feature"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "comp_on",
+          "title": "COMP ON data window (cutter compensation)",
+          "depth": 3,
+          "kind": "dialog",
+          "labels": [
+            "COMP:ON",
+            "TOOL LFT/RGT",
+            "F4 COMP: 1 BLK",
+            "F5 COMP: RPT",
+            "[LFT=1, RGT=2]",
+            "1st DIA",
+            "[approach]",
+            "X StartPT",
+            "Y StartPT",
+            "Z approach",
+            "Z mill depth",
+            "FEEDtoStartPT",
+            "/GEOM",
+            "*CALC",
+            "ESC"
+          ],
+          "features": [
+            "Cutter compensation with start point and ramp-on"
+          ],
+          "conditions": "F4 selects COMP 1BLK, F5 COMP:RPT.",
+          "image": {
+            "src": "assets/cnc-bridgeport-ez-trak-1994/comp_on.png",
+            "type": "screenshot",
+            "alt": "COMP ON data window (cutter compensation) (manual Figure 7-9)",
+            "source": "S1",
+            "locator": "PDF p.65 / printed p.7-9",
+            "note": "Figure 7-9; greyscale crop of the scanned page at 150 dpi, crop box x158-469 y932-1433 px of the 1275x1650 render; sample data in the figure, not a live machine."
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.65 / printed p.7-9",
+              "quote": "This instruction turns on the cutter compensation feature"
+            }
+          ]
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-3",
+      "requirement": "Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation. Hypothetical matching installation only; no installed-option prevalence asserted. MDI only; cannot be programmed after a COMP1 BLK.",
+      "start_state": "mdi",
+      "edge_ids": [
+        "t85"
+      ],
+      "time_shares_by_state": {
+        "mdi": 0.2,
+        "bl_lin": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t85",
+            "from": "mdi",
+            "to": "bl_lin",
+            "action": "F5 BL LIN",
+            "input": "key",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.68 / printed p.7-12",
+                "quote": "F5 BL LIN"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "bl_lin",
+          "title": "BL LIN (BLEND: END OF LINE) data window",
+          "depth": 3,
+          "kind": "dialog",
+          "labels": [
+            "BLEND:END OF LINE",
+            "F2 VIEW PART",
+            "F4 CHAMFER",
+            "F6 FEEDS/SPEEDS",
+            "[ESC=CANCEL]",
+            "X ABS",
+            "Y ABS",
+            "Z ABS",
+            "R blend",
+            "[CW=2, CCW=3]",
+            "F feed",
+            "/GEOM",
+            "*CALC",
+            "+ INC"
+          ],
+          "features": [
+            "Tangent blend arc after the programmed line",
+            "F4 changes to a chamfer"
+          ],
+          "conditions": "MDI only; cannot be programmed after a COMP1 BLK.",
+          "image": {
+            "src": "assets/cnc-bridgeport-ez-trak-1994/bl_lin.png",
+            "type": "screenshot",
+            "alt": "BL LIN (BLEND: END OF LINE) data window (manual Figure 7-20)",
+            "source": "S1",
+            "locator": "PDF p.68 / printed p.7-12",
+            "note": "Figure 7-20; greyscale crop of the scanned page at 150 dpi, crop box x97-408 y1107-1487 px of the 1275x1650 render; sample data in the figure, not a live machine."
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.68 / printed p.7-12",
+              "quote": "This command places a blend arc after the programmed line."
+            }
+          ]
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-4",
+      "requirement": "Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation. Hypothetical matching installation only; no installed-option prevalence asserted. MDI only.",
+      "start_state": "mdi",
+      "edge_ids": [
+        "t86"
+      ],
+      "time_shares_by_state": {
+        "mdi": 0.2,
+        "bl_arc": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t86",
+            "from": "mdi",
+            "to": "bl_arc",
+            "action": "F6 BL ARC",
+            "input": "key",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.70 / printed p.7-14",
+                "quote": "F6 BL ARC"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "bl_arc",
+          "title": "BL ARC (BLEND: END OF ARC) data window",
+          "depth": 3,
+          "kind": "dialog",
+          "labels": [
+            "BLEND:END OF ARC",
+            "F2 VIEW PART",
+            "F4 PRGM RADIUS",
+            "F6 FEEDS/SPEEDS",
+            "[ESC=CANCEL]",
+            "[CW=2, CCW=3]",
+            "X ABS",
+            "Y ABS",
+            "Z ABS",
+            "R arc radius",
+            "[R blend]",
+            "CW=2, CCW=3",
+            "F feed",
+            "/GEOM",
+            "*CALC",
+            "+ INC"
+          ],
+          "features": [
+            "Blend arc at the end of the programmed arc"
+          ],
+          "conditions": "MDI only.",
+          "image": {
+            "src": "assets/cnc-bridgeport-ez-trak-1994/bl_arc.png",
+            "type": "screenshot",
+            "alt": "BL ARC (BLEND: END OF ARC) data window (manual Figure 7-26)",
+            "source": "S1",
+            "locator": "PDF p.70 / printed p.7-14",
+            "note": "Figure 7-26; greyscale crop of the scanned page at 150 dpi, crop box x97-409 y838-1328 px of the 1275x1650 render; sample data in the figure, not a live machine."
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.70 / printed p.7-14",
+              "quote": "This command places a blend arc at the end of the programmed arc."
+            }
+          ]
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-8",
+      "requirement": "Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation. Hypothetical matching installation only; no installed-option prevalence asserted. MDI only.; Ramp-on/off moves and REPEAT/ROTATE/TRANSL are not displayed in this VIEW mode.",
+      "start_state": "mdi",
+      "edge_ids": [
+        "t86",
+        "t94"
+      ],
+      "time_shares_by_state": {
+        "mdi": 0.1,
+        "bl_arc": 0.1,
+        "view": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t86",
+            "from": "mdi",
+            "to": "bl_arc",
+            "action": "F6 BL ARC",
+            "input": "key",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.70 / printed p.7-14",
+                "quote": "F6 BL ARC"
+              }
+            ]
+          },
+          {
+            "id": "t94",
+            "from": "bl_arc",
+            "to": "view",
+            "action": "F2 VIEW PART",
+            "input": "key",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.78 / printed p.7-22",
+                "quote": "the F2 VIEW PART key while one of the instruction windows is shown on the screen."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "view",
+          "title": "F2 VIEW PART preview screen",
+          "depth": 4,
+          "kind": "status",
+          "labels": [
+            "BLEND:END OF ARC",
+            "F2 VIEW PART",
+            "F4 PRGM RADIUS",
+            "F6 FEEDS/SPEEDS",
+            "[ESC=CANCEL]",
+            "/GEOM",
+            "*CALC",
+            "+ INC"
+          ],
+          "features": [
+            "Graphic preview of part geometry beside the instruction window"
+          ],
+          "conditions": "Ramp-on/off moves and REPEAT/ROTATE/TRANSL are not displayed in this VIEW mode.",
+          "image": {
+            "src": "assets/cnc-bridgeport-ez-trak-1994/view.png",
+            "type": "screenshot",
+            "alt": "F2 VIEW PART preview screen (manual Figure 7-45)",
+            "source": "S1",
+            "locator": "PDF p.78 / printed p.7-22",
+            "note": "Figure 7-45; greyscale crop of the scanned page at 150 dpi, crop box x167-1032 y503-1132 px of the 1275x1650 render; sample data in the figure, not a live machine."
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.78 / printed p.7-22",
+              "quote": "A typical F2 VIEW PART screen is shown below."
+            }
+          ]
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    }
+  ]
+}

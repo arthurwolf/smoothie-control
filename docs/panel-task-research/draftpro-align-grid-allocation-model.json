@@ -1,0 +1,51 @@
+{
+  "id": "draftpro-align-grid",
+  "title": "Align drawing axes to an existing grid reference",
+  "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",
+  "source_file": "docs/research/panel-research/data/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986.json",
+  "usage_task_id": "pen-plotter.surface",
+  "machine_id": "pen-plotter",
+  "phase": "day-to-day",
+  "scope": "One isolated documented front-panel operation within the named existing task; no completed drawing, physical acceptance or full workflow.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Applying existing grid alignment is a distinct optional route from defining the alignment point; shared encounters remain unresolved. Shared navigation encounters across workflows remain unresolved.",
+  "allocation_rule": "Use only existing pen-plotter.alarm action frequencies in debugging; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome."
+  ],
+  "configurations": [
+    {
+      "id": "draftpro-align-grid-conditional",
+      "requirement": "Assume preprinted grid/reference and an accepted change below 6 degrees; no arbitrary geometry correction is inferred.",
+      "start_state": "front-panel-idle",
+      "edge_ids": [
+        "t12"
+      ],
+      "time_shares_by_state": {
+        "front-panel-idle": 0.3,
+        "axis-align-key": 0.7
+      },
+      "rationale": "t12: Axis Align; condition ; [{'source': 'S1', 'locator': 'PDF p.38 / printed p.3-19', 'quote': 'The maximum allowable axis change is 6 degrees.'}]",
+      "edge_evidence": [
+        {
+          "edge_id": "t12",
+          "from": "front-panel-idle",
+          "to": "axis-align-key",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.38 / printed p.3-19",
+              "quote": "The maximum allowable axis change is 6 degrees."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

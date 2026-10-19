@@ -1,0 +1,38 @@
+{
+  "id": "cnc-siemens-sinumerik-802sc-datum",
+  "title": "SINUMERIK 802S/C base line - milling operator panel (OP) menus, Operation and Programming 08/2003: Access work zero offset table",
+  "interface_id": "cnc-siemens-sinumerik-802sc",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-802sc.json",
+  "usage_task_id": "cnc-mill.surface",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access work zero offset table subtask of 'Set work coordinate and probe stock'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access work zero offset table subtask's attention within day-to-day / cnc-mill.surface. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Set required G54-G57 work offset; physical workpiece measurement and safe clearance remain outside route."
+  ],
+  "configurations": [
+    {
+      "id": "datum",
+      "requirement": "Set required G54-G57 work offset; physical workpiece measurement and safe clearance remain outside route.",
+      "start_state": "main_menu",
+      "edge_ids": [
+        "t2",
+        "t27"
+      ],
+      "time_shares_by_state": {
+        "main_menu": 0.15,
+        "parameter_menu": 0.15,
+        "zero_offset": 0.7
+      },
+      "rationale": "Source identity: Operation and Programming Milling, 08/2003 Edition. Set required G54-G57 work offset; physical workpiece measurement and safe clearance remain outside route. Endpoint features: Settable zero offsets G54-G57 (next group with Shift+Page down); Determine function measures offset. Recorded route: t2: main_menu -> parameter_menu; Parameter (softkey); condition: none additionally recorded; S1 PDF p.15 / printed 1-5 §1.3 softkey overview chart | t27: parameter_menu -> zero_offset; Zero offset (softkey); condition: none additionally recorded; S1 PDF p.33 / printed 3-7 §3.2"
+    }
+  ]
+}

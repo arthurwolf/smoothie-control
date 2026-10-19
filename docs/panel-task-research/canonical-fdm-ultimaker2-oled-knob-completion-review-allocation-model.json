@@ -1,0 +1,97 @@
+{
+  "id": "canonical-fdm-ultimaker2-oled-knob-completion-review",
+  "title": "Separate canonical task ledger: completion-review — fdm-ultimaker2-oled-knob",
+  "interface_id": "fdm-ultimaker2-oled-knob",
+  "source_file": "docs/research/panel-research/data/fdm-ultimaker2-oled-knob.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "completion-review",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Acknowledge a genuinely completed print and return to main menu.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "completion-review",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "completed job/session",
+    "rationale": "Acknowledge completion and inspect summary: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "completed-menu",
+      "requirement": "Ultimaker2Marlin; Ultimaker2Marlin unreleased master snapshot, commit 8698fb6ad434 (committed 2018-09-16); no release number in source (STRING_CONFIG_H_AUTHOR \"Version DEV\", STRING_VERSION_CONFIG_H = __DATE__ __TIME__ build stamp). Completed-successfully message already independently reached after required cooldown; not abort/cancel. BACK TO MENU only, no inferred removal or inspection quality. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "print_ready",
+      "edge_ids": [
+        "t018"
+      ],
+      "time_shares_by_state": {
+        "print_ready": 0.2,
+        "main": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t018",
+            "from": "print_ready",
+            "to": "main",
+            "action": "BACK TO MENU",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "UltiLCD2_menu_print.cpp line 678",
+                "quote": "PSTR(\"BACK TO MENU\")"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "main",
+          "title": "Main menu",
+          "kind": "home",
+          "features": [
+            "Three-item carousel selected by the knob"
+          ],
+          "labels": [
+            "PRINT",
+            "MATERIAL",
+            "MAINTENANCE"
+          ],
+          "conditions": "Shown after startup when first-run is complete",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UltiLCD2.cpp line 236",
+              "quote": "lcd_tripple_menu(PSTR(\"PRINT\"), PSTR(\"MATERIAL\"), PSTR(\"MAINTENANCE\"));"
+            },
+            {
+              "source": "S1",
+              "locator": "UltiLCD2.cpp line 194",
+              "quote": "currentMenu = lcd_menu_main;"
+            }
+          ]
+        },
+        "purpose": "Acknowledge a genuinely completed print and return to main menu.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

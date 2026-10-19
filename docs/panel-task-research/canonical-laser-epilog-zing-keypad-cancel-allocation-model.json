@@ -1,0 +1,99 @@
+{
+  "id": "canonical-laser-epilog-zing-keypad-cancel",
+  "title": "Separate canonical task ledger: cancel — laser-epilog-zing-keypad",
+  "interface_id": "laser-epilog-zing-keypad",
+  "source_file": "docs/research/panel-research/data/laser-epilog-zing-keypad.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "cancel",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "Use the documented Reset interruption route to stop the selected job.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "cancel",
+    "machine_id": "laser",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job/run event",
+    "rationale": "Cancel job with confirmation where applicable: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "reset-stop",
+      "requirement": "not stated; S1: Section 6 excerpt, no printed date or revision; manual numbering 53-58. S2: complete Zing 16/24 manual, cover 'UPDATED FEBRUARY 2020', same section on printed pp.57-62 (text 96 % identical to S1); S2 relabels the key shown as 'Machine Settings' in S1 to 'Config' (S2 printed p.60: 'accessed using the Config key. To access the Machine Settings menu, press the Config key'), so S1 is an earlier edition than S2.. Intentional cancellation of active known job, not speed editing; source says stops job and carriage to Home. Physical safe state and final termination semantics beyond source remain unresolved. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "running",
+      "edge_ids": [
+        "t002"
+      ],
+      "time_shares_by_state": {
+        "running": 0.2,
+        "idle": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t002",
+            "from": "running",
+            "to": "idle",
+            "action": "Reset (stops job, carriage to Home)",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.2 (manual p.54) Reset",
+                "quote": "Reset does not erase the job ... it will stop the engraving job in process and send the carriage back to the Home Position"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "idle",
+          "title": "Idle / ready (LCD)",
+          "kind": "home",
+          "features": [
+            "Keys: Up/Down/Left/Right arrows; Pointer lamp; Data lamp lights while data is received"
+          ],
+          "labels": [
+            "Go",
+            "Pause",
+            "Reset",
+            "Speed",
+            "Power",
+            "Focus",
+            "Job",
+            "Pointer",
+            "X/Y Off",
+            "Machine Settings",
+            "Data"
+          ],
+          "conditions": "LCD content at idle not shown in S1",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.1 (manual p.53) Display figure and legend"
+            }
+          ]
+        },
+        "purpose": "Use the documented Reset interruption route to stop the selected job.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

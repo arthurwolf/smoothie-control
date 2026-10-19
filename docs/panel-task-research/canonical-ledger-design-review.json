@@ -1,0 +1,87 @@
+{
+  "verdict": "conditionally_accept",
+  "summary": "A separate alternative canonical ledger is defensible. Canonical-ID absence prevents exact mapped-ID reuse but does not establish semantic independence from composite timelines; canonical and composite outputs must remain non-additive.",
+  "review_scope": {
+    "code": [
+      "docs/panel-task-research/allocation_pilot.py"
+    ],
+    "data": [
+      "docs/panel-task-research/mapping.json",
+      "docs/panel-task-research/supplemental-model.json",
+      "docs/panel-task-research/usage-model.json"
+    ],
+    "method": "One-file code reasoning plus direct data inspection; no cross-file code conclusion, network, project edits or execution of generated allocations."
+  },
+  "observations": {
+    "supplemental_rows": 148,
+    "canonical_ids_absent_from_global_timeline_mapping": 43,
+    "duplicate_supplemental_task_phase_machine_profile_keys": 0,
+    "existing_generator": "generate_model currently resolves only composite scenario timelines. Existing generate conservation groups by interface, machine, phase and usage task. State applicability uses sparse override rows; absent override defaults to graph-level applicability.",
+    "current_eligibility_guard_present": true
+  },
+  "contract_requirements": [
+    {
+      "priority": "required",
+      "topic": "Explicit ledger dispatch",
+      "requirement": "Allow only the existing composite ledger default and explicit canonical-exclusive. Reject unknown owner_ledger values rather than silently falling back. Reject canonical-exclusive models in the composite registry and composite models in the canonical registry; output and owner-budget groups carry ledger identity."
+    },
+    {
+      "priority": "required",
+      "topic": "Exact owner resolution",
+      "requirement": "Resolve exactly one supplemental row by exact canonical task ID and phase, requiring machine membership and exactly one matching named profile. Reject missing/duplicate rows, missing profiles, unknown machine/profile and aliases not explicitly resolved. Do not manufacture supplemental owners from a composite label."
+    },
+    {
+      "priority": "required",
+      "topic": "Canonical absence guard",
+      "requirement": "Require task ID absent from the union of mapping.timeline_tasks[*].canonical_task_ids, not only absent from usage task IDs or the current machine. Recompute on every generation. A later mapping addition must invalidate affected canonical models."
+    },
+    {
+      "priority": "required",
+      "topic": "Alternative ledgers remain non-additive",
+      "requirement": "Separate registry, output payload and HTML section. Clearly state alternative task ledger, never add to composite totals. ID absence alone does not eliminate overlap: network-address may fit composite connect, pnp-vision may fit composite process, and jog-step may occur inside several composite actions. Do not publish combined totals, coverage denominators or rankings implying independent demand."
+    },
+    {
+      "priority": "required",
+      "topic": "Source and module identity",
+      "requirement": "Require graph.id == model.interface_id, enforce corpus_reconciliation machine applicability and every visited state/module restriction, including initial state. Preserve sparse eligibility overrides; do not treat a missing override as evidence of an installed optional feature. Source-specific option/version/start assumptions remain mandatory review inputs."
+    },
+    {
+      "priority": "required",
+      "topic": "Commissioning units",
+      "requirement": "For setup use profiles[profile].commissioning_episode_count, minutes and panel_fraction; never monthly frequency, which is zero for installation rows. Other phases use frequency per30 calendar days. Preserve denominators and exclude unattended duration. Resolve scenario profiles explicitly rather than taking the first available profile."
+    },
+    {
+      "priority": "required",
+      "topic": "Conservation and identity",
+      "requirement": "Use existing frequency*minutes*panel_fraction and probability*subtask_share. Conserve attention across canonical models for the same ledger/interface/machine/phase/task/profile; configurations remain alternatives and must not add. Preserve explicit disjoint attention rationale; repeated state encounters remain uncoalesced. Prefix action and scenario IDs canonical-exclusive and include machine, phase, task/profile dimensions needed to prevent collisions."
+    },
+    {
+      "priority": "required",
+      "topic": "No promoted completeness",
+      "requirement": "All complete screen_score fields remain null. Partial demand indices and finite sensitivity cases retain their current assumption labels and cannot become cross-ledger screen importance or measured visit estimates."
+    },
+    {
+      "priority": "required",
+      "topic": "Provenance and compatibility",
+      "requirement": "Canonical output provenance hashes include supplemental-model.json, mapping.json, usage-model.json/reconciliation, source graph, model and canonical registry. Existing composite numerical output and owner identifiers remain unchanged for eligible inputs; applicability rejection is an intentional behavior change and must report rejected model/state clearly."
+    }
+  ],
+  "acceptance_checks": [
+    "Positive fixture resolves an absent canonical ID for exactly one machine/phase/profile, with prefixed scenario/action IDs and correct source citations.",
+    "Negative fixtures reject mapped canonical ID, wrong phase/machine/profile, duplicate supplemental match, unknown ledger, registry/ledger mismatch, graph identity mismatch and forbidden module state.",
+    "Setup fixture with monthly frequency zero and commissioning count one yields commissioning allocation from that count, not zero monthly output.",
+    "For each endpoint total allocated plus unresolved equals parent attention; state shares sum1; multiple same-owner models cannot reserve more than1, while alternative configurations do not consume repeated reservations.",
+    "Canonical-only outputs and HTML are separated; composite payload numerical values/IDs match an eligible baseline, and no combined ledger totals or completed screen scores are emitted.",
+    "Adding a canonical ID to mapping.timeline_tasks invalidates its canonical-exclusive allocation on regeneration; modifying supplemental assumptions changes input provenance."
+  ],
+  "limits": [
+    "This is a design review, not verification of an implemented canonical owner resolver or actual HTML separation.",
+    "The43 absent IDs are a vocabulary gap, not43 guaranteed independently additive machine workflows or43 fully supported screen routes.",
+    "No files in the project were changed; numerical assumptions and source-route acceptance remain separate review obligations."
+  ],
+  "parent_disposition": {
+    "accepted": "All nine requirements incorporated in resolver, registry dispatch and pilot verification plan.",
+    "clarification": "Real setup-phase supplemental rows without commissioning counts are rejected; monthly configuration-change cadence is not converted to an episode count.",
+    "implementation_status": "Pilot authored; full qualification and independent implementation review pending."
+  }
+}

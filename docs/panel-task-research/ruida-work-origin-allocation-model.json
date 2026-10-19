@@ -1,0 +1,81 @@
+{
+  "id": "ruida-work-origin",
+  "title": "Inspect multi-origin work positioning settings",
+  "interface_id": "laser-ruida-rdc6445g-panel",
+  "source_file": "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json",
+  "usage_task_id": "laser.surface",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "Work-origin settings inspection only; no focus measurement, origin storage, stock movement or positioning success.",
+  "assumption_status": "Illustrative analyst allocation and conditional route applicability. No measured visits, dwell times, route probabilities or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "allocation_rule": "Use only the existing laser.surface action in the day-to-day timeline. Occurrences = its existing action frequency × route probability; setup uses commissioning-episode frequency. Panel budget = existing parent panel attention × route probability × subtask share. Distribute by state time shares; remainder stays unresolved. Each entry of the explicit route is one encounter, including repeated states. Time shares are aggregate per state across this route, not per encounter. No extra task frequency or duration is introduced. This subtask has a separate scope from other allocations of the same action.",
+  "limits": [
+    "Partial isolated route only; no complete interface or measured screen score.",
+    "Requirement is an analyst-selected capability/context, not proof of actual installation. No real machine action is performed.",
+    "State time shares allocate 70% to the endpoint and divide 30% among other distinct states as an explicit analyst assumption; they are not empirical timings.",
+    "No unrecorded return, successful save, physical actuation or job completion is inferred. Entry into a setting does not prove its application.",
+    "Different phase/action budgets remain separate. Configuration alternatives must never be summed."
+  ],
+  "configurations": [
+    {
+      "id": "work-origin-conditional",
+      "requirement": "Assume the documented RDC6445G/S-HMI capability, idle/finished and unlocked, with operator access to the recorded menu. Assume documented origin settings are relevant to the hypothetical work setup. Do not assume multiple origins enabled or actual coordinate values changed.",
+      "start_state": "main",
+      "edge_ids": [
+        "t008",
+        "t026",
+        "t027"
+      ],
+      "time_shares_by_state": {
+        "main": 0.15,
+        "menu": 0.7,
+        "origin-setting": 0.15
+      },
+      "rationale": "t008: Menu key; condition: no additional edge condition recorded; S2 PDF p.42 / printed p.35 §8.5. t026: Origin setting + Enter; condition: no additional edge condition recorded; S2 PDF p.47 / printed p.40 §8.5.3. t027: Esc; condition: no additional edge condition recorded; S2 PDF p.48 / printed p.41 §8.5.3.",
+      "edge_evidence": [
+        {
+          "edge_id": "t008",
+          "from": "main",
+          "to": "menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.42 / printed p.35 §8.5",
+              "quote": "Push the < Menu> key when the screen is on the main interface, it will show as below:"
+            }
+          ]
+        },
+        {
+          "edge_id": "t026",
+          "from": "menu",
+          "to": "origin-setting",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.47 / printed p.40 §8.5.3",
+              "quote": "In the menu interface, select \"Origin setting\" entry and press the <Enter> key ,it will show as below:"
+            }
+          ]
+        },
+        {
+          "edge_id": "t027",
+          "from": "origin-setting",
+          "to": "menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.48 / printed p.41 §8.5.3",
+              "quote": "and press the <Esc> key to return to the menu interface"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

@@ -1,0 +1,66 @@
+{
+  "id": "epilog-mini-surface-position",
+  "title": "Access manual positioning readout",
+  "interface_id": "laser-epilog-mini-helix-2009",
+  "source_file": "docs/research/panel-research/data/laser-epilog-mini-helix-2009.json",
+  "usage_task_id": "laser.surface",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "Manual positioning readout access only; focus attention allocated separately.",
+  "assumption_status": "Analyst route applicability, probability, attention partition and state weights; not observed usage, timings, frequency or actual installed options.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Manual positioning readout access only; focus attention allocated separately. Attention excludes other subworkflows with this owner; alternatives are mutually exclusive configurations, not extra tasks. Shared navigation encounters remain unresolved; no deduplicated interface visit claim.",
+  "allocation_rule": "Use only existing laser.surface occurrences in day-to-day in each laser scenario (commissioning episodes for setup, existing 30-day events otherwise). Encounters = owner occurrences × probability × state entries; repeated state entries count separately. Panel attention budget = parent attention × probability × subtask share; apply aggregate normalized state shares once. Remaining attention unresolved; no new timing/count.",
+  "limits": [
+    "Isolated partial route; no complete interface score, measured visits, successful physical process or full procedure.",
+    "Options and start contexts are explicit hypothetical selections, not assertions of actual installation. No machine is operated.",
+    "In-state adjustments and unrecorded confirmations, inferred returns and completion screens are excluded.",
+    "Source screen reconstructions and ambiguous/opaque parameter meanings remain uncertain; entry access does not establish calibration success."
+  ],
+  "configurations": [
+    {
+      "id": "xy",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. Idle machine with motion safely stopped; deliberate motor disable selected for manual positioning. No home-setting action or physical movement inferred.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t012",
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.15,
+        "xy_off_prompt": 0.15,
+        "xy_readout": 0.7
+      },
+      "rationale": "t012: X/Y OFF key; condition: no additional recorded condition; S1 PDF p.146 (printed p.132); t013: GO key; condition: no additional recorded condition; S1 PDF p.146 (printed p.132)",
+      "edge_evidence": [
+        {
+          "edge_id": "t012",
+          "from": "job_ready",
+          "to": "xy_off_prompt",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.146 (printed p.132)",
+              "quote": "Pressing the X/Y OFF button and then pressing the GO button disables the X and Y"
+            }
+          ]
+        },
+        {
+          "edge_id": "t013",
+          "from": "xy_off_prompt",
+          "to": "xy_readout",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.146 (printed p.132)",
+              "quote": "Press GO to disable X and Y axis"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

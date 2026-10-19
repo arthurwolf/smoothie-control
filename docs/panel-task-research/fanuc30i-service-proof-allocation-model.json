@@ -1,0 +1,70 @@
+{
+  "id": "fanuc30i-service-proof",
+  "title": "Fanuc 30i: post-maintenance test check access",
+  "interface_id": "cnc-fanuc-30i-lathe-2004",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-30i-lathe-2004.json",
+  "usage_task_id": "lathe.serviceproof",
+  "owner_action_label": "Verify safe operation/test quality after maintenance and record service",
+  "machine_id": "lathe",
+  "phase": "maintenance",
+  "scope": "Inspect known post-maintenance program CHECK context, without test outcome.",
+  "assumption_status": "Illustrative analyst route hypothesis, not observed usage or actual installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Inspect known post-maintenance program CHECK context, without test outcome. Disjoint attention slice from all other named slices of this phase/owner; alternative configurations never sum. Shared entry encounters remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 disjoint subtask share only. Remainder unresolved. Encounter occurrences inherit only parent occurrences × 0.5; state shares allocate attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities and attention shares are analyst assumptions; no new timings, frequencies or empirical visits.",
+    "Every entry is an encounter; cross-model shared encounters remain unresolved and partial scores cannot establish complete interface importance.",
+    "Access only: no inferred parameter/offset write, program edit, cycle start, machine motion, safe stopping, repair/calibration success or qualified service.",
+    "Exact source variant/options/mode are hypothetical conditions, not installation claims. Machine-builder controls and physical procedures remain unverified.",
+    "20-TA is not claimed identical to 0-T. 30i relative/monitor/graph figures are M-series illustrations; T-series visual layout remains unknown. Generic/inferred returns excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "B-63944EN/02 (common) and B-63944EN-1/02 (lathe), Jun 2004. Already at absolute position; relevant test program independently selected; no safe-operation acceptance.",
+      "start_state": "pos-abs",
+      "edge_ids": [
+        "t007",
+        "t010"
+      ],
+      "time_shares_by_state": {
+        "pos-abs": 0.3333333333333333,
+        "prog-program": 0.3333333333333333,
+        "prog-check": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t007",
+          "from": "pos-abs",
+          "to": "prog-program",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.1213 / printed p.1179",
+              "quote": "Press chapter selection soft key [PROGRAM]."
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        },
+        {
+          "edge_id": "t010",
+          "from": "prog-program",
+          "to": "prog-check",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.1219 / printed p.1185",
+              "quote": "Press chapter selection soft key [CHECK]."
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

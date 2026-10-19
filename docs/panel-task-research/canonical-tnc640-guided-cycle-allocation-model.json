@@ -1,0 +1,106 @@
+{
+  "id": "canonical-tnc640-guided-cycle",
+  "title": "Separate canonical task ledger: conversational — cnc-heidenhain-tnc640",
+  "interface_id": "cnc-heidenhain-tnc640",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-tnc640.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Access a CYCL DEF parameter dialog for a guided machining cycle; it is an authoring dialog rather than a running-cycle monitor.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "conversational",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Create guided machining cycle: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "cycle-definition",
+      "requirement": "NC software 340590-09 / 340591-09 / 340595-09; User's manual ID 892903-27, 10/2018. Programming editor independently established for the intended NC program; intended supported cycle selected in source context. No parameter acceptance, machining or return is mapped. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "programming",
+      "edge_ids": [
+        "t016"
+      ],
+      "time_shares_by_state": {
+        "programming": 0.2,
+        "cycle-def": 0.8
+      },
+      "rationale": {
+        "purpose": "Access a CYCL DEF parameter dialog for a guided machining cycle; it is an authoring dialog rather than a running-cycle monitor.",
+        "source_edges": [
+          {
+            "id": "t016",
+            "from": "programming",
+            "to": "cycle-def",
+            "action": "Press the CYCL DEF key",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.60 = printed p.60 §2.3",
+                "quote": "Call the cycle menu: Press the CYCL DEF key"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "cycle-def",
+          "title": "Cycle definition dialog (CYCL DEF)",
+          "kind": "wizard",
+          "features": [
+            "Control asks for each cycle parameter; ENT concludes each entry",
+            "Help graphic shows parameter"
+          ],
+          "labels": [
+            "CYCL DEF",
+            "Cycle 200 DRILLING",
+            "Q200 SET-UP CLEARANCE",
+            "Q201 DEPTH",
+            "Q206 FEED RATE FOR PLNGNG",
+            "Q202",
+            "Q210",
+            "Q203",
+            "Q204",
+            "Q211",
+            "SET STANDARD VALUES"
+          ],
+          "conditions": "Example in the manual is Cycle 200.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.60 = printed p.60 §2.3 Creating a cycle program",
+              "quote": "Call the cycle menu: Press the CYCL DEF key"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.60 = printed p.60",
+              "quote": "Select standard drilling cycle 200"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "id": "canonical-cnc-siemens-sinumerik-one-or-840d-sl-program-editors",
+  "title": "Separate canonical machining task: Access existing stored program editor",
+  "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access existing stored program editor portion of canonical edit-program; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Actual recorded Operate840D sl/828D milling variant, not ONE; compatible existing ShopMill or programGUIDE program selected as alternatives; machine state permits editing. No authored changes/save implied."
+  ],
+  "configurations": [
+    {
+      "id": "program-editors-1",
+      "requirement": "Actual recorded Operate840D sl/828D milling variant, not ONE; compatible existing ShopMill or programGUIDE program selected as alternatives; machine state permits editing. No authored changes/save implied. Source identity: My SINUMERIK Operate user guide, 10/2015 edition by file name. Recorded visited-state prerequisites: editor-shopmill: ShopMill/ShopTurn programs.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "prog-manager",
+      "edge_ids": [
+        "t024"
+      ],
+      "time_shares_by_state": {
+        "prog-manager": 0.3,
+        "editor-shopmill": 0.7
+      },
+      "rationale": "Endpoint title: Program editor, ShopMill step programming. Features: Machining steps listed with technology values; editor configurable under ShopMill/ShopTurn or programGUIDE. Actual recorded Operate840D sl/828D milling variant, not ONE; compatible existing ShopMill or programGUIDE program selected as alternatives; machine state permits editing. No authored changes/save implied. Cited transitions: t024: prog-manager -> editor-shopmill; Open (ShopMill program); recorded condition: none additional; S1 PDF p.15 = printed p.15 §2.1; S1 PDF p.29 = printed p.29 §2.9",
+      "edge_evidence": [
+        {
+          "id": "t024",
+          "from": "prog-manager",
+          "to": "editor-shopmill",
+          "action": "Open (ShopMill program)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.15 = printed p.15 §2.1",
+              "quote": "ShopTurn/ShopMill"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.29 = printed p.29 §2.9",
+              "quote": "Active programs have a green background."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "program-editors-2",
+      "requirement": "Actual recorded Operate840D sl/828D milling variant, not ONE; compatible existing ShopMill or programGUIDE program selected as alternatives; machine state permits editing. No authored changes/save implied. Source identity: My SINUMERIK Operate user guide, 10/2015 edition by file name. Recorded visited-state prerequisites: editor-guide: programGUIDE programs.. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "prog-manager",
+      "edge_ids": [
+        "t025"
+      ],
+      "time_shares_by_state": {
+        "prog-manager": 0.3,
+        "editor-guide": 0.7
+      },
+      "rationale": "Endpoint title: Program editor, programGUIDE G code. Features: DIN/ISO and SINUMERIK high-level language with cycle support. Actual recorded Operate840D sl/828D milling variant, not ONE; compatible existing ShopMill or programGUIDE program selected as alternatives; machine state permits editing. No authored changes/save implied. Cited transitions: t025: prog-manager -> editor-guide; Open (programGUIDE program); recorded condition: none additional; S1 PDF p.15 = printed p.15 §2.1",
+      "edge_evidence": [
+        {
+          "id": "t025",
+          "from": "prog-manager",
+          "to": "editor-guide",
+          "action": "Open (programGUIDE program)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.15 = printed p.15 §2.1",
+              "quote": "programGUIDE"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

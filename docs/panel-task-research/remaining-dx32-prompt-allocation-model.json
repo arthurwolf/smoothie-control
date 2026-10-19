@@ -1,0 +1,192 @@
+{
+  "id": "remaining-dx32-prompt",
+  "title": "Partial program-field access: dx32-prompt",
+  "interface_id": "cnc-bridgeport-dx32-1993",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-dx32-1993.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "EDIT/CNC program editor, first character in program line. HELP requires files on system disk. Program generation distinct from immediate MDI.",
+  "assumption_status": "Analyst conditional probability and attention assumptions, not observed use. Alternative canonical ledger never added to composite demand.",
+  "route_execution_probability": 0.2,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve previously unallocated operation-specific field access, excluding generic editor/face access portions reserved by existing models. This is an explicit analyst attention partition requiring integration review; encounters may overlap and remain unresolved. Configurations are alternatives, never summed.",
+  "allocation_rule": "Unchanged supplemental frequency × active minutes × panel fraction × probability × disjoint attention share; normalized state weights. Encounters use frequency × probability × explicit state-entry count without attention share. Remaining budget unresolved; canonical and composite ledgers never added.",
+  "limits": [
+    "No new timing or frequency.",
+    "No inferred save, return, machine actuation or physical success.",
+    "All complete screen scores null.",
+    "Conditional starting states are assumed, preceding paths not invented.",
+    "Independent review establishes source-record/image-file support only, not pixel/manual reacceptance, installed capability, operational safety or physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "conversational",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Create guided machining cycle: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule."
+  },
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "Operators Manual Code No. 11041860 Rev. 0, February 1993. EDIT/CNC program editor, first character in program line. HELP requires files on system disk. Program generation distinct from immediate MDI. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+      "start_state": "edit",
+      "edge_ids": [
+        "t38"
+      ],
+      "time_shares_by_state": {
+        "edit": 0.2,
+        "gcode-prompt": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t38",
+            "from": "edit",
+            "to": "gcode-prompt",
+            "action": "<+> as first character in a line",
+            "input": "unspecified",
+            "type": "modal",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.53 / printed p.53",
+                "quote": "entering a<+> as the first character in a line sets the system in the G-CODE Prompt Mode"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "gcode-prompt",
+          "title": "G-CODE Prompt Mode (<+> in EDIT/CNC)",
+          "depth": 4,
+          "kind": "wizard",
+          "labels": [
+            "ABS XYZ",
+            "G:",
+            "0 RAPID",
+            "1 LINEAR",
+            "2 CIRC,CW",
+            "3 CIRC, CCW",
+            "170 OUTSIDE FRAME",
+            "179 SLOT MILL",
+            "HELP"
+          ],
+          "features": [
+            "Conversational prompt table for each G code; <F1> shows HELP"
+          ],
+          "conditions": "",
+          "image": {
+            "src": "assets/cnc-bridgeport-dx32-1993/gcode-prompt.png",
+            "type": "screenshot",
+            "alt": "DX32 manual page with screen illustration",
+            "source": "S1",
+            "locator": "PDF p.53 / printed p.53",
+            "note": "Whole manual page (scan) containing the printed screen illustration; sample data, not a live machine."
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.53 / printed p.53",
+              "quote": "In EDI/CNC entering a<+> as the first character in a line sets the system in the G-CODE Prompt Mode."
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.54 / printed p.54",
+              "quote": "To exit the HELP screen press <ESC>."
+            }
+          ]
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-2",
+      "requirement": "Operators Manual Code No. 11041860 Rev. 0, February 1993. EDIT/CNC program editor, first character in program line. HELP requires files on system disk. Program generation distinct from immediate MDI. Hypothetical matching installation only; no installed-option prevalence asserted. HELP stored on system disk.",
+      "start_state": "edit",
+      "edge_ids": [
+        "t38",
+        "t40"
+      ],
+      "time_shares_by_state": {
+        "edit": 0.1,
+        "gcode-prompt": 0.1,
+        "gcode-help": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t38",
+            "from": "edit",
+            "to": "gcode-prompt",
+            "action": "<+> as first character in a line",
+            "input": "unspecified",
+            "type": "modal",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.53 / printed p.53",
+                "quote": "entering a<+> as the first character in a line sets the system in the G-CODE Prompt Mode"
+              }
+            ]
+          },
+          {
+            "id": "t40",
+            "from": "gcode-prompt",
+            "to": "gcode-help",
+            "action": "<F1>",
+            "input": "button",
+            "type": "modal",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.53 / printed p.53",
+                "quote": "Press <Fl> to display the HELP messages for the G-code being used."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "gcode-help",
+          "title": "G-CODE HELP screen (<F1> in prompt mode)",
+          "depth": 5,
+          "kind": "dialog",
+          "labels": [
+            "Use <ESC> = EXIT HELP",
+            "Sequence Number",
+            "Pre-function",
+            "ABS XMove"
+          ],
+          "features": [],
+          "conditions": "HELP stored on system disk.",
+          "image": {
+            "src": "assets/cnc-bridgeport-dx32-1993/gcode-help.png",
+            "type": "screenshot",
+            "alt": "DX32 manual page with screen illustration",
+            "source": "S1",
+            "locator": "PDF p.54 / printed p.54",
+            "note": "Whole manual page (scan) containing the printed screen illustration; sample data, not a live machine."
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.54 / printed p.54",
+              "quote": "To exit the HELP screen press <ESC>."
+            }
+          ]
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    }
+  ]
+}

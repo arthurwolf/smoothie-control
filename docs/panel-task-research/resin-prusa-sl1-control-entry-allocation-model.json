@@ -1,0 +1,58 @@
+{
+  "id": "resin-prusa-sl1-control-entry",
+  "title": "Prusa SL1/SL1S: platform initialization control menu access",
+  "interface_id": "resin-prusa-sl1-touch",
+  "source_file": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+  "usage_task_id": "resin.home",
+  "machine_id": "resin",
+  "phase": "setup",
+  "scope": "Access Control as the entry point for build-platform initialization; the menu hierarchy does not distinguish Home Platform actions from screens, so execution is excluded.",
+  "assumption_status": "Illustrative analyst scenario and numeric allocation assumptions; not measured visits, operator time, route probability or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Platform-control entry attention excludes platform/tank configuration-menu attention and all physical initialization work. Shared navigation encounters remain unresolved. These are disjoint attention slices by analyst construction, not empirical boundaries.",
+  "allocation_rule": "Use only the existing setup resin.home action occurrences, active minutes and panel fraction. Allocate parent panel attention × 0.5 route probability × 0.2 subtask share (10 percent of parent panel budget); keep the remainder unresolved. Route executions equal parent occurrences × 0.5; every explicit state entry is an encounter. Time shares partition allocated attention and never multiply occurrence frequency. Configuration alternatives, if any, must not be summed.",
+  "limits": [
+    "Only menu access/inspection attention is represented. Leaf settings, numeric edits, saving, completion, physical inspection and operational success are not established by the menu hierarchy.",
+    "The graph provides generic Back behavior rather than proof of Back on each leaf. These routes stop at their named menu; no generic return is extrapolated.",
+    "Encounter counts inherit existing owner-action occurrences multiplied only by the assumed route probability. State attention shares do not create occurrences or timings.",
+    "Shared home/settings navigation encounters across isolated models remain unresolved and must not be summed as measured visits. All complete screen scores remain unresolved.",
+    "Source S1 is the retrieved SL1/SL1S menu-structure article with no firmware version; applicability to a hypothetical matching installation is assumed, not measured.",
+    "Control leaves, Home Platform execution and travel verification are explicitly unmapped; reaching Control does not establish any of them."
+  ],
+  "configurations": [
+    {
+      "id": "matching-menu-capabilities",
+      "requirement": "Matching Control menu and relevant platform-control capability are available; operator is only entering the menu. This selects a hypothetical matching installation/context without asserting actual installation.",
+      "start_state": "home",
+      "edge_ids": [
+        "t007"
+      ],
+      "time_shares_by_state": {
+        "home": 0.2,
+        "control": 0.8
+      },
+      "rationale": [
+        {
+          "edge_id": "t007",
+          "from": "home",
+          "to": "control",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Menu hierarchy",
+              "quote": "Control"
+            },
+            {
+              "source": "S1",
+              "locator": "§intro paragraph",
+              "quote": "Touch each option to select them"
+            }
+          ],
+          "rationale": "Access only the named menu using the documented touch transition. No additional edge condition is recorded; no undocumented leaf action is implied."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "id": "canonical-cnc-okuma-osp-e100-macman-2003-downtime-reason-access",
+  "title": "Open the operator non-operating-reason selector; stop before choosing or committing a reason.",
+  "interface_id": "cnc-okuma-osp-e100-macman-2003",
+  "source_file": "docs/research/panel-research/data/cnc-okuma-osp-e100-macman-2003.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "downtime-reason",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Open the operator non-operating-reason selector; stop before choosing or committing a reason.",
+  "assumption_status": "Partial source-grounded route; probability0.5, disjoint attention share0.1 and normalized state weights0.3/0.7 are analyst assumptions, not measured behavior. Existing supplemental frequencies, active minutes and panel fractions unchanged.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Only the named access subtask is reserved; completion and other task attention remain unresolved. Do not add this canonical ledger to composite task demand. Shared encounters are not deduplicated or added as measured visits.",
+  "allocation_rule": "Use existing canonical supplemental owner frequency × active minutes × panel fraction ×0.5×0.1 for partial attention; distribute by normalized state weights. Encounters use owner frequency ×0.5×route entries. No new cadence/duration. Config alternatives never sum.",
+  "limits": [
+    "Matching OSP-E100 MacMan SC34-008-R6 sixth edition March2003 machining-center installation chosen from alternative mill/lathe applicability. MacMan main screen already open during an operator-authorized non-operation stewardship event; intended reason independently known. This is five-reason classification entry, not alarm viewing. No selected reason or changed record is inferred.",
+    "No complete interface score, observed visit count, completed non-operation reason record or completed rotary registration established.",
+    "This proposed isolated access route is meaningful only under the explicit task context; generic settings/alarm viewing is insufficient.",
+    "No source graph edge selects/commits a reason. Accepted t001 ends at selector; no recorded reason/outcome claimed.",
+    "March2003 MacMan SC34-008-R6 edition; choose hypothetical cnc-mill installation from mill/lathe alternatives. Main menu already open; preceding navigation excluded.",
+    "Day-to-day phase matches parent-repaired canonical owner; no cadence or duration changed."
+  ],
+  "configurations": [
+    {
+      "id": "access-only",
+      "requirement": "Matching OSP-E100 MacMan SC34-008-R6 sixth edition March2003 machining-center installation chosen from alternative mill/lathe applicability. MacMan main screen already open during an operator-authorized non-operation stewardship event; intended reason independently known. This is five-reason classification entry, not alarm viewing. No selected reason or changed record is inferred.",
+      "start_state": "main",
+      "edge_ids": [
+        "t001"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "reason": 0.7
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t001",
+            "from": "main",
+            "to": "reason",
+            "action": "Press F1 非运行理设定",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.9 / printed p.3 (figure EIOSPKKU1004R01, screen transition diagram)",
+                "quote": "屏幕转换图"
+              }
+            ]
+          }
+        ],
+        "visited_state_roles": [
+          {
+            "id": "main",
+            "title": "MacMan main screen (latest machining report, F-key bar)",
+            "labels": [
+              "MacMan",
+              "开始",
+              "运行中",
+              "其中工装准备",
+              "主程序",
+              "开始日",
+              "开始时间",
+              "加工数目",
+              "UP",
+              "DOWN",
+              "加工时间",
+              "F1 非运行理设定",
+              "F3 结果信息",
+              "F4 故障信息",
+              "F6 Network",
+              "F8 更新"
+            ],
+            "features": [
+              "Header status area shows whether a main program is selected (开始) and running (运行中) and the current non-operating reason",
+              "Latest machining report listing up to 16 main programs; left/right cursor keys scroll the report items",
+              "[+1]/[-1] cursor buttons with WRITE correct the workpiece count (UP/DOWN columns)",
+              "F6 Network is shown only on specifications with network function (e.g. DNC-T)"
+            ],
+            "conditions": "",
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/main.png",
+              "type": "screenshot",
+              "alt": "MacMan main screen (latest machining report, F-key bar)",
+              "source": "S1",
+              "locator": "PDF p.10 / printed p.4",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.10; crop box (x0,y0,x1,y1 as page fractions) (0.21, 0.13, 0.79, 0.43)."
+            },
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.12 / printed p.6",
+                "quote": "最近的加工报告被显示"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.13 / printed p.7",
+                "quote": "调整工件计数数值"
+              }
+            ]
+          },
+          {
+            "id": "reason",
+            "title": "Non-operating reason selection",
+            "labels": [
+              "F1 其中工装准备",
+              "F2 操作员离位",
+              "F3 待机",
+              "F4 机床维护",
+              "F5 其它",
+              "F7 结束"
+            ],
+            "features": [
+              "Selects one of 5 non-operating reasons; the current reason can be changed here"
+            ],
+            "conditions": "",
+            "image": {
+              "src": "assets/cnc-okuma-osp-e100-macman-2003/reason.png",
+              "type": "screenshot",
+              "alt": "Non-operating reason selection",
+              "source": "S1",
+              "locator": "PDF p.14 / printed p.8",
+              "note": "Crop of the manual figure from a 150 dpi render of PDF p.14; crop box (x0,y0,x1,y1 as page fractions) (0.2, 0.435, 0.8, 0.63)."
+            },
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.14 / printed p.8",
+                "quote": "变更非运行状态的原因"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.15 / printed p.9",
+                "quote": "MacMan 提供 5 类非运行状态的原因"
+              }
+            ]
+          }
+        ],
+        "semantic_owner_fit": "Open the operator non-operating-reason selector; stop before choosing or committing a reason.",
+        "outcome_limit": "No unrecorded choice, action, return, persistence or physical outcome inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "task_id": "downtime-reason",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job/shift/configuration stewardship event",
+    "owner_rationale": "Record reason for non-operation: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "existing_owner_reservation": 0,
+    "combined_owner_reservation": 0.05
+  }
+}

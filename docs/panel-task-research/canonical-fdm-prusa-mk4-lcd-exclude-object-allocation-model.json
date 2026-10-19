@@ -1,0 +1,104 @@
+{
+  "id": "canonical-fdm-prusa-mk4-lcd-exclude-object",
+  "title": "Separate canonical task ledger: exclude-object — fdm-prusa-mk4-lcd",
+  "interface_id": "fdm-prusa-mk4-lcd",
+  "source_file": "docs/research/panel-research/data/fdm-prusa-mk4-lcd.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "exclude-object",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access the Cancel Current object control while preserving other objects.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "exclude-object",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job/run event",
+    "rationale": "Exclude failed object while retaining rest of print: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "object",
+      "requirement": "Prusa-Firmware-Buddy; S1 = Prusa KB article 413171 'LCD menu (MK4/S, MK3.9/S)', created 2023-03-28, last updated 2026-09-23 (S1 embedded page JSON fields created/updated); the article names no firmware version, so the menu shown is the current one at 2026-09-23. S3: first public MK4 firmware release MK4-v4.5.4 (2023-03-30); newest published release at retrieval v6.9.2 (2026-10-07), newest MK4-era major lines v6.x.. Compatible multi-object G-code, failed current object and at least one retained other object; no actual Cancel Current activation. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "print-menu",
+      "edge_ids": [
+        "t046",
+        "t047"
+      ],
+      "time_shares_by_state": {
+        "print-menu": 0.1,
+        "print-menu.tune": 0.1,
+        "print-menu.tune.cancel-object": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t046",
+            "from": "print-menu",
+            "to": "print-menu.tune",
+            "action": "Select \"Tune\" (rotate knob to highlight, click)",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§Menu structure during printing",
+                "quote": "Tune"
+              }
+            ]
+          },
+          {
+            "id": "t047",
+            "from": "print-menu.tune",
+            "to": "print-menu.tune.cancel-object",
+            "action": "Select \"Cancel Object\" (rotate knob to highlight, click)",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§Menu structure during printing",
+                "quote": "Cancel Object"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "print-menu.tune.cancel-object",
+          "title": "Cancel Object",
+          "kind": "menu",
+          "features": [],
+          "labels": [
+            "Cancel Current"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Menu structure during printing",
+              "quote": "Cancel Object"
+            }
+          ]
+        },
+        "purpose": "Access the Cancel Current object control while preserving other objects.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

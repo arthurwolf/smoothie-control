@@ -1,0 +1,83 @@
+{
+  "id": "ruida-wireless-panel",
+  "title": "Inspect optional wireless-panel configuration",
+  "interface_id": "laser-ruida-rdc6445g-panel",
+  "source_file": "docs/research/panel-research/data/laser-ruida-rdc6445g-panel.json",
+  "usage_task_id": "laser.connect",
+  "machine_id": "laser",
+  "phase": "setup",
+  "scope": "Optional wireless pendant configuration inspection only; not Wi-Fi network credential entry.",
+  "assumption_status": "Illustrative analyst allocation and conditional route applicability. No measured visits, dwell times, route probabilities or installation prevalence.",
+  "route_execution_probability": 0.25,
+  "subtask_panel_budget_share": 0.5,
+  "allocation_rule": "Use only the existing laser.connect action in the setup timeline. Occurrences = its existing action frequency × route probability; setup uses commissioning-episode frequency. Panel budget = existing parent panel attention × route probability × subtask share. Distribute by state time shares; remainder stays unresolved. Each entry of the explicit route is one encounter, including repeated states. Time shares are aggregate per state across this route, not per encounter. No extra task frequency or duration is introduced. This subtask has a separate scope from other allocations of the same action.",
+  "limits": [
+    "Partial isolated route only; no complete interface or measured screen score.",
+    "Requirement is an analyst-selected capability/context, not proof of actual installation. No real machine action is performed.",
+    "State time shares allocate 70% to the endpoint and divide 30% among other distinct states as an explicit analyst assumption; they are not empirical timings.",
+    "No unrecorded return, successful save, physical actuation or job completion is inferred. Entry into a setting does not prove its application.",
+    "Different phase/action budgets remain separate. Configuration alternatives must never be summed.",
+    "Separate from wired-IP address inspection; optional wireless-panel parameters describe pendant speed-shift behavior, not evidence of Wi-Fi support."
+  ],
+  "configurations": [
+    {
+      "id": "wireless-panel-conditional",
+      "requirement": "Assume the documented RDC6445G/S-HMI capability, idle/finished and unlocked, with operator access to the recorded menu. Assume an optional wireless panel is installed and chosen for this hypothetical configuration. This is not asserted for a real machine. No pairing success is inferred.",
+      "start_state": "main",
+      "edge_ids": [
+        "t008",
+        "t030",
+        "t036"
+      ],
+      "time_shares_by_state": {
+        "main": 0.09999999999999999,
+        "menu": 0.09999999999999999,
+        "controller": 0.09999999999999999,
+        "wireless": 0.7
+      },
+      "rationale": "t008: Menu key; condition: no additional edge condition recorded; S2 PDF p.42 / printed p.35 §8.5. t030: Controller settings + Enter; condition: no additional edge condition recorded; S2 PDF p.49 / printed p.42 §8.6. t036: Wireless panel + Enter; condition: no additional edge condition recorded; S2 PDF p.51 / printed p.44 §8.6.3.",
+      "edge_evidence": [
+        {
+          "edge_id": "t008",
+          "from": "main",
+          "to": "menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.42 / printed p.35 §8.5",
+              "quote": "Push the < Menu> key when the screen is on the main interface, it will show as below:"
+            }
+          ]
+        },
+        {
+          "edge_id": "t030",
+          "from": "menu",
+          "to": "controller",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.49 / printed p.42 §8.6",
+              "quote": "Select the \"Controller Settings\" entry under the menu interface, press the <Enter> button, and then pop up the controller settings interface as follows:"
+            }
+          ]
+        },
+        {
+          "edge_id": "t036",
+          "from": "controller",
+          "to": "wireless",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "PDF p.51 / printed p.44 §8.6.3",
+              "quote": "Select the \"Wireless panel\" entry under the controller setting interface, press the <Enter> button"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

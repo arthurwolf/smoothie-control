@@ -1,0 +1,36 @@
+{
+  "id": "cnc-siemens-sinumerik-one-or-840d-sl-restart",
+  "title": "SINUMERIK Operate (840D sl / 828D) milling - operator panel with softkeys, 10/2015 user guide: Access deliberate block search",
+  "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json",
+  "usage_task_id": "cnc-mill.verify",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated access deliberate block search subtask of 'Test repair and resume/restart deliberately'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access deliberate block search subtask's attention within debugging / cnc-mill.verify. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Program selected, control reset, repair independently established; inspect intended restart point only, not actual resume."
+  ],
+  "configurations": [
+    {
+      "id": "restart",
+      "requirement": "Program selected, control reset, repair independently established; inspect intended restart point only, not actual resume.",
+      "start_state": "auto-mode",
+      "edge_ids": [
+        "t040"
+      ],
+      "time_shares_by_state": {
+        "auto-mode": 0.3,
+        "block-search": 0.7
+      },
+      "rationale": "Source identity: My SINUMERIK Operate user guide, 10/2015 edition by file name. Program selected, control reset, repair independently established; inspect intended restart point only, not actual resume. Endpoint features: Block search in Reset state: interruption point, any CNC block, subroutine levels, ShopMill steps. Recorded route: t040: auto-mode -> block-search; Block search softkey; condition: none additionally recorded; S1 PDF p.49 = printed p.49 §2.14"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "canonical-cnc-siemens-sinumerik-840c-oem-windows-1997-manual-increment",
+  "title": "Separate canonical machining task: Inspect JOG increment controls",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "jog-step",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect jog increment controls portion of canonical jog-step; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Correct mode group; inspect INC VAR/1/10/100/1000/10000 resolution and feed override; no jog motion or chosen increment outcome inferred."
+  ],
+  "configurations": [
+    {
+      "id": "manual-increment",
+      "requirement": "Correct mode group; inspect INC VAR/1/10/100/1000/10000 resolution and feed override; no jog motion or chosen increment outcome inferred. Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Recorded visited-state prerequisites: machine: Entered via Machine softkey or Machine Area key | mode-jog: Mode selected with the key on the machine control panel. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "machine",
+      "edge_ids": [
+        "t006"
+      ],
+      "time_shares_by_state": {
+        "machine": 0.3,
+        "mode-jog": 0.7
+      },
+      "rationale": "Endpoint title: JOG: set-up mode. Features: Traverse axes with direction keys or handwheels; INC VAR/INC1/10/100/1000/10000; Feedrate override; REPOS offset after interruption. Correct mode group; inspect INC VAR/1/10/100/1000/10000 resolution and feed override; no jog motion or chosen increment outcome inferred. Cited transitions: t006: machine -> mode-jog; Press the JOG mode key on the machine control panel; recorded condition: Separate mode per mode group; S1 PDF p.71 / printed p.4-4",
+      "edge_evidence": [
+        {
+          "id": "t006",
+          "from": "machine",
+          "to": "mode-jog",
+          "action": "Press the JOG mode key on the machine control panel",
+          "conditions": "Separate mode per mode group",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.71 / printed p.4-4",
+              "quote": "The mode can be selected via the machine control panel."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

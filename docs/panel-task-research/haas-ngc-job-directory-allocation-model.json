@@ -1,0 +1,54 @@
+{
+  "id": "haas-ngc-job-directory",
+  "title": "haas ngc: open existing job source directory",
+  "interface_id": "cnc-haas-next-gen-control",
+  "source_file": "docs/research/panel-research/data/cnc-haas-next-gen-control.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.25,
+  "subtask_partition_assumption": "One selected routine-job directory route; no file selection/upload/preview outcome. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "device-manager",
+      "requirement": "Hypothetical configuration only: Haas NGC 96-8210 Rev N, December 2020; exact software revision unknown; no assumption of unchanged newer firmware behavior. Intended routine job/source known; required device connected. Visited-state conditions: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.; device-mgr: Device tabs depend on connected USB/network.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t005"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.3,
+        "device-mgr": 0.7
+      },
+      "rationale": "Program/device manager access only, with no selected file, upload completion or preview. Exact source edges: t005: [LIST PROGRAM]; condition: none stated; S1 PDF p.127 / printed p.105. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    },
+    {
+      "id": "devices-tab",
+      "requirement": "Hypothetical configuration only: Haas NGC 96-8210 Rev N, December 2020; exact software revision unknown; no assumption of unchanged newer firmware behavior. Intended routine job/source known; Current Commands Devices route chosen. Visited-state conditions: op-mem: Layout shown is for Operation:Mem while a program runs; layout changes with machine and display modes.; current-commands: Menu list as in T2.5/T2.6; text under Current Commands lists Timers, Macros, Active Codes, ATM, Calculator, Media.; device-mgr: Device tabs depend on connected USB/network.",
+      "start_state": "op-mem",
+      "edge_ids": [
+        "t010",
+        "t018"
+      ],
+      "time_shares_by_state": {
+        "op-mem": 0.15,
+        "current-commands": 0.15,
+        "device-mgr": 0.7
+      },
+      "rationale": "Documented alternative directory access; no actual file operation. Exact source edges: t010: [CURRENT COMMANDS]; condition: none stated; S1 PDF p.75 / printed p.53 | t018: Select Devices tab; condition: none stated; S1 PDF p.63 / printed p.41 T2.6. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

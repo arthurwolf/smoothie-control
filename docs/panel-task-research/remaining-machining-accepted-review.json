@@ -1,0 +1,1461 @@
+{
+  "verdict": "accept-repaired-subset",
+  "rejections": [
+    {
+      "model_id": "remaining-eztrak-feature-fields",
+      "configuration": {
+        "id": "alternative-2",
+        "requirement": "Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation. Hypothetical matching installation only; no installed-option prevalence asserted. The subprogram must be accessible in memory; .PGM or .TXT name via F4.",
+        "start_state": "mdi",
+        "edge_ids": [
+          "t84"
+        ],
+        "time_shares_by_state": {
+          "mdi": 0.2,
+          "subpgm": 0.8
+        },
+        "rationale": {
+          "source_edges": [
+            {
+              "id": "t84",
+              "from": "mdi",
+              "to": "subpgm",
+              "action": "F4 SUBPGM",
+              "input": "key",
+              "type": "deeper",
+              "conditions": "",
+              "evidence": [
+                {
+                  "source": "S1",
+                  "locator": "PDF p.68 / printed p.7-12",
+                  "quote": "F4 SUBPGM"
+                }
+              ]
+            }
+          ],
+          "endpoint_source_role": {
+            "id": "subpgm",
+            "title": "SUBPGM data window",
+            "depth": 3,
+            "kind": "dialog",
+            "labels": [
+              "DO: SUBPRGM[PGM]",
+              "F4 [GCODE TXT]",
+              "PGM number",
+              "ESC"
+            ],
+            "features": [
+              "Calls another program as a subprogram"
+            ],
+            "conditions": "The subprogram must be accessible in memory; .PGM or .TXT name via F4.",
+            "image": {
+              "src": "assets/cnc-bridgeport-ez-trak-1994/subpgm.png",
+              "type": "screenshot",
+              "alt": "SUBPGM data window (manual Figure 7-19)",
+              "source": "S1",
+              "locator": "PDF p.68 / printed p.7-12",
+              "note": "Figure 7-19; greyscale crop of the scanned page at 150 dpi, crop box x787-1117 y238-417 px of the 1275x1650 render; sample data in the figure, not a live machine."
+            },
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.68 / printed p.7-12",
+                "quote": "The SUBPGM command allows one program to call and"
+              }
+            ]
+          },
+          "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+        }
+      },
+      "verdict": "defer",
+      "reason": "SUBPGM/program stop/tool-change/RPM instructions are general saved-program control authoring. The proposal does not establish that they define a guided machining cycle, and no existing-program correction context supports reassignment to edit-program. Do not assign actual tool change, stop response or telemetry demand."
+    },
+    {
+      "model_id": "remaining-eztrak-feature-fields",
+      "configuration": {
+        "id": "alternative-5",
+        "requirement": "Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+        "start_state": "mdi",
+        "edge_ids": [
+          "t89"
+        ],
+        "time_shares_by_state": {
+          "mdi": 0.2,
+          "pgmstop": 0.8
+        },
+        "rationale": {
+          "source_edges": [
+            {
+              "id": "t89",
+              "from": "mdi",
+              "to": "pgmstop",
+              "action": "+ PGMSTOP",
+              "input": "key",
+              "type": "deeper",
+              "conditions": "",
+              "evidence": [
+                {
+                  "source": "S1",
+                  "locator": "PDF p.75 / printed p.7-19",
+                  "quote": "+ PGMSTOP The PGMSTOP command can be used in several different ways."
+                }
+              ]
+            }
+          ],
+          "endpoint_source_role": {
+            "id": "pgmstop",
+            "title": "PGMSTOP (PARTPRGM) data window",
+            "depth": 3,
+            "kind": "dialog",
+            "labels": [
+              "PARTPRGM:",
+              "F2 VIEW PART",
+              "F3 ::STOP",
+              "F4 ::TOOLCHG",
+              "F5 ::END:PRGM",
+              "AUXFUN num",
+              "+ RPM",
+              "*CALC",
+              "ESC"
+            ],
+            "features": [
+              "Program stop, tool change, program end or spindle speed"
+            ],
+            "conditions": "",
+            "image": {
+              "src": "assets/cnc-bridgeport-ez-trak-1994/pgmstop.png",
+              "type": "screenshot",
+              "alt": "PGMSTOP (PARTPRGM) data window (manual Figure 7-38)",
+              "source": "S1",
+              "locator": "PDF p.75 / printed p.7-19",
+              "note": "Figure 7-38; greyscale crop of the scanned page at 150 dpi, crop box x156-454 y215-436 px of the 1275x1650 render; sample data in the figure, not a live machine."
+            },
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.75 / printed p.7-19",
+                "quote": "The PGMSTOP command can be used in several different ways."
+              }
+            ]
+          },
+          "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+        }
+      },
+      "verdict": "defer",
+      "reason": "SUBPGM/program stop/tool-change/RPM instructions are general saved-program control authoring. The proposal does not establish that they define a guided machining cycle, and no existing-program correction context supports reassignment to edit-program. Do not assign actual tool change, stop response or telemetry demand."
+    },
+    {
+      "model_id": "remaining-eztrak-feature-fields",
+      "configuration": {
+        "id": "alternative-6",
+        "requirement": "Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+        "start_state": "mdi",
+        "edge_ids": [
+          "t89",
+          "t90"
+        ],
+        "time_shares_by_state": {
+          "mdi": 0.1,
+          "pgmstop": 0.1,
+          "pgmstop_toolchg": 0.8
+        },
+        "rationale": {
+          "source_edges": [
+            {
+              "id": "t89",
+              "from": "mdi",
+              "to": "pgmstop",
+              "action": "+ PGMSTOP",
+              "input": "key",
+              "type": "deeper",
+              "conditions": "",
+              "evidence": [
+                {
+                  "source": "S1",
+                  "locator": "PDF p.75 / printed p.7-19",
+                  "quote": "+ PGMSTOP The PGMSTOP command can be used in several different ways."
+                }
+              ]
+            },
+            {
+              "id": "t90",
+              "from": "pgmstop",
+              "to": "pgmstop_toolchg",
+              "action": "F4 TOOLCHG",
+              "input": "key",
+              "type": "lateral",
+              "conditions": "",
+              "evidence": [
+                {
+                  "source": "S1",
+                  "locator": "PDF p.75 / printed p.7-19",
+                  "quote": "F4 TOOLCHG To use the PGMSTOP command to stop the"
+                }
+              ]
+            }
+          ],
+          "endpoint_source_role": {
+            "id": "pgmstop_toolchg",
+            "title": "PGMSTOP TOOLCHG data window",
+            "depth": 4,
+            "kind": "dialog",
+            "labels": [
+              "PARTPRGM:",
+              "F2 VIEW PART",
+              "F3 ::STOP",
+              "F4 ::TOOLCHG",
+              "F5 ::END:PRGM",
+              "TOOLCHG num",
+              "+ RPM",
+              "*CALC",
+              "ESC"
+            ],
+            "features": [
+              "Stops the program for a tool change"
+            ],
+            "conditions": "",
+            "image": {
+              "src": "assets/cnc-bridgeport-ez-trak-1994/pgmstop_toolchg.png",
+              "type": "screenshot",
+              "alt": "PGMSTOP TOOLCHG data window (manual Figure 7-39)",
+              "source": "S1",
+              "locator": "PDF p.75 / printed p.7-19",
+              "note": "Figure 7-39; greyscale crop of the scanned page at 150 dpi, crop box x882-1180 y877-1101 px of the 1275x1650 render; sample data in the figure, not a live machine."
+            },
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.75 / printed p.7-19",
+                "quote": "To use the PGMSTOP command to stop the"
+              }
+            ]
+          },
+          "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+        }
+      },
+      "verdict": "defer",
+      "reason": "SUBPGM/program stop/tool-change/RPM instructions are general saved-program control authoring. The proposal does not establish that they define a guided machining cycle, and no existing-program correction context supports reassignment to edit-program. Do not assign actual tool change, stop response or telemetry demand."
+    },
+    {
+      "model_id": "remaining-eztrak-feature-fields",
+      "configuration": {
+        "id": "alternative-7",
+        "requirement": "Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+        "start_state": "mdi",
+        "edge_ids": [
+          "t89",
+          "t91"
+        ],
+        "time_shares_by_state": {
+          "mdi": 0.1,
+          "pgmstop": 0.1,
+          "pgmstop_rpm": 0.8
+        },
+        "rationale": {
+          "source_edges": [
+            {
+              "id": "t89",
+              "from": "mdi",
+              "to": "pgmstop",
+              "action": "+ PGMSTOP",
+              "input": "key",
+              "type": "deeper",
+              "conditions": "",
+              "evidence": [
+                {
+                  "source": "S1",
+                  "locator": "PDF p.75 / printed p.7-19",
+                  "quote": "+ PGMSTOP The PGMSTOP command can be used in several different ways."
+                }
+              ]
+            },
+            {
+              "id": "t91",
+              "from": "pgmstop",
+              "to": "pgmstop_rpm",
+              "action": "+ RPM",
+              "input": "key",
+              "type": "lateral",
+              "conditions": "",
+              "evidence": [
+                {
+                  "source": "S1",
+                  "locator": "PDF p.75 / printed p.7-19",
+                  "quote": "Enter the desired"
+                }
+              ]
+            }
+          ],
+          "endpoint_source_role": {
+            "id": "pgmstop_rpm",
+            "title": "PGMSTOP spindle speed (+ RPM) data window",
+            "depth": 4,
+            "kind": "dialog",
+            "labels": [
+              "PARTPRGM:",
+              "F2 VIEW PART",
+              "F3 ::STOP",
+              "F4 ::TOOLCHG",
+              "F5 ::END:PRGM",
+              "SPINDLE: RPM",
+              "+ RPM",
+              "*CALC",
+              "ESC"
+            ],
+            "features": [
+              "Programs a spindle speed"
+            ],
+            "conditions": "",
+            "image": {
+              "src": "assets/cnc-bridgeport-ez-trak-1994/pgmstop_rpm.png",
+              "type": "screenshot",
+              "alt": "PGMSTOP spindle speed (+ RPM) data window (manual Figure 7-40)",
+              "source": "S1",
+              "locator": "PDF p.75 / printed p.7-19",
+              "note": "Figure 7-40; greyscale crop of the scanned page at 150 dpi, crop box x156-457 y1212-1433 px of the 1275x1650 render; sample data in the figure, not a live machine."
+            },
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.75 / printed p.7-19",
+                "quote": "Enter the desired"
+              }
+            ]
+          },
+          "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+        }
+      },
+      "verdict": "defer",
+      "reason": "SUBPGM/program stop/tool-change/RPM instructions are general saved-program control authoring. The proposal does not establish that they define a guided machining cycle, and no existing-program correction context supports reassignment to edit-program. Do not assign actual tool change, stop response or telemetry demand."
+    },
+    {
+      "model": {
+        "id": "remaining-eztrak-point-program",
+        "title": "Partial program-field access: eztrak-point-program",
+        "interface_id": "cnc-bridgeport-ez-trak-1994",
+        "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+        "owner_ledger": "canonical-exclusive",
+        "usage_task_id": "edit-program",
+        "machine_id": "cnc-mill",
+        "phase": "day-to-day",
+        "scope": "BASIC OPERATIONS already active. Access TEACH point-program creation mode only, no point capture, motion or TEACH.PGM overwrite inferred.",
+        "assumption_status": "Analyst conditional probability and attention assumptions, not observed use. Alternative canonical ledger never added to composite demand.",
+        "route_execution_probability": 0.2,
+        "subtask_panel_budget_share": 0.1,
+        "subtask_partition_assumption": "Reserve previously unallocated operation-specific field access, excluding generic editor/face access portions reserved by existing models. This is an explicit analyst attention partition requiring integration review; encounters may overlap and remain unresolved. Configurations are alternatives, never summed.",
+        "allocation_rule": "Unchanged supplemental frequency × active minutes × panel fraction × probability × disjoint attention share; normalized state weights. Encounters use frequency × probability × explicit state-entry count without attention share. Remaining budget unresolved; canonical and composite ledgers never added.",
+        "limits": [
+          "No new timing or frequency.",
+          "No inferred save, return, machine actuation or physical success.",
+          "All complete screen scores null.",
+          "Conditional starting states are assumed, preceding paths not invented."
+        ],
+        "canonical_owner_eligibility": {
+          "source_file": "docs/panel-task-research/supplemental-model.json",
+          "task_id": "edit-program",
+          "machine_id": "cnc-mill",
+          "phase": "day-to-day",
+          "profile_ids": [
+            "occasional",
+            "prototype",
+            "repeat-production"
+          ],
+          "trigger": "new job/program",
+          "owner_rationale": "Edit NC program or placement sequence: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule."
+        },
+        "configurations": [
+          {
+            "id": "alternative-1",
+            "requirement": "Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). BASIC OPERATIONS already active. Access TEACH point-program creation mode only, no point capture, motion or TEACH.PGM overwrite inferred. Hypothetical matching installation only; no installed-option prevalence asserted. This is the screen the system returns to; at power-on it defaults to POWER/OFF and Absolute mode.",
+            "start_state": "basic",
+            "edge_ids": [
+              "t111"
+            ],
+            "time_shares_by_state": {
+              "basic": 0.2,
+              "teach": 0.8
+            },
+            "rationale": {
+              "source_edges": [
+                {
+                  "id": "t111",
+                  "from": "basic",
+                  "to": "teach",
+                  "action": ". SAVE PT",
+                  "input": "key",
+                  "type": "deeper",
+                  "conditions": "Also from the JOG screen.",
+                  "evidence": [
+                    {
+                      "source": "S1",
+                      "locator": "PDF p.103 / printed p.11-1",
+                      "quote": "To enter the TEACH mode press the . SAVE PT key in the BASIC OPERATIONS screen,"
+                    }
+                  ]
+                }
+              ],
+              "endpoint_source_role": {
+                "id": "teach",
+                "title": "TEACH (SAVE PTS) screen",
+                "depth": 2,
+                "kind": "mode",
+                "labels": [
+                  ">> SAVE PTS",
+                  "NEW PTS FILE",
+                  "UNDO",
+                  "PTS",
+                  "CLRPTS",
+                  "INTOF",
+                  "CRCNTR",
+                  "MILL",
+                  "DRILL",
+                  "EXIT",
+                  "MOVPTS",
+                  "DO PTS"
+                ],
+                "features": [
+                  "Saves up to 100 points as MILL or DRILL events into TEACH.PGM"
+                ],
+                "conditions": "",
+                "image": {
+                  "src": "assets/cnc-bridgeport-ez-trak-1994/teach.png",
+                  "type": "screenshot",
+                  "alt": "TEACH (SAVE PTS) screen (manual Figure 11-1)",
+                  "source": "S1",
+                  "locator": "PDF p.103 / printed p.11-1",
+                  "note": "Figure 11-1; greyscale crop of the scanned page at 150 dpi, crop box x419-950 y863-1270 px of the 1275x1650 render; sample data in the figure, not a live machine."
+                },
+                "evidence": [
+                  {
+                    "source": "S1",
+                    "locator": "PDF p.103 / printed p.11-1",
+                    "quote": "<.> SAVE PT. This command selected from either the BASIC OPERATIONS screen, or the"
+                  }
+                ]
+              },
+              "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+            }
+          }
+        ]
+      },
+      "verdict": "defer",
+      "reason": "The exact edit-program owner ends with required program corrections saved. The documented route enters TEACH to create a new point program; no existing-program correction context is established. No exact current canonical owner is demonstrated for teach-in point-program creation. Source chain is valid, but owner semantics are not."
+    }
+  ],
+  "repairs": [
+    {
+      "model_id": "remaining-eztrak-feature-fields",
+      "repair": "Retain only alternatives1,3,4,8; narrow scope to guided geometry/compensation and its preview. Removed configurations preserved verbatim under rejections. Probability and attention shares remain unchanged; alternative removal does not redistribute any state weights or budget."
+    }
+  ],
+  "counts": {
+    "proposed_models": 5,
+    "proposed_configurations": 19,
+    "accepted_models": 4,
+    "accepted_configurations": 14,
+    "accepted_unique_visited_states": 18,
+    "newly_represented_states_vs_current_authored_registries": 15,
+    "deferred_full_models": 1,
+    "deferred_other_configurations": 4,
+    "current_composite_models": 889,
+    "current_canonical_models": 184
+  },
+  "owner_budget_checks": [
+    {
+      "owner": [
+        "cnc-bridgeport-ez-trak-1994",
+        "canonical-exclusive",
+        "cnc-mill",
+        "day-to-day",
+        "conversational"
+      ],
+      "existing_models": [
+        "canonical-eztrak-guided-face",
+        "canonical-eztrak-saved-guided-cycle"
+      ],
+      "combined_reservation": 0.22000000000000003,
+      "configurations_are_alternatives": true
+    },
+    {
+      "owner": [
+        "cnc-tormach-pathpilot-touch",
+        "canonical-exclusive",
+        "cnc-mill",
+        "day-to-day",
+        "conversational"
+      ],
+      "existing_models": [],
+      "combined_reservation": 0.020000000000000004,
+      "configurations_are_alternatives": true
+    },
+    {
+      "owner": [
+        "cnc-tormach-pathpilot-touch",
+        "canonical-exclusive",
+        "cnc-mill",
+        "day-to-day",
+        "edit-program"
+      ],
+      "existing_models": [],
+      "combined_reservation": 0.020000000000000004,
+      "configurations_are_alternatives": true
+    },
+    {
+      "owner": [
+        "cnc-bridgeport-dx32-1993",
+        "canonical-exclusive",
+        "cnc-mill",
+        "day-to-day",
+        "conversational"
+      ],
+      "existing_models": [],
+      "combined_reservation": 0.020000000000000004,
+      "configurations_are_alternatives": true
+    }
+  ],
+  "max_combined_owner_reservation": 0.22000000000000003,
+  "validation": [
+    "All19 proposed chains independently checked contiguous with verbatim cited source edges and endpoint records.",
+    "All visited states have existing local cited image files and no explicit physical-reference or external-surface exclusion. Legacy screen candidates remain unverified entities, not certified rendered states.",
+    "All proposed owners have exact supplemental machine/phase/profile eligibility and are absent globally from composite canonical mappings.",
+    "Current source graph identity/version and explicit starts are retained; PathPilot DXF beta-label uncertainty remains.",
+    "Alternative removal does not sum configurations, normalize surviving weights or redistribute owner budgets.",
+    "No production edits, regeneration, machine actuation or firmware execution.",
+    "Accepted routes checked against current corpus_reconciliation machine eligibility and all explicit per-state machine eligibility overrides."
+  ],
+  "per_state_eligibility_evidence": [
+    {
+      "interface_id": "cnc-bridgeport-ez-trak-1994",
+      "screen_id": "comp_on",
+      "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+      "source_state": {
+        "id": "comp_on",
+        "title": "COMP ON data window (cutter compensation)",
+        "depth": 3,
+        "kind": "dialog",
+        "labels": [
+          "COMP:ON",
+          "TOOL LFT/RGT",
+          "F4 COMP: 1 BLK",
+          "F5 COMP: RPT",
+          "[LFT=1, RGT=2]",
+          "1st DIA",
+          "[approach]",
+          "X StartPT",
+          "Y StartPT",
+          "Z approach",
+          "Z mill depth",
+          "FEEDtoStartPT",
+          "/GEOM",
+          "*CALC",
+          "ESC"
+        ],
+        "features": [
+          "Cutter compensation with start point and ramp-on"
+        ],
+        "conditions": "F4 selects COMP 1BLK, F5 COMP:RPT.",
+        "image": {
+          "src": "assets/cnc-bridgeport-ez-trak-1994/comp_on.png",
+          "type": "screenshot",
+          "alt": "COMP ON data window (cutter compensation) (manual Figure 7-9)",
+          "source": "S1",
+          "locator": "PDF p.65 / printed p.7-9",
+          "note": "Figure 7-9; greyscale crop of the scanned page at 150 dpi, crop box x158-469 y932-1433 px of the 1275x1650 render; sample data in the figure, not a live machine."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.65 / printed p.7-9",
+            "quote": "This instruction turns on the cutter compensation feature"
+          }
+        ]
+      },
+      "model_id": "remaining-eztrak-feature-fields",
+      "configuration_id": "alternative-1",
+      "owner_task_id": "conversational",
+      "owner_semantics": "MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-bridgeport-ez-trak-1994",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-bridgeport-ez-trak-1994",
+      "screen_id": "bl_lin",
+      "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+      "source_state": {
+        "id": "bl_lin",
+        "title": "BL LIN (BLEND: END OF LINE) data window",
+        "depth": 3,
+        "kind": "dialog",
+        "labels": [
+          "BLEND:END OF LINE",
+          "F2 VIEW PART",
+          "F4 CHAMFER",
+          "F6 FEEDS/SPEEDS",
+          "[ESC=CANCEL]",
+          "X ABS",
+          "Y ABS",
+          "Z ABS",
+          "R blend",
+          "[CW=2, CCW=3]",
+          "F feed",
+          "/GEOM",
+          "*CALC",
+          "+ INC"
+        ],
+        "features": [
+          "Tangent blend arc after the programmed line",
+          "F4 changes to a chamfer"
+        ],
+        "conditions": "MDI only; cannot be programmed after a COMP1 BLK.",
+        "image": {
+          "src": "assets/cnc-bridgeport-ez-trak-1994/bl_lin.png",
+          "type": "screenshot",
+          "alt": "BL LIN (BLEND: END OF LINE) data window (manual Figure 7-20)",
+          "source": "S1",
+          "locator": "PDF p.68 / printed p.7-12",
+          "note": "Figure 7-20; greyscale crop of the scanned page at 150 dpi, crop box x97-408 y1107-1487 px of the 1275x1650 render; sample data in the figure, not a live machine."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.68 / printed p.7-12",
+            "quote": "This command places a blend arc after the programmed line."
+          }
+        ]
+      },
+      "model_id": "remaining-eztrak-feature-fields",
+      "configuration_id": "alternative-3",
+      "owner_task_id": "conversational",
+      "owner_semantics": "MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-bridgeport-ez-trak-1994",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-bridgeport-ez-trak-1994",
+      "screen_id": "bl_arc",
+      "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+      "source_state": {
+        "id": "bl_arc",
+        "title": "BL ARC (BLEND: END OF ARC) data window",
+        "depth": 3,
+        "kind": "dialog",
+        "labels": [
+          "BLEND:END OF ARC",
+          "F2 VIEW PART",
+          "F4 PRGM RADIUS",
+          "F6 FEEDS/SPEEDS",
+          "[ESC=CANCEL]",
+          "[CW=2, CCW=3]",
+          "X ABS",
+          "Y ABS",
+          "Z ABS",
+          "R arc radius",
+          "[R blend]",
+          "CW=2, CCW=3",
+          "F feed",
+          "/GEOM",
+          "*CALC",
+          "+ INC"
+        ],
+        "features": [
+          "Blend arc at the end of the programmed arc"
+        ],
+        "conditions": "MDI only.",
+        "image": {
+          "src": "assets/cnc-bridgeport-ez-trak-1994/bl_arc.png",
+          "type": "screenshot",
+          "alt": "BL ARC (BLEND: END OF ARC) data window (manual Figure 7-26)",
+          "source": "S1",
+          "locator": "PDF p.70 / printed p.7-14",
+          "note": "Figure 7-26; greyscale crop of the scanned page at 150 dpi, crop box x97-409 y838-1328 px of the 1275x1650 render; sample data in the figure, not a live machine."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.70 / printed p.7-14",
+            "quote": "This command places a blend arc at the end of the programmed arc."
+          }
+        ]
+      },
+      "model_id": "remaining-eztrak-feature-fields",
+      "configuration_id": "alternative-4",
+      "owner_task_id": "conversational",
+      "owner_semantics": "MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-bridgeport-ez-trak-1994",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-bridgeport-ez-trak-1994",
+      "screen_id": "view",
+      "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+      "source_state": {
+        "id": "view",
+        "title": "F2 VIEW PART preview screen",
+        "depth": 4,
+        "kind": "status",
+        "labels": [
+          "BLEND:END OF ARC",
+          "F2 VIEW PART",
+          "F4 PRGM RADIUS",
+          "F6 FEEDS/SPEEDS",
+          "[ESC=CANCEL]",
+          "/GEOM",
+          "*CALC",
+          "+ INC"
+        ],
+        "features": [
+          "Graphic preview of part geometry beside the instruction window"
+        ],
+        "conditions": "Ramp-on/off moves and REPEAT/ROTATE/TRANSL are not displayed in this VIEW mode.",
+        "image": {
+          "src": "assets/cnc-bridgeport-ez-trak-1994/view.png",
+          "type": "screenshot",
+          "alt": "F2 VIEW PART preview screen (manual Figure 7-45)",
+          "source": "S1",
+          "locator": "PDF p.78 / printed p.7-22",
+          "note": "Figure 7-45; greyscale crop of the scanned page at 150 dpi, crop box x167-1032 y503-1132 px of the 1275x1650 render; sample data in the figure, not a live machine."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.78 / printed p.7-22",
+            "quote": "A typical F2 VIEW PART screen is shown below."
+          }
+        ]
+      },
+      "model_id": "remaining-eztrak-feature-fields",
+      "configuration_id": "alternative-8",
+      "owner_task_id": "conversational",
+      "owner_semantics": "MDI here creates saved PARTPROGRAM instructions, not transient execution. Program compensation, stops, tool changes and RPM are instruction definitions, not actual adjustments, stop responses or telemetry. Subprogram must exist in memory; line blend cannot follow COMP1 BLK. VIEW omits ramp-on/off and repeat/rotate/translation.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-bridgeport-ez-trak-1994",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "conversational",
+      "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+      "source_state": {
+        "id": "conversational",
+        "title": "Conversational tab",
+        "depth": 1,
+        "kind": "wizard",
+        "labels": [
+          "TITLE",
+          "WORK OFFSET",
+          "TOOL",
+          "SPINDLE RPM",
+          "FEEDRATE",
+          "Z FEEDRATE",
+          "Z CLEAR",
+          "Face",
+          "Profile",
+          "Pocket",
+          "Drill / Tap",
+          "Thread Mill",
+          "Engrave",
+          "DXF",
+          "Main",
+          "File",
+          "Settings",
+          "Offsets",
+          "Conversational",
+          "ATC",
+          "Probe / ETS",
+          "Status (F1)"
+        ],
+        "features": [
+          "Create simple G-code programs with different functions",
+          "Shift+Alt+E: from Main tab quickly edit a G-code program with conversational programming"
+        ],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "Conversational Tab"
+          },
+          {
+            "source": "S1",
+            "locator": "Keyboard Shortcuts",
+            "quote": "Shift+Alt+E"
+          },
+          {
+            "source": "S2",
+            "locator": "Create a Face on a Part, step 1",
+            "quote": "To create a face on a part"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-tormach-pathpilot-touch/kb-014.png",
+          "type": "screenshot",
+          "alt": "Conversational tab",
+          "source": "S2",
+          "locator": "Create a Face on a Part, step 1 (figure kb-014)",
+          "note": "Real PathPilot screen from the KB (annotated, partly blurred); replaces the greyed wireframe"
+        }
+      },
+      "model_id": "remaining-pathpilot-guided-fields",
+      "configuration_id": "alternative-1",
+      "owner_task_id": "conversational",
+      "owner_semantics": "Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-tormach-pathpilot-touch",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "conv-face",
+      "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+      "source_state": {
+        "id": "conv-face",
+        "title": "Conversational: Face",
+        "depth": 2,
+        "kind": "wizard",
+        "labels": [
+          "Face",
+          "TITLE",
+          "WORK OFFSET",
+          "TOOL",
+          "SPINDLE RPM",
+          "FEEDRATE",
+          "Z FEEDRATE",
+          "Z CLEAR",
+          "X START",
+          "X END",
+          "Y START",
+          "Y END",
+          "STEPOVER",
+          "Z START",
+          "DEPTH OF CUT",
+          "Z END"
+        ],
+        "features": [
+          "Program-specific DRO fields beside a facing diagram"
+        ],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S2",
+            "locator": "Create a Face on a Part, step 2",
+            "quote": "Work through the program-specific DRO fields"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-tormach-pathpilot-touch/kb-015.png",
+          "type": "screenshot",
+          "alt": "Conversational: Face",
+          "source": "S2",
+          "locator": "Create a Face on a Part, step 2 (figure kb-015)",
+          "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+        }
+      },
+      "model_id": "remaining-pathpilot-guided-fields",
+      "configuration_id": "alternative-1",
+      "owner_task_id": "conversational",
+      "owner_semantics": "Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-tormach-pathpilot-touch",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "conv-profile",
+      "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+      "source_state": {
+        "id": "conv-profile",
+        "title": "Conversational: Profile",
+        "depth": 2,
+        "kind": "wizard",
+        "labels": [
+          "Profile",
+          "X PROFILE START",
+          "RADIUS",
+          "STEPOVER",
+          "Z DOC",
+          "Z START",
+          "Z CLEAR",
+          "Y PROFILE END",
+          "Y START",
+          "Y END",
+          "Z END"
+        ],
+        "features": [],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S2",
+            "locator": "Create a Profile on a Part, step 2",
+            "quote": "Work through the program-specific DRO fields"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-tormach-pathpilot-touch/kb-017.png",
+          "type": "screenshot",
+          "alt": "Conversational: Profile",
+          "source": "S2",
+          "locator": "Create a Profile on a Part, step 2 (figure kb-017)",
+          "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+        }
+      },
+      "model_id": "remaining-pathpilot-guided-fields",
+      "configuration_id": "alternative-2",
+      "owner_task_id": "conversational",
+      "owner_semantics": "Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-tormach-pathpilot-touch",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "conv-pocket",
+      "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+      "source_state": {
+        "id": "conv-pocket",
+        "title": "Conversational: Pocket (circular / rectangular)",
+        "depth": 2,
+        "kind": "wizard",
+        "labels": [
+          "Pocket",
+          "RECT",
+          "CIRC",
+          "RADIUS",
+          "POCKET DIA",
+          "STEPOVER",
+          "Z DOC",
+          "Z START",
+          "Z CLEAR",
+          "Z END"
+        ],
+        "features": [
+          "RECT / CIRC selector switches the diagram"
+        ],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S2",
+            "locator": "Create a Pocket on a Part, step 2",
+            "quote": "To create a circular pocket on a part"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-tormach-pathpilot-touch/kb-019.png",
+          "type": "screenshot",
+          "alt": "Conversational: Pocket (circular / rectangular)",
+          "source": "S2",
+          "locator": "Create a Pocket on a Part, step 2 (figure kb-019)",
+          "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+        }
+      },
+      "model_id": "remaining-pathpilot-guided-fields",
+      "configuration_id": "alternative-3",
+      "owner_task_id": "conversational",
+      "owner_semantics": "Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-tormach-pathpilot-touch",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "conv-drill-tap",
+      "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+      "source_state": {
+        "id": "conv-drill-tap",
+        "title": "Conversational: Drill / Tap",
+        "depth": 2,
+        "kind": "wizard",
+        "labels": [
+          "Drill / Tap",
+          "Pattern",
+          "Circular",
+          "NUMBER OF HOLES",
+          "START ANGLE",
+          "DIAMETER",
+          "CENTER X",
+          "CENTER Y",
+          "SPOT TOOL #",
+          "PECK",
+          "Z START",
+          "Z END",
+          "Z CLEAR",
+          "DRILL",
+          "TAP"
+        ],
+        "features": [
+          "Pattern (bolt circle) and table sub-tabs"
+        ],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S2",
+            "locator": "Create Hole Locations on a Part (Drill/Tap)",
+            "quote": "To make a specific hole pattern"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-tormach-pathpilot-touch/kb-022.png",
+          "type": "screenshot",
+          "alt": "Conversational: Drill / Tap",
+          "source": "S2",
+          "locator": "Create Hole Locations on a Part (Drill/Tap) (figure kb-022)",
+          "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+        }
+      },
+      "model_id": "remaining-pathpilot-guided-fields",
+      "configuration_id": "alternative-4",
+      "owner_task_id": "conversational",
+      "owner_semantics": "Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-tormach-pathpilot-touch",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "conv-thread-mill",
+      "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+      "source_state": {
+        "id": "conv-thread-mill",
+        "title": "Conversational: Thread Mill",
+        "depth": 2,
+        "kind": "wizard",
+        "labels": [
+          "Thread Mill",
+          "EXTERNAL",
+          "INTERNAL",
+          "DEPTH OF CUT",
+          "PASSES",
+          "THREADS/MM",
+          "PITCH (MM)",
+          "MAJOR DIA.",
+          "MINOR DIA.",
+          "LEFT",
+          "RIGHT",
+          "Z START",
+          "Z END",
+          "Z CLEAR"
+        ],
+        "features": [],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S2",
+            "locator": "Create Threads on a Part, step 2",
+            "quote": "Work through the program-specific DRO fields"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-tormach-pathpilot-touch/kb-025.png",
+          "type": "screenshot",
+          "alt": "Conversational: Thread Mill",
+          "source": "S2",
+          "locator": "Create Threads on a Part, step 2 (figure kb-025)",
+          "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+        }
+      },
+      "model_id": "remaining-pathpilot-guided-fields",
+      "configuration_id": "alternative-5",
+      "owner_task_id": "conversational",
+      "owner_semantics": "Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-tormach-pathpilot-touch",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "conv-engrave",
+      "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+      "source_state": {
+        "id": "conv-engrave",
+        "title": "Conversational: Engrave",
+        "depth": 2,
+        "kind": "wizard",
+        "labels": [
+          "Engrave",
+          "TEXT",
+          "FONT",
+          "HEIGHT",
+          "X BASE",
+          "Y BASE",
+          "Z START",
+          "Z DEPTH OF CUT",
+          "Z CLEAR",
+          "LEFT",
+          "CENTER",
+          "RIGHT"
+        ],
+        "features": [
+          "Font list with preview strings"
+        ],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S2",
+            "locator": "Create Text to Engrave on a Part, step 2",
+            "quote": "Work through the program-specific DRO fields"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-tormach-pathpilot-touch/kb-027.png",
+          "type": "screenshot",
+          "alt": "Conversational: Engrave",
+          "source": "S2",
+          "locator": "Create Text to Engrave on a Part, step 2 (figure kb-027)",
+          "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+        }
+      },
+      "model_id": "remaining-pathpilot-guided-fields",
+      "configuration_id": "alternative-6",
+      "owner_task_id": "conversational",
+      "owner_semantics": "Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-tormach-pathpilot-touch",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "conv-dxf",
+      "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+      "source_state": {
+        "id": "conv-dxf",
+        "title": "Conversational: DXF import",
+        "depth": 2,
+        "kind": "wizard",
+        "labels": [
+          "DXF",
+          "FILE",
+          "Z START",
+          "Z END",
+          "Z CLEAR",
+          "X OFFSET",
+          "Y OFFSET",
+          "SCALE",
+          "ROTATE",
+          "PATH: ON, INSIDE/RIGHT, OUTSIDE/LEFT"
+        ],
+        "features": [
+          "Layer and shape tree; tool path preview"
+        ],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S2",
+            "locator": "Import a DXF File",
+            "quote": "Import a DXF File"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-tormach-pathpilot-touch/kb-028.png",
+          "type": "screenshot",
+          "alt": "Conversational: DXF import",
+          "source": "S2",
+          "locator": "Import a DXF File (figure kb-028)",
+          "note": "Annotated KB figure; DXF sub-tab label may carry a Beta marker (not fully legible)"
+        }
+      },
+      "model_id": "remaining-pathpilot-guided-fields",
+      "configuration_id": "alternative-7",
+      "owner_task_id": "conversational",
+      "owner_semantics": "Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-tormach-pathpilot-touch",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "file-conv-editor",
+      "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+      "source_state": {
+        "id": "file-conv-editor",
+        "title": "Conversational job editor (Edit G-Code)",
+        "depth": 2,
+        "kind": "wizard",
+        "labels": [
+          "Job",
+          "Tool Path",
+          "Preview"
+        ],
+        "features": [
+          "Job tree listing programs (sample: first_part, first_part_pocket, first_part_engrave) with a tool path preview"
+        ],
+        "conditions": "From File tab: Edit G-code with Conversational Programming",
+        "evidence": [
+          {
+            "source": "S2",
+            "locator": "Edit G-Code with Conversational Programming, step 1",
+            "quote": "To edit G-code with conversational programming"
+          }
+        ],
+        "image": {
+          "src": "assets/cnc-tormach-pathpilot-touch/kb-007.png",
+          "type": "screenshot",
+          "alt": "Conversational job editor (Edit G-Code)",
+          "source": "S2",
+          "locator": "Edit G-Code with Conversational Programming, step 1 (figure kb-007)",
+          "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+        }
+      },
+      "model_id": "remaining-pathpilot-job-edit",
+      "configuration_id": "alternative-1",
+      "owner_task_id": "edit-program",
+      "owner_semantics": "File tab with a selected compatible conversational job; no conversion of arbitrary G-code asserted.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-tormach-pathpilot-touch",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-bridgeport-dx32-1993",
+      "screen_id": "gcode-prompt",
+      "source_file": "docs/research/panel-research/data/cnc-bridgeport-dx32-1993.json",
+      "source_state": {
+        "id": "gcode-prompt",
+        "title": "G-CODE Prompt Mode (<+> in EDIT/CNC)",
+        "depth": 4,
+        "kind": "wizard",
+        "labels": [
+          "ABS XYZ",
+          "G:",
+          "0 RAPID",
+          "1 LINEAR",
+          "2 CIRC,CW",
+          "3 CIRC, CCW",
+          "170 OUTSIDE FRAME",
+          "179 SLOT MILL",
+          "HELP"
+        ],
+        "features": [
+          "Conversational prompt table for each G code; <F1> shows HELP"
+        ],
+        "conditions": "",
+        "image": {
+          "src": "assets/cnc-bridgeport-dx32-1993/gcode-prompt.png",
+          "type": "screenshot",
+          "alt": "DX32 manual page with screen illustration",
+          "source": "S1",
+          "locator": "PDF p.53 / printed p.53",
+          "note": "Whole manual page (scan) containing the printed screen illustration; sample data, not a live machine."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.53 / printed p.53",
+            "quote": "In EDI/CNC entering a<+> as the first character in a line sets the system in the G-CODE Prompt Mode."
+          },
+          {
+            "source": "S1",
+            "locator": "PDF p.54 / printed p.54",
+            "quote": "To exit the HELP screen press <ESC>."
+          }
+        ]
+      },
+      "model_id": "remaining-dx32-prompt",
+      "configuration_id": "alternative-1",
+      "owner_task_id": "conversational",
+      "owner_semantics": "EDIT/CNC program editor, first character in program line. HELP requires files on system disk. Program generation distinct from immediate MDI.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-bridgeport-dx32-1993",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    },
+    {
+      "interface_id": "cnc-bridgeport-dx32-1993",
+      "screen_id": "gcode-help",
+      "source_file": "docs/research/panel-research/data/cnc-bridgeport-dx32-1993.json",
+      "source_state": {
+        "id": "gcode-help",
+        "title": "G-CODE HELP screen (<F1> in prompt mode)",
+        "depth": 5,
+        "kind": "dialog",
+        "labels": [
+          "Use <ESC> = EXIT HELP",
+          "Sequence Number",
+          "Pre-function",
+          "ABS XMove"
+        ],
+        "features": [],
+        "conditions": "HELP stored on system disk.",
+        "image": {
+          "src": "assets/cnc-bridgeport-dx32-1993/gcode-help.png",
+          "type": "screenshot",
+          "alt": "DX32 manual page with screen illustration",
+          "source": "S1",
+          "locator": "PDF p.54 / printed p.54",
+          "note": "Whole manual page (scan) containing the printed screen illustration; sample data, not a live machine."
+        },
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "PDF p.54 / printed p.54",
+            "quote": "To exit the HELP screen press <ESC>."
+          }
+        ]
+      },
+      "model_id": "remaining-dx32-prompt",
+      "configuration_id": "alternative-2",
+      "owner_task_id": "conversational",
+      "owner_semantics": "EDIT/CNC program editor, first character in program line. HELP requires files on system disk. Program generation distinct from immediate MDI.",
+      "corpus_eligibility": {
+        "graph_id": "cnc-bridgeport-dx32-1993",
+        "reported_machine_type": "mill",
+        "scenario_machine_ids": [
+          "cnc-mill"
+        ],
+        "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+        "scope_note": "Model-specific features may differ from analytical family"
+      },
+      "screen_eligibility_override": null,
+      "physical_reference_or_foreign_surface": false,
+      "covered_by_existing_active_configuration": false
+    }
+  ],
+  "input_sha256": {
+    "/media/arthur/tmp/smoothie-panel-task-research-20261018/remaining-machining-routes.json": "caeb2537b42651ec0c1b951085167f5f711626ca416ac4ad52f3301881f15ec9",
+    "docs/panel-task-research/canonical-allocation-registry.json": "b191fd6e1b01c5d09c8070c5ba51256bb98b50a74dcbb26d85e9cbc46c9dc2c2",
+    "docs/panel-task-research/catalog.json": "865773acf79a9a58081aadc430887d808356a7138a3d28f9b8f35406f0881f47",
+    "docs/panel-task-research/mapping.json": "819f4d8cc3271b8dc21994299fae255294913f7f9970b309a30bd08ba628b8b6",
+    "docs/panel-task-research/screen-allocation-registry.json": "ef8675551f9b507646ff3160f54f5d3d8b60b008f80acc3d01d823bf520e36f2",
+    "docs/panel-task-research/supplemental-model.json": "9d9c52d718bd756585a82356c47445f1ed3e0f120ce9bc37035377c60ed1ccbf",
+    "docs/panel-task-research/tasks.json": "766eb82dde7a555d7e558f01fa49e9b8db8837a0fec1e8e9537446cbdb71def2",
+    "docs/research/panel-research/data/cnc-bridgeport-dx32-1993.json": "fddfd68a19b3d319e14d2fc42b643f1f6d0b7c8f244dc149064e5b8649ab09a2",
+    "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json": "fe708f6abd3b6ad3f69a08de21da52f28554cb2bc7ab053c546ea8a7fa86f0d3",
+    "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json": "8fa12d29ec5c58aeefd69c65428ad2134bb5e078e01b3d4a4fa17675b0f44c14",
+    "docs/panel-task-research/usage-model.json": "5d30f14b4f573fef8497269d0e6319274f4279f1b0c57a5a43899dc149f963e0",
+    "docs/panel-task-research/canonical-eztrak-guided-face-allocation-model.json": "4c63a55a0f125bbe649401462fb0859919cdccbefb5bfd310ce95b5896e12537",
+    "docs/panel-task-research/canonical-eztrak-saved-guided-cycle-allocation-model.json": "2784217b7c9449759d4a0b7c2b32e788fafd3e48cfbc4a276af7c27cfa6a2d39"
+  },
+  "limits": [
+    "Image evidence was checked structurally; no browser rendering or pixel reacceptance.",
+    "General program-control authoring and teach-in creation remain semantic owner gaps.",
+    "All encounters and conditional attention shares remain analyst assumptions; no new duration/frequency or complete screen score."
+  ],
+  "parent_disposition": {
+    "accepted_models": 4,
+    "reason": "Parent inspected actual cited route actions, task purpose and conditions; exact owner, graph/module, source edge continuity and combined reservations rechecked. All routes partial and canonical demand non-additive."
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "id": "canonical-setup-fdm-prusa-mk4-lcd-sensors",
+  "title": "Separate optional commissioning ledger: sensors — Original Prusa MK4/MK4S (and MK3.9/S) colour LCD + rotary knob menu (Prusa-Firmware-Buddy)",
+  "interface_id": "fdm-prusa-mk4-lcd",
+  "source_file": "docs/research/panel-research/data/fdm-prusa-mk4-lcd.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "sensors",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access sensor info for initial installed-sensor checks.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "S1 = Prusa KB article 413171 'LCD menu (MK4/S, MK3.9/S)', created 2023-03-28, last updated 2026-09-23 (S1 embedded page JSON fields created/updated); the article names no firmware version, so the menu shown is the current one at 2026-09-23. S3: first public MK4 firmware release MK4-v4.5.4 (2023-03-30); newest published release at retrieval v6.9.2 (2026-10-07), newest MK4-era major lines v6.x.. Explicit idle Info menu during commissioning; installed sensor set independently known. Readouts do not prove health. Selected machine-family context: fdm. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "home.info",
+      "edge_ids": [
+        "t041"
+      ],
+      "time_shares_by_state": {
+        "home.info": 0.5,
+        "home.info.sensor-info": 0.5
+      },
+      "rationale": {
+        "purpose": "Access sensor info for initial installed-sensor checks.",
+        "source_edges": [
+          {
+            "id": "t041",
+            "from": "home.info",
+            "to": "home.info.sensor-info",
+            "action": "Select \"Sensor Info\" (rotate knob to highlight, click)",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "main-screen photo + §Menu structure when idle",
+                "quote": "Sensor Info"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "home.info.sensor-info",
+          "title": "Sensor Info",
+          "depth": 2,
+          "kind": "menu",
+          "labels": [
+            "Heatbreak Temp",
+            "Board Temperature",
+            "Bed Temperature",
+            "MCU temperature",
+            "Nozzle Temperature",
+            "Loadcell Value",
+            "Filament Sensor",
+            "FINDA (Only Available when MMU is installed)",
+            "Print Fan",
+            "Heatbreak Fan",
+            "Heater Voltage",
+            "Input Voltage",
+            "Heater Current",
+            "Input Current",
+            "MMU current"
+          ],
+          "features": [],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "main-screen photo + §Menu structure when idle",
+              "quote": "Sensor Info"
+            }
+          ],
+          "image": {
+            "src": "assets/fdm-prusa-mk4-lcd/recon-home.info.sensor-info.svg",
+            "type": "reconstruction",
+            "alt": "Reconstruction of Sensor Info item list",
+            "source": "S1",
+            "locator": "main-screen photo + §Menu structure when idle",
+            "note": "Item labels evidenced by the source tree; item order follows the source list; on-screen layout, icons, cursor and scrolling are NOT evidenced."
+          }
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "sensors",
+    "machine_id": "fdm",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "configuration change or commissioning",
+    "owner_rationale": "Configure and check installed sensors: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

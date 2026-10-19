@@ -1,0 +1,59 @@
+{
+  "id": "heidenhain-itnc530-service-proof",
+  "title": "iTNC 530: access post-maintenance test simulation context.",
+  "interface_id": "cnc-heidenhain-itnc530",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-itnc530.json",
+  "usage_task_id": "cnc-mill.serviceproof",
+  "owner_action_label": "Verify safe operation/test quality after maintenance and record service",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "iTNC 530: access post-maintenance test simulation context.",
+  "assumption_status": "Hypothetical analyst allocation conditional on exact controller/mode/options and owner task; not observed use or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "iTNC 530: access post-maintenance test simulation context. Disjoint attention slice of the exact owner/phase, with configuration alternatives never summed. Shared entry encounters across models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 subtask share; remainder unresolved. Encounter occurrences derive only from existing parent occurrences × 0.5. State shares distribute attention, not frequencies. No adding alternative configurations.",
+  "limits": [
+    "All probabilities and normalized shares are analyst assumptions; no new duration, cadence, measured visits or complete interface importance.",
+    "Each repeated entry is an encounter. Shared navigation encounters across partial models remain unresolved and uncoalesced.",
+    "Source-only partial access, not hardware operation, qualified service, successful simulation/repair/calibration, physical safety acceptance, export or saved settings.",
+    "Exact machine-builder controls/options must match hypothetical requirements; no actual installed capability or prevalence is asserted.",
+    "Programming mode may be traversed only to reach task-relevant file/test/calculation controls; no new program creation, contour/cycle definition, or unrelated programming task is allocated. Inferred returns/selection edges excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "HEIDENHAIN iTNC 530 with BF 150 colour flat-panel display and TE 530 operating panel (soft keys, mode keys, keys with icons); NC software 340 490-xx / 491 / 492 / 493 / 494 (features per -02 per manual); User's Manual Conversational Programming, English, 8/2005. Already Manual Operation; relevant known service-test program independently loaded; no test execution or quality outcome.",
+      "start_state": "manual_operation",
+      "edge_ids": [
+        "t13"
+      ],
+      "time_shares_by_state": {
+        "manual_operation": 0.5,
+        "test_run": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t13",
+          "from": "manual_operation",
+          "to": "test_run",
+          "conditions": "Mode keys are direct from any mode; only Manual Operation is drawn as source to limit edges",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.40 / printed 40 §1.2 operating panel items 3-4",
+              "quote": "Programming modes; Machine operating modes"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.2 / inside front cover",
+              "quote": "Machine operating modes / Programming modes"
+            }
+          ],
+          "rationale": "Recorded access only; do not infer program editing, simulation execution, values applied, machine motion, outcomes or implicit returns."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

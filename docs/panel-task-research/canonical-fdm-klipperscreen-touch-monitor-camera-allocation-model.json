@@ -1,0 +1,181 @@
+{
+  "id": "canonical-fdm-klipperscreen-touch-monitor-camera",
+  "title": "Separate canonical task ledger: monitor-camera — fdm-klipperscreen-touch",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "monitor-camera",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access a permitted configured camera stream.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "monitor-camera",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job/run event",
+    "rationale": "Inspect permitted remote camera view: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "print-camera",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). moonraker.cameras.count > 0; active print independently established and permitted camera configured. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "print-menu",
+      "edge_ids": [
+        "t043"
+      ],
+      "time_shares_by_state": {
+        "print-menu": 0.2,
+        "camera": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t043",
+            "from": "print-menu",
+            "to": "camera",
+            "action": "Tap \"Camera\"",
+            "conditions": "enable: moonraker.cameras.count > 0",
+            "evidence": [
+              {
+                "source": "S4",
+                "locator": "print_menu.conf:55",
+                "quote": "[menu __print camera]"
+              },
+              {
+                "source": "S4",
+                "locator": "print_menu.conf:58",
+                "quote": "panel: camera"
+              },
+              {
+                "source": "S4",
+                "locator": "print_menu.conf:59",
+                "quote": "enable: {{ moonraker.cameras.count > 0 }}"
+              },
+              {
+                "source": "S64",
+                "locator": "panels__menu.py:79",
+                "quote": "b.connect(\"clicked\", self.menu_item_clicked, item)"
+              },
+              {
+                "source": "S44",
+                "locator": "ks_includes__screen_panel.py:83",
+                "quote": "self._screen.show_panel(item[\"panel\"], **panel_args)"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "camera",
+          "title": "Camera panel",
+          "kind": "other",
+          "features": [
+            "Camera stream view"
+          ],
+          "labels": [
+            "Camera"
+          ],
+          "conditions": "moonraker.cameras.count > 0",
+          "evidence": [
+            {
+              "source": "S50",
+              "locator": "panels__camera.py:14",
+              "quote": "class Panel(ScreenPanel):"
+            }
+          ]
+        },
+        "purpose": "Access a permitted configured camera stream.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    },
+    {
+      "id": "idle-camera",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). moonraker.cameras.count > 0; daily permitted camera inspection, not setup pairing. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "more",
+      "edge_ids": [
+        "t015"
+      ],
+      "time_shares_by_state": {
+        "more": 0.2,
+        "camera": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t015",
+            "from": "more",
+            "to": "camera",
+            "action": "Tap \"Camera\"",
+            "conditions": "enable: moonraker.cameras.count > 0",
+            "evidence": [
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:93",
+                "quote": "[menu __main more camera]"
+              },
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:96",
+                "quote": "panel: camera"
+              },
+              {
+                "source": "S3",
+                "locator": "main_menu.conf:97",
+                "quote": "enable: {{ moonraker.cameras.count > 0 }}"
+              },
+              {
+                "source": "S64",
+                "locator": "panels__menu.py:79",
+                "quote": "b.connect(\"clicked\", self.menu_item_clicked, item)"
+              },
+              {
+                "source": "S44",
+                "locator": "ks_includes__screen_panel.py:83",
+                "quote": "self._screen.show_panel(item[\"panel\"], **panel_args)"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "camera",
+          "title": "Camera panel",
+          "kind": "other",
+          "features": [
+            "Camera stream view"
+          ],
+          "labels": [
+            "Camera"
+          ],
+          "conditions": "moonraker.cameras.count > 0",
+          "evidence": [
+            {
+              "source": "S50",
+              "locator": "panels__camera.py:14",
+              "quote": "class Panel(ScreenPanel):"
+            }
+          ]
+        },
+        "purpose": "Access a permitted configured camera stream.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

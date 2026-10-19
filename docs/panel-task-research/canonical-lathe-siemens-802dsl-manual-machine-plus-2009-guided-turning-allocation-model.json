@@ -1,0 +1,429 @@
+{
+  "id": "canonical-lathe-siemens-802dsl-manual-machine-plus-2009-guided-turning",
+  "title": "Separate canonical machining task: Access guided turning cycle parameters",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated access guided turning cycle parameters portion of canonical conversational; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred."
+  ],
+  "configurations": [
+    {
+      "id": "guided-turning-1",
+      "requirement": "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t26",
+        "t27"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.15,
+        "drill_ov": 0.15,
+        "drill_center": 0.7
+      },
+      "rationale": "Endpoint title: Drilling centric (parameter screen). Features: Parameters Reference z0, l, Min, Max, DF, t, Remove chips, R. Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Cited transitions: t26: main_abs -> drill_ov; Drilling softkey; recorded condition: none additional; S1 PDF p.60 / printed p.60 | t27: drill_ov -> drill_center; Center drilling softkey; recorded condition: none additional; S1 PDF p.61 / printed p.61",
+      "edge_evidence": [
+        {
+          "id": "t26",
+          "from": "main_abs",
+          "to": "drill_ov",
+          "action": "Drilling softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.60 / printed p.60",
+              "quote": "by pressing the softkey \"Drilling\""
+            }
+          ]
+        },
+        {
+          "id": "t27",
+          "from": "drill_ov",
+          "to": "drill_center",
+          "action": "Center drilling softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.61 / printed p.61",
+              "quote": "by pressing the softkey \"Center drilling\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guided-turning-2",
+      "requirement": "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims. Explicit conditional installation: the documented Floating tapping option is installed and available; otherwise this alternative is ineligible.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t26",
+        "t28"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.15,
+        "drill_ov": 0.15,
+        "tapping": 0.7
+      },
+      "rationale": "Endpoint title: Tapping (parameter screen). Features: Floating tapping option. Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Cited transitions: t26: main_abs -> drill_ov; Drilling softkey; recorded condition: none additional; S1 PDF p.60 / printed p.60 | t28: drill_ov -> tapping; Tapping softkey; recorded condition: none additional; S1 PDF p.64 / printed p.64",
+      "edge_evidence": [
+        {
+          "id": "t26",
+          "from": "main_abs",
+          "to": "drill_ov",
+          "action": "Drilling softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.60 / printed p.60",
+              "quote": "by pressing the softkey \"Drilling\""
+            }
+          ]
+        },
+        {
+          "id": "t28",
+          "from": "drill_ov",
+          "to": "tapping",
+          "action": "Tapping softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.64 / printed p.64",
+              "quote": "by pressing the softkey \"Tapping\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guided-turning-3",
+      "requirement": "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t35",
+        "t36"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.15,
+        "groove_ov": 0.15,
+        "groove": 0.7
+      },
+      "rationale": "Endpoint title: Grooving cycle (outer groove). Features: Outer/Inner groove toggle; Multiple grooves count n. Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Cited transitions: t35: main_abs -> groove_ov; Groove softkey; recorded condition: none additional; S1 PDF p.65 / printed p.65 | t36: groove_ov -> groove; Grooving cycle softkey; recorded condition: none additional; S1 PDF p.65 / printed p.65",
+      "edge_evidence": [
+        {
+          "id": "t35",
+          "from": "main_abs",
+          "to": "groove_ov",
+          "action": "Groove softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.65 / printed p.65",
+              "quote": "by pressing the softkey \"Grooving\""
+            }
+          ]
+        },
+        {
+          "id": "t36",
+          "from": "groove_ov",
+          "to": "groove",
+          "action": "Grooving cycle softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.65 / printed p.65",
+              "quote": "by pressing the softkey \"Grooving cycle\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guided-turning-4",
+      "requirement": "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t44"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.15,
+        "turning_ov": 0.15,
+        "rough_a": 0.7
+      },
+      "rationale": "Endpoint title: Roughing cycle A. Features: . Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Cited transitions: t43: main_abs -> turning_ov; Turning softkey; recorded condition: none additional; S1 PDF p.85 / printed p.85 | t44: turning_ov -> rough_a; Roughing cycle A softkey; recorded condition: none additional; S1 PDF p.85 / printed p.85",
+      "edge_evidence": [
+        {
+          "id": "t43",
+          "from": "main_abs",
+          "to": "turning_ov",
+          "action": "Turning softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.85 / printed p.85",
+              "quote": "by pressing the softkey \"Turning\""
+            }
+          ]
+        },
+        {
+          "id": "t44",
+          "from": "turning_ov",
+          "to": "rough_a",
+          "action": "Roughing cycle A softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.85 / printed p.85",
+              "quote": "press the softkey \"Roughing cycle A\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guided-turning-5",
+      "requirement": "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t45"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.15,
+        "turning_ov": 0.15,
+        "rough_b": 0.7
+      },
+      "rationale": "Endpoint title: Roughing cycle B. Features: . Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Cited transitions: t43: main_abs -> turning_ov; Turning softkey; recorded condition: none additional; S1 PDF p.85 / printed p.85 | t45: turning_ov -> rough_b; Roughing cycle B softkey; recorded condition: none additional; S1 PDF p.88 / printed p.88",
+      "edge_evidence": [
+        {
+          "id": "t43",
+          "from": "main_abs",
+          "to": "turning_ov",
+          "action": "Turning softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.85 / printed p.85",
+              "quote": "by pressing the softkey \"Turning\""
+            }
+          ]
+        },
+        {
+          "id": "t45",
+          "from": "turning_ov",
+          "to": "rough_b",
+          "action": "Roughing cycle B softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.88 / printed p.88",
+              "quote": "press the softkey \"Roughing cycle B\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guided-turning-6",
+      "requirement": "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t46"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.15,
+        "turning_ov": 0.15,
+        "rough_c": 0.7
+      },
+      "rationale": "Endpoint title: Roughing cycle C. Features: . Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Cited transitions: t43: main_abs -> turning_ov; Turning softkey; recorded condition: none additional; S1 PDF p.85 / printed p.85 | t46: turning_ov -> rough_c; Roughing cycle C softkey; recorded condition: none additional; S1 PDF p.91 / printed p.91",
+      "edge_evidence": [
+        {
+          "id": "t43",
+          "from": "main_abs",
+          "to": "turning_ov",
+          "action": "Turning softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.85 / printed p.85",
+              "quote": "by pressing the softkey \"Turning\""
+            }
+          ]
+        },
+        {
+          "id": "t46",
+          "from": "turning_ov",
+          "to": "rough_c",
+          "action": "Roughing cycle C softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.91 / printed p.91",
+              "quote": "press the softkey \"Roughing cycle C\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guided-turning-7",
+      "requirement": "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t47"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.15,
+        "turning_ov": 0.15,
+        "rough_d": 0.7
+      },
+      "rationale": "Endpoint title: Roughing cycle D. Features: . Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Cited transitions: t43: main_abs -> turning_ov; Turning softkey; recorded condition: none additional; S1 PDF p.85 / printed p.85 | t47: turning_ov -> rough_d; Roughing cycle D softkey; recorded condition: none additional; S1 PDF p.94 / printed p.94",
+      "edge_evidence": [
+        {
+          "id": "t43",
+          "from": "main_abs",
+          "to": "turning_ov",
+          "action": "Turning softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.85 / printed p.85",
+              "quote": "by pressing the softkey \"Turning\""
+            }
+          ]
+        },
+        {
+          "id": "t47",
+          "from": "turning_ov",
+          "to": "rough_d",
+          "action": "Roughing cycle D softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.94 / printed p.94",
+              "quote": "press the softkey \"Roughing cycle D\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guided-turning-8",
+      "requirement": "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t48"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.15,
+        "turning_ov": 0.15,
+        "rough_e": 0.7
+      },
+      "rationale": "Endpoint title: Roughing cycle E. Features: . Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Cited transitions: t43: main_abs -> turning_ov; Turning softkey; recorded condition: none additional; S1 PDF p.85 / printed p.85 | t48: turning_ov -> rough_e; Roughing cycle E softkey; recorded condition: none additional; S1 PDF p.97 / printed p.97",
+      "edge_evidence": [
+        {
+          "id": "t43",
+          "from": "main_abs",
+          "to": "turning_ov",
+          "action": "Turning softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.85 / printed p.85",
+              "quote": "by pressing the softkey \"Turning\""
+            }
+          ]
+        },
+        {
+          "id": "t48",
+          "from": "turning_ov",
+          "to": "rough_e",
+          "action": "Roughing cycle E softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.97 / printed p.97",
+              "quote": "press the softkey \"Roughing cycle E\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guided-turning-9",
+      "requirement": "Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Source identity: 06/2009. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t43",
+        "t49"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.15,
+        "turning_ov": 0.15,
+        "rough_f": 0.7
+      },
+      "rationale": "Endpoint title: Roughing cycle F. Features: . Manual Machine Plus Siemens mode, referenced axes and appropriate stock/tool/state independently established. Choose one drilling/tapping/grooving/roughing form per occurrence; alternatives not summed and no OK/NC START or completed machining inferred. Cited transitions: t43: main_abs -> turning_ov; Turning softkey; recorded condition: none additional; S1 PDF p.85 / printed p.85 | t49: turning_ov -> rough_f; Roughing cycle F softkey; recorded condition: none additional; S1 PDF p.99 / printed p.99",
+      "edge_evidence": [
+        {
+          "id": "t43",
+          "from": "main_abs",
+          "to": "turning_ov",
+          "action": "Turning softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.85 / printed p.85",
+              "quote": "by pressing the softkey \"Turning\""
+            }
+          ]
+        },
+        {
+          "id": "t49",
+          "from": "turning_ov",
+          "to": "rough_f",
+          "action": "Roughing cycle F softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.99 / printed p.99",
+              "quote": "press the softkey \"Roughing cycle F\""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

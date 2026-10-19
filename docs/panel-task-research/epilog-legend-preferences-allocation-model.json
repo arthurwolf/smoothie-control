@@ -1,0 +1,184 @@
+{
+  "id": "epilog-legend-preferences",
+  "title": "Inspect local display/system-unit preferences",
+  "interface_id": "laser-epilog-legend-36ext-2010",
+  "source_file": "docs/research/panel-research/data/laser-epilog-legend-36ext-2010.json",
+  "usage_task_id": "laser.preferences",
+  "machine_id": "laser",
+  "phase": "setup",
+  "scope": "Units preference inspection only; unsupported language/access settings excluded.",
+  "assumption_status": "Analyst route applicability, probability, attention partition and state weights; not observed usage, timings, frequency or actual installed options.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Units preference inspection only; unsupported language/access settings excluded. Attention excludes other subworkflows with this owner; alternatives are mutually exclusive configurations, not extra tasks. Shared navigation encounters remain unresolved; no deduplicated interface visit claim.",
+  "allocation_rule": "Use only existing laser.preferences occurrences in setup in each laser scenario (commissioning episodes for setup, existing 30-day events otherwise). Encounters = owner occurrences × probability × state entries; repeated state entries count separately. Panel attention budget = parent attention × probability × subtask share; apply aggregate normalized state shares once. Remaining attention unresolved; no new timing/count.",
+  "limits": [
+    "Isolated partial route; no complete interface score, measured visits, successful physical process or full procedure.",
+    "Options and start contexts are explicit hypothetical selections, not assertions of actual installation. No machine is operated.",
+    "In-state adjustments and unrecorded confirmations, inferred returns and completion screens are excluded.",
+    "Source screen reconstructions and ambiguous/opaque parameter meanings remain uncertain; entry access does not establish calibration success."
+  ],
+  "configurations": [
+    {
+      "id": "display-units",
+      "requirement": "Assume the exact Epilog Legend 36EXT front control panel (2010) documented variant and the stated start display already reached. Inspect inches/mm selection; inferred final return excluded.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t017"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.3,
+        "units_select": 0.7
+      },
+      "rationale": "t017: Hold X/Y OFF and RESET; condition: no additional recorded condition; S1 PDF p.154 (printed p.142)",
+      "edge_evidence": [
+        {
+          "edge_id": "t017",
+          "from": "job_ready",
+          "to": "units_select",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.154 (printed p.142)",
+              "quote": "hold the X/Y OFF button and the RESET buttons down"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system-units",
+      "requirement": "Assume the exact Epilog Legend 36EXT front control panel (2010) documented variant and the stated start display already reached. Read system-unit field only; no parameter change.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t026",
+        "t027",
+        "t029",
+        "t031",
+        "t033",
+        "t035",
+        "t037",
+        "t039"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.0375,
+        "config_serial": 0.0375,
+        "config_ip": 0.0375,
+        "config_subnet": 0.0375,
+        "config_gateway": 0.0375,
+        "config_flash": 0.0375,
+        "config_autofocus": 0.0375,
+        "config_air": 0.0375,
+        "config_sysunit": 0.7
+      },
+      "rationale": "t026: CONFIG key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t027: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t029: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t031: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t033: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t035: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t037: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t039: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200)",
+      "edge_evidence": [
+        {
+          "edge_id": "t026",
+          "from": "job_ready",
+          "to": "config_serial",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "To access these settings, press the CONFIG key."
+            }
+          ]
+        },
+        {
+          "edge_id": "t027",
+          "from": "config_serial",
+          "to": "config_ip",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t029",
+          "from": "config_ip",
+          "to": "config_subnet",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t031",
+          "from": "config_subnet",
+          "to": "config_gateway",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t033",
+          "from": "config_gateway",
+          "to": "config_flash",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t035",
+          "from": "config_flash",
+          "to": "config_autofocus",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t037",
+          "from": "config_autofocus",
+          "to": "config_air",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t039",
+          "from": "config_air",
+          "to": "config_sysunit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

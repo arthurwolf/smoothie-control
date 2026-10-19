@@ -1,0 +1,43 @@
+{
+  "id": "808d-mill-job-preview",
+  "title": "Siemens 808D milling: inspect existing program simulation",
+  "interface_id": "cnc-siemens-808d-milling-ppu",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One isolated supported access/inspection subworkflow inside the named existing milling action; initial context assumed explicitly.",
+  "assumption_status": "Illustrative analyst route-choice probability and disjoint attention assumptions; not measured visits, timings, frequencies or installation facts.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.25,
+  "subtask_partition_assumption": "Existing-job preview access only, disjoint from lookup and source selection. Shared navigation encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; all remaining panel attention unresolved. Occurrences derive only from owner task row and route probability; attention share never creates/subdivides event counts.",
+  "limits": [
+    "Isolated analytical operator-panel subworkflow only, not a complete interface score or measured behavior, time, frequency, route choice or installation prevalence.",
+    "Use only occurrences from the matching existing cnc-mill action; no new timings or counts. Frequency = owner action occurrences * route probability, never multiplied by attention fraction.",
+    "Budget = owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are mutually exclusive analytical alternatives and never summed. Initial state plus each edge endpoint is one encounter; shared encounters across isolated models remain uncoalesced and unresolved.",
+    "No unrecorded save, return, movement, actual start, restart, completed machining, safe-stop, verified repair or physical quality outcome is inferred. No hardware action is performed by this research.",
+    "Source operating-area entries are used only from their recorded origin. Explicit initial contexts do not invent arrival paths or universal area-key availability.",
+    "The graph edge t034 is excluded: source node notes do not establish that Simult record belongs to the program-control submenu. Inferred probe/work-measurement/settings arrivals remain unresolved.",
+    "Editor edits store immediately; this route contains no editing keys or program-authoring allocation."
+  ],
+  "configurations": [
+    {
+      "id": "editor-simulation",
+      "requirement": "Hypothetical SINUMERIK 808D milling V4.7.4, 01/2017 manual configuration; actual installation not asserted. Existing program not executing; selected file available; editor is used only to reach simulation, with AUTO requirement satisfied by recorded transition. Source state conditions: program-manager: Max 300 part programs; program-editor: ; simulation: AUTO mode",
+      "start_state": "program-manager",
+      "edge_ids": [
+        "t027",
+        "t030",
+        "t031"
+      ],
+      "time_shares_by_state": {
+        "program-manager": 0.15,
+        "program-editor": 0.7,
+        "simulation": 0.15
+      },
+      "rationale": "Open existing program, switch to simulation and return via Edit. No text editing, simulated run start or physical motion. Simulation is source-described as motion-free. Per-edge provenance: t027: Select program with cursor keys, press INPUT; condition none stated; S1 PDF/printed p.31 | t030: Switch to AUTO mode, softkey Simu.; condition none stated; S1 PDF/printed p.39; S1 PDF/printed p.39 | t031: Softkey Edit; condition none stated; S1 PDF/printed p.41. Attention shares are analyst assumptions: 70% final state, 30% across other distinct visited states; repeated entries retain separate encounters."
+    }
+  ]
+}

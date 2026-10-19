@@ -1,0 +1,40 @@
+{
+  "id": "siemens-802dsl-lathe-reference-axes",
+  "title": "Siemens Manual Machine Plus lathe: follow documented reference approach",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "usage_task_id": "lathe.home",
+  "machine_id": "lathe",
+  "phase": "setup",
+  "scope": "Isolated partial subtask: Reference-approach screen sequence only; excludes manual increment selection. No complete parent procedure or interface score is claimed.",
+  "assumption_status": "Hypothetical source-supported route under explicit context; probability, subtask fraction and state attention are analyst sensitivity parameters. Not observed use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.35,
+  "subtask_partition_assumption": "Reference-approach screen sequence only; excludes manual increment selection. This attention reservation excludes the conceptual subtask slices named in the other models of this same phase/action; configurations are alternatives, not extra slices. Distinct action episodes/phases are separate denominators. Shared screen encounters remain uncoalesced.",
+  "allocation_rule": "Parent panel attention = existing action occurrences × existing active minutes × existing panel fraction. Allocate parent panel attention × route_execution_probability × subtask_panel_budget_share, then distribute by state shares; remainder unresolved. Encounters = existing owner occurrences × route probability × explicit entry count; attention fractions never multiply encounter counts. Never add configuration alternatives or profile scenarios.",
+  "limits": [
+    "All numerical route probabilities and attention fractions are illustrative analyst assumptions, not measurements or prevalence. Preserve existing owner-action occurrence, active-duration and panel-fraction inputs; add no event count or time estimate.",
+    "Encounter entries remain uncoalesced across routes. Re-entered states count again; shared boundaries/visits are unresolved. Alternative configurations represent mutually exclusive operation variants and never sum.",
+    "Source is a manual-derived screen graph, not machine observation. No real machine actuation occurs. Endpoint screen arrival never establishes physical success, saved values, completed production or a complete screen/interface score.",
+    "No inferred navigation edge or undocumented save/return is included. Missing source depth and parent-action attention remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "unreferenced-x-then-z",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Start in Position JOG with axes not yet referenced; X+ then Z+ approach and final JOG selection are the hypothetical documented procedure.",
+      "start_state": "position",
+      "edge_ids": [
+        "t1",
+        "t3",
+        "t4"
+      ],
+      "time_shares_by_state": {
+        "position": 0.03333333333333333,
+        "refpoint": 0.03333333333333333,
+        "ref_done": 0.03333333333333333,
+        "main_jog": 0.9
+      },
+      "rationale": "t1: position → refpoint (Manual softkey); conditions: If no reference approach was done the JOG REF mode is reselected; S1 PDF p.18 / printed p.18 | t3: refpoint → ref_done (Axis direction key X+ then Z+ in JOG REF); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.21 / printed p.21 | t4: ref_done → main_jog (Select the <JOG> operating mode); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.21 / printed p.21. t1 automatically reselects JOG REF when reference approach was not done. Explicit reached state ref_done is source-reported, not verified on hardware; no travel/safety proof inferred. State weights emphasize endpoint inspection; they are not measured dwell."
+    }
+  ]
+}

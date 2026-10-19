@@ -1,0 +1,36 @@
+{
+  "id": "cnc-siemens-sinumerik-840c-oem-windows-1997-repair-context",
+  "title": "Siemens SINUMERIK 840C OEM Version for Windows (SW 6): Access AUTO context for repair test",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "usage_task_id": "cnc-mill.verify",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated access auto context for repair test subtask of 'Test repair and resume/restart deliberately'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access auto context for repair test subtask's attention within debugging / cnc-mill.verify. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Known repaired test program already selected in NCK memory and correct mode group chosen; mode entry only, not NC start or proof of repair."
+  ],
+  "configurations": [
+    {
+      "id": "repair-context",
+      "requirement": "Known repaired test program already selected in NCK memory and correct mode group chosen; mode entry only, not NC start or proof of repair.",
+      "start_state": "machine",
+      "edge_ids": [
+        "t012"
+      ],
+      "time_shares_by_state": {
+        "machine": 0.3,
+        "mode-auto": 0.7
+      },
+      "rationale": "Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Known repaired test program already selected in NCK memory and correct mode group chosen; mode entry only, not NC start or proof of repair. Endpoint features: Run workpieces, main programs or subroutines from NCK memory. Recorded route: t012: machine -> mode-auto; Press the AUTOMATIC mode key on the machine control panel; condition: Separate mode per mode group; S1 PDF p.71 / printed p.4-4"
+    }
+  ]
+}

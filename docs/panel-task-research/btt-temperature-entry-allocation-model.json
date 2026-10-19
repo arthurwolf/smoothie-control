@@ -1,0 +1,134 @@
+{
+  "id": "btt-temperature-entry",
+  "title": "BTT TFT35: select temperature-control entry",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "source_file": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+  "usage_task_id": "fdm.process",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Choose either direct temperature editing or configured preheat; no preset is independently counted.",
+  "assumption_status": "Illustrative analyst route-probability, disjoint attention-partition and per-encounter attention assumptions; not measured use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Temperature-setting attention is disjoint from fan-setting attention; manual and preset paths are alternatives. Shared navigation encounters are unresolved. Configuration alternatives never sum.",
+  "allocation_rule": "Allocate the existing owner action panel budget (active attention × panel fraction) × 0.5 route probability × 0.1 subtask share, leaving 95 percent unresolved for this route alone. Expected route encounters inherit parent occurrences × 0.5 only; attention shares never multiply frequency. Sum disjoint model budget fractions only within the same owner action/phase; never sum partial demand indices or alternative configurations.",
+  "limits": [
+    "Only the explicit source-graph route is allocated. Entering a control does not establish physical actuation, successful procedure or persistence unless the route explicitly includes the corresponding documented callback.",
+    "All probabilities and attention fractions are analyst assumptions; existing owner-action counts, durations and panel fractions are inherited unchanged. No empirical visits, new event frequencies or timings are introduced.",
+    "Every route entry is an encounter; repeated entries count again. Navigation shared with other isolated workflows remains uncoalesced and must not be summed as observed visits. Complete interface scores remain unresolved.",
+    "Source states include compiled variants and modal overlays. Cross-hardware inferred relations t279/t280/t281 are excluded as they are not navigation.",
+    "Any configured state is a selected hypothetical scenario; capabilities, material presets and file names are not asserted to exist on a real machine."
+  ],
+  "configurations": [
+    {
+      "id": "manual-temperature",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Compatible hotend/bed is available; Heat menu entry only, no target value invented.",
+      "start_state": "main",
+      "edge_ids": [
+        "t007",
+        "t018"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3333333333333333,
+        "unified_heat": 0.3333333333333333,
+        "heat": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t007",
+          "from": "main",
+          "to": "unified_heat",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 46",
+              "quote": "case KEY_ICON_0:"
+            },
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 47",
+              "quote": "OPEN_MENU(menuUnifiedHeat);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Heat/Fan transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t018",
+          "from": "unified_heat",
+          "to": "heat",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S3",
+              "locator": "UnifiedHeat.c line 36",
+              "quote": "case KEY_ICON_1:"
+            },
+            {
+              "source": "S3",
+              "locator": "UnifiedHeat.c line 37",
+              "quote": "OPEN_MENU(menuHeat);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Heat transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    },
+    {
+      "id": "preheat-presets",
+      "requirement": "Assume BTT TFT35 V3.0 landscape touch mode running BIGTREETECH-TouchScreenFirmware Vx.x.28 at source commit 3c46b699ca7c with a compatible Marlin controller; this is a hypothetical matching installation, not actual installation evidence. Applicable preheat presets exist in TFT flash; inspect preset menu without selecting a material.",
+      "start_state": "main",
+      "edge_ids": [
+        "t007",
+        "t017"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3333333333333333,
+        "unified_heat": 0.3333333333333333,
+        "preheat": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t007",
+          "from": "main",
+          "to": "unified_heat",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 46",
+              "quote": "case KEY_ICON_0:"
+            },
+            {
+              "source": "S1",
+              "locator": "MainPage.c line 47",
+              "quote": "OPEN_MENU(menuUnifiedHeat);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Heat/Fan transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        },
+        {
+          "edge_id": "t017",
+          "from": "unified_heat",
+          "to": "preheat",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S3",
+              "locator": "UnifiedHeat.c line 32",
+              "quote": "case KEY_ICON_0:"
+            },
+            {
+              "source": "S3",
+              "locator": "UnifiedHeat.c line 33",
+              "quote": "OPEN_MENU(menuPreheat);"
+            }
+          ],
+          "rationale": "Use only the recorded Tap Preheat transition under the selected configuration and source condition; no omitted callback or return is inferred."
+        }
+      ],
+      "time_share_basis": "Equal attention per route encounter is a deliberately illustrative analyst assumption; repeated-state attention is aggregated in this map."
+    }
+  ]
+}

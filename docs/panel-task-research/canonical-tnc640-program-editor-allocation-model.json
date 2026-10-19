@@ -1,0 +1,114 @@
+{
+  "id": "canonical-tnc640-program-editor",
+  "title": "Separate canonical task ledger: edit-program — cnc-heidenhain-tnc640",
+  "interface_id": "cnc-heidenhain-tnc640",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-tnc640.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Access Programming mode for intended NC program authoring; no program name, content change or save is inferred.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "edit-program",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Edit NC program or placement sequence: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "programming-mode",
+      "requirement": "NC software 340590-09 / 340591-09 / 340595-09; User's manual ID 892903-27, 10/2018. Matching NC software family; intended program independently chosen and editable. This is mode access only, not proof a file has opened. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "manual-op",
+      "edge_ids": [
+        "t003"
+      ],
+      "time_shares_by_state": {
+        "manual-op": 0.2,
+        "programming": 0.8
+      },
+      "rationale": {
+        "purpose": "Access Programming mode for intended NC program authoring; no program name, content change or save is inferred.",
+        "source_edges": [
+          {
+            "id": "t003",
+            "from": "manual-op",
+            "to": "programming",
+            "action": "Press the Programming operating mode key",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.52 = printed p.52 §2.3",
+                "quote": "The control switches to the Programming mode"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "programming",
+          "title": "Programming (NC editor)",
+          "kind": "other",
+          "features": [
+            "NC programs can only be written in Programming mode",
+            "Dialog conversational guidance: ENT confirms, NO ENT skips, END ends block, DEL aborts",
+            "Layouts: NC program; NC program + program structure; NC program + programming graphics",
+            "Keyboard keys used for dialogs (not drawn in the figure): CYCL DEF, SPEC FCT, APPR DEP"
+          ],
+          "labels": [
+            "Manual operation",
+            "Programming",
+            "BEGIN PGM",
+            "BLK FORM",
+            "TOOL CALL",
+            "L",
+            "APPR",
+            "FPOL",
+            "FC",
+            "FLT",
+            "FSELECT",
+            "DEP",
+            "END PGM",
+            "FIND",
+            "START",
+            "START SINGLE",
+            "RESET + START"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.52 = printed p.52 §2.3",
+              "quote": "You can write NC programs only in the Programming mode:"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.70 = printed p.70 §3.3 Programming",
+              "quote": "In this mode of operation you create NC programs."
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

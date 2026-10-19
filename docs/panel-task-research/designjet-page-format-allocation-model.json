@@ -1,0 +1,80 @@
+{
+  "id": "designjet-page-format",
+  "title": "Inspect output page size and margins",
+  "interface_id": "plotter-hp-designjet-650c-lcd-quickref-1993",
+  "source_file": "docs/research/panel-research/data/plotter-hp-designjet-650c-lcd-quickref-1993.json",
+  "usage_task_id": "inkjet-plotter.surface",
+  "machine_id": "inkjet-plotter",
+  "phase": "day-to-day",
+  "scope": "Page-format/size inspection for media dimensions and margins; no actual path/physical alignment verification.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "Format/margin attention only; physical media alignment is unresolved. Shared navigation encounters across task routes remain unresolved, so route counts are not deduplicated interface visits.",
+  "allocation_rule": "Use only existing inkjet-plotter.surface action frequencies in day-to-day; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome."
+  ],
+  "configurations": [
+    {
+      "id": "designjet-page-format-conditional",
+      "requirement": "Assume the documented HP DesignJet 650C, idle with STATUS display and Full menu mode already selected. Inspect format/size options without asserting saved values.",
+      "start_state": "status-display",
+      "edge_ids": [
+        "t2",
+        "t16",
+        "t30"
+      ],
+      "time_shares_by_state": {
+        "status-display": 0.09999999999999999,
+        "main-menu": 0.09999999999999999,
+        "menu-page-format": 0.09999999999999999,
+        "menu-page-size": 0.7
+      },
+      "rationale": "t2: Enter; conditions: From STATUS display; S1 PDF p.8 / printed p.10. t16: Scroll to \"Page format\", press Enter; conditions: no extra edge condition; S1 PDF p.8 / printed p.10. t30: Scroll to \"Size=\", press Enter; conditions: Hierarchy per menu chart; Enter selection per button table; S1 PDF p.9 (inside back cover) / PDF p.8 printed p.10.",
+      "edge_evidence": [
+        {
+          "edge_id": "t2",
+          "from": "status-display",
+          "to": "main-menu",
+          "conditions": "From STATUS display",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.8 / printed p.10",
+              "quote": "Enters the first level of the menu structure"
+            }
+          ]
+        },
+        {
+          "edge_id": "t16",
+          "from": "main-menu",
+          "to": "menu-page-format",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.8 / printed p.10",
+              "quote": "Selects a menu or confirms a menu choice."
+            }
+          ]
+        },
+        {
+          "edge_id": "t30",
+          "from": "menu-page-format",
+          "to": "menu-page-size",
+          "conditions": "Hierarchy per menu chart; Enter selection per button table",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.9 (inside back cover) / PDF p.8 printed p.10"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

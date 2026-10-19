@@ -1,0 +1,38 @@
+{
+  "id": "siemens-802dsl-lathe-rpm-limit",
+  "title": "Siemens Manual Machine Plus lathe: inspect spindle RPM limit field",
+  "interface_id": "lathe-siemens-802dsl-manual-machine-plus-2009",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-802dsl-manual-machine-plus-2009.json",
+  "usage_task_id": "lathe.process",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated partial subtask: RPM-limit verification slice, excluding tool order, feed/spindle mode and first-part cycle review. No complete parent procedure or interface score is claimed.",
+  "assumption_status": "Hypothetical source-supported route under explicit context; probability, subtask fraction and state attention are analyst sensitivity parameters. Not observed use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "RPM-limit verification slice, excluding tool order, feed/spindle mode and first-part cycle review. This attention reservation excludes the conceptual subtask slices named in the other models of this same phase/action; configurations are alternatives, not extra slices. Distinct action episodes/phases are separate denominators. Shared screen encounters remain uncoalesced.",
+  "allocation_rule": "Parent panel attention = existing action occurrences × existing active minutes × existing panel fraction. Allocate parent panel attention × route_execution_probability × subtask_panel_budget_share, then distribute by state shares; remainder unresolved. Encounters = existing owner occurrences × route probability × explicit entry count; attention fractions never multiply encounter counts. Never add configuration alternatives or profile scenarios.",
+  "limits": [
+    "All numerical route probabilities and attention fractions are illustrative analyst assumptions, not measurements or prevalence. Preserve existing owner-action occurrence, active-duration and panel-fraction inputs; add no event count or time estimate.",
+    "Encounter entries remain uncoalesced across routes. Re-entered states count again; shared boundaries/visits are unresolved. Alternative configurations represent mutually exclusive operation variants and never sum.",
+    "Source is a manual-derived screen graph, not machine observation. No real machine actuation occurs. Endpoint screen arrival never establishes physical success, saved values, completed production or a complete screen/interface score.",
+    "No inferred navigation edge or undocumented save/return is included. Missing source depth and parent-action attention remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "mr-limit-field",
+      "requirement": "Hypothetical SINUMERIK 802D sl T/M software 1.4 SP5 with Manual Machine Plus Turning as documented in S1 (06/2009); Siemens mode, not ISO. Actual installation, safe machine condition and operator behavior are unverified. Manual Machine Plus absolute main display, machining entry box available; relevant RPM limit already known.",
+      "start_state": "main_abs",
+      "edge_ids": [
+        "t15",
+        "t19"
+      ],
+      "time_shares_by_state": {
+        "main_abs": 0.05,
+        "entry_box": 0.05,
+        "speed_limit": 0.9
+      },
+      "rationale": "t15: main_abs → entry_box (Cursor to the parameter fields of the display box); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.36 / printed p.36 | t19: entry_box → speed_limit (Select MR/speed limitation field); conditions: none stated; not evidence of safe/unconditional availability; S1 PDF p.46 / printed p.46. Endpoint speed_limit evidence S1 p.46. No physical spindle command is asserted. State weights emphasize endpoint inspection; they are not measured dwell."
+    }
+  ]
+}

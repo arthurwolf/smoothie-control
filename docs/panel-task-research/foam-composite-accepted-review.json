@@ -1,0 +1,275 @@
+{
+  "verdict": "accept-with-explicit-condition-repairs",
+  "rejections": [],
+  "repairs": [
+    {
+      "model_id": "foam-axis-origin-access",
+      "changes": "Explicit foam INI mode added as a conditional installation assumption; visited Manual Control prerequisite retained where relevant; File menu source snapshot distinguished where relevant. Original edges, state weights, probability and subtask share unchanged."
+    },
+    {
+      "model_id": "foam-axis-file-selection-access",
+      "changes": "Explicit foam INI mode added as a conditional installation assumption; visited Manual Control prerequisite retained where relevant; File menu source snapshot distinguished where relevant. Original edges, state weights, probability and subtask share unchanged."
+    },
+    {
+      "model_id": "foam-axis-manual-command-access",
+      "changes": "Explicit foam INI mode added as a conditional installation assumption; visited Manual Control prerequisite retained where relevant; File menu source snapshot distinguished where relevant. Original edges, state weights, probability and subtask share unchanged."
+    },
+    {
+      "model_id": "foam-axis-jog-increment-access",
+      "changes": "Explicit foam INI mode added as a conditional installation assumption; visited Manual Control prerequisite retained where relevant; File menu source snapshot distinguished where relevant. Original edges, state weights, probability and subtask share unchanged."
+    }
+  ],
+  "family_dispositions": [
+    {
+      "machine_id": "embroidery",
+      "eligible_reconciled_graphs": [],
+      "proposal_count": 0,
+      "status": "missing-eligible-panel-graph",
+      "evidence": {
+        "catalog_interface_count": 81,
+        "catalog_machine_types": [
+          "fdm",
+          "laser",
+          "laser-engraver",
+          "lathe",
+          "lathe/machining center",
+          "mill",
+          "other",
+          "other-cnc",
+          "plasma",
+          "pnp",
+          "resin",
+          "router"
+        ],
+        "usage_machine_record": {
+          "id": "embroidery",
+          "label": "Computerized embroidery machine",
+          "source_ids": [
+            "brother-emb"
+          ]
+        },
+        "usage_source_records": [
+          {
+            "id": "brother-emb",
+            "url": "https://support.brother.com/g/s/hf/htmldoc/hsm/om/pp1/en/pages/04_1336568.html",
+            "title": "Computerized embroidery machine manufacturer guidance",
+            "evidence": "Task existence/procedure support only; all workload/timing values analyst assumptions.",
+            "accessed": "2026-10-18",
+            "kind": "manufacturer-primary",
+            "supports_numeric_time": false,
+            "supports_population_prevalence": false
+          }
+        ]
+      },
+      "missing_evidence": "No reconciled controller/panel graph, cited screen states or transitions for this family. Task existence sources do not constitute a screen route; do not reuse mill/plasma/laser interfaces by similarity."
+    },
+    {
+      "machine_id": "waterjet",
+      "eligible_reconciled_graphs": [],
+      "proposal_count": 0,
+      "status": "missing-eligible-panel-graph",
+      "evidence": {
+        "catalog_interface_count": 81,
+        "catalog_machine_types": [
+          "fdm",
+          "laser",
+          "laser-engraver",
+          "lathe",
+          "lathe/machining center",
+          "mill",
+          "other",
+          "other-cnc",
+          "plasma",
+          "pnp",
+          "resin",
+          "router"
+        ],
+        "usage_machine_record": {
+          "id": "waterjet",
+          "label": "Abrasive waterjet",
+          "source_ids": [
+            "omax-care"
+          ]
+        },
+        "usage_source_records": [
+          {
+            "id": "omax-care",
+            "url": "https://www.omax.com/en/omax-waterjet-faqs/",
+            "title": "Abrasive waterjet manufacturer guidance",
+            "evidence": "Task existence/procedure support only; all workload/timing values analyst assumptions.",
+            "accessed": "2026-10-18",
+            "kind": "manufacturer-primary",
+            "supports_numeric_time": false,
+            "supports_population_prevalence": false
+          }
+        ]
+      },
+      "missing_evidence": "No reconciled controller/panel graph, cited screen states or transitions for this family. Task existence sources do not constitute a screen route; do not reuse mill/plasma/laser interfaces by similarity."
+    },
+    {
+      "machine_id": "foam-cutter",
+      "eligible_reconciled_graphs": [
+        {
+          "graph_id": "desktop-linuxcnc-axis",
+          "reported_machine_type": "other-cnc",
+          "scenario_machine_ids": [
+            "cnc-mill",
+            "lathe",
+            "foam-cutter"
+          ],
+          "basis": "Research graph identity; controller-capable families are alternatives, never simultaneous jobs",
+          "scope_note": "Controller does not identify actual installed machine; choose scenario explicitly"
+        }
+      ],
+      "proposal_count": 4,
+      "status": "partial-source-supported-conditional-routes",
+      "evidence": {
+        "catalog_interface_count": 81,
+        "catalog_machine_types": [
+          "fdm",
+          "laser",
+          "laser-engraver",
+          "lathe",
+          "lathe/machining center",
+          "mill",
+          "other",
+          "other-cnc",
+          "plasma",
+          "pnp",
+          "resin",
+          "router"
+        ],
+        "usage_machine_record": {
+          "id": "foam-cutter",
+          "label": "CNC hot-wire foam cutter",
+          "source_ids": [
+            "foam-cutter-corpus"
+          ]
+        },
+        "usage_source_records": [
+          {
+            "id": "foam-cutter-corpus",
+            "url": "https://linuxcnc.org/docs/html/gui/axis.html",
+            "title": "LinuxCNC AXIS GUI",
+            "evidence": "Existing research graph identity/source: machine and task families. Hot-wire workflow extrapolated from controller support, not documented full machine workflow.",
+            "accessed": "2026-10-18",
+            "kind": "existing-corpus-primary-citation",
+            "supports_numeric_time": false,
+            "supports_population_prevalence": false
+          }
+        ]
+      },
+      "missing_evidence": "No dedicated hot-wire panel graph or documented heat/tension/kerf workflow; generic AXIS controls only. No source-qualified commissioning, fault-repair or service route in this proposal."
+    }
+  ],
+  "deferred_candidates": [
+    {
+      "candidate": "AXIS status window → sensor-fault or foam-cutter.faultfix",
+      "reason": "Recorded window only establishes generic LinuxCNC status; exact sensor/I/O exposure or wire-break/lag/heat diagnosis is not established by supplied state evidence."
+    },
+    {
+      "candidate": "AXIS tool touch-off/manual tool-change → foam setup/service",
+      "reason": "Tool length offset and M6 exchange are not wire tension, heating, guide servicing or kerf calibration. No precise owner fit."
+    },
+    {
+      "candidate": "AXIS menu return edges t002/t004/t006/t008",
+      "reason": "Source explicitly marks return as standard menu behavior assumed; no inferred return included."
+    },
+    {
+      "candidate": "AXIS spindle controls → wire heat",
+      "reason": "Generic spindle/coolant UI does not document hot-wire power mapping. No equivalence invented."
+    }
+  ],
+  "owner_budget_checks": [
+    {
+      "owner": [
+        "desktop-linuxcnc-axis",
+        "composite",
+        "foam-cutter",
+        "day-to-day",
+        "foam-cutter.surface"
+      ],
+      "existing_model_ids": [],
+      "combined_reservation": 0.04000000000000001,
+      "alternatives_counted_once": true
+    },
+    {
+      "owner": [
+        "desktop-linuxcnc-axis",
+        "composite",
+        "foam-cutter",
+        "day-to-day",
+        "foam-cutter.select"
+      ],
+      "existing_model_ids": [],
+      "combined_reservation": 0.04000000000000001,
+      "alternatives_counted_once": true
+    },
+    {
+      "owner": [
+        "desktop-linuxcnc-axis",
+        "canonical-exclusive",
+        "foam-cutter",
+        "day-to-day",
+        "mdi"
+      ],
+      "existing_model_ids": [],
+      "combined_reservation": 0.04000000000000001,
+      "alternatives_counted_once": true
+    },
+    {
+      "owner": [
+        "desktop-linuxcnc-axis",
+        "canonical-exclusive",
+        "foam-cutter",
+        "day-to-day",
+        "jog-step"
+      ],
+      "existing_model_ids": [],
+      "combined_reservation": 0.04000000000000001,
+      "alternatives_counted_once": true
+    }
+  ],
+  "counts": {
+    "accepted_models": 4,
+    "accepted_configurations": 4,
+    "composite_models": 2,
+    "canonical_models": 2,
+    "unique_visited_states": 5,
+    "current_composite_registry": 889,
+    "current_canonical_registry": 193
+  },
+  "max_combined_owner_reservation": 0.04000000000000001,
+  "semantic_assessment": [
+    "foam.surface legitimately owns one-axis stock-origin dialog access, not complete dual-end registration or wire clearance.",
+    "foam.select legitimately owns File menu access, not actual file load/upload, preview validation or readiness.",
+    "Canonical mdi and jog-step owners support manual command entry access and increment/rate-control access respectively. Neither claims command dispatch or jog movement.",
+    "Current reconciliation and S1 foam-mode documentation support only a conditional generic AXIS software installation; no dedicated hot-wire workflow or qualified setup/service inference.",
+    "Embroidery and waterjet have task context sources but no reconciled panel graph. Their absent route evidence is retained unchanged."
+  ],
+  "validation": [
+    "Every cited edge contiguous and verbatim against current source graph; weights normalized over every visited state.",
+    "All visited image files exist; entity/surface and exact machine eligibility checked.",
+    "Composite owner rows exactly match current scenario/phase rows; canonical owner machine/phase and globally absent mapping checked.",
+    "Conditional starts, INI selection, unversioned docs versus pinned source and physical-outcome limits are explicit.",
+    "No new frequency/duration, budget redistribution or complete-score claim."
+  ],
+  "input_sha256": {
+    "/media/arthur/tmp/smoothie-panel-task-research-20261018/missing-family-route-proposals.json": "8bdaa9bcba4cc2ea3b64b6a201c059fa526eb58527e439d17d7fefbf1cbca87d",
+    "docs/panel-task-research/canonical-allocation-registry.json": "66d05a8a1525fdf550066f1bb900673db3b6cf1fb630d56e60a8745eaa261bc0",
+    "docs/panel-task-research/catalog.json": "865773acf79a9a58081aadc430887d808356a7138a3d28f9b8f35406f0881f47",
+    "docs/panel-task-research/mapping.json": "87870821f3e0a8dabf0f9a46e0e39e191ff14c99249d1a12c9033d7e55a24c86",
+    "docs/panel-task-research/screen-allocation-registry.json": "ef8675551f9b507646ff3160f54f5d3d8b60b008f80acc3d01d823bf520e36f2",
+    "docs/panel-task-research/supplemental-model.json": "9d9c52d718bd756585a82356c47445f1ed3e0f120ce9bc37035377c60ed1ccbf",
+    "docs/panel-task-research/tasks.json": "766eb82dde7a555d7e558f01fa49e9b8db8837a0fec1e8e9537446cbdb71def2",
+    "docs/panel-task-research/usage-model.json": "5d30f14b4f573fef8497269d0e6319274f4279f1b0c57a5a43899dc149f963e0",
+    "docs/research/panel-research/data/desktop-linuxcnc-axis.json": "f27cff84b5032753c1272cf817b3173054cd3a48a136435ef1e6859e454ca0ec",
+    "docs/research/panel-research/sources/desktop-linuxcnc-axis/axis.html": "7fb762d1d9bbe1170a69d2a79991f897560badc6051f4e805fee2bcc17bc0eb9",
+    "docs/research/panel-research/sources/desktop-linuxcnc-axis/linuxcnc-src/axis.py": "30c91ce046c24798ba9bd85494314033a5323da77a96093ccd5f984ea3fb1155",
+    "docs/research/panel-research/sources/desktop-linuxcnc-axis/linuxcnc-src/axis.tcl": "cd0f2735abb5906fd5f8ab453befc3ebd4ae113122f3010c53cca8c60f926fa0"
+  },
+  "parent_disposition": {
+    "accepted_models": 2,
+    "reason": "Parent inspected actual cited route actions, task purpose and conditions; exact owner, graph/module, source edge continuity and combined reservations rechecked. All routes partial and composite demand conserved."
+  }
+}

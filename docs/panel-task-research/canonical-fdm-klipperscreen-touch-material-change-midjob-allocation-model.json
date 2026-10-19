@@ -1,0 +1,122 @@
+{
+  "id": "canonical-fdm-klipperscreen-touch-material-change-midjob",
+  "title": "Separate canonical task ledger: material-change-midjob — fdm-klipperscreen-touch",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "material-change-midjob",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Access supported load/unload controls during an externally paused print.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "material-change-midjob",
+    "machine_id": "fdm",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job/run event",
+    "rationale": "Perform supported mid-job material change: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "paused-filament",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). Print already paused, printer.extruders.count > 0, appropriate LOAD_FILAMENT/UNLOAD_FILAMENT macros installed. No macro invocation, material insertion or resume. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "print-menu",
+      "edge_ids": [
+        "t038"
+      ],
+      "time_shares_by_state": {
+        "print-menu": 0.2,
+        "extrude": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t038",
+            "from": "print-menu",
+            "to": "extrude",
+            "action": "Tap \"Extrude\"",
+            "conditions": "enable: printer.extruders.count > 0",
+            "evidence": [
+              {
+                "source": "S4",
+                "locator": "print_menu.conf:26",
+                "quote": "[menu __print extrude]"
+              },
+              {
+                "source": "S4",
+                "locator": "print_menu.conf:29",
+                "quote": "panel: extrude"
+              },
+              {
+                "source": "S4",
+                "locator": "print_menu.conf:30",
+                "quote": "enable: {{ printer.extruders.count > 0 }}"
+              },
+              {
+                "source": "S64",
+                "locator": "panels__menu.py:79",
+                "quote": "b.connect(\"clicked\", self.menu_item_clicked, item)"
+              },
+              {
+                "source": "S44",
+                "locator": "ks_includes__screen_panel.py:83",
+                "quote": "self._screen.show_panel(item[\"panel\"], **panel_args)"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "extrude",
+          "title": "Extrude panel",
+          "kind": "other",
+          "features": [
+            "Buttons open Temperature, Spoolman, Pressure advance and Retraction panels (extrude.py:54-61); Load/Unload call macros LOAD_FILAMENT/UNLOAD_FILAMENT (extrude.py:340-349)"
+          ],
+          "labels": [
+            "Retraction",
+            "Pressure advance",
+            "Temperature",
+            "Spoolman",
+            "Load",
+            "Unload",
+            "Extrude",
+            "Retract"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S54",
+              "locator": "panels__extrude.py:47",
+              "quote": "\"retraction\": self._gtk.Button(\"settings\", _(\"Retraction\"), \"color1\"),"
+            },
+            {
+              "source": "S83",
+              "locator": "screen.py:391",
+              "quote": "def _load_panel(panel):"
+            }
+          ]
+        },
+        "purpose": "Access supported load/unload controls during an externally paused print.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

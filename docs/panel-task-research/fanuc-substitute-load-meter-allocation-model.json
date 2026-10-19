@@ -1,0 +1,39 @@
+{
+  "id": "fanuc-substitute-load-meter",
+  "title": "fanuc substitute: inspect servo/spindle load meters",
+  "interface_id": "cnc-fanuc-0i-mc",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-0i-mc.json",
+  "usage_task_id": "cnc-mill.monitor",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Load-meter inspection only, disjoint from program feed/modal inspection. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "load-monitor",
+      "requirement": "Hypothetical configuration only: SUBSTITUTED FANUC 0i-MA Chinese operator manual B-63514C/01; assigned graph ID says 0i-MC, but no 0i-MC equivalence is established. Date/software revision unknown. OPM No.3111#5=1; suitable servo axes/serial spindle support assumed; running cut established externally. Visited-state conditions: pos_abs: Initial screen chosen by the researcher as the first Part III display; the power-on screen is not established; monitor: Parameter OPM (No.3111#5) must be 1 per 11.1.7",
+      "start_state": "pos_abs",
+      "edge_ids": [
+        "t7"
+      ],
+      "time_shares_by_state": {
+        "pos_abs": 0.3,
+        "monitor": 0.7
+      },
+      "rationale": "Documented monitor screen load readout only; no limit/override edit. Exact source edges: t7: Menu continue key, then [MON]; condition: none stated; S1 PDF p.617 / printed p.589; S1 PDF p.617 / printed p.589. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

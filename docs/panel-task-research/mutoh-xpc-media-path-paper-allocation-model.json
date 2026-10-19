@@ -1,0 +1,70 @@
+{
+  "id": "mutoh-xpc-media-path-paper",
+  "title": "Mutoh XP-C diagnostics: paper-initialization diagnostic result",
+  "interface_id": "plotter-mutoh-xp-c-lcd-diagnostics-1994",
+  "source_file": "docs/research/panel-research/data/plotter-mutoh-xp-c-lcd-diagnostics-1994.json",
+  "usage_task_id": "vinyl-plotter.service",
+  "machine_id": "vinyl-plotter",
+  "phase": "maintenance",
+  "scope": "Follow source paper initialization to its result; no repeat ENTER edge is used because the recorded repeat transition is inferred.",
+  "assumption_status": "Hypothetical analyst allocation conditional on source-compatible service access and relevant owner task; not observed use or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "paper-initialization diagnostic result is allocated a disjoint attention slice from every other named subtask of this phase/owner. Alternative test/configuration variants never sum; shared entry encounters remain unresolved.",
+  "allocation_rule": "Parent panel-attention budget = existing owner action active attention × panel fraction. Allocate only that budget × 0.5 route probability × 0.1 disjoint subtask share (5 percent), leaving the rest unresolved. Route encounter frequency inherits parent occurrences × 0.5 only. Never multiply occurrences by time share, add configuration alternatives, or sum normalized partial indices.",
+  "limits": [
+    "This is a navigation/attention hypothesis, not authorization or evidence of qualified service, hardware operation or successful diagnosis/calibration. Manufacturer service safety prerequisites and actual capability/installation remain unverified.",
+    "All route probabilities and normalized attention shares are illustrative analyst assumptions. Counts and active attention derive only from the chosen existing owner action; no new timing, cadence or frequency is introduced.",
+    "Repeated route entries are encounters; shared diagnostic-menu encounters across models remain unresolved and are not additive measured visits. Complete interface importance and normal-operation screens remain unresolved.",
+    "No power cycling, implicit EXIT return, F4 No destination or inferred graph transition is used. Endpoints do not assert procedure completion.",
+    "Controller is a cutting plotter despite its research graph other-cnc label: usage-model corpus reconciliation explicitly maps this graph to vinyl-plotter, not pen-plotter."
+  ],
+  "configurations": [
+    {
+      "id": "selected-service-context",
+      "requirement": "Hypothetical matching Mutoh XP-620C/XP-940C/XP-1250C service interface, Maintenance Manual AP-74620 (1994), ROM version unspecified. Already in the stated diagnostic page; mode-entry power cycle and inferred MENU page transitions are excluded. A compatible paper sheet is independently loaded as prescribed for existing media-path inspection; page 3 activates motors/pens.",
+      "start_state": "dm03",
+      "edge_ids": [
+        "t055",
+        "t056"
+      ],
+      "time_shares_by_state": {
+        "dm03": 0.3333333333333333,
+        "paper-init": 0.3333333333333333,
+        "paper-res": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t055",
+          "from": "dm03",
+          "to": "paper-init",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.106 / printed p.8-20",
+              "quote": "Setting paper causes the plotter to start performing",
+              "note": "figure arrow labelled [F4]"
+            }
+          ],
+          "rationale": "Use only recorded F4 (PAPER) then set paper transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t056",
+          "from": "paper-init",
+          "to": "paper-res",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.106 / printed p.8-20",
+              "quote": "After the paper initialization, the result is displayed in"
+            }
+          ],
+          "rationale": "Use only recorded (automatic after paper initialization) transition; do not infer a success, data registration or unrecorded return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst simplification, not measured dwell time."
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "id": "roland-usable-area",
+  "title": "Inspect usable area or orientation",
+  "interface_id": "cutter-roland-camm1-gx24-lcd-2005",
+  "source_file": "docs/research/panel-research/data/cutter-roland-camm1-gx24-lcd-2005.json",
+  "usage_task_id": "vinyl-plotter.surface",
+  "machine_id": "vinyl-plotter",
+  "phase": "day-to-day",
+  "scope": "Usable-area/orientation inspection attention only; origin setting allocated separately.",
+  "assumption_status": "Illustrative analyst applicability, probability, disjoint attention partition and state weights; not measured behavior or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Usable-area/orientation inspection attention only; origin setting allocated separately. This allocation covers only that isolated attention segment; other models with the same owner use separate segments. Shared navigation encounters remain unresolved and are not deduplicated visits. Configuration alternatives are mutually exclusive route choices, not additional production tasks.",
+  "allocation_rule": "Use occurrences ONLY from the existing vinyl-plotter.surface action in day-to-day for each existing scenario; commissioning episodes for setup, existing 30-day occurrences otherwise. Encounters = owner occurrence × route probability × state entries; repeated entries count separately. Panel budget = parent panel attention × route probability × subtask share; distribute once by aggregate state time shares. Remainder unresolved. No new duration or frequency.",
+  "limits": [
+    "Partial workflow only; no full interface importance score, empirical visits, actual operation or successful physical outcome.",
+    "Installed capabilities and stated conditions are hypothetical selected configurations, not claims about actual machines.",
+    "State weights are normalized analyst assumptions; starting-context navigation is excluded.",
+    "No unrecorded save, return, test execution, completion or error recovery is inferred."
+  ],
+  "configurations": [
+    {
+      "id": "area",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect AREA edit only; no parameter enable or travel result.",
+      "start_state": "unsetup",
+      "edge_ids": [
+        "t012",
+        "t036",
+        "t068",
+        "t070"
+      ],
+      "time_shares_by_state": {
+        "condition": 0.075,
+        "force": 0.075,
+        "area": 0.075,
+        "area_edit": 0.7,
+        "unsetup": 0.075
+      },
+      "rationale": "t012: Down key; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t036: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t068: Up key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t070: Right key; condition: none additional recorded; S1 referenceguide_009.htm (Setting the Cutting Conditions)",
+      "edge_evidence": [
+        {
+          "edge_id": "t012",
+          "from": "unsetup",
+          "to": "condition",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair on vertical level-1 line"
+            }
+          ]
+        },
+        {
+          "edge_id": "t036",
+          "from": "condition",
+          "to": "force",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow from CONDITION to FORCE"
+            }
+          ]
+        },
+        {
+          "edge_id": "t068",
+          "from": "force",
+          "to": "area",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair between the items"
+            }
+          ]
+        },
+        {
+          "edge_id": "t070",
+          "from": "area",
+          "to": "area_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_009.htm (Setting the Cutting Conditions)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rotation",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Inspect ROTATE edit only; no parameter enable.",
+      "start_state": "unsetup",
+      "edge_ids": [
+        "t012",
+        "t036",
+        "t068",
+        "t062",
+        "t064"
+      ],
+      "time_shares_by_state": {
+        "condition": 0.06,
+        "force": 0.06,
+        "area": 0.06,
+        "rotate": 0.06,
+        "rotate_edit": 0.7,
+        "unsetup": 0.06
+      },
+      "rationale": "t012: Down key; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t036: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t068: Up key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t062: Up key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t064: Right key; condition: none additional recorded; S1 referenceguide_009.htm (Setting the Cutting Conditions)",
+      "edge_evidence": [
+        {
+          "edge_id": "t012",
+          "from": "unsetup",
+          "to": "condition",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair on vertical level-1 line"
+            }
+          ]
+        },
+        {
+          "edge_id": "t036",
+          "from": "condition",
+          "to": "force",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow from CONDITION to FORCE"
+            }
+          ]
+        },
+        {
+          "edge_id": "t068",
+          "from": "force",
+          "to": "area",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair between the items"
+            }
+          ]
+        },
+        {
+          "edge_id": "t062",
+          "from": "area",
+          "to": "rotate",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up key pair between the items"
+            }
+          ]
+        },
+        {
+          "edge_id": "t064",
+          "from": "rotate",
+          "to": "rotate_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_009.htm (Setting the Cutting Conditions)",
+              "quote": "Press the"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

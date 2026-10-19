@@ -1,0 +1,73 @@
+{
+  "id": "multi-snapmaker-2-touch-laser-flow-laser-job-preview",
+  "title": "Snapmaker 2.0 touchscreen: laser engraving job flow (manual mode): open laser job source and preview",
+  "interface_id": "multi-snapmaker-2-touch-laser-flow",
+  "source_file": "docs/research/panel-research/data/multi-snapmaker-2-touch-laser-flow.json",
+  "usage_task_id": "laser.select",
+  "machine_id": "laser",
+  "phase": "day-to-day",
+  "scope": "One isolated documented subworkflow within the named laser action; starting context and installed variant assumed explicitly.",
+  "assumption_status": "Analyst-selected route probability and disjoint attention assumptions, not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "One selected laser file-source/preview route; printing files and calibration never apply. Shared encounters unresolved; controller installations are alternatives, and combined owner reservation across this proposal is also constrained <=1.",
+  "allocation_rule": "Parent laser action panel attention * probability * subtask share; remainder unresolved. Use only existing action occurrences times probability for route occurrence; no new cadence/duration.",
+  "limits": [
+    "Isolated partial analytical route only; not a complete screen/interface score or measured visits, timings, frequencies, installation prevalence or route probabilities.",
+    "Occurrences derive only from the matching existing laser machine/phase/task action. Route occurrences = owner occurrences * probability; attention share never creates event counts.",
+    "Budget = existing parent panel attention * route_execution_probability * subtask_panel_budget_share; all remaining attention unresolved.",
+    "Configurations are mutually exclusive context/method/variant alternatives, never summed. Initial state plus each edge endpoint is an encounter; shared encounters remain uncoalesced and unresolved.",
+    "No invented save, return, changed parameter, actual machine command, accepted calibration, completed cut, safe physical state or quality outcome. Source-documented command semantics may be described, but no real hardware is actuated by this research.",
+    "Parameter editors are not live telemetry. Idle/running/raster constraints are explicit; power/speed entry routes belong to process selection, not live-load/process monitoring.",
+    "Physical-only panels have documented light/key states only; no menu, LCD reading or unsupported panel attention is invented. Broad hubs are used only when a specific cited route fits the existing action."
+  ],
+  "configurations": [
+    {
+      "id": "local-preview",
+      "start_state": "home",
+      "edge_ids": [
+        "t01",
+        "t02"
+      ],
+      "time_shares_by_state": {
+        "home": 0.15,
+        "files": 0.15,
+        "preview": 0.7
+      },
+      "requirement": "Hypothetical source configuration only: Snapmaker2.0 LASER MODULE INSTALLED exclusively, wiki undated, screenshots2021.07.10/SnapmakerC1; firmware unidentified. Printing modules never applicable. LASER MODULE; appropriate laser G-code file already local/available.",
+      "rationale": "Start opens files then selected G-code preview; no Ready/start execution. Per-edge source: t01: Tap Start; condition none stated; S1 step text | t02: Tap the G-code file (Local or USB); condition none stated; S1 step text. Shares are analyst attention assumptions:70% final state,30% among other distinct states; repeated entries remain encounters."
+    },
+    {
+      "id": "apps-preview",
+      "start_state": "home",
+      "edge_ids": [
+        "t07",
+        "t08",
+        "t02"
+      ],
+      "time_shares_by_state": {
+        "home": 0.09999999999999999,
+        "applist": 0.09999999999999999,
+        "files": 0.09999999999999999,
+        "preview": 0.7
+      },
+      "requirement": "Hypothetical source configuration only: Snapmaker2.0 LASER MODULE INSTALLED exclusively, wiki undated, screenshots2021.07.10/SnapmakerC1; firmware unidentified. Printing modules never applicable. LASER MODULE throughout; Files route is laser t08, never printing t13.",
+      "rationale": "App-list laser Files then preview; no module switch or print settings. Per-edge source: t07: Swipe left on the touchscreen; condition none stated; S5 Auto Leveling step 2 | t08: Tap Files; condition none stated; S3 Transfer via Wi-Fi step 2 | t02: Tap the G-code file (Local or USB); condition none stated; S1 step text. Shares are analyst attention assumptions:70% final state,30% among other distinct states; repeated entries remain encounters."
+    },
+    {
+      "id": "usb-source",
+      "start_state": "home",
+      "edge_ids": [
+        "t01",
+        "t09"
+      ],
+      "time_shares_by_state": {
+        "home": 0.15,
+        "files": 0.15,
+        "laser-files-usb": 0.7
+      },
+      "requirement": "Hypothetical source configuration only: Snapmaker2.0 LASER MODULE INSTALLED exclusively, wiki undated, screenshots2021.07.10/SnapmakerC1; firmware unidentified. Printing modules never applicable. LASER MODULE and USB flash drive present.",
+      "rationale": "Laser USB file list only; no invented USB-file-to-preview edge. Per-edge source: t01: Tap Start; condition none stated; S1 step text | t09: Tap USB; condition none stated; S3 Transfer via USB step 3. Shares are analyst attention assumptions:70% final state,30% among other distinct states; repeated entries remain encounters."
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "id": "canonical-plotter-mutoh-xp-c-lcd-diagnostics-1994-rom-information",
+  "title": "Separate canonical task ledger: service-escalate — Mutoh XP-C Series intelligent cutting plotter: 4x16 LCD control panel, specialised diagnostics menus (1994 maintenance manual)",
+  "interface_id": "plotter-mutoh-xp-c-lcd-diagnostics-1994",
+  "source_file": "docs/research/panel-research/data/plotter-mutoh-xp-c-lcd-diagnostics-1994.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "service-escalate",
+  "machine_id": "vinyl-plotter",
+  "phase": "debugging",
+  "scope": "Gather PROM version and checksums for an unresolved-fault handoff.",
+  "assumption_status": "Hypothetical canonical-exclusive allocation of unchanged supplemental ledger assumptions; not empirical behavior or additive to composite timelines.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve only this named substep; other models for the same owner reserve distinct named attention (e.g. identity versus log gathering). Shared navigation encounters remain unresolved and cannot be deduplicated into measured visits. Alternative configurations never sum. Canonical/composite demand may overlap semantically and never sums.",
+  "allocation_rule": "Existing supplemental owner/profile frequency × active minutes × panel fraction × probability × subtask share; normalized state weights allocate attention. Encounters use existing owner frequency × probability × state-entry count, never subtask attention share. No new frequency/duration.",
+  "limits": [
+    "Exact supplemental machine/phase/profile eligibility only; no commissioning count substituted.",
+    "No actual installation, measured visits, safe physical state, successful edit/save/run/repair or complete interface importance.",
+    "Explicit starts and per-edge conditions apply; no undocumented return.",
+    "Settings/editors are not live telemetry; unallocated owner attention remains unresolved."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "service-escalate",
+    "machine_id": "vinyl-plotter",
+    "phase": "debugging",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "conditional fault event",
+    "owner_rationale": "Escalate unresolved fault with version and logs: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency/duration."
+  },
+  "configurations": [
+    {
+      "id": "option-1",
+      "requirement": "Maintenance Manual part number AP-74620. Already in diagnostic page 01; fault and need for identity/checksum collection independently established. No memory writes, reset or external escalation modeled. Explicit start arrival is outside the allocated route; hypothetical matching installation, not actual capability prevalence.",
+      "start_state": "dm01",
+      "edge_ids": [
+        "t011",
+        "t012"
+      ],
+      "time_shares_by_state": {
+        "dm01": 0.3333333333333333,
+        "mem-menu": 0.3333333333333333,
+        "mem-info": 0.3333333333333333
+      },
+      "rationale": {
+        "purpose": "Gather PROM version and checksums for an unresolved-fault handoff.",
+        "source_edges": [
+          {
+            "id": "t011",
+            "from": "dm01",
+            "to": "mem-menu",
+            "action": "F1 (MEMORY)",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.91 / printed p.8-5",
+                "quote": "Select MEMORY from the Diagnostic Main Menu:"
+              }
+            ]
+          },
+          {
+            "id": "t012",
+            "from": "mem-menu",
+            "to": "mem-info",
+            "action": "F1 (INFO)",
+            "input": "button",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.91 / printed p.8-5",
+                "quote": "The PROM version is displayed on the left side of the",
+                "note": "figure arrow labelled [F1]"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "mem-info",
+          "title": "Memory information (PROM / KROM / EEPROM checksums and ROM version)",
+          "depth": 2,
+          "kind": "status",
+          "labels": [
+            "PROM KROM EEPROM",
+            "0000 0000 00 00",
+            "0000 0000 V0000",
+            "V0.00 V0000"
+          ],
+          "features": [],
+          "conditions": "",
+          "image": {
+            "src": "assets/plotter-mutoh-xp-c-lcd-diagnostics-1994/mem-info.png",
+            "type": "screenshot",
+            "alt": "Manual figure of the LCD: Memory information (PROM / KROM / EEPROM checksums and ROM version)",
+            "source": "S1",
+            "locator": "PDF p.91 / printed p.8-5",
+            "note": "Crop of the LCD figure from the scanned manual page (crop px box [137, 1360, 570, 1584] at 200 dpi render of PDF p.91 / printed p.8-5)."
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.91 / printed p.8-5, LCD figure 3 of page",
+              "quote": "The PROM version is displayed on the left side of the"
+            }
+          ]
+        },
+        "limits": "Only recorded transitions allocated; source conditions apply individually. Equal encounter-state attention weights are analyst assumptions, not observations. No omitted return, save, execution or outcome inferred."
+      }
+    }
+  ]
+}

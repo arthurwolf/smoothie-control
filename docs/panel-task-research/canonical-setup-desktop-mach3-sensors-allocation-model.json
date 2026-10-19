@@ -1,0 +1,148 @@
+{
+  "id": "canonical-setup-desktop-mach3-sensors",
+  "title": "Separate optional commissioning ledger: sensors — Mach3 Mill (Artsoft) Windows desktop controller - screen set (Rev 1.84 manual)",
+  "interface_id": "desktop-mach3",
+  "source_file": "docs/research/panel-research/data/desktop-mach3.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "sensors",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Access input/output and limit/home LEDs for initial checks.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "Release 1.84; manual Rev 1.84-B1 (14 April 2006). Matching shipped screen set; Diagnostics tab can be removed by Screen Designer. Installed I/O independently known; no actuation/pass. Selected machine-family context: cnc-mill. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "program_run",
+      "edge_ids": [
+        "t5"
+      ],
+      "time_shares_by_state": {
+        "program_run": 0.5,
+        "diagnostics": 0.5
+      },
+      "rationale": {
+        "purpose": "Access input/output and limit/home LEDs for initial checks.",
+        "source_edges": [
+          {
+            "id": "t5",
+            "from": "program_run",
+            "to": "diagnostics",
+            "action": "Click 'Diagnostics Alt-7' tab (keyboard shortcut as printed on the tab)",
+            "input": "unspecified",
+            "type": "lateral",
+            "conditions": "Screen selection buttons are shared by all screens in the shipped screen set; the Screen Designer can remove them (PDF p.69).",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.141-143 / printed 11-1..11-3 screen-tab bar"
+              },
+              {
+                "source": "S1",
+                "locator": "PDF p.70 / printed 6-2 §6.2.1.3",
+                "quote": "These buttons switch the display from screen to screen. The keyboard shortcuts are given after the names."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "diagnostics",
+          "title": "Mill Diagnostics screen",
+          "depth": 1,
+          "kind": "status",
+          "labels": [
+            "Diagnostics Alt-7",
+            "Zero All!",
+            "X Pos",
+            "Y Pos",
+            "Z Pos",
+            "A Pos",
+            "B Pos",
+            "C Pos",
+            "X Referenced",
+            "Ref X",
+            "Program Extrema",
+            "OutPut",
+            "Inputs",
+            "Queue Depth",
+            "Pulse Frequency",
+            "Dbl Plse",
+            "Time Scale",
+            "Jog Mode Ctrl-J",
+            "Jog ON/OFF Ctrl-Alt-J",
+            "Cycle Jog/Step- Alt J",
+            "Slow Jog Rate",
+            "Screen Rev1.00",
+            "- Diagnostics"
+          ],
+          "features": [
+            "Input and output signal LEDs (EJog, Input 1-4, Limit, Home ...)",
+            "Individual axis Referenced LEDs with Ref buttons",
+            "Pulse frequency, CPU speed, queue depth",
+            "Jog controls panel"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.143 / printed 11-3, 'Mill Diagnostics screen'"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.70 / printed 6-2 §6.2.2.2",
+              "quote": "Individual axes can be referenced on the Diagnostics screen"
+            }
+          ],
+          "image": {
+            "src": "assets/desktop-mach3/diagnostics.png",
+            "type": "screenshot",
+            "alt": "Mach3Mill Diagnostics screen with axis positions, signal LEDs, pulse frequency",
+            "source": "S1",
+            "locator": "PDF p.143 / printed 11-3",
+            "note": "Cropped from the manual's Appendix 1 screenshot pullout; the pullout caption calls it a Mach3 screenshot while the page header reads 'Mach2 screenshot pullout' (as printed)."
+          }
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "sensors",
+    "machine_id": "cnc-mill",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "configuration change or commissioning",
+    "owner_rationale": "Configure and check installed sensors: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

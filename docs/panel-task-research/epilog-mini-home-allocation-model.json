@@ -1,0 +1,51 @@
+{
+  "id": "epilog-mini-home",
+  "title": "Access normal-home restoration",
+  "interface_id": "laser-epilog-mini-helix-2009",
+  "source_file": "docs/research/panel-research/data/laser-epilog-mini-helix-2009.json",
+  "usage_task_id": "laser.home",
+  "machine_id": "laser",
+  "phase": "setup",
+  "scope": "Normal-home restoration prompt access only; travel verification excluded.",
+  "assumption_status": "Analyst route applicability, probability, attention partition and state weights; not observed usage, timings, frequency or actual installed options.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Normal-home restoration prompt access only; travel verification excluded. Attention excludes other subworkflows with this owner; alternatives are mutually exclusive configurations, not extra tasks. Shared navigation encounters remain unresolved; no deduplicated interface visit claim.",
+  "allocation_rule": "Use only existing laser.home occurrences in setup in each laser scenario (commissioning episodes for setup, existing 30-day events otherwise). Encounters = owner occurrences × probability × state entries; repeated state entries count separately. Panel attention budget = parent attention × probability × subtask share; apply aggregate normalized state shares once. Remaining attention unresolved; no new timing/count.",
+  "limits": [
+    "Isolated partial route; no complete interface score, measured visits, successful physical process or full procedure.",
+    "Options and start contexts are explicit hypothetical selections, not assertions of actual installation. No machine is operated.",
+    "In-state adjustments and unrecorded confirmations, inferred returns and completion screens are excluded.",
+    "Source screen reconstructions and ambiguous/opaque parameter meanings remain uncertain; entry access does not establish calibration success."
+  ],
+  "configurations": [
+    {
+      "id": "restore",
+      "requirement": "Assume the exact Epilog Mini/Helix front control panel (2009) documented variant and the stated start display already reached. A temporary home was previously set and normal home restoration is required; stop at prompt, do not claim GO or verified travel.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t019"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.3,
+        "restore_home": 0.7
+      },
+      "rationale": "t019: SET HOME + RESET simultaneously; condition: no additional recorded condition; S1 PDF p.146 (printed p.132)",
+      "edge_evidence": [
+        {
+          "edge_id": "t019",
+          "from": "job_ready",
+          "to": "restore_home",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.146 (printed p.132)",
+              "quote": "press the Set Home key and the Reset key simultaneously."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

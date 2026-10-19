@@ -1,0 +1,163 @@
+{
+  "id": "mutoh-xpc-stocker-inspection",
+  "title": "Mutoh XP-C diagnostics: selected stocker/pen-change inspection controls",
+  "interface_id": "plotter-mutoh-xp-c-lcd-diagnostics-1994",
+  "source_file": "docs/research/panel-research/data/plotter-mutoh-xp-c-lcd-diagnostics-1994.json",
+  "usage_task_id": "vinyl-plotter.service",
+  "machine_id": "vinyl-plotter",
+  "phase": "maintenance",
+  "scope": "Access one documented pen-stock/motion test variant; configurations are alternatives, not additional service visits.",
+  "assumption_status": "Hypothetical analyst allocation conditional on source-compatible service access and relevant owner task; not observed use or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "selected stocker/pen-change inspection controls is allocated a disjoint attention slice from every other named subtask of this phase/owner. Alternative test/configuration variants never sum; shared entry encounters remain unresolved.",
+  "allocation_rule": "Parent panel-attention budget = existing owner action active attention × panel fraction. Allocate only that budget × 0.5 route probability × 0.1 disjoint subtask share (5 percent), leaving the rest unresolved. Route encounter frequency inherits parent occurrences × 0.5 only. Never multiply occurrences by time share, add configuration alternatives, or sum normalized partial indices.",
+  "limits": [
+    "This is a navigation/attention hypothesis, not authorization or evidence of qualified service, hardware operation or successful diagnosis/calibration. Manufacturer service safety prerequisites and actual capability/installation remain unverified.",
+    "All route probabilities and normalized attention shares are illustrative analyst assumptions. Counts and active attention derive only from the chosen existing owner action; no new timing, cadence or frequency is introduced.",
+    "Repeated route entries are encounters; shared diagnostic-menu encounters across models remain unresolved and are not additive measured visits. Complete interface importance and normal-operation screens remain unresolved.",
+    "No power cycling, implicit EXIT return, F4 No destination or inferred graph transition is used. Endpoints do not assert procedure completion.",
+    "Controller is a cutting plotter despite its research graph other-cnc label: usage-model corpus reconciliation explicitly maps this graph to vinyl-plotter, not pen-plotter.",
+    "Do not concatenate the variants: source has no return edges from their targets. Continuous/step control entry is not successful pen transfer."
+  ],
+  "configurations": [
+    {
+      "id": "stocker-controls",
+      "requirement": "Hypothetical matching Mutoh XP-620C/XP-940C/XP-1250C service interface, Maintenance Manual AP-74620 (1994), ROM version unspecified. Already in the stated diagnostic page; mode-entry power cycle and inferred MENU page transitions are excluded. Matching stocker and pens installed; inspect GO/STOP/END controls only.",
+      "start_state": "dm03",
+      "edge_ids": [
+        "t050",
+        "t051"
+      ],
+      "time_shares_by_state": {
+        "dm03": 0.3333333333333333,
+        "stk-menu": 0.3333333333333333,
+        "stk-go": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t050",
+          "from": "dm03",
+          "to": "stk-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.104 / printed p.8-18",
+              "quote": "Select the menu at left.",
+              "note": "figure arrow labelled [F3]"
+            }
+          ],
+          "rationale": "Use only recorded F3 (STOCKER) transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t051",
+          "from": "stk-menu",
+          "to": "stk-go",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.104 / printed p.8-18",
+              "quote": "Press the F1 key to select STOCKER."
+            }
+          ],
+          "rationale": "Use only recorded F1 (STOCKER) transition; do not infer a success, data registration or unrecorded return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst simplification, not measured dwell time."
+    },
+    {
+      "id": "continuous-change",
+      "requirement": "Hypothetical matching Mutoh XP-620C/XP-940C/XP-1250C service interface, Maintenance Manual AP-74620 (1994), ROM version unspecified. Already in the stated diagnostic page; mode-entry power cycle and inferred MENU page transitions are excluded. Matching stocker and pens installed; choose continuous pen-change test context and independently establish safe service prerequisites.",
+      "start_state": "dm03",
+      "edge_ids": [
+        "t050",
+        "t053"
+      ],
+      "time_shares_by_state": {
+        "dm03": 0.3333333333333333,
+        "stk-menu": 0.3333333333333333,
+        "stk-cont": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t050",
+          "from": "dm03",
+          "to": "stk-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.104 / printed p.8-18",
+              "quote": "Select the menu at left.",
+              "note": "figure arrow labelled [F3]"
+            }
+          ],
+          "rationale": "Use only recorded F3 (STOCKER) transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t053",
+          "from": "stk-menu",
+          "to": "stk-cont",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.105 / printed p.8-19",
+              "quote": "Press the F2 key to select CHANGE."
+            }
+          ],
+          "rationale": "Use only recorded F2 (CHANGE) transition; do not infer a success, data registration or unrecorded return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst simplification, not measured dwell time."
+    },
+    {
+      "id": "step-change",
+      "requirement": "Hypothetical matching Mutoh XP-620C/XP-940C/XP-1250C service interface, Maintenance Manual AP-74620 (1994), ROM version unspecified. Already in the stated diagnostic page; mode-entry power cycle and inferred MENU page transitions are excluded. Matching stocker and pens installed; choose stepwise pen-change test context and independently establish safe service prerequisites.",
+      "start_state": "dm03",
+      "edge_ids": [
+        "t050",
+        "t054"
+      ],
+      "time_shares_by_state": {
+        "dm03": 0.3333333333333333,
+        "stk-menu": 0.3333333333333333,
+        "stk-step": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t050",
+          "from": "dm03",
+          "to": "stk-menu",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.104 / printed p.8-18",
+              "quote": "Select the menu at left.",
+              "note": "figure arrow labelled [F3]"
+            }
+          ],
+          "rationale": "Use only recorded F3 (STOCKER) transition; do not infer a success, data registration or unrecorded return."
+        },
+        {
+          "edge_id": "t054",
+          "from": "stk-menu",
+          "to": "stk-step",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.105 / printed p.8-19",
+              "quote": "Press the F3 key to select STEP CHANGE."
+            }
+          ],
+          "rationale": "Use only recorded F3 (STEPCHANGE) transition; do not infer a success, data registration or unrecorded return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst simplification, not measured dwell time."
+    }
+  ]
+}

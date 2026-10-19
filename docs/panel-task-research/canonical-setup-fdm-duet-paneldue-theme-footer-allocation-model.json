@@ -1,0 +1,152 @@
+{
+  "id": "canonical-setup-fdm-duet-paneldue-theme-footer",
+  "title": "Separate optional commissioning ledger: theme-footer — Duet3D PanelDue (PanelDueFirmware 3.7.0), 480x272 and 800x480",
+  "interface_id": "fdm-duet-paneldue",
+  "source_file": "docs/research/panel-research/data/fdm-duet-paneldue.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "theme-footer",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access colour scheme selection.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "PanelDueFirmware 3.7.0 (VERSION_MAIN in src/Version.hpp at master commit a041921f474a, committed 2026-05-27; GitHub release 3.7.0 published 2026-04-15, S20). Source build NumColourSchemes=3; selection would save/restart, but stop before choice. Selected machine-family context: fdm. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "setup",
+      "edge_ids": [
+        "t031"
+      ],
+      "time_shares_by_state": {
+        "setup": 0.5,
+        "colours_popup": 0.5
+      },
+      "rationale": {
+        "purpose": "Access colour scheme selection.",
+        "source_edges": [
+          {
+            "id": "t031",
+            "from": "setup",
+            "to": "colours_popup",
+            "action": "Tap theme button",
+            "input": "touch",
+            "type": "modal",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "UserInterface.cpp line 2901",
+                "quote": "case evSetColours:"
+              },
+              {
+                "source": "S1",
+                "locator": "UserInterface.cpp line 2905",
+                "quote": "mgr.SetPopup(coloursPopup, AutoPlace, popupY);"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "colours_popup",
+          "title": "Theme popup",
+          "depth": 2,
+          "kind": "dialog",
+          "labels": [
+            "Light theme",
+            "Dark theme 1",
+            "Dark theme 2"
+          ],
+          "features": [
+            "Three colour schemes; choosing a different one saves settings and restarts the panel"
+          ],
+          "conditions": "Opened from the theme button. NumColourSchemes is 3 (index 0 light, default).",
+          "image": {
+            "src": "assets/fdm-duet-paneldue/recon-colours.svg",
+            "type": "reconstruction",
+            "alt": "Reconstruction of the PanelDue \"Theme popup\"",
+            "source": "S1",
+            "locator": "see evidence entries",
+            "note": "RECONSTRUCTION over the Setup page in the light scheme. Evidenced: three theme names, colours of the light scheme from ColourSchemes.cpp. The two dark schemes are not rendered."
+          },
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 745",
+              "quote": "static void CreateColoursPopup(const ColourScheme& colours)"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2905",
+              "quote": "mgr.SetPopup(coloursPopup, AutoPlace, popupY);"
+            },
+            {
+              "source": "S2",
+              "locator": "Strings.hpp line 251",
+              "quote": "\"Light theme\","
+            },
+            {
+              "source": "S2",
+              "locator": "Strings.hpp line 252",
+              "quote": "\"Dark theme 1\","
+            },
+            {
+              "source": "S2",
+              "locator": "Strings.hpp line 253",
+              "quote": "\"Dark theme 2\""
+            },
+            {
+              "source": "S8",
+              "locator": "ColourSchemes.cpp line 40",
+              "quote": "// Light colour schema. As this one comes first, it is the default."
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2983",
+              "quote": "SaveSettings();"
+            }
+          ]
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "theme-footer",
+    "machine_id": "fdm",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "configuration change or commissioning",
+    "owner_rationale": "Choose displayed status fields and appearance: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

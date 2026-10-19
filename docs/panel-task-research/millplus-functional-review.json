@@ -1,0 +1,160 @@
+{
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "scope": "All four unique uncertain states assigned for MillPlus V33x V331/00 (1998). Source-semantic review only; no runtime or controller behavior acceptance.",
+  "primary_source": {
+    "id": "S1",
+    "title": "MillPlus V33x Steuerungshandbuch, German operating manual, 2nd edition V331/00 981101",
+    "project_path": "docs/research/panel-research/sources/cnc-heidenhain-millplus-v33x-1998/millplus_de.pdf",
+    "sha256": "dede52a1c45d8855c065d690085e630ce7e33e520aba567ec31fbb3b294c8d2e",
+    "edition_note": "Title page gives November 1998; second edition V331/00 981101; first edition V330/00 971127; copyright 1998 HEIDENHAIN NUMERIC B.V. Printed pages 5-26 in cited sections correspond to PDF pages 15-36 (printed page = PDF page - 10). Scan has no text layer; the adjacent retained OCR text was used for searchable wording, with the scanned figures visually inspected."
+  },
+  "proposals": [
+    {
+      "screen_id": "fst-entry",
+      "current": {
+        "category_id": "materials",
+        "type_id": "tool-management"
+      },
+      "verdict": "correct",
+      "proposed": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "reason": "The dialog's documented primary task is entering manual-operation parameters: tool number T, spindle speed S, feed F, F3, and M function. It is not principally a tool table or tool-change management surface, despite showing a tool list.",
+      "actual_labels_and_controls": [
+        "F S T: Eingabe F, S, T",
+        "T",
+        "S",
+        "F",
+        "F3",
+        "M",
+        "Seite <<",
+        "Seite >>",
+        "Schritt/Kontin.",
+        "Eingabe fertig"
+      ],
+      "documented_function_and_context": "Manual operation, §6.2: enter tool number, spindle speed, feed, and M function; the text gives examples of activating the entry, e.g. tool change, and switching the spindle on with M3 or M4. The graph transition is from proc-manual by F S T > F S T Eingabe. Classifying as process-settings is an evidence-based taxonomy mapping of those operating parameters, not evidence that the screen itself executes motion.",
+      "source_locator": "S1 PDF p.36 / printed p.26 / §6.2; surrounding §6 manual-operation section. OCR text: millplus_de.txt lines 1675-1702.",
+      "image": {
+        "project_path": "docs/research/panel-research/assets/cnc-heidenhain-millplus-v33x-1998/fst-entry.png",
+        "sha256": "497a3e11a025fffa1fd7c973d6cce1b2cea165980440d4995afea521d90ef11c",
+        "locator": "S1 PDF p.36 / printed p.26; crop box [184, 214, 955, 1036] px.",
+        "image_title_note": "The crop visibly contains both the preceding F S T menu at top and the F/S/T parameter dialog below. The graph title names the target dialog; the image is a combined menu-plus-target crop rather than a target-only image."
+      },
+      "limits": "No assertion about values being persisted, machine-specific parameter semantics beyond the manual text, or actuation/safety behavior."
+    },
+    {
+      "screen_id": "rcu",
+      "current": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "verdict": "uncertain",
+      "proposed": null,
+      "reason": "This record is a hardware drawing of a handheld command station, not a machine-settings screen. The drawing has a small softkey display, but the image does not show a distinct UI state. Do not force the hardware into the screen taxonomy; retain as a physical-reference or split from the actual RCU screen states such as rcu-menu.",
+      "actual_labels_and_controls": [
+        "Sicherheitstasten (both sides)",
+        "NOT-AUS",
+        "Softkey-Anzeige",
+        "F1-F4 Funktionstasten",
+        "MENÜ",
+        "Schrittmaß Achsen",
+        "Eilgang",
+        "Spindeldrehzahl override",
+        "Vorschub-/Spindel-STOP",
+        "Vorschub-STOP",
+        "START",
+        "manuelle Achsenrichtungen",
+        "Cursor-Tasten",
+        "Vorschub-Override-Drehschalter"
+      ],
+      "documented_function_and_context": "§3.5 describes the handheld station and its physical controls. It documents safety keys required for operation with the cabin door open, manual axis movement, step-size movement, feed/spindle overrides, stop/start, and emergency stop. §3.5.1 says pressing both safety keys causes content to appear on the RCU display; the following PDF page has the separate RCU screen image/state.",
+      "source_locator": "S1 PDF p.19 / printed p.9 / §3.5; adjacent state transition evidence at PDF p.20 / printed p.10 / §3.5.1.",
+      "image": {
+        "project_path": "docs/research/panel-research/assets/cnc-heidenhain-millplus-v33x-1998/rcu.png",
+        "sha256": "c017f3b073aecabd6923940759f38d9710be78a89b9767d464e780e4ba66ed75",
+        "locator": "S1 PDF p.19 / printed p.9; crop box [135, 189, 844, 1023] px.",
+        "image_title_note": "The graph title correctly names hardware; the current machine-settings taxonomy conflicts with the pictured handheld unit. The display in this image is a hardware component, while the distinct RCU menu figure appears on PDF p.20."
+      },
+      "limits": "Manual supports control capabilities but does not establish a unique primary screen function for this physical assembly. Machine-builder configuration and operating behavior are conditional; no modern Heidenhain assumptions applied."
+    },
+    {
+      "screen_id": "control-panel",
+      "current": {
+        "category_id": "configuration",
+        "type_id": "display"
+      },
+      "verdict": "uncertain",
+      "proposed": null,
+      "reason": "The figure is a physical controller-panel reference with a blank CRT, machine-function softkeys, softkeys, information key, and contrast/brightness knobs; it is not a display-preferences UI. Preserve it as a hardware-reference entity or remove it from functional screen taxonomy rather than assigning a screen type.",
+      "actual_labels_and_controls": [
+        "Bildschirm",
+        "Maschinenfunktions-Softkeys",
+        "Softkeys",
+        "Informationstaste",
+        "Bildschirm-Kontrastregler",
+        "Bildschirm-Helligkeitsregler"
+      ],
+      "documented_function_and_context": "§3.1 labels the control display/panel elements. Contrast and brightness are physical adjustment knobs shown on the housing, not a preference page. The manual does not document a navigation action to this hardware view.",
+      "source_locator": "S1 PDF p.15 / printed p.5 / §3.1.",
+      "image": {
+        "project_path": "docs/research/panel-research/assets/cnc-heidenhain-millplus-v33x-1998/control-panel.png",
+        "sha256": "a83118e6cde89d74a85d6eb90822892881940f87de0ba31010ace99a5d8b1db5",
+        "locator": "S1 PDF p.15 / printed p.5; crop box [236, 902, 969, 1346] px.",
+        "image_title_note": "The graph title and image both refer to hardware; current display-preferences type is the title/image-to-taxonomy mismatch. Its graph edge from screen-layout is explicitly inferred, not a documented user screen transition."
+      },
+      "limits": "The figure identifies the knobs but gives no procedure, range, or runtime behavior for adjusting them."
+    },
+    {
+      "screen_id": "pc-keyboard",
+      "current": {
+        "category_id": "interaction",
+        "type_id": "entry"
+      },
+      "verdict": "uncertain",
+      "proposed": null,
+      "reason": "The image is a physical standard PC keyboard, so the reusable on-screen-entry type does not describe the pictured entity. Keep it as an input-device reference unless the graph separates and documents an actual editor/entry screen; do not infer an onscreen keyboard.",
+      "actual_labels_and_controls": [
+        "Manual",
+        "Auto",
+        "Program",
+        "Control",
+        "Store",
+        "Menu",
+        "Edit",
+        "Clear",
+        "PC keyboard keys; F11/F12/Num Lock/Print Screen/Scroll Lock/Pause Break have no function"
+      ],
+      "documented_function_and_context": "§3.3 depicts the physical keyboard. §3.3.1 distinguishes the screen editor (free entry by PC keyboard) from the address selector (addresses preset and selected with cursor keys). The input-mode choice is conditional on an input/editor state; it does not make the keyboard drawing itself a screen.",
+      "source_locator": "S1 PDF p.16 / printed p.6 / §§3.3-3.3.1; adjacent description continues on PDF p.17 / printed p.7.",
+      "image": {
+        "project_path": "docs/research/panel-research/assets/cnc-heidenhain-millplus-v33x-1998/pc-keyboard.png",
+        "sha256": "7cf61f357f512bc15c168c07c2a22dd3e650bed23afd2b90c91725ed8f4469f6",
+        "locator": "S1 PDF p.16 / printed p.6; crop box [184, 1077, 943, 1459] px.",
+        "image_title_note": "The figure is unambiguously a keyboard diagram. Existing graph labels F1-F4/Menu/Edit correspond to keys printed on the physical keyboard; the current entry taxonomy would imply an on-screen input surface not depicted here. The edge from machine-panel to pc-keyboard is labeled as an inferred lateral alternative-input-device relation, not a screen navigation."
+      },
+      "limits": "The source documents keyboard input modes, not every editor state or the exact conditions under which the address selector is active."
+    }
+  ],
+  "taxonomy_definitions_consulted": {
+    "process/process-settings": "Adjust process-specific feed/speed/power/focus/exposure/auxiliaries.",
+    "materials/tool-management": "Register/change tools and maintain tool offsets, wear, and magazines.",
+    "interaction/entry": "A reusable keyboard, keypad, or constrained input surface.",
+    "configuration/display": "Adjust display, locale, audio, touch, and idle-display preferences.",
+    "configuration/machine-settings": "Configure controller/machine parameters, axes, options, and persistent operating defaults."
+  },
+  "overall_uncertainties": [
+    "Only fst-entry supports a positive functional screen classification among these four; its image crop also includes the prior menu.",
+    "For rcu, control-panel, and pc-keyboard, the primary source resolves the physical entity and its controls, but the taxonomy is for functional screen states. Proposed null type means preserve the entity-kind question, not that the manual evidence is missing.",
+    "S1 is a scanned German manual. Exact statements above are linked to its PDF/printed page and section; retained OCR text is a search aid, not a separate independent authority."
+  ],
+  "integration_status": {
+    "status": "qualified",
+    "date": "2026-10-19",
+    "verification": "14 stages; 140 Python tests; 22 Bun tests; 209 assertions",
+    "corpus_records": 2102,
+    "functional_uncertainties": 97,
+    "preservation": "Nine hypothetical numerical section hashes and eight authored input hashes exact; only six F/S/T-entry type proxies corrected. Physical references remain excluded from demand.",
+    "visual_runtime_acceptance": "unverified"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "fdm-duet-paneldue-first-layer",
+  "title": "PanelDue: inspect live Z babystep offset for first-layer monitoring.",
+  "interface_id": "fdm-duet-paneldue",
+  "source_file": "docs/research/panel-research/data/fdm-duet-paneldue.json",
+  "usage_task_id": "fdm.monitor",
+  "owner_action_label": "Inspect first layer/progress",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "PanelDue: inspect live Z babystep offset for first-layer monitoring.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or actual firmware/option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "PanelDue: inspect live Z babystep offset for first-layer monitoring. Disjoint attention slice of exact phase/owner; alternatives never sum. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.1 disjoint subshare; remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; normalized state shares distribute attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions; no new timings, frequencies, empirical visits or full interface scores.",
+    "Each entry is an encounter; shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only partial access/transition, not hardware activity, safe operation, qualified service, successful repair/calibration/print or saved configuration.",
+    "Exact source UI generation, firmware and options are hypothetical gates, never asserted actual installation.",
+    "Temperature targets/fan or speed controls are process settings, not live telemetry. General tests/tuning are not assigned to mesh/first-layer calibration. Inferred navigation/returns/outcomes excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Duet3D PanelDue; PanelDueFirmware 3.7.0 (VERSION_MAIN in src/Version.hpp at master commit a041921f474a, committed 2026-05-27; GitHub release 3.7.0 published 2026-04-15, S20). Already Status during independently active first-layer observation; inspect accumulated offset only, no M290 button tap.",
+      "start_state": "status",
+      "edge_ids": [
+        "t020"
+      ],
+      "time_shares_by_state": {
+        "status": 0.5,
+        "babystep_popup": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t020",
+          "from": "status",
+          "to": "babystep_popup",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2631",
+              "quote": "case evBabyStepPopup:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2632",
+              "quote": "mgr.SetPopup(babystepPopup, AutoPlace, AutoPlace);"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "id": "fdm-duet-paneldue-preferences",
+  "title": "PanelDue: access one local display/audio preference.",
+  "interface_id": "fdm-duet-paneldue",
+  "source_file": "docs/research/panel-research/data/fdm-duet-paneldue.json",
+  "usage_task_id": "fdm.preferences",
+  "owner_action_label": "Set units, language, access permissions and local preferences",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "PanelDue: access one local display/audio preference.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or actual firmware/option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "PanelDue: access one local display/audio preference. Disjoint attention slice of exact phase/owner; alternatives never sum. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.1 disjoint subshare; remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; normalized state shares distribute attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions; no new timings, frequencies, empirical visits or full interface scores.",
+    "Each entry is an encounter; shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only partial access/transition, not hardware activity, safe operation, qualified service, successful repair/calibration/print or saved configuration.",
+    "Exact source UI generation, firmware and options are hypothetical gates, never asserted actual installation.",
+    "Temperature targets/fan or speed controls are process settings, not live telemetry. General tests/tuning are not assigned to mesh/first-layer calibration. Inferred navigation/returns/outcomes excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Duet3D PanelDue; PanelDueFirmware 3.7.0 (VERSION_MAIN in src/Version.hpp at master commit a041921f474a, committed 2026-05-27; GitHub release 3.7.0 published 2026-04-15, S20). Already Control; Volume popup only, no selected value.",
+      "start_state": "control",
+      "edge_ids": [
+        "t003",
+        "t026"
+      ],
+      "time_shares_by_state": {
+        "control": 0.3333333333333333,
+        "setup": 0.3333333333333333,
+        "volume_popup": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "control",
+          "to": "setup",
+          "conditions": "tab bar is part of baseRoot shown on all four pages; switching clears popups and saves settings when leaving Setup",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1143",
+              "quote": "tabSetup = AddTextButton(rowTabs, 3, 4, strings->setup, evTabSetup, nullptr);"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1639",
+              "quote": "case evTabSetup:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1650",
+              "quote": "static bool ChangePage(ButtonBase *newTab)"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        },
+        {
+          "edge_id": "t026",
+          "from": "setup",
+          "to": "volume_popup",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2876",
+              "quote": "case evSetVolume:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2878",
+              "quote": "mgr.SetPopup(volumePopup, AutoPlace, popupY);"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    },
+    {
+      "id": "configuration-2",
+      "requirement": "Duet3D PanelDue; PanelDueFirmware 3.7.0 (VERSION_MAIN in src/Version.hpp at master commit a041921f474a, committed 2026-05-27; GitHub release 3.7.0 published 2026-04-15, S20). Already Control; screensaver timeout popup only.",
+      "start_state": "control",
+      "edge_ids": [
+        "t003",
+        "t028"
+      ],
+      "time_shares_by_state": {
+        "control": 0.3333333333333333,
+        "setup": 0.3333333333333333,
+        "screensavertimeout_popup": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "control",
+          "to": "setup",
+          "conditions": "tab bar is part of baseRoot shown on all four pages; switching clears popups and saves settings when leaving Setup",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1143",
+              "quote": "tabSetup = AddTextButton(rowTabs, 3, 4, strings->setup, evTabSetup, nullptr);"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1639",
+              "quote": "case evTabSetup:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1650",
+              "quote": "static bool ChangePage(ButtonBase *newTab)"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        },
+        {
+          "edge_id": "t028",
+          "from": "setup",
+          "to": "screensavertimeout_popup",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2886",
+              "quote": "case evSetScreensaverTimeout:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2888",
+              "quote": "mgr.SetPopup(screensaverTimeoutPopup, AutoPlace, popupY);"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    },
+    {
+      "id": "configuration-3",
+      "requirement": "Duet3D PanelDue; PanelDueFirmware 3.7.0 (VERSION_MAIN in src/Version.hpp at master commit a041921f474a, committed 2026-05-27; GitHub release 3.7.0 published 2026-04-15, S20). Already Control; theme popup only, no different-theme restart.",
+      "start_state": "control",
+      "edge_ids": [
+        "t003",
+        "t031"
+      ],
+      "time_shares_by_state": {
+        "control": 0.3333333333333333,
+        "setup": 0.3333333333333333,
+        "colours_popup": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "control",
+          "to": "setup",
+          "conditions": "tab bar is part of baseRoot shown on all four pages; switching clears popups and saves settings when leaving Setup",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1143",
+              "quote": "tabSetup = AddTextButton(rowTabs, 3, 4, strings->setup, evTabSetup, nullptr);"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1639",
+              "quote": "case evTabSetup:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1650",
+              "quote": "static bool ChangePage(ButtonBase *newTab)"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        },
+        {
+          "edge_id": "t031",
+          "from": "setup",
+          "to": "colours_popup",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2901",
+              "quote": "case evSetColours:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2905",
+              "quote": "mgr.SetPopup(coloursPopup, AutoPlace, popupY);"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    },
+    {
+      "id": "configuration-4",
+      "requirement": "Duet3D PanelDue; PanelDueFirmware 3.7.0 (VERSION_MAIN in src/Version.hpp at master commit a041921f474a, committed 2026-05-27; GitHub release 3.7.0 published 2026-04-15, S20). Already Control; language popup only, no changed-language restart.",
+      "start_state": "control",
+      "edge_ids": [
+        "t003",
+        "t032"
+      ],
+      "time_shares_by_state": {
+        "control": 0.3333333333333333,
+        "setup": 0.3333333333333333,
+        "language_popup": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t003",
+          "from": "control",
+          "to": "setup",
+          "conditions": "tab bar is part of baseRoot shown on all four pages; switching clears popups and saves settings when leaving Setup",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1143",
+              "quote": "tabSetup = AddTextButton(rowTabs, 3, 4, strings->setup, evTabSetup, nullptr);"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1639",
+              "quote": "case evTabSetup:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 1650",
+              "quote": "static bool ChangePage(ButtonBase *newTab)"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        },
+        {
+          "edge_id": "t032",
+          "from": "setup",
+          "to": "language_popup",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2973",
+              "quote": "case evSetLanguage:"
+            },
+            {
+              "source": "S1",
+              "locator": "UserInterface.cpp line 2975",
+              "quote": "mgr.SetPopup(languagePopup, AutoPlace, popupY);"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

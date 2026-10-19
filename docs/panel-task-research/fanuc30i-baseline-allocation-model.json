@@ -1,0 +1,54 @@
+{
+  "id": "fanuc30i-baseline",
+  "title": "Fanuc 30i: baseline parameter inspection",
+  "interface_id": "cnc-fanuc-30i-lathe-2004",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-30i-lathe-2004.json",
+  "usage_task_id": "lathe.backup",
+  "owner_action_label": "Record verified baseline configuration and recovery procedure",
+  "machine_id": "lathe",
+  "phase": "setup",
+  "scope": "Inspect existing CNC parameter baseline, without enabling writes/export.",
+  "assumption_status": "Illustrative analyst route hypothesis, not observed usage or actual installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Inspect existing CNC parameter baseline, without enabling writes/export. Disjoint attention slice from all other named slices of this phase/owner; alternative configurations never sum. Shared entry encounters remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 disjoint subtask share only. Remainder unresolved. Encounter occurrences inherit only parent occurrences × 0.5; state shares allocate attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities and attention shares are analyst assumptions; no new timings, frequencies or empirical visits.",
+    "Every entry is an encounter; cross-model shared encounters remain unresolved and partial scores cannot establish complete interface importance.",
+    "Access only: no inferred parameter/offset write, program edit, cycle start, machine motion, safe stopping, repair/calibration success or qualified service.",
+    "Exact source variant/options/mode are hypothetical conditions, not installation claims. Machine-builder controls and physical procedures remain unverified.",
+    "20-TA is not claimed identical to 0-T. 30i relative/monitor/graph figures are M-series illustrations; T-series visual layout remains unknown. Generic/inferred returns excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "B-63944EN/02 (common) and B-63944EN-1/02 (lathe), Jun 2004. Already at absolute position; read-only parameter review, PARAMETER WRITE not changed.",
+      "start_state": "pos-abs",
+      "edge_ids": [
+        "t039"
+      ],
+      "time_shares_by_state": {
+        "pos-abs": 0.5,
+        "sys-param": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t039",
+          "from": "pos-abs",
+          "to": "sys-param",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.1291 / printed p.1257",
+              "quote": "Press chapter selection soft key [PARAM] to display the parameter screen."
+            }
+          ],
+          "rationale": "Only recorded access transition. Inspect relevant labels/values without inferred edits, movement, cycle execution, results or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "id": "canonical-fdm-klipperscreen-touch-storage-housekeeping",
+  "title": "Separate canonical task ledger: storage-housekeeping — fdm-klipperscreen-touch",
+  "interface_id": "fdm-klipperscreen-touch",
+  "source_file": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "storage-housekeeping",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "Access selected-file deletion confirmation after external retention review.",
+  "assumption_status": "Alternative canonical-exclusive task ledger referencing existing supplemental analyst scenarios. Route probability and attention subshare are analyst assumptions; no new cadence/duration, measured visits, operator timings, prevalence or machine acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.15,
+  "subtask_partition_assumption": "Only the stated access/inspection/confirmation portion of this canonical action is reserved. Configurations are mutually exclusive route/context alternatives, never summed. Remaining action attention unresolved; state encounters may overlap other models. Distinct canonical IDs do not establish semantic independence; never sum canonical and composite demand or overlap-compatible canonical tasks as complete work.",
+  "allocation_rule": "Use unchanged supplemental owner/profile frequency × minutes × panel_fraction × route probability × subtask share for attention; normalize by state shares. Encounters use existing owner frequency × route probability × explicit entry count, never the attention subshare. Canonical-exclusive ledger replaces rather than adds to overlapping composite totals.",
+  "limits": [
+    "No complete screen/interface importance score or measured visits; full scores remain null.",
+    "Explicit start-state arrival, unlisted operation/return and successful physical outcomes remain unresolved.",
+    "Selected action branches and installed/source conditions must match each configuration; alternatives do not sum.",
+    "Control editors are not telemetry; sensor/temperature readings support fault inspection only, not a proven diagnosis.",
+    "No external message, host shutdown, machine command, parameter change, deletion, physical calibration or test is executed by this research. Documented route semantics do not prove physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "storage-housekeeping",
+    "machine_id": "fdm",
+    "phase": "maintenance",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "job/shift/configuration stewardship event",
+    "rationale": "Delete obsolete controller files after retention check: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_basis": "Reference all existing supplemental profile values unchanged; not copied or expanded into new timing/frequency assumptions."
+  },
+  "configurations": [
+    {
+      "id": "delete-question",
+      "requirement": "KlipperScreen; master commit f2eb6919c0fc (f2eb6919c0fcbcd4bab91ba59a5708415963d2ac), committed 2026-10-02T10:20:43Z; latest git tag v0.4.7 (the commit is after that tag). An obsolete file, not folder, selected; retention satisfied. No confirmation or actual deletion. Explicit start arrival is externally established. Hypothetical compatible installation only; actual installed options, source version and physical readiness are not established by this model.",
+      "start_state": "gcodes",
+      "edge_ids": [
+        "t110",
+        "t113"
+      ],
+      "time_shares_by_state": {
+        "gcodes": 0.1,
+        "gcodes-confirm": 0.1,
+        "confirm-action": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t110",
+            "from": "gcodes",
+            "to": "gcodes-confirm",
+            "action": "Tap a file row",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S58",
+                "locator": "panels__gcodes.py:342",
+                "quote": "def confirm_print(self, widget, filename):"
+              }
+            ]
+          },
+          {
+            "id": "t113",
+            "from": "gcodes-confirm",
+            "to": "confirm-action",
+            "action": "Tap \"Delete\"",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S58",
+                "locator": "panels__gcodes.py:426",
+                "quote": "self.confirm_delete_file(None, f\"gcodes/{filename}\")"
+              },
+              {
+                "source": "S58",
+                "locator": "panels__gcodes.py:258",
+                "quote": "def confirm_delete_file(self, widget, filepath):"
+              }
+            ]
+          }
+        ],
+        "endpoint_role": {
+          "id": "confirm-action",
+          "title": "<action title>",
+          "kind": "dialog",
+          "features": [
+            "Generic confirmation used by menu items with `confirm:` (menu.py:93-100), the emergency stop (screen_panel.py:46-50), exclude object (exclude.py:67-78) and file deletion (gcodes.py:258-270)"
+          ],
+          "labels": [
+            "<confirmation text from the caller>",
+            "<ok>",
+            "Cancel"
+          ],
+          "conditions": "Wording comes from the caller",
+          "evidence": [
+            {
+              "source": "S83",
+              "locator": "screen.py:1135",
+              "quote": "def _confirm_send_action(self, widget, text, method, params=None):"
+            },
+            {
+              "source": "S83",
+              "locator": "screen.py:1165",
+              "quote": "def _confirm_send_action_response(self, dialog, response_id, method, params):"
+            }
+          ]
+        },
+        "purpose": "Access selected-file deletion confirmation after external retention review.",
+        "attention": "Analyst assumption: 80% to final distinct state, 20% split over prior distinct states; not measured dwell. Every route entry remains an encounter, including repeated states."
+      }
+    }
+  ]
+}

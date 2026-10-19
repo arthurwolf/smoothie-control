@@ -1,0 +1,81 @@
+{
+  "id": "roland-units",
+  "title": "Inspect unit preference",
+  "interface_id": "cutter-roland-camm1-gx24-lcd-2005",
+  "source_file": "docs/research/panel-research/data/cutter-roland-camm1-gx24-lcd-2005.json",
+  "usage_task_id": "vinyl-plotter.preferences",
+  "machine_id": "vinyl-plotter",
+  "phase": "setup",
+  "scope": "Unit-setting inspection only, without confirmation.",
+  "assumption_status": "Illustrative analyst applicability, probability, disjoint attention partition and state weights; not measured behavior or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Unit-setting inspection only, without confirmation. This allocation covers only that isolated attention segment; other models with the same owner use separate segments. Shared navigation encounters remain unresolved and are not deduplicated visits. Configuration alternatives are mutually exclusive route choices, not additional production tasks.",
+  "allocation_rule": "Use occurrences ONLY from the existing vinyl-plotter.preferences action in setup for each existing scenario; commissioning episodes for setup, existing 30-day occurrences otherwise. Encounters = owner occurrence × route probability × state entries; repeated entries count separately. Panel budget = parent panel attention × route probability × subtask share; distribute once by aggregate state time shares. Remainder unresolved. No new duration or frequency.",
+  "limits": [
+    "Partial workflow only; no full interface importance score, empirical visits, actual operation or successful physical outcome.",
+    "Installed capabilities and stated conditions are hypothetical selected configurations, not claims about actual machines.",
+    "State weights are normalized analyst assumptions; starting-context navigation is excluded.",
+    "No unrecorded save, return, test execution, completion or error recovery is inferred."
+  ],
+  "configurations": [
+    {
+      "id": "units",
+      "requirement": "Assume the documented Roland CAMM-1 GX-24 2005 panel/reference-guide variant, with the stated start screen already reached. Idle configuration; stop in UNIT edit before enabling any choice.",
+      "start_state": "others",
+      "edge_ids": [
+        "t131",
+        "t132",
+        "t147"
+      ],
+      "time_shares_by_state": {
+        "others": 0.09999999999999999,
+        "smoothing": 0.09999999999999999,
+        "unit": 0.09999999999999999,
+        "unit_edit": 0.7
+      },
+      "rationale": "t131: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t132: Down key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif); t147: Right key; condition: none additional recorded; S1 referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+      "edge_evidence": [
+        {
+          "edge_id": "t131",
+          "from": "others",
+          "to": "smoothing",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow OTHERS -> SMOOTHING"
+            }
+          ]
+        },
+        {
+          "edge_id": "t132",
+          "from": "smoothing",
+          "to": "unit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Down/Up keys within OTHERS box; \"to [SMOOTHING]\" / \"to [SELF TEST]\""
+            }
+          ]
+        },
+        {
+          "edge_id": "t147",
+          "from": "unit",
+          "to": "unit_edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "referenceguide_030.htm (Menu Flow Chart > Display Menu, image/menumode.gif)",
+              "note": "Right arrow item -> value box"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

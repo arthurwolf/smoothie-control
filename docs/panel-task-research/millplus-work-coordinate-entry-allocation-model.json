@@ -1,0 +1,67 @@
+{
+  "id": "millplus-work-coordinate-entry",
+  "title": "MillPlus: open chosen work-coordinate method",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "usage_task_id": "cnc-mill.surface",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One isolated supported subworkflow inside the named existing milling action; initial context is explicitly assumed.",
+  "assumption_status": "Analyst-selected route probability and attention partitions, not observed behavior, frequencies, timings or hardware acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.35,
+  "subtask_partition_assumption": "One selected work-coordinate method per occurrence; alternatives not independent tasks. Distinct subtask attention only; shared navigation encounters are not coalesced.",
+  "allocation_rule": "Parent action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Derive occurrences only from the existing action; probabilities apply to occurrences, attention fractions do not.",
+  "limits": [
+    "Partial analytical panel access/inspection route only; no complete interface score, measured screen visits, empirical route probability or installation prevalence.",
+    "Only matching existing cnc-mill timeline-action occurrences are used; no new frequency or active duration is introduced.",
+    "Panel budget equals existing owner panel attention times route probability times subtask share; all remainder stays unresolved. Route occurrence uses owner occurrences times route probability only.",
+    "Alternative configurations must not be summed. Initial state plus every edge endpoint is an encounter; shared encounters across separate routes are uncoalesced and unresolved.",
+    "No unrecorded save, return, activation, START, physical motion, cut completion, successful repair or safety/quality acceptance is inferred. Endpoint may differ from start.",
+    "Builder-specific functions and capabilities require explicit hypothetical configuration; source evidence does not establish actual installation."
+  ],
+  "configurations": [
+    {
+      "id": "edge-with-offset-inspection",
+      "start_state": "proc-manual",
+      "edge_ids": [
+        "t27",
+        "t28",
+        "t29"
+      ],
+      "time_shares_by_state": {
+        "proc-manual": 0.15,
+        "edge": 0.7,
+        "npv-display": 0.15
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Manual level open; intended edge-setting operation and competent external probing/stock procedure assumed.",
+      "rationale": "Access edge settings, inspect offset memory via information key and return; no probed edge or saved origin claimed. Edge provenance: t27: Nullpunkte > Kante festlegen; condition: Menu path read from the figure on PDF p.39.; S1 PDF p.39 / printed p.29 / §8.1 | t28: Info key (i) then softkey Nullpunkt Versch.; condition: Figure note: Figure on PDF p.40 shows the info key and the softkey bar Werkzeug / Nullpunkt Versch. / G Funktion.; S1 PDF p.39 / printed p.29 / §8.1 (p.30) | t29: Zurück; condition: Figure note: Softkey Zurück is shown in the figure on PDF p.40.; S1 PDF p.39 / printed p.29 / §8.1 (p.30). Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "actual-value",
+      "start_state": "proc-manual",
+      "edge_ids": [
+        "t30"
+      ],
+      "time_shares_by_state": {
+        "proc-manual": 0.3,
+        "set-actual": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Manual level open; explicit actual-value work-coordinate method selected.",
+      "rationale": "Actual-value field access only; no value commit. Edge provenance: t30: Nullpunkte > Istwert setzen; condition: Menu path read from the figure on PDF p.41.; S1 PDF p.41 / printed p.31 / §8.3. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "pallet-zero",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t102"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "pallet": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Pallet-capable configuration, activated ZE.ZE memory, known pallet and intended G52 work datum assumed. Visited-state conditions: pallet: Only with activated ZE.ZE memory.",
+      "rationale": "Pallet work-zero table access only; no actual installation or saved datum claimed. Edge provenance: t102: Automation > Palettennullpunkt; condition: Menu path read from the figure on PDF p.100.; S1 PDF p.100 / printed p.90 / §16.4. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    }
+  ]
+}

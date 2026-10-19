@@ -1,0 +1,37 @@
+{
+  "id": "ddcsv-router-start-prepared-job",
+  "title": "DDCSV router: start an already prepared job",
+  "interface_id": "cnc-ddcsv1-1-offline-controller-2015",
+  "source_file": "docs/research/panel-research/data/cnc-ddcsv1-1-offline-controller-2015.json",
+  "usage_task_id": "cnc-router.ready",
+  "machine_id": "cnc-router",
+  "phase": "day-to-day",
+  "scope": "One isolated panel subworkflow within the named existing action; entry context is assumed, not reached by an invented route.",
+  "assumption_status": "Analyst route-choice and attention assumptions, not observed installation, behavior, timings, frequencies or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Only panel start-command attention; excludes physical readiness/clearance inspection and later monitoring.",
+  "allocation_rule": "Allocate existing owner action panel attention * route_execution_probability * subtask_panel_budget_share. Derive route frequency from owner action occurrences * probability only, never from attention share. All other attention is unresolved.",
+  "limits": [
+    "Partial analytical route, not a measured visit count or complete interface score; no machine operation is performed by this research.",
+    "Occurrences derive only from the existing matching cnc-router timeline action; no new frequency or duration is introduced.",
+    "No inferred page-cycle, mode-cycle, save, cancel, return, machining completion or physical verification is included.",
+    "Each initial state and each edge endpoint is an encounter. Shared encounters across isolated models remain uncoalesced and unresolved; configurations are alternatives, never summed.",
+    "All numerical probabilities and attention shares are analyst assumptions; unallocated parent attention remains unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "prepared-ready-start",
+      "requirement": "Chosen file loaded; documented status REDAY shown. Readiness, guarding, clearance, workholding and start authorization are assumed externally resolved, not established by this route.",
+      "start_state": "ready-loaded",
+      "edge_ids": [
+        "t005"
+      ],
+      "time_shares_by_state": {
+        "ready-loaded": 0.65,
+        "auto-running": 0.35
+      },
+      "rationale": "The owner explicitly includes start. The recorded edge enters automatic operation; no completed machining outcome follows. t005: Press the 'Start operation' key; recorded condition: Status column must display REDAY; source S1 PDF p.39 / printed p.37 3.3.2 1) Start automatic operation."
+    }
+  ]
+}

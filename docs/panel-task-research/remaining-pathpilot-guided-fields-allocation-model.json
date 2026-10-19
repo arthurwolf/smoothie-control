@@ -1,0 +1,542 @@
+{
+  "id": "remaining-pathpilot-guided-fields",
+  "title": "Partial program-field access: pathpilot-guided-fields",
+  "interface_id": "cnc-tormach-pathpilot-touch",
+  "source_file": "docs/research/panel-research/data/cnc-tormach-pathpilot-touch.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step.",
+  "assumption_status": "Analyst conditional probability and attention assumptions, not observed use. Alternative canonical ledger never added to composite demand.",
+  "route_execution_probability": 0.2,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve previously unallocated operation-specific field access, excluding generic editor/face access portions reserved by existing models. This is an explicit analyst attention partition requiring integration review; encounters may overlap and remain unresolved. Configurations are alternatives, never summed.",
+  "allocation_rule": "Unchanged supplemental frequency × active minutes × panel fraction × probability × disjoint attention share; normalized state weights. Encounters use frequency × probability × explicit state-entry count without attention share. Remaining budget unresolved; canonical and composite ledgers never added.",
+  "limits": [
+    "No new timing or frequency.",
+    "No inferred save, return, machine actuation or physical success.",
+    "All complete screen scores null.",
+    "Conditional starting states are assumed, preceding paths not invented.",
+    "Independent review establishes source-record/image-file support only, not pixel/manual reacceptance, installed capability, operational safety or physical success."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "conversational",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Create guided machining cycle: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule."
+  },
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "KB pages current 2026-10-13; S2 text documents features 'in PathPilot v2.10.0 and later'; image filenames dated 2025-03-03..2025-03-17; S1 update-dialog image shows an older v2.0.4 package list. Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+      "start_state": "conversational",
+      "edge_ids": [
+        "t051"
+      ],
+      "time_shares_by_state": {
+        "conversational": 0.2,
+        "conv-face": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t051",
+            "from": "conversational",
+            "to": "conv-face",
+            "action": "Select the Face sub-tab",
+            "input": "unspecified",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Create a Face on a Part",
+                "quote": "To create a face on a part"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "conv-face",
+          "title": "Conversational: Face",
+          "depth": 2,
+          "kind": "wizard",
+          "labels": [
+            "Face",
+            "TITLE",
+            "WORK OFFSET",
+            "TOOL",
+            "SPINDLE RPM",
+            "FEEDRATE",
+            "Z FEEDRATE",
+            "Z CLEAR",
+            "X START",
+            "X END",
+            "Y START",
+            "Y END",
+            "STEPOVER",
+            "Z START",
+            "DEPTH OF CUT",
+            "Z END"
+          ],
+          "features": [
+            "Program-specific DRO fields beside a facing diagram"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "Create a Face on a Part, step 2",
+              "quote": "Work through the program-specific DRO fields"
+            }
+          ],
+          "image": {
+            "src": "assets/cnc-tormach-pathpilot-touch/kb-015.png",
+            "type": "screenshot",
+            "alt": "Conversational: Face",
+            "source": "S2",
+            "locator": "Create a Face on a Part, step 2 (figure kb-015)",
+            "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+          }
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-2",
+      "requirement": "KB pages current 2026-10-13; S2 text documents features 'in PathPilot v2.10.0 and later'; image filenames dated 2025-03-03..2025-03-17; S1 update-dialog image shows an older v2.0.4 package list. Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+      "start_state": "conversational",
+      "edge_ids": [
+        "t052"
+      ],
+      "time_shares_by_state": {
+        "conversational": 0.2,
+        "conv-profile": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t052",
+            "from": "conversational",
+            "to": "conv-profile",
+            "action": "Select the Profile sub-tab",
+            "input": "unspecified",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Create a Profile on a Part",
+                "quote": "To create a profile on a part"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "conv-profile",
+          "title": "Conversational: Profile",
+          "depth": 2,
+          "kind": "wizard",
+          "labels": [
+            "Profile",
+            "X PROFILE START",
+            "RADIUS",
+            "STEPOVER",
+            "Z DOC",
+            "Z START",
+            "Z CLEAR",
+            "Y PROFILE END",
+            "Y START",
+            "Y END",
+            "Z END"
+          ],
+          "features": [],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "Create a Profile on a Part, step 2",
+              "quote": "Work through the program-specific DRO fields"
+            }
+          ],
+          "image": {
+            "src": "assets/cnc-tormach-pathpilot-touch/kb-017.png",
+            "type": "screenshot",
+            "alt": "Conversational: Profile",
+            "source": "S2",
+            "locator": "Create a Profile on a Part, step 2 (figure kb-017)",
+            "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+          }
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-3",
+      "requirement": "KB pages current 2026-10-13; S2 text documents features 'in PathPilot v2.10.0 and later'; image filenames dated 2025-03-03..2025-03-17; S1 update-dialog image shows an older v2.0.4 package list. Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+      "start_state": "conversational",
+      "edge_ids": [
+        "t053"
+      ],
+      "time_shares_by_state": {
+        "conversational": 0.2,
+        "conv-pocket": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t053",
+            "from": "conversational",
+            "to": "conv-pocket",
+            "action": "Select the Pocket sub-tab",
+            "input": "unspecified",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Create a Pocket on a Part",
+                "quote": "To create a circular pocket on a part"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "conv-pocket",
+          "title": "Conversational: Pocket (circular / rectangular)",
+          "depth": 2,
+          "kind": "wizard",
+          "labels": [
+            "Pocket",
+            "RECT",
+            "CIRC",
+            "RADIUS",
+            "POCKET DIA",
+            "STEPOVER",
+            "Z DOC",
+            "Z START",
+            "Z CLEAR",
+            "Z END"
+          ],
+          "features": [
+            "RECT / CIRC selector switches the diagram"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "Create a Pocket on a Part, step 2",
+              "quote": "To create a circular pocket on a part"
+            }
+          ],
+          "image": {
+            "src": "assets/cnc-tormach-pathpilot-touch/kb-019.png",
+            "type": "screenshot",
+            "alt": "Conversational: Pocket (circular / rectangular)",
+            "source": "S2",
+            "locator": "Create a Pocket on a Part, step 2 (figure kb-019)",
+            "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+          }
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-4",
+      "requirement": "KB pages current 2026-10-13; S2 text documents features 'in PathPilot v2.10.0 and later'; image filenames dated 2025-03-03..2025-03-17; S1 update-dialog image shows an older v2.0.4 package list. Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+      "start_state": "conversational",
+      "edge_ids": [
+        "t054"
+      ],
+      "time_shares_by_state": {
+        "conversational": 0.2,
+        "conv-drill-tap": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t054",
+            "from": "conversational",
+            "to": "conv-drill-tap",
+            "action": "Select the Drill / Tap sub-tab",
+            "input": "unspecified",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Create Hole Locations on a Part",
+                "quote": "Drill/Tap"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "conv-drill-tap",
+          "title": "Conversational: Drill / Tap",
+          "depth": 2,
+          "kind": "wizard",
+          "labels": [
+            "Drill / Tap",
+            "Pattern",
+            "Circular",
+            "NUMBER OF HOLES",
+            "START ANGLE",
+            "DIAMETER",
+            "CENTER X",
+            "CENTER Y",
+            "SPOT TOOL #",
+            "PECK",
+            "Z START",
+            "Z END",
+            "Z CLEAR",
+            "DRILL",
+            "TAP"
+          ],
+          "features": [
+            "Pattern (bolt circle) and table sub-tabs"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "Create Hole Locations on a Part (Drill/Tap)",
+              "quote": "To make a specific hole pattern"
+            }
+          ],
+          "image": {
+            "src": "assets/cnc-tormach-pathpilot-touch/kb-022.png",
+            "type": "screenshot",
+            "alt": "Conversational: Drill / Tap",
+            "source": "S2",
+            "locator": "Create Hole Locations on a Part (Drill/Tap) (figure kb-022)",
+            "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+          }
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-5",
+      "requirement": "KB pages current 2026-10-13; S2 text documents features 'in PathPilot v2.10.0 and later'; image filenames dated 2025-03-03..2025-03-17; S1 update-dialog image shows an older v2.0.4 package list. Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+      "start_state": "conversational",
+      "edge_ids": [
+        "t055"
+      ],
+      "time_shares_by_state": {
+        "conversational": 0.2,
+        "conv-thread-mill": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t055",
+            "from": "conversational",
+            "to": "conv-thread-mill",
+            "action": "Select the Thread Mill sub-tab",
+            "input": "unspecified",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Create Threads on a Part",
+                "quote": "To create threads on a part"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "conv-thread-mill",
+          "title": "Conversational: Thread Mill",
+          "depth": 2,
+          "kind": "wizard",
+          "labels": [
+            "Thread Mill",
+            "EXTERNAL",
+            "INTERNAL",
+            "DEPTH OF CUT",
+            "PASSES",
+            "THREADS/MM",
+            "PITCH (MM)",
+            "MAJOR DIA.",
+            "MINOR DIA.",
+            "LEFT",
+            "RIGHT",
+            "Z START",
+            "Z END",
+            "Z CLEAR"
+          ],
+          "features": [],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "Create Threads on a Part, step 2",
+              "quote": "Work through the program-specific DRO fields"
+            }
+          ],
+          "image": {
+            "src": "assets/cnc-tormach-pathpilot-touch/kb-025.png",
+            "type": "screenshot",
+            "alt": "Conversational: Thread Mill",
+            "source": "S2",
+            "locator": "Create Threads on a Part, step 2 (figure kb-025)",
+            "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+          }
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-6",
+      "requirement": "KB pages current 2026-10-13; S2 text documents features 'in PathPilot v2.10.0 and later'; image filenames dated 2025-03-03..2025-03-17; S1 update-dialog image shows an older v2.0.4 package list. Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+      "start_state": "conversational",
+      "edge_ids": [
+        "t056"
+      ],
+      "time_shares_by_state": {
+        "conversational": 0.2,
+        "conv-engrave": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t056",
+            "from": "conversational",
+            "to": "conv-engrave",
+            "action": "Select the Engrave sub-tab",
+            "input": "unspecified",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Create Text to Engrave on a Part",
+                "quote": "To create an engraving sequence on a part"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "conv-engrave",
+          "title": "Conversational: Engrave",
+          "depth": 2,
+          "kind": "wizard",
+          "labels": [
+            "Engrave",
+            "TEXT",
+            "FONT",
+            "HEIGHT",
+            "X BASE",
+            "Y BASE",
+            "Z START",
+            "Z DEPTH OF CUT",
+            "Z CLEAR",
+            "LEFT",
+            "CENTER",
+            "RIGHT"
+          ],
+          "features": [
+            "Font list with preview strings"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "Create Text to Engrave on a Part, step 2",
+              "quote": "Work through the program-specific DRO fields"
+            }
+          ],
+          "image": {
+            "src": "assets/cnc-tormach-pathpilot-touch/kb-027.png",
+            "type": "screenshot",
+            "alt": "Conversational: Engrave",
+            "source": "S2",
+            "locator": "Create Text to Engrave on a Part, step 2 (figure kb-027)",
+            "note": "Annotated KB figure (red boxes are Tormach annotations); background areas are intentionally blurred in the source"
+          }
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    },
+    {
+      "id": "alternative-7",
+      "requirement": "KB pages current 2026-10-13; S2 text documents features 'in PathPilot v2.10.0 and later'; image filenames dated 2025-03-03..2025-03-17; S1 update-dialog image shows an older v2.0.4 package list. Explicit start already at Conversational tab. Choose one guided milling operation; DXF beta marker uncertainty remains. No Post or execution step. Hypothetical matching installation only; no installed-option prevalence asserted. ",
+      "start_state": "conversational",
+      "edge_ids": [
+        "t057"
+      ],
+      "time_shares_by_state": {
+        "conversational": 0.2,
+        "conv-dxf": 0.8
+      },
+      "rationale": {
+        "source_edges": [
+          {
+            "id": "t057",
+            "from": "conversational",
+            "to": "conv-dxf",
+            "action": "Select the DXF sub-tab",
+            "input": "unspecified",
+            "type": "lateral",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Import a DXF File",
+                "quote": "Import a DXF File"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "conv-dxf",
+          "title": "Conversational: DXF import",
+          "depth": 2,
+          "kind": "wizard",
+          "labels": [
+            "DXF",
+            "FILE",
+            "Z START",
+            "Z END",
+            "Z CLEAR",
+            "X OFFSET",
+            "Y OFFSET",
+            "SCALE",
+            "ROTATE",
+            "PATH: ON, INSIDE/RIGHT, OUTSIDE/LEFT"
+          ],
+          "features": [
+            "Layer and shape tree; tool path preview"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "Import a DXF File",
+              "quote": "Import a DXF File"
+            }
+          ],
+          "image": {
+            "src": "assets/cnc-tormach-pathpilot-touch/kb-028.png",
+            "type": "screenshot",
+            "alt": "Conversational: DXF import",
+            "source": "S2",
+            "locator": "Import a DXF File (figure kb-028)",
+            "note": "Annotated KB figure; DXF sub-tab label may carry a Beta marker (not fully legible)"
+          }
+        },
+        "limits": "Access only; all recorded edge conditions retained. No inferred commit, return, motion or successful outcome."
+      }
+    }
+  ]
+}

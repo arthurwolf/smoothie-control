@@ -1,0 +1,54 @@
+{
+  "id": "fdm-bambu-a1-touch-service-bed-option",
+  "title": "Bambu A1: inspect bed-leveling option on a known verification job.",
+  "interface_id": "fdm-bambu-a1-touch",
+  "source_file": "docs/research/panel-research/data/fdm-bambu-a1-touch.json",
+  "usage_task_id": "fdm.calibrate",
+  "owner_action_label": "Run mesh/first-layer verification",
+  "machine_id": "fdm",
+  "phase": "maintenance",
+  "scope": "Bambu A1: inspect bed-leveling option on a known verification job.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or actual firmware/option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Bambu A1: inspect bed-leveling option on a known verification job. Disjoint attention slice of exact phase/owner; alternatives never sum. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.1 disjoint subshare; remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; normalized state shares distribute attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions; no new timings, frequencies, empirical visits or full interface scores.",
+    "Each entry is an encounter; shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only partial access/transition, not hardware activity, safe operation, qualified service, successful repair/calibration/print or saved configuration.",
+    "Exact source UI generation, firmware and options are hypothetical gates, never asserted actual installation.",
+    "Temperature targets/fan or speed controls are process settings, not live telemetry. General tests/tuning are not assigned to mesh/first-layer calibration. Inferred navigation/returns/outcomes excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "touchscreen (small, no sidebar); 01.07.00.00 or later (lower bound only; exact build of the S1 screenshots not established: the S1 Firmware figure shows a placeholder \"OTA:00.00.00.00 Latest\"). Already S1 A1 Print Files; known mesh/first-layer verification job independently selected. Bed leveling checkbox access only; no flow/vibration test allocated, no Print activation.",
+      "start_state": "home.print-files",
+      "edge_ids": [
+        "t002"
+      ],
+      "time_shares_by_state": {
+        "home.print-files": 0.5,
+        "home.print-files.print": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t002",
+          "from": "home.print-files",
+          "to": "home.print-files.print",
+          "conditions": "DOCUMENTED (S1 §Print Files; S5 Step 4 \"Tap on Print Files / Select the file you have previously saved / Click Start Printing\"): file selection opens the print page.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Homepage",
+              "quote": "Print"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

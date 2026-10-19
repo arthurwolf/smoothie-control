@@ -1,0 +1,86 @@
+{
+  "id": "lathe-siemens-shopturn-840dsl-828d-2012-first-part-context",
+  "title": "ShopTurn: inspect existing machining schedule for tool-order preparation.",
+  "interface_id": "lathe-siemens-shopturn-840dsl-828d-2012",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-shopturn-840dsl-828d-2012.json",
+  "usage_task_id": "lathe.process",
+  "owner_action_label": "Verify tool order, RPM limit and prove first part",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "ShopTurn: inspect existing machining schedule for tool-order preparation.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "ShopTurn: inspect existing machining schedule for tool-order preparation. Disjoint attention slice of this exact phase/owner; alternatives never add. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 attention subshare; remainder unresolved. Encounter occurrences inherit only parent occurrences × 0.5. State shares distribute attention, not frequencies. Alternatives never sum.",
+  "limits": [
+    "Numbers are analyst assumptions; no new timing, cadence, measured visits or complete interface scores.",
+    "Each entry is an encounter. Shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only access does not establish edits/saves, machine movement, safe-stop, qualified service, repair/calibration/test success or transfer completion.",
+    "Exact source/controller/options/mode are hypothetical gates; actual installed capability and machine-builder physical procedures remain unverified.",
+    "Programming remains excluded except inspecting existing program/job data legitimately owned by the chosen task. Threshold/settings pages are never presented as live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "SINUMERIK 840D sl / 828D operator panel with 8 horizontal + 8 vertical softkeys; Operating Manual Turning, 02/2012 edition (cover 'P 01/2012'), order no. 6FC5398-8CP40-3BA0. Already start-up screen; existing ShopTurn program; read existing sequence only, no edits/proving outcome.",
+      "start_state": "startup-refpoint",
+      "edge_ids": [
+        "t01",
+        "t04",
+        "t06"
+      ],
+      "time_shares_by_state": {
+        "startup-refpoint": 0.25,
+        "menu-select": 0.25,
+        "program-manager": 0.25,
+        "shopturn-schedule": 0.25
+      },
+      "rationale": [
+        {
+          "edge_id": "t01",
+          "from": "startup-refpoint",
+          "to": "menu-select",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.48 §1.4.6",
+              "quote": "Press the <MENU SELECT> key and select the desired operating area using the horizontal softkey bar."
+            }
+          ],
+          "rationale": "Recorded transition and source conditions only. No implicit write, motion, procedure success or return; endpoint is access unless explicitly specified."
+        },
+        {
+          "edge_id": "t04",
+          "from": "menu-select",
+          "to": "program-manager",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.696 §17.1",
+              "quote": "Select the \"Program manager\" operating area."
+            }
+          ],
+          "rationale": "Recorded transition and source conditions only. No implicit write, motion, procedure success or return; endpoint is access unless explicitly specified."
+        },
+        {
+          "edge_id": "t06",
+          "from": "program-manager",
+          "to": "shopturn-schedule",
+          "conditions": "program of ShopTurn type",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.699 §17.2",
+              "quote": "The selected program is opened in the \"Editor\" operating area."
+            }
+          ],
+          "rationale": "Recorded transition and source conditions only. No implicit write, motion, procedure success or return; endpoint is access unless explicitly specified."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an explicit analyst assumption, not measured dwell."
+    }
+  ]
+}

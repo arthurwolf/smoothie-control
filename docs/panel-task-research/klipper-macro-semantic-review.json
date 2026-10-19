@@ -1,0 +1,83 @@
+{
+  "verdict": "correct",
+  "current_classification": {
+    "category_id": "programs",
+    "type_id": "program-editing"
+  },
+  "existing_taxonomy_definition": {
+    "id": "command-entry",
+    "title": "Manual commands and MDI",
+    "definition": "Enter/execute manual NC commands or terminal commands."
+  },
+  "correction": {
+    "interface_id": "fdm-klipperscreen-touch",
+    "screen_id": "macros",
+    "category_id": "programs",
+    "type_id": "command-entry",
+    "reason": "Pinned source builds a run button per existing macro and optionally accepts invocation parameters, then sends the macro name plus parameters through printer.gcode.script. This panel executes manual macro commands; it does not author/edit the stored macro body or select a saved print-job file.",
+    "previous_type_id": "program-editing",
+    "basis": "Pinned primary source S57 panels__gcode_macros.py:81\u201382,158\u2013170, commit f2eb6919c0fcbcd4bab91ba59a5708415963d2ac; parent and independent review corroborated command invocation, not macro-body editing.",
+    "evidence": [
+      {
+        "source": "S57",
+        "locator": "panels__gcode_macros.py:81\u201382,158\u2013170"
+      }
+    ]
+  },
+  "current_review_records": [
+    {
+      "interface_id": "fdm-klipperscreen-touch",
+      "screen_id": "macros",
+      "current_type_id": "program-editing",
+      "verdict": "uncertain",
+      "reason": "A macro list and Back handler are supplied, but no authoring or execution operation is described; do not infer behavior from the macro label alone."
+    }
+  ],
+  "evidence": [
+    {
+      "source_id": "S57",
+      "local_file": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__gcode_macros.py",
+      "lines": "56-65",
+      "finding": "Loads an existing macro definition from printer configuration to discover its command/parameters; this is not a macro editor."
+    },
+    {
+      "source_id": "S57",
+      "local_file": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__gcode_macros.py",
+      "lines": "81-82",
+      "finding": "Creates a run button and connects clicked to run_gcode_macro."
+    },
+    {
+      "source_id": "S57",
+      "local_file": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__gcode_macros.py",
+      "lines": "99-122",
+      "finding": "Constructs invocation parameter inputs from macro params; entering argument values does not edit saved program expressions."
+    },
+    {
+      "source_id": "S57",
+      "local_file": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__gcode_macros.py",
+      "lines": "158-170",
+      "finding": "Formats macro invocation arguments and sends printer.gcode.script with script equal to macro name plus arguments."
+    }
+  ],
+  "source_pin": {
+    "id": "S57",
+    "title": "panels/gcode_macros.py",
+    "url": "https://raw.githubusercontent.com/KlipperScreen/KlipperScreen/f2eb6919c0fcbcd4bab91ba59a5708415963d2ac/panels/gcode_macros.py",
+    "local": "sources/fdm-klipperscreen-touch/panels__gcode_macros.py",
+    "version": "commit f2eb6919c0fc (2026-10-02)",
+    "printed_page_offset_note": "locators are file:line"
+  },
+  "limits": [
+    "Primary purpose correction only; no new source-graph edge, route allocation or demand assumption.",
+    "Pinned commit f2eb6919c0fcbcd4bab91ba59a5708415963d2ac; docs screenshot may predate pinned code and is evidence of layout/labels only, not exact action appearance.",
+    "Configured available macros and their effects vary by printer; execution success, safety or physical outcome not established.",
+    "No measured frequency is required to classify documented panel semantics.",
+    "No production edits, hardware, network or firmware execution."
+  ],
+  "input_sha256": {
+    "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__gcode_macros.py": "9c251607a611015f935d20aad19ae4e724236c5c3ae59d79a8c51dbf1a674871",
+    "docs/research/panel-research/data/fdm-klipperscreen-touch.json": "1955b396b09a4dfe6402c628c5063f683e81832d6ce94c5cd3b4acb3a5adfee7",
+    "docs/panel-task-research/catalog.json": "865773acf79a9a58081aadc430887d808356a7138a3d28f9b8f35406f0881f47",
+    "docs/panel-task-research/taxonomy-review.json": "95799541771328b5bea99de31ac05b0cdfd0ff0671a5b098429a9a20037fba63"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "id": "waterjet-wazer-file-selection",
+  "title": "Partial WAZER Select Cut File menu access",
+  "interface_id": "waterjet-wazer-v7",
+  "source_file": "docs/research/panel-research/data/waterjet-wazer-v7.json",
+  "owner_ledger": "composite",
+  "usage_task_id": "waterjet.select",
+  "machine_id": "waterjet",
+  "phase": "day-to-day",
+  "scope": "Access to the documented local file selector only; no upload, file confirmation, preview, homing or cutting.",
+  "assumption_status": "Existing composite waterjet.select owner only. Route parameters are illustrative analyst assumptions, not observed use.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Local file-selector access is one portion of the composite select/upload/preview task. No separate canonical select-file budget is added.",
+  "allocation_rule": "Existing composite parent panel attention multiplied by illustrative route probability0.5 and subtask share0.2; allocate10% and preserve90% unresolved.",
+  "limits": [
+    "Manual V7.0 SHA256 be0b847329a457712b27cf9ef83135c5b9623343153d1daad58c5d7729bb49e2; PDF67/printed61. Installed firmware unknown.",
+    "Start at Main Menu with local cut-file workflow assumed; no preceding path or return invented.",
+    "Route probability0.5, subtask share0.2 and state shares0.3/0.7 are illustrative analyst assumptions, not source evidence or empirical usage.",
+    "Only existing composite waterjet.select day-to-day budgets for their three eligible profiles are consumed. No canonical-exclusive duplicate is additive.",
+    "The partial route reaches file selection but does not choose a file, upload, verify preview, lift nozzle, home or cut. Remaining parent attention unresolved.",
+    "All complete screen scores remain null. This route establishes neither complete task/interface coverage nor physical/runtime acceptance."
+  ],
+  "configurations": [
+    {
+      "id": "local-file-selector-access",
+      "requirement": "WAZER V7.0 documented local cut-file workflow, already at Main Menu; storage availability and installed firmware applicability unknown. No file is confirmed and no motion is requested.",
+      "start_state": "main-menu",
+      "edge_ids": [
+        "w001"
+      ],
+      "time_shares_by_state": {
+        "main-menu": 0.3,
+        "file-select": 0.7
+      },
+      "rationale": {
+        "purpose": "Access to the documented local file selector only; no upload, file confirmation, preview, homing or cutting.",
+        "source_edges": [
+          {
+            "id": "w001",
+            "from": "main-menu",
+            "to": "file-select",
+            "action": "Select Cut File; OK",
+            "input": "keypad/physical controls",
+            "type": "deeper",
+            "conditions": "Menu opens file selector",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.67 / printed p.61; Menu opens file selector"
+              }
+            ]
+          }
+        ],
+        "limits": "PDF67/printed61 documents Select Cut File \u2192 file selector. No subsequent edge participates; source does not establish route probability or attention."
+      }
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+Current task inventory: 155 canonical tasks. The original timeline crosswalk below describes its 148-task baseline; seven source-supported additions use the separate hypothetical owner ledger and are not claimed to occur in those original templates.
+
 # Semantic mapping review
 
 Mapped 294 distinct timeline task IDs to the 148 canonical task taxonomy (all IDs resolve). Covered all 41 catalog types, with explicit null-demand rationale for types without a standalone modeled task. Proposed 33 corrections after reviewing all 92 home-kind nodes.

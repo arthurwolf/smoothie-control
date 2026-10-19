@@ -1,0 +1,90 @@
+{
+  "id": "fdm-klipper-lcd-menu-cfg-job",
+  "title": "Klipper LCD: access virtual-SD job list.",
+  "interface_id": "fdm-klipper-lcd-menu-cfg",
+  "source_file": "docs/research/panel-research/data/fdm-klipper-lcd-menu-cfg.json",
+  "usage_task_id": "fdm.select",
+  "owner_action_label": "Select/upload job and verify preview",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Klipper LCD: access virtual-SD job list.",
+  "assumption_status": "Hypothetical analyst route, not observed usage or installed capability.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.04,
+  "subtask_partition_assumption": "Klipper LCD: access virtual-SD job list. Disjoint attention slice of exact owner/phase; alternatives never add. Shared cross-model encounters unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.04 subshare only; remainder unresolved. Encounter frequency inherits only existing parent occurrences × 0.5. State shares allocate attention, never frequency. Alternatives do not sum.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions, no new cadence/duration, measured visits or complete scores.",
+    "Each entry is an encounter; shared encounters across models remain unresolved/uncoalesced.",
+    "No physical operation/qualified service/safe-state acceptance, successful repair/calibration/print or saved values inferred.",
+    "Source version/options and start context hypothetical, not actual installation. Unmapped/inferred returns excluded.",
+    "Only mesh/bed/first-layer portion belongs to calibration owner; general PID, resonance or self-tests excluded. Target editors/settings are not live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Character or small graphic LCD driven by the Klipper host; rotary encoder with click (and optional back, up/down, kill buttons); Klipper git commit c7d572441f7d6d6d7f887df5c0fa8cec69d14980 (master HEAD on 2026-10-13T02:07:10Z); latest release tag v0.13.0. menu.py last changed 2021-02-20 (5a7fbe671e) and menu.cfg last changed 2022-11-03 (342d3f1414), so both are byte-identical to the 342d3f1 versions retrieved earlier. Already default16x4 home; virtual_sdcard configured; no selected file/start.",
+      "start_state": "home",
+      "edge_ids": [
+        "t001",
+        "t018"
+      ],
+      "time_shares_by_state": {
+        "home": 0.3333333333333333,
+        "main": 0.3333333333333333,
+        "main.sdcard": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t001",
+          "from": "home",
+          "to": "main",
+          "conditions": "menu_root default __main; menu stack empty",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "menu.py:1021-1026",
+              "quote": "lets start and populate the menu items"
+            },
+            {
+              "source": "S2",
+              "locator": "menu.py:749-760",
+              "quote": "def begin(self, eventtime):"
+            },
+            {
+              "source": "S10",
+              "locator": "Config_Reference.md:4565-4568",
+              "quote": "Name of the main menu section to show when clicking the encoder"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        },
+        {
+          "edge_id": "t018",
+          "from": "main",
+          "to": "main.sdcard",
+          "conditions": "enable: {('virtual_sdcard' in printer)}",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "menu.cfg:164",
+              "quote": "[menu __main __sdcard]"
+            },
+            {
+              "source": "S2",
+              "locator": "menu.py:931-932",
+              "quote": "self.stack_push(current)"
+            },
+            {
+              "source": "S1",
+              "locator": "menu.cfg:166",
+              "quote": "enable: {('virtual_sdcard' in printer)}"
+            }
+          ],
+          "rationale": "Only recorded source transition with explicit conditions; no unseen edit, command, saved values, physical completion or return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

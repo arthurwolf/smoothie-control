@@ -1,0 +1,38 @@
+{
+  "id": "resin-anycubic-photon-touch-initial-motion",
+  "title": "Anycubic Photon (original) touchscreen menu: Access initial build-platform motion controls",
+  "interface_id": "resin-anycubic-photon-touch",
+  "source_file": "docs/research/panel-research/data/resin-anycubic-photon-touch.json",
+  "usage_task_id": "resin.home",
+  "machine_id": "resin",
+  "phase": "setup",
+  "scope": "Isolated access initial build-platform motion controls portion of 'Initialize build-platform motion and verify tank/platform configuration'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only access initial build-platform motion controls attention is reserved within setup/resin.home; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Original Photon manual dated20180208, firmware unknown; machine/tank/platform independently prepared safely. Controls access only, no homing motion or verified travel inferred."
+  ],
+  "configurations": [
+    {
+      "id": "initial-motion",
+      "requirement": "Original Photon manual dated20180208, firmware unknown; machine/tank/platform independently prepared safely. Controls access only, no homing motion or verified travel inferred. Chosen endpoint: MOVE Z.",
+      "start_state": "menu",
+      "edge_ids": [
+        "t003",
+        "t012"
+      ],
+      "time_shares_by_state": {
+        "menu": 0.15,
+        "tools": 0.15,
+        "move-z": 0.7
+      },
+      "rationale": "Source version: manual file dated 20180208. Original Photon manual dated20180208, firmware unknown; machine/tank/platform independently prepared safely. Controls access only, no homing motion or verified travel inferred. Endpoint recorded features: Move Z by 0.1mm / 1mm / 10mm (step selectors); Return to Zero; Move the Z axis upwards; Move the Z axis down; Stop moving the Z axis; Return to Home Menu. Recorded route: t003: menu -> tools; Touch TOOLS; condition: none additional recorded; S1 PDF p.10 (printed 6) legend | t012: tools -> move-z; Touch MOVE Z; condition: none additional recorded; S1 PDF p.10 (printed 6) legend"
+    }
+  ]
+}

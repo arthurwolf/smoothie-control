@@ -1,0 +1,69 @@
+{
+  "id": "canonical-cnc-prototrak-smx-bedmill-2010-bolt-pattern",
+  "title": "Separate canonical machining task: Access prompted bolt-hole event",
+  "interface_id": "cnc-prototrak-smx-bedmill-2010",
+  "source_file": "docs/research/panel-research/data/cnc-prototrak-smx-bedmill-2010.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access prompted bolt-hole event portion of canonical conversational; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Program header independently prepared, appropriate dimension-definition variant, required standard Bolt Hole event available. GO TO begins event list, stop at prompts; no stored event or motion."
+  ],
+  "configurations": [
+    {
+      "id": "bolt-pattern",
+      "requirement": "Program header independently prepared, appropriate dimension-definition variant, required standard Bolt Hole event available. GO TO begins event list, stop at prompts; no stored event or motion. Source identity: Manual P/N 24495, version 040811. Recorded visited-state prerequisites: prog-header: Scale, Auxiliary Function Request, Event Comments, Multiple Fixtures, Tool Path need the Advanced Features Option; without it only Program Name and Dwell are shown | prog-event-select: Event types needing options are grayed out when option inactive. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "prog-header",
+      "edge_ids": [
+        "t16",
+        "t19"
+      ],
+      "time_shares_by_state": {
+        "prog-header": 0.15,
+        "prog-event-select": 0.15,
+        "prog-bolt-hole": 0.7
+      },
+      "rationale": "Endpoint title: Bolt Hole event data entry (example event). Features: Prompts listed on right; current prompt highlighted and echoed in the Data Input Line (e.g. '# HOLES :'); Values entered with INC SET / ABS SET; DATA FWD/BACK move through prompts; RSTR clears a mistyped number. Program header independently prepared, appropriate dimension-definition variant, required standard Bolt Hole event available. GO TO begins event list, stop at prompts; no stored event or motion. Cited transitions: t16: prog-header -> prog-event-select; GO TO BEGIN / GO TO END / GO TO # soft keys (F5-F7); recorded condition: for a new program with no events, all GO TO choices go to the beginning; S1 PDF p.50-54 / printed p.45-49 §7.3.3, §7.9 fig.7.9.1 | t19: prog-event-select -> prog-bolt-hole; BOLT HOLE soft key (F3); recorded condition: none additional; S1 PDF p.55 / printed p.50 fig.7.9.3",
+      "edge_evidence": [
+        {
+          "id": "t16",
+          "from": "prog-header",
+          "to": "prog-event-select",
+          "action": "GO TO BEGIN / GO TO END / GO TO # soft keys (F5-F7)",
+          "conditions": "for a new program with no events, all GO TO choices go to the beginning",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.50-54 / printed p.45-49 §7.3.3, §7.9 fig.7.9.1",
+              "quote": "Once you press the appropriate GO TO soft key, you will begin to define your part as a series of Events."
+            }
+          ]
+        },
+        {
+          "id": "t19",
+          "from": "prog-event-select",
+          "to": "prog-bolt-hole",
+          "action": "BOLT HOLE soft key (F3)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.55 / printed p.50 fig.7.9.3",
+              "quote": "Here, a Bolt Hole event was selected."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

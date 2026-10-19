@@ -1,0 +1,84 @@
+{
+  "id": "pnp-n6-chip-position",
+  "title": "I.C.T N6: one manually programmed component position",
+  "interface_id": "pnp-ict-n6-neoden4-software",
+  "source_file": "docs/research/panel-research/data/pnp-ict-n6-neoden4-software.json",
+  "usage_task_id": "pnp.process",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "During a new setup, enter the chip list and align/save one component position. Placement import, all other chips and first placement tests are outside this allocated subtask.",
+  "assumption_status": "Illustrative analyst route choice and attention allocation; not observed usage, installed-capability prevalence, empirical time or measured screen visits.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "allocation_rule": "Allocate parent active-attention budget × parent panel fraction × 0.5 route probability × 0.2 disjoint subtask attention share. State shares partition only this allocated budget, not occurrences. Route executions inherit parent occurrences × 0.5; count every explicit state entry as an encounter. Other parent attention stays unresolved. Configuration alternatives are mutually exclusive and never summed.",
+  "limits": [
+    "Partial graph route only; the endpoint is not proof the parent task or machine procedure is complete.",
+    "Existing owner-action occurrence ranges and active-attention/panel-fraction inputs are inherited unchanged. No new timings, counts, cadence or measured visits are supplied.",
+    "Each state entry is one modeled encounter; repeated entries count again. Shared navigation encounters across separate workflows remain unresolved and must not be summed as measured visits.",
+    "Screen states may be groups within one view rather than separate full-screen pages. Complete interface scores and all other task allocations remain unresolved.",
+    "Any motion, vacuum, test, feed or calibration commands named here are documented potential operator actions; no hardware is actuated by this model.",
+    "Source t12 explicitly requires Manual programming; no USB import dialog is inserted.",
+    "chip-list aggregate attention is divided equally over its two encounters."
+  ],
+  "configurations": [
+    {
+      "id": "manual-component-programming",
+      "requirement": "Editor already open; manual programming ticked, camera available and a component line selected for the documented alignment operation This is a hypothetical installed-capability/configuration selection, not an assertion about a real installation.",
+      "start_state": "edit",
+      "edge_ids": [
+        "t11",
+        "t12",
+        "t13"
+      ],
+      "time_shares_by_state": {
+        "edit": 0.1,
+        "chip-list": 0.3,
+        "vision-align": 0.6
+      },
+      "rationale": [
+        {
+          "edge_id": "t11",
+          "from": "edit",
+          "to": "chip-list",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.8 §4"
+            }
+          ],
+          "rationale": "Use only the recorded Chip list (right of PCB information tab) transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t12",
+          "from": "chip-list",
+          "to": "vision-align",
+          "source_conditions": "Manual programming",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.10 §4",
+              "quote": "click \"Align\" to find and confirm second component"
+            }
+          ],
+          "rationale": "Use only the recorded Align on chip line transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        },
+        {
+          "edge_id": "t13",
+          "from": "vision-align",
+          "to": "chip-list",
+          "source_conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.10 §4",
+              "quote": "Once clicked the \"Save\" item,the interface will automatic back to main page"
+            }
+          ],
+          "rationale": "Use only the recorded Save transition, under its source conditions. Descriptive section/group names are not asserted to be exact button captions."
+        }
+      ]
+    }
+  ],
+  "subtask_partition_assumption": "Analyst partition: the stated narrow subtask attention excludes other model scopes under this same parent action. Route occurrence and navigation encounters can overlap; encounters and demand indices must not be summed. This is not an observed partition."
+}

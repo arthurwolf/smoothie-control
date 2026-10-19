@@ -1,0 +1,52 @@
+{
+  "id": "draftpro-postservice-selftest",
+  "title": "Observe documented self-test pass after service",
+  "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",
+  "source_file": "docs/research/panel-research/data/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986.json",
+  "usage_task_id": "pen-plotter.serviceproof",
+  "machine_id": "pen-plotter",
+  "phase": "maintenance",
+  "scope": "Self-test pass observation only; no power-on operation, test quality drawing or complete safe-operation proof.",
+  "assumption_status": "Illustrative analyst route applicability, probability, attention partition and state weights; not measured behavior, timings, frequency or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.5,
+  "subtask_partition_assumption": "Only the internal self-test observation component of post-service verification; line-quality test and documentation remain unresolved. Shared navigation encounters across task routes remain unresolved, so route counts are not deduplicated interface visits.",
+  "allocation_rule": "Use only existing pen-plotter.serviceproof action frequencies in maintenance; setup uses commissioning episodes, other phases use existing 30-day occurrences. Encounters equal existing action occurrence × route probability × entries into each state. Panel budget = parent action panel attention × probability × subtask share. Normalize that budget using aggregate state time shares; repeated entries are separate encounters but do not receive duplicate attention budgets. Remaining attention is unresolved.",
+  "limits": [
+    "Partial route only; no complete screen importance score, measured visits or successful full procedure.",
+    "Explicit requirements are hypothetical selected configurations, not assertions about installed machines. No actual machine, service switch or mechanism is operated.",
+    "Time shares are analyst assumptions emphasizing the principal operation state; no new empirical duration or occurrence is created.",
+    "No graph edge is added for an unrecorded save, return, drawing completion or physical outcome.",
+    "Branch probability is an analyst conditional allocation, not measured test reliability; source determines the pass condition."
+  ],
+  "configurations": [
+    {
+      "id": "draftpro-postservice-selftest-conditional",
+      "requirement": "Assume plotter has already entered its ordinary power-on self-test after service; select the documented pass branch, not a guaranteed outcome.",
+      "start_state": "power-on-self-test",
+      "edge_ids": [
+        "t1"
+      ],
+      "time_shares_by_state": {
+        "power-on-self-test": 0.3,
+        "front-panel-idle": 0.7
+      },
+      "rationale": "t1: Power ON; all tests passed; conditions: no extra edge condition; S1 PDF p.33 / printed p.3-14.",
+      "edge_evidence": [
+        {
+          "edge_id": "t1",
+          "from": "power-on-self-test",
+          "to": "front-panel-idle",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.33 / printed p.3-14",
+              "quote": "All LEDs ON then all OFF."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

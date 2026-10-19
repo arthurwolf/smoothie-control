@@ -1,0 +1,109 @@
+{
+  "id": "bridgeport-eztrak-job-preview",
+  "title": "Inspect loaded program path",
+  "interface_id": "cnc-bridgeport-ez-trak-1994",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Graphic path-preview attention only; file selection separately allocated.",
+  "assumption_status": "Illustrative analyst applicability, route probability, disjoint attention partition and normalized state weights; not observed visits, frequency, duration or actual installed configuration.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Graphic path-preview attention only; file selection separately allocated. Only this isolated attention segment is allocated; other same-owner routes use separate segments. Configuration alternatives are mutually exclusive, never summed as additional tasks. Shared encounters remain unresolved and are not deduplicated interface visits.",
+  "allocation_rule": "Derive occurrences ONLY from the existing cnc-mill.select action in day-to-day in each cnc-mill scenario; use commissioning episodes for setup and existing 30-day events otherwise. Encounters = action occurrences × route probability × entries; repeated states count as repeated encounters. Panel budget = parent panel attention × probability × subtask share, distributed once by aggregate state shares. Remaining parent attention unresolved. No new timings or frequencies.",
+  "limits": [
+    "Partial source-supported route only; no complete interface score, empirical usage or successful procedure claim.",
+    "Starting-context navigation is excluded. Stated installed options and conditions are hypothetical selections, not claims about actual machines. No machine is actuated.",
+    "No inferred return, save, cycle start/completion, recovered machine or accepted workpiece is added.",
+    "Programming/canned-cycle creation, unmapped diagnostic screens and physical inspection remain outside this allocation."
+  ],
+  "configurations": [
+    {
+      "id": "preview",
+      "requirement": "Assume the exact documented Bridgeport EZ-TRAK SX/DX (PCNC knee mill) CRT and soft-key operator interface (Programming and Operations Manual, August 1994 Rev. F) controller/manual variant. The named start display is already reached. Correct existing part program loaded outside route; inspect XY path and status, without a machining result.",
+      "start_state": "run",
+      "edge_ids": [
+        "t107"
+      ],
+      "time_shares_by_state": {
+        "run": 0.3,
+        "preview": 0.7
+      },
+      "rationale": "t107: VIEW; condition: none additional recorded; S1 PDF p.105 / printed p.12-1",
+      "edge_evidence": [
+        {
+          "edge_id": "t107",
+          "from": "run",
+          "to": "preview",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.105 / printed p.12-1",
+              "quote": "The PREVIEW mode is selected from the RUN screen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "editor-path",
+      "requirement": "Assume the exact documented Bridgeport EZ-TRAK SX/DX (PCNC knee mill) CRT and soft-key operator interface (Programming and Operations Manual, August 1994 Rev. F) controller/manual variant. The named start display is already reached. Existing file selected in EDIT list solely to inspect its path; do not edit or create program content.",
+      "start_state": "basic",
+      "edge_ids": [
+        "t96",
+        "t98",
+        "t99"
+      ],
+      "time_shares_by_state": {
+        "basic": 0.09999999999999999,
+        "edit_list": 0.09999999999999999,
+        "edit": 0.09999999999999999,
+        "edit_viewpart": 0.7
+      },
+      "rationale": "t96: 5 EDIT; condition: none additional recorded; S1 PDF p.29 / printed p.4-3; t98: + (select the highlighted file); condition: none additional recorded; S1 PDF p.79 / printed p.8-1; t99: / VIEW PATH; condition: none additional recorded; S1 PDF p.80 / printed p.8-2",
+      "edge_evidence": [
+        {
+          "edge_id": "t96",
+          "from": "basic",
+          "to": "edit_list",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.29 / printed p.4-3",
+              "quote": "5 EDIT. This command enables editing a previously created PGM."
+            }
+          ]
+        },
+        {
+          "edge_id": "t98",
+          "from": "edit_list",
+          "to": "edit",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.79 / printed p.8-1",
+              "quote": "press the + key to select the file and load it into the EDITOR."
+            }
+          ]
+        },
+        {
+          "edge_id": "t99",
+          "from": "edit",
+          "to": "edit_viewpart",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.80 / printed p.8-2",
+              "quote": "/ VIEW PATH. This command saves the program, exits the EDIT mode, and"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

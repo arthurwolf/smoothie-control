@@ -1,0 +1,36 @@
+{
+  "id": "pnp-openpnp-desktop-running-job",
+  "title": "OpenPnP desktop software (Java) - pick and place machine control UI: Inspect running job placement status",
+  "interface_id": "pnp-openpnp-desktop",
+  "source_file": "docs/research/panel-research/data/pnp-openpnp-desktop.json",
+  "usage_task_id": "pnp.monitor",
+  "machine_id": "pnp",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect running job placement status portion of 'Observe placements and respond to pick/vision rejects'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only inspect running job placement status attention is reserved within day-to-day/pnp.monitor; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Job independently already running; status/counts and errors inspected only. This encounter is distinct from pre-run preview and no Start edge is invented."
+  ],
+  "configurations": [
+    {
+      "id": "running-job",
+      "requirement": "Job independently already running; status/counts and errors inspected only. This encounter is distinct from pre-run preview and no Start edge is invented. Chosen endpoint: Job tab.",
+      "start_state": "main",
+      "edge_ids": [
+        "t-main-job"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3,
+        "job": 0.7
+      },
+      "rationale": "Source version: OpenPnP wiki User Manual, last edited 2025-07-31 (software release number not stated; screenshots from mixed releases). Job independently already running; status/counts and errors inspected only. This encounter is distinct from pre-run preview and no Start edge is invented. Endpoint recorded features: Top table lists boards/panels of the job with machine-coordinate locations; bottom table lists placements of the selected item; Location buttons: capture/move camera or nozzle; fiducial check; multi-placement manual alignment; viewer; feeder edit button; bell button toggles Alert/Defer error policy; Start/Pause/Stop/Step run the job; status bar shows placement counts and progress. Recorded route: t-main-job: main -> job; Click tab \"Job\"; condition: none additional recorded; S1 §The Tabs"
+    }
+  ]
+}

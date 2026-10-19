@@ -1,0 +1,70 @@
+{
+  "id": "cnc-prototrak-smx-bedmill-2010-service-tool",
+  "title": "ProtoTRAK SMX: inspect tooling records during service.",
+  "interface_id": "cnc-prototrak-smx-bedmill-2010",
+  "source_file": "docs/research/panel-research/data/cnc-prototrak-smx-bedmill-2010.json",
+  "usage_task_id": "cnc-mill.service",
+  "owner_action_label": "Check lubrication/coolant, remove chips and inspect tooling",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "ProtoTRAK SMX: inspect tooling records during service.",
+  "assumption_status": "Analyst hypothetical route conditional on exact owner task, source variant and options; not observed usage.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "ProtoTRAK SMX: inspect tooling records during service. Disjoint attention slice of this exact phase/owner; alternatives never sum. Cross-model shared encounters remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 disjoint attention share only. Remainder unresolved. Occurrences derive only from parent occurrences × 0.5; normalized state shares are attention, not frequency. Configuration alternatives do not add.",
+  "limits": [
+    "All numbers are analyst assumptions, not measured dwell/frequency. No new cadence, timings or full interface scores.",
+    "Each entry is an encounter; cross-model shared navigation remains unresolved, not additive measured visits.",
+    "No hardware activity, successful repair/calibration/transfer, accepted first article, qualified service or safe-operation acceptance is established.",
+    "Exact modules/options/firmware and machine-builder requirements are hypothetical conditions, never actual installation claims.",
+    "Programming, implicit/inferred navigation, unsupported saves/returns and unrecorded procedure outcomes remain gaps."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "ProtoTRAK SMX CNC (CRT/LCD display pendant with 8 soft keys F1-F8 and hard keys); ProtoTRAK SMX software; SYS screen in manual shows 'Version 5.00 BETA 14 (120104...)'; Manual P/N 24495, version 040811. Already Select Mode; tooling inspection independently indicated; no change.",
+      "start_state": "select-mode",
+      "edge_ids": [
+        "t04",
+        "t24"
+      ],
+      "time_shares_by_state": {
+        "select-mode": 0.3333333333333333,
+        "setup-mode": 0.3333333333333333,
+        "tool-table": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t04",
+          "from": "select-mode",
+          "to": "setup-mode",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.97 / printed p.92 §11.0",
+              "quote": "Enter the Set-Up Mode by pressing the SET-UP soft key at the Select Mode screen."
+            }
+          ],
+          "rationale": "Use only documented transition under its conditions. Endpoint is access unless an explicit action branch is stated; no success, saved values, physical motion or implicit return."
+        },
+        {
+          "edge_id": "t24",
+          "from": "setup-mode",
+          "to": "tool-table",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.97 / printed p.92 §11.1",
+              "quote": "From the screen above, press the TOOL TABLE softkey."
+            }
+          ],
+          "rationale": "Use only documented transition under its conditions. Endpoint is access unless an explicit action branch is stated; no success, saved values, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "canonical-cnc-siemens-sinumerik-840c-oem-windows-1997-plc-status",
+  "title": "Separate canonical machining task: Inspect PLC signal status",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "sensor-fault",
+  "machine_id": "cnc-mill",
+  "phase": "debugging",
+  "scope": "Isolated inspect plc signal status portion of canonical sensor-fault; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Authorized competent service access and relevant sensor/signal fault. Read PLC status/error codes only; no PLC output toggling or localized/cleared fault inferred."
+  ],
+  "configurations": [
+    {
+      "id": "plc-status",
+      "requirement": "Authorized competent service access and relevant sensor/signal fault. Read PLC status/error codes only; no PLC output toggling or localized/cleared fault inferred. Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Recorded visited-state prerequisites: area-switchover: OEM Version for Windows | diag-menu: Several areas intended only for start-up and service. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "area-switchover",
+      "edge_ids": [
+        "t032",
+        "t034"
+      ],
+      "time_shares_by_state": {
+        "area-switchover": 0.15,
+        "diag-menu": 0.15,
+        "diag-plc": 0.7
+      },
+      "rationale": "Endpoint title: PLC Status. Features: Error codes and signal status for commissioning. Authorized competent service access and relevant sensor/signal fault. Read PLC status/error codes only; no PLC output toggling or localized/cleared fault inferred. Cited transitions: t032: area-switchover -> diag-menu; Press DIAGNOSIS softkey; recorded condition: none additional; S1 PDF p.253 / printed p.8-2 | t034: diag-menu -> diag-plc; Press hotkey \"L\" (PLC Status); recorded condition: none additional; S1 PDF p.253 / printed p.8-2",
+      "edge_evidence": [
+        {
+          "id": "t032",
+          "from": "area-switchover",
+          "to": "diag-menu",
+          "action": "Press DIAGNOSIS softkey",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.253 / printed p.8-2",
+              "quote": "First press the DIAGNOSIS softkey to open the Diagnosis menu."
+            }
+          ]
+        },
+        {
+          "id": "t034",
+          "from": "diag-menu",
+          "to": "diag-plc",
+          "action": "Press hotkey \"L\" (PLC Status)",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.253 / printed p.8-2",
+              "quote": "\"L\" PLC Status"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

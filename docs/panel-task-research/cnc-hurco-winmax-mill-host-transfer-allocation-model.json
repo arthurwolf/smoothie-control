@@ -1,0 +1,70 @@
+{
+  "id": "cnc-hurco-winmax-mill-host-transfer",
+  "title": "Hurco WinMax: access FTP job-transfer manager.",
+  "interface_id": "cnc-hurco-winmax-mill",
+  "source_file": "docs/research/panel-research/data/cnc-hurco-winmax-mill.json",
+  "usage_task_id": "cnc-mill.hostjob",
+  "owner_action_label": "Configure host/file transfer and verify known test-job workflow",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "Hurco WinMax: access FTP job-transfer manager.",
+  "assumption_status": "Analyst hypothetical route conditional on exact owner task, source variant and options; not observed usage.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Hurco WinMax: access FTP job-transfer manager. Disjoint attention slice of this exact phase/owner; alternatives never sum. Cross-model shared encounters remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 disjoint attention share only. Remainder unresolved. Occurrences derive only from parent occurrences × 0.5; normalized state shares are attention, not frequency. Configuration alternatives do not add.",
+  "limits": [
+    "All numbers are analyst assumptions, not measured dwell/frequency. No new cadence, timings or full interface scores.",
+    "Each entry is an encounter; cross-model shared navigation remains unresolved, not additive measured visits.",
+    "No hardware activity, successful repair/calibration/transfer, accepted first article, qualified service or safe-operation acceptance is established.",
+    "Exact modules/options/firmware and machine-builder requirements are hypothetical conditions, never actual installation claims.",
+    "Programming, implicit/inferred navigation, unsupported saves/returns and unrecorded procedure outcomes remain gaps."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Hurco WinMax Mill on Hurco console (single or dual screen) with softkeys F1-F9; WinMax v480 manual (9.1 / 10.1); Manuel de Programmation WinMax v480. Already Auxiliary; Ultinet option hypothetically installed; transfer configuration access, no network success/upload.",
+      "start_state": "auxiliary",
+      "edge_ids": [
+        "t002",
+        "t014"
+      ],
+      "time_shares_by_state": {
+        "auxiliary": 0.3333333333333333,
+        "prog-manager": 0.3333333333333333,
+        "ftp-manager": 0.3333333333333333
+      },
+      "rationale": [
+        {
+          "edge_id": "t002",
+          "from": "auxiliary",
+          "to": "prog-manager",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.55 (printed 1-47) Utilitaires",
+              "quote": "Utiliser les touches de fonction de l'écran Auxiliary pour naviguer"
+            }
+          ],
+          "rationale": "Use only documented transition under its conditions. Endpoint is access unless an explicit action branch is stated; no success, saved values, physical motion or implicit return."
+        },
+        {
+          "edge_id": "t014",
+          "from": "prog-manager",
+          "to": "ftp-manager",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.43 (printed 1-35) FTP MANAGER visible in screenshot",
+              "quote": "Gestion des fichiers de programmes"
+            }
+          ],
+          "rationale": "Use only documented transition under its conditions. Endpoint is access unless an explicit action branch is stated; no success, saved values, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "canonical-lathe-siemens-shopturn-840dsl-828d-2012-program-editors",
+  "title": "Separate canonical machining task: Access stored turning program editor",
+  "interface_id": "lathe-siemens-shopturn-840dsl-828d-2012",
+  "source_file": "docs/research/panel-research/data/lathe-siemens-shopturn-840dsl-828d-2012.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "lathe",
+  "phase": "day-to-day",
+  "scope": "Isolated access stored turning program editor portion of canonical edit-program; explicit arrival context and all unrecorded completion steps remain unresolved.",
+  "assumption_status": "Alternative canonical task ledger, never additive with composite timelines. Existing supplemental workload profile assumptions unchanged; route probability, subtask attention fraction and state weights are analyst assumptions, not observed values.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this named controller-specific access/inspection subtask attention; all other task attention unresolved. Configurations are alternative starts/operations, not additional events. Shared encounters remain uncoalesced; never combine with semantically overlapping composite owners.",
+  "allocation_rule": "Use existing supplemental frequency × active minutes × panel fraction × probability × subtask share; allocate normalized state weights. Encounters use frequency × probability × each explicit start/edge-endpoint entry, retaining repeats; attention shares never multiply frequency. No new cadence/duration or complete score.",
+  "limits": [
+    "No inferred save, transfer, generated program, command execution, calibrated result, physical tool change, confirmed stopping or full task outcome beyond recorded route.",
+    "Do not add this canonical ledger to composite totals, even though canonical ID is globally absent from mapping.",
+    "All complete screen scores remain null; partial route weights are assumptions and cannot establish measured visits or complete interface importance.",
+    "Compatible ShopTurn840Dsl/828D turning installation, intended existing ShopTurn or G-code program selected as mutually exclusive alternatives; machine state permits editing. No changes/save/run inferred."
+  ],
+  "configurations": [
+    {
+      "id": "program-editors-1",
+      "requirement": "Compatible ShopTurn840Dsl/828D turning installation, intended existing ShopTurn or G-code program selected as mutually exclusive alternatives; machine state permits editing. No changes/save/run inferred. Source identity: Operating Manual Turning, 02/2012 edition (cover 'P 01/2012'), order no. 6FC5398-8CP40-3BA0. Recorded visited-state prerequisites: shopturn-schedule: Block names follow the control's configured language (German in the figure). Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "program-manager",
+      "edge_ids": [
+        "t06"
+      ],
+      "time_shares_by_state": {
+        "program-manager": 0.3,
+        "shopturn-schedule": 0.7
+      },
+      "rationale": "Endpoint title: ShopTurn editor: machining schedule. Features: List of program blocks (machining steps) with symbols; navigate with <Cursor up/down>. Compatible ShopTurn840Dsl/828D turning installation, intended existing ShopTurn or G-code program selected as mutually exclusive alternatives; machine state permits editing. No changes/save/run inferred. Cited transitions: t06: program-manager -> shopturn-schedule; Open softkey / <INPUT> / <Cursor right> / double-click on a ShopTurn program; recorded condition: program of ShopTurn type; S1 p.699 §17.2",
+      "edge_evidence": [
+        {
+          "id": "t06",
+          "from": "program-manager",
+          "to": "shopturn-schedule",
+          "action": "Open softkey / <INPUT> / <Cursor right> / double-click on a ShopTurn program",
+          "conditions": "program of ShopTurn type",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.699 §17.2",
+              "quote": "The selected program is opened in the \"Editor\" operating area."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "program-editors-2",
+      "requirement": "Compatible ShopTurn840Dsl/828D turning installation, intended existing ShopTurn or G-code program selected as mutually exclusive alternatives; machine state permits editing. No changes/save/run inferred. Source identity: Operating Manual Turning, 02/2012 edition (cover 'P 01/2012'), order no. 6FC5398-8CP40-3BA0. Recorded visited-state prerequisites: none additional recorded. Capabilities/installation are explicit conditional assumptions, not installation claims.",
+      "start_state": "program-manager",
+      "edge_ids": [
+        "t07"
+      ],
+      "time_shares_by_state": {
+        "program-manager": 0.3,
+        "gcode-editor": 0.7
+      },
+      "rationale": "Endpoint title: Program editor: G code program view. Features: Text editor view of a G-code program with technology-cycle softkeys across the bottom bar. Compatible ShopTurn840Dsl/828D turning installation, intended existing ShopTurn or G-code program selected as mutually exclusive alternatives; machine state permits editing. No changes/save/run inferred. Cited transitions: t07: program-manager -> gcode-editor; Open softkey / <INPUT> / <Cursor right> / double-click on a G code program; recorded condition: program of G code type; S1 p.699 §17.2",
+      "edge_evidence": [
+        {
+          "id": "t07",
+          "from": "program-manager",
+          "to": "gcode-editor",
+          "action": "Open softkey / <INPUT> / <Cursor right> / double-click on a G code program",
+          "conditions": "program of G code type",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "p.699 §17.2",
+              "quote": "The selected program is opened in the \"Editor\" operating area."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

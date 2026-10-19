@@ -1,0 +1,52 @@
+{
+  "id": "840d-hmi-work-datum-entry",
+  "title": "840D HMI Advanced: open selected work-datum method",
+  "interface_id": "cnc-siemens-840d-hmi-advanced-2004",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-840d-hmi-advanced-2004.json",
+  "usage_task_id": "cnc-mill.surface",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One supported isolated subworkflow within the existing owner action, with explicitly assumed initial context and configuration.",
+  "assumption_status": "Analyst route-choice and disjoint attention-partition assumptions; not empirical time, frequency, visits, installed options or safety acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.3,
+  "subtask_partition_assumption": "One work-datum method per action occurrence; no physical probing or datum commit allocated. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Owner occurrences times probability define route encounters; no new timing or frequency assumptions.",
+  "limits": [
+    "Isolated partial route, not a complete screen/interface score, measured behavior, visit count, duration, frequency, route probability or installation prevalence.",
+    "Occurrences derive only from the named existing machine/phase/task row. Frequency uses existing action occurrences times route probability; attention share does not create a new event count.",
+    "Panel budget = parent action panel attention * route_execution_probability * subtask_panel_budget_share; all remainder unresolved.",
+    "Configurations are mutually exclusive alternative contexts/methods and never summed. Initial state and each edge endpoint are encounters; shared encounters across models remain uncoalesced and unresolved.",
+    "No unrecorded arrival, return, save, program start, stopped state, successful repair, machining completion or physical acceptance is inferred. Research performs no machine actuation.",
+    "Programming pages are used only when a documented inspection route fits the existing task. Missing edges stay missing; no authoring workflow is invented.",
+    "Modelled capabilities, builder configuration, operating context and suitable authority are analyst conditions, never evidence that an installation actually possesses them."
+  ],
+  "configurations": [
+    {
+      "id": "actual-value",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. JOG milling context; machine data 9422 permits Set actual value; externally established desired WCS datum. Visited-state restrictions: basic_screen: Machine operating area with JOG mode shown; mach_setactual: Machine data 9422 must allow the function (see source)",
+      "start_state": "basic_screen",
+      "edge_ids": [
+        "t5"
+      ],
+      "time_shares_by_state": {
+        "basic_screen": 0.3,
+        "mach_setactual": 0.7
+      },
+      "rationale": "WCS position-input access only; no accepted value. Source edges: t5: Set actual value function under the same softkey in Machine area; condition: Function available only if enabled by machine data 9422; S1 PDF p.113 / printed p.4-113. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    },
+    {
+      "id": "scratch",
+      "requirement": "Analytical configuration for 03.04 Edition, HMI Advanced 6.4 only; no actual installation assertion. JOG milling context; measured tool and competent stock-contact procedure assumed. Visited-state restrictions: basic_screen: Machine operating area with JOG mode shown",
+      "start_state": "basic_screen",
+      "edge_ids": [
+        "t6"
+      ],
+      "time_shares_by_state": {
+        "basic_screen": 0.3,
+        "mach_scratch": 0.7
+      },
+      "rationale": "Scratch window access only. Source scratch-to-WO-list and return targets are inferred and excluded. Source edges: t6: Scratch function in JOG mode; condition: none stated; S1 PDF p.127 / printed p.4-127. Shares are analyst attention assumptions: 70% final state, remaining 30% distributed over other distinct states; repeated state entries remain encounters."
+    }
+  ]
+}

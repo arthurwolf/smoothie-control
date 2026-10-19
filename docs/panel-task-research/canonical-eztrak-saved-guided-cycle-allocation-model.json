@@ -1,0 +1,198 @@
+{
+  "id": "canonical-eztrak-saved-guided-cycle",
+  "title": "Separate canonical task ledger: conversational — cnc-bridgeport-ez-trak-1994",
+  "interface_id": "cnc-bridgeport-ez-trak-1994",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "conversational",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Access a guided FACE or circular SLOT event in the saved-part-program authoring area called MDI; it is not transient manual execution.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "conversational",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Create guided machining cycle: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "saved-face",
+      "requirement": "EZ-TRAK SX and DX software (chapter 10 documents SX version 3.0 and DX version 3.5 menus); Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). Choose FACE as the one intended event of the new part program; no data fields or cut are executed. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "basic",
+      "edge_ids": [
+        "t81",
+        "t93"
+      ],
+      "time_shares_by_state": {
+        "basic": 0.1,
+        "mdi": 0.1,
+        "mdi_face": 0.8
+      },
+      "rationale": {
+        "purpose": "Access a guided FACE or circular SLOT event in the saved-part-program authoring area called MDI; it is not transient manual execution.",
+        "source_edges": [
+          {
+            "id": "t81",
+            "from": "basic",
+            "to": "mdi",
+            "action": "8 MDI",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.29 / printed p.4-3",
+                "quote": "8 MDI provides the ability to create PARTPROGRAMs."
+              }
+            ]
+          },
+          {
+            "id": "t93",
+            "from": "mdi",
+            "to": "mdi_face",
+            "action": "4 FACE",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.77 / printed p.7-21",
+                "quote": "In the MDI mode, this command also requires the starting position of the tool."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "mdi_face",
+          "title": "MDI FACE data window",
+          "kind": "dialog",
+          "features": [
+            "Face mill with explicit start position and depth"
+          ],
+          "labels": [
+            "FACE",
+            "F2 VIEW PART",
+            "F6 FEEDS/SPEEDS",
+            "X startpt",
+            "Y startpt",
+            "Z depth",
+            "X inc dist",
+            "Y inc dist",
+            "Y stepover",
+            "F feed",
+            "*CALC",
+            "ESC"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.77 / printed p.7-21",
+              "quote": "In the MDI mode, this command also requires the starting position of the tool."
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "saved-circular-slot",
+      "requirement": "EZ-TRAK SX and DX software (chapter 10 documents SX version 3.0 and DX version 3.5 menus); Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). Choose the MDI-only circular slot as the one intended event; appropriate geometry is independently known. No program saving or execution is mapped. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "basic",
+      "edge_ids": [
+        "t81",
+        "t92"
+      ],
+      "time_shares_by_state": {
+        "basic": 0.1,
+        "mdi": 0.1,
+        "slot_arc": 0.8
+      },
+      "rationale": {
+        "purpose": "Access a guided FACE or circular SLOT event in the saved-part-program authoring area called MDI; it is not transient manual execution.",
+        "source_edges": [
+          {
+            "id": "t81",
+            "from": "basic",
+            "to": "mdi",
+            "action": "8 MDI",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.29 / printed p.4-3",
+                "quote": "8 MDI provides the ability to create PARTPROGRAMs."
+              }
+            ]
+          },
+          {
+            "id": "t92",
+            "from": "mdi",
+            "to": "slot_arc",
+            "action": ". M SLOT",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.76 / printed p.7-20",
+                "quote": "In the MDI mode the .M SLOT command can be used to create a circular slot."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "slot_arc",
+          "title": "MDI M SLOT arc (MILL: ARC:SLOT) data window",
+          "kind": "dialog",
+          "features": [
+            "Circular slot"
+          ],
+          "labels": [
+            "MILL: ARC:SLOT",
+            "F2 VIEW PART",
+            "F6 FEEDS/SPEEDS",
+            "T DIAM",
+            "R arc radius",
+            "X arc center",
+            "Y arc center",
+            "Z depth",
+            "A start angle",
+            "A incr (CCW)",
+            "slot width",
+            "F feed",
+            "/GEOM",
+            "*CALC",
+            "ESC"
+          ],
+          "conditions": "Available only in the MDI mode.",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.76 / printed p.7-20",
+              "quote": "In the MDI mode the .M SLOT command can be used to create a circular slot."
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

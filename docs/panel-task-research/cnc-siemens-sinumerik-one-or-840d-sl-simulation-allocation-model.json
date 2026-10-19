@@ -1,0 +1,36 @@
+{
+  "id": "cnc-siemens-sinumerik-one-or-840d-sl-simulation",
+  "title": "SINUMERIK Operate (840D sl / 828D) milling - operator panel with softkeys, 10/2015 user guide: Inspect prepared program simulation",
+  "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect prepared program simulation subtask of 'Select/upload job and verify preview'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect prepared program simulation subtask's attention within day-to-day / cnc-mill.select. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Existing programGUIDE job already open for review; no program authorship. Simulation capability installed; no physical quality claim."
+  ],
+  "configurations": [
+    {
+      "id": "simulation",
+      "requirement": "Existing programGUIDE job already open for review; no program authorship. Simulation capability installed; no physical quality claim.",
+      "start_state": "editor-guide",
+      "edge_ids": [
+        "t035"
+      ],
+      "time_shares_by_state": {
+        "editor-guide": 0.3,
+        "simulation": 0.7
+      },
+      "rationale": "Source identity: My SINUMERIK Operate user guide, 10/2015 edition by file name. Existing programGUIDE job already open for review; no program authorship. Simulation capability installed; no physical quality claim. Endpoint features: 3D simulation with three-level view; machining time at lower right; zoom, details and cross-section views. Recorded route: t035: editor-guide -> simulation; Simulation softkey; condition: none additionally recorded; S1 PDF p.46 = printed p.46 §2.13"
+    }
+  ]
+}

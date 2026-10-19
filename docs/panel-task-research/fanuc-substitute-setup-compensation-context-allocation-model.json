@@ -1,0 +1,39 @@
+{
+  "id": "fanuc-substitute-setup-compensation-context",
+  "title": "fanuc substitute: inspect selected coordinate compensation context",
+  "interface_id": "cnc-fanuc-0i-mc",
+  "source_file": "docs/research/panel-research/data/cnc-fanuc-0i-mc.json",
+  "usage_task_id": "cnc-mill.calibrate",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "One supported isolated subworkflow in the existing milling action, with initial context/variant explicitly assumed.",
+  "assumption_status": "Analyst route probability and disjoint attention partitions; not empirical timings, frequencies, visits, installed options or physical acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One selected compensation-context inspection; actual tool measurements and compensation acceptance unresolved. Shared encounters remain unresolved.",
+  "allocation_rule": "Existing action panel attention * route_execution_probability * subtask_panel_budget_share. Derive occurrences only from owner action and route probability; attention share never invents event counts. All remainder unresolved.",
+  "limits": [
+    "Partial analytical route only, not a complete interface/screen importance score, measured visits, operator duration, frequency, option prevalence or route probability.",
+    "Use only matching existing cnc-mill action occurrences; no new timings or counts. Route occurrences = owner action occurrences * probability, never * attention fraction.",
+    "Budget = existing owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are alternatives, not summed. Initial state and each edge endpoint are encounters; cross-route/shared encounters stay uncoalesced and unresolved.",
+    "No invented save, return, start, accepted edit, completed procedure, safe stop, repaired condition, physical measurement or quality acceptance. This research performs no machine actuation.",
+    "Explicit starting contexts do not establish undocumented arrivals. Source substitutions, optional capabilities and version gaps remain limits, not evidence of actual installation.",
+    "Each graph is currently reconciled to cnc-mill only; controller variants are alternative installations, not simultaneous jobs. Combined owner budget within this proposal also remains at most 1."
+  ],
+  "configurations": [
+    {
+      "id": "work-origin-offsets",
+      "requirement": "Hypothetical configuration only: SUBSTITUTED FANUC 0i-MA Chinese operator manual B-63514C/01; assigned graph ID says 0i-MC, but no 0i-MC equivalence is established. Date/software revision unknown. Offset display already open; intended coordinate-compensation check. No write attempted; protection key state unchanged. Visited-state conditions: work_coord: Data protection key must be off to write",
+      "start_state": "offset",
+      "edge_ids": [
+        "t22"
+      ],
+      "time_shares_by_state": {
+        "offset": 0.3,
+        "work_coord": 0.7
+      },
+      "rationale": "G54-G59/external origin offset display access only; no entered offsets or physical validation. Exact source edges: t22: [WORK] (soft key); condition: none stated; S1 PDF p.642 / printed p.614. Attention shares are analyst assumptions: 70% final state, 30% split across other distinct states; repeated entries are separate encounters."
+    }
+  ]
+}

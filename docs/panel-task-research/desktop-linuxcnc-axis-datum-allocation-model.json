@@ -1,0 +1,38 @@
+{
+  "id": "desktop-linuxcnc-axis-datum",
+  "title": "LinuxCNC AXIS GUI: Access milling work touch-off",
+  "interface_id": "desktop-linuxcnc-axis",
+  "source_file": "docs/research/panel-research/data/desktop-linuxcnc-axis.json",
+  "usage_task_id": "cnc-mill.surface",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access milling work touch-off subtask of 'Set work coordinate and probe stock'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access milling work touch-off subtask's attention within day-to-day / cnc-mill.surface. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Milling installation, machine on and not running; selected axis and G5x work system known. No physical accuracy established."
+  ],
+  "configurations": [
+    {
+      "id": "datum",
+      "requirement": "Milling installation, machine on and not running; selected axis and G5x work system known. No physical accuracy established.",
+      "start_state": "main",
+      "edge_ids": [
+        "t009",
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "main": 0.15,
+        "manual": 0.15,
+        "touchoff": 0.7
+      },
+      "rationale": "Source identity: LinuxCNC docs page last updated 2026-10-11 (release number not stated on page). Milling installation, machine on and not running; selected axis and G5x work system known. No physical accuracy established. Endpoint features: Sets G5x offset of current axis to entered value; expressions allowed. Recorded route: t009: main -> manual; Select Manual Control tab; condition: none additionally recorded; S1 §2 AXIS Window | t013: manual -> touchoff; Touch Off button or END key; condition: none additionally recorded; S1 §2.5 Touch Off"
+    }
+  ]
+}

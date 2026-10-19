@@ -1,0 +1,169 @@
+{
+  "id": "epilog-legend-network",
+  "title": "Inspect Ethernet addressing fields",
+  "interface_id": "laser-epilog-legend-36ext-2010",
+  "source_file": "docs/research/panel-research/data/laser-epilog-legend-36ext-2010.json",
+  "usage_task_id": "laser.connect",
+  "machine_id": "laser",
+  "phase": "setup",
+  "scope": "Ethernet address inspection/entry access only; successful link and host profile excluded.",
+  "assumption_status": "Analyst route applicability, probability, attention partition and state weights; not observed usage, timings, frequency or actual installed options.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.4,
+  "subtask_partition_assumption": "Ethernet address inspection/entry access only; successful link and host profile excluded. Attention excludes other subworkflows with this owner; alternatives are mutually exclusive configurations, not extra tasks. Shared navigation encounters remain unresolved; no deduplicated interface visit claim.",
+  "allocation_rule": "Use only existing laser.connect occurrences in setup in each laser scenario (commissioning episodes for setup, existing 30-day events otherwise). Encounters = owner occurrences × probability × state entries; repeated state entries count separately. Panel attention budget = parent attention × probability × subtask share; apply aggregate normalized state shares once. Remaining attention unresolved; no new timing/count.",
+  "limits": [
+    "Isolated partial route; no complete interface score, measured visits, successful physical process or full procedure.",
+    "Options and start contexts are explicit hypothetical selections, not assertions of actual installation. No machine is operated.",
+    "In-state adjustments and unrecorded confirmations, inferred returns and completion screens are excluded.",
+    "Source screen reconstructions and ambiguous/opaque parameter meanings remain uncertain; entry access does not establish calibration success."
+  ],
+  "configurations": [
+    {
+      "id": "address",
+      "requirement": "Assume the exact Epilog Legend 36EXT front control panel (2010) documented variant and the stated start display already reached. Ethernet chosen; inspect IP, subnet and gateway without changing values.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t026",
+        "t027",
+        "t029",
+        "t031"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.075,
+        "config_serial": 0.075,
+        "config_ip": 0.075,
+        "config_subnet": 0.075,
+        "config_gateway": 0.7
+      },
+      "rationale": "t026: CONFIG key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t027: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t029: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t031: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200)",
+      "edge_evidence": [
+        {
+          "edge_id": "t026",
+          "from": "job_ready",
+          "to": "config_serial",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "To access these settings, press the CONFIG key."
+            }
+          ]
+        },
+        {
+          "edge_id": "t027",
+          "from": "config_serial",
+          "to": "config_ip",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t029",
+          "from": "config_ip",
+          "to": "config_subnet",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t031",
+          "from": "config_subnet",
+          "to": "config_gateway",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "subnet-entry",
+      "requirement": "Assume the exact Epilog Legend 36EXT front control panel (2010) documented variant and the stated start display already reached. Ethernet chosen and subnet entry requested; stop at entry display without digit input or save.",
+      "start_state": "job_ready",
+      "edge_ids": [
+        "t026",
+        "t027",
+        "t029",
+        "t047"
+      ],
+      "time_shares_by_state": {
+        "job_ready": 0.075,
+        "config_serial": 0.075,
+        "config_ip": 0.075,
+        "config_subnet": 0.075,
+        "subnet_entry": 0.7
+      },
+      "rationale": "t026: CONFIG key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t027: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t029: Down key; condition: no additional recorded condition; S1 PDF p.212 (printed p.200); t047: Digit keys / Right key; condition: no additional recorded condition; S1 PDF p.51 (printed p.39)",
+      "edge_evidence": [
+        {
+          "edge_id": "t026",
+          "from": "job_ready",
+          "to": "config_serial",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "To access these settings, press the CONFIG key."
+            }
+          ]
+        },
+        {
+          "edge_id": "t027",
+          "from": "config_serial",
+          "to": "config_ip",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t029",
+          "from": "config_ip",
+          "to": "config_subnet",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.212 (printed p.200)",
+              "quote": "use the Up or Down cursor keys to scroll to the desired field."
+            }
+          ]
+        },
+        {
+          "edge_id": "t047",
+          "from": "config_subnet",
+          "to": "subnet_entry",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.51 (printed p.39)",
+              "quote": "To set the Subnet Mask to 255.255.255.000 follow the same procedure that was"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

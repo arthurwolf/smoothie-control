@@ -1,0 +1,54 @@
+{
+  "id": "fdm-elegoo-neptune4-pro-touch-process-fan",
+  "title": "Neptune4 Pro: access selected print fan mode choices.",
+  "interface_id": "fdm-elegoo-neptune4-pro-touch",
+  "source_file": "docs/research/panel-research/data/fdm-elegoo-neptune4-pro-touch.json",
+  "usage_task_id": "fdm.process",
+  "owner_action_label": "Select material temperatures and fan",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "scope": "Neptune4 Pro: access selected print fan mode choices.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or actual firmware/option prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Neptune4 Pro: access selected print fan mode choices. Disjoint attention slice of exact phase/owner; alternatives never sum. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 probability × 0.1 disjoint subshare; remainder unresolved. Occurrences derive only from existing parent occurrences × 0.5; normalized state shares distribute attention, not frequency. Alternatives do not add.",
+  "limits": [
+    "All probabilities/shares are analyst assumptions; no new timings, frequencies, empirical visits or full interface scores.",
+    "Each entry is an encounter; shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only partial access/transition, not hardware activity, safe operation, qualified service, successful repair/calibration/print or saved configuration.",
+    "Exact source UI generation, firmware and options are hypothetical gates, never asserted actual installation.",
+    "Temperature targets/fan or speed controls are process settings, not live telemetry. General tests/tuning are not assigned to mesh/first-layer calibration. Inferred navigation/returns/outcomes excluded."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Portrait colour touch screen (272x480 images in manual); User Manual English V1.5. Already active Print screen independently reached; rear cooling fan modes only, no mode selection/return or telemetry claim.",
+      "start_state": "printing",
+      "edge_ids": [
+        "t006"
+      ],
+      "time_shares_by_state": {
+        "printing": 0.5,
+        "fan-mode": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t006",
+          "from": "printing",
+          "to": "fan-mode",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.14 / printed p.9 'Operation Of The Rear Cooling Fan'",
+              "quote": "Next select the Fan Icon"
+            }
+          ],
+          "rationale": "Recorded transition only with stated source conditions; no successful print/test, saved value, physical motion or implicit return."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an analyst assumption, not measured dwell."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "808d-mill-maintenance-tool-measure",
+  "title": "Siemens 808D milling: open selected tool measurement method",
+  "interface_id": "cnc-siemens-808d-milling-ppu",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+  "usage_task_id": "cnc-mill.calibrate",
+  "machine_id": "cnc-mill",
+  "phase": "maintenance",
+  "scope": "One isolated supported access/inspection subworkflow inside the named existing milling action; initial context assumed explicitly.",
+  "assumption_status": "Illustrative analyst route-choice probability and disjoint attention assumptions; not measured visits, timings, frequencies or installation facts.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.3,
+  "subtask_partition_assumption": "One chosen measurement method per occurrence; disjoint from tool-wear/coordinate compensation inspection. Shared navigation encounters remain unresolved.",
+  "allocation_rule": "Existing owner action panel attention * route_execution_probability * subtask_panel_budget_share; all remaining panel attention unresolved. Occurrences derive only from owner task row and route probability; attention share never creates/subdivides event counts.",
+  "limits": [
+    "Isolated analytical operator-panel subworkflow only, not a complete interface score or measured behavior, time, frequency, route choice or installation prevalence.",
+    "Use only occurrences from the matching existing cnc-mill action; no new timings or counts. Frequency = owner action occurrences * route probability, never multiplied by attention fraction.",
+    "Budget = owner panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved.",
+    "Configurations are mutually exclusive analytical alternatives and never summed. Initial state plus each edge endpoint is one encounter; shared encounters across isolated models remain uncoalesced and unresolved.",
+    "No unrecorded save, return, movement, actual start, restart, completed machining, safe-stop, verified repair or physical quality outcome is inferred. No hardware action is performed by this research.",
+    "Source operating-area entries are used only from their recorded origin. Explicit initial contexts do not invent arrival paths or universal area-key availability.",
+    "The graph edge t034 is excluded: source node notes do not establish that Simult record belongs to the program-control submenu. Inferred probe/work-measurement/settings arrivals remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "manual-length-diameter",
+      "requirement": "Hypothetical SINUMERIK 808D milling V4.7.4, 01/2017 manual configuration; actual installation not asserted. Tool created and activated, competent manual measurement setup; JOG context already established. Source state conditions: jog-mode: Reached by MACHINE key then JOG key; tool-measure-manual: JOG mode, tool created and activated; tool-measure-diameter: ; tool-list: ",
+      "start_state": "jog-mode",
+      "edge_ids": [
+        "t006",
+        "t007",
+        "t008"
+      ],
+      "time_shares_by_state": {
+        "jog-mode": 0.09999999999999999,
+        "tool-measure-manual": 0.09999999999999999,
+        "tool-measure-diameter": 0.09999999999999999,
+        "tool-list": 0.7
+      },
+      "rationale": "Length and diameter measurement windows followed by recorded tool-list key; no scratch motion or Set length/diameter operation is an edge. Per-edge provenance: t006: Softkeys Meas. tool, then Measure manual; condition none stated; S1 PDF/printed p.26 | t007: Softkey Diameter; condition none stated; S1 PDF/printed p.26 | t008: Softkey Tool list; condition none stated; S1 PDF/printed p.27. Attention shares are analyst assumptions: 70% final state, 30% across other distinct visited states; repeated entries retain separate encounters."
+    },
+    {
+      "id": "automatic-diameter",
+      "requirement": "Hypothetical SINUMERIK 808D milling V4.7.4, 01/2017 manual configuration; actual installation not asserted. Already in automatic length-measurement window; manufacturer-connected calibrated probe and entered cutting-edge position assumed. Source state conditions: tool-measure-auto-length: JOG mode; probe calibrated and cutting-edge position entered; tool-measure-auto-diameter: Reached from the length window with a vertical softkey",
+      "start_state": "tool-measure-auto-length",
+      "edge_ids": [
+        "t044"
+      ],
+      "time_shares_by_state": {
+        "tool-measure-auto-length": 0.3,
+        "tool-measure-auto-diameter": 0.7
+      },
+      "rationale": "Documented diameter-window switch only. Inferred arrival to auto measurement is excluded; no probe contact/result assumed. Per-edge provenance: t044: Vertical softkey for diameter measurement; condition none stated; S1 PDF/printed p.52. Attention shares are analyst assumptions: 70% final state, 30% across other distinct visited states; repeated entries retain separate encounters."
+    }
+  ]
+}

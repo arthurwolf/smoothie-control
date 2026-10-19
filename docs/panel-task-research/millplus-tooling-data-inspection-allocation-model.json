@@ -1,0 +1,90 @@
+{
+  "id": "millplus-tooling-data-inspection",
+  "title": "MillPlus: inspect tool/technology selection data",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "usage_task_id": "cnc-mill.process",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One isolated supported subworkflow inside the named existing milling action; initial context is explicitly assumed.",
+  "assumption_status": "Analyst-selected route probability and attention partitions, not observed behavior, frequencies, timings or hardware acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One chosen tooling/technology lookup per occurrence, disjoint from F/S/T entry and dry-run controls. Distinct subtask attention only; shared navigation encounters are not coalesced.",
+  "allocation_rule": "Parent action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Derive occurrences only from the existing action; probabilities apply to occurrences, attention fractions do not.",
+  "limits": [
+    "Partial analytical panel access/inspection route only; no complete interface score, measured screen visits, empirical route probability or installation prevalence.",
+    "Only matching existing cnc-mill timeline-action occurrences are used; no new frequency or active duration is introduced.",
+    "Panel budget equals existing owner panel attention times route probability times subtask share; all remainder stays unresolved. Route occurrence uses owner occurrences times route probability only.",
+    "Alternative configurations must not be summed. Initial state plus every edge endpoint is an encounter; shared encounters across separate routes are uncoalesced and unresolved.",
+    "No unrecorded save, return, activation, START, physical motion, cut completion, successful repair or safety/quality acceptance is inferred. Endpoint may differ from start.",
+    "Builder-specific functions and capabilities require explicit hypothetical configuration; source evidence does not establish actual installation."
+  ],
+  "configurations": [
+    {
+      "id": "tool-table",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t77"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "tool-table": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Management level open; tool table is being inspected to choose suitable tooling.",
+      "rationale": "Tool data inspection only. Edge provenance: t77: Tabellen > Werkzeug; condition: Menu path read from the figure on PDF p.91.; S1 PDF p.91 / printed p.81 / §15.1. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "technology",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t84"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "tech-table": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Management level open; technology table consulted for tool/spindle choice.",
+      "rationale": "Technology feed/spindle entries are selection context only; no program-block application. Edge provenance: t84: Tabellen > Technologie; condition: Menu path read from the figure on PDF p.85.; S1 PDF p.85 / printed p.75 / §14.1. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "material-code",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t81"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "material-table": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Management level open; material code lookup is specifically needed for technology/tool selection.",
+      "rationale": "Material-code lookup only. Edge provenance: t81: Tabellen > Materialtyp; condition: Menu path read from the figure on PDF p.87.; S1 PDF p.87 / printed p.77 / §14.3. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "process-code",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t82"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "process-type": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Management level open; machining-process code lookup is specifically needed for tool/technology selection.",
+      "rationale": "Process-code lookup only. Edge provenance: t82: Tabellen > Bearbeitungstyp; condition: Menu path read from the figure on PDF p.88.; S1 PDF p.88 / printed p.78 / §14.4. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "tool-type",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t83"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.3,
+        "tool-type": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Management level open; tool-type code lookup is specifically needed for tool/technology selection.",
+      "rationale": "Tool-type lookup only. Edge provenance: t83: Tabellen > Werkzeugtyp; condition: Menu path read from the figure on PDF p.89.; S1 PDF p.89 / printed p.79 / §14.5. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    }
+  ]
+}

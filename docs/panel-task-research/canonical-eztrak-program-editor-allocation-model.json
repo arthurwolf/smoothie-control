@@ -1,0 +1,189 @@
+{
+  "id": "canonical-eztrak-program-editor",
+  "title": "Separate canonical task ledger: edit-program — cnc-bridgeport-ez-trak-1994",
+  "interface_id": "cnc-bridgeport-ez-trak-1994",
+  "source_file": "docs/research/panel-research/data/cnc-bridgeport-ez-trak-1994.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "edit-program",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Access line editing of an existing saved part program; no editing key, save or execution outcome is inferred.",
+  "assumption_status": "Alternative canonical-exclusive ledger using existing supplemental analyst scenarios only; not empirical route use, new frequency/duration or measured attention. Never add to composite timeline totals or treat canonical IDs as semantically independent.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Reserve the documented access/preparation portion only; alternatives are mutually exclusive choices and never summed. No second route to this same canonical interface/task is proposed here. Any shared state encounters remain unresolved. Canonical and composite ledgers may overlap semantically and must not be summed.",
+  "allocation_rule": "Existing supplemental-model canonical task/profile frequency × active minutes × panel fraction × route_execution_probability × subtask_panel_budget_share; allocate with normalized state shares. Encounters use existing owner frequency × route probability × route state-entry count, never the attention share. No new cadence/duration; all remaining attention unresolved. Canonical-exclusive ledger is non-additive with composite timelines.",
+  "limits": [
+    "Explicit starting context is assumed; no missing preceding route or return is invented.",
+    "No measured encounters, empirical probability, installation prevalence, successful save/run, safe physical state or quality result.",
+    "Alternative configurations never sum; repeated state entries would remain distinct encounters.",
+    "Programming controls are not telemetry. All complete screen scores remain null; partial routes cannot establish complete interface importance.",
+    "Use only the exact supplemental task machine/phase/profile eligibility; no substitution of similarly named composite owners."
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "edit-program",
+    "machine_id": "cnc-mill",
+    "phase": "day-to-day",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "new job/program",
+    "owner_rationale": "Edit NC program or placement sequence: independently bounded task-unit estimate; applicable only when model supports the feature. Active screen attention only; machine wait excluded. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Reference existing profile values unchanged; no new numeric frequency or duration fields are introduced."
+  },
+  "configurations": [
+    {
+      "id": "choose-saved-program",
+      "requirement": "EZ-TRAK SX and DX software (chapter 10 documents SX version 3.0 and DX version 3.5 menus); Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). A previously created PGM is highlighted externally before the select action. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "basic",
+      "edge_ids": [
+        "t96",
+        "t98"
+      ],
+      "time_shares_by_state": {
+        "basic": 0.1,
+        "edit_list": 0.1,
+        "edit": 0.8
+      },
+      "rationale": {
+        "purpose": "Access line editing of an existing saved part program; no editing key, save or execution outcome is inferred.",
+        "source_edges": [
+          {
+            "id": "t96",
+            "from": "basic",
+            "to": "edit_list",
+            "action": "5 EDIT",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.29 / printed p.4-3",
+                "quote": "5 EDIT. This command enables editing a previously created PGM."
+              }
+            ]
+          },
+          {
+            "id": "t98",
+            "from": "edit_list",
+            "to": "edit",
+            "action": "+ (select the highlighted file)",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.79 / printed p.8-1",
+                "quote": "press the + key to select the file and load it into the EDITOR."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "edit",
+          "title": "EDITOR screen",
+          "kind": "mode",
+          "features": [
+            "Program listing window and line-editing key legend"
+          ],
+          "labels": [
+            "VIEW PART",
+            "UP",
+            "TOF",
+            "DWN",
+            "EOF",
+            "7 DEL LN",
+            "8 CUT",
+            "9 ERASE",
+            "4 REV LN",
+            "5 COPY",
+            "6 SET N",
+            "1 INS LN",
+            "2 RESEQ",
+            "3 GOTO N",
+            "0 EXIT",
+            "MOD F",
+            "PASTE"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.79 / printed p.8-1",
+              "quote": "The EDITOR also provides specific commands for inserting"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    },
+    {
+      "id": "loaded-run-program",
+      "requirement": "EZ-TRAK SX and DX software (chapter 10 documents SX version 3.0 and DX version 3.5 menus); Programming and Operations Manual, Code No. 11046148, Rev. F, August 1994 (PDF p.4 lists a Rev. F change dated Feb. 1997 for the Flashcard). The intended part program is already loaded; EDIT applies to that program without starting it. Explicit start arrival is external; this is a hypothetical matching installation, not a claim of actual capability installation.",
+      "start_state": "run",
+      "edge_ids": [
+        "t106"
+      ],
+      "time_shares_by_state": {
+        "run": 0.2,
+        "edit": 0.8
+      },
+      "rationale": {
+        "purpose": "Access line editing of an existing saved part program; no editing key, save or execution outcome is inferred.",
+        "source_edges": [
+          {
+            "id": "t106",
+            "from": "run",
+            "to": "edit",
+            "action": "EDIT",
+            "conditions": "Edits the currently loaded part program.",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.85 / printed p.9-3",
+                "quote": "EDIT This key is used to edit the currently loaded part program."
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "edit",
+          "title": "EDITOR screen",
+          "kind": "mode",
+          "features": [
+            "Program listing window and line-editing key legend"
+          ],
+          "labels": [
+            "VIEW PART",
+            "UP",
+            "TOF",
+            "DWN",
+            "EOF",
+            "7 DEL LN",
+            "8 CUT",
+            "9 ERASE",
+            "4 REV LN",
+            "5 COPY",
+            "6 SET N",
+            "1 INS LN",
+            "2 RESEQ",
+            "3 GOTO N",
+            "0 EXIT",
+            "MOD F",
+            "PASTE"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.79 / printed p.8-1",
+              "quote": "The EDITOR also provides specific commands for inserting"
+            }
+          ]
+        },
+        "limits": "Only the listed access transitions are allocated. No input, commit, motion, execution, return or successful outcome is inferred beyond their documented semantics. State shares are analyst attention assumptions."
+      }
+    }
+  ]
+}

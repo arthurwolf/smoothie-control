@@ -1,0 +1,36 @@
+{
+  "id": "desktop-mach3-preview",
+  "title": "Mach3 Mill (Artsoft) Windows desktop controller - screen set (Rev 1.84 manual): Access prepared program toolpath view",
+  "interface_id": "desktop-mach3",
+  "source_file": "docs/research/panel-research/data/desktop-mach3.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access prepared program toolpath view subtask of 'Select/upload job and verify preview'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access prepared program toolpath view subtask's attention within day-to-day / cnc-mill.select. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Existing prepared loaded program; source identifies large Toolpath display but detailed image content is unmapped, so only view access is allocated."
+  ],
+  "configurations": [
+    {
+      "id": "preview",
+      "requirement": "Existing prepared loaded program; source identifies large Toolpath display but detailed image content is unmapped, so only view access is allocated.",
+      "start_state": "program_run",
+      "edge_ids": [
+        "t2"
+      ],
+      "time_shares_by_state": {
+        "program_run": 0.3,
+        "toolpath": 0.7
+      },
+      "rationale": "Source identity: Release 1.84; manual Rev 1.84-B1 (14 April 2006). Existing prepared loaded program; source identifies large Toolpath display but detailed image content is unmapped, so only view access is allocated. Endpoint features: Large toolpath display (content not shown in this manual's pullout). Recorded route: t2: program_run -> toolpath; Click 'ToolPath Alt4' tab (keyboard shortcut as printed on the tab); condition: Screen selection buttons are shared by all screens in the shipped screen set; the Screen Designer can remove them (PDF p.69).; S1 PDF p.141-143 / printed 11-1..11-3 screen-tab bar; S1 PDF p.70 / printed 6-2 §6.2.1.3"
+    }
+  ]
+}

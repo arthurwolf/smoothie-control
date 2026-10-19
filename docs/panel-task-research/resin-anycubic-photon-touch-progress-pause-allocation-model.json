@@ -1,0 +1,36 @@
+{
+  "id": "resin-anycubic-photon-touch-progress-pause",
+  "title": "Anycubic Photon (original) touchscreen menu: Pause to inspect printing context",
+  "interface_id": "resin-anycubic-photon-touch",
+  "source_file": "docs/research/panel-research/data/resin-anycubic-photon-touch.json",
+  "usage_task_id": "resin.monitor",
+  "machine_id": "resin",
+  "phase": "day-to-day",
+  "scope": "Isolated pause to inspect printing context portion of 'Check progress and early fault indication'; no complete procedure or interface score.",
+  "assumption_status": "Illustrative analyst probabilities, disjoint attention fractions and normalized state weights; no measured durations, route choices, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Only pause to inspect printing context attention is reserved within day-to-day/resin.monitor; separate models reserve disjoint controller-specific subtask attention. Shared navigation encounters remain uncoalesced and unresolved; configuration alternatives never sum.",
+  "allocation_rule": "Use only existing owner occurrences. Partial panel budget = parent attention × probability × subtask share; remainder unresolved. Frequencies use probability only, never attention fraction. Each start and edge endpoint is an encounter, repeated entries retained.",
+  "limits": [
+    "No new cadence, empirical duration, physical success, complete calibration/transfer/procedure, complete screen score or merged visit count.",
+    "Explicit start arrival and undocumented returns/saves/starts remain unresolved.",
+    "Settings, limits and diagnostic test exposure durations are not live telemetry or production layer exposure profiles.",
+    "Print already running and a deliberate pause is needed for progress/fault inspection; source says platform rises but this model establishes only UI transition, not measured motion. No resume inferred in this configuration."
+  ],
+  "configurations": [
+    {
+      "id": "progress-pause",
+      "requirement": "Print already running and a deliberate pause is needed for progress/fault inspection; source says platform rises but this model establishes only UI transition, not measured motion. No resume inferred in this configuration. Chosen endpoint: Print paused.",
+      "start_state": "printing",
+      "edge_ids": [
+        "t020"
+      ],
+      "time_shares_by_state": {
+        "printing": 0.3,
+        "paused": 0.7
+      },
+      "rationale": "Source version: manual file dated 20180208. Print already running and a deliberate pause is needed for progress/fault inspection; source says platform rises but this model establishes only UI transition, not measured motion. No resume inferred in this configuration. Endpoint recorded features: Stop icon, Start (play) icon replacing Pause, Settings icon; Platform rises so resin can be added or changed. Recorded route: t020: printing -> paused; Touch Pause; condition: none additional recorded; S1 PDF p.19 (printed 15)"
+    }
+  ]
+}

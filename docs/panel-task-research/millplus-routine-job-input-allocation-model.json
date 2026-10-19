@@ -1,0 +1,55 @@
+{
+  "id": "millplus-routine-job-input",
+  "title": "MillPlus: open routine job transfer input",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "One isolated supported subworkflow inside the named existing milling action; initial context is explicitly assumed.",
+  "assumption_status": "Analyst-selected route probability and attention partitions, not observed behavior, frequencies, timings or hardware acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "Routine input/transfer attention only, disjoint from job selection and preview. Distinct subtask attention only; shared navigation encounters are not coalesced.",
+  "allocation_rule": "Parent action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Derive occurrences only from the existing action; probabilities apply to occurrences, attention fractions do not.",
+  "limits": [
+    "Partial analytical panel access/inspection route only; no complete interface score, measured screen visits, empirical route probability or installation prevalence.",
+    "Only matching existing cnc-mill timeline-action occurrences are used; no new frequency or active duration is introduced.",
+    "Panel budget equals existing owner panel attention times route probability times subtask share; all remainder stays unresolved. Route occurrence uses owner occurrences times route probability only.",
+    "Alternative configurations must not be summed. Initial state plus every edge endpoint is an encounter; shared encounters across separate routes are uncoalesced and unresolved.",
+    "No unrecorded save, return, activation, START, physical motion, cut completion, successful repair or safety/quality acceptance is inferred. Endpoint may differ from start.",
+    "Builder-specific functions and capabilities require explicit hypothetical configuration; source evidence does not establish actual installation."
+  ],
+  "configurations": [
+    {
+      "id": "input-list",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t86",
+        "t87"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.15,
+        "data-transfer": 0.15,
+        "read-list": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Management level open; suitable routine job and compatible selected peripheral assumed.",
+      "rationale": "Upload/input access only; no transfer completion. Edge provenance: t86: Kommunikation > Datenübertragung; condition: Menu path read from the figure on PDF p.43.; S1 PDF p.43 / printed p.33 / §9.1 | t87: Eingabe starten (program) after Gerät auswählen; condition: Figure note: Section 9.3.1 shows the Gesamtspeicher list; softkey Eingabe starten shown on PDF p.44.; S1 PDF p.43 / printed p.33 / §9.3.1. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "ethernet-source",
+      "start_state": "proc-control",
+      "edge_ids": [
+        "t89",
+        "t90"
+      ],
+      "time_shares_by_state": {
+        "proc-control": 0.15,
+        "copy-file": 0.15,
+        "copy-ethernet": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Ethernet option installed in this hypothetical configuration; network source directory available and routine job intended. Visited-state conditions: copy-ethernet: Needs Ethernet option.",
+      "rationale": "Opens file-copy network source selection; no copy completion inferred. Edge provenance: t89: Festplatte > Datei kopieren; condition: Menu path read from the figure on PDF p.49.; S1 PDF p.49 / printed p.39 / §9.7.2 | t90: softkey Netzwerk- Verz.; condition: Needs Ethernet option.; S1 PDF p.49 / printed p.39 / §9.7.2. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    }
+  ]
+}

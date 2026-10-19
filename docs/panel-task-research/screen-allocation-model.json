@@ -1,0 +1,67 @@
+{
+  "scope": "One isolated temperature-setting subworkflow on the recorded Smoothieware GLCD panel; not complete job or interface importance.",
+  "interface_id": "fdm-smoothieware-glcd-panel",
+  "source_file": "docs/research/panel-research/data/fdm-smoothieware-glcd-panel.json",
+  "usage_task_id": "fdm.process",
+  "machine_id": "fdm",
+  "phase": "day-to-day",
+  "assumption_status": "Illustrative analyst assumptions; no measured route choice, operator time, installation prevalence or screen visits.",
+  "route_execution_probability": 0.5,
+  "allocation_rule": "Assign the process row panel budget multiplied by route probability and temperature-subtask share; all remaining attention stays unresolved. Frequency uses route probability, never attention fractions. Each state entry in the explicit route is one encounter; one task owns the whole route.",
+  "limits": [
+    "Configurations are alternatives and must never be summed.",
+    "The isolated route deliberately starts and ends at Watch; consecutive jobs may share an encounter, which is not modelled here.",
+    "The parent process row also includes fan/material settings. Only the explicitly assumed temperature fraction is allocated.",
+    "Source graph cites pinned firmware, not live hardware acceptance.",
+    "All other tasks and all complete screen scores remain unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "one-temperature-controller",
+      "requirement": "Exactly one temperature controller; no multi-controller list.",
+      "edge_ids": [
+        "t02",
+        "t08",
+        "t28",
+        "t32",
+        "t24",
+        "t03"
+      ],
+      "time_shares_by_state": {
+        "watch": 0.05,
+        "main_menu": 0.1,
+        "prepare_screen": 0.15,
+        "temp_value": 0.7
+      },
+      "start_state": "watch"
+    },
+    {
+      "id": "two-temperature-controllers",
+      "requirement": "Two temperature controllers; both targets adjusted in one isolated workflow.",
+      "edge_ids": [
+        "t02",
+        "t08",
+        "t27",
+        "t29",
+        "t31",
+        "t29",
+        "t31",
+        "t30",
+        "t24",
+        "t03"
+      ],
+      "time_shares_by_state": {
+        "watch": 0.05,
+        "main_menu": 0.1,
+        "prepare_screen": 0.15,
+        "temp_list": 0.2,
+        "temp_value": 0.5
+      },
+      "start_state": "watch"
+    }
+  ],
+  "id": "smoothieware-temperature",
+  "title": "Smoothieware GLCD: set temperature",
+  "subtask_panel_budget_share": 0.6,
+  "subtask_partition_assumption": "Temperature attention is disjoint from the separate flow-setting subtask; shared navigation encounters remain uncoalesced and must not be summed."
+}

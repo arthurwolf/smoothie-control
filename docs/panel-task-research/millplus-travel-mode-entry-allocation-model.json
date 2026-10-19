@@ -1,0 +1,77 @@
+{
+  "id": "millplus-travel-mode-entry",
+  "title": "MillPlus: open chosen manual travel-check controls",
+  "interface_id": "cnc-heidenhain-millplus-v33x-1998",
+  "source_file": "docs/research/panel-research/data/cnc-heidenhain-millplus-v33x-1998.json",
+  "usage_task_id": "cnc-mill.home",
+  "machine_id": "cnc-mill",
+  "phase": "setup",
+  "scope": "One isolated supported subworkflow inside the named existing milling action; initial context is explicitly assumed.",
+  "assumption_status": "Analyst-selected route probability and attention partitions, not observed behavior, frequencies, timings or hardware acceptance.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.2,
+  "subtask_partition_assumption": "One selected travel-control method per occurrence, disjoint from reference selection; alternatives are mutually exclusive method assumptions. Distinct subtask attention only; shared navigation encounters are not coalesced.",
+  "allocation_rule": "Parent action panel attention * route_execution_probability * subtask_panel_budget_share; remainder unresolved. Derive occurrences only from the existing action; probabilities apply to occurrences, attention fractions do not.",
+  "limits": [
+    "Partial analytical panel access/inspection route only; no complete interface score, measured screen visits, empirical route probability or installation prevalence.",
+    "Only matching existing cnc-mill timeline-action occurrences are used; no new frequency or active duration is introduced.",
+    "Panel budget equals existing owner panel attention times route probability times subtask share; all remainder stays unresolved. Route occurrence uses owner occurrences times route probability only.",
+    "Alternative configurations must not be summed. Initial state plus every edge endpoint is an encounter; shared encounters across separate routes are uncoalesced and unresolved.",
+    "No unrecorded save, return, activation, START, physical motion, cut completion, successful repair or safety/quality acceptance is inferred. Endpoint may differ from start.",
+    "Builder-specific functions and capabilities require explicit hypothetical configuration; source evidence does not establish actual installation."
+  ],
+  "configurations": [
+    {
+      "id": "step-cont",
+      "start_state": "proc-manual",
+      "edge_ids": [
+        "t22"
+      ],
+      "time_shares_by_state": {
+        "proc-manual": 0.3,
+        "step-cont": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Manual process level already open, referenced machine and suitable external clearance conditions assumed.",
+      "rationale": "Travel-check mode access only, no movement. Edge provenance: t22: softkey Schritt/ Kontin.; condition: none stated; S1 PDF p.33 / printed p.23 / §6.1.1. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "free-step",
+      "start_state": "proc-manual",
+      "edge_ids": [
+        "t23"
+      ],
+      "time_shares_by_state": {
+        "proc-manual": 0.3,
+        "free-step": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Manual process level open; free increment required for the planned travel check.",
+      "rationale": "Free-step entry only; no new increment or move asserted. Edge provenance: t23: Option > Freie Schrittgröße; condition: Menu path read from the figure on PDF p.35.; S1 PDF p.35 / printed p.25 / §6.1.4. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "additional-axis",
+      "start_state": "proc-manual",
+      "edge_ids": [
+        "t24"
+      ],
+      "time_shares_by_state": {
+        "proc-manual": 0.3,
+        "jog-axis": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. Manual process level open; intended additional axis/spindle is supported by builder and externally safe to check.",
+      "rationale": "Jog-axis selector access only. Edge provenance: t24: Option > Jogachse; condition: Menu path read from the figure on PDF p.35.; S1 PDF p.35 / printed p.25 / §6.1.5. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    },
+    {
+      "id": "hr410",
+      "start_state": "screen-layout",
+      "edge_ids": [
+        "t12"
+      ],
+      "time_shares_by_state": {
+        "screen-layout": 0.3,
+        "handwheel": 0.7
+      },
+      "requirement": "Assumed V331/00 981101 German operating-manual configuration; no assertion this machine or option is installed. HR410 installed and builder handwheel policy known; this alternative uses its documented left safety key. Visited-state conditions: handwheel: Operation defined by machine builder.",
+      "rationale": "Documented handwheel selection only; builder movement behavior remains outside graph. Edge provenance: t12: Press left safety key of the handwheel; condition: Handrad use is defined by the machine builder. Figure note: Text of §3.4.1: pressing the left safety key selects the handwheel, HCU appears on screen.; S1 PDF p.18 / printed p.8 / §3.4. Attention shares are illustrative: 70% endpoint, remaining 30% spread over distinct preceding states; repeated entries remain encounters and their state attention is aggregated."
+    }
+  ]
+}

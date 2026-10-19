@@ -1,0 +1,54 @@
+{
+  "id": "cnc-mazak-mazatrol-t32b-qt15n-1991-commission-transfer",
+  "title": "Mazatrol T32B: access commissioning data-transfer display.",
+  "interface_id": "cnc-mazak-mazatrol-t32b-qt15n-1991",
+  "source_file": "docs/research/panel-research/data/cnc-mazak-mazatrol-t32b-qt15n-1991.json",
+  "usage_task_id": "lathe.hostjob",
+  "owner_action_label": "Configure host/file transfer and verify known test-job workflow",
+  "machine_id": "lathe",
+  "phase": "setup",
+  "scope": "Mazatrol T32B: access commissioning data-transfer display.",
+  "assumption_status": "Hypothetical analyst allocation, not observed usage or installed capability prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Mazatrol T32B: access commissioning data-transfer display. Disjoint attention slice of this exact phase/owner; alternatives never add. Shared entry encounters across partial models remain unresolved.",
+  "allocation_rule": "Existing parent active attention × panel fraction × 0.5 route probability × 0.1 attention subshare; remainder unresolved. Encounter occurrences inherit only parent occurrences × 0.5. State shares distribute attention, not frequencies. Alternatives never sum.",
+  "limits": [
+    "Numbers are analyst assumptions; no new timing, cadence, measured visits or complete interface scores.",
+    "Each entry is an encounter. Shared navigation across models remains unresolved and uncoalesced.",
+    "Source-only access does not establish edits/saves, machine movement, safe-stop, qualified service, repair/calibration/test success or transfer completion.",
+    "Exact source/controller/options/mode are hypothetical gates; actual installed capability and machine-builder physical procedures remain unverified.",
+    "Programming remains excluded except inspecting existing program/job data legitimately owned by the chosen task. Threshold/settings pages are never presented as live monitoring."
+  ],
+  "configurations": [
+    {
+      "id": "configuration-1",
+      "requirement": "Mazak Mazatrol T-32B (called T-328 on the Operating manual cover by OCR) CRT with menu keys under the screen and a display selector key; Operating Manual M341SA0032E Version KY1, 03.1991; Programming manual H734PAB040E/PAC041E/PAD021E. Already selector; known test-job transfer subworkflow. DATA IN/OUT content is unmapped, so stop at named display without claiming controls, connection or transfer.",
+      "start_state": "selector",
+      "edge_ids": [
+        "t013"
+      ],
+      "time_shares_by_state": {
+        "selector": 0.5,
+        "inout": 0.5
+      },
+      "rationale": [
+        {
+          "edge_id": "t013",
+          "from": "selector",
+          "to": "inout",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.4 / printed p.3-1",
+              "quote": "main-display selection menu"
+            }
+          ],
+          "rationale": "Recorded transition and source conditions only. No implicit write, motion, procedure success or return; endpoint is access unless explicitly specified."
+        }
+      ],
+      "time_share_basis": "Equal attention per encounter is an explicit analyst assumption, not measured dwell."
+    }
+  ]
+}

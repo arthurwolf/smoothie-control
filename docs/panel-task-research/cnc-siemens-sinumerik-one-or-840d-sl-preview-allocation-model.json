@@ -1,0 +1,38 @@
+{
+  "id": "cnc-siemens-sinumerik-one-or-840d-sl-preview",
+  "title": "SINUMERIK Operate (840D sl / 828D) milling - operator panel with softkeys, 10/2015 user guide: Inspect prepared program text preview",
+  "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated inspect prepared program text preview subtask of 'Select/upload job and verify preview'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this inspect prepared program text preview subtask's attention within day-to-day / cnc-mill.select. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Existing prepared program selected in manager; Preview displays text, not geometric simulation."
+  ],
+  "configurations": [
+    {
+      "id": "preview",
+      "requirement": "Existing prepared program selected in manager; Preview displays text, not geometric simulation.",
+      "start_state": "jog",
+      "edge_ids": [
+        "t018",
+        "t020"
+      ],
+      "time_shares_by_state": {
+        "jog": 0.15,
+        "prog-manager": 0.15,
+        "preview": 0.7
+      },
+      "rationale": "Source identity: My SINUMERIK Operate user guide, 10/2015 edition by file name. Existing prepared program selected in manager; Preview displays text, not geometric simulation. Endpoint features: Preview window softkey shows program text at bottom. Recorded route: t018: jog -> prog-manager; Program manager operating area key; condition: none additionally recorded; S1 PDF p.29 = printed p.29 §2.9 | t020: prog-manager -> preview; Preview window softkey; condition: none additionally recorded; S1 PDF p.30 = printed p.30 §2.9"
+    }
+  ]
+}

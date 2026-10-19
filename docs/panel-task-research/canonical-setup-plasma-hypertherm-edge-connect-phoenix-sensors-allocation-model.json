@@ -1,0 +1,143 @@
+{
+  "id": "canonical-setup-plasma-hypertherm-edge-connect-phoenix-sensors",
+  "title": "Separate optional commissioning ledger: sensors — Hypertherm EDGE Connect CNC - Phoenix software and Soft Op Con (plasma)",
+  "interface_id": "plasma-hypertherm-edge-connect-phoenix",
+  "source_file": "docs/research/panel-research/data/plasma-hypertherm-edge-connect-phoenix.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "sensors",
+  "machine_id": "plasma",
+  "phase": "setup",
+  "scope": "Access installed Sensor THC count/axis/analog assignments.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "809340 EDGE Connect Installation and Setup Manual Revision 5.1, January 2026 (Phoenix/Soft Op Con software version value not stated in text). Appropriate setup password and installed THC configuration independently known; compatible plasma system only. No assignments applied. Selected machine-family context: plasma. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "main",
+      "edge_ids": [
+        "t11",
+        "t12"
+      ],
+      "time_shares_by_state": {
+        "main": 0.3333333333333333,
+        "setups-password": 0.3333333333333333,
+        "machine-setups": 0.3333333333333333
+      },
+      "rationale": {
+        "purpose": "Access installed Sensor THC count/axis/analog assignments.",
+        "source_edges": [
+          {
+            "id": "t11",
+            "from": "main",
+            "to": "setups-password",
+            "action": "Setups > Password",
+            "input": "touch",
+            "type": "deeper",
+            "conditions": "Password gating",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.162",
+                "quote": "Setups > Password > Special Setups"
+              }
+            ]
+          },
+          {
+            "id": "t12",
+            "from": "setups-password",
+            "to": "machine-setups",
+            "action": "Machine Setups",
+            "input": "touch",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "PDF p.162",
+                "quote": "Setups > Password > Machine Setups"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "machine-setups",
+          "title": "Machine Setups screen",
+          "depth": 2,
+          "kind": "settings",
+          "labels": [
+            "Sensor THCs Installed",
+            "THC 1",
+            "Installed on",
+            "Axis 3",
+            "Analog 1",
+            "Arc Voltage"
+          ],
+          "features": [
+            "Assign Sensor THC to axis and analog input; arc voltage assignment for manual gas plasma"
+          ],
+          "conditions": "Path Setups > Password > Machine Setups",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "PDF p.162 §Guidelines",
+              "quote": "Machine Setups screen (Setups > Password > Machine Setups)"
+            },
+            {
+              "source": "S1",
+              "locator": "PDF p.137",
+              "quote": "Choose the number of Sensor THCs installed"
+            }
+          ],
+          "image": {
+            "src": "assets/plasma-hypertherm-edge-connect-phoenix/machine-setups-thc-fields.png",
+            "type": "screenshot",
+            "alt": "Machine Setups fields: Sensor THCs Installed, THC 1, Installed on Axis 3 / Analog 1",
+            "source": "S1",
+            "locator": "PDF p.137 / printed p.137 (Assign the Sensor THC to an axis)",
+            "note": "PARTIAL: crop of three field images embedded in the instruction text, not a full-screen figure. Box x730-1310 y755-1010."
+          }
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "sensors",
+    "machine_id": "plasma",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "configuration change or commissioning",
+    "owner_rationale": "Configure and check installed sensors: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}

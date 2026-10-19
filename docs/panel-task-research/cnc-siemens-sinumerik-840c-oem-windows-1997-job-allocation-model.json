@@ -1,0 +1,38 @@
+{
+  "id": "cnc-siemens-sinumerik-840c-oem-windows-1997-job",
+  "title": "Siemens SINUMERIK 840C OEM Version for Windows (SW 6): Access stored-job data management",
+  "interface_id": "cnc-siemens-sinumerik-840c-oem-windows-1997",
+  "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-840c-oem-windows-1997.json",
+  "usage_task_id": "cnc-mill.select",
+  "machine_id": "cnc-mill",
+  "phase": "day-to-day",
+  "scope": "Isolated access stored-job data management subtask of 'Select/upload job and verify preview'; endpoint access/inspection only; not a complete procedure or screen score.",
+  "assumption_status": "All route probabilities, disjoint attention fractions and state weights are illustrative analyst assumptions, not measured frequency, durations, visits or installation prevalence.",
+  "route_execution_probability": 0.5,
+  "subtask_panel_budget_share": 0.05,
+  "subtask_partition_assumption": "Reserve only this access stored-job data management subtask's attention within day-to-day / cnc-mill.select. Other models with the same owner reserve different controller-specific subtask attention; shared navigation encounters remain uncoalesced and unresolved. Controller installations are conditional; no population mixture is inferred.",
+  "allocation_rule": "Use existing owner task occurrences only. Panel budget = parent panel attention × route_execution_probability × subtask_panel_budget_share; remaining attention stays unresolved. Frequencies use probability only, never the attention fraction. Each initial/edge-endpoint entry is an encounter, including repeats. Configurations are alternatives, never summed.",
+  "limits": [
+    "No new task cadence, empirical timings, physical machine results, complete interface score or coalesced visits are inferred.",
+    "Unmapped arrival before the explicit starting state and unmapped returns, saves, NC starts and completed procedures remain unresolved.",
+    "Settings/limits are not live telemetry; NC channels are not network profiles.",
+    "Prepared program already exists; inspect/manage transfer and selected file only; no NC editing or program start inferred."
+  ],
+  "configurations": [
+    {
+      "id": "job",
+      "requirement": "Prepared program already exists; inspect/manage transfer and selected file only; no NC editing or program start inferred.",
+      "start_state": "area-switchover",
+      "edge_ids": [
+        "t025",
+        "t026"
+      ],
+      "time_shares_by_state": {
+        "area-switchover": 0.15,
+        "prog-menu": 0.15,
+        "prog-dm": 0.7
+      },
+      "rationale": "Source identity: Operator's Guide 6FC5198-6AA60-0BP0, 07.97 Edition. Prepared program already exists; inspect/manage transfer and selected file only; no NC editing or program start inferred. Endpoint features: Manage files on hard disk or transfer files between NCK and MMC; password, keyswitch and cycle-disable status shown. Recorded route: t025: area-switchover -> prog-menu; Press PROGRAM softkey; condition: none additionally recorded; S1 PDF p.185 / printed p.6-2 | t026: prog-menu -> prog-dm; Press hotkey \"D\" (Data Management); condition: none additionally recorded; S1 PDF p.185 / printed p.6-2"
+    }
+  ]
+}

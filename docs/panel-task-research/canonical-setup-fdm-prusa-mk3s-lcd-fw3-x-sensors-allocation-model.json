@@ -1,0 +1,184 @@
+{
+  "id": "canonical-setup-fdm-prusa-mk3s-lcd-fw3-x-sensors",
+  "title": "Separate optional commissioning ledger: sensors — Original Prusa i3 MK3S/MK3S+ LCD + rotary knob menu (Prusa-Firmware 3.x)",
+  "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+  "source_file": "docs/research/panel-research/data/fdm-prusa-mk3s-lcd-fw3-x.json",
+  "owner_ledger": "canonical-exclusive",
+  "usage_task_id": "sensors",
+  "machine_id": "fdm",
+  "phase": "setup",
+  "scope": "Access filament-sensor configuration or initial sensor-state check.",
+  "assumption_status": "Analyst hypothetical access/check-preparation route within unchanged supplemental zero-or-one aggregate optional commissioning task; not empirical cadence or installation prevalence; never add to composite totals.",
+  "route_execution_probability": 0.4,
+  "subtask_panel_budget_share": 0.1,
+  "subtask_partition_assumption": "Reserve only this named preparation/access slice. Alternatives never sum. Distinct installation variants are hypothetical alternatives, and their pooled owner reservations are capped conservatively. Shared navigation encounters and semantic overlap with composite work remain unresolved; do not add ledgers.",
+  "allocation_rule": "Existing supplemental commissioning_episode_count × active minutes × panel fraction × probability × subtask share; normalized state shares allocate attention. Encounter proxy uses commissioning count × probability × state-entry count, never attention share. Monthly frequency is not converted into setup count; no new duration/frequency.",
+  "limits": [
+    "Explicit zero-or-one optional aggregate initial task is an analyst envelope, not an observed cadence, mandatory schedule or probability.",
+    "Exact supplemental machine/phase/profile and source/module/version gates apply; actual installed capability unknown.",
+    "No configuration/hardware executed, completed connection/update/save/health/safety or full interface score established.",
+    "Editors/targets are not telemetry; shared encounters and remaining attention unresolved."
+  ],
+  "configurations": [
+    {
+      "id": "alternative-1",
+      "requirement": "menu per KB article for 3.13.0; Support screenshot from 3.10.0-4481. Choose Settings configuration or Support check as alternatives. Firmware3.x; FINDA requires MMU2S. No protection disabled or pass inferred. Selected machine-family context: fdm. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "settings",
+      "edge_ids": [
+        "t012"
+      ],
+      "time_shares_by_state": {
+        "settings": 0.5,
+        "settings-filament-sensor": 0.5
+      },
+      "rationale": {
+        "purpose": "Access filament-sensor configuration or initial sensor-state check.",
+        "source_edges": [
+          {
+            "id": "t012",
+            "from": "settings",
+            "to": "settings-filament-sensor",
+            "action": "Click knob on Filament sensor",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S1",
+                "locator": "§Hierarchy of the LCD-menu",
+                "note": "Paraphrase/description of a figure or menu structure, not a verbatim excerpt: Click knob on Filament sensor"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "settings-filament-sensor",
+          "title": "Settings > Filament sensor",
+          "depth": 3,
+          "kind": "menu",
+          "labels": [
+            "Fil. sensor - On / Off",
+            "F. runout - On / Off",
+            "F. autoload - On / Off",
+            "FS action - Cont. / Pause"
+          ],
+          "features": [],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "§Hierarchy of the LCD-menu",
+              "note": "Paraphrase/description of a figure or menu structure, not a verbatim excerpt: Settings > Filament sensor"
+            }
+          ],
+          "image": {
+            "src": "assets/fdm-prusa-mk3s-lcd-fw3-x/recon-settings-filament-sensor.svg",
+            "type": "reconstruction",
+            "alt": "Reconstruction of Settings > Filament sensor text list",
+            "source": "S1",
+            "locator": "§Hierarchy of the LCD-menu",
+            "note": "Item text from S1; layout not evidenced."
+          }
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    },
+    {
+      "id": "alternative-2",
+      "requirement": "menu per KB article for 3.13.0; Support screenshot from 3.10.0-4481. Choose Settings configuration or Support check as alternatives. Firmware3.x; FINDA requires MMU2S. No protection disabled or pass inferred. Selected machine-family context: fdm. Hypothetical matching installation only; arrival at explicit start is outside this partial route.",
+      "start_state": "support",
+      "edge_ids": [
+        "t031"
+      ],
+      "time_shares_by_state": {
+        "support": 0.5,
+        "support-sensor": 0.5
+      },
+      "rationale": {
+        "purpose": "Access filament-sensor configuration or initial sensor-state check.",
+        "source_edges": [
+          {
+            "id": "t031",
+            "from": "support",
+            "to": "support-sensor",
+            "action": "Click knob on Sensor info",
+            "input": "encoder",
+            "type": "deeper",
+            "conditions": "",
+            "evidence": [
+              {
+                "source": "S2",
+                "locator": "Support_menu_EXPORT.jpg list rows with right-arrow glyph",
+                "quote": "Sensor info"
+              }
+            ]
+          }
+        ],
+        "endpoint_source_role": {
+          "id": "support-sensor",
+          "title": "Support > Sensor info",
+          "depth": 3,
+          "kind": "other",
+          "labels": [
+            "Sensor info",
+            "Fil. sensor"
+          ],
+          "features": [
+            "Real-time state (1 or 0) of filament sensor, PINDA, and FINDA (if MMU2S installed) (text description only; screen layout not shown)"
+          ],
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S2",
+              "locator": "§Sensor info",
+              "quote": "Contains the real-time state (1 or 0) of the printer's filament sensor, PINDA, and FINDA (if MMU2S is installed)."
+            },
+            {
+              "source": "S5",
+              "locator": "ultralcd.cpp lcd_show_sensors_state l.3276-3318",
+              "quote": "lcd_puts_at_P(0, 1, _T(MSG_FSENSOR));"
+            }
+          ],
+          "image": {
+            "src": "assets/fdm-prusa-mk3s-lcd-fw3-x/recon-support-sensor.svg",
+            "type": "reconstruction",
+            "alt": "Reconstruction of Support > Sensor info",
+            "source": "S5",
+            "locator": "ultralcd.cpp lcd_show_sensors_state l.3276-3318",
+            "note": "Rows: \"PINDA\" + state (1/0/N/A), \"Fil. sensor\" + state, then \"B:\"/\"S:\" with Xd/Yd values when a PAT9125 sensor is compiled in; whether the MK3S build uses these conditionals is not verified; FINDA only with MMU."
+          }
+        },
+        "limits": "Per-edge/source-state conditions apply separately. Equal state encounter attention shares are analyst assumptions, not observed dwell. No missing preceding path, save, return, installation or successful physical outcome is inferred."
+      }
+    }
+  ],
+  "canonical_owner_eligibility": {
+    "source_file": "docs/panel-task-research/supplemental-model.json",
+    "task_id": "sensors",
+    "machine_id": "fdm",
+    "phase": "setup",
+    "profile_ids": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "trigger": "configuration change or commissioning",
+    "owner_rationale": "Configure and check installed sensors: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+    "frequency_duration_rule": "Use existing explicit commissioning count for setup only; monthly frequency, minutes and panel fraction unchanged.",
+    "commissioning_episode_assumption": "Explicit analyst scenario: zero or one aggregate initial configuration/update task during commissioning, conditional on installed features and operator need/authorization. Independent of recurring monthly change frequency; not converted from it, not measured, not a recommended update schedule.",
+    "commissioning_episode_counts": {
+      "occasional": [
+        0,
+        1
+      ],
+      "prototype": [
+        0,
+        1
+      ],
+      "repeat-production": [
+        0,
+        1
+      ]
+    }
+  }
+}
