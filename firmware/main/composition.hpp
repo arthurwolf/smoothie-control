@@ -16,6 +16,7 @@
 #include <sc_platform/debug.hpp>
 #include <sc_platform/screen_change_trace.hpp>
 #include <sc_platform/theme_read_ledger.hpp>
+#include <sc_platform/interface_trial.hpp>
 #include <smoothie_control/core.hpp>
 #include <smoothie_control/machine.hpp>
 #include <smoothie_control/plugins.hpp>
@@ -31,9 +32,9 @@ class Application {
     struct PluginAssetReady {PluginAssetCompletion completion;};
     struct AssetReady {AssetReference reference;std::string digest;Bytes bytes;Status status;uint64_t frame_revision;};
     struct ImportFinished {RequestKey key;Result<PackageBegin> result;AdminSink sink;};
-    struct RecoveryListReady {Status status;std::vector<Selection> records;};
+    struct RecoveryListReady {Status status;std::vector<Selection> records;std::vector<InterfaceInfo> interfaces{};};
     struct RecoveryReady {RequestKey key;Selection record;Result<PackageManifest> manifest;Bytes bytes;bool cached=false;};
-    struct ActivationReady {ActivationCompleted completed;Status status;ThemeTokens theme;};
+    struct ActivationReady {ActivationCompleted completed;Status status;ThemeTokens theme;std::string entry_screen_id{};};
     using Event=std::variant<EditorInput,CoreEvent,MachineEvent,PluginEvent,PackageEvent,PluginAssetReady,AssetReady,ImportFinished,AdminFinished,RecoveryListReady,RecoveryReady,ActivationReady>;
     using Effect=std::variant<CoreEffect,MachineEffect,PluginEffect,PackageEffect>;
     enum class Service {core,machine,plugin,package};
@@ -54,6 +55,14 @@ class Application {
     BoundedQueue<Event> incoming_;std::deque<Event> events_;std::deque<Effect> effects_;size_t effect_payload_bytes_=0;
     struct StorageWork {std::shared_ptr<Operation> operation;std::function<void()> call,allocation_failure;};
     std::deque<StorageWork> pending_storage_;
+    RuntimeConfig runtime_configuration_;
+    InterfaceRuntimeContext runtime_context_;
+    struct InterfaceTrial {RequestKey key;Selection selection;std::unique_ptr<Runtime> previous;ThemeTokens previous_theme;std::string previous_revision;std::optional<RenderFrame> frame;std::string entry_screen_id;std::set<std::string> pending_assets;std::vector<std::shared_ptr<AssetCache::Entry>> prepared_assets;std::shared_ptr<InterfaceTrialCoordinator> coordinator;uint64_t deadline=0;};
+    std::optional<InterfaceTrial> interface_trial_;
+    void interface_trial_begin();
+    void interface_trial_saved(AdminResult);
+    void interface_trial_fail(ScError);
+    void interface_trial_complete(Result<JsonValue>);
     std::unique_ptr<Runtime> runtime_;std::unique_ptr<MachineService> machine_;
     std::unique_ptr<PluginService> plugins_;std::unique_ptr<PackageCoordinator> packages_;
     std::unique_ptr<Transport> transport_;
@@ -80,6 +89,7 @@ class Application {
     std::map<std::string,size_t> revision_pins_;
     std::set<std::string> failed_assets_;
     std::vector<Selection> recovery_candidates_;
+    std::vector<InterfaceInfo> interface_catalogue_;
     std::optional<RequestKey> recovery_key_,firmware_owner_,platform_dialog_key_;
     std::unique_ptr<ContentImport> importer_;
     struct PendingSettings {RequestKey key;Bytes bytes;AdminSink sink;uint64_t due;};

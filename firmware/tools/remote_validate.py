@@ -24,12 +24,15 @@ def main():
     parser.add_argument("--task-dir", required=True, type=Path)
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--debug-usb", action="store_true")
+    parser.add_argument("--target", choices=("esp32s3", "esp32c6"), default="esp32s3")
     parser.add_argument("--size-optimized", action="store_true")
     parser.add_argument("--suite", choices=("all", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "latency", "debug"), default="all")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185",))
     args = parser.parse_args()
     if args.debug_usb and args.mode != "target":
         parser.error("Debug USB option applies only to target builds")
+    if args.target != "esp32s3" and args.mode != "target":
+        parser.error("The esp32c6 target applies only to target builds")
     if args.size_optimized and args.mode != "target":
         parser.error("Size optimization option applies only to target builds")
     if args.confirmed_board_profile and args.mode != "target":
@@ -102,7 +105,8 @@ def main():
     if args.mode == "host" and args.suite == "debug":
         includes.extend(["firmware/components/sc_platform/system/debug.cpp", "firmware/tools/debug_client.py"])
     if args.mode == "emulate":
-        includes.append("firmware/tools/debug_client.py")
+        includes.extend(["firmware/tools/debug_client.py", "firmware/tools/emulated_sd_host.py", "firmware/tools/build_sd_content.py",
+                         "firmware/tools/generate_sd_fonts.py", "examples/interface-sets", "examples/shared-screens"])
     if args.mode=="host":
         includes.extend(["native/core", "contracts/fixtures"])
     includes.append("firmware/components/sc_platform/storage/builtin_demo.cpp")
@@ -116,7 +120,7 @@ def main():
     command = ["ni-build", "arm", "--root", str(source), "--out", str(output)]
     for include in includes:
         command += ["--include", include]
-    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --debug-usb" if args.debug_usb else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "")]
+    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --debug-usb" if args.debug_usb else "") + (" --target " + args.target if args.target != "esp32s3" else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "")]
     with (task / "dispatcher.jsonl").open("wb") as log:
         result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
     write(task / "result.json", {"exit_code": result.returncode, "mode": args.mode})

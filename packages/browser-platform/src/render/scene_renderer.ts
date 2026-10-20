@@ -6,10 +6,11 @@ import { draw_primitives } from './canvas_primitives';
 import type { AssetCache, DecodedAsset } from './asset_cache';
 import type { TextLayoutPort, TextLayoutOptions } from './text_layout';
 const WRAPPING_KINDS=new Set<string>(['text','button','value','toggle']);
-/** Paint exactly core geometry; no browser layout, binding or navigation interpretation. */
+/** Native focus must never scroll the scene: only core owns scroll offsets.
+ * Paint exactly core geometry; no browser layout, binding or navigation interpretation. */
 export class SceneRenderer {
  private reconciler:NodeReconciler;private frame?:RenderFrame;private visible=true;private disposed=false;
- constructor(private readonly surface:HTMLElement,private readonly assets:AssetCache,private theme:ThemeTokens,private readonly report:(error:ScError)=>void,private readonly max_nodes=1024,private readonly max_draw=4096,private readonly max_canvas_pixels=16*1024*1024,private readonly text_layout?:TextLayoutPort){this.reconciler=new NodeReconciler(surface.ownerDocument,error=>this.report(boundary_error(error,'Release scene node')));surface.tabIndex=0;surface.setAttribute('aria-label','Interface content');surface.style.position='relative';surface.style.overflow='hidden';}
+ constructor(private readonly surface:HTMLElement,private readonly assets:AssetCache,private theme:ThemeTokens,private readonly report:(error:ScError)=>void,private readonly max_nodes=1024,private readonly max_draw=4096,private readonly max_canvas_pixels=16*1024*1024,private readonly text_layout?:TextLayoutPort){this.reconciler=new NodeReconciler(surface.ownerDocument,error=>this.report(boundary_error(error,'Release scene node')));surface.tabIndex=0;surface.setAttribute('aria-label','Interface content');surface.style.position='relative';surface.style.overflow='clip';}
  set_theme(theme:ThemeTokens):void{this.theme=theme;if(this.frame)this.paint(this.frame);}
  set_visible(visible:boolean):void{this.visible=visible;if(visible&&this.frame)this.paint(this.frame);}
  render(frame:RenderFrame):Result<void>{

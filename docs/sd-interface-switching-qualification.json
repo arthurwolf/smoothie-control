@@ -1,0 +1,410 @@
+{
+  "task": "SD interface installation, shared Settings selector, durable immediate switching",
+  "status": "implementation qualified in source, host tests and target compilation; runtime acceptance incomplete",
+  "date": "2026-10-20",
+  "install_contract": {
+    "root": "/sd/interfaces",
+    "metadata": "interface.yaml",
+    "metadata_fields": [
+      "schema_version",
+      "id",
+      "title",
+      "description"
+    ],
+    "shared_selector": "shared/device-v1/responsive/interfaces.yaml",
+    "admission": "Decoded unconditional enabled visible Settings and selector routes required for every variant; manifest and content hashes verified."
+  },
+  "installations": [
+    "demo",
+    "cnc",
+    "laser",
+    "lathe",
+    "marlin",
+    "plotter",
+    "printer",
+    "prusa",
+    "smoothie-glcd",
+    "universal",
+    "universal-large",
+    "universal-small"
+  ],
+  "inventory": {
+    "installations": 12,
+    "entry_trees": 60,
+    "settings_trees": 42,
+    "native_inspected_files": 2680,
+    "native_fixture_contains_fonts": false,
+    "rendered": false
+  },
+  "browser": {
+    "id": "f8cde03e20dc4de99cae8992f4419ca4",
+    "exit_code": 0,
+    "command": [
+      "bash",
+      "web/scripts/interface-catalogue-remote.sh"
+    ],
+    "tests": 50,
+    "assertions": 5346,
+    "failures": 0,
+    "typecheck_limit": "Source vue-tsc passed with --skipLibCheck; dependency declaration checking excluded.",
+    "artifact_sha256": "9d1d6c753ab1747feebac754e13e2a1419d078c47a478c1e4f0d75fd441a0ab3",
+    "rendered_pointer": "Passed on final compiled preview port19321: pointer CNC Home -> Settings -> Choose interface -> Laser workflow -> Laser Home.",
+    "automatic_restart": "Passed actual browser reload: Laser Home and selected Laser workflow restored automatically after reload, with no manual interface selection after reload.",
+    "preview_url": "http://127.0.0.1:19321/",
+    "rendered_acceptance": {
+      "status": "passed",
+      "url": "http://127.0.0.1:19321/",
+      "artifact_receipt": "f8cde03e20dc4de99cae8992f4419ca4",
+      "artifact_sha256": "9d1d6c753ab1747feebac754e13e2a1419d078c47a478c1e4f0d75fd441a0ab3",
+      "pointer_only_route": [
+        "CNC Home",
+        "Settings",
+        "Choose interface",
+        "Laser workflow",
+        "Laser Home"
+      ],
+      "reload": "Browser reload restores Laser Home automatically; selected interface Laser workflow, no manual selection after reload.",
+      "console_warning_errors": [],
+      "viewport_override": false,
+      "observed_preview": "360x360 round, exact chords, Material,150% fit",
+      "screenshot_sha256": "784f6b67ee2a8c765cb57646abf9712b84164eb7540412688ef05d610ae87a0d",
+      "task_tab": "1689131288",
+      "task_tab_closed_verified": true,
+      "limit": "Browser waitFor adapter capped at3seconds; asynchronous admission completed and final DOM/readable screenshot verified. No runtime error or manual recovery."
+    }
+  },
+  "native": {
+    "id": "fa9f49df6b6a4944944856ece0c45acb",
+    "exit_code": 0,
+    "command": [
+      "bash",
+      "firmware/tests/host/run.sh",
+      "interfaces"
+    ],
+    "lifecycle_checks": 68,
+    "revision_store_checks": 5743,
+    "instrumentation": [
+      "ASan",
+      "UBSan",
+      "-Werror"
+    ],
+    "fixtures": "All 12 production-staged installations admitted, 2680 files inspected; no physical rendering claim.",
+    "recovery_frame_owner_checks": 16,
+    "source_snapshot": "source-r18",
+    "remote_cleanup_verified": true
+  },
+  "matched_board_compile": {
+    "id": "2b32c995fb7948078082360606b11d7d",
+    "exit_code": 0,
+    "command": [
+      "bash",
+      "-c",
+      "exec python3 firmware/tools/target_job.py --debug-usb --size-optimized --confirmed-board-profile waveshare-original-touch-185"
+    ],
+    "profile": "waveshare-original-touch-185",
+    "debug_usb": true,
+    "size_optimized": true,
+    "physical_execution": false,
+    "source_snapshot": "source-r18",
+    "remote_cleanup_verified": true
+  },
+  "emulator_baseline": {
+    "id": "dca2c1c9ffc8438286647f42e055948c",
+    "exit_code": 0,
+    "command": [
+      "bash",
+      "-c",
+      "exec python3 firmware/tools/target_job.py --sdk-tests-only"
+    ],
+    "sdk_tests": 15,
+    "failures": 0,
+    "ignored": 0,
+    "scope": "SDK test application only; does not establish full application startup, SD catalogue rendering or physical pixels."
+  },
+  "full_application_emulation": {
+    "id": "de824a339c49448e8e06ad925d56207e",
+    "exit_code": 1,
+    "command": [
+      "bash",
+      "-c",
+      "exec python3 firmware/tools/target_job.py --emulate-display"
+    ],
+    "failure": "QEMU exited code 0 before a frame was captured, approximately 10 seconds into boot; before application_ready.",
+    "followup": "Full application startup diagnosis in progress; SDK baseline success excludes wholesale emulator unavailability.",
+    "debugger_attempts": [
+      {
+        "receipt": "802d4a5bd35d46d7b32605a193618f37",
+        "compilation": "passed",
+        "diagnostic": "GDB exited 1 while QEMU remained alive; failed-job artifacts were not returned, so retained stdout does not localize startup.",
+        "retry": "Task-local debugger wrapper will print evidence into receipt stdout and use all-stop sequencing; no product changes."
+      },
+      {
+        "receipt": "553d549a0f364b93a7c8124f08ab686f",
+        "remote_cleanup_verified": true,
+        "diagnostic_completion": "passed; guest startup failed",
+        "observation": "GDB attached at reset PC 0x40000400, set app_main breakpoint 0x4200b324; remote connection closed on continue before breakpoint hit. QEMU ends after bootloader Loaded app, reports unsupported flash commands 0x5a/0x7a/0x77 and rejected read 0x10200c.",
+        "rom_symbols": "Pinned ESP32-S3 ROM ELF resolves PCs 0x40049fb1 and 0x40049ffd to SPI_page_program.",
+        "scope": "Emulator failure localized to boot/flash/ROM handling before Application; exact trigger uncertain. Does not explain or resolve physical black display."
+      },
+      {
+        "receipt": "b046a4906dac461f9c4174e9252598bf",
+        "remote_cleanup_verified": true,
+        "diagnostic_completion": "passed; app_main not reached",
+        "diagnostic_only_delta": "First application partition subtype ota_0 changed to factory, same label/offset/size; production partitions unchanged.",
+        "observation": "QEMU no longer exits in ROM flash programming; startup reaches PSRAM and global constructors. CPU0 interrupted in adc_oneshot_ll_get_event -> read_cal_channel -> adc_hal_self_calibration -> adc_calc_hw_calibration_code -> adc_hw_calibration -> do_global_ctors -> start_cpu0_default. CPU1 waits in call_start_cpu1.",
+        "scope": "Demonstrates emulator OTA metadata write problem and subsequent pre-app_main ADC self-calibration wait; no physical application acceptance."
+      },
+      {
+        "receipt": "56f35adccf694523860ead001f9621cd",
+        "diagnostic_completion": "passed; emulated guest asserted and rebooted",
+        "diagnostic_only_delta": "Factory partition plus explicit debugger return from unsupported ADC calibration initializer; no source or SDK changes.",
+        "observation": "Reached app_main and Application::initialize. Panic esp_ota_get_running_partition <- FirmwareUpdate::boot_state firmware.cpp:162 <- Application::initialize composition.cpp:434 <- app_main:22, following esp_mmu_map no such vaddr range / partition load 0x105. QEMU 32MiB PSRAM reported truncated to 27MiB.",
+        "scope": "Before begin_recovery; no virtual frame or UART hello. Emulator address mapping remains diagnostic hypothesis, physical display regression unresolved."
+      },
+      {
+        "receipt": "94fc03d8979c4113bde61b0dc610aac3",
+        "diagnostic_completion": "passed; actual recovery capture failed visually",
+        "diagnostic_only_delta": "Factory partition, debugger ADC return, QEMU PSRAM override 8MiB; production/SDK source unchanged.",
+        "observation": "Application reaches begin_recovery and content_recovery:storage_unavailable; scheduler alive in Application::wait_for_work. Debug UART hello reports pixels=1. Captured 360x360 BMP has 388800 zero pixel bytes and visually black PNG.",
+        "scope": "Reproduces black recovery output on modified emulator route with no SD. Independent of installed catalogue admission; capture pipeline vs renderer root cause remains under investigation. Does not prove same cause as physical black display."
+      },
+      {
+        "receipt": "cdaeb0112274437db7acf526f7de0cfb",
+        "remote_computation_exit": 0,
+        "artifact_publication": "Output directory collision; selected returned archive members recovered after SHA256 and size verification. Final clean publication retry pending.",
+        "observation": "Exact same diagnostic ELF produced visible recovery shell, 151764 nonzero pixel bytes. Visible SD content recovery failed / SD absent or unknown and Choose interface, Retry content recovery, Show last error. Main agent visually inspected frame.",
+        "correction": "Earlier zero-pixel emulator capture is timing/debugger-sensitive; no production renderer bug established, no renderer fix applied.",
+        "scope": "Modified emulator factory partition + debugger ADC return +8MiB PSRAM only. No SD catalogue loaded; no physical acceptance."
+      },
+      {
+        "receipt": "059af53ca8854285b7c6014ff11df5af",
+        "diagnostic_completion": "passed with verified artifacts and remote cleanup; captured black frame",
+        "observation": "After last recovery:36 paint calls,38 flush calls,40 completion calls. Screenshot starts 37.35s after first paint and after acknowledged flushes; all388800pixel bytes zero.",
+        "correction": "Positive paint/flush call counters do not prove nonzero framebuffer content; simple before-first-paint timing explanation disproven. Same binary had visible frame in separate replay.",
+        "next": "Distinguish actual strip pixel content from live/snapshot capture-buffer ownership/overwrite. No product renderer fix yet; physical startup remains unresolved."
+      }
+    ]
+  },
+  "physical_startup": {
+    "status": "unresolved regression",
+    "failing_build_receipt": "b10976fa45bf43df9bac14ce58617eff",
+    "failing_application_sha256": "164119f55c7d948fdae1e461d627b05217cc6a8f6a074a02937b57b2054d73ed",
+    "observation": "Shared-tree build reported application_ready with black display; retained black captures have zero pixel payload. Exact final source differs; no physical retest performed.",
+    "boundary": "No USB, flashing or hardware actuation performed by this task."
+  },
+  "edge_case_coverage": [
+    "arbitrary safe third-party folder IDs",
+    "invalid, traversing and missing metadata paths",
+    "manifest title and description",
+    "every installed variant Settings selector reachability",
+    "persistence failure retains old selection",
+    "candidate home asset failure retains old runtime",
+    "postcommit display failure compensates durable pointer",
+    "rollback failure reports uncertainty",
+    "successful selection acknowledges actual candidate home",
+    "automatic browser restart restoration",
+    "remembered installation then newest publication then remaining fallback priority",
+    "native candidate context replay",
+    "shutdown and single completion/pin release"
+  ],
+  "current_source_sha256": {
+    "firmware/main/composition.cpp": "7fba2fde0b88f9291069f68c23b44644c9946162cc41734e35d940d251494f67",
+    "firmware/main/composition.hpp": "77b2e0a4bf1af420eeaad54dfabce4ab15616037aa347fa68b89dabbc62b849d",
+    "firmware/components/sc_platform/storage/revisions.cpp": "dbba13597ef1d5153bf4a598a1aef749ce5d9612f2d0de4e571fe41f17b65a27",
+    "firmware/components/sc_platform/storage/interface_catalogue.cpp": "6f6d0f953082da8ee12af19e9e3c35ce26102a44bf8cb1f3923e6daa792cbfe0",
+    "firmware/components/sc_platform/include/sc_platform/interface_trial.hpp": "37819c90bfff400647b7675078ea88268db02b0848f6b9bf0be31175ebf3a820",
+    "packages/browser-platform/src/composition/create_browser_application.ts": "5743c17114641a57b3c317a676bcc88870aaeff829391ad0bdf4d2dedc6a598c",
+    "packages/browser-platform/src/input/pointer_adapter.ts": "3935f9ff5ec9dcdd93c9357e667491bd1c12d272aeb8f8fd4dba48908c52f755",
+    "packages/browser-platform/src/render/scene_renderer.ts": "26b44499e02347b7bb5fbd03f649256ba0440e950fe968039dff54e21671a8b5",
+    "firmware/components/sc_platform/include/sc_platform/frame_admission.hpp": "fc172e9b017897ff677edf522c3af115f56ab2136eebb0e4af3dc162498b7297",
+    "firmware/tests/host/recovery_frame_owner.test.cpp": "0ee3af01f9319e4465c49bbf1d9861345baad93411244f86ffe5be1de780de1b",
+    "firmware/tests/host/run.sh": "0605a7e9dc5c040ded8272c3a1e9d72a8908cec51ce54a73fbb0d17675d0f1ef",
+    "firmware/tests/idf/main/headless_renderer.test.cpp": "06fcea805c0ce948c35b90c0f9941004338d4adbd4e4c14f74acf53922a7a259",
+    "firmware/tools/target_job.py": "abc4eb0709a12270b89cc0fc1f841995fedab5666503f4e8d9e63813c2b2a07e"
+  },
+  "recovery_renderer_test": {
+    "receipt": "002dcd26c8b745c28bc22f4170c5623f",
+    "exit_code": 0,
+    "remote_cleanup_verified": true,
+    "sdk_tests": 16,
+    "failures": 0,
+    "ignored": 0,
+    "test": "headless LVGL paints actual recovery shell without SD fonts",
+    "scope": "Production recovery/present/render/dialog produces nonzero text/button pixels; ownerless empty frame routed through exact production admission guard leaves recovery pixels unchanged. SDK16 tests pass; no physical claim.",
+    "source_snapshot": "source-r18"
+  },
+  "prior_native_qualification": {
+    "id": "fa9f49df6b6a4944944856ece0c45acb",
+    "exit_code": 0,
+    "command": [
+      "bash",
+      "firmware/tests/host/run.sh",
+      "interfaces"
+    ],
+    "lifecycle_checks": 68,
+    "revision_store_checks": 5743,
+    "instrumentation": [
+      "ASan",
+      "UBSan",
+      "-Werror"
+    ],
+    "fixtures": "All 12 production-staged installations admitted, 2680 files inspected; no physical rendering claim.",
+    "recovery_frame_owner_checks": 16,
+    "source_snapshot": "source-r18",
+    "remote_cleanup_verified": true
+  },
+  "prior_matched_board_compile": {
+    "id": "2b32c995fb7948078082360606b11d7d",
+    "exit_code": 0,
+    "command": [
+      "bash",
+      "-c",
+      "exec python3 firmware/tools/target_job.py --debug-usb --size-optimized --confirmed-board-profile waveshare-original-touch-185"
+    ],
+    "profile": "waveshare-original-touch-185",
+    "debug_usb": true,
+    "size_optimized": true,
+    "physical_execution": false,
+    "source_snapshot": "source-r18",
+    "remote_cleanup_verified": true
+  },
+  "prior_recovery_renderer_test": {
+    "receipt": "002dcd26c8b745c28bc22f4170c5623f",
+    "exit_code": 0,
+    "remote_cleanup_verified": true,
+    "sdk_tests": 16,
+    "failures": 0,
+    "ignored": 0,
+    "test": "headless LVGL paints actual recovery shell without SD fonts",
+    "scope": "Production recovery/present/render/dialog produces nonzero text/button pixels; ownerless empty frame routed through exact production admission guard leaves recovery pixels unchanged. SDK16 tests pass; no physical claim.",
+    "source_snapshot": "source-r18"
+  },
+  "recovery_erasure_fix": {
+    "behavioral_red_receipt": "30a72d859aec416b9fde4a81faa5adac",
+    "red": "Actual HostRootChanged before CoreStart emits empty frame; production admission incorrectly accepts absent owner equality. Assertion admitted==0 fails.",
+    "fix": "Application frame admission requires non-null current screen ownership before core render may replace host-owned recovery. Runtime empty-frame contract retained.",
+    "host_green": "fa9f49df6b6a4944944856ece0c45acb",
+    "sdk_green": "002dcd26c8b745c28bc22f4170c5623f",
+    "matched_target_green": "2b32c995fb7948078082360606b11d7d",
+    "physical_cause": "Not yet established or retested on hardware."
+  },
+  "final_modified_emulator": {
+    "receipt": "f00be0c2bab74496b709723e7d3da540",
+    "exit_code": 0,
+    "source_snapshot": "source-r18",
+    "source_guard_and_composition_match_current": true,
+    "interventions": [
+      "virtual display profile",
+      "diagnostic first app partition subtype factory at unchanged offset/size",
+      "debugger return from ADC calibration initializer",
+      "QEMU PSRAM8MiB"
+    ],
+    "acknowledged_recovery_calls": 4,
+    "paint_calls_after_last_recovery": 10,
+    "completion_calls_after_last_recovery": 10,
+    "strip_flush_breakpoint_counter": 0,
+    "live_before_after_snapshot_sha256": "072ea8b862d3daf75e952fc129e79f1a8fd7e4cb2e73e99d3e3b9ba887c6d314",
+    "buffer_bytes": 259200,
+    "nonzero_rgb565_bytes": 101176,
+    "bmp_sha256": "db1b666487f1e6b84f889d05e6e0e452f8c6f46deba9a83d2ee2ce3dd745e1a5",
+    "scope": "Modified emulator recovery paints and preserves actual text/control pixels; PNG equals returned BMP and live/snapshot remain identical. No SD installation/home rendering or physical proof.",
+    "png_equals_bmp_pixels": true,
+    "png_sha256": "07d5ce79226c46899cb2693f69867e5667a7e058e0d3f0c583875d4e374d24f4",
+    "bright_pixels_by_region": {
+      "message": 2264,
+      "choose_interface": 985,
+      "retry": 395,
+      "last_error": 277
+    },
+    "remote_cleanup_verified": true,
+    "png_equals_rgb565_expansion": true
+  },
+  "remaining_acceptance": [
+    "Physical startup and SD-backed immediate home/restart acceptance, no hardware custody or actuation authorization in this task."
+  ],
+  "tooling_drift": {
+    "path": "firmware/tools/target_job.py",
+    "qualified_source_r18_sha256": "6f5dc705c98d55f0c87d38eab9af2e39d2ad0775c8d122805d45a4f09e687435",
+    "current_sha256": "abc4eb0709a12270b89cc0fc1f841995fedab5666503f4e8d9e63813c2b2a07e",
+    "classification": "Concurrent emulator-only validation tooling changes; not authored by SD switcher except expected SDK test-name entry.",
+    "differences": "Emulated-only SDK defaults/log settings/flash8MiB qemu partition choice, strace diagnostics, symbol logging, GDB commands and virtual PSRAM flags. Runtime and ownership guard hashes unchanged.",
+    "boundary": "Receipts qualify frozen source-r18 tooling and configurations, not current target_job emulator behavior. No rerun or production-wide current-tree claim."
+  },
+  "owned_change_paths": [
+    "demos/3d-printer/interface.yaml",
+    "demos/3d-printer/package.yaml",
+    "demos/3d-printer/settings.yaml",
+    "demos/3d-printer/source/author.py",
+    "docs/sd-interface-switching-qualification.json",
+    "documentation/interface-installation.md",
+    "examples/interface-sets/cnc/interface.yaml",
+    "examples/interface-sets/cnc/package.yaml",
+    "examples/interface-sets/generate.py",
+    "examples/interface-sets/laser/interface.yaml",
+    "examples/interface-sets/laser/package.yaml",
+    "examples/interface-sets/lathe/interface.yaml",
+    "examples/interface-sets/lathe/package.yaml",
+    "examples/interface-sets/marlin/interface.yaml",
+    "examples/interface-sets/marlin/package.yaml",
+    "examples/interface-sets/plotter/interface.yaml",
+    "examples/interface-sets/plotter/package.yaml",
+    "examples/interface-sets/printer/interface.yaml",
+    "examples/interface-sets/printer/package.yaml",
+    "examples/interface-sets/prusa/interface.yaml",
+    "examples/interface-sets/prusa/package.yaml",
+    "examples/interface-sets/smoothie-glcd/interface.yaml",
+    "examples/interface-sets/smoothie-glcd/package.yaml",
+    "examples/interface-sets/universal-large/interface.yaml",
+    "examples/interface-sets/universal-large/package.yaml",
+    "examples/interface-sets/universal-small/interface.yaml",
+    "examples/interface-sets/universal-small/package.yaml",
+    "examples/interface-sets/universal/interface.yaml",
+    "examples/interface-sets/universal/package.yaml",
+    "examples/shared-screens/author.py",
+    "examples/shared-screens/device-v1/responsive/interfaces.yaml",
+    "firmware/components/sc_platform/include/sc_platform/frame_admission.hpp",
+    "firmware/components/sc_platform/include/sc_platform/interface_recovery_order.hpp",
+    "firmware/components/sc_platform/include/sc_platform/interface_trial.hpp",
+    "firmware/components/sc_platform/include/sc_platform/renderer.hpp",
+    "firmware/components/sc_platform/include/sc_platform/storage.hpp",
+    "firmware/components/sc_platform/storage/interface_catalogue.cpp",
+    "firmware/components/sc_platform/storage/revisions.cpp",
+    "firmware/main/composition.cpp",
+    "firmware/main/composition.hpp",
+    "firmware/main/host_services.cpp",
+    "firmware/tests/host/interface_trial.test.cpp",
+    "firmware/tests/host/recovery_frame_owner.test.cpp",
+    "firmware/tests/host/revision_store.test.cpp",
+    "firmware/tests/host/run.sh",
+    "firmware/tests/host/stage_interface_fixture.py",
+    "firmware/tests/idf/main/headless_renderer.test.cpp",
+    "firmware/tools/target_job.py",
+    "native/core/include/smoothie_control/interface_settings.hpp",
+    "native/core/src/packages.cpp",
+    "packages/browser-platform/src/composition/create_browser_application.ts",
+    "packages/browser-platform/src/composition/effect_router.ts",
+    "packages/browser-platform/src/composition/host_preview.ts",
+    "packages/browser-platform/src/composition/types.ts",
+    "packages/browser-platform/src/content/activation_store.ts",
+    "packages/browser-platform/src/content/interface_catalogue.ts",
+    "packages/browser-platform/src/index.ts",
+    "packages/browser-platform/src/input/pointer_adapter.ts",
+    "packages/browser-platform/src/render/scene_renderer.ts",
+    "packages/browser-platform/src/test/100-surface-input-unit.test.ts",
+    "packages/browser-platform/src/test/182-interface-selection-integration.test.ts",
+    "packages/browser-platform/src/test/184-shared-family-references.test.ts",
+    "packages/browser-platform/src/test/186-sd-interface-catalogue-unit.test.ts",
+    "packages/contracts/src/content.ts",
+    "packages/core/src/content/interface_decoder.ts",
+    "packages/core/src/index.ts",
+    "packages/core/src/packages/activation_coordinator.ts",
+    "packages/core/src/test/186-interface-metadata-unit.test.ts",
+    "tests/tooling/test_shared_screen_authoring.py",
+    "web/scripts/interface-catalogue-remote.sh",
+    "web/src/application.ts",
+    "web/src/components/InterfacePicker.vue",
+    "web/src/demo_package.ts",
+    "web/src/interface_sets.ts"
+  ],
+  "shared_file_ownership_note": "Paths identify owned feature hunks; preserve unrelated concurrent hunks. target_job ownership limited to expected SDK recovery test name. Parent owns TODO/changelog/research."
+}

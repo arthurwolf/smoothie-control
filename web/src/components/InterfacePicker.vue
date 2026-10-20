@@ -8,6 +8,7 @@
     <option v-for="family in INTERFACE_SETS" :key="family.id" :value="family.id">{{ family.label }}</option>
    </select>
    <button :disabled="is_busy" @click="load_default">Default demo</button>
+   <button :disabled="is_busy" @click="open_sd">Open SD interfaces</button>
   </div>
   <p v-if="selected_family" class="interface-description">{{ selected_family.detail }}</p>
   <div class="interface-detection" role="status">
@@ -20,6 +21,7 @@
 import { computed, ref } from 'vue';
 import { IconLayoutDashboard } from '@tabler/icons-vue';
 import { INTERFACE_SETS, interface_set_source } from '../interface_sets';
+import { choose_sd_interface_catalogue } from '../application';
 import { printer_demo_source } from '../demo_package';
 import { use_shell } from '../stores/shell';
 
@@ -51,6 +53,18 @@ async function select_interface(event:Event):Promise<void>{
   const source=await interface_set_source(family);
   if(!source.ok){shell.error=source.error.message;return;}
   await shell.perform(()=>application.select_package({kind:'source',source:source.value}),`${INTERFACE_SETS.find(item=>item.id===family)!.label} interface selected.`);
+ }finally{is_selecting.value=false;}
+}
+/** Install one explicitly granted catalogue into the shared Settings selector. */
+async function open_sd():Promise<void>{
+ const application=shell.application;if(!application||is_selecting.value)return;
+ is_selecting.value=true;
+ try{
+  const result=await choose_sd_interface_catalogue();if(!result.ok){shell.error=result.error.message;return;}
+  const catalogue=result.value;
+  const installed=application.set_interface_catalogue(catalogue.interfaces.map(item=>item.metadata),async id=>{const item=catalogue.interfaces.find(entry=>entry.metadata.id===id);return item?{ok:true,value:item.source()}:{ok:false,error:{code:'unknown_interface',message:'Interface is not installed on the selected SD card.',retryable:false}};});
+  if(!installed.ok){shell.error=installed.error.message;return;}
+  shell.message=`${catalogue.interfaces.length} SD interfaces available in Settings. ${catalogue.rejected.length} invalid installations omitted.`;
  }finally{is_selecting.value=false;}
 }
 /** Preserve the original illustrative package as an explicit choice. */

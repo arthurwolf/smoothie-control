@@ -11,6 +11,7 @@
 #include <dirent.h>
 #include <driver/sdspi_host.h>
 #include <esp_vfs_fat.h>
+#include "sc_platform/emulated_sd.hpp"
 #include <fcntl.h>
 #include <ff.h>
 #include <mbedtls/sha256.h>
@@ -185,11 +186,22 @@ Status RevisionStore::mount() {
     if (board_.profile().sd != Presence::present)
         return Status::failure("storage_unavailable", "SD absent or unknown");
     state_ = StorageState::mounting;
+#if CONFIG_SC_BOARD_EMULATED
+    {
+        auto s = emulated_sd_mount(mount_path_.c_str());
+        state_ = s.ok() ? StorageState::ready : StorageState::failed;
+        if (s.ok()) {
+            emulated_mounted_ = true;
+            ++mount_generation_;
+        }
+        return s;
+    }
+#endif
     sdmmc_host_t host = SDSPI_HOST_DEFAULT();
-    host.slot = SPI3_HOST;
+    host.slot = kSdSpiHost;
     host.max_freq_khz = CONFIG_SC_SD_SPI_KHZ;
     sdspi_device_config_t device = SDSPI_DEVICE_CONFIG_DEFAULT();
-    device.host_id = SPI3_HOST;
+    device.host_id = kSdSpiHost;
     if (board_.profile().sd_cs.domain == PinDomain::expander) {
         select_ = std::make_unique<SdSelect>(board_);
         auto s = select_->initialize();
@@ -224,6 +236,12 @@ Status RevisionStore::unmount() {
 #endif
         ;}))
         return Status::failure("storage_busy", "Live revision handles prevent unmount");
+    if (emulated_mounted_) {
+#if CONFIG_SC_BOARD_EMULATED
+        emulated_sd_unmount(mount_path_.c_str());
+#endif
+        emulated_mounted_ = false;
+    }
     if (card_) {
         auto s = idf_status(esp_vfs_fat_sdcard_unmount(mount_path_.c_str(), card_), "SD unmount");
         if (!s.ok())
@@ -531,7 +549,11 @@ Status RevisionStore::begin_stage(const std::string &revision, uint64_t expected
     if (state_ != StorageState::ready || !revision_name(revision))
         return Status::failure("storage_unavailable", "Stage requires writable mounted SD");
     uint64_t total = 0, free = 0;
+#if CONFIG_SC_BOARD_EMULATED
+    const auto available = emulated_sd_space(total, free) ? ESP_OK : ESP_FAIL;
+#else
     const auto available = esp_vfs_fat_info(mount_path_.c_str(), &total, &free);
+#endif
     if (available != ESP_OK)
         return available == ESP_FAIL ? io_failure("free space") : idf_status(available, "FAT volume information");
     if (expected > free)
@@ -791,7 +813,7 @@ Status RevisionStore::publication(const std::string &revision, const std::string
             return {};
     return {"publication_outcome_unknown", "Candidate selection not established by readback; recover records"};
 }
-Status RevisionStore::select_verified(const Selection &s) {
+Status RevisionStore::select_verified(const Selection &s, const std::function<Status()>& persist) {
     std::lock_guard<std::mutex> lock(mutex_);
 #if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
     if(s.revision==usb_flash_revision) {
@@ -809,7 +831,10 @@ Status RevisionStore::select_verified(const Selection &s) {
     }
     if ((state_ != StorageState::ready && state_ != StorageState::read_only) || !revision_name(s.revision))
         return Status::failure("storage_unavailable", "Selection requires verified revision");
-    active_revision_ = s.revision;
+    // Allocate before persistence; publishing the selected name after a successful save cannot fail.
+    auto selected_revision=s.revision;
+    if (persist) { const auto saved=persist(); if(!saved.ok())return saved; }
+    active_revision_.swap(selected_revision);
     return {};
 }
 std::optional<Selection> RevisionStore::internal_demo() const {
@@ -824,4 +849,6 @@ std::optional<Selection> RevisionStore::embedded_demo() const {
     if(!manifest)return {};
     return Selection{0,builtin_revision(),manifest->sha256};
 }
+
+
 } // namespace smoothie_control::platform

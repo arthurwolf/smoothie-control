@@ -44,6 +44,7 @@ SDK_TEST_NAMES = (
     "headless LVGL breaks, clamps, ellipsizes and aligns authored text like its measurement",
     "headless LVGL draws arcs as pies, closes polylines and anchors canvas text",
     "headless LVGL colours components from the theme and paints no surface nobody authored",
+    "headless LVGL paints actual recovery shell without SD fonts",
 )
 
 
@@ -113,6 +114,8 @@ def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=Fals
     original = work / "firmware/sdkconfig.defaults"
     if confirmed_profile is None and not debug_usb and not size_optimized and not emulated:
         return original
+    if confirmed_profile == "waveshare-c6-touch-amoled-216":
+        return original  # The esp32c6 overlay selects this board; nothing to append.
     if confirmed_profile not in (None,"waveshare-original-touch-185"):
         raise ValueError("No complete supported profile for confirmed board")
     configured = work / "firmware/sdkconfig.confirmed.defaults"
@@ -123,7 +126,7 @@ def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=Fals
     if emulated:
         # Emulation only: virtual board, debug protocol on UART1, no USB stack. Never flash this image.
         with configured.open("a") as defaults:
-            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\n")
+            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=n\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n\nCONFIG_SPIRAM_MEMTEST=n\nCONFIG_SPIRAM_SPEED_80M=n\nCONFIG_SPIRAM_SPEED_40M=y\nCONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/qemu-8mb.csv\"\n")
     if size_optimized:
         with configured.open("a") as defaults:
             defaults.write("\nCONFIG_COMPILER_OPTIMIZATION_PERF=n\nCONFIG_COMPILER_OPTIMIZATION_SIZE=y\n")
@@ -145,6 +148,23 @@ def bmp_to_png(bmp, output):
         + chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b""))
 
 
+def stage_sd_content(python, source, build, out, env):
+    """Stage the real SD content tree (interfaces, shared screens, fonts) for the emulated card; None if unavailable."""
+    fonts_src = next(iter(Path("/data").glob("smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font")), None)
+    if fonts_src is None:
+        fonts_src = next(iter(build.parent.glob("**/lvgl__lvgl*/src/font")), None)
+    if fonts_src is None:
+        event("emulated_sd_stage", status="no LVGL font sources; SD stays empty")
+        return None
+    symbol = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+    sd = out / "sd-card"
+    fonts = out / "sd-fonts"
+    run([sys.executable, str(source / "firmware/tools/generate_sd_fonts.py"), "--lvgl-fonts", str(fonts_src), "--symbol-font", str(symbol), "--out", str(fonts)], env)
+    run([sys.executable, str(source / "firmware/tools/build_sd_content.py"), "--out", str(sd), "--fonts", str(fonts)], env)
+    event("emulated_sd_stage", status="staged", root=str(sd))
+    return sd
+
+
 def emulate_display(python, sdk, build, env, out, source):
     """Boot the full emulated-board app in QEMU and fetch screenshots over UART1 (emulation, not hardware)."""
     import socket
@@ -153,10 +173,36 @@ def emulate_display(python, sdk, build, env, out, source):
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    event("emulate_display_boot", port=port, hardware=False)
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        monitor_port = probe.getsockname()[1]
+    # Wrapper so the real QEMU exit status (signal, crash) survives idf.py, which reports "Done" either way.
+    wrapper_dir = out / "qemu-wrapper"
+    wrapper_dir.mkdir(exist_ok=True)
+    real_qemu = shutil.which("qemu-system-xtensa", path=env["PATH"])
+    wrapper = wrapper_dir / "qemu-system-xtensa"
+    wrapper.write_text(f'#!/bin/bash\nstrace -f -k -e trace=none -e signal=SIGSEGV -o {out / "qemu-strace.txt"} {real_qemu} "$@"\nrc=$?\necho "qemu exit status $rc" >> {out / "qemu-exit.txt"}\nexit $rc\n')
+    wrapper.chmod(0o755)
+    env = {**env, "PATH": f"{wrapper_dir}:{env['PATH']}"}
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        gdb_port = probe.getsockname()[1]
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        sd_port = probe.getsockname()[1]
+    sd_root = stage_sd_content(python, source, build, out, env)
+    sd_stop = threading.Event()
+    sd_hosts = []
+    sd_thread = None
+    if sd_root:
+        import emulated_sd_host
+        sd_thread = threading.Thread(target=emulated_sd_host.connect_and_serve, args=(sd_root, port, sd_stop, sd_hosts, sd_port), daemon=True)
+        sd_thread.start()
+    event("emulate_display_boot", port=port, sd_port=sd_port, hardware=False)
     process = subprocess.Popen([str(python), str(sdk / "tools/idf.py"), "-C", str(source / "firmware"), "-B", str(build), "qemu",
-        "--qemu-extra-args", f"-serial tcp:127.0.0.1:{port},server,nowait -d guest_errors,unimp,int -D {out / 'qemu-debug.log'}"],
-        env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
+        "--qemu-extra-args", f"-serial tcp:127.0.0.1:{port},server,nowait -global driver=ssi_psram,property=size_mbytes,value=8 -monitor tcp:127.0.0.1:{monitor_port},server,nowait -gdb tcp:127.0.0.1:{gdb_port} -d guest_errors,unimp,cpu_reset -D {out / 'qemu-debug.log'}"],
+        env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
+    started = time.monotonic()
     transcript = []
     reader = threading.Thread(target=lambda: transcript.extend(iter(process.stdout.readline, "")), daemon=True)
     reader.start()
@@ -170,7 +216,30 @@ def emulate_display(python, sdk, build, env, out, source):
                 failure = f"QEMU exited (code {process.returncode}) before a frame was captured"
                 break
             try:
-                client = debug_client.Client(f"tcp:127.0.0.1:{port}", 8)
+                with socket.create_connection(("127.0.0.1", monitor_port), 2) as mon:
+                    mon.settimeout(1.5)
+                    mon.sendall(b"info status\ninfo registers\n")
+                    data = b""
+                    try:
+                        while len(data) < 20000:
+                            chunk = mon.recv(4096)
+                            if not chunk:
+                                break
+                            data += chunk
+                    except OSError:
+                        pass
+                    transcript.append("MONITOR " + data.decode(errors="replace"))
+            except OSError:
+                pass
+            gdb = shutil.which("xtensa-esp-elf-gdb", path=env["PATH"])
+            if gdb and not any(t.startswith("GDB") for t in transcript):
+                result = subprocess.run([gdb, "-batch", "-ex", f"target remote 127.0.0.1:{gdb_port}", "-ex", "bt 12", "-ex", "info registers pc a0 a1 a2 a3 a4 a5 a6 a7", "-ex", "x/6i $pc", str(build / "smoothie_control_panel.elf")],
+                    env=env, capture_output=True, text=True, timeout=60)
+                transcript.append("GDB " + result.stdout + result.stderr + "\n")
+            if time.monotonic() - started < 40:
+                continue
+            try:
+                client = debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", 8)
             except OSError:
                 continue
             try:
@@ -184,6 +253,9 @@ def emulate_display(python, sdk, build, env, out, source):
         if not shots and failure is None:
             failure = "No frame arrived over the emulated debug UART within 240 s"
     finally:
+        sd_stop.set()
+        if sd_hosts:
+            event("emulated_sd_requests", requests=sd_hosts[0].requests)
         try:
             os.killpg(process.pid, signal.SIGTERM)
             process.wait(timeout=10)
@@ -194,10 +266,34 @@ def emulate_display(python, sdk, build, env, out, source):
         reader.join(timeout=5)
         (out / "qemu-emulation.log").write_text("".join(transcript))
     if failure:
-        print("".join(transcript[-80:]), flush=True)
+        exit_file = out / "qemu-exit.txt"
+        st = out / "qemu-strace.txt"
+        print("QEMU strace tail:", st.read_text()[-6000:] if st.exists() else "none", flush=True)
+        print("QEMU exit record:", exit_file.read_text().strip() if exit_file.exists() else "none (qemu wrapper not run)", flush=True)
+        text = "".join(transcript)
+        pcs = re.findall(r"\bPC=([0-9a-f]{8})", text)
+        print("monitor PC samples:", pcs, flush=True)
+        print("".join(t for t in transcript if t.startswith("GDB"))[-3500:], flush=True)
+        tool = shutil.which("xtensa-esp-elf-addr2line", path=env["PATH"])
+        if tool and pcs:
+            subprocess.run([tool, "-pfiaC", "-e", str(build / "smoothie_control_panel.elf"), *["0x" + c for c in pcs]], env=env)
+        print("".join(transcript[-40:])[-4000:], flush=True)
+        panic_lines = [t for t in transcript if re.search(r"abort|assert|Guru|panic|Panic|E \(|Backtrace|exception|Exception", t)]
+        print("PANIC_LINES", "".join(panic_lines[:30])[:5000], flush=True)
+        backtrace = re.search(r"Backtrace:((?: 0x[0-9a-f]+:0x[0-9a-f]+)+)", text)
+        tool = shutil.which("xtensa-esp-elf-addr2line", path=env["PATH"]) or shutil.which("xtensa-esp32s3-elf-addr2line", path=env["PATH"])
+        if backtrace and tool:
+            subprocess.run([tool, "-pfiaC", "-e", str(build / "smoothie_control_panel.elf"), *[f.split(":")[0].strip() for f in backtrace.group(1).split()]], env=env)
         debug_log = out / "qemu-debug.log"
         if debug_log.exists():
-            print("qemu-debug.log tail:\n" + "\n".join(debug_log.read_text(errors="replace").splitlines()[-60:]), flush=True)
+            lines = debug_log.read_text(errors="replace").splitlines()
+            print(f"qemu-debug.log: {len(lines)} lines, ran {time.monotonic() - started:.1f} s", flush=True)
+            # Last translated blocks show where the guest was when QEMU quit; resolve them against the exact ELF.
+            addresses = ["0x" + m.group(1) for m in (re.search(r"pc = ([0-9a-f]{8})", l) for l in lines) if m][-40:]
+            tool = shutil.which("xtensa-esp-elf-addr2line", path=env["PATH"]) or shutil.which("xtensa-esp32s3-elf-addr2line", path=env["PATH"])
+            if tool and addresses:
+                subprocess.run([tool, "-pfiaC", "-e", str(build / "smoothie_control_panel.elf"), *dict.fromkeys(addresses)], env=env)
+            print("\n".join(l for l in lines if not l.startswith(("0x", " ", "AR", "A0", "A1")) )[-3000:], flush=True)
         raise RuntimeError(failure)
     (out / "emulated-screenshot.bmp").write_bytes(shots[0])
     bmp_to_png(shots[0], out / "emulated-screenshot.png")
@@ -260,10 +356,11 @@ def main():
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--sdk-tests-only", action="store_true")
+    parser.add_argument("--target", choices=("esp32s3", "esp32c6"), default="esp32s3", help="chip target; esp32c6 builds the image only (QEMU and SDK tests are S3-only)")
     parser.add_argument("--debug-usb", action="store_true")
     parser.add_argument("--size-optimized", action="store_true")
     parser.add_argument("--emulate-display", action="store_true")
-    parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185",))
+    parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","waveshare-c6-touch-amoled-216"))
     args = parser.parse_args()
     identity = os.environ.get("NI_BUILD_REMOTE_JOB")
     if not identity or Path("/etc/hostname").read_text().strip() != "ubuntu-vm":
@@ -292,9 +389,9 @@ def main():
     temporary = job / "temporary"
     temporary.mkdir()
     env = dict(os.environ, TMPDIR=str(temporary), IDF_PATH=str(sdk), IDF_TOOLS_PATH=str(tools), IDF_PYTHON_CHECK_CONSTRAINTS="yes", IDF_COMPONENT_CACHE_PATH=str(cache / "managed-components-cache"), PIP_NO_CACHE_DIR="1", CMAKE_BUILD_PARALLEL_LEVEL="16")
-    event("install_target_tools", target="esp32s3")
+    event("install_target_tools", target=args.target)
     idf_tools = [str(bootstrap_python), str(sdk / "tools/idf_tools.py"), "--non-interactive"]
-    run(idf_tools + ["install", "--targets=esp32s3"], env)
+    run(idf_tools + ["install", "--targets=" + args.target], env)
     run(idf_tools + ["install-python-env", "--features=core"], env)
     exports = subprocess.check_output(idf_tools + ["export", "--format=key-value"], env=env, text=True)
     for line in exports.splitlines():
@@ -329,9 +426,9 @@ def main():
     out = source / "target-output"
     out.mkdir()
     if not args.sdk_tests_only:
-        event("configure_and_build", target="esp32s3", sdk="5.5.2")
+        event("configure_and_build", target=args.target, sdk="5.5.2")
         build = job / "idf-build"
-        run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized, args.emulate_display)), "build"], env)
+        run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized, args.emulate_display)), "build"], env)
         for name in ("smoothie_control_panel.elf", "smoothie_control_panel.bin", "smoothie_control_panel.map", "project_description.json", "size.json"):
             artifact = build / name
             if artifact.exists():
@@ -345,7 +442,9 @@ def main():
         for stack_file in (build / "esp-idf/sc_platform").rglob("*.su"):
             platform_stack_usage.extend(stack_file.read_text().splitlines())
         (out / "platform-stack-usage.txt").write_text("\n".join(platform_stack_usage) + "\n")
-        event("target_build_complete", target="esp32s3", flashed=False)
+        event("target_build_complete", target=args.target, flashed=False)
+        if args.target != "esp32s3":
+            return
     # Ubuntu's shared libslirp dependency is absent on the build host. Keep its
     # checksum-pinned package private to this task; never install system packages.
     qemu_deb = dependencies / "libslirp0_4.9.1-1ubuntu1.1_amd64.deb"

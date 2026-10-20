@@ -29,6 +29,13 @@ std::string as_text(const JsonValue &value) {
 } // namespace
 
 bool Application::publish_root(const char *root, JsonValue value, std::vector<SettingRejection> rejected) {
+    if(std::string(root)=="settings") {
+        auto* object=std::get_if<JsonValue::Object>(&value.data);
+        if(object){JsonValue::Object entries;size_t index=0;
+            for(const auto& item:interface_catalogue_)entries[std::to_string(index++)]=JsonValue::Object{{"id",item.id},{"title",item.title},{"description",item.description}};
+            (*object)["interfaces"]=JsonValue::Object{{"count",double(index)},{"entries",std::move(entries)}};
+        }
+    }
     // Non-terminal push: a full queue defers the publication instead of tripping the fatal overflow latch.
     return incoming_.push(Event{CoreEvent{now_ms(), HostRootChanged{root, std::move(value), std::move(rejected)}}}, false);
 }

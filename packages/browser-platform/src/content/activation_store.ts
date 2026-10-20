@@ -49,6 +49,23 @@ export class ActivationStore {
    const readback=await this.current();return readback.ok&&readback.value?.revision===revision&&readback.value.generation===expected_generation+1?success(undefined):failure('publication_readback','Stored selection changed before readback.');
   }catch(error){return {ok:false,error:boundary_error(error,'Select stored revision')};}
  }
+ /** Compensate an ordinary host activation failure without overwriting a concurrent selection. */
+ async restore_selection(failed_revision:string,previous:ActivationRecord|undefined,expected_generation:number):Promise<Result<void>>{
+  try{
+   if(this.repository.storage_mode==='ephemeral'){
+    if(this.ephemeral_pointer?.revision!==failed_revision||this.ephemeral_pointer.generation!==expected_generation)return failure('activation_conflict','Selection changed before rollback.');
+    this.ephemeral_pointer=previous;return success(undefined);
+   }
+   const previous_metadata=previous?await this.repository.revision(previous.revision):undefined;
+   const previous_package_id=previous_metadata?.ok?previous_metadata.value.plan?.package_id:undefined;
+   const database=this.repository.database;
+   await database.transaction('rw',database.activations,database.packages,async()=>{
+    const current=await database.activations.get('current');if(current?.revision!==failed_revision||current.generation!==expected_generation)throw new Error('Selection changed before rollback');
+    if(previous)await database.activations.put(previous);else await database.activations.delete('current');
+    const packages=await database.packages.toArray();for(const item of packages)if(item.selected_revision===failed_revision){if(previous&&item.package_id===previous_package_id)await database.packages.put({...item,selected_revision:previous.revision});else await database.packages.delete(item.package_id);}
+   });return success(undefined);
+  }catch(error){return {ok:false,error:boundary_error(error,'Restore previous selection after host activation failure')};}
+ }
  private async verify_revision(revision:string):Promise<Result<boolean>>{
   try{const metadata=await this.repository.revision(revision);if(!metadata.ok)return metadata.error.code==='missing_revision'?success(false):metadata;if(metadata.value.state!=='active'||!metadata.value.plan)return success(false);const plan=metadata.value.plan;if(await this.repository.digest(metadata.value.manifest_bytes)!==plan.manifest_digest)return success(false);for(const file of plan.files){const bytes=await this.repository.read(revision,file.path,file.byte_length);if(!bytes.ok)return ['missing_file','unlisted_file','corrupt_file','missing_revision'].includes(bytes.error.code)?success(false):bytes;}return success(true);}
   catch(error){return {ok:false,error:boundary_error(error,'Verify stored revision')};}

@@ -8,6 +8,7 @@
 //   screen_change_trace.hpp      timeline of one screen change
 // This file only connects them to the Application's storage, runtime and
 // diagnostics. Everything here runs on the scheduler task.
+#include "sc_platform/bulk_memory.hpp"
 #include "composition.hpp"
 #include "sc_platform/builtin_demo.hpp"
 #include "sdkconfig.h"
@@ -67,7 +68,7 @@ Status Application::start_background_content(const PackageConfig &package_config
     BackgroundContentEnvironment environment;
     environment.now_ms = [] { return now_ms(); };
     environment.can_decode_document = [](size_t bytes) {
-        constexpr auto caps=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
+        constexpr auto caps=smoothie_control::platform::kBulkCaps;
         return speculative_decode_fits(bytes,heap_caps_get_free_size(caps),heap_caps_get_largest_free_block(caps));
     };
     environment.screens = [this]() -> ScreenPreparation * { return runtime_.get(); };

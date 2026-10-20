@@ -38,9 +38,9 @@ def action_icon(label,target=None):
 def icon(name,size=24,color='accent'):
  return node('icon',asset='icons/'+name+'.png',layout={'width':size,'height':size,'shrink':0},style={'foreground':color,'background':'transparent'},a11y={'label':name.replace('-',' ')})
 
-def button(label,target=None,primary=False,height=52,role='button'):
+def button(label,target=None,primary=False,height=52,role='button',mode='replace'):
  n=node('button',asset='icons/'+action_icon(label,target)+'.png',text=label,layout=layout(height=height,shrink=0),style={'background':'accent' if primary else 'raised','foreground':'on_accent' if primary else 'foreground','radius':10,'text_role':role},a11y={'label':label})
- if target:n['events']={'activate':[{'kind':'navigate','target':target+'.yaml','mode':'replace'}]}
+ if target:n['events']={'activate':[{'kind':'navigate','target':target+'.yaml','mode':mode}]}
  return n
 def configure(original,compact=False,tiny=False):
  n=deepcopy(original);n.pop('id',None)
@@ -265,6 +265,7 @@ def body(name,compact=False,tiny=False):
  if name=='home':return home_body(compact,tiny)
  if name in HOST_SCREENS:return host_body(name,compact,tiny)
  nodes=[configure(n,compact,tiny) for n in CONTENT[name]['nodes']]
+ if name=='settings':nodes.insert(0,configure(button('Choose interface','shared/device-v1/responsive/interfaces',mode='push'),compact,tiny))
  if name=='printing':
   progress_label=next(n for n in nodes if n.get('bindings',{}).get('text')=='session.progress ?? 0')
   progress_label['bindings']['text']='unit(session.progress ?? 0,"% complete",0)'
@@ -405,6 +406,15 @@ for source in sorted((ICON_ROOT/'png').glob('*.png')):
  destination=ROOT/'icons'/source.name;shutil.copyfile(source,destination)
  data=destination.read_bytes();files.append({'path':'icons/'+source.name,'byte_length':len(data),'sha256':hashlib.sha256(data).hexdigest(),'media_type':'image/png'})
 license_bytes=(ICON_ROOT/'LICENSE').read_bytes();(ROOT/'icons/LICENSE.txt').write_bytes(license_bytes);files.append({'path':'icons/LICENSE.txt','byte_length':len(license_bytes),'sha256':hashlib.sha256(license_bytes).hexdigest(),'media_type':'text/plain'})
+# Standard installation metadata and one physical shared selector library.
+metadata={'schema_version':'0.1','id':'demo','title':'3D printer demonstration','description':'Illustrative printer workflows and device settings.'}
+metadata_bytes=('\n'.join(yaml(metadata))+'\n').encode();(ROOT/'interface.yaml').write_bytes(metadata_bytes)
+files.append({'path':'interface.yaml','byte_length':len(metadata_bytes),'sha256':hashlib.sha256(metadata_bytes).hexdigest(),'media_type':'application/vnd.smoothie-control.interface+yaml'})
+import importlib.util
+_shared_spec=importlib.util.spec_from_file_location('shared_screens',ROOT.parents[1]/'examples/shared-screens/author.py')
+_shared=importlib.util.module_from_spec(_shared_spec);_shared_spec.loader.exec_module(_shared)
+for path,data in sorted(_shared.build_library(ROOT.parents[1]).items()):
+ files.append({'path':path,'byte_length':len(data),'sha256':hashlib.sha256(data).hexdigest(),'media_type':'image/png' if path.endswith('.png') else 'text/plain' if path.endswith('.txt') else 'application/yaml'})
 manifest={'schema_version':'0.1','package_id':'smoothie-control.demo.fdm','package_version':'2.1.0','entry_screen':'home.yaml','files':files}
 (ROOT/'package.yaml').write_text('\n'.join(yaml(manifest))+'\n')
 print(json.dumps({'type':'result','screens':len(CONTENT),'files':len(files),'variants_per_screen':7,'host_root_screens':sorted(HOST_SCREENS),'host_root_variants_per_screen':7 if UPSCALED_FOR_HOST_SCREENS else 5}))

@@ -2,6 +2,7 @@
 #include "sc_platform/debug.hpp"
 #include <cmath>
 #include <esp_log.h>
+#include "sdkconfig.h"
 namespace smoothie_control::platform {
 void Inputs::emit(InputEvent e) {
     emit(std::move(e), now_ms());
@@ -86,6 +87,18 @@ Status Inputs::initialize_touch() {
     auto s = idf_status(i2c_master_bus_add_device(board_.touch_bus(), &c, &touch_), "CST816 attach");
     if (!s.ok())
         return s;
+    if (p.touch_kind == TouchKind::cst9217) {
+        // CST9217: 16-bit big-endian register 0xD000 holds the report (protocol per waveshare esp_lcd_touch_cst9217,
+        // Apache-2.0); a successful read proves the controller answers. Coordinates are mapped in poll().
+        const uint8_t report_register[2]={0xd0,0x00};uint8_t report[7]{};
+        s=idf_status(i2c_master_transmit_receive(touch_,report_register,2,report,sizeof(report),20),"CST9217 report read");
+        if(!s.ok()){
+            ESP_LOGE("sc_input","%s (address 0x%02x acknowledgement: %s)",s.message.c_str(),p.touch_address,
+                esp_err_to_name(i2c_master_probe(board_.touch_bus(),p.touch_address,50)));
+            return s;
+        }
+        ESP_LOGI("sc_input","CST9217 answers at 0x%02x; report ack byte 0x%02x",p.touch_address,unsigned(report[6]));
+    } else {
     // Original manufacturer CST816.c reads identity at 0xA7 and writes
     // AutoSleep_REG (0xFE) = 1 for continuous polling. Without this the
     // controller can sleep while the UI waits for its first idle sample.
@@ -109,6 +122,7 @@ Status Inputs::initialize_touch() {
     s=idf_status(i2c_master_transmit(touch_,awake,sizeof(awake),50),"CST816 disable automatic sleep");
     if(!s.ok()){ESP_LOGE("sc_input","%s",s.message.c_str());return s;}
     ESP_LOGI("sc_input","CST816 identity 0x%02x; continuous polling configured",unsigned(identity));
+    }
     gpio_config_t gpio{};
     gpio.pin_bit_mask = 1ULL << p.touch_irq;
     gpio.mode = GPIO_MODE_INPUT;
@@ -163,6 +177,12 @@ Status Inputs::add_encoder(const EncoderConfig &c) {
     encoder_previous_ = (gpio_get_level(gpio_num_t(c.a)) << 1) | gpio_get_level(gpio_num_t(c.b));
     return {};
 }
+#if CONFIG_SC_BOARD_EMULATED
+// The ADC driver self-calibrates at boot against hardware QEMU does not model, so the emulated board has no joystick.
+Status Inputs::add_joystick(const JoystickConfig &) {
+    return Status::failure("input_unavailable", "Joystick is not emulated");
+}
+#else
 Status Inputs::add_joystick(const JoystickConfig &c) {
     if (joystick_ || c.x_min >= c.x_center || c.x_center >= c.x_max || c.y_min >= c.y_center || c.y_center >= c.y_max ||
         c.deadzone < 0 || c.deadzone >= 1)
@@ -203,6 +223,7 @@ Status Inputs::add_joystick(const JoystickConfig &c) {
     joystick_ = c;
     return {};
 }
+#endif
 ControlScheme Inputs::derive_controls() const {
     // An attached focus-mode encoder rotates focus exactly like the encoder scheme; an adjust-mode encoder emits
     // `adjust`, so it must not advertise rotate hints.
@@ -292,8 +313,13 @@ unsigned Inputs::poll(uint64_t at) {
     if (touch_ready_ && touch_ && at >= touch_next_read_at(at)) {
         last_touch_ = at;
         const uint32_t activity = edges_.activity_edges();
-        uint8_t reg = 2, bytes[5]{};
-        auto error = i2c_master_transmit_receive(touch_, &reg, 1, bytes, sizeof(bytes), 10);
+        uint8_t reg = 2, bytes[7]{};
+        const bool cst9217 = board_.profile().touch_kind == TouchKind::cst9217;
+        const uint8_t report_register[2] = {0xd0, 0x00};
+        auto error = cst9217 ? i2c_master_transmit_receive(touch_, report_register, 2, bytes, 7, 10)
+                             : i2c_master_transmit_receive(touch_, &reg, 1, bytes, 5, 10);
+        if (cst9217 && error == ESP_OK && bytes[6] != 0xab)
+            error = ESP_ERR_INVALID_RESPONSE; // Report not valid (controller busy); treat like a failed read.
         if (error != ESP_OK) {
             ++touch_error_count_;
             if(!touch_read_failed_)
@@ -304,20 +330,28 @@ unsigned Inputs::poll(uint64_t at) {
         } else {
             if(touch_read_failed_)ESP_LOGI("sc_input","Touch reads recovered after %u failures",unsigned(touch_error_count_));
             touch_read_failed_=false;touch_error_count_=0;
-            const unsigned fingers = bytes[0] & 0x0f;
+            // CST9217 report: finger count in byte 5, first point status 6 = down, X/Y 12 bit packed in bytes 1..3.
+            const unsigned fingers = cst9217 ? ((bytes[5] & 0x7f) && (bytes[0] & 0x0f) == 0x06 ? 1u : 0u) : (bytes[0] & 0x0f);
             // Interrupt-gated reads are earned: a new contact must have raised INT since the previous read, otherwise
             // the line is not trusted and the controller keeps being polled.
             if (fingers && !touch_contact_)
                 touch_irq_trusted_ = touch_irq_listening_ && activity != touch_activity_seen_;
             touch_contact_ = fingers > 0;
             touch_activity_seen_ = activity;
-            const int raw_x = ((bytes[1] & 15) << 8) | bytes[2], raw_y = ((bytes[3] & 15) << 8) | bytes[4];
+            int raw_x = ((bytes[1] & 15) << 8) | bytes[2], raw_y = ((bytes[3] & 15) << 8) | bytes[4];
+            if (cst9217) {
+                const int controller_x = (bytes[1] << 4) | (bytes[3] >> 4), controller_y = (bytes[2] << 4) | (bytes[3] & 0x0f);
+                // Board orientation from the manufacturer demo: swap_xy then mirror_y.
+                raw_x = controller_y;
+                raw_y = board_.profile().height - 1 - controller_x;
+            }
             const double x = calibration_.xx * raw_x + calibration_.xy * raw_y + calibration_.x0;
             const double y = calibration_.yx * raw_x + calibration_.yy * raw_y + calibration_.y0;
             const auto &p = board_.profile();
             const double dx = x - p.width / 2.0, dy = y - p.height / 2.0;
             bool inside =
-                x >= 0 && x < p.width && y >= 0 && y < p.height && dx * dx + dy * dy <= p.width * p.width / 4.0;
+                x >= 0 && x < p.width && y >= 0 && y < p.height &&
+                (!p.round_panel || dx * dx + dy * dy <= p.width * p.width / 4.0);
             if (!fingers)
                 touch_armed_ = true;
             if (!fingers && pressed_) {
@@ -368,8 +402,12 @@ unsigned Inputs::poll(uint64_t at) {
     if (joystick_ && at - last_joystick_ >= 50) {
         last_joystick_ = at;
         int x = 0, y = 0;
+#if CONFIG_SC_BOARD_EMULATED
+        return admitted_;
+#else
         if (adc_oneshot_read(adc_, x_channel_, &x) != ESP_OK || adc_oneshot_read(adc_, y_channel_, &y) != ESP_OK)
             return admitted_;
+#endif
         auto axis = [](int v, int lo, int center, int hi, double dz) {
             double value = std::clamp(double(v - center) / (v < center ? center - lo : hi - center), -1.0, 1.0);
             return std::abs(value) <= dz ? 0.0 : std::copysign((std::abs(value) - dz) / (1 - dz), value);
@@ -583,12 +621,14 @@ Status Inputs::shutdown() {
             return s;
         touch_irq_owned_ = false;
     }
+#if !CONFIG_SC_BOARD_EMULATED
     if (adc_) {
         auto s = idf_status(adc_oneshot_del_unit(adc_), "joystick ADC release");
         if (!s.ok())
             return s;
         adc_ = nullptr;
     }
+#endif
     while (!claimed_.empty()) {
         auto s = idf_status(gpio_reset_pin(gpio_num_t(claimed_.back())), "input GPIO release");
         if (!s.ok())

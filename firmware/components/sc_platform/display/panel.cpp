@@ -3,9 +3,15 @@
 #include <algorithm>
 #include <cmath>
 #include <driver/spi_master.h>
+#include <sdkconfig.h>
+#if !CONFIG_IDF_TARGET_ESP32C6
 #include <esp_lcd_st77916.h>
+#endif
+#include "sh8601.hpp"
 #include <esp_log.h>
+#if !CONFIG_IDF_TARGET_ESP32C6
 #include "st77916_original.hpp"
+#endif
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 namespace smoothie_control::platform {
@@ -57,6 +63,7 @@ Status Renderer::initialize(unsigned lines) {
     // Emulation: no panel IO exists. flush() draws nothing and completes at once; the debug tap holds the pixels.
     Status s;
     if (!p.emulated) {
+#if !CONFIG_SC_BOARD_WS_C6_AMOLED_216
         esp_lcd_panel_io_spi_config_t config = ST77916_PANEL_IO_QSPI_CONFIG(p.lcd_cs, &Renderer::transferred, this);
         config.pclk_hz = p.id=="waveshare-original-touch-185" ? 3000000 : lcd_pclk_hz;
         // LVGL serializes strips, so the second slot is only headroom for a multi-chunk transfer.
@@ -102,6 +109,30 @@ Status Renderer::initialize(unsigned lines) {
         if (!s.ok())
             return s;
 
+#else
+        esp_lcd_panel_io_spi_config_t config{};
+        config.cs_gpio_num = p.lcd_cs;
+        config.dc_gpio_num = -1;
+        config.spi_mode = 0;
+        config.pclk_hz = lcd_pclk_hz;
+        config.trans_queue_depth = 2;
+        config.on_color_trans_done = &Renderer::transferred;
+        config.user_ctx = this;
+        config.lcd_cmd_bits = 32;
+        config.lcd_param_bits = 8;
+        config.flags.quad_mode = 1;
+        s = idf_status(esp_lcd_new_panel_io_spi(static_cast<esp_lcd_spi_bus_handle_t>(SPI2_HOST), &config, &io_),
+                       "LCD panel IO");
+        if (!s.ok())
+            return s;
+        s = new_panel_sh8601(io_, &panel_);
+        if (!s.ok())
+            return s;
+        // The AMOLED has no reset pin: the display rail was power cycled by Board before this point.
+        s = idf_status(esp_lcd_panel_init(panel_), "SH8601 initialize");
+        if (!s.ok())
+            return s;
+#endif
     }
     display_ = lv_display_create(p.width, p.height);
     if (!display_)
@@ -110,6 +141,16 @@ Status Renderer::initialize(unsigned lines) {
     lv_display_set_color_format(display_, LV_COLOR_FORMAT_RGB565);
     lv_display_set_buffers(display_, first_.get(), second_.get(), buffer_bytes_, LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_flush_cb(display_, &Renderer::flush);
+#if CONFIG_SC_BOARD_WS_C6_AMOLED_216
+    // SH8601 accepts only even column/row boundaries: grow every invalidated area to even start and odd end.
+    lv_display_add_event_cb(display_, [](lv_event_t *event) {
+        auto *area = static_cast<lv_area_t *>(lv_event_get_param(event));
+        area->x1 &= ~1;
+        area->y1 &= ~1;
+        area->x2 |= 1;
+        area->y2 |= 1;
+    }, LV_EVENT_INVALIDATE_AREA, nullptr);
+#endif
     // LVGL waits here for the previous strip. The ISR only signals; LVGL state is touched from this task alone.
     lv_display_set_flush_wait_cb(display_, [](lv_display_t *d) {
         auto *self = static_cast<Renderer *>(lv_display_get_user_data(d));
@@ -161,7 +202,7 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
         lv_display_flush_ready(d);
         return;
     }
-    // Board SPI max_transfer_sz is 360*60*2 and partial_lines <=60. Each
+    // Board SPI max_transfer_sz is width*60*2 and partial_lines <=60. Each
     // flush therefore queues one color transaction, never a partial multi-chunk
     // transfer whose early chunks could outlive a later queue failure.
     // LVGL owns host-endian RGB565; this adapter alone swaps to wire order.

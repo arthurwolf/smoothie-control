@@ -6,7 +6,7 @@ SdSelect* SdSelect::registered_=nullptr;
 Status SdSelect::initialize(){
     if(registered_)return Status::failure("sd_host_busy","Only one expander SD host may be registered");
     spi_device_interface_config_t config{};config.clock_speed_hz=400000;config.mode=0;config.spics_io_num=-1;config.queue_size=1;
-    auto s=idf_status(spi_bus_add_device(SPI3_HOST,&config,&clocks_),"SD idle clock device");if(!s.ok())return s;
+    auto s=idf_status(spi_bus_add_device(kSdSpiHost,&config,&clocks_),"SD idle clock device");if(!s.ok())return s;
     s=board_.set_pin(board_.profile().sd_cs,false);if(!s.ok()){shutdown();return s;}
     registered_=this;return {};
 }

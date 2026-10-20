@@ -1,7 +1,7 @@
 import type { MachinePreview, MachinePreviewFlags } from './machine_preview';
 import type { InterfaceGraph } from './interface_graph';
 import type { HostPreviewState, NetworkOverride } from './host_preview';
-import type { ComponentRegistry, ControlScheme, CoreEffect, InputEvent, JsonValue, Limits, MachineIntent, MachineProfile, MachineSnapshot, PluginConfig, RequestKey, Result, RuntimeSnapshot, ScError, ThemeTokens, TransportLimits, Viewport } from '@smoothie-control/contracts';
+import type { ComponentRegistry, InterfaceMetadata, ControlScheme, CoreEffect, InputEvent, JsonValue, Limits, MachineIntent, MachineProfile, MachineSnapshot, PluginConfig, RequestKey, Result, RuntimeSnapshot, ScError, ThemeTokens, TransportLimits, Viewport } from '@smoothie-control/contracts';
 import type { BrowserEngineOptions } from '@smoothie-control/plugins';
 import type { PackageSource, PackageReadLimits } from '../content/source';
 import type { PackageRepository } from '../content/package_repository';
@@ -13,6 +13,7 @@ export interface BrowserApplicationConfig {
  /** Component registry used to expand library components in every decoded screen and package; defaults to the generated COMPONENT_REGISTRY. */
  readonly registry?:ComponentRegistry;
  /** Resolve a named interface through the embedding app; no machine authorization is implied. */
+ readonly interface_catalogue?:readonly InterfaceMetadata[];
  readonly interface_source?:(family:string)=>Promise<Result<PackageSource>>;
  readonly window:Window;readonly document:Document;readonly now_ms:()=>number;readonly crypto:Crypto;readonly environment:BrowserTransportEnvironment;
  readonly database:BrowserDatabase;readonly repository:PackageRepository;readonly limits:Limits;readonly package_limits:PackageReadLimits;readonly transport_limits:TransportLimits;
@@ -24,6 +25,8 @@ export type PackageSelection={readonly kind:'source';readonly source:PackageSour
 export interface ConnectionSelection {readonly profile:MachineProfile;readonly allowed_intents:readonly MachineIntent['kind'][];}
 export interface HostSnapshot {/** PREVIEW-ONLY simulated settings, network and live data; absent before the host services start. */readonly host_preview?:HostPreviewState;readonly machine_preview:MachinePreview;readonly phase:'idle'|'importing'|'ready'|'failed'|'disposing'|'disposed';readonly storage_mode:'persistent'|'ephemeral';readonly runtime:RuntimeSnapshot;readonly machine?:MachineSnapshot;readonly pending_revision?:string;readonly previous_revision?:string;readonly selected_revision?:string;readonly selected_package_id?:string;readonly error?:ScError;readonly diagnostics:readonly DiagnosticRecord[];readonly capabilities:CapabilityInventory;readonly settings:BrowserSettings;readonly saving:boolean;readonly prior_outcome_unknown:boolean;}
 export interface BrowserApplication {
+ /** Replace the available installations after an explicit SD directory grant; selection still uses transactional admission. */
+ set_interface_catalogue(entries:readonly InterfaceMetadata[],resolve:(id:string)=>Promise<Result<PackageSource>>):Result<void>;
  mount(surface:HTMLElement,display?:Pick<Viewport,'width'|'height'|'shape'|'round_layout'>):Result<()=>void>;select_package(selection:PackageSelection):Promise<Result<void>>;request_connection(selection:ConnectionSelection):Promise<Result<JsonValue>>;
  list_connection_profiles():Promise<Result<readonly MachineProfile[]>>;save_connection_profile(profile:MachineProfile):Promise<Result<void>>;
  disconnect():Promise<Result<JsonValue>>;pick_serial_port():Promise<Result<string>>;dispatch_input(event:InputEvent):Result<void>;

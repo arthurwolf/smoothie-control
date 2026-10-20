@@ -1,5 +1,7 @@
 import type { JsonValue, Limits, RequestKey, Result, ScError, Timed, Bytes } from "./common.ts";
 import type { MachineIntent } from "./machine.ts";
+/** Human-readable SD installation metadata, independent of executable package admission. */
+export interface InterfaceMetadata {readonly schema_version:"0.1";readonly id:string;readonly title:string;readonly description:string}
 export type ContentPath = string;
 export interface AssetReference { readonly package_revision: string; readonly path: ContentPath }
 export interface FileRecord { readonly path: ContentPath; readonly byte_length: number; readonly sha256: string; readonly media_type: string }

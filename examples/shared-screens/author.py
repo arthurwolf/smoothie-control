@@ -148,23 +148,31 @@ def build_library(project):
         screen['id'] = 'shared-' + name
         files[PREFIX + name + '.yaml'] = (encode(screen) + '\n').encode()
 
-    children = []
-    for index in range(3):
-        choices = [(page, FAMILIES[page * 3 + index]) for page in range(4)]
-        expression = json.dumps(choices[-1][1])
-        for page, family in reversed(choices[:-1]):
-            expression = f'(screen.interface_page ?? 0) == {page} ? {json.dumps(family)} : ({expression})'
+    # Three visible rows page through the host-discovered installation catalogue.
+    count = '(settings.interfaces.count ?? 0)'
+    pages = f'max(1, floor(({count} + 2) / 3))'
+    page = f'mod(max(0, floor(screen.interface_page ?? 0)), {pages})'
+    children = [{'kind': 'text', 'id': 'shared_interface_empty', 'text': 'No installed interfaces',
+                 'visible_when': f'{count} == 0', 'layout': {'height': 36, 'shrink': 0}}]
+    for index in range(64):
+        slot = f'settings.interfaces.entries.{index}'
+        visible = f'{index} < {count} && floor({index} / 3) == {page}'
         children.append({'kind': 'button', 'id': f'shared_interface_{index}', 'text': 'Interface',
-                         'bindings': {'text': expression},
+                         'visible_when': visible,
+                         'bindings': {'text': f'{slot}.title ?? ""'},
                          'layout': {'height': 36, 'shrink': 0},
                          'style': {'background': 'raised', 'foreground': 'foreground', 'text_role': 'button'},
                          'events': {'activate': [{'kind': 'set_setting', 'key': 'interface.select',
-                                                  'value_expr': expression}]}})
+                                                  'value_expr': f'{slot}.id ?? ""'}]}})
+        children.append({'kind': 'text', 'id': f'shared_interface_description_{index}',
+                         'text': '', 'visible_when': visible,
+                         'bindings': {'text': f'{slot}.description ?? ""'}, 'wrap': 'word',
+                         'layout': {'height': 'auto', 'shrink': 0},
+                         'style': {'foreground': 'muted', 'text_role': 'caption'}})
     children.append({'kind': 'button', 'id': 'shared_interface_more', 'text': 'More interfaces',
-                     'layout': {'height': 32, 'shrink': 0},
+                     'visible_when': f'{count} > 3', 'layout': {'height': 32, 'shrink': 0},
                      'events': {'activate': [{'kind': 'set_state', 'scope': 'screen',
-                                              'key': 'interface_page',
-                                              'value': {'expr': 'mod((screen.interface_page ?? 0) + 1, 4)'}}]}})
+                                              'key': 'interface_page', 'value': {'expr': f'mod({page} + 1, {pages})'}}]}})
     body = {'kind': 'container', 'id': 'shared_interfaces', 'children': children,
             'layout': {'direction': 'column', 'grow': 1, 'overflow': 'scroll', 'gap': 4}}
     screen = {'schema_version': '0.1', 'id': 'shared-interfaces', 'title': 'Choose interface',

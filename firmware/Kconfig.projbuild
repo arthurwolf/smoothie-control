@@ -8,6 +8,12 @@ config SC_BOARD_WS_ORIGINAL_TOUCH
     bool "Waveshare ESP32-S3-Touch-LCD-1.85 original"
 config SC_BOARD_WS_185B
     bool "Waveshare 1.85B (incomplete evidence, startup rejected)"
+config SC_BOARD_WS_C6_AMOLED_216
+    bool "Waveshare ESP32-C6-Touch-AMOLED-2.16 (480x480 square, ESP32-C6 only)"
+    depends on IDF_TARGET_ESP32C6
+    help
+        Square AMOLED sibling of the round S3 board. No PSRAM, no SD (its pins are the LCD QSPI pins), no
+        composite USB; see docs/c6-port-plan.md.
 config SC_BOARD_EMULATED
     bool "QEMU virtual board (emulation only: framebuffer display, no GPIO/SPI/I2C/SD/USB)"
     help
@@ -29,7 +35,7 @@ config SC_FIRMWARE_ACTIVATE
     default n
 config SC_EVENT_CAPACITY
     int "Bounded scheduler queue slots"
-    range 128 128
+    range 16 128
     default 128
 config SC_IO_BYTES
     int "Maximum transport body or chunk bytes"
@@ -47,6 +53,7 @@ config SC_DISPLAY_LINES
     int "Partial RGB565 buffer lines (two DMA buffers)"
     range 8 60
     default 24 if SC_BOARD_WS_ORIGINAL_TOUCH
+    default 12 if SC_BOARD_WS_C6_AMOLED_216
     default 36
     help
         Preferred strip height. The original round panel shares scarce internal

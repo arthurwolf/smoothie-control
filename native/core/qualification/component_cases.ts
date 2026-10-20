@@ -189,6 +189,11 @@ export const CASES: readonly ParityCase[] = [
    { id: "wrap", kind: "container", layout: { direction: "row", wrap: true, gap: 2, width: 100 }, children: [{ id: "w1", kind: "container", layout: { width: 60, height: 10 } }, { id: "w2", kind: "container", layout: { width: 60, height: 12 } }, { id: "w3", kind: "container", layout: { width: 30, height: 8 } }] },
    { id: "scroller", kind: "container", layout: { direction: "column", height: 30, overflow: "scroll" }, children: [{ id: "s1", kind: "container", layout: { height: 25 } }, { id: "s2", kind: "container", layout: { height: 25 } }, { id: "pin", kind: "container", layout: { position: "absolute", right: 0, top: 0, width: 6, height: 6 } }] },
   ]) },
+ { name: "layout-square-480", description: "480x480 square panel (Waveshare C6 AMOLED): flow, wrap, grow, scroll and an absolute corner node on a non-round viewport", viewport: { width: 480, height: 480, scale: 1, shape: "rect", density: 1, orientation: "portrait", safe_insets: { top: 0, right: 0, bottom: 0, left: 0 } }, screen: screen("square", [
+   { id: "row", kind: "container", layout: { direction: "row", gap: 4, height: 48, justify: "space_between" }, children: [{ id: "q1", kind: "container", layout: { width: 90, grow: 1 } }, { id: "q2", kind: "container", layout: { width: 90 } }, { id: "q3", kind: "container", layout: { width: 90, grow: 2 } }] },
+   { id: "wrap", kind: "container", layout: { direction: "row", wrap: true, gap: 6, width: 300 }, children: [{ id: "w1", kind: "container", layout: { width: 140, height: 20 } }, { id: "w2", kind: "container", layout: { width: 140, height: 24 } }, { id: "w3", kind: "container", layout: { width: 140, height: 22 } }] },
+   { id: "scroller", kind: "container", layout: { direction: "column", height: 60, overflow: "scroll" }, children: [{ id: "s1", kind: "container", layout: { height: 40 } }, { id: "s2", kind: "container", layout: { height: 40 } }, { id: "s3", kind: "container", layout: { height: 40 } }] },
+  ]) },
  // Canvas events.
  { name: "canvas-events", description: "press, drag, release, adjust and tap activation of a canvas with pointer expressions", screen: screen("pad", [pad(), ...readouts], { initial_focus: "pad", state_defaults: pad_state }), steps: [
    { label: "press", local: "pad", phase: "down", x: 10, y: 10 },

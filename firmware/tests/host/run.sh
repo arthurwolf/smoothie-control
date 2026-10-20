@@ -7,7 +7,7 @@ mkdir -p host-output
 # The sanitizer test programs are large and only their logs matter; the dispatcher caps what a job may return.
 trap 'rm -rf host-output' EXIT
 /usr/bin/g++ --version | head -1
-case "${1:-all}" in all|executor|interactions|transport|display|inputs|entry|settings|latency) ;; *) exit 64 ;; esac
+case "${1:-all}" in all|executor|interactions|transport|display|inputs|entry|settings|latency|interfaces) ;; *) exit 64 ;; esac
 if [[ "${1:-all}" == all || "${1:-all}" == transport ]]; then
 python3 firmware/tools/prepare_host_sdk.py
 fi
@@ -140,4 +140,26 @@ if [[ "${1:-all}" == all || "${1:-all}" == latency ]]; then
         # Sanitizer builds are large; the dispatcher caps what a job may return.
         rm -f "host-output/$latency_unit"
     done
+fi
+
+
+# Real pre-start core renders must preserve the host recovery shell.
+if [[ "${1:-all}" == all || "${1:-all}" == interfaces ]]; then
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -Wno-missing-field-initializers -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/recovery_frame_owner.test.cpp native/core/src/*.cpp -o host-output/recovery-frame-owner
+ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/recovery-frame-owner
+rm -f host-output/recovery-frame-owner
+fi
+
+# Interface transaction tests exercise the production injected coordinator.
+if [[ "${1:-all}" == all || "${1:-all}" == interfaces ]]; then
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/interface_trial.test.cpp -o host-output/interface-trial
+ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/interface-trial
+fi
+
+# Discovered SD interfaces: production storage, restricted YAML and package decoder.
+if [[ "${1:-all}" == all || "${1:-all}" == interfaces ]]; then
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -ffunction-sections -fdata-sections -Wl,--gc-sections -DSC_INTERFACE_CATALOGUE_TESTS -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/revision_store.test.cpp firmware/components/sc_platform/storage/revisions.cpp firmware/components/sc_platform/storage/interface_catalogue.cpp firmware/components/sc_platform/storage/builtin_demo.cpp native/core/src/*.cpp -lcrypto -o host-output/interface-catalogue
+python3 firmware/tests/host/stage_interface_fixture.py host-output/first-party-sd
+ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/interface-catalogue host-output/interface-files host-output/first-party-sd
+python3 firmware/tests/host/stage_interface_fixture.py host-output/first-party-sd --cleanup
 fi

@@ -1,4 +1,6 @@
+#include "sc_platform/bulk_memory.hpp"
 #include "composition.hpp"
+#include "sc_platform/interface_recovery_order.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include "sc_platform/debug.hpp"
 #include "sc_platform/frame_admission.hpp"
@@ -32,6 +34,20 @@ Bytes executable_identity() {
 namespace {
 ScError canonical(const Status &s) {
     return sc_error(s.code, s.message);
+}
+void trace_asset_failure(const std::string& path, const std::string& code, uint64_t revision) {
+    // Correlate with the pinned manifest offline without copying content paths,
+    // error messages or payloads into the bounded console ring. FNV-1a is an
+    // identifier only, not an integrity check; storage still verifies SHA-256.
+    const auto fingerprint=[](const std::string& value) {
+        uint64_t hash=14695981039346656037ULL;
+        for(const unsigned char byte:value){hash^=byte;hash*=1099511628211ULL;}
+        return hash;
+    };
+    debug_record("asset_failed", 0, revision);
+    debug_record("asset_path_hash", 0, fingerprint(path));
+    // A cached failure has no new error result. Do not invent a cause for it.
+    if(!code.empty())debug_record("asset_code_hash", 0, fingerprint(code));
 }
 Result<JsonValue> json_result(const Status &s) {
     return s.ok() ? Result<JsonValue>::success(JsonValue{}) : Result<JsonValue>::failure(canonical(s));
@@ -128,8 +144,8 @@ Application::Application()
       audio_(board_, store_, audio_worker_), firmware_(board_, diagnostics_),
       // Large variant slots belong in PSRAM; this mutex-protected mailbox is
       // task-only, never accessed by an ISR or while the flash cache is off.
-      incoming_(CONFIG_SC_EVENT_CAPACITY, CONFIG_SC_EVENT_CAPACITY / 2, 4 * 1024 * 1024, event_bytes,
-                MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) {}
+      incoming_(CONFIG_SC_EVENT_CAPACITY, CONFIG_SC_EVENT_CAPACITY / 2, platform::kHasBulkMemory ? 4 * 1024 * 1024 : 256 * 1024, event_bytes,
+                platform::kBulkCaps) {}
 Application::~Application() {
     retain_until_detached([this] {
         shutdown();
@@ -221,6 +237,7 @@ size_t Application::event_bytes(const Event &value) {
             [&](const RecoveryListReady &) { bytes = sum(bytes, 1024); },
             [&](const RecoveryReady &e) { bytes = sum(bytes, sum(e.bytes.capacity(), manifest(e.manifest.value))); },
             [&](const ActivationReady &e) {
+                bytes = sum(bytes, text(e.entry_screen_id));
                 bytes = sum(bytes, theme(e.theme));
                 for (auto &f : e.completed.result.value.files)
                     bytes = sum(bytes, 128 + text(f.path) + text(f.sha256) + text(f.media_type));
@@ -454,9 +471,9 @@ Status Application::initialize() try {
     ESP_LOGI("sc_input", "Control scheme: %s", control_scheme_ == ControlScheme::encoder ? "encoder"
              : control_scheme_ == ControlScheme::cross ? "cross" : control_scheme_ == ControlScheme::two_button ? "two_button" : "none");
     runtime_config.measurement_port = &renderer_;
-    runtime_config.viewport.width = 360;
-    runtime_config.viewport.height = 360;
-    runtime_config.viewport.shape = Viewport::Shape::round;
+    runtime_config.viewport.width = board_.profile().width;
+    runtime_config.viewport.height = board_.profile().height;
+    runtime_config.viewport.shape = board_.profile().round_panel ? Viewport::Shape::round : Viewport::Shape::rect;
     // The exact-chord round layout needs the full 360 px circle; the old 53 px insets only emulated the inscribed safe square.
     runtime_config.viewport.safe_insets = {0, 0, 0, 0};
     runtime_config.viewport.density = configuration_.density;
@@ -488,6 +505,7 @@ Status Application::initialize() try {
     active_theme_id_ = base_theme_.id;
     active_viewport_ = runtime_config.viewport;
     debug_stage("runtime_create");
+    runtime_configuration_=runtime_config;
     auto core = create_runtime(runtime_config);
     if (!core.ok)
         return {core.error.code, core.error.message};
@@ -549,7 +567,8 @@ Status Application::initialize() try {
         return {plugins.error.code, plugins.error.message};
     plugins_ = std::move(plugins.value);
     // PSRAM arena is not a DMA buffer and remains owned until engine.dispose succeeds.
-    engine_arena_.reset(static_cast<uint8_t *>(heap_caps_malloc(512 * 1024, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)));
+    if (platform::kHasBulkMemory) // No PSRAM (ESP32-C6): the guest engine stays off.
+        engine_arena_.reset(static_cast<uint8_t *>(heap_caps_malloc(512 * 1024, platform::kBulkCaps)));
     if (engine_arena_) {
         WamrOptions options;
         options.runtime_arena = engine_arena_.get();
@@ -563,7 +582,7 @@ Status Application::initialize() try {
         else
             diagnostic(engine.error, "plugin_engine");
     } else
-        diagnostic(sc_error("resource_limit", "No PSRAM for guest arena"), "plugin_engine");
+        diagnostic(sc_error("resource_limit", platform::kHasBulkMemory ? "No PSRAM for guest arena" : "Plugin engine disabled on a board without PSRAM"), "plugin_engine");
     PackageConfig package_config;
     package_config.limits = limits;
     // The full adaptive demo takes several seconds per YAML document on this
@@ -623,6 +642,8 @@ Status Application::initialize() try {
 void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32> screen, std::optional<U32> plugin) {
     if (!runtime_)
         return;
+    runtime_context_.observe(e);
+    runtime_context_.configure(runtime_configuration_);
     std::optional<uint64_t> input_origin; // console request id of the injected input being dispatched
     if (auto *input = std::get_if<CoreInput>(&e.data)) {
         if(input->event.kind==InputEvent::Kind::activate || input->event.kind==InputEvent::Kind::back ||
@@ -664,7 +685,9 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
     if(std::holds_alternative<CoreStart>(e.data))interface_entry_screen_.reset();
     e.now_ms = now_ms();
     const auto dispatch_started_us = esp_timer_get_time();
+    if(interface_trial_ && std::holds_alternative<CoreInput>(e.data))return;
     auto result = runtime_->dispatch(e);
+    if(interface_trial_ && interface_trial_->previous && !result.ok){interface_trial_fail(result.error);return;}
     lifetime_dirty_ = true;
     note_content_dispatched(e, result, dispatch_started_us);
     if (input_origin && result.ok)
@@ -770,6 +793,23 @@ void Application::dispatch(Event value) {
                                     "plugin_asset_completion");
                 },
                 [this](AssetReady ready) {
+                    if(interface_trial_ && interface_trial_->previous && interface_trial_->frame &&
+                       interface_trial_->selection.revision==ready.reference.package_revision &&
+                       interface_trial_->frame->revision==ready.frame_revision &&
+                       interface_trial_->pending_assets.count(ready.reference.path)){
+                        if(!ready.status.ok()){interface_trial_fail(canonical(ready.status));return;}
+                        std::shared_ptr<AssetCache::Entry> asset;
+                        const auto decoded=assets_.ingest(ready.reference,ready.digest,std::move(ready.bytes),asset);
+                        if(!decoded.ok()){interface_trial_fail(canonical(decoded));return;}
+                        interface_trial_->prepared_assets.push_back(std::move(asset));
+                        interface_trial_->pending_assets.erase(ready.reference.path);
+                        if(interface_trial_->pending_assets.empty()){
+                            auto home=std::move(*interface_trial_->frame);
+                            interface_trial_->frame.reset();
+                            frame(std::move(home));
+                        }
+                        return;
+                    }
                     if (!pending_frame_ || pending_frame_->revision != ready.frame_revision || !runtime_ ||
                         runtime_->get_snapshot().package_revision !=
                             std::optional<std::string>{ready.reference.package_revision})
@@ -780,12 +820,12 @@ void Application::dispatch(Event value) {
                         auto s = assets_.ingest(ready.reference, ready.digest, std::move(ready.bytes), asset);
                         if (!s.ok()) {
                             failed_assets_.insert(identity);
-                            debug_record("asset_failed", 0, ready.frame_revision);
+                            trace_asset_failure(ready.reference.path, s.code, ready.frame_revision);
                             diagnostic(canonical(s), "asset_decode");
                         }
                     } else {
                         failed_assets_.insert(identity);
-                        debug_record("asset_failed", 0, ready.frame_revision);
+                        trace_asset_failure(ready.reference.path, ready.status.code, ready.frame_revision);
                         diagnostic(canonical(ready.status), "asset_read");
                     }
                     if (pending_asset_count_)
@@ -818,6 +858,8 @@ void Application::dispatch(Event value) {
                             e.records.clear();
                         }
                     }
+                    interface_catalogue_=std::move(e.interfaces);
+                    settings_publish_pending_=true;
                     recovery_readable_ = e.status.ok() || e.status.code == "content_selection_missing";
                     if (!e.status.ok()) {
                         diagnostic(canonical(e.status), "content_recovery");
@@ -893,6 +935,8 @@ void Application::dispatch(Event value) {
         std::move(value));
 }
 void Application::route(CoreEffect effect) {
+    if(interface_trial_ && interface_trial_->previous && !std::holds_alternative<ReadContent>(effect) && !std::holds_alternative<Render>(effect) && !std::holds_alternative<smoothie_control::Diagnostic>(effect))return;
+
     std::visit(
         Visitor{
             [this](ReadContent e) {
@@ -986,7 +1030,7 @@ void Application::route(CoreEffect effect) {
                 event(PluginEvent{
                     now_ms(), PluginRequestEvent{key(), PluginInput{e.plugin_session_id, e.event, e.scene_revision}}});
             },
-            [this](smoothie_control::Diagnostic e) { diagnostic(e.error, "core"); }},
+            [this](smoothie_control::Diagnostic e) { if(interface_trial_ && interface_trial_->previous)interface_trial_fail(e.error);else diagnostic(e.error, "core"); }},
         std::move(effect));
 }
 void Application::route(MachineEffect effect) {
@@ -1559,6 +1603,12 @@ void Application::route(PackageEffect effect) {
                             InspectionFailed{e.key, e.path, sc_error("resource_limit", "Package inspection queue")}});
                 },
                 [this](Publish e) {
+                    if(interface_selections_.count(e.key)) {
+                        // Installed folders are durable already. Their boot choice is committed
+                        // with adoption, never through imported revision publication receipts.
+                        event(PackageEvent{now_ms(),PublicationResult{e.key,Result<void>::success()}});
+                        return;
+                    }
                     auto deadline = candidate_deadlines_.find(e.key);
                     auto op = std::make_shared<Operation>(
                         operation_id(e.key), deadline == candidate_deadlines_.end() ? now_ms() : deadline->second);
@@ -1612,18 +1662,15 @@ void Application::recovery_shell(const std::string &text) {
                                          }}});
                                }}});
 }
-namespace {
-const std::array<const char*,12> interface_families{{"demo","universal","printer","cnc","plotter","laser","lathe","marlin","smoothie-glcd","prusa","universal-small","universal-large"}};
-const std::array<const char*,12> interface_labels{{"Demo: 3D printer","Universal","3D printer","CNC mill / router","Plotter","Laser","Lathe","Marlin-style","Smoothieware GLCD-style","Prusa-style","Universal: small","Universal: large"}};
-}
 void Application::interface_chooser(size_t index,const std::string& message) {
     if (stopping_ || recovery_key_) return;
-    index%=interface_families.size();
+    if(interface_catalogue_.empty()){recovery_shell("No valid interface metadata found on the SD card.");return;}
+    index%=interface_catalogue_.size();
     interface_chooser_visible_=true;
     pending_frame_.reset();pending_asset_count_=0;
-    renderer_.recovery("Interface "+std::to_string(index+1)+" / "+std::to_string(interface_families.size())+"\n"+interface_labels[index]+"\n"+message,
+    renderer_.recovery("Interface "+std::to_string(index+1)+" / "+std::to_string(interface_catalogue_.size())+"\n"+interface_catalogue_[index].title+"\n"+interface_catalogue_[index].description+"\n"+message,
         {{"Use this interface",[this,index]{
-            const auto status=select_interface_owned(key(),interface_families[index],true,[this,index](AdminResult result){
+            const auto status=select_interface_owned(key(),interface_catalogue_[index].id,true,[this,index](AdminResult result){
                 if(!result.result.ok)interface_chooser(index,result.result.error.message);
             },true);
             if(!status.ok())interface_chooser(index,status.message);
@@ -1643,7 +1690,7 @@ Status Application::select_interface_owned(RequestKey request,const std::string&
     if (!authorized) return {"permission_denied","Interface selection requires an operator gesture"};
     if (xTaskGetCurrentTaskHandle()!=scheduler_task_)return {"wrong_owner","Interface selection belongs to scheduler task"};
     if(stopping_||!services_ready_||!sink||recovery_key_||!candidates_.empty())return {"administration_unavailable","Wait for active content transaction"};
-    if(std::find(interface_families.begin(),interface_families.end(),family)==interface_families.end())return {"interface_unknown","Unknown bundled interface family"};
+    if(std::none_of(interface_catalogue_.begin(),interface_catalogue_.end(),[&](const auto& item){return item.id==family;}))return {"interface_unknown","Interface is absent from the verified SD catalogue"};
     if(internal){
         // Only this private scheduler-owned picker route may reserve host keys.
         if(request.session_id!=host_session_||!request.request_id)return {"request_key_invalid","Picker requires its allocated host key"};
@@ -1660,7 +1707,8 @@ Status Application::select_interface_owned(RequestKey request,const std::string&
         auto manifest=status.ok()?decode_manifest(bytes,Limits{}):Result<PackageManifest>::failure(canonical(status));
         std::vector<std::string> paths;
         if(manifest.ok){
-            if(manifest.value.package_id!=(family=="demo"?std::string("smoothie-control.demo.fdm"):"smoothie-control.interface."+revision.substr(10)))status={"interface_identity_mismatch","SD package does not match selected interface family"};
+            std::vector<InterfaceInfo> current;status=store_.interfaces(current);
+            if(status.ok() && std::none_of(current.begin(),current.end(),[&](const auto& item){return item.id==family && item.manifest_digest==sha256_hex(bytes.data(),bytes.size());}))status={"interface_metadata_invalid","Selected interface metadata changed or is invalid"};
             if(status.ok()){
                 std::vector<FileInfo> declared;for(const auto& file:manifest.value.files)declared.push_back({file.path,file.sha256,file.byte_length,{}});
                 status=store_.index(revision,4097,paths,declared);
@@ -1700,21 +1748,14 @@ void Application::begin_recovery() {
             // Content lives only on the SD card: valid generations first, then the
             // bundled interface folders (interfaces/<name>), preferring the saved choice.
             if(status.ok()||status.code=="content_selection_missing"){
-                Bytes preference;std::string wanted="interface-demo";
-                if(settings_.read("interface",preference).ok()){const std::string saved(preference.begin(),preference.end());if(saved.rfind("interface-",0)==0)wanted=saved;}
-                std::vector<std::string> order{wanted};if(wanted!="interface-demo")order.push_back("interface-demo");
-                for(const auto& family:interface_families)order.push_back(std::string("interface-")+family);
-                std::vector<Selection> folders;
-                for(const auto& revision:order){
-                    if(std::any_of(folders.begin(),folders.end(),[&](const auto& r){return r.revision==revision;}))continue;
-                    Bytes manifest;
-                    if(store_.read(revision,"package.yaml",262144,manifest,op.get()).ok())folders.push_back(Selection{0,revision,sha256_hex(manifest.data(),manifest.size())});
-                }
-                records.insert(records.end(),folders.begin(),folders.end());
-                if(status.code=="content_selection_missing"){
-                    if(!records.empty())status={};
-                    else status.message="No valid selection records or readable interfaces/<name>/package.yaml files.";
-                }
+                Bytes preference;std::string wanted;
+                if(settings_.read("interface",preference).ok())wanted.assign(preference.begin(),preference.end());
+                std::vector<InterfaceInfo> discovered;
+                const auto discovery=store_.interfaces(discovered);
+                if(!discovery.ok())ESP_LOGW("sc_content","Interface discovery: %s",discovery.code.c_str());
+                records=order_recovery_candidates(std::move(records),discovered,wanted);
+                enqueue(RecoveryListReady{status.code=="content_selection_missing"&&!records.empty()?Status{}:status,std::move(records),std::move(discovered)});
+                return;
             }
             enqueue(RecoveryListReady{status, std::move(records)});
         }))
@@ -1843,22 +1884,34 @@ void Application::activated(const ActivationCompleted &completed) {
     const bool validation_deferred=validation_pending(selection.revision);
     if (!storage_work(op, [this, completed, selection, manifest = manifest->second, op, interface_selection, validation_deferred] {
             auto theme = package_theme(selection.revision, manifest, op);
-            auto status = theme.ok ? store_.pin(selection.revision) : Status{theme.error.code, theme.error.message};
+            std::string entry_screen_id;
+            Status entry_status;
+            if(interface_selection){
+                const auto record=std::find_if(manifest.files.begin(),manifest.files.end(),[&](const auto& item){return item.path==manifest.entry_screen;});
+                FileInfo entry;
+                if(record==manifest.files.end())entry_status={"interface_home_missing","Declared home is not pinned"};
+                else {
+                    entry_status=store_.inspect(selection.revision,manifest.entry_screen,262144,true,entry,op.get());
+                    if(entry_status.ok() && (entry.bytes!=record->byte_length||entry.sha256!=record->sha256))entry_status={"content_digest_mismatch","Declared home changed after validation"};
+                    if(entry_status.ok()){
+                        const auto screen=decode_screen(entry.document,Limits{},manifest.entry_screen,&generated_component_registry());
+                        if(!screen.ok)entry_status={screen.error.code,screen.error.message};
+                        else entry_screen_id=screen.value.id;
+                    }
+                }
+            }
+            auto status = !entry_status.ok()?entry_status:theme.ok ? store_.pin(selection.revision) : Status{theme.error.code, theme.error.message};
             if (status.ok()) {
                 status = op->cancelled() ? Status::failure("cancelled", "Activation retired before adoption")
-                                         : store_.select_verified(selection);
+                                         : interface_selection ? Status{} : store_.select_verified(selection);
                 if (!status.ok())
                     store_.release(selection.revision);
-            }
-            if(status.ok() && interface_selection){
-                const auto preference=settings_.write("interface",Bytes(selection.revision.begin(),selection.revision.end()));
-                if(!preference.ok())ESP_LOGW("sc_content","Interface boot preference could not be saved: %s",preference.code.c_str());
             }
             // Reached after full validation or an exact executable/content cache hit, or, when validation_deferred,
             // not until the background validation passes (finish_deferred_validation).
             if(status.ok() && selection.revision==builtin_revision() && !validation_deferred)
                 remember_demo_validation(selection);
-            enqueue(ActivationReady{completed, status, std::move(theme.value)});
+            enqueue(ActivationReady{completed, status, std::move(theme.value),std::move(entry_screen_id)});
         }))
         adoption_ready({completed, {"resource_limit", "Activation storage queue"}, {}});
 }
@@ -1871,7 +1924,7 @@ void Application::remember_demo_validation(const Selection &selection) {
 }
 void Application::adoption_ready(ActivationReady ready) {
     const auto request = ready.completed.key;
-    interface_selections_.erase(request);
+    const bool selecting_interface=interface_selections_.erase(request)>0;
     const bool published = committed_publication_ && *committed_publication_ == request;
     if (published)
         committed_publication_.reset();
@@ -1913,6 +1966,34 @@ void Application::adoption_ready(ActivationReady ready) {
         }
         return;
     }
+    if(selecting_interface){
+        if(!sd_fonts::loaded()){
+            store_.release(ready.completed.result.value.revision);candidates_.erase(request);
+            finish_admin(Result<JsonValue>::failure(sc_error("data_missing","Required SD fonts are not loaded")));
+            return;
+        }
+        const auto& plan=ready.completed.result.value;
+        const auto manifest=manifests_.find(plan.revision);
+        if(manifest==manifests_.end()){store_.release(plan.revision);finish_admin(Result<JsonValue>::failure(sc_error("manifest_missing","Interface manifest missing")));return;}
+        auto config=runtime_configuration_;runtime_context_.configure(config);config.theme=ready.theme;
+        const auto session=runtime_context_.reserve_session(runtime_->get_snapshot().session_id);
+        if(!session){store_.release(plan.revision);candidates_.erase(request);finish_admin(Result<JsonValue>::failure(sc_error("request_exhausted","Interface runtime sessions exhausted")));return;}
+        config.initial_session_id=*session;
+        auto candidate_runtime=create_runtime(config);
+        if(!candidate_runtime.ok){store_.release(plan.revision);candidates_.erase(request);finish_admin(Result<JsonValue>::failure(candidate_runtime.error));return;}
+        InterfaceTrial trial;
+        trial.key=request;trial.selection={0,plan.revision,plan.manifest_digest};
+        trial.previous_theme=runtime_configuration_.theme;trial.previous_revision=store_.selected();trial.entry_screen_id=std::move(ready.entry_screen_id);
+        trial.deadline=now_ms()+30000;
+        ++revision_pins_[plan.revision];
+        discard_interface_runtime_frames(effects_,effect_payload_bytes_,effect_bytes);
+        trial.previous=std::move(runtime_);
+        interface_trial_.emplace(std::move(trial));
+        runtime_=std::move(candidate_runtime.value);
+        interface_chooser_visible_=false;pending_frame_.reset();pending_asset_count_=0;
+        interface_trial_begin();
+        return;
+    }
     interface_chooser_visible_ = false;
     const auto &plan = ready.completed.result.value;
     ESP_LOGI("sc_content","Activated package revision: %s",plan.revision.c_str());
@@ -1923,6 +2004,7 @@ void Application::adoption_ready(ActivationReady ready) {
     for (auto &scope : plugin_scopes_)
         if (!scope.second.retired)
             event(PluginEvent{now_ms(), PluginRequestEvent{key(), PluginStop{scope.second.plugin_id}}});
+    runtime_configuration_.theme=ready.theme;
     renderer_.theme_tokens(ready.theme);
     event(CoreEvent{now_ms(), ThemeChanged{std::move(ready.theme)}});
     failed_assets_.clear();
@@ -1980,17 +2062,155 @@ void Application::inspect_asset(AssetReference reference, uint64_t frame_revisio
                            Status::failure("resource_limit", "Render asset storage queue"),
                            frame_revision});
 }
+void Application::interface_trial_complete(Result<JsonValue> result) {
+    if(!interface_trial_)return;
+    const auto request=interface_trial_->key;
+    candidates_.erase(request);candidate_deadlines_.erase(request);
+    recovering_.erase(request);recovery_key_.reset();
+    interface_trial_.reset();lifetime_dirty_=true;
+    const auto admin=admin_activations_.find(request);
+    if(admin!=admin_activations_.end()){
+        auto callback=std::move(admin->second);admin_activations_.erase(admin);
+        if(callback)callback({request,"interface_selection",std::move(result)});
+    }
+}
+void Application::interface_trial_begin() {
+    if(!interface_trial_)return;
+    const auto request=interface_trial_->key;
+    interface_trial_->coordinator=std::make_shared<InterfaceTrialCoordinator>(InterfaceTrialCoordinator::Ports{
+        [this]()->std::optional<ScError>{
+            const auto replay=runtime_context_.replay([this](CoreEvent event)->std::optional<ScError>{
+                dispatch_core(std::move(event));
+                if(!interface_trial_||!interface_trial_->previous)return sc_error("cancelled","Candidate context replay failed");
+                return {};
+            },now_ms());
+            if(replay)return replay;
+            if(!interface_trial_)return sc_error("cancelled","Candidate retired during context replay");
+            const auto revision=interface_trial_->selection.revision;
+            dispatch_core(CoreEvent{now_ms(),CoreStart{revision,manifests_.at(revision).entry_screen}});
+            return {};
+        },
+        [this,request]{
+            const auto revision=interface_trial_->selection.revision;
+            auto receipt=[this,request](std::optional<ScError> error){
+                enqueue(AdminFinished{[this](AdminResult result){interface_trial_saved(std::move(result));},
+                    {request,"interface_preference",error?Result<JsonValue>::failure(*error):Result<JsonValue>::success(JsonValue{})}});
+            };
+            auto op=std::make_shared<Operation>(operation_id(request),now_ms()+30000);
+            return storage_work(op,[this,revision,receipt]{
+                const auto status=settings_.write("interface",Bytes(revision.begin(),revision.end()));
+                receipt(status.ok()?std::optional<ScError>{}:canonical(status));
+            },[receipt]{receipt(sc_error("resource_limit","Interface preference allocation"));});
+        },
+        [this]()->std::optional<ScError>{
+            auto& trial=*interface_trial_;
+            if(!trial.frame)return sc_error("interface_home_missing","Candidate home frame missing");
+            if(trial.frame->theme_tokens)renderer_.theme_tokens(*trial.frame->theme_tokens);
+            renderer_.package_revision(trial.selection.revision);
+            const auto status=renderer_.present(*trial.frame);
+            return status.ok()?std::optional<ScError>{}:canonical(status);
+        },
+        [this]()->std::optional<ScError>{
+            auto& trial=*interface_trial_;
+            const auto selected=store_.select_verified(trial.selection);
+            if(!selected.ok())return canonical(selected);
+            if(trial.frame->theme_tokens)runtime_configuration_.theme=*trial.frame->theme_tokens;
+            interface_entry_screen_=runtime_->get_snapshot().screen_id;
+            return {};
+        },
+        [this]{
+            auto& trial=*interface_trial_;
+            if(!trial.previous)return;
+            discard_interface_runtime_frames(effects_,effect_payload_bytes_,effect_bytes);
+            runtime_=std::move(trial.previous);
+            runtime_configuration_.theme=trial.previous_theme;
+            renderer_.theme_tokens(trial.previous_theme);renderer_.package_revision(trial.previous_revision);
+            interface_entry_screen_=runtime_->get_snapshot().screen_id;
+            pending_frame_.reset();pending_asset_count_=0;
+            runtime_context_.replay([this](CoreEvent event)->std::optional<ScError>{dispatch_core(std::move(event));return {};},now_ms());
+            runtime_context_.configure(runtime_configuration_);
+            dispatch_core(CoreEvent{now_ms(),ControlsChanged{runtime_configuration_.controls}});
+            dispatch_core(CoreEvent{now_ms(),ViewportChanged{runtime_configuration_.viewport}});
+            dispatch_core(CoreEvent{now_ms(),MeasurementsChanged{++measure_generation_}});
+        },
+        [this,request]{
+            const auto previous=interface_trial_->previous_revision;
+            auto receipt=[this,request](std::optional<ScError> error){
+                enqueue(AdminFinished{[this](AdminResult result){
+                    if(!interface_trial_||!(interface_trial_->key==result.key))return;
+                    auto coordinator=interface_trial_->coordinator;
+                    coordinator->rolled_back(result.result.ok?std::optional<ScError>{}:result.result.error);
+                },{request,"interface_rollback",error?Result<JsonValue>::failure(*error):Result<JsonValue>::success(JsonValue{})}});
+            };
+            auto op=std::make_shared<Operation>(operation_id(request),now_ms()+30000);
+            return storage_work(op,[this,previous,receipt]{
+                const auto status=settings_.write("interface",Bytes(previous.begin(),previous.end()));
+                receipt(status.ok()?std::optional<ScError>{}:canonical(status));
+            },[receipt]{receipt(sc_error("resource_limit","Interface rollback allocation"));});
+        },
+        [this]{
+            const auto revision=interface_trial_->selection.revision;
+            const auto pin=revision_pins_.find(revision);
+            if(pin!=revision_pins_.end()&&pin->second){store_.release(revision);if(!--pin->second)revision_pins_.erase(pin);}
+        },
+        [this](Result<JsonValue> result){
+            if(result.ok)result=Result<JsonValue>::success(JsonValue::Object{{"revision",interface_trial_->selection.revision}});
+            interface_trial_complete(std::move(result));
+            dispatch_core(CoreEvent{now_ms(),MeasurementsChanged{++measure_generation_}});
+        }
+    });
+    auto coordinator=interface_trial_->coordinator;
+    coordinator->start();
+}
+void Application::interface_trial_fail(ScError error) {
+    if(!interface_trial_||!interface_trial_->coordinator)return;
+    auto coordinator=interface_trial_->coordinator;
+    coordinator->fail(std::move(error));
+}
+void Application::interface_trial_saved(AdminResult result) {
+    if(!interface_trial_||!(interface_trial_->key==result.key))return;
+    auto coordinator=interface_trial_->coordinator;
+    if(stopping_)coordinator->fail(sc_error("cancelled","Shutdown before interface home presentation"));
+    coordinator->saved(result.result.ok?std::optional<ScError>{}:result.result.error);
+}
 void Application::frame(RenderFrame next) {
     DebugSpan debug_frame("frame");
     if (interface_chooser_visible_) return;
-    if (!runtime_ || next.screen_instance_id != runtime_->get_snapshot().screen_instance_id) {
+    if (!runtime_ || !frame_admission::current_screen_owner(next, runtime_->get_snapshot())) {
         diagnostic(sc_error("stale_render", "Render owner is no longer the visible screen"), "render");
         return;
     }
     // Admitted once here; present() runs again for this frame when its assets arrive and does not repeat the walk.
     if (const auto refused = frame_admission::refusal(next)) {
         debug_record("frame_failed", 0, next.revision);
-        diagnostic(sc_error(refused->code, refused->message), "render");
+        if(interface_trial_)interface_trial_fail(sc_error(refused->code,refused->message));else diagnostic(sc_error(refused->code, refused->message), "render");
+        return;
+    }
+    if(interface_trial_ && interface_trial_->previous){
+        auto& trial=*interface_trial_;
+        const auto snapshot=runtime_->get_snapshot();
+        const auto manifest=manifests_.find(trial.selection.revision);
+        if(manifest==manifests_.end()||!matches_interface_home(snapshot,trial.selection.revision,trial.entry_screen_id)){interface_trial_fail(sc_error("interface_home_missing","Candidate did not enter its declared home"));return;}
+        if(!trial.coordinator->loading()||!trial.pending_assets.empty())return;
+        std::vector<AssetReference> missing;
+        std::set<std::string> seen;
+        auto prepare=[&](const AssetReference& reference){
+            if(!seen.insert(reference.path).second)return;
+            if(auto asset=assets_.find(reference))trial.prepared_assets.push_back(std::move(asset));
+            else {trial.pending_assets.insert(reference.path);missing.push_back(reference);}
+        };
+        for(const auto& node:next.nodes){
+            if(node.asset)prepare(*node.asset);
+            for(const auto& draw:node.draw)if(draw.kind==DrawPrimitive::Kind::image)prepare({trial.selection.revision,draw.asset});
+        }
+        if(missing.size()>64){interface_trial_fail(sc_error("resource_limit","Candidate home asset count exceeds 64"));return;}
+        trial.frame=std::move(next);
+        if(!missing.empty()){
+            for(auto& reference:missing)inspect_asset(std::move(reference),trial.frame->revision);
+            return;
+        }
+        auto coordinator=trial.coordinator;
+        coordinator->home_ready();
         return;
     }
     debug_record("frame_scene", next.screen_instance_id.value_or(0), next.revision);
@@ -2006,8 +2226,8 @@ void Application::frame(RenderFrame next) {
     std::vector<AssetReference> missing;
     std::set<std::string> unique;
     auto include = [&](AssetReference reference) {
-        if (failed_assets_.count(reference.package_revision + "\n" + reference.path))
-            debug_record("asset_failed", 0, next.revision);
+        // AssetReady records the first failure with its cause. Re-reporting
+        // cached failures every frame would evict that evidence from the ring.
         if (unique.insert(reference.package_revision + "\n" + reference.path).second &&
             !failed_assets_.count(reference.package_revision + "\n" + reference.path) && !assets_.find(reference))
             missing.push_back(std::move(reference));
@@ -2086,7 +2306,7 @@ void Application::cancel(RequestKey request) {
 }
 void Application::synchronize_lifetimes() {
     // The snapshot only changes when the core dispatches an event (dispatch_core is the only mutator).
-    if (!runtime_ || !lifetime_dirty_)
+    if (interface_trial_ || !runtime_ || !lifetime_dirty_)
         return;
     lifetime_dirty_ = false;
     auto current = runtime_->get_snapshot();
@@ -2157,6 +2377,7 @@ void Application::turn() {
         return;
     }
     ++turns_;
+    if(interface_trial_ && interface_trial_->previous && interface_trial_->coordinator->loading() && now_ms()>=interface_trial_->deadline)interface_trial_fail(sc_error("timeout","Candidate interface home did not render before deadline"));
     admit_storage();
     // Dispatches the frozen arrival batch, then whatever effects it returns,
     // within the per-turn event, byte and time budgets. A budget stop leaves the
@@ -2289,6 +2510,11 @@ void Application::turn() {
     }
     const auto render_started = esp_timer_get_time();
     renderer_.tick();
+    if(interface_trial_ && interface_trial_->coordinator->presenting() && renderer_.frame_flushed()){
+        auto coordinator=interface_trial_->coordinator;
+        if(stopping_)coordinator->fail(sc_error("cancelled","Shutdown before interface home acknowledgement"));
+        else coordinator->flushed();
+    }
     max_render_us_ = std::max(max_render_us_, uint64_t(esp_timer_get_time() - render_started));
     if (!stopping_ && services_ready_)
         run_background_work();
@@ -2896,6 +3122,10 @@ void Application::shutdown() {
     if (disposed_ || now_ms() < cleanup_retry_at_)
         return;
     stopping_ = true;
+    if(interface_trial_)interface_trial_fail(sc_error("cancelled","Shutdown before interface preference commit"));
+    // Preference completion/rollback belongs to this transaction and must drain
+    // before cancelling storage workers. A power loss cannot run this boundary.
+    while(interface_trial_){turn();vTaskDelay(1);}
     authorization_.shutdown();
     storage_worker_.cancel_all();
     transport_worker_.cancel_all();

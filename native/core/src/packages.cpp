@@ -1,15 +1,22 @@
 #include "internal.hpp"
+#include <smoothie_control/interface_settings.hpp>
 #include "navigation_graph.hpp"
 #include <type_traits>
 namespace smoothie_control::detail {
 namespace {
 bool ends(const std::string& text,const std::string& suffix){return text.size()>=suffix.size()&&text.compare(text.size()-suffix.size(),suffix.size(),suffix)==0;}
 bool document(const FileRecord& file){return file.media_type.find("yaml")!=std::string::npos||ends(file.path,".yaml")||ends(file.path,".yml");}
+bool interface_metadata(const JsonValue& value,const Bytes& bytes){
+ const auto* o=object(value);if(!o||o->size()!=4||bytes.size()>4096)return false;
+ const auto id=string(field(*o,"id")),title=string(field(*o,"title")),description=string(field(*o,"description"));
+ auto text=[](const std::string& v,size_t limit){return !v.empty()&&v.size()<=limit&&v.find_first_not_of(" \t\n\r")!=std::string::npos&&std::none_of(v.begin(),v.end(),[](unsigned char c){return c<32||c==127;});};
+ return string(field(*o,"schema_version"))=="0.1"&&!id.empty()&&id.size()<=48&&id.front()>='a'&&id.front()<='z'&&std::all_of(id.begin(),id.end(),[](char c){return (c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='-'||c=='_';})&&text(title,80)&&text(description,240);
+}
 // A candidate needs validated cross-file references, never all screen trees.
 // Compact immutable summaries keep transactional copies independent of total
 // node count; each complete decoded screen is released after its inspection.
 struct ScreenReference {enum class Kind{navigation,asset,plugin};Kind kind;std::string target;};
-struct ScreenReferences {std::optional<ContentPath> theme;std::vector<ScreenReference> ordered;};
+struct ScreenReferences {bool interface_settings=false,settings_entry=false;std::optional<ContentPath> theme;std::vector<ScreenReference> ordered;};
 // Decoded drawing trees are bounded by the content depth/group/repeat limits.
 // Admission visits static children even when a repeat count is currently zero.
 void collect_draw_references(const JsonValue& value,std::vector<ScreenReference>& references){
@@ -22,7 +29,7 @@ void collect_draw_references(const JsonValue& value,std::vector<ScreenReference>
 }
 /** Collects every cross-file reference of one screen through the shared walker (navigation_graph.hpp). */
 ScreenReferences summarize(const ScreenDefinition& screen){
- ScreenReferences result;result.theme=screen.theme;
+ ScreenReferences result;result.theme=screen.theme;result.interface_settings=valid_interface_settings(screen);result.settings_entry=valid_interface_route(screen,"settings.yaml");
  ScreenVisitor visitor;
  visitor.on_node=[&](const NodeDefinition& node){
   if(node.asset)result.ordered.push_back({ScreenReference::Kind::asset,*node.asset});
@@ -47,6 +54,11 @@ Result<void> references(const PackageCandidate& c,const Limits& limits){
    else refs.insert(reference.target);
   }
  }
+ if(files.count("interface.yaml")){
+  const auto settings=c.screens.find("settings.yaml");
+  const auto entry=c.screens.find(c.manifest.entry_screen);
+  if(settings==c.screens.end()||!settings->second.interface_settings||!c.screens.count(interface_selector_path)||entry==c.screens.end()||!entry->second.settings_entry)return Result<void>::failure(sc_error("interface_settings_missing","Installed interfaces require a visible selector button in every Settings geometry"));
+ }
  if(c.manifest.theme&&!c.themes.count(*c.manifest.theme))return Result<void>::failure(sc_error("missing_file","Package theme not validated"));
  if(!c.screens.count(c.manifest.entry_screen))return Result<void>::failure(sc_error("invalid_content","Entry was not validated as screen YAML"));
  for(const auto& path:refs)if(!files.count(path)){auto error=sc_error("missing_file","Unlisted referenced content");error.path=path;return Result<void>::failure(error);}
@@ -67,7 +79,8 @@ public:
  if constexpr(std::is_same_v<E,PackageAbort>)fail_candidate(sc_error("canceled","Package activation canceled"));
  else if constexpr(std::is_same_v<E,InspectionFailed>)fail_candidate(e.error);
  else if constexpr(std::is_same_v<E,PublicationResult>){if(c->state!=PackageCandidate::State::activating||!c->plan)return Result<void>::failure(sc_error("invalid_content","Publication reply before readiness"));if(e.result.ok){active=c->plan;effects.emplace_back(ActivationCompleted{c->key,Result<ActivationPlan>::success(*c->plan)});c.reset();}else fail_candidate(e.result.error);}
- else if constexpr(std::is_same_v<E,FileInspected>){auto file=std::find_if(c->manifest.files.begin(),c->manifest.files.end(),[&](const FileRecord& f){return f.path==e.path;});if(file==c->manifest.files.end()||!c->remaining.count(e.path)||!c->outstanding.count(e.path))fail_candidate(sc_error("integrity_mismatch","Duplicate, unsolicited or conflicting file reply"));else if(e.byte_length!=file->byte_length||e.sha256!=file->sha256)fail_candidate(sc_error("integrity_mismatch","File length/digest mismatch"));else{bool doc=document(*file);if(doc&&(!e.document_bytes||e.document_bytes->size()!=file->byte_length||sha256(*e.document_bytes)!=file->sha256))fail_candidate(sc_error("integrity_mismatch","YAML bytes missing or digest mismatch"));else if(doc&&e.document_bytes){auto parsed=read_restricted_yaml(*e.document_bytes,config_.limits,file->path);if(!parsed.ok)fail_candidate(parsed.error);else if(!object(parsed.value))fail_candidate(sc_error("invalid_content","YAML package document must be screen or theme mapping"));else{bool theme=(c->manifest.theme&&*c->manifest.theme==file->path)||file->media_type=="application/vnd.smoothie-control.theme+yaml"||field(*object(parsed.value),"colors");
+ else if constexpr(std::is_same_v<E,FileInspected>){auto file=std::find_if(c->manifest.files.begin(),c->manifest.files.end(),[&](const FileRecord& f){return f.path==e.path;});if(file==c->manifest.files.end()||!c->remaining.count(e.path)||!c->outstanding.count(e.path))fail_candidate(sc_error("integrity_mismatch","Duplicate, unsolicited or conflicting file reply"));else if(e.byte_length!=file->byte_length||e.sha256!=file->sha256)fail_candidate(sc_error("integrity_mismatch","File length/digest mismatch"));else{bool doc=document(*file);if(doc&&(!e.document_bytes||e.document_bytes->size()!=file->byte_length||sha256(*e.document_bytes)!=file->sha256))fail_candidate(sc_error("integrity_mismatch","YAML bytes missing or digest mismatch"));else if(doc&&e.document_bytes){auto parsed=read_restricted_yaml(*e.document_bytes,config_.limits,file->path);if(!parsed.ok)fail_candidate(parsed.error);else if(!object(parsed.value))fail_candidate(sc_error("invalid_content","YAML package document must be screen or theme mapping"));else if(file->path=="interface.yaml") {if(!interface_metadata(parsed.value,*e.document_bytes))fail_candidate(sc_error("interface_metadata_invalid","Invalid interface descriptor"));}
+else{bool theme=(c->manifest.theme&&*c->manifest.theme==file->path)||file->media_type=="application/vnd.smoothie-control.theme+yaml"||field(*object(parsed.value),"colors");
 // Classification is complete. Release this tree before the typed decoder
 // parses again, retaining its required screen provenance independently.
 parsed.value=JsonValue{};if(theme){auto t=decode_theme(*e.document_bytes,config_.limits,file->path);if(!t.ok){t.error.path=file->path;fail_candidate(t.error);}else c->themes.emplace(file->path,std::move(t.value));}else{auto screen=decode_screen(*e.document_bytes,config_.limits,file->path,config_.registry);if(!screen.ok)fail_candidate(screen.error);else c->screens.emplace(file->path,summarize(screen.value));}}}if(c){c->remaining.erase(e.path);c->outstanding.erase(e.path);c->state=PackageCandidate::State::validating;}}}

@@ -13,6 +13,11 @@ inline constexpr double node_limit = 32767, canvas_limit = 1e7;
 struct Refusal {
     std::string code, message;
 };
+// Core frames belong to a content screen; native recovery and chooser shells
+// have no core owner and must not be replaced by pre-start invalidations.
+inline bool current_screen_owner(const RenderFrame &frame, const RuntimeSnapshot &snapshot) {
+    return frame.screen_instance_id.has_value() && frame.screen_instance_id == snapshot.screen_instance_id;
+}
 inline std::optional<Refusal> node_count(const RenderFrame &frame) {
     if (frame.nodes.size() > node_ceiling)
         return Refusal{"resource_limit", "Render node ceiling"};

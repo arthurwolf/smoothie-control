@@ -30,11 +30,20 @@ root:
       id: "shared_interfaces"
       children:
         -
+          kind: "text"
+          id: "shared_interface_empty"
+          text: "No installed interfaces"
+          visible_when: "(settings.interfaces.count ?? 0) == 0"
+          layout:
+            height: 36
+            shrink: 0
+        -
           kind: "button"
           id: "shared_interface_0"
           text: "Interface"
+          visible_when: "0 < (settings.interfaces.count ?? 0) && floor(0 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
           bindings:
-            text: "(screen.interface_page ?? 0) == 0 ? \"demo\" : ((screen.interface_page ?? 0) == 1 ? \"cnc\" : ((screen.interface_page ?? 0) == 2 ? \"lathe\" : (\"prusa\")))"
+            text: "settings.interfaces.entries.0.title ?? \"\""
           layout:
             height: 36
             shrink: 0
@@ -47,13 +56,28 @@ root:
               -
                 kind: "set_setting"
                 key: "interface.select"
-                value_expr: "(screen.interface_page ?? 0) == 0 ? \"demo\" : ((screen.interface_page ?? 0) == 1 ? \"cnc\" : ((screen.interface_page ?? 0) == 2 ? \"lathe\" : (\"prusa\")))"
+                value_expr: "settings.interfaces.entries.0.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_0"
+          text: ""
+          visible_when: "0 < (settings.interfaces.count ?? 0) && floor(0 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.0.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
         -
           kind: "button"
           id: "shared_interface_1"
           text: "Interface"
+          visible_when: "1 < (settings.interfaces.count ?? 0) && floor(1 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
           bindings:
-            text: "(screen.interface_page ?? 0) == 0 ? \"universal\" : ((screen.interface_page ?? 0) == 1 ? \"laser\" : ((screen.interface_page ?? 0) == 2 ? \"marlin\" : (\"universal-small\")))"
+            text: "settings.interfaces.entries.1.title ?? \"\""
           layout:
             height: 36
             shrink: 0
@@ -66,13 +90,28 @@ root:
               -
                 kind: "set_setting"
                 key: "interface.select"
-                value_expr: "(screen.interface_page ?? 0) == 0 ? \"universal\" : ((screen.interface_page ?? 0) == 1 ? \"laser\" : ((screen.interface_page ?? 0) == 2 ? \"marlin\" : (\"universal-small\")))"
+                value_expr: "settings.interfaces.entries.1.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_1"
+          text: ""
+          visible_when: "1 < (settings.interfaces.count ?? 0) && floor(1 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.1.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
         -
           kind: "button"
           id: "shared_interface_2"
           text: "Interface"
+          visible_when: "2 < (settings.interfaces.count ?? 0) && floor(2 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
           bindings:
-            text: "(screen.interface_page ?? 0) == 0 ? \"printer\" : ((screen.interface_page ?? 0) == 1 ? \"plotter\" : ((screen.interface_page ?? 0) == 2 ? \"smoothie-glcd\" : (\"universal-large\")))"
+            text: "settings.interfaces.entries.2.title ?? \"\""
           layout:
             height: 36
             shrink: 0
@@ -85,11 +124,2100 @@ root:
               -
                 kind: "set_setting"
                 key: "interface.select"
-                value_expr: "(screen.interface_page ?? 0) == 0 ? \"printer\" : ((screen.interface_page ?? 0) == 1 ? \"plotter\" : ((screen.interface_page ?? 0) == 2 ? \"smoothie-glcd\" : (\"universal-large\")))"
+                value_expr: "settings.interfaces.entries.2.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_2"
+          text: ""
+          visible_when: "2 < (settings.interfaces.count ?? 0) && floor(2 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.2.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_3"
+          text: "Interface"
+          visible_when: "3 < (settings.interfaces.count ?? 0) && floor(3 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.3.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.3.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_3"
+          text: ""
+          visible_when: "3 < (settings.interfaces.count ?? 0) && floor(3 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.3.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_4"
+          text: "Interface"
+          visible_when: "4 < (settings.interfaces.count ?? 0) && floor(4 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.4.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.4.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_4"
+          text: ""
+          visible_when: "4 < (settings.interfaces.count ?? 0) && floor(4 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.4.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_5"
+          text: "Interface"
+          visible_when: "5 < (settings.interfaces.count ?? 0) && floor(5 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.5.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.5.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_5"
+          text: ""
+          visible_when: "5 < (settings.interfaces.count ?? 0) && floor(5 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.5.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_6"
+          text: "Interface"
+          visible_when: "6 < (settings.interfaces.count ?? 0) && floor(6 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.6.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.6.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_6"
+          text: ""
+          visible_when: "6 < (settings.interfaces.count ?? 0) && floor(6 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.6.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_7"
+          text: "Interface"
+          visible_when: "7 < (settings.interfaces.count ?? 0) && floor(7 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.7.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.7.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_7"
+          text: ""
+          visible_when: "7 < (settings.interfaces.count ?? 0) && floor(7 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.7.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_8"
+          text: "Interface"
+          visible_when: "8 < (settings.interfaces.count ?? 0) && floor(8 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.8.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.8.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_8"
+          text: ""
+          visible_when: "8 < (settings.interfaces.count ?? 0) && floor(8 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.8.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_9"
+          text: "Interface"
+          visible_when: "9 < (settings.interfaces.count ?? 0) && floor(9 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.9.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.9.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_9"
+          text: ""
+          visible_when: "9 < (settings.interfaces.count ?? 0) && floor(9 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.9.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_10"
+          text: "Interface"
+          visible_when: "10 < (settings.interfaces.count ?? 0) && floor(10 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.10.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.10.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_10"
+          text: ""
+          visible_when: "10 < (settings.interfaces.count ?? 0) && floor(10 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.10.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_11"
+          text: "Interface"
+          visible_when: "11 < (settings.interfaces.count ?? 0) && floor(11 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.11.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.11.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_11"
+          text: ""
+          visible_when: "11 < (settings.interfaces.count ?? 0) && floor(11 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.11.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_12"
+          text: "Interface"
+          visible_when: "12 < (settings.interfaces.count ?? 0) && floor(12 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.12.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.12.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_12"
+          text: ""
+          visible_when: "12 < (settings.interfaces.count ?? 0) && floor(12 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.12.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_13"
+          text: "Interface"
+          visible_when: "13 < (settings.interfaces.count ?? 0) && floor(13 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.13.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.13.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_13"
+          text: ""
+          visible_when: "13 < (settings.interfaces.count ?? 0) && floor(13 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.13.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_14"
+          text: "Interface"
+          visible_when: "14 < (settings.interfaces.count ?? 0) && floor(14 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.14.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.14.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_14"
+          text: ""
+          visible_when: "14 < (settings.interfaces.count ?? 0) && floor(14 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.14.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_15"
+          text: "Interface"
+          visible_when: "15 < (settings.interfaces.count ?? 0) && floor(15 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.15.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.15.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_15"
+          text: ""
+          visible_when: "15 < (settings.interfaces.count ?? 0) && floor(15 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.15.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_16"
+          text: "Interface"
+          visible_when: "16 < (settings.interfaces.count ?? 0) && floor(16 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.16.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.16.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_16"
+          text: ""
+          visible_when: "16 < (settings.interfaces.count ?? 0) && floor(16 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.16.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_17"
+          text: "Interface"
+          visible_when: "17 < (settings.interfaces.count ?? 0) && floor(17 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.17.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.17.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_17"
+          text: ""
+          visible_when: "17 < (settings.interfaces.count ?? 0) && floor(17 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.17.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_18"
+          text: "Interface"
+          visible_when: "18 < (settings.interfaces.count ?? 0) && floor(18 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.18.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.18.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_18"
+          text: ""
+          visible_when: "18 < (settings.interfaces.count ?? 0) && floor(18 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.18.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_19"
+          text: "Interface"
+          visible_when: "19 < (settings.interfaces.count ?? 0) && floor(19 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.19.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.19.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_19"
+          text: ""
+          visible_when: "19 < (settings.interfaces.count ?? 0) && floor(19 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.19.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_20"
+          text: "Interface"
+          visible_when: "20 < (settings.interfaces.count ?? 0) && floor(20 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.20.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.20.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_20"
+          text: ""
+          visible_when: "20 < (settings.interfaces.count ?? 0) && floor(20 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.20.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_21"
+          text: "Interface"
+          visible_when: "21 < (settings.interfaces.count ?? 0) && floor(21 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.21.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.21.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_21"
+          text: ""
+          visible_when: "21 < (settings.interfaces.count ?? 0) && floor(21 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.21.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_22"
+          text: "Interface"
+          visible_when: "22 < (settings.interfaces.count ?? 0) && floor(22 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.22.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.22.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_22"
+          text: ""
+          visible_when: "22 < (settings.interfaces.count ?? 0) && floor(22 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.22.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_23"
+          text: "Interface"
+          visible_when: "23 < (settings.interfaces.count ?? 0) && floor(23 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.23.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.23.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_23"
+          text: ""
+          visible_when: "23 < (settings.interfaces.count ?? 0) && floor(23 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.23.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_24"
+          text: "Interface"
+          visible_when: "24 < (settings.interfaces.count ?? 0) && floor(24 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.24.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.24.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_24"
+          text: ""
+          visible_when: "24 < (settings.interfaces.count ?? 0) && floor(24 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.24.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_25"
+          text: "Interface"
+          visible_when: "25 < (settings.interfaces.count ?? 0) && floor(25 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.25.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.25.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_25"
+          text: ""
+          visible_when: "25 < (settings.interfaces.count ?? 0) && floor(25 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.25.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_26"
+          text: "Interface"
+          visible_when: "26 < (settings.interfaces.count ?? 0) && floor(26 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.26.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.26.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_26"
+          text: ""
+          visible_when: "26 < (settings.interfaces.count ?? 0) && floor(26 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.26.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_27"
+          text: "Interface"
+          visible_when: "27 < (settings.interfaces.count ?? 0) && floor(27 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.27.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.27.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_27"
+          text: ""
+          visible_when: "27 < (settings.interfaces.count ?? 0) && floor(27 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.27.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_28"
+          text: "Interface"
+          visible_when: "28 < (settings.interfaces.count ?? 0) && floor(28 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.28.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.28.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_28"
+          text: ""
+          visible_when: "28 < (settings.interfaces.count ?? 0) && floor(28 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.28.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_29"
+          text: "Interface"
+          visible_when: "29 < (settings.interfaces.count ?? 0) && floor(29 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.29.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.29.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_29"
+          text: ""
+          visible_when: "29 < (settings.interfaces.count ?? 0) && floor(29 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.29.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_30"
+          text: "Interface"
+          visible_when: "30 < (settings.interfaces.count ?? 0) && floor(30 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.30.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.30.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_30"
+          text: ""
+          visible_when: "30 < (settings.interfaces.count ?? 0) && floor(30 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.30.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_31"
+          text: "Interface"
+          visible_when: "31 < (settings.interfaces.count ?? 0) && floor(31 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.31.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.31.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_31"
+          text: ""
+          visible_when: "31 < (settings.interfaces.count ?? 0) && floor(31 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.31.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_32"
+          text: "Interface"
+          visible_when: "32 < (settings.interfaces.count ?? 0) && floor(32 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.32.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.32.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_32"
+          text: ""
+          visible_when: "32 < (settings.interfaces.count ?? 0) && floor(32 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.32.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_33"
+          text: "Interface"
+          visible_when: "33 < (settings.interfaces.count ?? 0) && floor(33 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.33.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.33.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_33"
+          text: ""
+          visible_when: "33 < (settings.interfaces.count ?? 0) && floor(33 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.33.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_34"
+          text: "Interface"
+          visible_when: "34 < (settings.interfaces.count ?? 0) && floor(34 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.34.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.34.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_34"
+          text: ""
+          visible_when: "34 < (settings.interfaces.count ?? 0) && floor(34 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.34.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_35"
+          text: "Interface"
+          visible_when: "35 < (settings.interfaces.count ?? 0) && floor(35 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.35.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.35.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_35"
+          text: ""
+          visible_when: "35 < (settings.interfaces.count ?? 0) && floor(35 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.35.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_36"
+          text: "Interface"
+          visible_when: "36 < (settings.interfaces.count ?? 0) && floor(36 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.36.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.36.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_36"
+          text: ""
+          visible_when: "36 < (settings.interfaces.count ?? 0) && floor(36 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.36.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_37"
+          text: "Interface"
+          visible_when: "37 < (settings.interfaces.count ?? 0) && floor(37 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.37.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.37.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_37"
+          text: ""
+          visible_when: "37 < (settings.interfaces.count ?? 0) && floor(37 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.37.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_38"
+          text: "Interface"
+          visible_when: "38 < (settings.interfaces.count ?? 0) && floor(38 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.38.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.38.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_38"
+          text: ""
+          visible_when: "38 < (settings.interfaces.count ?? 0) && floor(38 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.38.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_39"
+          text: "Interface"
+          visible_when: "39 < (settings.interfaces.count ?? 0) && floor(39 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.39.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.39.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_39"
+          text: ""
+          visible_when: "39 < (settings.interfaces.count ?? 0) && floor(39 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.39.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_40"
+          text: "Interface"
+          visible_when: "40 < (settings.interfaces.count ?? 0) && floor(40 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.40.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.40.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_40"
+          text: ""
+          visible_when: "40 < (settings.interfaces.count ?? 0) && floor(40 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.40.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_41"
+          text: "Interface"
+          visible_when: "41 < (settings.interfaces.count ?? 0) && floor(41 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.41.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.41.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_41"
+          text: ""
+          visible_when: "41 < (settings.interfaces.count ?? 0) && floor(41 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.41.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_42"
+          text: "Interface"
+          visible_when: "42 < (settings.interfaces.count ?? 0) && floor(42 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.42.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.42.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_42"
+          text: ""
+          visible_when: "42 < (settings.interfaces.count ?? 0) && floor(42 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.42.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_43"
+          text: "Interface"
+          visible_when: "43 < (settings.interfaces.count ?? 0) && floor(43 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.43.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.43.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_43"
+          text: ""
+          visible_when: "43 < (settings.interfaces.count ?? 0) && floor(43 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.43.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_44"
+          text: "Interface"
+          visible_when: "44 < (settings.interfaces.count ?? 0) && floor(44 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.44.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.44.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_44"
+          text: ""
+          visible_when: "44 < (settings.interfaces.count ?? 0) && floor(44 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.44.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_45"
+          text: "Interface"
+          visible_when: "45 < (settings.interfaces.count ?? 0) && floor(45 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.45.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.45.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_45"
+          text: ""
+          visible_when: "45 < (settings.interfaces.count ?? 0) && floor(45 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.45.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_46"
+          text: "Interface"
+          visible_when: "46 < (settings.interfaces.count ?? 0) && floor(46 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.46.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.46.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_46"
+          text: ""
+          visible_when: "46 < (settings.interfaces.count ?? 0) && floor(46 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.46.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_47"
+          text: "Interface"
+          visible_when: "47 < (settings.interfaces.count ?? 0) && floor(47 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.47.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.47.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_47"
+          text: ""
+          visible_when: "47 < (settings.interfaces.count ?? 0) && floor(47 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.47.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_48"
+          text: "Interface"
+          visible_when: "48 < (settings.interfaces.count ?? 0) && floor(48 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.48.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.48.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_48"
+          text: ""
+          visible_when: "48 < (settings.interfaces.count ?? 0) && floor(48 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.48.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_49"
+          text: "Interface"
+          visible_when: "49 < (settings.interfaces.count ?? 0) && floor(49 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.49.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.49.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_49"
+          text: ""
+          visible_when: "49 < (settings.interfaces.count ?? 0) && floor(49 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.49.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_50"
+          text: "Interface"
+          visible_when: "50 < (settings.interfaces.count ?? 0) && floor(50 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.50.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.50.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_50"
+          text: ""
+          visible_when: "50 < (settings.interfaces.count ?? 0) && floor(50 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.50.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_51"
+          text: "Interface"
+          visible_when: "51 < (settings.interfaces.count ?? 0) && floor(51 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.51.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.51.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_51"
+          text: ""
+          visible_when: "51 < (settings.interfaces.count ?? 0) && floor(51 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.51.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_52"
+          text: "Interface"
+          visible_when: "52 < (settings.interfaces.count ?? 0) && floor(52 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.52.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.52.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_52"
+          text: ""
+          visible_when: "52 < (settings.interfaces.count ?? 0) && floor(52 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.52.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_53"
+          text: "Interface"
+          visible_when: "53 < (settings.interfaces.count ?? 0) && floor(53 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.53.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.53.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_53"
+          text: ""
+          visible_when: "53 < (settings.interfaces.count ?? 0) && floor(53 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.53.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_54"
+          text: "Interface"
+          visible_when: "54 < (settings.interfaces.count ?? 0) && floor(54 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.54.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.54.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_54"
+          text: ""
+          visible_when: "54 < (settings.interfaces.count ?? 0) && floor(54 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.54.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_55"
+          text: "Interface"
+          visible_when: "55 < (settings.interfaces.count ?? 0) && floor(55 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.55.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.55.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_55"
+          text: ""
+          visible_when: "55 < (settings.interfaces.count ?? 0) && floor(55 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.55.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_56"
+          text: "Interface"
+          visible_when: "56 < (settings.interfaces.count ?? 0) && floor(56 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.56.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.56.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_56"
+          text: ""
+          visible_when: "56 < (settings.interfaces.count ?? 0) && floor(56 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.56.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_57"
+          text: "Interface"
+          visible_when: "57 < (settings.interfaces.count ?? 0) && floor(57 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.57.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.57.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_57"
+          text: ""
+          visible_when: "57 < (settings.interfaces.count ?? 0) && floor(57 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.57.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_58"
+          text: "Interface"
+          visible_when: "58 < (settings.interfaces.count ?? 0) && floor(58 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.58.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.58.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_58"
+          text: ""
+          visible_when: "58 < (settings.interfaces.count ?? 0) && floor(58 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.58.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_59"
+          text: "Interface"
+          visible_when: "59 < (settings.interfaces.count ?? 0) && floor(59 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.59.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.59.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_59"
+          text: ""
+          visible_when: "59 < (settings.interfaces.count ?? 0) && floor(59 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.59.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_60"
+          text: "Interface"
+          visible_when: "60 < (settings.interfaces.count ?? 0) && floor(60 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.60.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.60.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_60"
+          text: ""
+          visible_when: "60 < (settings.interfaces.count ?? 0) && floor(60 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.60.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_61"
+          text: "Interface"
+          visible_when: "61 < (settings.interfaces.count ?? 0) && floor(61 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.61.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.61.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_61"
+          text: ""
+          visible_when: "61 < (settings.interfaces.count ?? 0) && floor(61 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.61.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_62"
+          text: "Interface"
+          visible_when: "62 < (settings.interfaces.count ?? 0) && floor(62 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.62.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.62.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_62"
+          text: ""
+          visible_when: "62 < (settings.interfaces.count ?? 0) && floor(62 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.62.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
+        -
+          kind: "button"
+          id: "shared_interface_63"
+          text: "Interface"
+          visible_when: "63 < (settings.interfaces.count ?? 0) && floor(63 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.63.title ?? \"\""
+          layout:
+            height: 36
+            shrink: 0
+          style:
+            background: "raised"
+            foreground: "foreground"
+            text_role: "button"
+          events:
+            activate:
+              -
+                kind: "set_setting"
+                key: "interface.select"
+                value_expr: "settings.interfaces.entries.63.id ?? \"\""
+        -
+          kind: "text"
+          id: "shared_interface_description_63"
+          text: ""
+          visible_when: "63 < (settings.interfaces.count ?? 0) && floor(63 / 3) == mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
+          bindings:
+            text: "settings.interfaces.entries.63.description ?? \"\""
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            foreground: "muted"
+            text_role: "caption"
         -
           kind: "button"
           id: "shared_interface_more"
           text: "More interfaces"
+          visible_when: "(settings.interfaces.count ?? 0) > 3"
           layout:
             height: 32
             shrink: 0
@@ -100,7 +2228,7 @@ root:
                 scope: "screen"
                 key: "interface_page"
                 value:
-                  expr: "mod((screen.interface_page ?? 0) + 1, 4)"
+                  expr: "mod(mod(max(0, floor(screen.interface_page ?? 0)), max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3))) + 1, max(1, floor(((settings.interfaces.count ?? 0) + 2) / 3)))"
       layout:
         direction: "column"
         grow: 1

@@ -1,0 +1,18 @@
+# Applied after sdkconfig.defaults when SC_TARGET=esp32c6 (Waveshare ESP32-C6-Touch-AMOLED-2.16, 16 MB flash,
+# no PSRAM, USB-Serial/JTAG only). See docs/c6-port-plan.md for the accepted downsides.
+CONFIG_IDF_TARGET="esp32c6"
+CONFIG_SC_BOARD_WS_C6_AMOLED_216=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y
+# Console and debug link are the USB-Serial/JTAG port; composite USB, mass-storage handoff and maintenance mode
+# are native-USB (S3) features. The framed debug link stays off until it is ported to USB-Serial/JTAG.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=n
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+# About 328 KiB of internal heap is all there is: caches shrink, the Wasm plugin engine and its arena are off.
+CONFIG_SC_PREFETCH_CACHE_BYTES=32768
+CONFIG_SC_ASSET_BYTES=98304
+# Starting value; the real high-water mark must be measured on the device before shrinking further.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=65536
+CONFIG_SC_EVENT_CAPACITY=16
+# The user confirmed the purchased SKU (Waveshare ESP32-C6-Touch-AMOLED-2.16); LCD CS and touch INT pins still need the hardware probe.
+CONFIG_SC_PROFILE_CONFIRMED=y

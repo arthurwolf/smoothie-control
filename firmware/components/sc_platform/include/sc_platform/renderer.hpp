@@ -224,6 +224,8 @@ class Renderer final : public MeasurementPort {
     void recovery(const std::string &text, std::vector<std::pair<std::string, std::function<void()>>> choices = {});
     Result<TextMetrics> measure_text(const TextMeasureRequest &) override;
     Result<AssetMetrics> measure_asset(const AssetReference &) override;
+    // Scheduler-only acknowledgement after tick: all invalidated raster work and DMA flush have drained.
+    bool frame_flushed() const {return !refresh_requested_ && !flush_pending_.load();}
     bool busy() const {
         return flush_pending_.load();
     }

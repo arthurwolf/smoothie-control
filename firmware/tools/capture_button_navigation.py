@@ -95,8 +95,8 @@ def main():
                 if len(fields) == 2 and fields[0] in ('lost', 'end') and fields[1].isdecimal():
                     next_cursor = int(fields[1])
                     if fields[0] == 'end':
-                        if next_cursor < trace_cursor:
-                            raise RuntimeError('navigation trace cursor regressed')
+                        if next_cursor != max(1, trace_cursor):
+                            raise RuntimeError('navigation trace ended with an unexplained sequence gap')
                         trace_cursor = next_cursor
                         record('result', operation='navigation trace', case=case,
                                complete=not lost, next_cursor=trace_cursor)
@@ -112,8 +112,8 @@ def main():
                         or not all(fields[index].isdecimal() for index in (1, 3, 4))):
                     raise RuntimeError('malformed navigation trace record')
                 sequence = int(fields[0])
-                if sequence < trace_cursor or sequence == 0:
-                    raise RuntimeError('navigation trace sequence regressed')
+                if sequence != max(1, trace_cursor):
+                    raise RuntimeError('navigation trace sequence is not contiguous')
                 trace_cursor = sequence + 1
                 record('trace', case=case, sequence=sequence, at_us=int(fields[1]),
                        kind=fields[2], duration_us=int(fields[3]), value=int(fields[4]))

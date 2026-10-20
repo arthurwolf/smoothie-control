@@ -11,13 +11,19 @@ ALLOWED_OVERRIDES = {
     "CONFIG_FREERTOS_CHECK_STACKOVERFLOW_PTRVAL",
     "CONFIG_LV_USE_ASSERT_NULL",
     "CONFIG_LOG_DEFAULT_LEVEL_WARN",
-    "CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB",
-    "CONFIG_ESP32S3_DATA_CACHE_LINE_64B",
     "CONFIG_ESPTOOLPY_FLASHMODE_QIO",
     "CONFIG_ESPTOOLPY_FLASHFREQ_80M",
-    "CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP",
-    "CONFIG_ESP_MAIN_TASK_AFFINITY_CPU1",
-    "CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0",
+}
+
+# Keys of the per-target latency overlays (sdkconfig.latency.<target>.defaults).
+ALLOWED_TARGET_OVERRIDES = {
+    "esp32s3": {
+        "CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB",
+        "CONFIG_ESP32S3_DATA_CACHE_LINE_64B",
+        "CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP",
+        "CONFIG_ESP_MAIN_TASK_AFFINITY_CPU1",
+        "CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0",
+    },
 }
 
 
@@ -35,6 +41,11 @@ class LatencyProfile(unittest.TestCase):
         profile = assignments(FIRMWARE / "sdkconfig.latency.defaults")
         self.assertEqual(set(profile) - ALLOWED_OVERRIDES, set())
 
+    def test_target_overlays_only_set_reviewed_keys(self):
+        for target, allowed in ALLOWED_TARGET_OVERRIDES.items():
+            overlay = assignments(FIRMWARE / f"sdkconfig.latency.{target}.defaults")
+            self.assertEqual(set(overlay) - allowed, set())
+
     def test_profile_keeps_the_stack_overflow_check_and_the_uart_console(self):
         profile = assignments(FIRMWARE / "sdkconfig.latency.defaults")
         self.assertNotIn("CONFIG_FREERTOS_CHECK_STACKOVERFLOW_NONE", profile)
@@ -43,7 +54,7 @@ class LatencyProfile(unittest.TestCase):
     def test_base_defaults_stay_the_debug_profile(self):
         base = assignments(FIRMWARE / "sdkconfig.defaults")
         self.assertEqual(set(base) & ALLOWED_OVERRIDES, set())
-        self.assertEqual(base["CONFIG_SC_DEBUG_USB"], "y")
+        self.assertEqual(assignments(FIRMWARE / "sdkconfig.esp32s3.defaults")["CONFIG_SC_DEBUG_USB"], "y")
 
     def test_cmake_selects_the_profile_with_a_debug_escape(self):
         cmake = (FIRMWARE / "CMakeLists.txt").read_text()

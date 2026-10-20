@@ -2,6 +2,7 @@
 // Headless attachment, asset lookup and unused board/storage teardown are explicit
 // doubles. The pixel buffer is test output, never a physical display or menu.
 #include "sc_platform/renderer.hpp"
+#include "sc_platform/frame_admission.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include <algorithm>
 #include <cstring>
@@ -56,6 +57,33 @@ Status Renderer::shutdown(){
     if(lvgl_owned_){lv_deinit();lvgl_owned_=false;}
     return {};
 }
+}
+TEST_CASE("headless LVGL paints actual recovery shell without SD fonts", "[platform][render]"){
+    BoardProfile profile;profile.width=width;profile.height=height;profile.id="virtual-recovery-fixture";
+    Board board(profile);RevisionStore store(board);AssetCache assets(store,1024);Diagnostics diagnostics;
+    Renderer renderer(board,assets,diagnostics);
+    TEST_ASSERT_FALSE(sd_fonts::loaded());
+    TEST_ASSERT_TRUE(renderer.initialize(8).ok());
+    renderer.recovery("SD content recovery failed.",{{"Retry",[]{}}});
+    renderer.tick();
+    TEST_ASSERT_GREATER_THAN_UINT(0,flushes);
+    TEST_ASSERT_GREATER_THAN_UINT(0,std::count_if(pixels.begin(),pixels.end(),[](uint16_t value){return value!=0;}));
+    // Text and the retry affordance must both survive the circular mask.
+    unsigned text_ink=0,choice_ink=0;
+    for(int y=70;y<210;++y)for(int x=55;x<305;++x)text_ink+=pixels[y*width+x]!=0;
+    for(int y=216;y<242;++y)for(int x=80;x<280;++x)choice_ink+=pixels[y*width+x]!=0;
+    TEST_ASSERT_GREATER_THAN_UINT(0,text_ink);TEST_ASSERT_GREATER_THAN_UINT(0,choice_ink);
+    // Exercise the exact Application admission boundary against real LVGL output.
+    // The companion host test obtains this frame from actual pre-start core events.
+    const auto recovery_pixels=pixels;
+    RenderFrame pre_start;pre_start.viewport.width=width;pre_start.viewport.height=height;
+    pre_start.dirty_regions.push_back({0,0,width,height});RuntimeSnapshot no_content;
+    if(frame_admission::current_screen_owner(pre_start,no_content))
+        TEST_ASSERT_TRUE(renderer.present(pre_start).ok());
+    renderer.tick();
+    TEST_ASSERT_TRUE(recovery_pixels==pixels);
+    TEST_ASSERT_FALSE(frame_admission::current_screen_owner(pre_start,no_content));
+    TEST_ASSERT_TRUE(renderer.shutdown().ok());
 }
 TEST_CASE("headless LVGL paints production color clipping and circle mask", "[platform][render]"){
     BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);RevisionStore store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);

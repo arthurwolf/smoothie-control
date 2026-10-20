@@ -1,3 +1,4 @@
+#include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/base.hpp"
 #include "sc_platform/boot_trace.hpp"
 #ifdef ESP_PLATFORM
@@ -24,7 +25,7 @@ bool AllocationBoundary::initialize()noexcept{
 #endif
     if(failed_.load())return false;
     auto* internal=heap_caps_malloc(32768,MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
-    auto* external=heap_caps_malloc(65536,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+    auto* external=heap_caps_malloc(65536,smoothie_control::platform::kBulkCaps);
     if(!internal||!external){heap_caps_free(internal);heap_caps_free(external);return false;}
     internal_.store(internal);external_.store(external);
     if(heap_caps_register_failed_alloc_callback(&AllocationBoundary::notice)!=ESP_OK){failed();return false;}

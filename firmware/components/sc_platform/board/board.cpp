@@ -1,6 +1,9 @@
 #include "sc_platform/board.hpp"
 #include <esp_flash.h>
+#include <soc/soc_caps.h>
+#if SOC_SPIRAM_SUPPORTED
 #include <esp_psram.h>
+#endif
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <sdkconfig.h>
@@ -35,7 +38,12 @@ Status Board::initialize(bool confirmed) {
     s = idf_status(esp_flash_get_size(nullptr, &flash), "flash size");
     if (!s.ok())
         return s;
-    if (flash < profile_.flash_bytes || esp_psram_get_size() < profile_.psram_bytes)
+#if SOC_SPIRAM_SUPPORTED
+    const size_t psram = esp_psram_get_size();
+#else
+    const size_t psram = 0;
+#endif
+    if (flash < profile_.flash_bytes || psram < profile_.psram_bytes)
         return Status::failure("resource_mismatch", "Flash or PSRAM below selected profile capacity");
     if (profile_.emulated) {
         ready_ = true; // No bus exists to bring up; display, storage and inputs are virtual.
@@ -46,27 +54,48 @@ Status Board::initialize(bool confirmed) {
         return s;
     i2c_device_config_t dev{};
     dev.dev_addr_length = I2C_ADDR_BIT_LEN_7;
-    dev.device_address = profile_.expander_address;
     dev.scl_speed_hz = 400000;
-    s = idf_status(i2c_master_bus_add_device(system_bus_, &dev, &expander_), "expander attach");
-    if (!s.ok())
-        return s;
-    s = create_i2c(1, profile_.touch_sda, profile_.touch_scl, &touch_bus_);
-    if (!s.ok())
-        return s;
-    s = configure_output(profile_.lcd_reset, true);
-    if (!s.ok())
-        return s;
+    if (profile_.expander_address >= 0) {
+        dev.device_address = profile_.expander_address;
+        s = idf_status(i2c_master_bus_add_device(system_bus_, &dev, &expander_), "expander attach");
+        if (!s.ok())
+            return s;
+    }
+    if (profile_.touch_sda == profile_.system_sda && profile_.touch_scl == profile_.system_scl)
+        touch_bus_ = system_bus_; // One physical bus; shutdown() deletes it once.
+    else {
+        s = create_i2c(1, profile_.touch_sda, profile_.touch_scl, &touch_bus_);
+        if (!s.ok())
+            return s;
+    }
+    if (profile_.pmic_address >= 0) {
+        dev.device_address = profile_.pmic_address;
+        s = idf_status(i2c_master_bus_add_device(system_bus_, &dev, &pmic_), "pmic attach");
+        if (!s.ok())
+            return s;
+        s = pmic_start_rails(); // Rails must be up before the display is addressed.
+        if (!s.ok())
+            return s;
+    }
+    if (profile_.lcd_reset.number >= 0) {
+        s = configure_output(profile_.lcd_reset, true);
+        if (!s.ok())
+            return s;
+    }
     s = configure_output(profile_.touch_reset, true);
     if (!s.ok())
         return s;
-    s = configure_output(profile_.sd_cs, false);
-    if (!s.ok())
-        return s;
+    if (profile_.sd_cs.number >= 0) {
+        s = configure_output(profile_.sd_cs, false);
+        if (!s.ok())
+            return s;
+    }
     vTaskDelay(pdMS_TO_TICKS(20));
-    s = set_pin(profile_.lcd_reset, false);
-    if (!s.ok())
-        return s;
+    if (profile_.lcd_reset.number >= 0) {
+        s = set_pin(profile_.lcd_reset, false);
+        if (!s.ok())
+            return s;
+    }
     s = set_pin(profile_.touch_reset, false);
     if (!s.ok())
         return s;
@@ -78,12 +107,17 @@ Status Board::initialize(bool confirmed) {
     lcd.data2_io_num = profile_.lcd_data[2];
     lcd.data3_io_num = profile_.lcd_data[3];
     lcd.data4_io_num = lcd.data5_io_num = lcd.data6_io_num = lcd.data7_io_num = -1;
-    lcd.max_transfer_sz = 360 * 60 * 2;
+    lcd.max_transfer_sz = profile_.width * 60 * 2;
     lcd.flags = SPICOMMON_BUSFLAG_MASTER | SPICOMMON_BUSFLAG_QUAD;
     s = idf_status(spi_bus_initialize(SPI2_HOST, &lcd, SPI_DMA_CH_AUTO), "lcd bus");
     if (!s.ok())
         return s;
     lcd_spi_owned_ = true;
+    if (profile_.sd_clock < 0) { // SD pins shared with the LCD or absent: no second bus.
+        s = backlight(false);
+        ready_ = s.ok();
+        return s;
+    }
     spi_bus_config_t sd{};
     sd.sclk_io_num = profile_.sd_clock;
     sd.mosi_io_num = profile_.sd_mosi;
@@ -92,7 +126,7 @@ Status Board::initialize(bool confirmed) {
     sd.quadwp_io_num = -1;
     sd.quadhd_io_num = -1;
     sd.max_transfer_sz = CONFIG_SC_SD_MAX_TRANSFER_BYTES;
-    s = idf_status(spi_bus_initialize(SPI3_HOST, &sd, SPI_DMA_CH_AUTO), "sd bus");
+    s = idf_status(spi_bus_initialize(kSdSpiHost, &sd, SPI_DMA_CH_AUTO), "sd bus");
     if (!s.ok())
         return s;
     sd_spi_owned_ = true;
@@ -144,9 +178,44 @@ Status Board::set_pin(Pin pin, bool asserted) {
         output_ = candidate;
     return s;
 }
+Status Board::pmic_write(uint8_t reg, uint8_t value) {
+    if (!pmic_)
+        return Status::failure("pmic_unavailable", "AXP2101 write");
+    uint8_t bytes[2] = {reg, value};
+    return idf_status(i2c_master_transmit(pmic_, bytes, 2, 50), "pmic write");
+}
+Status Board::pmic_set_bits(uint8_t reg, uint8_t mask, bool set) {
+    if (!pmic_)
+        return Status::failure("pmic_unavailable", "AXP2101 read");
+    uint8_t value = 0;
+    auto s = idf_status(i2c_master_transmit_receive(pmic_, &reg, 1, &value, 1, 50), "pmic read");
+    return s.ok() ? pmic_write(reg, set ? (value | mask) : (value & ~mask)) : s;
+}
+// AXP2101 registers (vendor pmicpower library, rewritten): DC1 voltage 0x82 = (mV-1500)/100, enable 0x80 bit0;
+// ALDO1..4 voltage 0x92..0x95 low 5 bits = (mV-500)/100, enable 0x90 bits 0..3. All set to 3300 mV.
+Status Board::pmic_start_rails() {
+    Status s;
+    if (profile_.display_rail > 0) {
+        // The panel has no reset pin: power-cycle its rail (ALDO<n>, enable bit n-1 of reg 0x90) so it always starts clean.
+        s = pmic_set_bits(0x90, uint8_t(1u << (profile_.display_rail - 1)), false);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+    if (s.ok())
+        s = pmic_write(0x82, (3300 - 1500) / 100);
+    for (uint8_t reg = 0x92; s.ok() && reg <= 0x95; ++reg)
+        s = pmic_write(reg, (3300 - 500) / 100);
+    if (s.ok())
+        s = pmic_set_bits(0x80, 0x01); // Read-modify-write: other rails (DC2..5, BLDO) stay as the PMIC has them.
+    if (s.ok())
+        s = pmic_set_bits(0x90, 0x0f);
+    vTaskDelay(pdMS_TO_TICKS(100));
+    return s;
+}
 Status Board::backlight(bool enabled) {
     if (profile_.emulated)
         return {};
+    if (profile_.backlight < 0)
+        return {}; // Brightness is a panel command (profile_.brightness_dcs), not a pin.
     auto status = configure_output({profile_.backlight}, enabled);
     if (status.ok())
         backlight_owned_ = true;
@@ -164,7 +233,7 @@ Status Board::shutdown() {
         backlight_owned_ = false;
     }
     if (sd_spi_owned_) {
-        auto s = idf_status(spi_bus_free(SPI3_HOST), "SD bus release");
+        auto s = idf_status(spi_bus_free(kSdSpiHost), "SD bus release");
         if (!s.ok())
             return s;
         sd_spi_owned_ = false;
@@ -175,12 +244,20 @@ Status Board::shutdown() {
             return s;
         lcd_spi_owned_ = false;
     }
+    if (pmic_) {
+        auto s = idf_status(i2c_master_bus_rm_device(pmic_), "pmic release");
+        if (!s.ok())
+            return s;
+        pmic_ = nullptr;
+    }
     if (expander_) {
         auto s = idf_status(i2c_master_bus_rm_device(expander_), "expander release");
         if (!s.ok())
             return s;
         expander_ = nullptr;
     }
+    if (touch_bus_ == system_bus_)
+        touch_bus_ = nullptr;
     if (touch_bus_) {
         auto s = idf_status(i2c_del_master_bus(touch_bus_), "touch bus release");
         if (!s.ok())

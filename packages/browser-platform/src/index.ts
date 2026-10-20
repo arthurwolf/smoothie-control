@@ -24,3 +24,4 @@ export { HostPreview, NETWORK_OVERRIDES, SETTINGS_REGISTRY, PREVIEW_NETWORKS } f
 export type { HostPreviewState, HostPreviewPorts, NetworkOverride, LiveSource, SettingRejection } from './composition/host_preview';
 export { MACHINE_PREVIEW_FLAGS, EMPTY_PREVIEW_FLAGS } from './composition/machine_preview';
 export type { MachinePreview, MachinePreviewFlags, MachinePreviewFlag } from './composition/machine_preview';
+export {discover_sd_interfaces,type InterfaceCatalogue,type InstalledInterface} from './content/interface_catalogue';

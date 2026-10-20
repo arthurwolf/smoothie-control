@@ -11,19 +11,9 @@ CONFIG_LV_USE_ASSERT_NULL=n
 # default. Heap poisoning is already disabled in the base configuration.
 CONFIG_LOG_DEFAULT_LEVEL_WARN=y
 
-# 32 KiB instruction cache (default 16 KiB): a 5 MB -Os image running layout, drawing and fonts in turn is likely to thrash the small cache (unmeasured).
-# Costs 16 KiB of internal RAM. 64 byte data cache lines suit the octal PSRAM and cost no RAM.
-CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB=y
-CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
 
 # Four-line flash reads instead of two (quad flash module). Only takes effect when the bootloader is reflashed.
 CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
 CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
 
-# Wi-Fi and lwIP buffers try PSRAM first, which returns internal RAM to the display DMA buffers.
-CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
 
-# Scheduler (main task) on core 1; lwIP's tcpip task on core 0 beside the Wi-Fi task, so network work does not preempt
-# drawing and input. USB and executor workers are not pinned (FreeRTOS pinning there needs source edits).
-CONFIG_ESP_MAIN_TASK_AFFINITY_CPU1=y
-CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y

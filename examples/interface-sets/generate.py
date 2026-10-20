@@ -283,6 +283,7 @@ def author_family(family,title,structure,theme_name):
   raw=data.encode() if isinstance(data,str) else data
   (output/name).parent.mkdir(parents=True,exist_ok=True);(output/name).write_bytes(raw)
   files.append({'path':name,'byte_length':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'media_type':media})
+ write_file('interface.yaml',yaml({'schema_version':'0.1','id':family,'title':title,'description':structure.replace('-', ' ').capitalize()+' navigation for '+title+'.'})+'\n','application/vnd.smoothie-control.interface+yaml')
  # No remote/vendor assets: bundle the existing licensed Tabler icon set.
  for asset in sorted((PROJECT/'demos/3d-printer/icons').glob('*.png')):
   write_file('icons/'+asset.name,asset.read_bytes(),'image/png')

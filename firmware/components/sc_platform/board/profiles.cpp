@@ -64,6 +64,30 @@ BoardProfile selected_profile() {
     p.pins.push_back({p.touch_reset,"touch_reset","touch","",true});
     p.pins.push_back({p.sd_cs,"sd_select","sd","",true});
     p.complete = p.expander_address >= 0;
+#elif CONFIG_SC_BOARD_WS_C6_AMOLED_216
+    p.id = "waveshare-c6-touch-amoled-216";
+    p.revision = "purchased unit, USB serial D4:05:92:B8:A3:40";
+    p.evidence = "https://github.com/waveshareteam/ESP32-C6-Touch-AMOLED-2.16 (display_bsp, XiaoZhi board config)";
+    p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 0;
+    p.width = p.height = 480; p.round_panel = false;
+    p.panel = PanelKind::sh8601; p.brightness_dcs = true; p.touch_kind = TouchKind::cst9217;
+    p.touch = Presence::present; p.sd = Presence::absent; p.audio = Presence::absent;
+    p.controls = ControlScheme::none; // KEY button GPIO unknown; BOOT (GPIO9) is wired below.
+    p.navigation_button = 9;
+    // Vendor sources disagree on LCD CS / touch INT (15/5 vs 5/15); 15/5 is used until probed on hardware.
+    p.lcd_clock = 0; p.lcd_data = {{1,2,3,4}}; p.lcd_cs = 15;
+    p.touch_reset = {11, PinDomain::gpio, false}; // active low
+    p.system_sda = 8; p.system_scl = 7; p.pmic_address = 0x34; p.display_rail = 3;
+    p.touch_sda = 8; p.touch_scl = 7; p.touch_irq = 5; p.touch_address = 0x5A; // CST9217 default address (waveshare esp_lcd_touch_cst9217 1.0.4, Apache-2.0)
+    for (int gpio : p.lcd_data) p.pins.push_back({{gpio}, "lcd_data", "lcd", "lcd_qspi", true});
+    p.pins.push_back({{0},"lcd_clock","lcd","lcd_qspi",true});
+    p.pins.push_back({{15},"lcd_select","lcd","",true});
+    p.pins.push_back({{7},"system_scl","board","system_i2c",true});
+    p.pins.push_back({{8},"system_sda","board","system_i2c",true});
+    p.pins.push_back({{5},"touch_irq","touch","",false});
+    p.pins.push_back({{11},"touch_reset","touch","",true});
+    p.pins.push_back({{9},"boot_strap_button","board","",false});
+    p.complete = true;
 #elif CONFIG_SC_BOARD_EMULATED
     // Emulation only. Mirrors the shipped panel's 360x360 geometry and memory sizes so layout and heap pressure are
     // comparable; every peripheral is absent. Buttons arrive through the debug console, not GPIO.
@@ -71,7 +95,8 @@ BoardProfile selected_profile() {
     p.revision = "QEMU ESP32-S3 virtual board";
     p.evidence = "emulation: no hardware";
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
-    p.touch = p.sd = p.audio = Presence::absent;
+    p.touch = p.audio = Presence::absent;
+    p.sd = Presence::present;  // host-served directory over UART2, see storage/emulated_sd.cpp
     p.controls = ControlScheme::two_button;
     p.emulated = true;
     p.complete = true;

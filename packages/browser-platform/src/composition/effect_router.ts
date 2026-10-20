@@ -10,12 +10,15 @@ import type { TransportRegistry } from '../transport/transport_registry';
 import type { AudioService } from '../platform/audio_service';
 import type { DialogService } from '../platform/dialog_service';
 import type { ActivationStore } from '../content/activation_store';
+import type { ActivationRecord } from '../storage/browser_database';
 import type { PackageSource } from '../content/source';
-interface Candidate {key:RequestKey;revision:string;generation:number;source?:PackageSource;controller:AbortController;resolve:(result:Result<void>)=>void;manifest?:PackageManifest;recovering:boolean;}
+interface Candidate {key:RequestKey;revision:string;generation:number;source?:PackageSource;controller:AbortController;resolve:(result:Result<void>)=>void;manifest?:PackageManifest;recovering:boolean;previous?:ActivationRecord;previous_snapshot:RuntimeSnapshot;}
 export interface EffectRouterPorts {
  readonly config:BrowserApplicationConfig;readonly registry:SessionRegistry;readonly authorization:BrowserAuthorizationPolicy;readonly transport:TransportRegistry;readonly audio:AudioService;readonly dialogs:DialogService;readonly activations:ActivationStore;
  readonly enqueue:(value:ServiceEvent,replace_key?:string)=>Result<void>;readonly snapshot:()=>RuntimeSnapshot;readonly report:(service:string,operation:string,error:ScError,key?:RequestKey)=>void;
  readonly render:(effect:Extract<CoreEffect,{kind:'render'}>)=>void;readonly machine_changed:(effect:Extract<MachineEffect,{kind:'snapshot_changed'}>)=>void;readonly activated:(revision:string,manifest:PackageManifest,signal:AbortSignal)=>Promise<void>;
+ readonly prepare_assets?:(revision:string,manifest:PackageManifest)=>Promise<Result<void>>;
+ readonly committed?:(revision:string,manifest:PackageManifest)=>void;
  readonly host_completed:(key:RequestKey,result:Result<JsonValue>)=>void;readonly allowed_intents:()=>readonly MachineIntent['kind'][];
  readonly plugin_retired:(session_id:number)=>void;
  /** Host handler for the `set_setting` effect; the browser preview simulates config.yaml persistence here. */
@@ -24,6 +27,10 @@ export interface EffectRouterPorts {
 }
 /** All effects are routed synchronously in order; async results reenter the pump. */
 export class EffectRouter {
+ private home_wait?:{revision:string;path:string;resolve:(result:Result<void>)=>void};
+ private wait_for_home(revision:string,path:string):Promise<Result<void>>{
+  return new Promise(resolve=>{const timer=this.ports.config.window.setTimeout(()=>{if(this.home_wait?.revision===revision){this.home_wait=undefined;resolve(failure('activation_timeout','Selected home did not render.'));}},this.ports.config.limits.request_timeout_ms);this.home_wait={revision,path,resolve:result=>{this.ports.config.window.clearTimeout(timer);this.home_wait=undefined;resolve(result);}};});
+ }
  private snapshot_boundary?:string;private snapshot_group=0;
  private manifests=new Map<string,PackageManifest>();private unloading=new Set<string>();private unload_keys=new Map<string,string>();
  private start_owners=new Map<string,string>();private reads=new ReadGate();private active_revision?:string;private pending_starts=new Map<string,{key:RequestKey;request:Extract<PluginRequest,{kind:'start'}>}>();private plugin_dialogs=new Map<string,{key:RequestKey;session_id:number;action_key:RequestKey}>();private deferred_dialog_actions=new Set<string>();private selection_controller?:AbortController;private selection_source?:PackageSource;private candidate?:Candidate;private jobs=new Set<Promise<void>>();private controllers=new Map<string,AbortController>();private closed=false;private plugin_sessions=new Map<number,{plugin_id:string;package_revision:string;permissions:readonly string[];release:()=>void}>();private plugin_loads=new Map<string,{plugin_id:string;package_revision:string;permissions:readonly string[]}>();
@@ -35,7 +42,7 @@ export class EffectRouter {
  private release_controller(service:ServiceKind,key:RequestKey):void{this.controllers.delete(service+':'+key_id(key));}
  core(effect:CoreEffect):void{
   try{this.core_effect(effect);}catch(error){
-   const translated=boundary_error(error,'Route core '+effect.kind);this.ports.report('platform',effect.kind,translated,'key'in effect&&effect.kind!=='setting_write'?effect.key:undefined);
+   const translated=boundary_error(error,'Route core '+effect.kind);if(effect.kind==='render')this.home_wait?.resolve({ok:false,error:translated});this.ports.report('platform',effect.kind,translated,'key'in effect&&effect.kind!=='setting_write'?effect.key:undefined);
    if(effect.kind==='read_content')this.enqueue({service:'core',event:{kind:'content_failed',key:effect.key,error:translated,now_ms:this.now()}});
    else if(effect.kind==='machine_request'){this.cancel('core',effect.key);this.enqueue({service:'core',event:{kind:'machine_completed',key:effect.key,result:{ok:false,error:translated},delivery_state:'not_sent',now_ms:this.now()}});}
    else if(effect.kind==='plugin_request'){this.cancel('core',effect.key);this.enqueue({service:'core',event:{kind:'plugin_finished',key:effect.key,result:{ok:false,error:translated},now_ms:this.now()}});}
@@ -46,9 +53,9 @@ export class EffectRouter {
  private core_effect(effect:CoreEffect):void{
   const p=this.ports;
   switch(effect.kind){
-   case 'diagnostic':p.report('core','dispatch',effect.error);return;
-   case 'render':{const revision=p.snapshot().package_revision;if(revision&&revision!==this.active_revision)this.adopt_revision(revision);p.render(effect);return;}
-   case 'read_content':{const controller=this.controller('core',effect.key);const release=p.config.repository.pin(effect.package_revision);this.task('read_content',effect.key,async()=>{try{const result=await p.config.repository.read(effect.package_revision,effect.path,effect.max_bytes,controller.signal);if(controller.signal.aborted||this.closed)return;this.enqueue({service:'core',event:result.ok?{kind:'content_loaded',key:effect.key,path:effect.path,bytes:result.value,now_ms:this.now()}:{kind:'content_failed',key:effect.key,error:result.error,now_ms:this.now()}});}finally{release();this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'content_failed',key:effect.key,error,now_ms:this.now()}}));return;}
+   case 'diagnostic':{p.report('core','dispatch',effect.error);const waiting=this.home_wait;if(waiting&&p.snapshot().package_revision===waiting.revision)waiting.resolve({ok:false,error:effect.error});return;}
+   case 'render':{const snapshot=p.snapshot();const revision=snapshot.package_revision;if(revision&&revision!==this.active_revision)this.adopt_revision(revision);p.render(effect);const waiting=this.home_wait;if(waiting&&waiting.revision===revision&&waiting.path===snapshot.screen_path)waiting.resolve(success(undefined));return;}
+   case 'read_content':{const controller=this.controller('core',effect.key);const release=p.config.repository.pin(effect.package_revision);this.task('read_content',effect.key,async()=>{try{const result=await p.config.repository.read(effect.package_revision,effect.path,effect.max_bytes,controller.signal);if(controller.signal.aborted||this.closed)return;if(!result.ok&&this.home_wait?.revision===effect.package_revision)this.home_wait.resolve(result);this.enqueue({service:'core',event:result.ok?{kind:'content_loaded',key:effect.key,path:effect.path,bytes:result.value,now_ms:this.now()}:{kind:'content_failed',key:effect.key,error:result.error,now_ms:this.now()}});}finally{release();this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'content_failed',key:effect.key,error,now_ms:this.now()}}));return;}
    case 'machine_request':this.machine_request('core',effect.key,effect.intent);return;
    case 'plugin_request':{
     const request=effect.request;
@@ -169,14 +176,27 @@ export class EffectRouter {
    case 'activation_completed':{
     const finish=(result:Result<void>):void=>{candidate.controller.abort();if(this.candidate===candidate)this.candidate=undefined;this.selection_controller=undefined;this.selection_source=undefined;candidate.source?.dispose();candidate.resolve(result);};
     if(!effect.result.ok){finish(effect.result);return;}const manifest=candidate.manifest;if(!manifest){finish(failure('missing_manifest','Activation has no decoded manifest.',false));return;}
+    const rollback=async(error:ScError):Promise<void>=>{
+     const restored=await p.activations.restore_selection(candidate.revision,candidate.previous,candidate.previous?.revision===candidate.revision?candidate.generation:candidate.generation+1);
+     if(!restored.ok){finish(restored);return;}
+     if(this.closed){finish({ok:false,error});return;}
+     const old_revision=candidate.previous_snapshot.package_revision;const old_manifest=old_revision?this.manifests.get(old_revision):undefined;
+     if(old_revision&&old_manifest){await p.activated(old_revision,old_manifest,new AbortController().signal);const home=this.wait_for_home(old_revision,candidate.previous_snapshot.screen_path??old_manifest.entry_screen);const queued=p.enqueue({service:'core',event:{kind:'start',package_revision:old_revision,entry_screen:candidate.previous_snapshot.screen_path??old_manifest.entry_screen,now_ms:this.now()}});if(!queued.ok)this.home_wait?.resolve(queued);const visible=await home;if(!visible.ok){finish(visible);return;}}
+     finish({ok:false,error});
+    };
     this.task('activate_runtime',effect.key,async()=>{
      if(candidate.recovering){const selected=await p.activations.select_existing(candidate.revision,candidate.generation);if(!selected.ok){finish(selected);return;}}
+     const assets=await p.prepare_assets?.(candidate.revision,manifest);if(assets&&!assets.ok){await rollback(assets.error);return;}
      await p.activated(candidate.revision,manifest,candidate.controller.signal);
-     if(this.closed||candidate.controller.signal.aborted){finish(failure('cancelled','Runtime activation retired.'));return;}
+     if(this.closed||candidate.controller.signal.aborted){await rollback({code:'cancelled',message:'Runtime activation retired.',retryable:true});return;}
      this.manifests.set(candidate.revision,manifest);
-     for(const revision of this.manifests.keys())if(revision!==candidate.revision&&revision!==p.snapshot().package_revision)this.manifests.delete(revision);
-     const accepted=p.enqueue({service:'core',event:{kind:'start',package_revision:candidate.revision,entry_screen:manifest.entry_screen,now_ms:this.now()}});finish(accepted);
-    },error=>finish({ok:false,error}));return;
+     const home=this.wait_for_home(candidate.revision,manifest.entry_screen);
+     const accepted=p.enqueue({service:'core',event:{kind:'start',package_revision:candidate.revision,entry_screen:manifest.entry_screen,now_ms:this.now()}});
+     if(!accepted.ok)this.home_wait?.resolve(accepted);
+     const visible=await home;if(!visible.ok){await rollback(visible.error);return;}
+     for(const revision of this.manifests.keys())if(revision!==candidate.revision)this.manifests.delete(revision);
+     p.committed?.(candidate.revision,manifest);finish(success(undefined));
+    },error=>{this.task('rollback_activation',effect.key,()=>rollback(error),rollback_error=>finish({ok:false,error:rollback_error}));});return;
    }
   }
  }
@@ -193,7 +213,7 @@ export class EffectRouter {
   if(!bytes.ok)return reject(bytes);const decoded=decode_manifest(bytes.value,this.ports.config.limits);if(!decoded.ok)return reject(decoded);
   if(selection.source?.inventory==='complete'&&selected_paths&&decoded.value.files.some(file=>!selected_paths.has(file.path)))return reject(failure('missing_file','Manifest lists a file outside the selected inventory.',false));
   if(!selection.stored){const staged=await this.ports.config.repository.stage(selection.revision,bytes.value);if(!staged.ok)return reject(staged);}
-  let complete_selection!:(result:Result<void>)=>void;const result=new Promise<Result<void>>(resolve=>{complete_selection=resolve;});const candidate={key:key.value,revision:selection.revision,generation:current.value?.generation??0,source:selection.source,controller,resolve:complete_selection,manifest:decoded.value,recovering:selection.stored};this.candidate=candidate;
+  let complete_selection!:(result:Result<void>)=>void;const result=new Promise<Result<void>>(resolve=>{complete_selection=resolve;});const candidate={key:key.value,revision:selection.revision,generation:current.value?.generation??0,source:selection.source,controller,resolve:complete_selection,manifest:decoded.value,recovering:selection.stored,previous:current.value,previous_snapshot:this.ports.snapshot()};this.candidate=candidate;
   const event:PackageEvent=selection.stored?{kind:'recover',key:key.value,revision:selection.revision,manifest_bytes:bytes.value,publication_verified:manifest?.ok===true&&manifest.value.state==='active',now_ms:this.now()}:{kind:'begin',key:key.value,revision:selection.revision,previous_revision:current.value?.revision,manifest_bytes:bytes.value,now_ms:this.now()};
   const accepted=this.ports.enqueue({service:'package',event});if(!accepted.ok){candidate.resolve(accepted);this.candidate=undefined;reject(accepted);}return result;
   }catch(error){return reject({ok:false,error:boundary_error(error,'Select package source')});}
@@ -227,5 +247,5 @@ export class EffectRouter {
   if(value.service==='plugin'&&value.event.kind==='request'&&value.event.request.kind!=='host_response')this.plugin({kind:'request_completed',key:value.event.key,result:{ok:false,error}});
   if(value.service==='core'&&'key'in value.event&&value.event.key)this.core({kind:'request_completed',key:value.event.key,result:{ok:false,error}});
  }
- async dispose():Promise<void>{this.closed=true;this.reads.dispose();this.selection_controller?.abort();this.selection_source?.dispose();this.selection_controller=undefined;this.selection_source=undefined;const candidate=this.candidate;this.candidate=undefined;if(candidate){candidate.controller.abort();candidate.source?.dispose();candidate.resolve(failure('cancelled','Package selection cancelled on shutdown.'));}for(const controller of this.controllers.values())controller.abort();this.controllers.clear();for(const owner of this.plugin_sessions.values())owner.release();this.plugin_sessions.clear();this.plugin_loads.clear();this.manifests.clear();this.unloading.clear();this.unload_keys.clear();this.pending_starts.clear();this.start_owners.clear();this.plugin_dialogs.clear();this.deferred_dialog_actions.clear();await Promise.allSettled([...this.jobs]);}
+ async dispose():Promise<void>{this.closed=true;this.home_wait?.resolve(failure('cancelled','Application closed before home presentation.'));this.reads.dispose();this.selection_controller?.abort();this.selection_source?.dispose();this.selection_controller=undefined;this.selection_source=undefined;const candidate=this.candidate;this.candidate=undefined;if(candidate){candidate.controller.abort();candidate.source?.dispose();candidate.resolve(failure('cancelled','Package selection cancelled on shutdown.'));}for(const controller of this.controllers.values())controller.abort();this.controllers.clear();for(const owner of this.plugin_sessions.values())owner.release();this.plugin_sessions.clear();this.plugin_loads.clear();this.manifests.clear();this.unloading.clear();this.unload_keys.clear();this.pending_starts.clear();this.start_owners.clear();this.plugin_dialogs.clear();this.deferred_dialog_actions.clear();await Promise.allSettled([...this.jobs]);}
 }

@@ -124,6 +124,17 @@ const std::string other_screen = R"JSON({
   {"id":"title","kind":"text","text":"Other"},
   {"id":"home","kind":"button","text":"Home","events":{"activate":[{"kind":"navigate","target":"dashboard.yaml","mode":"replace"}]}}]}})JSON";
 
+/** Five 30 px buttons in a 60 px scroll window: only two fit, so focus has to scroll the rest into view. */
+const std::string reveal_screen = R"JSON({
+ "schema_version":"0.1","id":"reveal","initial_focus":"a",
+ "root":{"id":"root","kind":"container","layout":{"direction":"column"},"children":[
+  {"id":"sc","kind":"container","layout":{"overflow":"scroll","height":60,"direction":"column"},"children":[
+   {"id":"a","kind":"button","text":"a","layout":{"height":30}},
+   {"id":"b","kind":"button","text":"b","layout":{"height":30}},
+   {"id":"c","kind":"button","text":"c","layout":{"height":30}},
+   {"id":"d","kind":"button","text":"d","layout":{"height":30}},
+   {"id":"e","kind":"button","text":"e","layout":{"height":30}}]}]}})JSON";
+
 /** The restricted YAML reader accepts a flow collection only on one line, so the raw JSON is joined. */
 std::string one_line(std::string text) {
     std::replace(text.begin(), text.end(), '\n', ' ');
@@ -133,7 +144,8 @@ std::string one_line(std::string text) {
 Library fixture_library() {
     return {{"dashboard.yaml", one_line(dashboard_screen)},
             {"clock.yaml", one_line(clock_screen)},
-            {"other.yaml", one_line(other_screen)}};
+            {"other.yaml", one_line(other_screen)},
+            {"reveal.yaml", one_line(reveal_screen)}};
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -599,6 +611,30 @@ int run_scene_cache_cases(const std::string &root) {
         check(counter.restamps() == 2, "expected two restamped frames, saw " + std::to_string(counter.restamps()));
     });
 
+    test("focus steps scroll the list so every entry can be reached", [&] {
+        auto host = cached_host(first_scenario());
+        host->start("reveal.yaml");
+        auto top = [&](const char *id) {
+            return find_node(*host->frame(), id)->bounds.y - find_node(*host->frame(), "sc")->bounds.y;
+        };
+        auto clip = [&](const char *id) { return find_node(*host->frame(), id)->clip.height; };
+        // Same numbers the TypeScript core produces (packages/core/src/test/093-focus-reveal.test.ts).
+        host->press_key(InputEvent::Kind::focus_next);
+        check(host->frame()->focus_id == std::optional<std::string>("b"), "focus did not reach b");
+        check(top("a") == -8 && top("b") == 22 && clip("b") == 30 && clip("c") == 8, "step to b did not reveal it");
+        host->press_key(InputEvent::Kind::focus_next);
+        host->press_key(InputEvent::Kind::focus_next);
+        host->press_key(InputEvent::Kind::focus_next);
+        check(host->frame()->focus_id == std::optional<std::string>("e"), "focus did not reach e");
+        check(top("d") == 0 && top("e") == 30 && clip("e") == 30, "last entry not fully revealed");
+        host->press_key(InputEvent::Kind::focus_next);
+        check(host->frame()->focus_id == std::optional<std::string>("a") && top("a") == 0, "wrap did not scroll back to the top");
+        host->press_key(InputEvent::Kind::focus_previous);
+        host->press_key(InputEvent::Kind::focus_previous);
+        check(host->frame()->focus_id == std::optional<std::string>("d") && top("d") == 8 && clip("e") == 22,
+              "stepping back did not reveal d with its margin");
+    });
+
     test("pointer press and release without a state change reuse the retained layout", [&] {
         auto host = cached_host(first_scenario());
         host->start("dashboard.yaml");
@@ -771,6 +807,22 @@ int run_scene_cache_cases(const std::string &root) {
                 }
             }
             check(counter.restamps() > 50, "the cached runtime rarely used the retained scene: " + std::to_string(counter.restamps()));
+        });
+    }
+
+    for (const Scenario &scenario : scenarios()) {
+        test("cached frames equal full rebuilds: focus reveal and scroll following in " + scenario.name, [&] {
+            Twin twin(root, scenario, library);
+            twin.start("reveal.yaml");
+            Sequence random(0x7e5e0000ULL + std::hash<std::string>{}(scenario.name) % 1000);
+            for (int step = 0; step < 200; ++step) {
+                switch (random.below(8)) {
+                case 0: case 1: case 2: twin.key(InputEvent::Kind::focus_next, "focus_next"); break;
+                case 3: case 4: twin.key(InputEvent::Kind::focus_previous, "focus_previous"); break;
+                case 5: case 6: twin.scroll("sc", double(random.below(121)) - 60); break;
+                default: twin.send("tick", Tick{}, 20 + random.below(100)); break;
+                }
+            }
         });
     }
 

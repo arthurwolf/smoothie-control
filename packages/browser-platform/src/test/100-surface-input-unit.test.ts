@@ -92,6 +92,34 @@ describe('canvas pointer capture', () => {
  });
 });
 
+describe('semantic button activation across focus scrolling', () => {
+ it('should retain button release coordinates relative to a focus-scrolled target', () => {
+  let moved=false;const current=()=>frame([node('chosen','button',{bounds:{x:0,y:moved?50:0,width:100,height:40},clip:{x:0,y:0,width:200,height:100}})]);
+  const {window,surface,events,emit,now_ms}=environment(current);
+  cleanups.push(bind_pointer({surface,frame:current,now_ms,emit:(event,key)=>{const result=emit(event,key);if(event.kind==='pointer_down')moved=true;return result;}}));
+  const chosen=surface.querySelector('[data-node-id="chosen"]');
+  pointer(window,'pointerdown',chosen,{clientX:10,clientY:10,pointerType:'mouse',button:0});
+  pointer(window,'pointerup',chosen,{clientX:10,clientY:10,pointerType:'mouse'});
+  expect(events.at(-1)?.event).toMatchObject({kind:'pointer_up',x:10,y:60});
+ });
+ it('should keep release outside the original button as an outside coordinate', () => {
+  let moved=false;const current=()=>frame([node('chosen','button',{bounds:{x:0,y:moved?50:0,width:100,height:40}})]);
+  const {window,surface,events,emit,now_ms}=environment(current);
+  cleanups.push(bind_pointer({surface,frame:current,now_ms,emit:(event,key)=>{const result=emit(event,key);if(event.kind==='pointer_down')moved=true;return result;}}));
+  const chosen=surface.querySelector('[data-node-id="chosen"]');
+  pointer(window,'pointerdown',chosen,{clientX:10,clientY:10,pointerType:'mouse',button:0});
+  pointer(window,'pointerup',chosen,{clientX:150,clientY:10,pointerType:'mouse'});
+  expect(events.at(-1)?.event).toMatchObject({kind:'pointer_up',x:150,y:10});
+ });
+ it('should focus the semantic click target before activating it', () => {
+  const current=()=>frame([node('first','button'),node('chosen','button')],'first');
+  const {window,surface,events,emit,now_ms}=environment(current);
+  cleanups.push(bind_pointer({surface,frame:current,emit,now_ms}));
+  surface.querySelector('[data-node-id="chosen"]')!.dispatchEvent(new window.MouseEvent('click',{bubbles:true,detail:0}) as never);
+  expect(events.map(item=>item.event)).toMatchObject([{kind:'focus',node_id:'chosen'},{kind:'activate'}]);
+ });
+});
+
 describe('wheel, keyboard and encoder style adjustment', () => {
  const wheel = (window: Window, target: unknown, deltaY: number) => {
   const event = new window.WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY, deltaMode: 0 });

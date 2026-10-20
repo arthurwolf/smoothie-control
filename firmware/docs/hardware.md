@@ -78,3 +78,12 @@ Source evidence, not a hardware measurement. A press travels: GPIO interrupt (`B
 - Not measured: electrical bounce, real press-to-screen time on hardware, and the touch interrupt pin (IRQ4 read low with the controller absent, polarity unverified, so it is not used for gating). Edges that arrive while flash is being written are lost silently because the GPIO interrupt service is not installed in IRAM.
 
 Content location (2026-10-16): demo screens, interface sets and all fonts but Montserrat 14 are read from the SD card (`interfaces/`, `data/fonts/`); the 16 MiB flash holds firmware, two OTA slots and a host-filled `interface` partition. See `docs/esp32-debug-interface.md`.
+
+
+## Waveshare ESP32-C6-Touch-AMOLED-2.16 (square 480x480)
+Second board of the same firmware (`SC_TARGET=esp32c6`, profile `waveshare-c6-touch-amoled-216`). Evidence: the vendor demo repository `waveshareteam/ESP32-C6-Touch-AMOLED-2.16` (no licence file; read only, drivers rewritten from register values) and the Apache-2.0 `waveshare/esp_lcd_touch_cst9217` component (protocol only).
+- Chip: ESP32-C6, one RISC-V core at 160 MHz, no FPU, no PSRAM, 16 MB flash, console and debug link on USB-Serial/JTAG.
+- Display: 480x480 AMOLED, QSPI (CLK 0, D0..D3 = 1..4, CS 15), SH8601-compatible init, brightness by DCS 0x51, no reset or backlight pin; power-cycled through AXP2101 ALDO3. Windows must start even and end odd.
+- Touch: CST9217 at I2C 0x5A (SDA 8, SCL 7), reset GPIO 11 (active low), INT GPIO 5; 16-bit register 0xD000 report, valid when byte 6 is 0xAB. Orientation: swap XY, mirror Y.
+- Unresolved vendor conflict: LCD CS 15 / INT 5 (display driver, XiaoZhi config) versus CS 5 / INT 15 (`user_config.h`). 15/5 is used until checked on hardware.
+- Accepted downsides: no Wasm engine and arena; prefetch cache 32 KiB, asset cache 96 KiB; debug screenshots unavailable; SD disabled (GPIO 0/1/2 shared with the LCD), content from the flash partition; no composite USB, storage handoff or maintenance mode; audio, IMU and RTC absent; KEY button GPIO unknown (BOOT = GPIO 9); slower rendering with software floats.

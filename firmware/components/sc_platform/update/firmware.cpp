@@ -159,6 +159,9 @@ Status FirmwareUpdate::request_reboot(bool authorized, bool drained) {
     return {};
 }
 Status FirmwareUpdate::boot_state() {
+#if CONFIG_SC_BOARD_EMULATED
+    return {}; // QEMU image has no OTA slots; the partition lookup asserts there.
+#endif
     auto *running = esp_ota_get_running_partition();
     if (!running)
         return Status::failure("firmware_partition_invalid", "No running image partition");

@@ -77,3 +77,29 @@ class SharedScreenAuthoring(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class InterfaceInstallationContract(unittest.TestCase):
+    def test_every_authored_installation_has_pinned_metadata_and_settings_path(self):
+        import hashlib
+        folders=[ROOT/'demos/3d-printer']+sorted(path for path in (ROOT/'examples/interface-sets').iterdir() if (path/'package.yaml').is_file())
+        self.assertEqual(len(folders),12)
+        for folder in folders:
+            identifier='demo' if folder.name=='3d-printer' else folder.name
+            data=(folder/'interface.yaml').read_bytes()
+            metadata=yaml.safe_load(data)
+            self.assertEqual(metadata['id'],identifier)
+            self.assertTrue(metadata['title'])
+            self.assertTrue(metadata['description'])
+            manifest=yaml.safe_load((folder/'package.yaml').read_text())
+            member=next(item for item in manifest['files'] if item['path']=='interface.yaml')
+            self.assertEqual(member['byte_length'],len(data))
+            self.assertEqual(member['sha256'],hashlib.sha256(data).hexdigest())
+            settings=yaml.safe_load((folder/'settings.yaml').read_text())
+            def targets(value):
+                if isinstance(value,dict):
+                    if value.get('kind')=='navigate':yield value.get('target')
+                    for child in value.values():yield from targets(child)
+                elif isinstance(value,list):
+                    for child in value:yield from targets(child)
+            for variant in [settings]+settings.get('variants',[]):
+                self.assertIn('shared/device-v1/responsive/interfaces.yaml',set(targets(variant['root'])),identifier)

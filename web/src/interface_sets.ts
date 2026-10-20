@@ -1,23 +1,22 @@
 import { file_list_source, DEFAULT_PACKAGE_LIMITS } from '@smoothie-control/browser-platform';
-import {decode_manifest} from '@smoothie-control/core';
+import {decode_interface_metadata,decode_manifest} from '@smoothie-control/core';
 import {DEFAULT_LIMITS} from '@smoothie-control/contracts';
+import demo_metadata_text from '../../demos/3d-printer/interface.yaml?raw';
 import {resolve_interface_asset} from './interface_assets';
 
 /** Built-in packages remain the same authored files used on SD cards. */
-export const INTERFACE_SETS = [
- {id:'universal',label:'Universal',detail:'Task menus adapt to the connected machine configuration.'},
- {id:'printer',label:'3D printer',detail:'Print, prepare, temperature and filament workflows.'},
- {id:'cnc',label:'CNC mill / router',detail:'Mode-oriented positioning, work offsets and machining.'},
- {id:'plotter',label:'Plotter',detail:'Media, positioning and pen workflows.'},
- {id:'laser',label:'Laser',detail:'Job preparation, positioning and laser status.'},
- {id:'lathe',label:'Lathe',detail:'Turning, tool and work-coordinate workflows.'},
- {id:'marlin',label:'Marlin-inspired',detail:'Prepare / Control / Tune menu tree with extended features.'},
- {id:'smoothie-glcd',label:'Smoothieware GLCD-inspired',detail:'Classic Watch / Play / Jog / Prepare / Custom structure.'},
- {id:'prusa',label:'Prusa-inspired',detail:'Print, filament, calibration and settings navigation.'},
- {id:'universal-small',label:'Universal · compact',detail:'Short, encoder-friendly lists for small displays.'},
- {id:'universal-large',label:'Universal · large',detail:'Grouped status and task controls for larger displays.'},
-] as const;
-export type InterfaceSetId = typeof INTERFACE_SETS[number]['id'];
+const installation_metadata=import.meta.glob<string>('../../examples/interface-sets/*/interface.yaml',{eager:true,query:'?raw',import:'default'});
+/** Built-in catalogue is derived from the same descriptors installed on SD. */
+export const INTERFACE_SETS=Object.entries(installation_metadata).map(([path,text])=>{
+ const id=path.split('/').at(-2)!;
+ const decoded=decode_interface_metadata(new TextEncoder().encode(text),id,DEFAULT_LIMITS);
+ if(!decoded.ok)throw new Error(`Invalid built-in interface ${id}: ${decoded.error.message}`);
+ return {...decoded.value,label:decoded.value.title,detail:decoded.value.description};
+}).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+const demo_metadata=decode_interface_metadata(new TextEncoder().encode(demo_metadata_text),'demo',DEFAULT_LIMITS);
+if(!demo_metadata.ok)throw new Error(`Invalid demo interface metadata: ${demo_metadata.error.message}`);
+export const BUILTIN_INTERFACE_CATALOGUE=[demo_metadata.value,...INTERFACE_SETS.map(({schema_version,id,title,description})=>({schema_version,id,title,description}))];
+export type InterfaceSetId = string;
 
 // Import URLs only: embedding the full catalogue made the entry bundle 60 MB.
 // Admission still receives the original bytes and verifies the package manifest.
@@ -38,7 +37,6 @@ export async function interface_set_source(id:InterfaceSetId):Promise<ReturnType
   const manifest_bytes=new Uint8Array(await manifest_response.arrayBuffer());
   const manifest=decode_manifest(manifest_bytes,DEFAULT_LIMITS);
   if(!manifest.ok)return manifest;
-  if(manifest.value.package_id!==`smoothie-control.interface.${id}`)return {ok:false,error:{code:'interface_identity_mismatch',message:'Interface manifest identity does not match the selected family.',retryable:false}};
   files.push(new File([manifest_bytes],'package.yaml'));
   const entries=manifest.value.files.map(member=>{
    const resolved=resolve_interface_asset({family:id,path:member.path,local:asset_urls,shared:shared_asset_urls});

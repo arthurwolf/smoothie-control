@@ -1,3 +1,4 @@
+#include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/renderer.hpp"
 #include <cstring>
 namespace smoothie_control::platform {
@@ -75,7 +76,7 @@ Status AssetCache::ingest(const AssetReference &reference, const std::string &ex
     // A C allocation failure also latches host retirement through the heap hook.
     const uint64_t workspace = uint64_t(header.w) * header.h * 32 + entry->encoded.size() + 65536;
     if (workspace > 3 * 1024 * 1024 ||
-        heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) < workspace)
+        heap_caps_get_largest_free_block(kBulkCaps) < workspace)
         return {"resource_limit", "Raster transient workspace admission"};
     if (lv_image_decoder_open(&entry->decoded, &entry->source, nullptr) != LV_RESULT_OK)
         return {"asset_decode_failed", "Raster decoder open"};

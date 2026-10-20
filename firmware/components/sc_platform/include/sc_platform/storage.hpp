@@ -7,6 +7,7 @@
 namespace smoothie_control::platform {
 enum class StorageState { absent, mounting, ready, read_only, failed, removed };
 struct FileInfo { std::string path, sha256; uint64_t bytes=0; std::vector<uint8_t> document; };
+struct InterfaceInfo { std::string id,title,description,manifest_digest; };
 struct Selection { uint64_t generation=0; std::string revision, manifest_digest; };
 class Settings {
     nvs_handle_t ordinary_=0, secrets_=0;
@@ -24,6 +25,7 @@ class RevisionStore {
     Board& board_;
     const std::string mount_path_;
     sdmmc_card_t* card_=nullptr;
+    bool emulated_mounted_=false;  // SC_BOARD_EMULATED: host-served directory instead of an SD card
     std::unique_ptr<SdSelect> select_;
     mutable std::atomic<StorageState> state_{StorageState::absent};
     mutable std::atomic<uint64_t> mount_generation_{0};
@@ -61,6 +63,7 @@ public:
     Status record_import(const std::string& revision,const std::string& source,const std::string& manifest_digest);
     Status publication(const std::string& revision,const std::string& manifest_digest,Selection& out,Operation& operation);
     Status recovery(std::vector<Selection>& out);
+    Status interfaces(std::vector<InterfaceInfo>& out);
     // Small single-file settings at the SD root, outside every package
     // revision. The name is one simple lowercase file name. Write is atomic:
     // temp file, flush, rename; an interrupted replace leaves name.tmp, which
@@ -69,7 +72,7 @@ public:
     Status write_root_file(const std::string& name,const uint8_t* bytes,size_t size);
     std::optional<Selection> internal_demo() const;
     std::optional<Selection> embedded_demo() const;
-    Status select_verified(const Selection& record);
+    Status select_verified(const Selection& record, const std::function<Status()>& persist = {});
     std::string selected() const {std::lock_guard<std::mutex> lock(mutex_);return active_revision_;}
     void removed();
 };

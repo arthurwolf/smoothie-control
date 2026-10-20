@@ -1,4 +1,4 @@
-import type { HostRoot, JsonValue, Result } from '@smoothie-control/contracts';
+import type { HostRoot, InterfaceMetadata, JsonValue, Result } from '@smoothie-control/contracts';
 
 /**
  * PREVIEW-ONLY host services for the three host-owned roots (`settings`, `network`, `live`).
@@ -25,6 +25,7 @@ export interface HostPreviewState {
  readonly storage_available: boolean;
 }
 export interface HostPreviewPorts {
+ readonly interface_catalogue?:readonly InterfaceMetadata[];
  readonly storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
  readonly now_ms: () => number;
  /** Wall clock for the mock orbit and its `iss_time`; defaults to Date.now. */
@@ -121,7 +122,10 @@ export class HostPreview {
   try {storage.setItem(STORAGE_KEY, JSON.stringify(this.flat));this.storage_available = true;return true;} catch {this.storage_available = false;return false;}
  }
 
- settings_root(): JsonObject {return {...nest(this.flat), available: this.storage_available};}
+ private interface_catalogue:readonly InterfaceMetadata[]|undefined;
+ /** Read-only catalogue is host-owned and is never persisted as arbitrary settings. */
+ set_interface_catalogue(entries:readonly InterfaceMetadata[]):void{this.interface_catalogue=entries;this.ports.emit('settings',this.settings_root());}
+ settings_root(): JsonObject {const entries=this.interface_catalogue??this.ports.interface_catalogue??[];return {...nest(this.flat), available: this.storage_available,interfaces:{count:entries.length,entries:Object.fromEntries(entries.map((entry,index)=>[String(index),{id:entry.id,title:entry.title,description:entry.description}]))}};}
  state(): HostPreviewState {return {settings: this.settings_root(), network: this.network, live: this.live, network_override: this.override, live_source: this.live_source, storage_available: this.storage_available};}
 
  /** Deliver the three roots; called once when the application is created. */

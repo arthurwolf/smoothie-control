@@ -1,3 +1,4 @@
+#include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include "sc_platform/debug.hpp"
 #include <atomic>
@@ -44,8 +45,7 @@ Status load(const char *root) {
         if (size <= 0 || size_t(size) > kMaximumFontBytes) { discard(); return Status::failure("data_missing", "Invalid font " + path.substr(std::string(root).size() + 1)); }
         Buffer buffer;
 #if defined(ESP_PLATFORM)
-        buffer.data = heap_caps_malloc(size_t(size), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-        if (!buffer.data) buffer.data = heap_caps_malloc(size_t(size), MALLOC_CAP_8BIT);
+        buffer.data = heap_caps_malloc(size_t(size), kBulkCaps);
 #else
         buffer.data = std::malloc(size_t(size));
 #endif

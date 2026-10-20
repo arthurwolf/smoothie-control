@@ -17,7 +17,7 @@ namespace smoothie_control::platform {
 namespace {
 uint32_t allocation_frames[64]{};
 void persist_stage(const char* name,const char* key="stage") noexcept {
-#if CONFIG_SC_DEBUG_USB
+#if CONFIG_SC_DEBUG_USB && !CONFIG_SC_BOARD_EMULATED  // QEMU flash writes crash the emulator; the trace stays in RAM there
     // Diagnostic namespace only: never erase NVS or touch settings/credentials.
     // RTC RAM is lost on this board's recovery reset; NVS survives that reset.
     static nvs_handle_t handle=0;
@@ -67,12 +67,17 @@ void boot_trace_allocation_failed(size_t bytes,uint32_t caps)noexcept{
     // Backtrace helpers use the current stack and fixed storage, never the heap.
     if(sc_boot_trace[5])return;
     sc_boot_trace[5]=static_cast<uint32_t>(bytes);sc_boot_trace[6]=caps;
+#if CONFIG_IDF_TARGET_ARCH_XTENSA
     esp_backtrace_frame_t frame{};
     esp_backtrace_get_start(&frame.pc,&frame.sp,&frame.next_pc);
     for(size_t i=0;i<64;++i){
         allocation_frames[i]=frame.pc;
         if(!frame.next_pc || !esp_backtrace_get_next_frame(&frame))break;
     }
+#else
+    // RISC-V (ESP32-C6) has no frame-walking helper; only the failed size and caps are recorded.
+    allocation_frames[0]=static_cast<uint32_t>(reinterpret_cast<uintptr_t>(__builtin_return_address(0)));
+#endif
 }
 }
 #endif

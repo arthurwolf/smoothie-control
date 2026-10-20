@@ -177,13 +177,14 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     recovery_selection_ = 0;
     pressed_choice_.reset();
     RenderFrame shell;
-    shell.viewport.width = 360;
-    shell.viewport.height = 360;
-    shell.viewport.shape = Viewport::Shape::round;
+    shell.viewport.width = board_.profile().width;
+    shell.viewport.height = board_.profile().height;
+    shell.viewport.shape = board_.profile().round_panel ? Viewport::Shape::round : Viewport::Shape::rect;
     RenderNode n;
     n.id = "platform_recovery";
     n.kind = PrimitiveKind::text;
-    n.bounds = {55, 70, 250, 140};
+    const double dx = (board_.profile().width - 360) / 2.0, dy = (board_.profile().height - 360) / 2.0;
+    n.bounds = {55 + dx, 70 + dy, 250, 140};
     n.clip = n.bounds;
     n.text = "Smoothie Control\n" + board_.profile().id + "\n" + text.substr(0, 512);
     n.style.foreground = "#e9eef4";

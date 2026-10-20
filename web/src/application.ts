@@ -1,4 +1,4 @@
-import { INTERFACE_SETS, interface_set_source } from './interface_sets';
+import { BUILTIN_INTERFACE_CATALOGUE, INTERFACE_SETS, interface_set_source } from './interface_sets';
 import { printer_demo_source } from './demo_package';
 import { create_browser_application, directory_source, type DirectoryHandle, type PackageSource, BrowserDatabase, PackageRepository, DEFAULT_PACKAGE_LIMITS, capability_inventory, type BrowserApplication, type BrowserTransportEnvironment, type SerialFacade } from '@smoothie-control/browser-platform';
 import { COMPONENT_REGISTRY, DEFAULT_LIMITS, type Limits, type Result, type ThemeTokens } from '@smoothie-control/contracts';
@@ -23,6 +23,7 @@ export function make_application():Result<BrowserApplication>{
  return create_browser_application({window,document,now_ms,crypto:window.crypto,environment,database,repository,registry:COMPONENT_REGISTRY,limits:BROWSER_LIMITS,package_limits:DEFAULT_PACKAGE_LIMITS,
   transport_limits:{max_receive_bytes:65536,max_write_bytes:4096,max_queue_depth:32,connect_timeout_ms:15000,read_timeout_ms:15000,write_timeout_ms:15000,max_receive_work_per_turn:16384},
   plugin_config:{limits:{max_module_bytes:524288,max_memory_pages:32,max_stack_bytes:32768,max_guest_calls:8,max_event_bytes:16384,max_queue_depth:32,max_handles:64,max_asset_bytes:1024,max_scene_nodes:256,execution_timeout_ms:1000},capability_policy:{scene:true,navigation:true,dialogs:true,state:true,sound:true,assets:true,'machine.observe':true,'machine.connection':false,'machine.movement':true,'machine.homing':true,'machine.output':true,'machine.job':true,'machine.console':true},engine_options:{allow_untrusted:true,hard_interrupt_available:true}},
+  interface_catalogue:BUILTIN_INTERFACE_CATALOGUE,
   interface_source:async family=>{
    if(family==='demo')return printer_demo_source();
    const known=INTERFACE_SETS.find(item=>item.id===family);
@@ -43,4 +44,10 @@ export async function choose_directory_source():Promise<Result<PackageSource>>{
  const facade=window as Window & {showDirectoryPicker?:()=>Promise<DirectoryHandle>};
  if(!facade.showDirectoryPicker)return {ok:false,error:{code:'directory_unavailable',message:'Use the package folder or individual file picker in this browser.',retryable:false}};
  try{const pending=facade.showDirectoryPicker();const directory=await pending;return {ok:true,value:directory_source(directory,DEFAULT_PACKAGE_LIMITS)};}catch{return {ok:false,error:{code:'directory_permission',message:'Directory access was cancelled or denied. Choose a folder explicitly to retry.',retryable:true}};}
+}
+/** Grant one SD root explicitly; only interfaces/<id> and shared/ declared members are read. */
+export async function choose_sd_interface_catalogue():Promise<Result<import('@smoothie-control/browser-platform').InterfaceCatalogue>>{
+ const facade=window as Window & {showDirectoryPicker?:()=>Promise<DirectoryHandle>};
+ if(!facade.showDirectoryPicker)return {ok:false,error:{code:'directory_unavailable',message:'This browser cannot open an SD folder.',retryable:false}};
+ try{const root=await facade.showDirectoryPicker();const {discover_sd_interfaces}=await import('@smoothie-control/browser-platform');return discover_sd_interfaces(root,window.crypto);}catch{return {ok:false,error:{code:'directory_permission',message:'SD directory access was cancelled or denied.',retryable:true}};}
 }

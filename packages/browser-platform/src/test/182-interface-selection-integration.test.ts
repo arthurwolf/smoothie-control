@@ -15,23 +15,25 @@ const cleanups:(()=>Promise<unknown>)[]=[];
 const dependencies={...Dexie.dependencies};
 afterEach(async()=>{for(const cleanup of cleanups.splice(0).reverse())await cleanup();Object.assign(Dexie.dependencies,dependencies);});
 /** Isolated package whose initial button emits the shared host command. */
-function source(id:string,family='printer'):PackageSource{
+function source(id:string,family='printer',home_path='home.yaml'):PackageSource{
  const bytes=JSON.stringify(screen('home',[{id:'switch',kind:'button',text:'Switch interface',events:{activate:[{kind:'set_setting',key:'interface.select',value:family}]}}],{initial_focus:'switch'}));
- const manifest={schema_version:'0.1',package_id:id,package_version:'1.0.0',entry_screen:'home.yaml',files:[{path:'home.yaml',byte_length:new TextEncoder().encode(bytes).length,sha256:new Bun.CryptoHasher('sha256').update(bytes).digest('hex'),media_type:'application/yaml'}]};
- return required(file_list_source([new File([JSON.stringify(manifest)],'package.yaml'),new File([bytes],'home.yaml')],DEFAULT_PACKAGE_LIMITS));
+ const manifest={schema_version:'0.1',package_id:id,package_version:'1.0.0',entry_screen:home_path,files:[{path:home_path,byte_length:new TextEncoder().encode(bytes).length,sha256:new Bun.CryptoHasher('sha256').update(bytes).digest('hex'),media_type:'application/yaml'}]};
+ return required(file_list_source([new File([JSON.stringify(manifest)],'package.yaml'),new File([bytes],home_path)],DEFAULT_PACKAGE_LIMITS));
 }
 /** Wait on an application notification, never inspect evolving state in a polling loop. */
 function until(app:BrowserApplication,predicate:(snapshot:HostSnapshot)=>boolean):Promise<HostSnapshot>{
+ if(predicate(app.get_host_snapshot()))return Promise.resolve(app.get_host_snapshot());
  return new Promise(resolve=>{let unsubscribe:()=>void=()=>undefined;let matched=false;unsubscribe=app.subscribe(snapshot=>{if(predicate(snapshot)){matched=true;unsubscribe();resolve(snapshot);}});if(matched)unsubscribe();});
 }
 /** Happy DOM owns browser timing; the real runtime, router and package activation remain in use. */
-function application(resolve:NonNullable<BrowserApplicationConfig['interface_source']>,capture_database?:(database:BrowserDatabase)=>void,capture_window?:(window:Window)=>void,now_ms:()=>number=()=>Math.floor(performance.now())):BrowserApplication{
+function application(resolve:NonNullable<BrowserApplicationConfig['interface_source']>,capture_database?:(database:BrowserDatabase)=>void,capture_window?:(window:Window)=>void,now_ms:()=>number=()=>Math.floor(performance.now()),database_name?:string,capture_repository?:(repository:PackageRepository)=>void):BrowserApplication{
  Dexie.dependencies.indexedDB=indexedDB;Dexie.dependencies.IDBKeyRange=IDBKeyRange;
  const window=new Window({url:'https://shared-interface-test.invalid'});
  capture_window?.(window);
- const database=new BrowserDatabase(`test-shared-interface-${crypto.randomUUID()}`,()=>undefined);
+ const database=new BrowserDatabase(database_name??`test-shared-interface-${crypto.randomUUID()}`,()=>undefined);
  capture_database?.(database);
  const repository=new PackageRepository(database,DEFAULT_PACKAGE_LIMITS,crypto);
+ capture_repository?.(repository);
  const document=window.document as unknown as Document;
  const canvas_context={font:'',measureText:(text:string)=>({width:text.length*8,actualBoundingBoxAscent:12})};
  window.HTMLCanvasElement.prototype.getContext=(()=>canvas_context) as unknown as typeof window.HTMLCanvasElement.prototype.getContext;
@@ -102,7 +104,7 @@ it('should release a timed-out lookup and isolate its late completion from a new
  required(await app.select_package({kind:'source',source:source('timeout-retained')}));
  await until(app,s=>s.runtime.lifecycle==='visible');
  const revision=app.get_host_snapshot().selected_revision;
- activate(app);await next_started;
+ timeouts.length=0;activate(app);await next_started;
  expect(timeouts).toHaveLength(1);
  timeouts[0]!();
  expect(app.get_host_snapshot().error?.code).toBe('interface_source_timeout');
@@ -166,4 +168,57 @@ it('should bound aggregate admission, preserve the active pointer and ignore a l
  required(await app.select_package({kind:'source',source:source('deadline-new')}));await until(app,s=>s.selected_package_id==='deadline-new');
  release();await new Promise<void>(resolve=>window.setTimeout(resolve,0));
  expect(app.get_host_snapshot().selected_package_id).toBe('deadline-new');expect((await database.activations.get('current'))?.revision).toBe(app.get_host_snapshot().selected_revision);
+});
+
+it('should publish SD metadata and switch an arbitrary installed interface to its package home',async()=>{
+ let database!:BrowserDatabase;
+ const app=application(async()=>({ok:false,error:{code:'unused',message:'unused',retryable:false}}),value=>{database=value;});
+ required(await app.select_package({kind:'source',source:source('sd-current','workshop')}));await until(app,s=>s.runtime.lifecycle==='visible');
+ required(app.set_interface_catalogue([{schema_version:'0.1',id:'workshop',title:'Workshop',description:'Custom installed panel'}],async id=>({ok:true,value:source(`custom-${id}`)})));
+ expect(app.get_host_snapshot().host_preview?.settings.interfaces).toEqual({count:1,entries:{'0':{id:'workshop',title:'Workshop',description:'Custom installed panel'}}});
+ const switched=until(app,s=>s.selected_package_id==='custom-workshop');activate(app);await switched;
+ expect((await database.activations.get('current'))?.revision).toBe(app.get_host_snapshot().selected_revision);
+ expect(app.get_host_snapshot().runtime.screen_path).toBe('home.yaml');
+ expect(app.set_interface_catalogue([{schema_version:'0.1',id:'../bad',title:'Bad',description:'Unsafe'}],async()=>({ok:true,value:source('bad')})).ok).toBe(false);
+});
+
+it('should restore the successful interface selection after disposing and reopening the browser application',async()=>{
+ const name=`test-interface-restart-${crypto.randomUUID()}`;
+ const resolver=async()=>({ok:true as const,value:source('restart-selected')});
+ const first=application(resolver,undefined,undefined,undefined,name);
+ required(await first.select_package({kind:'source',source:source('restart-original')}));await until(first,s=>s.runtime.lifecycle==='visible');
+ const changed=until(first,s=>s.selected_package_id==='restart-selected');activate(first);await changed;const revision=first.get_host_snapshot().selected_revision!;
+ await first.dispose();
+ const reopened=application(resolver,undefined,undefined,undefined,name);required(await reopened.recover_storage());
+ expect(reopened.get_host_snapshot().selected_revision).toBe(revision);
+ expect(reopened.get_host_snapshot().runtime.lifecycle).toBe('visible');
+ expect(reopened.get_host_snapshot().selected_package_id).toBe('restart-selected');expect(reopened.get_host_snapshot().runtime.screen_path).toBe('home.yaml');
+});
+
+it('should acknowledge successful selection only after a distinct candidate home is visible',async()=>{
+ const app=application(async()=>({ok:true,value:source('unused')}));
+ required(await app.select_package({kind:'source',source:source('before-visible')}));
+ required(await app.select_package({kind:'source',source:source('after-visible','printer','custom-start.yaml')}));
+ const snapshot=app.get_host_snapshot();expect(snapshot.selected_package_id).toBe('after-visible');expect(snapshot.runtime.package_revision).toBe(snapshot.selected_revision);expect(snapshot.runtime.screen_path).toBe('custom-start.yaml');expect(snapshot.runtime.lifecycle).toBe('visible');
+});
+it('should restore the previous durable selection and home when loading the published candidate fails',async()=>{
+ let repository!:PackageRepository;let database!:BrowserDatabase;
+ const app=application(async()=>({ok:true,value:source('unused')}),value=>{database=value;},undefined,undefined,undefined,value=>{repository=value;});
+ required(await app.select_package({kind:'source',source:source('load-retained')}));const revision=app.get_host_snapshot().selected_revision!;
+ const read=repository.read.bind(repository);let failed=false;
+ repository.read=async(candidate,path,max,signal)=>{const pointer=await database.activations.get('current');if(!failed&&candidate!==revision&&pointer?.revision===candidate&&path==='home.yaml'){failed=true;return {ok:false,error:{code:'injected_home_failure',message:'Candidate home load failed after publication',retryable:false}};}return read(candidate,path,max,signal);};
+ const result=await app.select_package({kind:'source',source:source('load-failed')});expect(result.ok).toBe(false);expect(failed).toBe(true);
+ expect((await database.activations.get('current'))?.revision).toBe(revision);expect(app.get_host_snapshot().selected_revision).toBe(revision);expect(app.get_host_snapshot().runtime.package_revision).toBe(revision);expect(app.get_host_snapshot().runtime.screen_path).toBe('home.yaml');expect(app.get_host_snapshot().runtime.lifecycle).toBe('visible');
+});
+
+it('should retain the old selection and home when a candidate image cannot decode',async()=>{
+ let database!:BrowserDatabase;const app=application(async()=>({ok:true,value:source('unused')}),value=>{database=value;});
+ required(await app.select_package({kind:'source',source:source('image-retained')}));const revision=app.get_host_snapshot().selected_revision!;
+ const image=new Uint8Array(24);const view=new DataView(image.buffer);view.setUint32(0,0x89504e47);view.setUint32(16,1);view.setUint32(20,1);
+ const home=new TextEncoder().encode(JSON.stringify(screen('candidate-image',[{kind:'image',id:'candidate',asset:'candidate.png'}])));
+ const member=(path:string,bytes:Uint8Array,media_type:string)=>({path,byte_length:bytes.length,sha256:new Bun.CryptoHasher('sha256').update(bytes).digest('hex'),media_type});
+ const manifest={schema_version:'0.1',package_id:'image-candidate',package_version:'1',entry_screen:'home.yaml',files:[member('home.yaml',home,'application/yaml'),member('candidate.png',image,'image/png')]};
+ const candidate=required(file_list_source([new File([JSON.stringify(manifest)],'package.yaml'),new File([home],'home.yaml'),new File([image],'candidate.png')],DEFAULT_PACKAGE_LIMITS));
+ expect((await app.select_package({kind:'source',source:candidate})).ok).toBe(false);
+ expect((await database.activations.get('current'))?.revision).toBe(revision);expect(app.get_host_snapshot().selected_revision).toBe(revision);expect(app.get_host_snapshot().runtime.package_revision).toBe(revision);expect(app.get_host_snapshot().runtime.lifecycle).toBe('visible');
 });

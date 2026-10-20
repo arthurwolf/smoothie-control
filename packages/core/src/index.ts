@@ -13,3 +13,5 @@ export { evaluate_draw, view_transform, type DrawEnv, type DrawEvalResult } from
 export { parse_svg } from "./content/svg_parser.ts";
 export type { DecodeOptions } from "./content/screen_decoder.ts";
 export { is_interactive } from "./layout/hit_test.ts";
+
+export { decode_interface_metadata,valid_interface_settings,INTERFACE_SELECTOR_PATH } from "./content/interface_decoder.ts";

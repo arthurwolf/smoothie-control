@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+- Prevented repeated cached asset-failure diagnostics from evicting original error codes from the ESP32 trace ring; asset-loading behavior is unchanged. Controlled hardware captures confirm readable Print icons and reproduce the Wi-Fi image fallback; its cause and final combined-image acceptance remain open.
+
+- Added bounded ESP32 asset-failure path/error fingerprints to navigation traces so missing icons can be diagnosed without logging payloads. Original S3 serial traces now confirm remote tap, activation hold, Back hold and chord dispatch; Home restoration is verified, while Wi-Fi icon fallback remains under investigation. Diagnostic firmware passes compilation and16 SDK checks, but current selection metadata requirements reject the unchanged legacy card; the prior working application was restored with device-byte verification and Home pixels confirmed. Combined physical acceptance remains open.
+
+- Added a second supported board: the square Waveshare ESP32-C6-Touch-AMOLED-2.16 (480x480 SH8601 AMOLED over QSPI, CST9217 touch, AXP2101 power), built from the same tree with `SC_TARGET=esp32c6`; the round ESP32-S3 board is selected by default and unchanged. C6 limits: no Wasm plugin engine, small prefetch and asset caches, no debug screenshots, SD disabled (shares pins with the LCD), no composite USB or maintenance mode, no audio/IMU/RTC. See `docs/c6-port-plan.md`.
+
+- Added an emulated ESP32-S3 board (`SC_BOARD_EMULATED`, profile `qemu-virtual-360`) and `firmware/tools/remote_validate.py emulate`, which boots the real firmware in Espressif QEMU on ni-vm with the renderer drawing to a framebuffer, the debug protocol on UART1 over TCP, and saves a screenshot of the running app. Emulation only: no panel, QSPI/DMA timing, touch, SD, USB, ADC/joystick, OTA slots or backlight are modelled; the image must never be flashed to hardware.
+
+- Recorded primary-page parent review retaining Haas Settings and three Mazak destination purpose holds; ambiguous record scope and unknown selected-screen contents remain explicit without changing classifications or scores.
+
+- Added SD interface installations under `interfaces/<id>/` with validated YAML titles/descriptions, a shared Settings selector, remembered selection and candidate-home activation with rollback on ordinary failures. Added browser automatic restoration, focus-safe semantic activation and a non-scrolling scene viewport; physical startup and power-loss acceptance remain separate.
+- Fixed core refreshes without an active screen clearing the host recovery screen while the SD interface catalogue is published. Frames now require active screen ownership before presentation.
+- Clarified Ultimaker 2 Tune and Ultimaker S5 Settings classifications using pinned source actions and manual text, retaining their existing types and all workload scores. Added a research chapter that preserves the unresolved Prusa Support version boundary.
+- Corrected Qidi Q1 Settings to a utility chooser and Flashforge's naming dialog to machine configuration, and resolved Qidi Q2 Common's configuration purpose. Published exact derived-score changes while preserving source evidence and authored workload inputs; mixed calibration/manual-control holds remain explicit.
+- Corrected Anycubic Photon System to navigation and Service to help, and Elegoo Saturn 3 Ultra System Settings to navigation; confirmed its Exposure page is a diagnostic test. Published source-bound research decisions and exact score deltas, retaining both Prusa resin purpose holds and unchanged workload assumptions.
+- Added an exhaustive evidence-gap inventory for all 71 remaining uncertain screen purposes, distinguishing missing destination/version evidence, mixed organizers and taxonomy ambiguities without resolving them from labels alone.
+
+- Qualified four retained-source organizing-purpose decisions while preserving every score, allocation group, category/type assignment and authored demand input; published the research findings with historical uncertainty and remaining acceptance limits.
+
+- Fixed researched TNC 640 MOD grouping to Overview → Navigation using its documented function selector; retained historical uncertainty and regenerated analytical proxies with explicit unknown MOD demand.
+
+- Fixed narrow-screen overflow in three recent panel-research comparison tables by keeping horizontal scrolling within focusable table regions.
+
+- Fixed the researched MASSO F3 purpose grouping to Motion → Jogging; preserved historical uncertainty and regenerated affected analytical proxies with explicit unknown setup demand.
+
+- Added six original-manual claims for Heidenhain MOD settings, separating coordinate-display preferences and graphical test operations from physical motion.
+
 - Added scroll-aware focus in both cores: focus traversal now reaches interactive nodes hidden by a scroll window, scrolling reveals the focused node with an 8-unit margin (`packages/core/src/layout/reveal.ts`, native counterpart), and focus moves to the nearest visible node when a scroll hides the focused one. Covered by `093-focus-reveal.test.ts`; the layout components (app bar, card, footer, sheet, status bar, toolbar) and the component registry gained the matching contract fields and defaults.
 
 - Added a QEMU virtual 360x360 board (`SC_BOARD_EMULATED`) and a UART1 debug-protocol option (`SC_DEBUG_UART`) for emulation-only testing, plus debug-client, remote-validation and target-job tooling updates. Emulation is not hardware qualification.

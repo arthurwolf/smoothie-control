@@ -1,3 +1,4 @@
+#include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/debug.hpp"
 #if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
 #include "sc_platform/debug_protocol.hpp"
@@ -10,6 +11,7 @@
 #include <soc/rtc_cntl_reg.h>
 #elif CONFIG_SC_DEBUG_UART
 #include <driver/uart.h>
+#include "sc_platform/emulated_sd.hpp"
 #else
 #include <driver/usb_serial_jtag.h>
 #include <driver/usb_serial_jtag_select.h>
@@ -39,8 +41,14 @@ int serial_read(uint8_t* bytes,size_t count){return usb_device_read(bytes,count)
 int serial_write(const void* bytes,size_t count){return usb_device_write(static_cast<const uint8_t*>(bytes),count);}
 #elif CONFIG_SC_DEBUG_UART
 constexpr uart_port_t debug_uart=UART_NUM_1;
+#if CONFIG_SC_BOARD_EMULATED
+// UART1 is shared with the emulated SD card link, which demultiplexes it.
+int serial_read(uint8_t* bytes,size_t count){return emulated_link_read(bytes,count);}
+int serial_write(const void* bytes,size_t count){return emulated_link_write(bytes,count);}
+#else
 int serial_read(uint8_t* bytes,size_t count){return uart_read_bytes(debug_uart,bytes,count,0);}
 int serial_write(const void* bytes,size_t count){return uart_write_bytes(debug_uart,bytes,count);}
+#endif
 #else
 int serial_read(uint8_t* bytes,size_t count){return usb_serial_jtag_read_bytes(bytes,count,0);}
 int serial_write(const void* bytes,size_t count){return usb_serial_jtag_write_bytes(bytes,count,0);}
@@ -74,7 +82,7 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     if(width&&height&&width<=1024&&height<=1024){
         const size_t count=size_t(width)*height;
         const unsigned caps=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
-        if(heap_caps_get_largest_free_block(caps)>=count*5)
+        if(smoothie_control::platform::kHasBulkMemory&&heap_caps_get_largest_free_block(caps)>=count*5) // no screenshot shadow without PSRAM
             candidate->buffers=heap_caps_calloc(count,5,caps);
         if(candidate->buffers){auto* live=static_cast<uint16_t*>(candidate->buffers);candidate->protocol.attach(width,height,live,live+count,reinterpret_cast<uint8_t*>(live+2*count));}
     }
@@ -125,9 +133,13 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     const auto started=usb_device_start();
     if(!started.ok()){boot_trace_error(started.code.c_str());ESP_LOGE("sc_debug","Composite USB unavailable: %s",started.code.c_str());return;}
 #elif CONFIG_SC_DEBUG_UART
+#if CONFIG_SC_BOARD_EMULATED
+    if(!emulated_link_open()){ESP_LOGE("sc_debug","UART1 debug driver unavailable");return;}
+#else
     uart_config_t uart{};uart.baud_rate=115200;uart.data_bits=UART_DATA_8_BITS;uart.parity=UART_PARITY_DISABLE;uart.stop_bits=UART_STOP_BITS_1;uart.source_clk=UART_SCLK_DEFAULT;
     if(uart_driver_install(debug_uart,2048,4096,0,nullptr,0)!=ESP_OK||uart_param_config(debug_uart,&uart)!=ESP_OK||
        uart_set_pin(debug_uart,17,18,UART_PIN_NO_CHANGE,UART_PIN_NO_CHANGE)!=ESP_OK){ESP_LOGE("sc_debug","UART1 debug driver unavailable");return;}
+#endif
 #else
     usb_serial_jtag_driver_config_t config{};config.rx_buffer_size=512;config.tx_buffer_size=2048;
     // Install fails if another owner has the peripheral. Never uninstall it.
