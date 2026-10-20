@@ -2,6 +2,14 @@
 
 History: see TODO.archive.md
 
+## Emulated display + screenshots in QEMU (2026-10-20)
+Goal: run the real firmware application in Espressif QEMU (ESP32-S3) on ni-vm with an emulated display so a running instance can be screenshotted. Decision: no QEMU C device model for the ST77916/QSPI; the renderer's existing `debug_flush` tap already holds every pixel, so the emulated display is a framebuffer backend behind the `Renderer`, the debug protocol moves to UART1 (QEMU TCP serial), and the emulated board profile skips SPI/I2C/SD/USB bring-up. Emulation only: it proves everything above the panel driver, never SPI timing, DMA, touch or USB.
+- [ ] Kconfig `SC_BOARD_EMULATED` + `SC_DEBUG_UART`; profile `qemu-virtual-360`; Board/Renderer/debug transport branches.
+- [x] `debug_client.py` accepts `tcp:HOST:PORT`.
+- [ ] `target_job.py --emulate-display`: build full app, boot QEMU with a UART1 TCP console, capture screenshot(s) + UART log; exits non-zero when no frame arrives.
+- [ ] Remote run on ni-vm via `remote_validate.py emulate` with an Ilium monitor; screenshot inspected.
+- [ ] Docs: README, CHANGELOG `[Unreleased]`, `firmware/docs`, tests README; independent tester lane re-runs the job.
+
 ## Shared screens across machine interfaces (2026-10-19)
 - [x] Added and verified SD staging primitives for one physical shared member consumed by two interfaces, checksum failure, missing content, traversal and case-alias rejection, validated manifest snapshots and dependency-write failure (eleven Python staging tests). Existing standalone imports stay separate from card-global shared files.
 - [x] Defined versioned card-root shared paths, explicit geometry directories, exact manifest membership and stack-based return semantics in `shared-screen-libraries.md`; standalone imports remain self-contained.
@@ -236,4 +244,11 @@ History: see TODO.archive.md
 
 - [x] Four Haas Settings/Heidenhain MOD source holds reconciled against five manual hashes and four graph/image bindings; cited passages and TNC640 image read back. All four remain unresolved; no classification/workload change. Published settings-mod-source-followup.json and HTML chapter; focused chapter browser readback passes without warnings/errors.
 
-- [ ] In progress: source-check the TNC640 touch-panel, Hurco system configuration/user preferences and MASSO F3 jog purpose holds; preserve classifications, numerical inputs and installed/usage uncertainty.
+- [x] Source-checked TNC640 touch-panel, Hurco configuration/preferences and MASSO F3 jog: exact source/graph/image hashes and cited primary text verified. All four purpose holds remain; no classification/numerical changes. Published touch-hurco-masso-source-followup.json and HTML chapter; focused browser readback passes with no warnings/errors.
+
+- [x] Independent composite-record method review extracted with complete A/B/C coverage; seven example keys/pairs and type hints checked against current catalogue. Published complete review, proposal and two HTML chapters including a one-operator CNC stopwatch case. Focused desktop disclosure/readback passes, four local links exist and eight frozen files are byte-identical. No purpose holds resolved; mobile/full offline acceptance remains open.
+
+- [x] Reconciled six composite record scopes against exact originals in four source/operation/context/image matrix files. Published six-record comparison passes focused desktop readback: six rows, six local matrix links, twenty chapters, latest two open, disclosure close/reopen, no document overflow or browser warnings/errors at 2793 CSS px. Classification and demand remain unchanged; mobile and whole-corpus acceptance are not established.
+- [x] Reconciled MASSO F4 and three Mazatrol records using retained originals; published masso-mazak-source-followup.json, four records and nine parent-verified file hashes. MASSO has documented composite content; Mazatrol selected-screen contents remain unknown despite documented menu routes. No classification or demand changes.
+- [x] Independently reviewed ten composite/missing-content records and checked recommendations against current taxonomy definitions. Published composite-purpose-decision-review.json with parent acceptance for MASSO F3 motion/jog integration planning; other recommendations retain explicit parent-review gates. No classification or numerical changes yet.
+- [ ] In progress: apply and qualify the source-supported MASSO F3 motion/jog correction through authoritative review/history and generated consumers, then finish the remaining composite-purpose decisions.

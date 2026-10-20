@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "status": "retained_source_branch_matrix_not_purpose_resolution",
+  "interface_id": "cnc-fluidnc-or-grbl-pendant",
+  "screen_id": "about",
+  "source": {
+    "path": "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/AboutScene.cpp",
+    "sha256": "995e41cd2c39a29922b75808db916af8fa8e06c2ab485c51947fa27ece4bfd33",
+    "revision": "cc57bafa06, recorded retained revision"
+  },
+  "claims": [
+    {
+      "claim": "Firmware version via git_info",
+      "relationship": "displayed_information",
+      "lines": "82-85",
+      "conditions_and_limits": "Unconditional within reDisplay; actual git_info value not established."
+    },
+    {
+      "claim": "FNC baud value",
+      "relationship": "displayed_information",
+      "lines": "87-90",
+      "conditions_and_limits": "FNC_BAUD macro must be defined; display does not configure serial transport."
+    },
+    {
+      "claim": "Brightness value",
+      "relationship": "conditional_information",
+      "lines": "92-95",
+      "conditions_and_limits": "Omitted when DEBUG_TO_USB is defined."
+    },
+    {
+      "claim": "Encoder changes and persists brightness",
+      "relationship": "direct_operation",
+      "lines": "59-68",
+      "conditions_and_limits": "Handler has no DEBUG_TO_USB guard in this retained file; visibility and handler availability must not be conflated."
+    },
+    {
+      "claim": "Wi-Fi mode/SSID/IP or disconnected label",
+      "relationship": "conditional_information",
+      "lines": "97-112",
+      "conditions_and_limits": "Only when wifi_ssid length is nonzero; No Wifi and STA-not-connected branches differ. These are runtime conditions, not a USE_WIFI compile guard in this function."
+    },
+    {
+      "claim": "Up to six newest boot-log lines",
+      "relationship": "conditional_information",
+      "lines": "115-132",
+      "conditions_and_limits": "Only state Disconnected; actual log availability and text unknown."
+    },
+    {
+      "claim": "Restart handler and legend",
+      "relationship": "conditional_direct_operation",
+      "lines": "27-30;134-138",
+      "conditions_and_limits": "ARDUINO only; not a navigation action."
+    },
+    {
+      "claim": "Sleep versus next layout",
+      "relationship": "conditional_direct_operation",
+      "lines": "32-48;144-148",
+      "conditions_and_limits": "USE_M5 selects Sleep legend/branch; non-M5 invokes next_layout. Deep sleep additionally requires ARDUINO."
+    },
+    {
+      "claim": "Menu scene activation",
+      "relationship": "destination_link",
+      "lines": "24-25",
+      "conditions_and_limits": "Dial button activates menuScene; one exit does not establish a navigation primary."
+    },
+    {
+      "claim": "Touch status and idle requests",
+      "relationship": "conditional_direct_operation",
+      "lines": "51-57",
+      "conditions_and_limits": "Realtime status always; $G and $I only when state Idle."
+    }
+  ],
+  "scope_conclusion": "The same scene implementation owns these handlers and rendering branches. Different compile/runtime conditions prevent treating the union as one installed screen. Source establishes functions without requiring runtime screenshot acceptance.",
+  "co_presence_constraints": [
+    "Idle-only request branch and Disconnected-only boot-log branch cannot be simultaneously active for one state value.",
+    "USE_M5 and non-USE_M5 button behavior are mutually exclusive compile variants.",
+    "Brightness handler code and brightness label have different guards in this file.",
+    "Wi-Fi display branches depend on runtime strings here; other translation units are not inspected, so non-WiFi build initialization and reachability remain unresolved."
+  ],
+  "preservation": {
+    "category_id": "support",
+    "type_id": "identity",
+    "purpose_status": "uncertain",
+    "existing_resolution": "fluiddial-about-firmware-version-fact-20261019 preserved",
+    "numerical_models_changed": false,
+    "entity_identity_changed": false
+  },
+  "limits": [
+    "Source file was read, not built or executed.",
+    "No machine commands were sent.",
+    "No image/reconstruction fidelity acceptance claimed.",
+    "Cross-file initialization, event dispatch and installed build remain unverified."
+  ]
+}

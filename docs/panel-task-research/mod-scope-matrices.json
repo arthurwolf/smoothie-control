@@ -1,0 +1,258 @@
+{
+  "artifact_type": "heidenhain-mod-source-operation-context-image-scope-matrix",
+  "created_date": "2026-10-20",
+  "purpose": "Read-only factual reconciliation of the three retained MOD catalogue identities against their cited official manual pages and retained screen records.",
+  "method": {
+    "retained_locator_manifest": "docs/panel-task-research/settings-mod-source-followup.json",
+    "manifest_sha256": "eaf3c8e25e3504f3f95f9626db4675ffada6f3e52656e68f235d6ca831aff8b7",
+    "checks": [
+      "Verified each source PDF SHA-256 against the retained locator manifest.",
+      "Extracted the cited pages with pdftotext and inspected rendered images of PDF pages 608, 290-291 and 412.",
+      "Verified retained data JSON and referenced image asset hashes against the manifest.",
+      "Extracted companion TNC 640 conversational-manual PDF page 39; it gives a code-number-entry/LICENSE INFO route but no MOD screen specification."
+    ],
+    "limits": "Manual evidence describes documented controls, not a particular installed machine configuration. No usage frequencies, dominant-purpose judgments, category recommendations, importance scores or classification decisions are made here."
+  },
+  "records": [
+    {
+      "identity": {
+        "interface_id": "cnc-heidenhain-itnc530",
+        "screen_id": "mod_functions",
+        "retained_title": "MOD functions menu",
+        "retained_depth": 2,
+        "retained_kind": "settings"
+      },
+      "sources": [
+        {
+          "path": "docs/research/panel-research/sources/cnc-heidenhain-itnc530/itnc530_340490_2005_bhb_en.pdf",
+          "sha256": "d125a4396b768af88cd4508a328fc05c25ba5cdef7bbda9f30371e2fdf089267",
+          "identity": "iTNC 530 User's Manual, Conversational Programming, 8/2005, NC software 340 49x-xx",
+          "checked_pages": [
+            {
+              "pdf_page": 608,
+              "printed_page": 608,
+              "section": "13.1 MOD Function"
+            },
+            {
+              "pdf_pages": "607-608",
+              "section": "13 MOD Functions"
+            }
+          ]
+        }
+      ],
+      "catalogue_aggregate_vs_source": "The retained node is one aggregate MOD menu reached from seven documented operating-mode nodes (prog_edit, test_run, pgm_run_full, pgm_run_single, manual_operation, mdi and handwheel). The manual explicitly says available MOD functions depend on selected operating mode. Page 608 illustrates Programming and Editing and Test Run only; the machine-operating-mode figure is on the following page and is outside the cited image. Thus this catalogue identity spans mode-specific contents and is not evidence that the same menu or options occur in all seven modes.",
+      "task_and_user_sequence": [
+        "User first selects the operating mode where a MOD function is to be changed.",
+        "User presses MOD to open that mode's MOD menu.",
+        "User moves the highlight with arrow keys.",
+        "For a setting, user may enter a numeric value, toggle using ENT, or open a GOTO selection window and choose by number or arrow keys, confirming with ENT.",
+        "User closes the choice window with END if abandoning that change; END key or soft key exits MOD."
+      ],
+      "information_directly_shown_or_stated": [
+        "Code number field",
+        "NC and PLC software numbers",
+        "Feature Content Level",
+        "DSP1/DSP2/DSP3 and ICTL fields in the two pictured examples",
+        "On page 608, upper Programming and Editing and lower Test Run examples; both show the code/software information, while their bottom soft-key rows differ."
+      ],
+      "direct_edits_and_selection": {
+        "direct_numeric_entry": "Documented; example is a traverse-range limit.",
+        "toggle": "Documented; example is program input changed with ENT.",
+        "choice_list": "Documented; GOTO overlays available choices, selected by numeric key or arrows and confirmed with ENT.",
+        "code_number": "The pictured field is present; page 608 does not specify in this passage what each code unlocks."
+      },
+      "destinations_or_context": {
+        "entry": "MOD key from whichever operating mode is active; the retained graph depicts seven source modes.",
+        "exit": "END key or END soft key closes MOD; one representative graph return edge is drawn to prog_edit, explicitly not a claim that all modes return there.",
+        "child_destinations": "No specific child page or destination is established by the cited pages."
+      },
+      "mode_dependent_contents": "Explicitly mode dependent. The two screen examples visually differ in soft-key contents. Functions available in other modes, machine-specific options and exact menu contents for a particular installation remain unknown from these pages.",
+      "image_scope": {
+        "asset": "docs/research/panel-research/assets/cnc-heidenhain-itnc530/p608.png",
+        "asset_sha256": "b9a335cb16fcbb37cb4c53d740f5998d7417a5b08c47bb88da63d1a7379ea01e",
+        "retained_record_line": 436,
+        "asset_type": "full manual page render, not isolated screen crops",
+        "visual_check": "Original PDF page 608 visibly contains two distinct MOD screen examples at right (Programming and Editing above; Test Run below), explanatory instructions at left, and text referring to a machine operating mode example on the next page.",
+        "coverage_gap": "No machine-operation screen image is established by the cited page 608 asset; p.607-608 examples do not show every graph entry mode."
+      },
+      "retained_data": {
+        "path": "docs/research/panel-research/data/cnc-heidenhain-itnc530.json",
+        "sha256": "bc60b0519a8098be913b54a72f4dd06b8e4b98ddad1f03894836e43b42936077"
+      },
+      "unknowns": [
+        "Exact MOD list in each of the seven graph modes",
+        "Which code-number-dependent options are present/enabled on a given control",
+        "Whether the pictured software identifiers correspond to a target installed unit",
+        "The full machine-operating-mode screen example referred to on the next page was not part of the cited image check."
+      ]
+    },
+    {
+      "identity": {
+        "interface_id": "cnc-heidenhain-tnc426-iso-1995",
+        "screen_id": "mod",
+        "retained_title": "MOD functions",
+        "retained_depth": 1,
+        "retained_kind": "settings"
+      },
+      "sources": [
+        {
+          "path": "docs/research/panel-research/sources/cnc-heidenhain-tnc426-iso-1995/6918416.pdf",
+          "sha256": "c6e0f6495402adb8e04818a81a7c76f510c8243c6f56c17168300ea1958bf6f4",
+          "identity": "HEIDENHAIN ISO Programming User's Manual for TNC 426/425/415 B/407, scanned manual",
+          "checked_pages": [
+            {
+              "pdf_page": 290,
+              "printed_page": "10-3",
+              "section": "10.1 Selecting, Changing and Exiting the MOD Functions"
+            },
+            {
+              "pdf_page": 291,
+              "printed_page": "10-4",
+              "section": "10.4 Setting the External Data Interfaces"
+            }
+          ]
+        }
+      ],
+      "catalogue_aggregate_vs_source": "The retained depth-1 MOD node is a heterogeneous function-page aggregate; its own record names paging through functions, while the separate depth-2 mod-interfaces node represents a child opened by the RS 232-/RS 422-SETUP soft key. The aggregate includes display/version and option information, protected-function codes, editable settings and access to interface setup. The source does not supply an exhaustive function inventory.",
+      "task_and_user_sequence": [
+        "User changes to the desired operating mode if necessary and presses MOD.",
+        "User uses arrow keys to move through MOD functions; ENT pages through functions, and numeric entry followed by ENT confirms an entry.",
+        "From the MOD page, user may press RS 232-/RS 422-SETUP to open external-data-interface configuration.",
+        "User exits MOD using END key or END soft key. The cited pages do not specify a return interaction from the interface child."
+      ],
+      "information_directly_shown_or_stated": [
+        "MOD procedure says software numbers of NC and PLC and installed-option code numbers are displayed on the opening screen.",
+        "Code-number examples include file erase/edit protection and user parameters.",
+        "Interface child exposes MODE OF OP., BAUD RATE, ASSIGN and PRINT.",
+        "Interface modes list FE1, FE2, ME, EXT1, EXT2 and LSV2; baud-rate ranges differ by control model; TNC 426 passage says 110 to 115200 baud."
+      ],
+      "direct_edits_and_selection": {
+        "direct_numeric_entry": "Documented; entered values are confirmed with ENT.",
+        "paging": "Repeated ENT pages through MOD functions until the desired function is found.",
+        "choice_or_toggle": "The cited p.290-291 passage does not describe a GOTO list or a generic toggle. Interface values and operating modes are described, but the passage is not a full control-by-control interaction specification.",
+        "communication_setup": "MODE OF OP., BAUD RATE, ASSIGN and PRINT describe data-transfer device/mode, speed, interface assignment and output route."
+      },
+      "destinations_or_context": {
+        "entry": "MOD key after selecting the operating mode as needed; graph records the representative manual-operation origin.",
+        "child_destination": "RS 232-/RS 422-SETUP opens external data interface settings.",
+        "destination_details": [
+          "external storage/device operating modes FE1/FE2/ME/EXT1/EXT2/LSV2",
+          "assignment of RS-232 or RS-422 to operating modes",
+          "digitized-data output through RS-232, RS-422 or FILE"
+        ],
+        "exit": "END key or soft key exits MOD; child return is not stated in these cited pages."
+      },
+      "mode_dependent_contents": "Page 290 says choose the desired operating mode before MOD if necessary. Page 291 documents model-specific constraints: ME mode limitation and TNC 426 transfer-function limitations. An exhaustive per-mode or per-installed-option MOD list is not supplied.",
+      "image_scope": {
+        "asset": "docs/research/panel-research/assets/cnc-heidenhain-tnc426-iso-1995/mod.png",
+        "asset_sha256": "4daddfd090b5267ecc85506332f9c49d4758f173fd4678d0a63ed09f104668b4",
+        "retained_record_line": 377,
+        "asset_type": "full scanned printed page 10-3",
+        "visual_check": "Original PDF page 290 is a procedural diagram with key/action boxes, paging instructions, exit instruction, software/option-number text and code-number table. It does not show an actual MOD screen screenshot.",
+        "coverage_gap": "Original PDF page 291 is text and a device/mode table; no interface-settings screen image appears there. The catalogue labels the full-page scans as screenshots, but image content is page-level documentation rather than isolated control UI."
+      },
+      "retained_data": {
+        "path": "docs/research/panel-research/data/cnc-heidenhain-tnc426-iso-1995.json",
+        "sha256": "f995403944c360436053aae19664606f18c227d05ae0c294dbfb80c9cc66138c"
+      },
+      "unknowns": [
+        "Complete MOD function list and full page/screen arrangement",
+        "Exact menu contents/options on an individual TNC installation",
+        "Detailed settings-entry and child-return behavior for the interface dialog",
+        "Whether all listed devices/modes are present or configured on a specific machine."
+      ]
+    },
+    {
+      "identity": {
+        "interface_id": "cnc-heidenhain-tnc640",
+        "screen_id": "mod",
+        "retained_title": "MOD functions",
+        "retained_depth": 1,
+        "retained_kind": "settings"
+      },
+      "sources": [
+        {
+          "path": "docs/research/panel-research/sources/cnc-heidenhain-tnc640/tnc640-setup-1261174-20.pdf",
+          "sha256": "5bb799d7527fe49865167b619e79e40fb9ccf090705cf40485edbc514ee24806",
+          "identity": "TNC 640 User's Manual for Setup, Testing and Running NC Programs, 1261174-20, 10/2018, NC software 340590-09/340591-09/340595-09",
+          "checked_pages": [
+            {
+              "pdf_page": 412,
+              "printed_page": 412,
+              "section": "10.1 MOD function"
+            }
+          ]
+        },
+        {
+          "path": "docs/research/panel-research/sources/cnc-heidenhain-tnc640/tnc640-892903-27.pdf",
+          "sha256": "5cca304f3debe41659b05d49a9db269a729e94c985651d26e1ffa9c04fb6d47f",
+          "identity": "Conversational Programming User's Manual, ID 892903-27, 10/2018; companion series source, but the retained screen image comes from the setup manual.",
+          "checked_pages": [
+            {
+              "pdf_page": 39,
+              "printed_page": 39,
+              "section": "Legal information",
+              "direct_observation": "Press MOD, select Code-number entry, then LICENSE INFO soft key; this passage does not describe the MOD screen or establish a manual-op origin."
+            }
+          ]
+        }
+      ],
+      "catalogue_aggregate_vs_source": "The retained depth-1 node aggregates many named MOD function groups. The setup manual's p.412 screenshot shows a code-number-entry dialog alongside the category list, not a complete set of detail dialogs. It does not establish the graph's manual-op origin: the retained graph transition is explicitly marked inferred from a separate legal-information passage; p.412 is the substantive MOD visual/procedure evidence.",
+      "task_and_user_sequence": [
+        "User presses MOD to open a pop-up of available functions.",
+        "User selects a function in the left pane and switches to its input area with Tab or ENT (the passage also says mouse and alphabetic-keyboard navigation are possible).",
+        "User enters a value and confirms with OK, or makes a selection and confirms with Apply.",
+        "For a setting with multiple possibilities, user invokes GOTO, selects a value with ENT, and can close the selection window with END.",
+        "User exits MOD with END soft key or END key."
+      ],
+      "information_directly_shown_or_stated": [
+        "Screenshot list: Code-number entry, Display settings, Graphic settings, Counter settings, Machine settings, System settings, Diagnostic functions, General information.",
+        "The selected Code-number entry view includes an enabled-functions area; screenshot also shows machine-axis labels and bottom soft keys.",
+        "Manual text says code numbers enable access to protected areas."
+      ],
+      "direct_edits_and_selection": {
+        "direct_numeric_entry": "Code-number field is shown; text says enter value according to function, then OK.",
+        "selection": "Settings can be chosen and confirmed with Apply; GOTO presents a selection box and ENT confirms the chosen setting.",
+        "toggle": "No generic ENT toggle is specified in this passage.",
+        "protected_access": "Code-number entry enables access to protected areas; screenshot lists enabled functions for the shown view, but not all possible codes or enabled options."
+      },
+      "destinations_or_context": {
+        "entry": "MOD key; the retained graph's manual-op source edge is inferred, not directly established by p.412.",
+        "categories": "Display, graphic, counter, machine, system, diagnostic, general information and code-number entry are named function destinations within the dialog.",
+        "exit": "END key or END soft key exits; selection window may also be closed with END."
+      },
+      "mode_dependent_contents": "The text says the pop-up displays available MOD functions but does not state mode dependence in this passage. Exact availability may be control/configuration dependent; which of these entries is enabled for a particular machine is not established. The retained record notes the fuller MOD dialog was not described in the other read pages; p.412 is a second official manual in the matching 10/2018 NC software series, not proof of a specific installed control.",
+      "image_scope": {
+        "asset": "docs/research/panel-research/assets/cnc-heidenhain-tnc640/mod.png",
+        "asset_sha256": "88b9510e9e075c3a418602b89dc9713866b942a29d50c4d111f8e6941c9edc7a",
+        "retained_record_line": 696,
+        "asset_type": "screen figure embedded in full manual page",
+        "visual_check": "Original PDF page 412 visually shows the MOD dialog with left-side category list and a code-number-entry panel selected, plus the surrounding procedure text.",
+        "coverage_gap": "One selected dialog view; no individual screenshots for each category or machine-specific option set. Primary S1 conversational manual is not the source of the screenshot; S2 supplies it."
+      },
+      "retained_data": {
+        "path": "docs/research/panel-research/data/cnc-heidenhain-tnc640.json",
+        "sha256": "c5fd95cbf13d5b9444314d4072490248a93e4bdf29136c3abb0258b3533e54a6"
+      },
+      "unknowns": [
+        "Which function groups are enabled on a given machine",
+        "Full contents and destinations of each category",
+        "Exact installed version/configuration match",
+        "Whether each category view uses the same control/input layout as the shown code-entry dialog",
+        "Whether MOD is reachable specifically from the graph's manual-op node (that edge is marked inferred)."
+      ]
+    }
+  ],
+  "comparative_observations": [
+    "The shared label MOD refers to structurally different documented evidence: a mode-dependent menu with two actual screen examples (iTNC 530), a procedurally described aggregate with a separate RS-232/RS-422 child and page-level images (TNC 426 family), and a named category dialog with one selected code-entry screenshot (TNC 640).",
+    "Image evidence strength differs: iTNC 530 page 608 shows two actual mode-specific screens; TNC 426 page 290 shows interaction diagrams rather than a control screenshot and page 291 is a text/table page; TNC 640 page 412 shows one actual pop-up view with a selected category.",
+    "No record-level frequency, task importance, user-population estimate, category change, purpose resolution, or product reorganization is provided."
+  ],
+  "parent_verification": {
+    "source_data_image_hashes": 10,
+    "all_match": true,
+    "classification_changes": 0,
+    "numerical_changes": 0,
+    "limit": "Worker read exact original pages and inspected rendered figures; parent verified bindings. No installed or runtime acceptance."
+  }
+}
