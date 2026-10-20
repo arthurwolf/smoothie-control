@@ -350,6 +350,693 @@
         ]
       },
       "reason": "Resolve only the historical assertion that the About screen contains no identity/version field: source lines 82-85 explicitly draw “Ver ” plus git_info. This proves firmware-version information but not physical controller identity or a dominant whole-screen purpose; the appended uncertain review preserves the mixed-function hold."
+    },
+    {
+      "id": "masso-f3-jog-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "cnc-masso-g3-touch",
+      "screen_id": "f3-jog",
+      "baseline_type_id": "work-coordinate",
+      "baseline_screen_sha256": "b5a4843375a65dc0d21a22338729b1ba72cf131a37b58f64b9f1ba4049206d34",
+      "effective_type_id": "jog",
+      "effective_category_id": "motion",
+      "type_definition_sha256": "2b6685ae2290b1da69c47d4eff22252f66ecc673f042742bf330b7ee6304108b",
+      "supersedes": [
+        {
+          "group": "calibration",
+          "row_sha256": "9e0fd4b414d9b00763e8e3d4cb2d82c0d80eac7cdf6a8162fe2709074acea7f1",
+          "type_at_review": "work-coordinate",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/masso-f3-source.json",
+        "artifact_sha256": "e15a24b3af510cef3ca08933f27d4f2dacab90a91db46d8ebdab718abba46b6f",
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/cnc-masso-g3-touch/getting-started-guides_machining-with-masso_graphical-interface_v4.html",
+            "sha256": "1bc3a04b7166160440e0f72853a7f2a595bf3f66e4fd3667c9de2f97e190d074",
+            "line_ranges": [
+              [
+                328,
+                328
+              ]
+            ]
+          }
+        ]
+      },
+      "reason": "Documented F3 Jog heading and direct Continuous/Step axis controls meet manual-positioning definition. Secondary controls do not require empirical majority usage to establish organizing purpose.",
+      "demand_policy": "Purpose only; unchanged authored task, route, attention and frequency inputs. Generic type proxy regenerated and reported separately."
+    },
+    {
+      "id": "tnc640-mod-navigation-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "cnc-heidenhain-tnc640",
+      "screen_id": "mod",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "fc5928d7ddfa3229264f97b6528cf9832622bc942904883af4dac94289fa40d4",
+      "effective_type_id": "navigation",
+      "effective_category_id": "overview",
+      "type_definition_sha256": "77fa715999f6a500746dfb2a5bc611fc4d9127283bc493c7d408bd2573f22f0a",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "39be29aed524486912a5d927c530cc0720ba88872c2e78fdeb3d66ab26502929",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/tnc640-mod-source.json",
+        "artifact_sha256": "3293827365410db56e7b45d021de8ac91e1341dbbd0acb9cfc9d9dcc6e5fca36",
+        "pdf_sha256": "5bb799d7527fe49865167b619e79e40fb9ccf090705cf40485edbc514ee24806",
+        "pdf_pages": [
+          412
+        ]
+      },
+      "reason": "The available-function popup and left category chooser establish a utility navigation hub. A selected code-entry pane does not erase this organizing function or require measured usage dominance.",
+      "demand_policy": "Purpose only; regenerate analytical proxies without modifying authored task, route, frequency, duration or attention inputs."
+    },
+    {
+      "id": "fluiddial-about-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "cnc-fluidnc-or-grbl-pendant",
+      "screen_id": "about",
+      "baseline_type_id": "network-wifi",
+      "baseline_screen_sha256": "dbeb90044e5ae358e246f6e7b4fe61d794718d3af5395cdb02309c71fcc55cf6",
+      "effective_type_id": "identity",
+      "effective_category_id": "support",
+      "type_definition_sha256": "132fa8d3b415caab3fd97cdc760eb65c76250e7e3199a4478f1a6b7ee467651e",
+      "supersedes": [
+        {
+          "group": "fluiddial-about-source-followup",
+          "row_sha256": "71ceb5d2c95d8ecfc58a36795f0518f010594a9fe709d2c4ee3adff6ebdf9f56",
+          "type_at_review": "identity",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/AboutScene.cpp",
+            "sha256": "995e41cd2c39a29922b75808db916af8fa8e06c2ab485c51947fa27ece4bfd33",
+            "line_ranges": [
+              [
+                15,
+                158
+              ]
+            ]
+          }
+        ],
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/fluiddial-about-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "0801c09611e709c8981d351c80ae260a201d0d40ae32a19f1f76b9c31da9b324"
+      },
+      "reason": "Identity explicitly includes software version and system information. Fit rests on the full reDisplay organization: version first, optional baud, brightness value, Wi-Fi mode/SSID/connectivity/IP, plus disconnected diagnostics; not the version field alone. Status/error decorations and button/encoder utilities do not replace the scene information organizer.",
+      "feature_annotations": [
+        "Brightness encoder changes/persists local preference",
+        "Restart only ARDUINO; Sleep on USE_M5 versus Layout otherwise",
+        "Wi-Fi state information; disconnected newest-first boot-log diagnostic branch",
+        "drawStatus/drawError and return to menu",
+        "No global dispatch or installed-build confirmation.",
+        "FNC_BAUD, DEBUG_TO_USB, USE_M5, ARDUINO branches are distinct; Wi-Fi body also depends on runtime values.",
+        "Disconnected boot log makes that variant diagnostic-rich; this recommendation classifies the shared About family, not a claim all variants have identical task composition.",
+        "Existing firmware-field factual resolution remains valid and must not be overwritten.",
+        "No measured attention majority is asserted or required by identity definition."
+      ],
+      "demand_policy": "Purpose-only resolution of retained category/type; preserve all task, route, frequency, duration, attention and numerical payloads. Entity, visual, installed and runtime acceptance remain separate."
+    },
+    {
+      "id": "itnc530-mod-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "cnc-heidenhain-itnc530",
+      "screen_id": "mod_functions",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "9f0cd1b9f04fc93c78fa047819c99e93ad0dd86b70ccf85ca400e2cfaeb02cb2",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "19790c7c33bf3c853086e2e07202a02e36d15b386dd39090e7a59e09da4cc72c",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "pdf_sha256": "d125a4396b768af88cd4508a328fc05c25ba5cdef7bbda9f30371e2fdf089267",
+        "pdf_pages": [
+          608
+        ],
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/itnc530-mod-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "7540c506c08c93b717678d3ec89bed5f3c820fa1ce839f88a1403939c69773fb"
+      },
+      "reason": "Positive domain evidence beyond entry mechanics: page608 explicitly gives traverse-range limit numeric input and program-input preference as setting examples. Those configure controller/machine parameters and persistent operating defaults under machine-settings; numeric entry alone would be insufficient.",
+      "feature_annotations": [
+        "Software/NC/PLC and code-related information",
+        "Mode-specific soft keys and displayed content",
+        "Other mode lists and machine-specific options not established.",
+        "No automatic new screen entities, child operations or task links.",
+        "Range-limit configuration is not physical axis movement.",
+        "Source-family purpose only; native/entity/visual/runtime acceptance stays unverified."
+      ],
+      "demand_policy": "Purpose-only resolution of retained category/type; preserve all task, route, frequency, duration, attention and numerical payloads. Entity, visual, installed and runtime acceptance remain separate."
+    },
+    {
+      "id": "tnc426-mod-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "cnc-heidenhain-tnc426-iso-1995",
+      "screen_id": "mod",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "5c37ae3bc5f5d964630726487ccc7eccfe918b54085283876207e2a236ece978",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "e50cc7fa8dfd60fe1681599930ac8a75c4cf54afa9edf2e457e6205cfefb5fdc",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "pdf_sha256": "c6e0f6495402adb8e04818a81a7c76f510c8243c6f56c17168300ea1958bf6f4",
+        "pdf_pages": [
+          290,
+          291,
+          293,
+          294,
+          295,
+          296
+        ],
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/tnc426-mod-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "0d423441f1130249cdaf6e035f3d12dd2f4bd74962151b6b7bd647975080fb57"
+      },
+      "reason": "Pages295–296 directly configure POSITION DISPLAY1/2, CHANGE MM/INCH, PROGRAM INPUT and AXIS SELECTION for coordinate capture into generated blocks; page293 permits machine-builder user parameters. These establish controller defaults/parameters, beyond generic enter/ENT procedure. Communication setup is a separate child; graphical blank/workspace monitoring remains a distinct selected function, not a physical work-offset operation.",
+      "feature_annotations": [
+        "Software/installed option codes",
+        "Graphical blank/workspace test-run checking",
+        "External communication setup child",
+        "Machine-builder parameter functions require machine manual; no invented parameter list.",
+        "No exhaustive function inventory or native screenshot acceptance.",
+        "Graphical blank movement does not move stock or set physical datum.",
+        "Per-model coordinate limits and interface limitations remain conditional; no TNC407 limit imported into TNC426."
+      ],
+      "demand_policy": "Purpose-only resolution of retained category/type; preserve all task, route, frequency, duration, attention and numerical payloads. Entity, visual, installed and runtime acceptance remain separate."
+    },
+    {
+      "id": "masso-f4-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "cnc-masso-g3-touch",
+      "screen_id": "f4-tools",
+      "baseline_type_id": "tool-management",
+      "baseline_screen_sha256": "8243d308568a2261d40897309ecec0741acfaa631e001c8c244055dce2329e8e",
+      "effective_type_id": "tool-management",
+      "effective_category_id": "materials",
+      "type_definition_sha256": "7294b47c9dc273ed1b1f30e6bb9e0a750245a794d7c2d796d17d9b58f3eb8f18",
+      "supersedes": [
+        {
+          "group": "calibration",
+          "row_sha256": "b7d0e0d550bc350a7e8c1c7a2615aaa92719d949332d5b3286da8cc4bd357c10",
+          "type_at_review": "tool-management",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/cnc-masso-g3-touch/getting-started-guides_machining-with-masso_graphical-interface_v4.html",
+            "sha256": "1bc3a04b7166160440e0f72853a7f2a595bf3f66e4fd3667c9de2f97e190d074",
+            "line_ranges": [
+              [
+                328,
+                328
+              ]
+            ]
+          }
+        ],
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/masso-f4-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "a710e0ca1a51c6a712a24fd456940946a415ddfadbbbd546732f2a90e595a821"
+      },
+      "reason": "The tool-number/slot/name/Z-offset/diameter table and explicit double-click edit operation directly fit register tools and maintain tool offsets. The positive table organizer supports tool-management; work-coordinate offsets and park position remain genuine same-page facets, not relabeled tool offsets. The current type is a primary functional index, not an exhaustive description of every control. No screenshot area or use-frequency majority inference is used.",
+      "feature_annotations": [
+        "G54–G59 work offsets manually editable and saved on zeroing per documentary text",
+        "Parking location coordinates",
+        "Lateral F1–F6 navigation",
+        "Work offsets are not tool offsets; do not transfer all work-zero task demand to tool-management.",
+        "No tool-change execution proved by this F4 source; definition fit uses registration/offset maintenance.",
+        "No empirical attention majority, native installed-version or runtime acceptance.",
+        "Source-specific allocation inputs require their own task/route evidence; this purpose recommendation creates none."
+      ],
+      "demand_policy": "Purpose-only resolution of retained category/type; preserve all task, route, frequency, duration, attention and numerical payloads. Entity, visual, installed and runtime acceptance remain separate."
+    },
+    {
+      "id": "ultimaker2-tune-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-ultimaker2-oled-knob",
+      "screen_id": "print_tune",
+      "baseline_type_id": "job-control",
+      "baseline_screen_sha256": "04f1cfef9e2325375119dc12cdff6b925eff95736dcd13978e6e8a3ff7fb5233",
+      "effective_type_id": "process-settings",
+      "effective_category_id": "process",
+      "type_definition_sha256": "a9e212de1d1428c5224b4dcc34c5be23930d83e08a82f4073a29561c3e1879ac",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "1cad003319d0e91d0bda1f3f210e7b43cf637e09561cd834b4cfa44a56c778a6",
+          "type_at_review": "process-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/ultimaker2-tune-organizing-purpose-20261020-source.json",
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-ultimaker2-oled-knob/UltiLCD2_menu_print.cpp",
+            "sha256": "f1cd67194063969e8f54794c923397bce191544cfd80fb42d4508929a295877e",
+            "line_ranges": [
+              [
+                725,
+                797
+              ],
+              [
+                854,
+                899
+              ]
+            ]
+          }
+        ],
+        "artifact_sha256": "0e60b45f33336723776cc587f38cacecec47592fc2bc5689aafc671cbdf8addb"
+      },
+      "reason": "Positive domain evidence: print-speed feedmultiply, fanSpeed and extrudemultiply selection invoke setting editors; temperature/retraction have explicit destination functions. These fit process rates/fans/output control. Return, Abort and LED Brightness remain genuine secondary utilities, not reasons to require empirical dominance. Do not call parameter edits in-place: retained file proves LCD_EDIT_SETTING invocation, while macro implementation/layout is not retained here. Temperature values are displayed in parent details but adjustments execute in destination function.",
+      "feature_annotations": [
+        "Conditional EXTRUDERS>1 and TEMP_SENSOR_BED determine entries; do not union all into every build.",
+        "Reconstruction is text/order evidence, not native128×64 geometry/fonts/icons.",
+        "Abort opens its destination; parent is not proof abort is executed immediately.",
+        "No runtime, compilation, installed version or measured frequency/importance claim."
+      ],
+      "demand_policy": "Purpose only; unchanged category/type, tasks, routes, frequencies, durations and attention inputs. No numerical or installed/runtime/visual acceptance claim."
+    },
+    {
+      "id": "ultimaker-s5-settings-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-ultimaker-s5-touch",
+      "screen_id": "main.preferences-overview.settings",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "02a8a22f6e65f370165191da0f84a0b5b9322d392e4de0541f2ebf8a77387d98",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "b9c71cde40b8677bc90ba97584e509d76b1a5e00c7e0b571f4d82c125e7ec00b",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/ultimaker-s5-settings-organizing-purpose-20261020-source.json",
+        "pdf_sha256": "232020b6212727723c1d60df0dfea6413bfdbab291ff27a9e7c5e632836c4610",
+        "pdf_pages": [
+          17
+        ],
+        "artifact_sha256": "c4f1be25e6cdfe3fc68ef7ccd1bfc5ae807474e964bb8492df7b2dca86756950"
+      },
+      "reason": "Original manual PDF17 printed16 §4.1 is stronger than a bare Settings label: it explicitly states the printer settings menu changes general settings such as language. That is positive controller operating-default configuration within current machine-settings definition. Missing full inventory/native image does not defeat this bounded organizer. No transfer of sibling network/calibration/log-saving operations onto Settings.",
+      "feature_annotations": [
+        "Manual jointly coversS3/S5; no firmware release or installed option proof.",
+        "Only language is a specific setting example; no invented settings list/order.",
+        "Labels-only reconstruction has unverified layout/icons/cursor/scrolling and native-state identity.",
+        "No user-frequency, duration, prevalence or workload inference."
+      ],
+      "demand_policy": "Purpose only; unchanged category/type, tasks, routes, frequencies, durations and attention inputs. No numerical or installed/runtime/visual acceptance claim."
+    },
+    {
+      "id": "qidi-q1-settings-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-qidi-q1-pro-touch",
+      "screen_id": "settings",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "6f4887b6a96e3ead512eda1e666069fbba7a3c17da14893882447b839ecda70b",
+      "effective_type_id": "navigation",
+      "effective_category_id": "overview",
+      "type_definition_sha256": "77fa715999f6a500746dfb2a5bc611fc4d9127283bc493c7d408bd2573f22f0a",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "47852e1ed51e19ac454fba18f5669d4dcac4e8f3b787c4a4b89a7a7d9cb3bf8e",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/qidi-q1-settings-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "317558b5d58c8ff2690fd0ff0f41a9f28810b07cde3eb0ac91b5adf799c0dc1f",
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-qidi-q1-pro-touch/ui-introduction.html",
+            "sha256": "7a1ce5990447749419e0eade92c60ea04debb7866af1d058465cfab52a2367d0",
+            "line_ranges": [
+              [
+                12,
+                17
+              ]
+            ]
+          }
+        ]
+      },
+      "reason": "The official Q1 Pro Settings figure shows a selected utility-list tab with right-chevron selectors for Languages, Network, system message, After-sales, screen off settings and Check for updates; the vendor also depicts separate Network and Check for updates views. The documented organizer is selecting utility areas, fitting overview/navigation. Callouts describe destination functions, not direct actions on the list. Restore Factory Settings is a secondary non-chevron control whose confirmation and dispatch remain unknown. The sibling Calibration tab is excluded.",
+      "feature_annotations": [
+        "Figure covers one Settings tab under printer settings; no union with Calibration tab.",
+        "Restore Factory Settings has no visible right-arrow and no detailed confirmation procedure; do not claim its exact result from this figure.",
+        "No installed firmware, exact destination layouts, persistence readback or runtime proof.",
+        "No measured usage dominance, frequency, duration or attention evidence. Native entity/state and installed/runtime acceptance remain unverified."
+      ],
+      "demand_policy": "Purpose only. Preserve source entities, images, routes, authored tasks, frequency/duration/profile and allocation/attention inputs; regenerated generic type proxies may change."
+    },
+    {
+      "id": "qidi-q2-common-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-qidi-q2-touch",
+      "screen_id": "settings-common",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "8cb657c3971d6f3b2c27255ab4d057ab84745c4647443787339729d26bbd0944",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "1a714d15ead9a3d7b9d0f4dcbe61a078037eeb41944940b461e48c9d817f5cb1",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/qidi-q2-common-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "c188ee8cd5f40649f4955487f3c43c1e1c03100b5e2413d3d92844f6e84cf2ee",
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-qidi-q2-touch/ui-introduction.html",
+            "sha256": "9f57d42d81418b24d28399ac9142316464388ee03e0408efddf0b62f73080316",
+            "line_ranges": [
+              [
+                15,
+                16
+              ]
+            ]
+          }
+        ]
+      },
+      "reason": "The official Q2 Common-tab figure directly presents AI failure-detection enablement, failure-class choice and sensitivity, alongside Language and Time Zone preferences. These are controller/operating options within configuration/machine-settings; locale preferences are a secondary display facet. Network, System and Account are sibling tabs rather than this body’s primary task. The vendor documents intended print-pausing behavior, but actual detection, persistence and installed-option availability remain unverified. This decision excludes settings-common-2.",
+      "feature_annotations": [
+        "Only Common tab body inspected; Network/System/Account are distinct tab destinations.",
+        "Time Zone row is partly clipped, but official annotation explicitly describes local time setting.",
+        "Vendor says failure detection pauses printing; this review does not test effectiveness, actual pause behavior or persistence.",
+        "No installed firmware/option availability evidence.",
+        "No measured usage dominance, frequency, duration or attention evidence. Native entity/state and installed/runtime acceptance remain unverified."
+      ],
+      "demand_policy": "Purpose only. Preserve source entities, images, routes, authored tasks, frequency/duration/profile and allocation/attention inputs; regenerated generic type proxies may change."
+    },
+    {
+      "id": "flashforge-name-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-flashforge-adventurer-5m-pro-wiki",
+      "screen_id": "name",
+      "baseline_type_id": "entry",
+      "baseline_screen_sha256": "df420f9c92f0acae43391ba613d04e43e121a9bbde45414946f13f4e2e0c7919",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "remaining-individual",
+          "row_sha256": "ab0b96922a0cf81fce7bfe9c613a1c9f3a3cbecbfa064d880d863ac138ffd0db",
+          "type_at_review": "entry",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/flashforge-name-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "8a02f7e5ab4eea5a506e2a74066fe25f743a736b43e31b5188401048d8290ab2",
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-flashforge-adventurer-5m-pro-wiki/printer-setup.html",
+            "sha256": "314beaeddf623e0b937eef2c98fdab7d6545dd5daa6f60041ce5158946983603",
+            "line_ranges": [
+              [
+                183,
+                191
+              ]
+            ]
+          }
+        ]
+      },
+      "reason": "In the official Adventurer 5M series name-change workflow, selecting Name opens a dedicated modification dialog; the operator enters a desired printer name, confirms with Ok, and the guide reports a successful change. This configures a machine/controller identity parameter and fits configuration/machine-settings. The pictured QWERTY keyboard is an interaction feature, with no evidence that this screen is a reusable entry surface. It is not a read-only identity display. Cancel behavior and reboot persistence remain unverified.",
+      "feature_annotations": [
+        "Official full800×480 screenshot of Adventurer5M Pro within series-wide instructions; installed firmware unknown.",
+        "Cancel button is visible but its precise discard behavior not explicitly documented by these steps.",
+        "Successful name modification is documented workflow, not measured persistence after reboot.",
+        "Do not transfer obscured settings-page toggles or underlying actions into name dialog.",
+        "No measured usage dominance, frequency, duration or attention evidence. Native entity/state and installed/runtime acceptance remain unverified."
+      ],
+      "demand_policy": "Purpose only. Preserve source entities, images, routes, authored tasks, frequency/duration/profile and allocation/attention inputs; regenerated generic type proxies may change."
+    },
+    {
+      "id": "anycubic-system-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "resin-anycubic-photon-touch",
+      "screen_id": "system",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "ef345c873309ed06c3014dba67f79d3879d0d2fa49fe6a5a879b662bcc244beb",
+      "effective_type_id": "navigation",
+      "effective_category_id": "overview",
+      "type_definition_sha256": "77fa715999f6a500746dfb2a5bc611fc4d9127283bc493c7d408bd2573f22f0a",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "1f350f81b55dec46f952533d04e2d544bc7752a0f0e1cb9c64aac27d66ff8886",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/anycubic-system-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "e6f7cbad2576c3465811ae52a25c08d4b2a8b7d47524b1e41a6da916d646bb57",
+        "pdf_sha256": "252594f080fd5db0dd8539244bcef7eca6366c0f6ff4e3bb84ec47772ddd858f",
+        "pdf_pages": [
+          9,
+          10
+        ]
+      },
+      "reason": "The original menu-directory figure draws SYSTEM as a distinct tile selector and draws separate SERVICE and INFO destination screens below it. The next-page legend assigns language, after-sales contact and product-information meanings to its controls. This is positive selection among utility functions, fitting navigation, rather than a set of editable machine parameters. The language-change result is documented, but its exact selection destination/layout is not shown. Contact information and product fields belong to the drawn child screens, not to SYSTEM.",
+      "feature_annotations": [
+        "Original Photon, French vendor manual filename20180208 with English menu figures; no installed firmware version.",
+        "Documentary graph and controls, not tested transitions; no inference of child feature presence on parent."
+      ],
+      "demand_policy": "Purpose only; preserve source entities, routes, tasks, usage/profile/frequency/duration and allocation inputs. Generic type proxies regenerate; no empirical/native/runtime acceptance."
+    },
+    {
+      "id": "anycubic-service-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "resin-anycubic-photon-touch",
+      "screen_id": "service",
+      "baseline_type_id": "navigation",
+      "baseline_screen_sha256": "e5662b06634688775df426bccf5680925bdde877556c964f900e89f166d3c3d4",
+      "effective_type_id": "help",
+      "effective_category_id": "support",
+      "type_definition_sha256": "c550d4756ff812d6a4a6a877062c40711a7c2dab95e1ae8dd4c7d7017b6c4cfc",
+      "supersedes": [
+        {
+          "group": "job",
+          "row_sha256": "4983ef4a9a101558a1126c46c1b9f3550de3790fa07240fc1cc1100ab12f95ce",
+          "type_at_review": "navigation",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/anycubic-service-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "40f9e26b4e8ef0a5e79b0bbefa5edc3887011f9790affa1d541e7d9516c0cbe6",
+        "pdf_sha256": "252594f080fd5db0dd8539244bcef7eca6366c0f6ff4e3bb84ec47772ddd858f",
+        "pdf_pages": [
+          9,
+          10
+        ]
+      },
+      "reason": "The actual SERVICE figure shows two information lines, Website:www.anycubic3d.com and E-mail:support@anycubic3d.com, plus a return control. The SYSTEM legend explicitly identifies official website and after-sale contact. These are positive support information within help definition. A return route is secondary navigation and does not make the information page a navigation hub. The record does not describe guided maintenance, schedules or machine identity/version.",
+      "feature_annotations": [
+        "Original Photon manual family only; no installed firmware identity or runtime interaction proof.",
+        "Website/email are displayed; no evidence that they are clickable, launch an external client or perform online support."
+      ],
+      "demand_policy": "Purpose only; preserve source entities, routes, tasks, usage/profile/frequency/duration and allocation inputs. Generic type proxies regenerate; no empirical/native/runtime acceptance."
+    },
+    {
+      "id": "elegoo-exposure-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "resin-elegoo-saturn3-ultra-touch",
+      "screen_id": "screen-exposure",
+      "baseline_type_id": "diagnostics",
+      "baseline_screen_sha256": "85331d2207e52b208396a1db3a4a9ee3059a344c331a33f43e54e030de30fa3f",
+      "effective_type_id": "diagnostics",
+      "effective_category_id": "support",
+      "type_definition_sha256": "78a59c86cdb905640af86cb6d829c281b22ebbbe71429746191c4ebfdafc0580",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "a497038cdeca2d53470ff23ed1ccc4227588c20dedf63f081908b8d3ddac56db",
+          "type_at_review": "diagnostics",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/elegoo-exposure-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "aa8d4f5a70c6bc404850d7d56e22d2272cb3447029aadf95e82a5f42f43e8539",
+        "pdf_sha256": "feb31003ea304a149860481b525b9d3892da586bdb31c43bcb47a78f2b833c35",
+        "pdf_pages": [
+          12,
+          17
+        ]
+      },
+      "reason": "The actual page has exposure-time control and Text/Grid/Full screen pattern choices. PDF12 printed08 labels set time/select exposure type. Crucially PDF17 printed13, Leveling step6 and Picture7, explicitly instruct Tool→Exposure→Text to test the LCD screen and LED light source; the illustrated final page matches the retained screen. This positive hardware-test purpose fits diagnostics. It is stronger than inferring diagnostics from a heading or a pattern. These are not layer/job exposure parameters, and the separate Tank clean screen on PDF11 is not transferred here.",
+      "feature_annotations": [
+        "Saturn3Ultra manual revision11.101.0070B-...-20240809-V1; no installed firmware or hardware test performed.",
+        "Pictured10sec and1–200sec control range are documentary UI evidence, not validated safe-use instructions.",
+        "Vendor statement that displayed logo means printer works perfectly is not accepted as comprehensive printer qualification."
+      ],
+      "demand_policy": "Purpose only; preserve source entities, routes, tasks, usage/profile/frequency/duration and allocation inputs. Generic type proxies regenerate; no empirical/native/runtime acceptance."
+    },
+    {
+      "id": "elegoo-system-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "resin-elegoo-saturn3-ultra-touch",
+      "screen_id": "system-settings",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "ffb0459f0e3917a74070017a8791c6b0c0fefcd42a9fab51f1648a432100529b",
+      "effective_type_id": "navigation",
+      "effective_category_id": "overview",
+      "type_definition_sha256": "77fa715999f6a500746dfb2a5bc611fc4d9127283bc493c7d408bd2573f22f0a",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "5dc3c85d1c065305781f2edffd9301ab2132a69795766e7e069ecf2cbce4cc35",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/elegoo-system-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "8a19fc6b715ae250c390710cf381544c03d0405e85584ead25448b2f54c59989",
+        "pdf_sha256": "feb31003ea304a149860481b525b9d3892da586bdb31c43bcb47a78f2b833c35",
+        "pdf_pages": [
+          13
+        ]
+      },
+      "reason": "PDF13 printed09 shows two scroll positions of the same System Settings list. Device info and IP rows contain named utility selectors rather than their underlying values; further rows expose Format files, Input the error log and Service utilities. Voice is visibly a direct toggle. Caption meanings span machine information/address, sound, storage formatting, printer error log and after-sales information. This positive organization offers distinct system utility functions and fits the existing utility-hub navigation definition; it is not one coherent set of machine-parameter editors. A secondary direct switch does not erase the utility-list organizer. Do not assert every row opens a screen: format dispatch, confirmation, exact row destinations and log operation remain unspecified.",
+      "feature_annotations": [
+        "Two scroll positions in the official manual support one source-family list, not tested scroll behavior or installed version.",
+        "Retained screen asset is upper position; lower rows are confirmed from original PDF13 rather than invented from crop.",
+        "Caption says printer error message log; screenshot says Input the error log. Do not infer import/export/save semantics.",
+        "No full route inventory or direct formatting consequence/confirmation proof; no measured use-majority claim."
+      ],
+      "demand_policy": "Purpose only; preserve source entities, routes, tasks, usage/profile/frequency/duration and allocation inputs. Generic type proxies regenerate; no empirical/native/runtime acceptance."
+    },
+    {
+      "id": "epilog-legend-serial-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "laser-epilog-legend-36ext-2010",
+      "screen_id": "config_serial",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "8fe88c7ea20cf3be7c6440de4ab87192a5bf72b1c7e21772bdc35395ee39b11d",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "b113a8da33e5f41a7ddb54f5006bcd24bf40c5159044534af940248983420cd0",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/epilog-legend-serial-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "1b78c6057cbbe71dd17301dccb38fa21830a66b0a2ac05012952742a3e4af963",
+        "pdf_sha256": "ea454f6313a4bd18986ddac912cb1a8c74b881e94cf30c51342874b93f1c424e",
+        "pdf_pages": [
+          212,
+          213
+        ]
+      },
+      "reason": "Legend PDF153/printed141 lists Serial Number XXXXX in CONFIG, and PDF212/printed200 gives the CONFIG procedure immediately above Serial Number: Up/Down select the desired field; Left/Right make changes to that field. The Serial Number note says it is factory set and should never need changing, not that it is read-only. The full field context therefore supports machine-parameter configuration rather than inferring identity-display-only from the field name. This is documentary capability, not permission to alter a device. Save scope: No serial-specific save, cancel, character-edit sequence or reboot persistence is stated in complete CONFIG section PDF212–213. GO/ENTER-save and STOP/ESCAPE-cancel on PDF214 apply to CAL; do not transfer them to CONFIG.",
+      "feature_annotations": [
+        "April2010 Legend36EXT manual source family; installed firmware unknown.",
+        "Serial value range/format beyond placeholder, exact editable character mechanics and persistence remain unverified.",
+        "No native serial destination screenshot; reconstruction remains visually unverified.",
+        "Retained identity is the Serial Number field context within CONFIG, not a captured standalone native serial-number screen. Original PDF212 shows physical panel/CONFIG key, not serial LCD content."
+      ],
+      "demand_policy": "Purpose only; preserve entities, routes, task/profile/frequency/duration and allocation inputs. Generic proxies regenerate; no empirical/native/runtime acceptance."
+    },
+    {
+      "id": "epilog-zing-calibration-organizing-purpose-20261020",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "laser-epilog-zing-keypad",
+      "screen_id": "machine-settings",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "e6473864efacaeb939c3454122d5763524948230daaad1a43351ed740df226b8",
+      "effective_type_id": "service-calibration",
+      "effective_category_id": "support",
+      "type_definition_sha256": "2293174ca79751a404c7f590a8e8d0d06df2fa7a2a6c1ba0824d2a3061b40d4a",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "410d4c1a8515e45c98a2f73628a3202e1b24da79ad688941f0c6df4cd290e3b1",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/purpose-review-evidence/epilog-zing-calibration-organizing-purpose-20261020-source.json",
+        "artifact_sha256": "11c6153788fbf64bd9416f3eb4b327608228124977170e3e31ad5f1df6b51e9b",
+        "pdf_sha256": "dfc209e21a198b3ea766a67b92434ba1a053f307b2500d7f4a0abde972590a7a",
+        "pdf_pages": [
+          66
+        ]
+      },
+      "reason": "Both Zing editions explicitly say these factory settings normally need setting once at the factory to calibrate the system, then document one traversable menu: enter via Machine Settings/Config, Right scrolls options, Up/Down raises/lowers each value. The listed effects include machine and rotary home positions relative to rulers and left/right alignment of alternating raster lines (Laser Match and Stamp Match), plus Sys Units. This is positive factory adjustment evidence within existing service-calibration (specialist mechanical/electrical adjustment, verification or test workflows), rather than a correction inferred from a generic arrow or heading. Machine-settings is broadly compatible with parameters, but the source explicitly defines the narrower calibration organizer. Units is a genuine secondary global preference; no majority-by-count/use claim is needed. Save scope: Neither edition’s Machine Settings/Config paragraph specifies save/cancel or reboot persistence. The adjacent two-key section explicitly says Go saves, but that instruction is scoped to two-key settings and must not be transferred.",
+      "feature_annotations": [
+        "Undated excerpt PDF metadata2016-12-19; full Zing16/24 manual coverUPDATED FEBRUARY2020.",
+        "Excerpt introductory prose mentions Mini/Helix despite Zing headings/figure; complete2020 Zing manual independently corroborates exact calibration menu text.",
+        "No installed firmware, native destination pixels, persistence or physical adjustment validation.",
+        "Factory range/effect evidence is classification context, not a recommendation to operate calibration controls.",
+        "One explicitly traversable parameter-menu family is supported, unlike the independent two-key shortcuts. Exact native LCD field layout is not pictured. Key naming differs: Machine Settings in excerpt versus Config in2020; retain both version bindings rather than claim installed equivalence."
+      ],
+      "demand_policy": "Purpose only; preserve entities, routes, task/profile/frequency/duration and allocation inputs. Generic proxies regenerate; no empirical/native/runtime acceptance."
     }
   ]
 }

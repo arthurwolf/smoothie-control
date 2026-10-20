@@ -18,7 +18,7 @@ test('retained corpus preserves mixed-control uncertainty after twelve Bambu fun
   const review = await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
   const historical=review.screens.filter(row=>row.individual_review_records.some(decision=>decision.verdict==='uncertain'));
   const resolved=historical.filter(row=>row.effective_purpose_review?.status==='resolved');
-  expect(resolved.map(row=>`${row.interface_id}/${row.screen_id}`).sort()).toEqual(['cnc-fanuc-30i-lathe-2004/prog-program','cnc-okuma-osp-e100-macman-2003/param-out1','cnc-okuma-osp-e100-macman-2003/param-out2','cnc-okuma-osp-e100-macman-2003/param-out3','embroidery-brother-pr1000e/embroidery-settings','embroidery-brother-pr1000e/pattern-edit','fdm-marlin-reprapdiscount-fgsc-menu/tune']);
+  expect(resolved.map(row=>`${row.interface_id}/${row.screen_id}`).sort()).toEqual(['cnc-fanuc-30i-lathe-2004/prog-program','cnc-fluidnc-or-grbl-pendant/about','cnc-heidenhain-itnc530/mod_functions','cnc-heidenhain-tnc426-iso-1995/mod','cnc-heidenhain-tnc640/mod','cnc-masso-g3-touch/f3-jog','cnc-masso-g3-touch/f4-tools','cnc-okuma-osp-e100-macman-2003/param-out1','cnc-okuma-osp-e100-macman-2003/param-out2','cnc-okuma-osp-e100-macman-2003/param-out3','embroidery-brother-pr1000e/embroidery-settings','embroidery-brother-pr1000e/pattern-edit','fdm-flashforge-adventurer-5m-pro-wiki/name','fdm-marlin-reprapdiscount-fgsc-menu/tune','fdm-qidi-q1-pro-touch/settings','fdm-qidi-q2-touch/settings-common','fdm-ultimaker-s5-touch/main.preferences-overview.settings','fdm-ultimaker2-oled-knob/print_tune','laser-epilog-legend-36ext-2010/config_serial','laser-epilog-zing-keypad/machine-settings','resin-anycubic-photon-touch/service','resin-anycubic-photon-touch/system','resin-elegoo-saturn3-ultra-touch/screen-exposure','resin-elegoo-saturn3-ultra-touch/system-settings']);
   expect(review.screens.filter(row=>caveat(row)!==null).length).toBe(historical.length-resolved.length);
   const loaded = review.screens.find(row => row.interface_id === 'fdm-prusa-mk4-lcd' && row.screen_id === 'home.filament.manage-filaments.loaded-filament');
   expect(loaded.current_type_id).toBe('machine-settings');
@@ -82,7 +82,7 @@ test('FANUC selectors and Prusa SL1 menu functions resolve without clearing mixe
 });
 
 
-test('QIDI utility selectors resolve while mixed operation and locale policy stay uncertain', async () => {
+test('QIDI utility selectors and Common policy resolve while mixed operation stays uncertain', async () => {
  const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
  const row=id=>data.screens.find(x=>x.interface_id==='fdm-qidi-q2-touch'&&x.screen_id===id);
  for(const id of ['tools','settings-system','settings-system-2']) {
@@ -90,7 +90,7 @@ test('QIDI utility selectors resolve while mixed operation and locale policy sta
   expect(caveat(row(id))).toBe(null);
   expect(row(id).visual_acceptance).toBe('unverified');
  }
- for(const id of ['control','settings-common']) expect(caveat(row(id))).toContain('Functional classification uncertain');
+ for(const id of ['control']) expect(caveat(row(id))).toContain('Functional classification uncertain');
 });
 
 
@@ -166,3 +166,56 @@ test('Marlin Tune resolves only purpose while Configuration and visual holds rem
  expect(row('configuration').effective_purpose_review.status).toBe('uncertain');
  expect(caveat(row('configuration'))).toContain('Functional classification uncertain');
 });
+
+ test('MASSO F3 purpose resolves while entity and visual acceptance remain open', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=data.screens.find(x=>x.interface_id==='cnc-masso-g3-touch'&&x.screen_id==='f3-jog');
+ expect(row.current_type_id).toBe('jog');
+ expect(caveat(row)).toBe(null);
+ expect(row.effective_purpose_review.status).toBe('resolved');
+ expect(row.individual_review_records.some(x=>x.verdict==='uncertain')).toBe(true);
+ expect(row.entity_review_status).toBe('legacy-unverified');
+ expect(row.visual_acceptance).toBe('unverified');
+ });
+
+test('TNC640 MOD navigation purpose preserves entity and image acceptance boundaries', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ const row=data.screens.find(x=>x.interface_id==='cnc-heidenhain-tnc640'&&x.screen_id==='mod');
+ expect(row.current_type_id).toBe('navigation');
+ expect(caveat(row)).toBe(null);
+ expect(row.effective_purpose_review.status).toBe('resolved');
+ expect(row.individual_review_records.some(x=>x.verdict==='uncertain')).toBe(true);
+ expect(row.entity_review_status).toBe('legacy-unverified');
+ expect(row.visual_acceptance).toBe('unverified');
+});
+
+test('Ultimaker source-family purposes resolve while Prusa support and image acceptance stay open', async () => {
+ const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ for(const [iface,id,type] of [['fdm-ultimaker2-oled-knob','print_tune','process-settings'],['fdm-ultimaker-s5-touch','main.preferences-overview.settings','machine-settings']]) {
+  const row=data.screens.find(x=>x.interface_id===iface&&x.screen_id===id);
+  expect(row.current_type_id).toBe(type);expect(caveat(row)).toBe(null);
+  expect(row.effective_purpose_review.status).toBe('resolved');
+  expect(row.individual_review_records.some(x=>x.verdict==='uncertain')).toBe(true);
+  expect(row.entity_review_status).toBe('legacy-unverified');expect(row.visual_acceptance).toBe('unverified');
+ }
+ const prusa=data.screens.find(x=>x.interface_id==='fdm-prusa-mk3s-lcd-fw3-x'&&x.screen_id==='support');
+ expect(caveat(prusa)).toContain('3.10.0');expect(prusa.effective_purpose_review.status).toBe('uncertain');
+});
+
+ test('source-bound QIDI and Flashforge purposes preserve composite holds',async()=>{
+ const d=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ for(const [i,s,t] of [['fdm-qidi-q1-pro-touch','settings','navigation'],['fdm-flashforge-adventurer-5m-pro-wiki','name','machine-settings'],['fdm-qidi-q2-touch','settings-common','machine-settings']]){const r=d.screens.find(x=>x.interface_id===i&&x.screen_id===s);expect(r.current_type_id).toBe(t);expect(caveat(r)).toBe(null);expect(r.entity_review_status).toBe('legacy-unverified');}
+ for(const [i,s] of [['fdm-qidi-q1-pro-touch','calibration'],['fdm-qidi-q2-touch','control']])expect(caveat(d.screens.find(x=>x.interface_id===i&&x.screen_id===s))).toContain('Functional classification uncertain');
+ });
+
+ test('resin source-supported purposes resolve while Prusa destination gaps stay held',async()=>{
+ const d=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ for(const [i,s,t] of [['resin-anycubic-photon-touch','system','navigation'],['resin-anycubic-photon-touch','service','help'],['resin-elegoo-saturn3-ultra-touch','screen-exposure','diagnostics'],['resin-elegoo-saturn3-ultra-touch','system-settings','navigation']]){const r=d.screens.find(x=>x.interface_id===i&&x.screen_id===s);expect(r.current_type_id).toBe(t);expect(caveat(r)).toBe(null);expect(r.entity_review_status).toBe('legacy-unverified');}
+ for(const s of ['area-fill','platform-tank'])expect(caveat(d.screens.find(x=>x.interface_id==='resin-prusa-sl1-touch'&&x.screen_id===s))).toContain('Functional classification uncertain');
+ });
+
+ test('Epilog source-bound purposes resolve without accepting independent shortcut aggregate',async()=>{
+ const d=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
+ for(const [i,s,t] of [['laser-epilog-legend-36ext-2010','config_serial','machine-settings'],['laser-epilog-zing-keypad','machine-settings','service-calibration']]){const r=d.screens.find(x=>x.interface_id===i&&x.screen_id===s);expect(r.current_type_id).toBe(t);expect(caveat(r)).toBe(null);expect(r.entity_review_status).toBe('legacy-unverified');}
+ expect(caveat(d.screens.find(x=>x.interface_id==='laser-epilog-zing-keypad'&&x.screen_id==='twokey'))).toContain('Functional classification uncertain');
+ });

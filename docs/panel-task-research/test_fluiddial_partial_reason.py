@@ -8,6 +8,7 @@ from purpose_reviews import evaluate_purpose_reviews
 FOLDER = Path(__file__).resolve().parent
 IDENTITY = ('cnc-fluidnc-or-grbl-pendant', 'about')
 RESOLUTION = 'fluiddial-about-firmware-version-fact-20261019'
+PURPOSE_RESOLUTION = 'fluiddial-about-organizing-purpose-20261020'
 OLD_REASON = 'The About title supplies no actual identity fields; the proposed identity purpose remains weakly evidenced.'
 
 
@@ -16,6 +17,20 @@ class FluidDialPartialReasonTest(unittest.TestCase):
         load = lambda name: json.loads((FOLDER/name).read_text())
         self.catalog, self.source = load('catalog.json'), load('source-catalog.json')
         self.reviews, self.document = load('taxonomy-review.json'), load('purpose-review-resolutions.json')
+        # Exercise the historical fact-only correction independently of the later
+        # whole-domain purpose review, which is allowed to resolve its own hold.
+        self.current_document = copy.deepcopy(self.document)
+        self.document['resolutions'] = [row for row in self.document['resolutions']
+                                        if row['id'] != PURPOSE_RESOLUTION]
+
+    def test_later_purpose_review_resolves_hold_without_erasing_fact_history(self):
+        result = self.evaluate(self.current_document)
+        self.assertEqual(result['errors'], [])
+        state = result['screens'][IDENTITY]
+        self.assertEqual(state['status'], 'resolved')
+        self.assertIn(RESOLUTION, state['validated_resolutions'])
+        self.assertIn(PURPOSE_RESOLUTION, state['validated_resolutions'])
+        self.assertIn(OLD_REASON, state['historical_uncertainty_reasons'])
 
     def evaluate(self, document=None, reviews=None):
         return evaluate_purpose_reviews(FOLDER, self.catalog, self.source,

@@ -1,0 +1,348 @@
+{
+  "scope": "Three accepted QIDI/Flashforge purpose decisions, two retained composite holds; source-family purpose only",
+  "verdict": "pass: exact source-bound purposes, all generators/verifiers and research regressions; rendered/runtime acceptance unverified",
+  "accepted_pairs": [
+    {
+      "interface_id": "fdm-flashforge-adventurer-5m-pro-wiki",
+      "screen_id": "name",
+      "category_id": "configuration",
+      "type_id": "machine-settings"
+    },
+    {
+      "interface_id": "fdm-qidi-q1-pro-touch",
+      "screen_id": "settings",
+      "category_id": "overview",
+      "type_id": "navigation"
+    }
+  ],
+  "retained_pair_resolution": {
+    "interface_id": "fdm-qidi-q2-touch",
+    "screen_id": "settings-common",
+    "category_id": "configuration",
+    "type_id": "machine-settings"
+  },
+  "retained_holds": [
+    {
+      "interface_id": "fdm-qidi-q1-pro-touch",
+      "screen_id": "calibration",
+      "effective_pair": [
+        "calibration",
+        "thermal-motion-calibration"
+      ],
+      "reason": "Positive calibration family, mixed bed/platform alignment and resonance; subtype fit and routine/child boundary unresolved. Raw job-control is not restored."
+    },
+    {
+      "interface_id": "fdm-qidi-q2-touch",
+      "screen_id": "control",
+      "effective_pair": [
+        "overview",
+        "navigation"
+      ],
+      "reason": "Provisional type remains uncertain: direct multi-domain motion, heat and extrusion controls; no full existing subtype fits."
+    }
+  ],
+  "purpose_review_counts": {
+    "supported": 1999,
+    "not-applicable": 10,
+    "uncertain": 75,
+    "resolved": 18
+  },
+  "tests": {
+    "red": "Before implementation: 3 target subtest failures and 3 absent-resolution errors; composite hold test passed.",
+    "python_tests": 231,
+    "bun_tests": 31,
+    "bun_assertions": 273,
+    "pipeline_commands": [
+      {
+        "command": [
+          "python3",
+          "build.py"
+        ],
+        "exit_code": 1
+      },
+      {
+        "command": [
+          "python3",
+          "-c",
+          "from pathlib import Path; import json; from hypothetical_model import generate_hypothetical_model; p=Path('.'); (p/'hypothetical-results.json').write_text(json.dumps(generate_hypothetical_model(p),ensure_ascii=False,separators=(',',':')))"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "build.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "classification_coverage.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "build.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "route_inventory.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "allocation_pilot.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "allocation_coverage.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "canonical_allocation.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "canonical_coverage.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "completion_audit.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "encounter_bounds.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "build.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "classification_coverage.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "route_inventory.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "allocation_pilot.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "allocation_coverage.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "canonical_allocation.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "canonical_coverage.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "completion_audit.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "encounter_bounds.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "verify.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "verify_hypothetical.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-p",
+          "test_*.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "bun",
+          "test",
+          "docs/panel-task-research"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "expected_bootstrap_nonzero": "First build detects stale hypothetical catalog digest. Regenerate hypothetical, then all24 commands pass."
+  },
+  "preservation": {
+    "baseline_json_files_compared": 1251,
+    "byte_identical_baseline_json_files": 1235,
+    "changed_baseline_json_files": [
+      "hypothetical-results.json",
+      "allocation-audit.json",
+      "input-manifest.json",
+      "screen-allocation-pilot.json",
+      "summary.json",
+      "canonical-coverage.json",
+      "scores.json",
+      "canonical-allocation.json",
+      "mapping.json",
+      "allocation-coverage.json",
+      "catalog.json",
+      "classification-review-coverage.json",
+      "route-inventory.json",
+      "encounter-bounds.json",
+      "purpose-review-resolutions.json",
+      "completion-audit.json"
+    ],
+    "primary_data_assets_sources_files_byte_identical": 3399,
+    "authoritative_hashes": {
+      "source-catalog.json": "de70674b5e6835f6f9d6bce777c82325e2cdd67c3a719222dcc810a477049cae",
+      "taxonomy-review.json": "b4ba9750988f8b411f161a5d09a87d68fb140297460699a14d56ac49e9dc46e5",
+      "tasks.json": "e7c20cd0fbe50142acf766f09ee74c83849d426f255e96e7808ba807b30a0e5f",
+      "usage-model.json": "330b6568863a14b8ef4482116797216d6f403a33bba7407753799d389b58a85c",
+      "supplemental-model.json": "3e9a6f9da46cbf862d164d02cadb87f7b615f6e54376d0b368e2f1ba518275fa",
+      "model-amendments.json": "6e9b1e704c3730f2939ae623ab44ce1e8d79fb891595979f1d0927fe225450a3",
+      "image-manifest.json": "bfca033a513d3df53e7a98e624cce3791c8210ded02a86277a45d9a7ee7b9e21"
+    },
+    "purpose_counts": {
+      "supported": 1999,
+      "not-applicable": 10,
+      "uncertain": 75,
+      "resolved": 18
+    },
+    "mapping_previous_rows_and_all_noncorrection_sections_unchanged": true,
+    "prior_resolutions_unchanged": true
+  },
+  "numerical_qualification": {
+    "all_score_rows_compared": 13380,
+    "changed_score_rows": 57,
+    "unchanged_score_rows": 13323,
+    "changed_by_interface": {
+      "fdm-flashforge-adventurer-5m-pro-wiki": 30,
+      "fdm-qidi-q1-pro-touch": 27
+    },
+    "all_audit_groups_compared": 540,
+    "changed_audit_groups": 9,
+    "unchanged_audit_groups": 531,
+    "audit_changes_by_interface": {
+      "fdm-flashforge-adventurer-5m-pro-wiki": 6,
+      "fdm-qidi-q1-pro-touch": 3
+    },
+    "outside_two_corrected_interfaces_changes": 0,
+    "source_specific_allocation_model_files_byte_identical": 1123,
+    "downstream_payloads": {
+      "hypothetical-results.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "screen-allocation-pilot.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "canonical-allocation.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "canonical-coverage.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "route-inventory.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "encounter-bounds.json": "Every payload field unchanged after removing input/catalog digest metadata."
+    },
+    "allocation_coverage": "Only two type labels and input digest metadata changed. All allocation/coverage numbers unchanged.",
+    "summary_delta": {
+      "classification_corrections": {
+        "before": 735,
+        "after": 737,
+        "delta": 2
+      },
+      "unscored_records": {
+        "before": 4395,
+        "after": 4401,
+        "delta": 6
+      }
+    },
+    "interpretation": "Generic type proxies are recalculated from unchanged authored demand. Q1 loses one machine-settings member and gains a navigation member; Flashforge loses its only entry member and gains machine-settings. This changes matched-type budgets/normalizers, ranks and unresolved budgets, including sibling proxy rows. It does not reassign authored workload or establish measured per-screen use. Flashforge losing entry removes a generic canonical:mdi match; that exposes unresolved input demand rather than proving a printer manual-command workflow. Unknown remains null, never forced to zero.",
+    "exact_deltas_file": "qidi-flashforge-purpose-deltas.json"
+  },
+  "limits": [
+    "Primary HTML markup and retained figures document a source family, not firmware implementation or runtime behavior.",
+    "Q1 right chevrons support utility selection without proving every destination dispatch; factory-reset confirmation unknown.",
+    "Flashforge keyboard is an interaction facet, not proven reusable; Cancel and reboot persistence unverified.",
+    "Q2 AI pause behavior is documentary intent; efficacy, installed options and reboot persistence unverified; settings-common-2 excluded.",
+    "No taxonomy additions, graph entities, routes, source images, authored tasks, profiles, frequencies, durations or allocation inputs changed.",
+    "No hardware, browser, network, product code or compilation. Rendered acceptance remains unverified because Chrome control is blocked."
+  ],
+  "html_structural_checks": {
+    "chapters_before": 25,
+    "chapters_after": 26,
+    "latest_two_open": true,
+    "historical_bodies_preserved": true,
+    "new_local_links_verified": 4,
+    "goal_quotation_preserved": true,
+    "rendered": "unverified",
+    "post_chapter_verify_exit": 0
+  }
+}

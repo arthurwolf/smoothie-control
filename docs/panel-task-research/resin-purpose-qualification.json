@@ -1,0 +1,346 @@
+{
+  "scope": "Four accepted resin-printer purpose decisions; two Prusa holds preserved",
+  "verdict": "pass: source-bound purpose, generators/verifiers and research regressions; rendered/entity/runtime acceptance unverified",
+  "accepted_pairs": [
+    {
+      "interface_id": "resin-anycubic-photon-touch",
+      "screen_id": "system",
+      "category_id": "overview",
+      "type_id": "navigation"
+    },
+    {
+      "interface_id": "resin-anycubic-photon-touch",
+      "screen_id": "service",
+      "category_id": "support",
+      "type_id": "help"
+    },
+    {
+      "interface_id": "resin-elegoo-saturn3-ultra-touch",
+      "screen_id": "system-settings",
+      "category_id": "overview",
+      "type_id": "navigation"
+    }
+  ],
+  "retained_pair_resolution": {
+    "interface_id": "resin-elegoo-saturn3-ultra-touch",
+    "screen_id": "screen-exposure",
+    "category_id": "support",
+    "type_id": "diagnostics"
+  },
+  "retained_holds": {
+    "resin-prusa-sl1-touch/area-fill": "Threshold and Above/Below are siblings under conditional Print settings; destination entity, controls and effect unknown.",
+    "resin-prusa-sl1-touch/platform-tank": "Mechanism-specific mixed action/parameter list; current material-handling not affirmed. Parent chevron is not destination-body proof."
+  },
+  "purpose_review_counts": {
+    "supported": 1999,
+    "not-applicable": 10,
+    "uncertain": 71,
+    "resolved": 22
+  },
+  "tests": {
+    "red": "Before implementation:4target subtest failures and4absent-resolution errors; Prusa hold regression passed.",
+    "python_tests": 234,
+    "bun_tests": 32,
+    "bun_assertions": 287,
+    "pipeline_commands": [
+      {
+        "command": [
+          "python3",
+          "build.py"
+        ],
+        "exit_code": 1
+      },
+      {
+        "command": [
+          "python3",
+          "-c",
+          "from pathlib import Path; import json; from hypothetical_model import generate_hypothetical_model; p=Path('.'); (p/'hypothetical-results.json').write_text(json.dumps(generate_hypothetical_model(p),ensure_ascii=False,separators=(',',':')))"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "build.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "classification_coverage.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "build.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "route_inventory.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "allocation_pilot.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "allocation_coverage.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "canonical_allocation.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "canonical_coverage.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "completion_audit.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "encounter_bounds.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "build.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "classification_coverage.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "route_inventory.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "allocation_pilot.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "allocation_coverage.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "canonical_allocation.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "canonical_coverage.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "completion_audit.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "encounter_bounds.py",
+          "--verify-only"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "verify.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "verify_hypothetical.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "python3",
+          "-m",
+          "unittest",
+          "discover",
+          "-p",
+          "test_*.py"
+        ],
+        "exit_code": 0
+      },
+      {
+        "command": [
+          "bun",
+          "test",
+          "docs/panel-task-research"
+        ],
+        "exit_code": 0
+      }
+    ],
+    "expected_bootstrap_nonzero": "First build rejects stale hypothetical catalogue digest, then regeneration and all24following commands pass."
+  },
+  "preservation": {
+    "baseline_json_files_compared": 1254,
+    "byte_identical_baseline_json_files": 1238,
+    "changed_baseline_json_files": [
+      "hypothetical-results.json",
+      "allocation-audit.json",
+      "input-manifest.json",
+      "screen-allocation-pilot.json",
+      "summary.json",
+      "canonical-coverage.json",
+      "scores.json",
+      "canonical-allocation.json",
+      "mapping.json",
+      "allocation-coverage.json",
+      "catalog.json",
+      "classification-review-coverage.json",
+      "route-inventory.json",
+      "encounter-bounds.json",
+      "purpose-review-resolutions.json",
+      "completion-audit.json"
+    ],
+    "primary_data_assets_sources_files_byte_identical": 3400,
+    "authoritative_hashes": {
+      "source-catalog.json": "de70674b5e6835f6f9d6bce777c82325e2cdd67c3a719222dcc810a477049cae",
+      "taxonomy-review.json": "b4ba9750988f8b411f161a5d09a87d68fb140297460699a14d56ac49e9dc46e5",
+      "tasks.json": "e7c20cd0fbe50142acf766f09ee74c83849d426f255e96e7808ba807b30a0e5f",
+      "usage-model.json": "330b6568863a14b8ef4482116797216d6f403a33bba7407753799d389b58a85c",
+      "supplemental-model.json": "3e9a6f9da46cbf862d164d02cadb87f7b615f6e54376d0b368e2f1ba518275fa",
+      "model-amendments.json": "6e9b1e704c3730f2939ae623ab44ce1e8d79fb891595979f1d0927fe225450a3",
+      "image-manifest.json": "bfca033a513d3df53e7a98e624cce3791c8210ded02a86277a45d9a7ee7b9e21"
+    },
+    "purpose_counts": {
+      "supported": 1999,
+      "not-applicable": 10,
+      "uncertain": 71,
+      "resolved": 22
+    },
+    "mapping_previous_rows_and_all_noncorrection_sections_unchanged": true,
+    "prior_resolutions_unchanged": true
+  },
+  "numerical_qualification": {
+    "score_rows_compared": 13380,
+    "changed_score_rows": 60,
+    "unchanged_score_rows": 13320,
+    "changed_scores_by_interface": {
+      "resin-anycubic-photon-touch": 33,
+      "resin-elegoo-saturn3-ultra-touch": 27
+    },
+    "audit_groups_compared": 540,
+    "changed_audit_groups": 12,
+    "unchanged_audit_groups": 528,
+    "changed_groups_by_interface": {
+      "resin-anycubic-photon-touch": 6,
+      "resin-elegoo-saturn3-ultra-touch": 6
+    },
+    "outside_two_corrected_interfaces_changes": 0,
+    "source_specific_allocation_models_byte_identical": 1123,
+    "unchanged_downstream_payloads": {
+      "hypothetical-results.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "screen-allocation-pilot.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "canonical-allocation.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "canonical-coverage.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "route-inventory.json": "Every payload field unchanged after removing input/catalog digest metadata.",
+      "encounter-bounds.json": "Every payload field unchanged after removing input/catalog digest metadata."
+    },
+    "allocation_coverage": "Only3type labels and digest metadata change; all numerical allocation/coverage payloads unchanged.",
+    "summary_delta": {
+      "classification_corrections": {
+        "before": 737,
+        "after": 740,
+        "delta": 3
+      }
+    },
+    "interpretation": "Generic proxies regenerate from unchanged authored demand after Anycubic loses machine-settings and gains help, and Elegoo loses machine-settings. Existing navigation type budgets redistribute among their new members. Matched-type eligibility, allocation/unresolved envelopes and rank/score normalizers may therefore affect sibling proxy rows in these two interfaces. No measured screen importance or workload transfer; unknown remains null.",
+    "exact_deltas_file": "resin-purpose-deltas.json"
+  },
+  "limits": [
+    "Anycubic original Photon manual family and Elegoo20240809-V1 manual evidence; no installed firmware/runtime/entity acceptance.",
+    "Anycubic SYSTEM selects utility areas; SERVICE shows contact information, with no clickable online action inferred.",
+    "Elegoo Voice is a direct secondary toggle; utility row dispatch/format confirmation/log import-export semantics unknown.",
+    "Elegoo exposure is explicitly an LCD/LED hardware test in PDF17, not tested hardware or general printer qualification.",
+    "Prusa parent image is not destination evidence; hierarchy/version/entity limits retained.",
+    "No taxonomy additions, route/image/source changes, demand/profile/frequency/duration/model edits, product code, Git, hardware, browser, network or compilation.",
+    "Rendered acceptance remains unverified because Chrome control is blocked."
+  ],
+  "html_structural_checks": {
+    "chapters_before": 26,
+    "chapters_after": 27,
+    "latest_two_open": true,
+    "historical_bodies_preserved": true,
+    "new_local_links_verified": 4,
+    "goal_quotation_preserved": true,
+    "rendered": "unverified",
+    "post_chapter_verify_exit": 0
+  },
+  "focused_rendered_followup": {
+    "desktop_css_width": 2793,
+    "desktop_document_width": 2779,
+    "desktop_findings_screenshot_readable": true,
+    "disclosure_close_reopen": true,
+    "mobile_css_width": 390,
+    "mobile_document_width": 377,
+    "mobile_visual_acceptance": "unverified: heading interaction/readback timed out after DOM fit measurement",
+    "full_corpus_acceptance": "unverified",
+    "temporary_viewport_reset": true,
+    "owned_verification_tab_closed": true
+  }
+}
