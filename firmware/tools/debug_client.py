@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bounded POSIX USB Serial/JTAG debugging client; no reset, flash or retries."""
+"""Bounded POSIX USB Serial/JTAG debugging client (or tcp:HOST:PORT for QEMU UART1); no reset, flash or retries."""
 import argparse
 import base64
 import fcntl
@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import secrets
 import select
+import socket
 import struct
 import sys
 import termios
@@ -52,8 +53,16 @@ class Client:
         self.timeout = timeout
         self.request_id = secrets.randbelow(2**31) + 1
         self.pending = bytearray()
-        self.fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
         self.original = None
+        self.is_socket = port.startswith('tcp:')
+        if self.is_socket:
+            # QEMU emulation: the same byte protocol over a TCP-served virtual UART.
+            host, _, number = port[4:].rpartition(':')
+            link = socket.create_connection((host or '127.0.0.1', int(number)), timeout=timeout)
+            link.setblocking(False)
+            self.fd = link.detach()
+            return
+        self.fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
         try:
             fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             fcntl.ioctl(self.fd, termios.TIOCEXCL)
@@ -69,6 +78,9 @@ class Client:
             raise
 
     def close(self):
+        if self.is_socket:
+            os.close(self.fd)
+            return
         try:
             try:
                 if self.original is not None:

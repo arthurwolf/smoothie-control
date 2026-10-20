@@ -8,6 +8,8 @@
 #include <esp_app_desc.h>
 #include <nvs.h>
 #include <soc/rtc_cntl_reg.h>
+#elif CONFIG_SC_DEBUG_UART
+#include <driver/uart.h>
 #else
 #include <driver/usb_serial_jtag.h>
 #include <driver/usb_serial_jtag_select.h>
@@ -35,6 +37,10 @@ StatusProviders status_providers;
 #if CONFIG_SC_USB_COMPOSITE
 int serial_read(uint8_t* bytes,size_t count){return usb_device_read(bytes,count);}
 int serial_write(const void* bytes,size_t count){return usb_device_write(static_cast<const uint8_t*>(bytes),count);}
+#elif CONFIG_SC_DEBUG_UART
+constexpr uart_port_t debug_uart=UART_NUM_1;
+int serial_read(uint8_t* bytes,size_t count){return uart_read_bytes(debug_uart,bytes,count,0);}
+int serial_write(const void* bytes,size_t count){return uart_write_bytes(debug_uart,bytes,count);}
 #else
 int serial_read(uint8_t* bytes,size_t count){return usb_serial_jtag_read_bytes(bytes,count,0);}
 int serial_write(const void* bytes,size_t count){return usb_serial_jtag_write_bytes(bytes,count,0);}
@@ -118,6 +124,10 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     };
     const auto started=usb_device_start();
     if(!started.ok()){boot_trace_error(started.code.c_str());ESP_LOGE("sc_debug","Composite USB unavailable: %s",started.code.c_str());return;}
+#elif CONFIG_SC_DEBUG_UART
+    uart_config_t uart{};uart.baud_rate=115200;uart.data_bits=UART_DATA_8_BITS;uart.parity=UART_PARITY_DISABLE;uart.stop_bits=UART_STOP_BITS_1;uart.source_clk=UART_SCLK_DEFAULT;
+    if(uart_driver_install(debug_uart,2048,4096,0,nullptr,0)!=ESP_OK||uart_param_config(debug_uart,&uart)!=ESP_OK||
+       uart_set_pin(debug_uart,17,18,UART_PIN_NO_CHANGE,UART_PIN_NO_CHANGE)!=ESP_OK){ESP_LOGE("sc_debug","UART1 debug driver unavailable");return;}
 #else
     usb_serial_jtag_driver_config_t config{};config.rx_buffer_size=512;config.tx_buffer_size=2048;
     // Install fails if another owner has the peripheral. Never uninstall it.
@@ -128,6 +138,8 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
 void debug_stop(){if(session){
 #if CONFIG_SC_USB_COMPOSITE
     usb_device_stop();
+#elif CONFIG_SC_DEBUG_UART
+    uart_driver_delete(debug_uart);
 #else
     usb_serial_jtag_driver_uninstall();
 #endif
@@ -150,7 +162,12 @@ void debug_poll(){
 #endif
     s.protocol.settle_input();
 #if !CONFIG_SC_USB_COMPOSITE
+#if CONFIG_SC_DEBUG_UART
+    size_t pending_bytes=0;uart_get_buffered_data_len(debug_uart,&pending_bytes);
+    if(pending_bytes>=384){
+#else
     if(usb_serial_jtag_get_read_bytes_available()>=384){
+#endif
         s.protocol.disable_input();s.request.clear();s.discard=true;s.quarantine=true;s.carriage_return=false;
     }
     if(s.quarantine){

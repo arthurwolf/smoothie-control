@@ -120,7 +120,7 @@ struct ScreenSession {
  ChangeTriggerState triggers;
  std::map<std::string,TimerEntry> timers;
  U32 id=0;ContentPath path;std::string package_revision;std::shared_ptr<const ScreenDefinition> definition=std::make_shared<const ScreenDefinition>();ScreenLifecycle lifecycle=ScreenLifecycle::ready;Object state;std::uint64_t state_revision=0;
- BindingCache cache;InputState input;std::map<std::string,ScrollOffset> scroll;std::map<std::string,JsonValue> drafts;std::map<std::string,TextDraft> text_edits;std::shared_ptr<const NodeDefinitions> definitions=std::make_shared<const NodeDefinitions>();std::shared_ptr<const RenderFrame> frame;std::optional<std::uint64_t> animate_at;std::optional<U32> plugin_session_id;std::optional<std::uint64_t> scene_revision;std::map<ContentPath,ThemeTokens> theme_chain;std::shared_ptr<const ThemeTokens> resolved_theme;
+ BindingCache cache;InputState input;std::map<std::string,ScrollOffset> scroll;/** One-shot requests for the next scene build (controls-and-indicators-v0.1 section 7): reveal this node after a focus move; move focus off a scrolled-out node after a scroll. */std::optional<std::string> reveal_id;bool follow_scroll=false;std::map<std::string,JsonValue> drafts;std::map<std::string,TextDraft> text_edits;std::shared_ptr<const NodeDefinitions> definitions=std::make_shared<const NodeDefinitions>();std::shared_ptr<const RenderFrame> frame;std::optional<std::uint64_t> animate_at;std::optional<U32> plugin_session_id;std::optional<std::uint64_t> scene_revision;std::map<ContentPath,ThemeTokens> theme_chain;std::shared_ptr<const ThemeTokens> resolved_theme;
  /** Layout retained beside `frame` so a frame that changes only interaction state skips the layout pass (scene_cache.hpp). */
  std::shared_ptr<const SceneArtifacts> scene;
 };
@@ -142,6 +142,13 @@ std::vector<std::string> focus_order(const std::vector<RenderNode>&,const NodeDe
 std::optional<std::string> move_focus(const std::vector<std::string>& order,const std::optional<std::string>& current,int delta);
 /** Closest focus-order node in a direction (controls-and-indicators-v0.1 section 3); `focus` may be absent or unknown to the nodes. */
 std::optional<std::string> spatial_target(const std::vector<RenderNode>& nodes,const std::vector<std::string>& order,const std::optional<std::string>& focus,InputEvent::Direction direction);
+/** Window and content extent of one scroll container, recorded by the layout pass (focus reveal, controls-and-indicators-v0.1 section 7). */
+struct ScrollMetrics {Rect window;double extent_x=0,extent_y=0;};
+using ScrollMetricsMap=std::map<std::string,ScrollMetrics>;
+/** Scrolls every scroll ancestor of `target_id`, innermost first, just enough to show it; true when an offset changed. */
+bool reveal_node(const std::vector<RenderNode>& nodes,const NodeDefinitions& definitions,const ScrollMetricsMap& metrics,std::map<std::string,ScrollOffset>& scroll,const std::string& target_id);
+/** The focus-order node that takes focus when the focused node scrolled out of its window; absent when focus stays. */
+std::optional<std::string> follow_scroll_target(const std::vector<RenderNode>& nodes,const NodeDefinitions& definitions,const std::string& focus);
 /** Hidden-content sides of one laid out box (scroll container offsets and extents, or the window of a windowed list). */
 struct HiddenSides {bool top=false,bottom=false,left=false,right=false;};
 /** Key hints and scroll-more indicators appended after all content nodes; `hidden[i]` belongs to `nodes[i]` (controls-and-indicators-v0.1). */

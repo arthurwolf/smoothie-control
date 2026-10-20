@@ -97,6 +97,9 @@ expand:
       layout: {direction: row, align: center, gap: "{{size_gap}}", shrink: 0}
       children:
         - slot: start
+          defaults:
+            "*": {layout: {shrink: 0}}
+            icon_button: {variant: text, size: small}
     - kind: icon
       part: icon
       if: "{{icon}} != unset"
@@ -113,6 +116,9 @@ expand:
       layout: {direction: row, align: center, justify: end, gap: "{{size_gap}}", grow: 1, basis: 0}
       children:
         - slot: end
+          defaults:
+            "*": {layout: {shrink: 0}}
+            icon_button: {variant: text, size: small}
 example:
   caption: A status bar with only a text, and a full strip with a bound machine state and indicators on both sides.
   minimal:

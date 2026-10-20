@@ -2,6 +2,24 @@
 
 ## [Unreleased]
 
+- Added scroll-aware focus in both cores: focus traversal now reaches interactive nodes hidden by a scroll window, scrolling reveals the focused node with an 8-unit margin (`packages/core/src/layout/reveal.ts`, native counterpart), and focus moves to the nearest visible node when a scroll hides the focused one. Covered by `093-focus-reveal.test.ts`; the layout components (app bar, card, footer, sheet, status bar, toolbar) and the component registry gained the matching contract fields and defaults.
+
+- Added a QEMU virtual 360x360 board (`SC_BOARD_EMULATED`) and a UART1 debug-protocol option (`SC_DEBUG_UART`) for emulation-only testing, plus debug-client, remote-validation and target-job tooling updates. Emulation is not hardware qualification.
+
+- Added an independently reviewed ten-record purpose decision matrix, with explicit parent acceptance boundaries and a source-supported MASSO jogging correction queued for consumer qualification.
+
+- Added retained-source evidence for MASSO tool/offset controls and three Mazatrol menu destinations, distinguishing visible composite content from unknown selected-screen contents.
+
+- Added six source/context/image scope matrices for FluidDial About, Haas Settings, three Heidenhain MOD records and MASSO F3, with a comparative HTML chapter. Conditional branches, tab aggregates, mode variants and child destinations remain distinct; no purpose hold or numerical output changed.
+
+- Added exact-source horizontal/vertical MASSO F3 image comparison: both depict v4.01.3a jogging controls, while documented Home behavior remains unlocated in the images. No classification or numerical output changed.
+
+- Added a MASSO jogging scope matrix distinguishing directly pictured controls, text-only Home behavior and the separate probing destination; the version and coordinate-semantics limits remain explicit, with no classification or demand change.
+
+- Added an independent composite-record methodology proposal with scoped function annotations, seven baseline-checked examples and explicit preservation gates; classifications and demand models remain unchanged. Added a bounded one-operator CNC stopwatch case-study annotation, distinguishing observed cycle times from adjusted standards and screen attention. Both findings are published as chronological research-viewer chapters; focused desktop readback passes, while mobile/full offline acceptance remains open.
+
+- Added four retained-source findings for TNC 640 touch controls, Hurco configuration/preferences and MASSO F3 jogging, preserving unresolved purpose, installed-configuration and dominance limits without changing classifications or workload values.
+
 - Added four source-checked Haas Settings and Heidenhain MOD findings, documenting separate facets, mode-dependent menus and inferred route limits while retaining all four purpose holds. Classifications and workload values remain unchanged.
 
 - Verified focused Marlin explorer purpose/history presentation: Tune resolution, retained historical uncertainty, Configuration hold and reconstruction labels remain distinct. Full corpus visual and runtime acceptance remain open.

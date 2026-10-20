@@ -4,7 +4,7 @@
 import type {ComponentRegistry} from "./components.ts";
 
 /** sha256 of the canonical full registry (contracts/components/registry.json). Identical in the C++ bundle. */
-export const COMPONENT_REGISTRY_SHA256 = "adbb38bf75d3ac7bbec7131d399ded832d4c42a68c72efd2a129cbb8f11cf80c";
+export const COMPONENT_REGISTRY_SHA256 = "80cac476f703a5b0ec59b8be200f8bd57cec3db09e3b9116804d5c9a5a09e16e";
 /** The registry injected into the core: schema version, sorted kinds, hash and the runtime projection of every kind. */
 export const COMPONENT_REGISTRY: ComponentRegistry = {
  "schema_version": "0.1",
@@ -160,7 +160,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
   "z_control",
   "z_offset_control"
  ],
- "sha256": "adbb38bf75d3ac7bbec7131d399ded832d4c42a68c72efd2a129cbb8f11cf80c",
+ "sha256": "80cac476f703a5b0ec59b8be200f8bd57cec3db09e3b9116804d5c9a5a09e16e",
  "components": {
   "accordion": {
    "a11y": {
@@ -1762,6 +1762,17 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      {
       "children": [
        {
+        "defaults": {
+         "*": {
+          "layout": {
+           "shrink": 0
+          }
+         },
+         "icon_button": {
+          "size": "small",
+          "variant": "text"
+         }
+        },
         "slot": "actions"
        }
       ],
@@ -6910,6 +6921,28 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      {
       "children": [
        {
+        "defaults": {
+         "*": {
+          "layout": {
+           "shrink": 0
+          }
+         },
+         "button": {
+          "layout": {
+           "min_width": 40
+          },
+          "style": {
+           "background": "surface_variant",
+           "border_color": "outline",
+           "border_width": 1,
+           "radius": 8
+          }
+         },
+         "icon_button": {
+          "size": "small",
+          "variant": "text"
+         }
+        },
         "slot": "actions"
        }
       ],
@@ -16494,6 +16527,17 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      {
       "children": [
        {
+        "defaults": {
+         "*": {
+          "layout": {
+           "shrink": 0
+          }
+         },
+         "icon_button": {
+          "size": "small",
+          "variant": "text"
+         }
+        },
         "slot": "children"
        }
       ],
@@ -16511,6 +16555,28 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      {
       "children": [
        {
+        "defaults": {
+         "*": {
+          "layout": {
+           "shrink": 0
+          }
+         },
+         "button": {
+          "layout": {
+           "min_width": 40
+          },
+          "style": {
+           "background": "surface_variant",
+           "border_color": "outline",
+           "border_width": 1,
+           "radius": 8
+          }
+         },
+         "icon_button": {
+          "size": "small",
+          "variant": "text"
+         }
+        },
         "slot": "actions"
        }
       ],
@@ -37495,6 +37561,28 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        {
         "children": [
          {
+          "defaults": {
+           "*": {
+            "layout": {
+             "shrink": 0
+            }
+           },
+           "button": {
+            "layout": {
+             "min_width": 40
+            },
+            "style": {
+             "background": "surface_variant",
+             "border_color": "outline",
+             "border_width": 1,
+             "radius": 8
+            }
+           },
+           "icon_button": {
+            "size": "small",
+            "variant": "text"
+           }
+          },
           "slot": "actions"
          }
         ],
@@ -41748,6 +41836,17 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      {
       "children": [
        {
+        "defaults": {
+         "*": {
+          "layout": {
+           "shrink": 0
+          }
+         },
+         "icon_button": {
+          "size": "small",
+          "variant": "text"
+         }
+        },
         "slot": "start"
        }
       ],
@@ -41785,6 +41884,17 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      {
       "children": [
        {
+        "defaults": {
+         "*": {
+          "layout": {
+           "shrink": 0
+          }
+         },
+         "icon_button": {
+          "size": "small",
+          "variant": "text"
+         }
+        },
         "slot": "end"
        }
       ],
@@ -48505,7 +48615,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
            "min_width": 40
           },
           "style": {
-           "background": "surface",
+           "background": "surface_variant",
+           "border_color": "outline",
+           "border_width": 1,
            "radius": 8
           }
          },
@@ -48543,7 +48655,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
            "min_width": 40
           },
           "style": {
-           "background": "surface",
+           "background": "surface_variant",
+           "border_color": "outline",
+           "border_width": 1,
            "radius": 8
           }
          },

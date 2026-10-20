@@ -279,7 +279,11 @@ children:
     part: actions
     if: "{{slots.actions.count}} > 0"
     layout: {direction: row, align: center, gap: "{{size_gap}}", shrink: 0}
-    children: [{slot: actions}]
+    children:
+      - slot: actions
+        defaults:
+          "*": {layout: {shrink: 0}}
+          icon_button: {variant: text, size: small}
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

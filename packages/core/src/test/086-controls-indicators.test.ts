@@ -199,10 +199,10 @@ describe("spatial target (section 3)", () => {
   expect(spatial_target(frame, ["a", "b", "c"], "a", "right")).toBe("b");
   expect(spatial_target(frame, ["a", "c", "b"], "a", "right")).toBe("c");
  });
- it("should use bounds centers and skip nodes with an empty clip", () => {
-  const hidden = { ...stub("b", 20, 0), clip: box(20, 0, 0, 10) };
+ it("should use bounds centers and skip nodes outside the focus order", () => {
+  const unlisted = stub("b", 20, 0);
   const wide = { ...stub("w", 20, 0, 40, 10), clip: box(20, 0, 40, 10) };
-  expect(spatial_target({ nodes: [stub("a", 0, 0), hidden, wide] }, ["a", "b", "w"], "a", "right")).toBe("w");
+  expect(spatial_target({ nodes: [stub("a", 0, 0), unlisted, wide] }, ["a", "w"], "a", "right")).toBe("w");
  });
  it("should start from the first node for down and right and the last for up and left without focus", () => {
   const frame = { nodes: grid };

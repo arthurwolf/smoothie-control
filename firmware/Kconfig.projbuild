@@ -8,6 +8,12 @@ config SC_BOARD_WS_ORIGINAL_TOUCH
     bool "Waveshare ESP32-S3-Touch-LCD-1.85 original"
 config SC_BOARD_WS_185B
     bool "Waveshare 1.85B (incomplete evidence, startup rejected)"
+config SC_BOARD_EMULATED
+    bool "QEMU virtual board (emulation only: framebuffer display, no GPIO/SPI/I2C/SD/USB)"
+    help
+        Runs the full application in Espressif QEMU. The panel is a 360x360 RGB565 framebuffer behind the same
+        LVGL flush path as the ST77916; screenshots use the debug protocol. Not hardware qualification: SPI/QSPI
+        timing, DMA, touch, backlight, SD and USB are not modelled. Never flash this image to a controller.
 endchoice
 config SC_PROFILE_CONFIRMED
     bool "Exact original-touch SKU and wiring independently confirmed"
@@ -89,6 +95,15 @@ config SC_DEBUG_USB
     help
         Uses composite CDC when enabled, otherwise owns native USB Serial/JTAG. Use UART/no console. Local debug only;
         input injection and trace recording require explicit runtime commands.
+config SC_DEBUG_UART
+    bool "Debug protocol on UART1 (QEMU emulation: -serial tcp:...)"
+    depends on IDF_TARGET_ESP32S3 && !SC_USB_COMPOSITE
+    select SC_DEBUG_USB
+    default y if SC_BOARD_EMULATED
+    default n
+    help
+        Carries the same line protocol (hello, input, snapshot, bmp, trace) as USB, on UART1 (115200 8N1, GPIO17 TX /
+        GPIO18 RX) so boot logs on UART0 stay separate. QEMU exposes it as its second serial port. Not for hardware.
 config SC_DEBUG_TRACE
     bool "Compile RAM timing trace support"
     depends on SC_DEBUG_USB || SC_USB_COMPOSITE

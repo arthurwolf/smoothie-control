@@ -326,7 +326,18 @@ children:
         part: actions
         if: "{{slots.actions.count}} > 0"
         layout: {direction: row, justify: end, gap: 8, shrink: 0}
-        children: [{slot: actions}]
+        children:
+          - slot: actions
+            defaults:
+              "*": {layout: {shrink: 0}}
+              button:
+                style:
+                  background: surface_variant
+                  border_color: outline
+                  border_width: 1
+                  radius: 8
+                layout: {min_width: 40}
+              icon_button: {variant: text, size: small}
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

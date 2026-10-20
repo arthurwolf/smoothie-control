@@ -246,7 +246,11 @@ children:
         defaults:
           "*": {layout: {shrink: 0}}
           button:
-            style: {background: surface, radius: 8}
+            style:
+              background: surface_variant
+              border_color: outline
+              border_width: 1
+              radius: 8
             layout: {min_width: 40}
           icon_button: {variant: text, size: small}
   - kind: container
@@ -262,7 +266,11 @@ children:
         defaults:
           "*": {layout: {shrink: 0}}
           button:
-            style: {background: surface, radius: 8}
+            style:
+              background: surface_variant
+              border_color: outline
+              border_width: 1
+              radius: 8
             layout: {min_width: 40}
           icon_button: {variant: text, size: small}
   - kind: container

@@ -64,6 +64,17 @@ BoardProfile selected_profile() {
     p.pins.push_back({p.touch_reset,"touch_reset","touch","",true});
     p.pins.push_back({p.sd_cs,"sd_select","sd","",true});
     p.complete = p.expander_address >= 0;
+#elif CONFIG_SC_BOARD_EMULATED
+    // Emulation only. Mirrors the shipped panel's 360x360 geometry and memory sizes so layout and heap pressure are
+    // comparable; every peripheral is absent. Buttons arrive through the debug console, not GPIO.
+    p.id = "qemu-virtual-360";
+    p.revision = "QEMU ESP32-S3 virtual board";
+    p.evidence = "emulation: no hardware";
+    p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
+    p.touch = p.sd = p.audio = Presence::absent;
+    p.controls = ControlScheme::two_button;
+    p.emulated = true;
+    p.complete = true;
 #elif CONFIG_SC_BOARD_WS_185B
     p.id = "waveshare-touch-185b";
     p.evidence = "https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.85B";
@@ -74,6 +85,7 @@ BoardProfile selected_profile() {
 }
 Status validate_profile(const BoardProfile& p, bool confirmed) {
     if (!p.complete) return Status::failure("board_profile_incomplete", p.id + ": complete schematic pin/reset/address evidence required");
+    if (p.emulated) return {}; // No pins to validate; there is no purchased SKU to confirm.
     if (!confirmed) return Status::failure("board_profile_unconfirmed", "Purchased SKU/revision has not been confirmed");
     for (size_t i=0; i<p.pins.size(); ++i) {
         const auto& a=p.pins[i];

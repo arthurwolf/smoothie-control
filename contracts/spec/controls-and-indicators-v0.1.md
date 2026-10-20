@@ -52,7 +52,7 @@ While `controls != "none"`, every enabled `button` and `toggle` RenderNode carri
 
 ## 3. Spatial target
 
-`spatial_target(frame, order, focus, direction)`: candidates are the ids of the focus order (already visible: `clip` width and height > 0) other than `focus`.
+`spatial_target(frame, order, focus, direction)`: candidates are the ids of the focus order (section 7: visible, or scrolled out of a scroll window) other than `focus`.
 Use the centers `c = (bounds.x + bounds.width/2, bounds.y + bounds.height/2)` of node `bounds` (not clips).
 For `direction` the primary axis delta `p` (up: `fy - cy`; down: `cy - fy`; left: `fx - cx`; right: `cx - fx`) must be `> 1/64`
 (strictly; exactly 1/64 does not qualify); the secondary delta `s = |other axis difference|`. Score `p + 2*s`; lowest score wins; ties go to the
@@ -129,3 +129,21 @@ the usable region is the full circle (center `cx,cy`, radius `snap(min(w,h)/2*0.
   nodes and `draw`) with TypeScript; the parity trace test must include a scheme change and a scrolled list.
 - Browser: the controls card sends exactly the table in section 2; screenshots per scheme.
 - ESP32: firmware maps its encoder / buttons to the same events, configures `controls` from the board profile, applies the two-button chord, and raises `max_animation_fps`.
+
+## 7. Focus reveal and scroll-following focus
+
+Hidden entries must be reachable. A long list in a scroll container shows only a window; every key, button, encoder and joystick user steps through all of it, a wheel or swipe user scrolls it, and the two never fight.
+
+**Focus order.** `focus_order` keeps an enabled interactive node when its `clip` has positive width and height, **or** when its `bounds` have positive width and height and one of its ancestors has `layout.overflow == "scroll"` and a `clip` with positive width and height (the node is only scrolled out of the window). Nodes hidden by `overflow: clip`, collapsed to zero size, or inside a zero-size window stay out. Hit testing, key hints (`c` empty is omitted) and scroll-more indicators are unchanged.
+
+**Reveal on focus move.** When a dispatched input is not a `pointer_*` event and it changes the router's `focus_id` to a node, the next scene build reveals that node: after layout, for each ancestor with `overflow == "scroll"`, innermost first, with `rect` the node's `bounds` (shifted by the offsets already applied for inner ancestors in this pass), `window` the ancestor's `bounds` minus its `padding` (width and height = the layout's `inner_width`/`inner_height`) and, per axis (`start`, `size` of `rect`; `w0`, `ws` of `window`; `offset` the current scroll offset; `margin_max = 8`):
+
+- `free = ws - size`; if `free <= 0`: `new = offset + (start - w0)` (align the leading edge).
+- otherwise `m = min(margin_max, free/2)`, `low = w0 + m`, `high = w0 + ws - m`; `start < low` gives `new = offset + (start - low)`; `start + size > high` gives `new = offset + (start + size - high)`; otherwise `new = offset` (already comfortably visible).
+- `new = snap(clamp(new, 0, extent - inner))`. Clamping makes the first and last entry land flush with the content edge, so the matching scroll-more indicator disappears when nothing more is hidden.
+
+If any offset changed, the scene is laid out once more (offsets are exact, so one extra pass settles it); `rect` of the next outer ancestor moves by the applied change. Not revealing: `pointer_*`, `scroll`, `activate`, text and adjust events, and focus moves that leave `focus_id` unchanged. Windowed `list` nodes and the initial focus on screen load are not covered.
+
+**Focus follows scroll.** When a dispatched event routes a `scroll` and the focused node's `clip` is empty (it scrolled out of its window), the same scene build gives focus to another focus-order node under the focused node's nearest scroll container whose `clip` is non-empty. A node whose clip equals its bounds (fully visible) beats a partly visible one; among equals the smallest squared distance between `bounds` centers to the old focus wins, ties keep the earlier focus-order index. With no candidate focus is unchanged. A focused node that stays at least partly visible keeps focus. The frame's `focus_id`, the nodes' `interaction.focused` and the key hints use the new focus; hosts read it from the frame.
+
+Both cores implement this identically (`layout/reveal.ts` / `reveal.cpp`; `input/focus.ts` / `input.cpp`); the parity trace includes a long scrolled list stepped through with focus moves and a wheel scroll.

@@ -107,6 +107,7 @@ struct SceneRecord {
     std::vector<HiddenSides> hidden;     // per content node, for scroll-more indicators
     std::vector<DrawSite> draw_sites;
     std::vector<DrawStamp> draw_stamps;  // parallel to draw_sites
+    ScrollMetricsMap scroll_metrics;     // window and extent per scroll container, for focus reveal
 };
 
 /** The parts of a retained scene that only a layout pass changes; shared between restamps. */
@@ -116,6 +117,7 @@ struct SceneGeometry {
     std::vector<DrawSite> draw_sites;
     std::vector<std::string> focus_order;  // identical for the content nodes of every restamp
     std::vector<ScError> diagnostics;      // measurement and drawing diagnostics, already capped
+    ScrollMetricsMap scroll_metrics;       // window and extent per scroll container, for focus reveal
 };
 
 /**

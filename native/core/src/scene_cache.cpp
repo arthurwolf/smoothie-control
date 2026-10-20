@@ -99,9 +99,25 @@ const SceneArtifacts* retained_scene(const ScreenSession& screen) {
 Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& environment) {
     const BindingSnapshot snapshot = environment.snapshot();
     SceneRecord record;
-    auto built = build_scene(screen, environment.config, snapshot, environment.revision, environment.generation, environment.busy,
-                             screen.resolved_theme.get(), &record, environment.text_memo);
+    const auto layout = [&] {
+        record = SceneRecord{};
+        return build_scene(screen, environment.config, snapshot, environment.revision, environment.generation, environment.busy,
+                           screen.resolved_theme.get(), &record, environment.text_memo);
+    };
+    auto built = layout();
     if (!built.ok) return Result<ProducedScene>::failure(built.error);
+    // Focus reveal (controls-and-indicators-v0.1 section 7): offsets are exact, so one more layout pass settles them.
+    if (screen.reveal_id && reveal_node(built.value.frame.nodes, built.value.definitions, record.scroll_metrics, screen.scroll, *screen.reveal_id)) {
+        built = layout();
+        if (!built.ok) return Result<ProducedScene>::failure(built.error);
+    }
+    if (screen.follow_scroll && screen.input.focus_id) {
+        if (auto next = follow_scroll_target(built.value.frame.nodes, built.value.definitions, *screen.input.focus_id)) {
+            screen.input.focus_id = std::move(next);
+            built = layout();
+            if (!built.ok) return Result<ProducedScene>::failure(built.error);
+        }
+    }
 
     ProducedScene scene;
     scene.frame = std::move(built.value.frame);
@@ -112,6 +128,7 @@ Result<ProducedScene> build_full(ScreenSession& screen, const SceneEnvironment& 
     geometry->content_count = record.content_count;
     geometry->hidden = std::move(record.hidden);
     geometry->draw_sites = std::move(record.draw_sites);
+    geometry->scroll_metrics = std::move(record.scroll_metrics);
     geometry->focus_order = focus_order(scene.frame, *scene.definitions);
     geometry->diagnostics = scene.diagnostics;
 
@@ -323,6 +340,13 @@ Result<ProducedScene> produce_scene(ScreenSession& screen, const SceneEnvironmen
     if (scene_cache_enabled) {
         if (!screen.frame && environment.prelaid) {
             if (auto adopted = environment.prelaid->adopt(screen, environment)) return Result<ProducedScene>::success(std::move(*adopted));
+        }
+        // A focus move may need the list scrolled (section 7): offsets are scene inputs, so a change falls through to the layout pass.
+        if (screen.follow_scroll) return build_full(screen, environment);
+        if (screen.reveal_id) {
+            if (const SceneArtifacts* shown = retained_scene(screen)) {
+                reveal_node(shown->frame->nodes, *shown->definitions, shown->geometry->scroll_metrics, screen.scroll, *screen.reveal_id);
+            }
         }
         if (const SceneArtifacts* kept = retained_scene(screen)) {
             // Both levels compare by value: a scene-level change (back navigation, a state write that

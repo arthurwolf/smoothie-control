@@ -283,7 +283,11 @@ children:
     part: start
     if: "{{slots.start.count}} > 0"
     layout: {direction: row, align: center, gap: "{{size_gap}}", shrink: 0}
-    children: [{slot: start}]
+    children:
+      - slot: start
+        defaults:
+          "*": {layout: {shrink: 0}}
+          icon_button: {variant: text, size: small}
   - kind: icon
     part: icon
     if: "{{icon}} != unset"
@@ -304,7 +308,11 @@ children:
       gap: "{{size_gap}}"
       grow: 1
       basis: 0
-    children: [{slot: end}]
+    children:
+      - slot: end
+        defaults:
+          "*": {layout: {shrink: 0}}
+          icon_button: {variant: text, size: small}
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

@@ -54,50 +54,55 @@ Status Renderer::initialize(unsigned lines) {
     flush_done_ = xSemaphoreCreateBinary();
     if (!flush_done_)
         return Status::failure("resource_limit", "LCD completion semaphore");
-    esp_lcd_panel_io_spi_config_t config = ST77916_PANEL_IO_QSPI_CONFIG(p.lcd_cs, &Renderer::transferred, this);
-    config.pclk_hz = p.id=="waveshare-original-touch-185" ? 3000000 : lcd_pclk_hz;
-    // LVGL serializes strips, so the second slot is only headroom for a multi-chunk transfer.
-    config.trans_queue_depth = 2;
-    auto s = idf_status(esp_lcd_new_panel_io_spi(static_cast<esp_lcd_spi_bus_handle_t>(SPI2_HOST), &config, &io_),
-                        "LCD panel IO");
-    if (!s.ok())
-        return s;
-    st77916_vendor_config_t vendor{};
-    vendor.flags.use_qspi_interface = 1;
-    if(p.id=="waveshare-original-touch-185") {
-        uint8_t identity[4]{};
-        s=idf_status(esp_lcd_panel_io_rx_param(io_,(0x0bU<<24)|(0x04U<<8),identity,sizeof(identity)),"LCD read identity");
+    // Emulation: no panel IO exists. flush() draws nothing and completes at once; the debug tap holds the pixels.
+    Status s;
+    if (!p.emulated) {
+        esp_lcd_panel_io_spi_config_t config = ST77916_PANEL_IO_QSPI_CONFIG(p.lcd_cs, &Renderer::transferred, this);
+        config.pclk_hz = p.id=="waveshare-original-touch-185" ? 3000000 : lcd_pclk_hz;
+        // LVGL serializes strips, so the second slot is only headroom for a multi-chunk transfer.
+        config.trans_queue_depth = 2;
+        s = idf_status(esp_lcd_new_panel_io_spi(static_cast<esp_lcd_spi_bus_handle_t>(SPI2_HOST), &config, &io_),
+                            "LCD panel IO");
+        if (!s.ok())
+            return s;
+        st77916_vendor_config_t vendor{};
+        vendor.flags.use_qspi_interface = 1;
+        if(p.id=="waveshare-original-touch-185") {
+            uint8_t identity[4]{};
+            s=idf_status(esp_lcd_panel_io_rx_param(io_,(0x0bU<<24)|(0x04U<<8),identity,sizeof(identity)),"LCD read identity");
+            if(!s.ok())return s;
+            ESP_LOGI("sc_display","LCD identity: %02x %02x %02x %02x",identity[0],identity[1],identity[2],identity[3]);
+            if(identity[0]==0 && identity[1]==0x02 && identity[2]==0x7f && identity[3]==0x7f) {
+                vendor.init_cmds=original_02_commands;
+                vendor.init_cmds_size=sizeof(original_02_commands)/sizeof(original_02_commands[0]);
+            } else if(identity[0]==0 && identity[1]==0x7f && identity[2]==0x7f && identity[3]==0x7f) {
+                vendor.init_cmds=original_7f_commands;
+                vendor.init_cmds_size=sizeof(original_7f_commands)/sizeof(original_7f_commands[0]);
+            } else return {"display_panel_unknown","LCD identity has no manufacturer-evidenced initialization"};
+            s=idf_status(esp_lcd_panel_io_del(io_),"LCD identity IO release");
+            if(!s.ok())return s;
+            io_=nullptr;config.pclk_hz=lcd_pclk_hz;
+            s=idf_status(esp_lcd_new_panel_io_spi(static_cast<esp_lcd_spi_bus_handle_t>(SPI2_HOST),&config,&io_),"LCD drawing IO");
+            if(!s.ok())return s;
+        }
+        esp_lcd_panel_dev_config_t dev{};
+        dev.reset_gpio_num = -1;
+        dev.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB;
+        dev.bits_per_pixel = 16;
+        dev.vendor_config = &vendor;
+        s = idf_status(esp_lcd_new_panel_st77916(io_, &dev, &panel_), "ST77916 panel");
+        if (!s.ok())
+            return s;
+        s=idf_status(esp_lcd_panel_reset(panel_),"ST77916 software reset");
         if(!s.ok())return s;
-        ESP_LOGI("sc_display","LCD identity: %02x %02x %02x %02x",identity[0],identity[1],identity[2],identity[3]);
-        if(identity[0]==0 && identity[1]==0x02 && identity[2]==0x7f && identity[3]==0x7f) {
-            vendor.init_cmds=original_02_commands;
-            vendor.init_cmds_size=sizeof(original_02_commands)/sizeof(original_02_commands[0]);
-        } else if(identity[0]==0 && identity[1]==0x7f && identity[2]==0x7f && identity[3]==0x7f) {
-            vendor.init_cmds=original_7f_commands;
-            vendor.init_cmds_size=sizeof(original_7f_commands)/sizeof(original_7f_commands[0]);
-        } else return {"display_panel_unknown","LCD identity has no manufacturer-evidenced initialization"};
-        s=idf_status(esp_lcd_panel_io_del(io_),"LCD identity IO release");
-        if(!s.ok())return s;
-        io_=nullptr;config.pclk_hz=lcd_pclk_hz;
-        s=idf_status(esp_lcd_new_panel_io_spi(static_cast<esp_lcd_spi_bus_handle_t>(SPI2_HOST),&config,&io_),"LCD drawing IO");
-        if(!s.ok())return s;
+        s = idf_status(esp_lcd_panel_init(panel_), "ST77916 initialize");
+        if (!s.ok())
+            return s;
+        s = idf_status(esp_lcd_panel_disp_on_off(panel_, true), "LCD display on");
+        if (!s.ok())
+            return s;
+
     }
-    esp_lcd_panel_dev_config_t dev{};
-    dev.reset_gpio_num = -1;
-    dev.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB;
-    dev.bits_per_pixel = 16;
-    dev.vendor_config = &vendor;
-    s = idf_status(esp_lcd_new_panel_st77916(io_, &dev, &panel_), "ST77916 panel");
-    if (!s.ok())
-        return s;
-    s=idf_status(esp_lcd_panel_reset(panel_),"ST77916 software reset");
-    if(!s.ok())return s;
-    s = idf_status(esp_lcd_panel_init(panel_), "ST77916 initialize");
-    if (!s.ok())
-        return s;
-    s = idf_status(esp_lcd_panel_disp_on_off(panel_, true), "LCD display on");
-    if (!s.ok())
-        return s;
     display_ = lv_display_create(p.width, p.height);
     if (!display_)
         return Status::failure("resource_limit", "LVGL display");
@@ -161,6 +166,15 @@ void Renderer::flush(lv_display_t *d, const lv_area_t *area, uint8_t *pixels) {
     // transfer whose early chunks could outlive a later queue failure.
     // LVGL owns host-endian RGB565; this adapter alone swaps to wire order.
     debug_flush(area->x1,area->y1,area->x2,area->y2,pixels,lv_display_flush_is_last(d),self->frame_.revision);
+    if (!self->panel_) { // Emulated board: the strip is "transferred" as soon as the debug tap has copied it.
+        xSemaphoreTake(self->flush_done_, 0);
+        self->flush_pending_.store(true);
+        self->flushes_done_.fetch_add(1);
+        xSemaphoreGive(self->flush_done_);
+        if (auto task = self->wake_task_.load())
+            xTaskNotifyGive(task);
+        return;
+    }
     lv_draw_sw_rgb565_swap(pixels, count);
     xSemaphoreTake(self->flush_done_, 0); // drop a token left by a completion that complete_flush() consumed
     self->flush_pending_.store(true);

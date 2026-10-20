@@ -13,6 +13,7 @@ import shutil
 import signal
 import shlex
 import threading
+import time
 import subprocess
 import sys
 import tarfile
@@ -104,13 +105,13 @@ def run(argv, env=None, cwd=None):
     subprocess.run(argv, env=env, cwd=cwd, check=True)
 
 
-def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=False):
+def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=False, emulated=False):
     """Select hardware only after the caller confirms the purchased model.
 
     Write a private build input; never mark the source checkout confirmed.
     """
     original = work / "firmware/sdkconfig.defaults"
-    if confirmed_profile is None and not debug_usb and not size_optimized:
+    if confirmed_profile is None and not debug_usb and not size_optimized and not emulated:
         return original
     if confirmed_profile not in (None,"waveshare-original-touch-185"):
         raise ValueError("No complete supported profile for confirmed board")
@@ -119,10 +120,88 @@ def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=Fals
         "CONFIG_SC_BOARD_UNCONFIGURED=n\n"
         "CONFIG_SC_BOARD_WS_ORIGINAL_TOUCH=y\n"
         "CONFIG_SC_PROFILE_CONFIRMED=y\n" if confirmed_profile else "") + ("\nCONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n\nCONFIG_ESP_CONSOLE_NONE=y\nCONFIG_ESP_CONSOLE_SECONDARY_NONE=y\nCONFIG_SC_DEBUG_USB=y\nCONFIG_SC_DEBUG_TRACE=y\n" if debug_usb else ""))
+    if emulated:
+        # Emulation only: virtual board, debug protocol on UART1, no USB stack. Never flash this image.
+        with configured.open("a") as defaults:
+            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\n")
     if size_optimized:
         with configured.open("a") as defaults:
             defaults.write("\nCONFIG_COMPILER_OPTIMIZATION_PERF=n\nCONFIG_COMPILER_OPTIMIZATION_SIZE=y\n")
     return configured
+
+
+def bmp_to_png(bmp, output):
+    """Top-down 24-bit BMP from the debug protocol to PNG, for viewers that do not open BMP."""
+    width, height = struct.unpack_from("<ii", bmp, 18)
+    height = abs(height)
+    stride = (width * 3 + 3) & ~3
+    rows = []
+    for y in range(height):
+        line = bmp[54 + y * stride:54 + y * stride + width * 3]
+        rows.append(b"\0" + b"".join(bytes((line[i + 2], line[i + 1], line[i])) for i in range(0, width * 3, 3)))
+    def chunk(name, data):
+        return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data) & 0xffffffff)
+    output.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b""))
+
+
+def emulate_display(python, sdk, build, env, out, source):
+    """Boot the full emulated-board app in QEMU and fetch screenshots over UART1 (emulation, not hardware)."""
+    import socket
+    sys.path.insert(0, str(source / "firmware/tools"))
+    import debug_client
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    event("emulate_display_boot", port=port, hardware=False)
+    process = subprocess.Popen([str(python), str(sdk / "tools/idf.py"), "-C", str(source / "firmware"), "-B", str(build), "qemu",
+        "--qemu-extra-args", f"-serial tcp:127.0.0.1:{port},server,nowait -d guest_errors,unimp,int -D {out / 'qemu-debug.log'}"],
+        env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
+    transcript = []
+    reader = threading.Thread(target=lambda: transcript.extend(iter(process.stdout.readline, "")), daemon=True)
+    reader.start()
+    shots = []
+    failure = None
+    try:
+        deadline = time.monotonic() + 240
+        while time.monotonic() < deadline and not shots:
+            time.sleep(5)
+            if process.poll() is not None:
+                failure = f"QEMU exited (code {process.returncode}) before a frame was captured"
+                break
+            try:
+                client = debug_client.Client(f"tcp:127.0.0.1:{port}", 8)
+            except OSError:
+                continue
+            try:
+                if not client.request("hello").startswith("1 "):
+                    continue
+                shots.append(debug_client.capture_bmp(client))
+            except (OSError, RuntimeError, ValueError):
+                continue
+            finally:
+                client.close()
+        if not shots and failure is None:
+            failure = "No frame arrived over the emulated debug UART within 240 s"
+    finally:
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+            process.wait(timeout=10)
+        except ProcessLookupError:
+            pass
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+        reader.join(timeout=5)
+        (out / "qemu-emulation.log").write_text("".join(transcript))
+    if failure:
+        print("".join(transcript[-80:]), flush=True)
+        debug_log = out / "qemu-debug.log"
+        if debug_log.exists():
+            print("qemu-debug.log tail:\n" + "\n".join(debug_log.read_text(errors="replace").splitlines()[-60:]), flush=True)
+        raise RuntimeError(failure)
+    (out / "emulated-screenshot.bmp").write_bytes(shots[0])
+    bmp_to_png(shots[0], out / "emulated-screenshot.png")
+    event("emulate_display_complete", screenshots=len(shots), hardware=False)
 
 
 def export_flash_bundle(build, out):
@@ -183,6 +262,7 @@ def main():
     parser.add_argument("--sdk-tests-only", action="store_true")
     parser.add_argument("--debug-usb", action="store_true")
     parser.add_argument("--size-optimized", action="store_true")
+    parser.add_argument("--emulate-display", action="store_true")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185",))
     args = parser.parse_args()
     identity = os.environ.get("NI_BUILD_REMOTE_JOB")
@@ -251,7 +331,7 @@ def main():
     if not args.sdk_tests_only:
         event("configure_and_build", target="esp32s3", sdk="5.5.2")
         build = job / "idf-build"
-        run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized)), "build"], env)
+        run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized, args.emulate_display)), "build"], env)
         for name in ("smoothie_control_panel.elf", "smoothie_control_panel.bin", "smoothie_control_panel.map", "project_description.json", "size.json"):
             artifact = build / name
             if artifact.exists():
@@ -281,6 +361,9 @@ def main():
         name, separator, value = line.partition("=")
         if separator and name == "PATH":
             env[name] = value.replace("$PATH", env["PATH"]).replace("${PATH}", env["PATH"])
+    if args.emulate_display:
+        emulate_display(python, sdk, build, env, out, work)
+        return
     event("build_sdk_tests", target="esp32s3")
     test_build = job / "idf-test-build"
     test_project = work / "firmware/tests/idf"

@@ -20,7 +20,7 @@ def write(path, value):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("host", "target", "qemu"))
+    parser.add_argument("mode", choices=("host", "target", "qemu", "emulate"))
     parser.add_argument("--task-dir", required=True, type=Path)
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--debug-usb", action="store_true")
@@ -73,7 +73,7 @@ def main():
                             receipt = json.loads(receipt_path.read_text())
                             code = receipt.get("exit_code")
                             if isinstance(code, int):
-                                value.update(percent=80, message="ESP32 " + ({"host":"host tests", "target":"target build", "qemu":"SDK QEMU tests"}[args.mode]) + " finished; dispatcher cleanup pending",
+                                value.update(percent=80, message="ESP32 " + ({"host":"host tests", "target":"target build", "qemu":"SDK QEMU tests", "emulate":"emulated display run"}[args.mode]) + " finished; dispatcher cleanup pending",
                                     details="What: Smoothie Control ESP32 validation\nWhy: Qualify authored firmware\nNow: Verified compiler/test receipt exit " + str(code) + "\nNext: Dispatcher must finish owned cleanup\nWatch: Do not interrupt unrelated cleanup-lock owner")
                                 if code:
                                     value.update(status="error", error="Compiler/test receipt exit " + str(code) + "; dispatcher cleanup still pending")
@@ -88,7 +88,7 @@ def main():
     if state_file.exists():
         parser.error("Refuse to overwrite another attempt; use a fresh marked directory")
     write(task / "owner.json", {"pid": os.getpid(), "boot": Path("/proc/sys/kernel/random/boot_id").read_text().strip()})
-    subject = {"host":"host regression tests", "target":"ESP-IDF target compilation", "qemu":"SDK execution in QEMU"}[args.mode]
+    subject = {"host":"host regression tests", "target":"ESP-IDF target compilation", "qemu":"SDK execution in QEMU", "emulate":"full app in QEMU with emulated display"}[args.mode]
     value = {"job_id": "smoothie-control-esp32-" + task.name, "status": "running", "percent": 10,
              "message": "ESP32 " + subject + " - remote job submitted (step 1 of 2)",
              "details": "What: Smoothie Control ESP32 firmware validation\nWhy: Qualify authored firmware source\nNow: Submission is stage 1 of 2; no pass inferred\nNext: Retrieve verified remote result\nWatch: No flashing or machine connection"}
@@ -101,6 +101,8 @@ def main():
     includes.append("themes")
     if args.mode == "host" and args.suite == "debug":
         includes.extend(["firmware/components/sc_platform/system/debug.cpp", "firmware/tools/debug_client.py"])
+    if args.mode == "emulate":
+        includes.append("firmware/tools/debug_client.py")
     if args.mode=="host":
         includes.extend(["native/core", "contracts/fixtures"])
     includes.append("firmware/components/sc_platform/storage/builtin_demo.cpp")
@@ -114,7 +116,7 @@ def main():
     command = ["ni-build", "arm", "--root", str(source), "--out", str(output)]
     for include in includes:
         command += ["--include", include]
-    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --debug-usb" if args.debug_usb else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "")]
+    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --debug-usb" if args.debug_usb else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "")]
     with (task / "dispatcher.jsonl").open("wb") as log:
         result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
     write(task / "result.json", {"exit_code": result.returncode, "mode": args.mode})

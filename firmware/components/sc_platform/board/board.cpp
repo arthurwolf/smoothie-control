@@ -37,6 +37,10 @@ Status Board::initialize(bool confirmed) {
         return s;
     if (flash < profile_.flash_bytes || esp_psram_get_size() < profile_.psram_bytes)
         return Status::failure("resource_mismatch", "Flash or PSRAM below selected profile capacity");
+    if (profile_.emulated) {
+        ready_ = true; // No bus exists to bring up; display, storage and inputs are virtual.
+        return {};
+    }
     s = create_i2c(0, profile_.system_sda, profile_.system_scl, &system_bus_);
     if (!s.ok())
         return s;
@@ -141,6 +145,8 @@ Status Board::set_pin(Pin pin, bool asserted) {
     return s;
 }
 Status Board::backlight(bool enabled) {
+    if (profile_.emulated)
+        return {};
     auto status = configure_output({profile_.backlight}, enabled);
     if (status.ok())
         backlight_owned_ = true;

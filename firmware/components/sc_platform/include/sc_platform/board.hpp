@@ -33,6 +33,7 @@ struct BoardProfile {
     // key hints for it. Touch is separate: `none` means pointer only. Attached external controls may refine it.
     ControlScheme controls = ControlScheme::none;
     bool complete = false;
+    bool emulated = false; // QEMU virtual board: no peripheral exists; the renderer draws into a framebuffer.
 };
 BoardProfile selected_profile();
 Status validate_profile(const BoardProfile& profile, bool operator_confirmed);
