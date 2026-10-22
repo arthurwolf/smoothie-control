@@ -1,0 +1,139 @@
+{
+  "schema": "fluiddial-task-source-review/v1",
+  "interface_id": "cnc-fluidnc-or-grbl-pendant",
+  "retained_version": "cc57bafa06,2026-08-31",
+  "scope": "Direct source extraction after failed delegator; no model changes or conclusions of absent capability.",
+  "bindings": [
+    {
+      "file": "AboutScene.cpp",
+      "sha256": "995e41cd2c39a29922b75808db916af8fa8e06c2ab485c51947fa27ece4bfd33"
+    },
+    {
+      "file": "BrightnessScene.cpp",
+      "sha256": "2e2a73c83a04bc48a9444f381dc54982cdf62f43fd95eb99f2045a23c6528e45"
+    },
+    {
+      "file": "DisplaySettingsScene.cpp",
+      "sha256": "c412036fd2f0b6a43c2bfedc23d34490279232b29ca98d123ec66e7fa2e3b70a"
+    },
+    {
+      "file": "ESP-NOW.md",
+      "sha256": "50ace431dae22afa8eccb38b56f0eb5ab300592a01e12e83b13608abaf3e0ff2"
+    },
+    {
+      "file": "FileSelectScene.cpp",
+      "sha256": "28ada8c897dc8de1f9acc9627233f371ae5a1819acff7c4fa8bb6412f553bcd5"
+    },
+    {
+      "file": "HomingScene.cpp",
+      "sha256": "7064c7b6f1be30035053be94bb9b6058329d1d25198fec998d34aaf6600b509d"
+    },
+    {
+      "file": "MacroMenu.cpp",
+      "sha256": "6055d83c496ee7e923f7ab69d80554d1429fa0add7a911da86be85b897f604cd"
+    },
+    {
+      "file": "MenuScene.cpp",
+      "sha256": "0b5f57560d67b2dfc1c4bdfdb8e0a7397063cd51b68f2f6fc82579ca3343f59c"
+    },
+    {
+      "file": "README.md",
+      "sha256": "1663620228f768814f466c55fc4529af74d501ae1905998eca438653c7a70634"
+    },
+    {
+      "file": "StatusScene.cpp",
+      "sha256": "979313939b8dc0772f06447ce5798e0bbfbf75aaf8a93d6796f23e487f26e122"
+    },
+    {
+      "file": "ToolChangeScene.cpp",
+      "sha256": "269fa9424afa5534f04fc52a516feb1020e123d2a5ae46dc19a230fcf2638575"
+    },
+    {
+      "file": "commit.json",
+      "sha256": "1605b871974634e64540205353d5dd5dd9f92b1e33dea820af05acf4c500c9a2"
+    }
+  ],
+  "facts": [
+    {
+      "file": "README.md",
+      "lines": [
+        15,
+        22
+      ],
+      "finding": "DRO, homing, jogging/axis zeroing, Z probing, SD browse/run and macro execution documented. Captive portal uses phone/browser."
+    },
+    {
+      "file": "MenuScene.cpp",
+      "lines": [
+        61,
+        79
+      ],
+      "finding": "Buttons select Status,Homing,Jog,Probe,Tools,Files,Macros and conditional WiFi Settings/About scenes."
+    },
+    {
+      "file": "MenuScene.cpp",
+      "lines": [
+        85,
+        111
+      ],
+      "finding": "Disconnected state disables functional icons; settings remains enabled."
+    },
+    {
+      "file": "FileSelectScene.cpp",
+      "lines": [
+        60,
+        80
+      ],
+      "finding": "Idle-only selection browses directories or pushes separate filePreviewScene with path; preview source not retained."
+    },
+    {
+      "file": "MacroMenu.cpp",
+      "lines": [
+        12,
+        40
+      ],
+      "finding": "Run emits split cmd: lines or $Localfs/Run; other invocation pushes filePreviewScene."
+    },
+    {
+      "file": "ToolChangeScene.cpp",
+      "lines": [
+        26,
+        70
+      ],
+      "finding": "State-specific Tn,M6,M61Qn commands and Reset/CycleStart/FeedHold invocations."
+    }
+  ],
+  "open_questions": [
+    "Program editor/conversational/simulation on pendant not established by retained files; absence is not proof of unsupported capability.",
+    "Tools current job-review link may omit source-supported task participation; independent decision pending.",
+    "Files upload/archive/delete links require separate source evidence; file selection alone does not establish them.",
+    "Source command invocation is not successful machine action or complete safety procedure."
+  ],
+  "model_changed": true,
+  "hardware_tested": false,
+  "lookup_failure": {
+    "exit_code": 1,
+    "gateway_http_status": 400,
+    "answer_complete": false,
+    "direct_fallback": true
+  },
+  "decisions": {
+    "files": "Conditional existing-file selection only. Withdraw transfer/archive/deletion; absent preview and alternative build remain unreviewed.",
+    "tools": "Documented conditional tool commands, numerical task participation held unknown. Job-review unsupported; bounded tool-change attention and alternative routes remain open.",
+    "programming": "Conversational/program editing/simulation remain unmatched. No off-panel owner fraction or absence claim inferred.",
+    "source_graph": "Preserved verbatim; source facts recorded in this companion review, not new graph nodes/edges.",
+    "conditions": "Build/state predicates are analytical assumptions, not executed compiler logic."
+  },
+  "independent_review": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "max",
+    "coverage": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "advice_integrated": "Tools hold variant; Files narrowing; source annotations adapted to companion artifact.",
+    "response_sha256": "dcc921940026fa74a41ee3113e1b3c57982b83a6bf979eea5831ce89ee42ff94"
+  }
+}

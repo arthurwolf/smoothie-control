@@ -1,0 +1,73 @@
+{
+  "schema": "fluiddial-preview-route-review/v1",
+  "commit": "cc57bafa06c4dffa4c85e05308647a33166071ba",
+  "source_manifest": "fluiddial-preview-prerequisite-source-manifest.json",
+  "routes": [
+    {
+      "source": "Main",
+      "target": "Files",
+      "condition": "Enabled Files invocation; !USE_WMB_FSS",
+      "locator": "Menu.h:37\u201346; MenuScene.cpp:50,67\u201371,85\u2013105",
+      "semantics": "push"
+    },
+    {
+      "source": "Files",
+      "target": "Preview",
+      "condition": "Idle, nonempty list, selected item is not directory",
+      "locator": "FileSelectScene.cpp:61\u201380; Scene.cpp:29\u201344",
+      "semantics": "push; synchronous filename copy"
+    },
+    {
+      "source": "Preview",
+      "target": "Files",
+      "condition": "Files immediate parent; dial or recognized left flick; red only Idle",
+      "locator": "FilePreviewScene.cpp:63\u201371; Scene.h:46; Scene.cpp:45\u201350",
+      "semantics": "pop; stack dependent"
+    },
+    {
+      "source": "Preview",
+      "target": "Status",
+      "condition": "Preview current when new Cycle state callback arrives",
+      "locator": "FilePreviewScene.cpp:83\u201387; Scene.cpp:292\u2013294",
+      "semantics": "push; not guaranteed Run result"
+    },
+    {
+      "source": "Status",
+      "target": "Preview",
+      "condition": "Preview parent; Cycle\u2192Idle callback, or applicable dial/left flick",
+      "locator": "StatusScene.cpp:38\u201355; Scene.cpp:45\u201358",
+      "semantics": "conditional pop"
+    },
+    {
+      "source": "Files",
+      "target": "Main",
+      "condition": "Main immediate parent; dial or recognized left flick",
+      "locator": "FileSelectScene.cpp:59; Scene.h:46; Scene.cpp:45\u201350",
+      "semantics": "pop; root red remains Refresh"
+    },
+    {
+      "source": "Files",
+      "target": "Jog",
+      "condition": "Right flick dispatched to Files",
+      "locator": "FileSelectScene.cpp:178; Scene.cpp:29\u201340",
+      "semantics": "activation replaces current scene without pushing"
+    }
+  ],
+  "lifecycle": [
+    "Scene activation synchronously calls onEntry; Preview copies the temporary filename before caller string lifetime ends.",
+    "Pop restores stack history, not a universally fixed destination. Top-level activation clears stack; disconnect resets to Main.",
+    "State and file-line callbacks target the current scene; delayed response association remains a source-level timing concern, not observed failure.",
+    "Preview singleton retains offset and content across some reentries; return does not guarantee fresh contents."
+  ],
+  "visual_prerequisites": [
+    "Drawing.h and defining implementations/fonts for title/text/legends/status/refresh",
+    "system_background implementation and selected board display geometry",
+    "Representative file response or capture for any claimed actual file text; otherwise visibly labelled synthetic illustration",
+    "Separate reviewed loading, loaded, empty/error and non-Idle variants"
+  ],
+  "graph_node_added": false,
+  "numerical_links_added": false,
+  "runtime_verified": false,
+  "source_hashes_verified": 8,
+  "preservation": "Existing graph, screenshots, mappings and all eight protected model files unchanged."
+}

@@ -1,0 +1,53 @@
+{
+  "artifact": "taxonomy-consumer-impact-v1",
+  "scope": "Read-only impact inventory for the three proposed, unadopted definitions manual_operation, startup_presentation, and controller_restart. No classifications, mappings, generators, tests, or numerical models were changed.",
+  "proposal_sha256": "1b059068c1d8ca65c323ac1214d2fc2a48766fd7cfdc20a02a0333ff9d51a98d",
+  "authoritative_inputs": [
+    {"path": "docs/panel-task-research/source-catalog.json", "role": "Canonical category/type definitions and original screen records. Categories start at line 2; screens at line 300. The proposal types belong in existing categories process, overview, configuration; current source records do not use them."},
+    {"path": "docs/panel-task-research/mapping.json", "role": "Canonical analytical mapping registry. screen_types starts at line 3080; corrections overlay exact screen assignments; timeline_tasks map usage actions to canonical task IDs."},
+    {"path": "docs/panel-task-research/taxonomy-review.json", "role": "Historical per-record judgements; current type references are provenance and must remain intact."},
+    {"path": "docs/panel-task-research/purpose-review-resolutions.json", "role": "Explicit accepted purpose decisions bound to current/baseline screen identity and a digest of the effective type definition."},
+    {"path": "docs/panel-task-research/tasks.json, usage-model.json, supplemental-model.json", "role": "Task definitions, scenario timeline demand, and supplemental task models; do not change merely to register type definitions."}
+  ],
+  "derived_consumers": [
+    {"path": "docs/panel-task-research/build.py:88-129", "role": "Loads source-catalog and mapping, requires exact equality between all taxonomy IDs and mapping.screen_types, applies corrections, validates assignment/category pairs. New definitions require a corresponding mapping row even if it has no demand."},
+    {"path": "docs/panel-task-research/build.py:130-193", "role": "Regenerates catalog.json, scores.json, allocation-audit.json, summary.json, data.js, and the numeric-coverage sentence in panel-task-research.html. Allocated types are derived only from screen assignments; task matching is driven by usage_tags or canonical_task_ids, not taxonomy definitions alone."},
+    {"path": "docs/panel-task-research/classification_coverage.py:11-69; docs/panel-task-research/purpose_reviews.py:175-212", "role": "Regenerate and validate classification-review-coverage.json. Purpose resolutions require an exact current assigned type/category and matching type-definition digest; definition additions do not rewrite historical decisions."},
+    {"path": "docs/panel-task-research/data.js; docs/panel-task-research/catalog.json; docs/panel-task-research/scores.json; docs/panel-task-research/allocation-audit.json; docs/panel-task-research/summary.json", "role": "Generated projections; regenerate through build.py rather than hand-editing."},
+    {"path": "docs/panel-task-research/viewer.js:19-24,118-120,123-148", "role": "Builds the type registry from catalog categories and displays total category/type counts. Catalogue rendering filters out categories with no assigned records and types with no matching screen records."},
+    {"path": "docs/panel-task-research/verify.py:28-45,53-88", "role": "Checks generated data mirrors, assignment consistency, score invariants, allocation conservation, and complete per-screen score rows."}
+  ],
+  "adjacent_consumers": [
+    {"path": "docs/panel-task-research/route_inventory.py:15,88; allocation_pilot.py:21; allocation_coverage.py:25-52", "role": "Consume screen identities and/or type labels for route coverage; they do not derive task demand from the taxonomy definitions. Re-run because catalog changes alter the consumed projection, but zero-assignment types should not change their route/model values."},
+    {"path": "docs/panel-task-research/test_functional_type_gaps.py:15-22", "role": "Existing regression precedent for unassigned types: type definition must have an explicit mapping row with empty usage_tags and canonical_task_ids plus an unmapped_reason."},
+    {"path": "docs/panel-task-research/test_purpose_reviews.py:175-212; test_*_purposes.py; test_classification_caveats.test.js", "role": "Pin current assignments, historical review traces, and exact purpose-resolution behavior; additions should leave existing assigned pairs and review payloads unchanged. Several tests assert named screen/type pairs."},
+    {"path": "docs/panel-task-research/hypothetical-results.json and hypothetical model tests", "role": "Separate scenario-configuration numerical models. No taxonomy-definition dependency found in their producer inputs; protect their numerical sections and input hashes during integration."}
+  ],
+  "zero_assignment_visibility": {
+    "registry": "Visible in generated data.js and in the introductory category/type totals because the full category definitions are embedded.",
+    "screen_catalog": "Hidden as a category/type gallery until at least one operational record is assigned; viewer.js skips empty category and type groups at lines 132 and 135. This is a presentation mismatch if the goal is to advertise reusable but currently unused taxonomy options.",
+    "scores": "No score rows are emitted for type definitions; rows exist per recorded screen. A definition with no assigned screen cannot receive a score.",
+    "unmapped_registration": "A mapping row with empty usage_tags and canonical_task_ids and a reason registers the type without inheriting demand. Mapping registry equality requires this row (build.py:113-116)."
+  },
+  "numerical_boundary": {
+    "unchanged_if": "Only add definitions and empty/unmapped mapping rows; preserve all screen category/type assignments, corrections, task/timeline mappings, frequency/time assumptions, and numerical input files.",
+    "changes_if": "Assign any screen to a new type or add task mappings: mapped types participate in eligible-type matching and equal-share allocation (build.py:141-183), which can change per-type scores, normalizers, ranks and per-screen proxies. An assigned but unmapped type remains explicitly unscored, not zero (build.py:188-192; verify.py:65-71).",
+    "review_digest": "Adding new definitions does not invalidate resolutions pointing at unchanged types. Editing an existing definition can invalidate accepted resolutions due to the definition SHA256 binding (purpose_reviews.py:209-212)."
+  },
+  "regeneration_and_gates": [
+    "python3 docs/panel-task-research/build.py --verify-only (read-only source/mapping/asset contract; expected to reject any unregistered type ID).",
+    "python3 docs/panel-task-research/build.py (writes generated projections; only run after authorized taxonomy integration).",
+    "python3 docs/panel-task-research/classification_coverage.py --verify-only (checks semantic coverage is current; run generator first if intentionally regenerated).",
+    "python3 docs/panel-task-research/route_inventory.py; python3 docs/panel-task-research/allocation_pilot.py; python3 docs/panel-task-research/allocation_coverage.py; python3 docs/panel-task-research/canonical_allocation.py; python3 docs/panel-task-research/canonical_coverage.py; python3 docs/panel-task-research/completion_audit.py; python3 docs/panel-task-research/encounter_bounds.py (methodology.md:49-60; rebuild and audit downstream research projections).",
+    "python3 docs/panel-task-research/verify.py (structural, generated-copy, score and allocation invariants; explicitly not visual/browser acceptance).",
+    "python3 -m unittest discover -s docs/panel-task-research -p 'test_*.py'; bun test docs/panel-task-research (regression suites; Bun command is documented by the prior qualification attempt, not run in this investigation).",
+    "Compare all screen assignments and numerical model output sections byte/semantic-wise before and after; protect existing corrections, purpose review history/resolution digests, and hypothetical model values."
+  ],
+  "risks_and_limits": [
+    "Adding definitions without a screen-level empty-state view makes them discoverable only via aggregate counts/data, not in the UI gallery.",
+    "The existing mapping registry is a hard completeness contract: taxonomy-only edits fail build verification.",
+    "If a proposed type gets assigned and mapped, type-level proxy allocation is shared across matched distinct types, so existing numerical scores may change despite no task-model edits.",
+    "Some tests hard-code existing purpose assignments. Their assertions are preservation guards, not a complete inventory of every semantic use; full suite remains the acceptance gate.",
+    "No build, test, visual rendering, runtime, or classification decision was performed for this read-only inventory."
+  ]
+}

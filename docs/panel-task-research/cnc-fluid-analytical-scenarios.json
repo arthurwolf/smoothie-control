@@ -1,0 +1,977 @@
+{
+  "schema": "cnc-fluid-hypothetical-use-proposal.v1",
+  "status": "accepted for separately labelled analytical task-scenario display only; no canonical usage model or screen-score allocation",
+  "scope": "Finite analyst estimates for six existing documented CNC-fluid task definitions, scoped to one qualifying machine and one identified task instance/subsystem.",
+  "evidence_boundary": "Manufacturer sources establish tasks, conditions and some machine-specific cues, but not transferable occurrence rates or task active times. Numbers below are illustrative model values allowed by the original research request; they are neither observations, prescriptions, nor statistical confidence bounds.",
+  "frequency_unit": "expected task occurrences per 30 calendar days, can be fractional",
+  "time_unit": "Analyst-estimated active human minutes; panel fraction yields an attention proxy, with other/unclassified attention as the remainder; unattended process time excluded.",
+  "scenario_levels": {
+    "low": "Low-use/low-event analyst scenario; not a statistical lower bound.",
+    "reference": "Central planning scenario; not a measured mean or manufacturer rate.",
+    "high": "High-use/high-event sensitivity scenario; not a statistical upper bound."
+  },
+  "profiles": {
+    "occasional": {
+      "label": "Occasional owner/operator",
+      "sessions_per_30_days": [
+        1,
+        8
+      ],
+      "existing_duration_multiplier": [
+        1,
+        1.8
+      ],
+      "prevalence": null
+    },
+    "prototype": {
+      "label": "Frequent prototype / varied-job operator",
+      "sessions_per_30_days": [
+        8,
+        22
+      ],
+      "existing_duration_multiplier": [
+        0.8,
+        1.3
+      ],
+      "prevalence": null
+    },
+    "repeat-production": {
+      "label": "Repeat-job production operator",
+      "sessions_per_30_days": [
+        18,
+        26
+      ],
+      "existing_duration_multiplier": [
+        0.6,
+        1
+      ],
+      "prevalence": null
+    }
+  },
+  "time_method": "Base active-human-minute ranges are multiplied by the existing usage-model profile duration_multiplier interval; ranges are rounded to 0.1 minute. Unattended machine/process time, waiting, external supplier time, and panel-only attention are excluded. These physical/mixed tasks have no validated screen binding or panel fraction. No panel-only quantity is estimated: panel attention may be part of active time, but its share is unknown, not zero.",
+  "denominator_method": "A virtual coolant-service opportunity or lubrication-service opportunity is a denominator only, not an added task/visit/time owner. Child event rates are conditional shares of these opportunities. Fractional frequencies are expected episodes across 30 calendar days for one qualifying system.",
+  "task_entries": [
+    {
+      "id": "inspect-cutting-coolant-level",
+      "title": "Check cutting-coolant supply level",
+      "task_definition_basis": "documented",
+      "canonical_task_pointer": "docs/panel-task-research/tasks.json#/tasks[id=inspect-cutting-coolant-level]",
+      "phase": [
+        "maintenance"
+      ],
+      "current_frequency_basis": "Haas prescribes coolant maintenance at regular intervals but gives no transferable numeric check rate here; the pilot's once-per-batch entry is a study parameter, not a population rate.",
+      "evidence_scope": "Haas NGC mill operator manual Rev T documents the level gauge in OPERATION:MEM and DIAGNOSTICS/GAUGES, with a keep-above-red instruction. This supports a level check on applicable machines, not concentration inspection, a panel image match, observed visits, or universal mill capability. The study's generic 'check coolant' row is not proven to be this level check.",
+      "primary_evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.24 / printed p.2, §1.1.1; PDF p.88 / printed p.66, §2.5 Coolant Display",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Manufacturer maintenance and level-gauge text; no identified catalogue screen image or usage measurement."
+        }
+      ],
+      "proposed_applicability": "One applicable machine with a liquid main cutting-coolant supply and a documented gauge or approved level check. Direct support is Haas NGC mill Rev T. Do not transfer to dry cutting, air blast, mist, or non-equivalent systems without a separate applicability decision.",
+      "frequency_formula": "One level-check task at each assumed coolant-service opportunity N.",
+      "frequency_by_profile": {
+        "occasional": {
+          "low_reference_high_per_30_calendar_days": [
+            0.25,
+            0.75,
+            1.5
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        },
+        "prototype": {
+          "low_reference_high_per_30_calendar_days": [
+            1.0,
+            4.0,
+            10.0
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        },
+        "repeat-production": {
+          "low_reference_high_per_30_calendar_days": [
+            4.0,
+            12.0,
+            22.0
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        }
+      },
+      "base_active_minutes_per_episode_low_reference_high": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "active_minutes_by_profile": {
+        "occasional": {
+          "low_reference_high_ranges": [
+            [
+              1,
+              5.4
+            ],
+            [
+              2,
+              9.0
+            ],
+            [
+              3,
+              14.4
+            ]
+          ],
+          "duration_multiplier_used": [
+            1,
+            1.8
+          ]
+        },
+        "prototype": {
+          "low_reference_high_ranges": [
+            [
+              0.8,
+              3.9
+            ],
+            [
+              1.6,
+              6.5
+            ],
+            [
+              2.4,
+              10.4
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.8,
+            1.3
+          ]
+        },
+        "repeat-production": {
+          "low_reference_high_ranges": [
+            [
+              0.6,
+              3
+            ],
+            [
+              1.2,
+              5
+            ],
+            [
+              1.8,
+              8
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.6,
+            1
+          ]
+        }
+      },
+      "screen_mapping": "Unknown/unassigned. No interface_id/screen_id evidence is provided for these task definitions; do not convert task active minutes into panel attention or screen scores."
+    },
+    {
+      "id": "replenish-cutting-coolant",
+      "title": "Replenish the main cutting-coolant supply",
+      "task_definition_basis": "documented",
+      "canonical_task_pointer": "docs/panel-task-research/tasks.json#/tasks[id=replenish-cutting-coolant]",
+      "phase": [
+        "maintenance"
+      ],
+      "current_frequency_basis": "Haas says adding coolant is required at regular intervals without a numeric interval. The study's 300-second row and once-per-batch projection are descriptive for one process only.",
+      "evidence_scope": "Haas NGC mill manual Rev N and Rev T identify adding coolant as operator maintenance. Rev T provides a main coolant level gauge and a low-coolant warning, but no universally transferable refill procedure or duration. The main tank and the optional coolant-refill system's concentrate reservoir are different supplies.",
+      "primary_evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.24 / printed p.2, §1.1.1; PDF p.88 / printed p.66, §2.5; PDF p.114 / printed p.92, §3.1 Low Coolant warning",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Operator coolant addition and main-level indication, not a concentrate-reservoir refill or observed cadence."
+        }
+      ],
+      "proposed_applicability": "One applicable machine with a liquid main cutting-coolant supply and approved fill procedure. Direct support is Haas NGC mill Rev N/T; no universal refill procedure or duration is established.",
+      "frequency_formula": "N × assumed probability that the level check finds a need for main-tank replenishment (low/reference/high: 5%/15%/25%). The child refill count is a subset of level-check opportunities.",
+      "frequency_by_profile": {
+        "occasional": {
+          "low_reference_high_per_30_calendar_days": [
+            0.0125,
+            0.1125,
+            0.375
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        },
+        "prototype": {
+          "low_reference_high_per_30_calendar_days": [
+            0.05,
+            0.6,
+            2.5
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        },
+        "repeat-production": {
+          "low_reference_high_per_30_calendar_days": [
+            0.2,
+            1.8,
+            5.5
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        }
+      },
+      "base_active_minutes_per_episode_low_reference_high": [
+        [
+          5,
+          15
+        ],
+        [
+          10,
+          25
+        ],
+        [
+          15,
+          40
+        ]
+      ],
+      "active_minutes_by_profile": {
+        "occasional": {
+          "low_reference_high_ranges": [
+            [
+              5,
+              27.0
+            ],
+            [
+              10,
+              45.0
+            ],
+            [
+              15,
+              72.0
+            ]
+          ],
+          "duration_multiplier_used": [
+            1,
+            1.8
+          ]
+        },
+        "prototype": {
+          "low_reference_high_ranges": [
+            [
+              4.0,
+              19.5
+            ],
+            [
+              8.0,
+              32.5
+            ],
+            [
+              12.0,
+              52.0
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.8,
+            1.3
+          ]
+        },
+        "repeat-production": {
+          "low_reference_high_ranges": [
+            [
+              3.0,
+              15
+            ],
+            [
+              6.0,
+              25
+            ],
+            [
+              9.0,
+              40
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.6,
+            1
+          ]
+        }
+      },
+      "screen_mapping": "Unknown/unassigned. No interface_id/screen_id evidence is provided for these task definitions; do not convert task active minutes into panel attention or screen scores."
+    },
+    {
+      "id": "maintain-cutting-coolant-concentration",
+      "title": "Maintain cutting-coolant concentration",
+      "task_definition_basis": "documented",
+      "canonical_task_pointer": "docs/panel-task-research/tasks.json#/tasks[id=maintain-cutting-coolant-concentration]",
+      "phase": [
+        "maintenance"
+      ],
+      "current_frequency_basis": "Haas prescribes concentration maintenance at regular intervals but states no numeric interval in these passages; no mapped observed operator demand or duration is available.",
+      "evidence_scope": "Haas NGC mill Rev N and Rev T explicitly require maintaining coolant concentration; Rev T's informational symbol explains lean and rich mixtures. The supplied pages provide no concentration ratio, measuring instrument, exact correction procedure, or concentration-specific controller screen. Do not treat level gauge or concentrate-reservoir warning as a concentration measurement.",
+      "primary_evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.24 / printed p.2, §1.1.1; PDF p.43 / printed p.21, Table 1.7",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Manufacturer concentration duty and lean/rich caution; no ratio, method, cadence or screen mapping."
+        }
+      ],
+      "proposed_applicability": "One applicable machine using a coolant mixture, with the manufacturer/coolant supplier specification and approved measurement/correction method available. Direct support is Haas NGC; no ratio or method is supplied by cited pages. Dry cutting, air blast, mist, and neat-oil systems are outside this estimate.",
+      "frequency_formula": "N × assumed concentration-check share of service opportunities (25% in all three levels). Preparation/correction is part of this task episode; do not create an extra mixture-preparation episode.",
+      "frequency_by_profile": {
+        "occasional": {
+          "low_reference_high_per_30_calendar_days": [
+            0.0625,
+            0.1875,
+            0.375
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        },
+        "prototype": {
+          "low_reference_high_per_30_calendar_days": [
+            0.25,
+            1.0,
+            2.5
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        },
+        "repeat-production": {
+          "low_reference_high_per_30_calendar_days": [
+            1.0,
+            3.0,
+            5.5
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        }
+      },
+      "base_active_minutes_per_episode_low_reference_high": [
+        [
+          5,
+          15
+        ],
+        [
+          10,
+          30
+        ],
+        [
+          20,
+          45
+        ]
+      ],
+      "active_minutes_by_profile": {
+        "occasional": {
+          "low_reference_high_ranges": [
+            [
+              5,
+              27.0
+            ],
+            [
+              10,
+              54.0
+            ],
+            [
+              20,
+              81.0
+            ]
+          ],
+          "duration_multiplier_used": [
+            1,
+            1.8
+          ]
+        },
+        "prototype": {
+          "low_reference_high_ranges": [
+            [
+              4.0,
+              19.5
+            ],
+            [
+              8.0,
+              39.0
+            ],
+            [
+              16.0,
+              58.5
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.8,
+            1.3
+          ]
+        },
+        "repeat-production": {
+          "low_reference_high_ranges": [
+            [
+              3.0,
+              15
+            ],
+            [
+              6.0,
+              30
+            ],
+            [
+              12.0,
+              45
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.6,
+            1
+          ]
+        }
+      },
+      "screen_mapping": "Unknown/unassigned. No interface_id/screen_id evidence is provided for these task definitions; do not convert task active minutes into panel attention or screen scores."
+    },
+    {
+      "id": "replenish-coolant-refill-concentrate",
+      "title": "Fill the coolant-refill system concentrate reservoir",
+      "task_definition_basis": "documented",
+      "canonical_task_pointer": "docs/panel-task-research/tasks.json#/tasks[id=replenish-coolant-refill-concentrate]",
+      "phase": [
+        "maintenance"
+      ],
+      "current_frequency_basis": "Conditional low-concentrate cue only; no interval, prevalence or observed task duration is supplied.",
+      "evidence_scope": "The Haas NGC Rev T Low Coolant Concentrate icon instructs filling the concentrate reservoir for the coolant-refill system. This is option-specific and is not the main coolant tank, a concentration measurement, or evidence that every mill has this system.",
+      "primary_evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.113 / printed p.91, §3.1 Low Coolant Concentrate icon",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Conditional refill-system concentrate-reservoir action; no main-tank or actual mixture state proof."
+        }
+      ],
+      "proposed_applicability": "Only when the optional coolant-refill system and its separate concentrate reservoir are installed and a low-concentrate condition is serviced. Without that option this task is not applicable, not a zero-frequency observation. Not a manual mixture-preparation task.",
+      "frequency_formula": "N × assumed low-concentrate-cue/service share (0.5%/2%/5%), only with the optional refill system. If it coincides with concentration work, this is incremental reservoir-fill effort within the same service opportunity.",
+      "frequency_by_profile": {
+        "occasional": {
+          "low_reference_high_per_30_calendar_days": [
+            0.00125,
+            0.015,
+            0.075
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        },
+        "prototype": {
+          "low_reference_high_per_30_calendar_days": [
+            0.005,
+            0.08,
+            0.5
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        },
+        "repeat-production": {
+          "low_reference_high_per_30_calendar_days": [
+            0.02,
+            0.24,
+            1.1
+          ],
+          "opportunity_denominator": "coolant-service opportunity N",
+          "prevalence_weight": null
+        }
+      },
+      "base_active_minutes_per_episode_low_reference_high": [
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          10
+        ],
+        [
+          5,
+          15
+        ]
+      ],
+      "active_minutes_by_profile": {
+        "occasional": {
+          "low_reference_high_ranges": [
+            [
+              2,
+              9.0
+            ],
+            [
+              3,
+              18.0
+            ],
+            [
+              5,
+              27.0
+            ]
+          ],
+          "duration_multiplier_used": [
+            1,
+            1.8
+          ]
+        },
+        "prototype": {
+          "low_reference_high_ranges": [
+            [
+              1.6,
+              6.5
+            ],
+            [
+              2.4,
+              13.0
+            ],
+            [
+              4.0,
+              19.5
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.8,
+            1.3
+          ]
+        },
+        "repeat-production": {
+          "low_reference_high_ranges": [
+            [
+              1.2,
+              5
+            ],
+            [
+              1.8,
+              10
+            ],
+            [
+              3.0,
+              15
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.6,
+            1
+          ]
+        }
+      },
+      "screen_mapping": "Unknown/unassigned. No interface_id/screen_id evidence is provided for these task definitions; do not convert task active minutes into panel attention or screen scores."
+    },
+    {
+      "id": "inspect-specified-lubricant-reservoir",
+      "title": "Check an identified lubrication reservoir",
+      "task_definition_basis": "documented",
+      "canonical_task_pointer": "docs/panel-task-research/tasks.json#/tasks[id=inspect-specified-lubricant-reservoir]",
+      "phase": [
+        "maintenance"
+      ],
+      "current_frequency_basis": "Conditional Rotary Lube cue, not a transferable inspection interval; the pilot's unspecified oil-condition row has no subsystem identity and supplies no rate for this task.",
+      "evidence_scope": "The currently supported instance is the Haas NGC rotary-table lubrication-oil reservoir, whose Rotary Lube cue says check and fill. Spindle sight glasses and other low-oil icons are evidence leads, not automatically additional check instances or proof of lubricant chemical condition. A future implementation must key every occurrence to a verified subsystem, never count one generic check as covering all oil systems.",
+      "primary_evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.112 / printed p.90, §3.1 Rotary Lube icon",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Explicit check of one rotary-table lubrication-oil reservoir; no generic oil-condition or replacement claim."
+        }
+      ],
+      "proposed_applicability": "One named, installed reservoir with a verified subsystem-specific cue or schedule. Directly supported instance is the Haas rotary-table lubrication-oil reservoir. Do not generalize to every spindle, axis, gearbox, hydraulic, PulseJet, grease or rotary-brake supply.",
+      "frequency_formula": "One named-reservoir check at each assumed lubrication-service opportunity L.",
+      "frequency_by_profile": {
+        "occasional": {
+          "low_reference_high_per_30_calendar_days": [
+            0.1,
+            0.3,
+            0.6
+          ],
+          "opportunity_denominator": "lubrication-service opportunity L",
+          "prevalence_weight": null
+        },
+        "prototype": {
+          "low_reference_high_per_30_calendar_days": [
+            0.3,
+            1.0,
+            2.0
+          ],
+          "opportunity_denominator": "lubrication-service opportunity L",
+          "prevalence_weight": null
+        },
+        "repeat-production": {
+          "low_reference_high_per_30_calendar_days": [
+            1.0,
+            3.0,
+            6.0
+          ],
+          "opportunity_denominator": "lubrication-service opportunity L",
+          "prevalence_weight": null
+        }
+      },
+      "base_active_minutes_per_episode_low_reference_high": [
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          8
+        ]
+      ],
+      "active_minutes_by_profile": {
+        "occasional": {
+          "low_reference_high_ranges": [
+            [
+              1,
+              5.4
+            ],
+            [
+              2,
+              9.0
+            ],
+            [
+              3,
+              14.4
+            ]
+          ],
+          "duration_multiplier_used": [
+            1,
+            1.8
+          ]
+        },
+        "prototype": {
+          "low_reference_high_ranges": [
+            [
+              0.8,
+              3.9
+            ],
+            [
+              1.6,
+              6.5
+            ],
+            [
+              2.4,
+              10.4
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.8,
+            1.3
+          ]
+        },
+        "repeat-production": {
+          "low_reference_high_ranges": [
+            [
+              0.6,
+              3
+            ],
+            [
+              1.2,
+              5
+            ],
+            [
+              1.8,
+              8
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.6,
+            1
+          ]
+        }
+      },
+      "screen_mapping": "Unknown/unassigned. No interface_id/screen_id evidence is provided for these task definitions; do not convert task active minutes into panel attention or screen scores."
+    },
+    {
+      "id": "replenish-specified-lubricant-reservoir",
+      "title": "Add lubricant to an identified lubrication reservoir",
+      "task_definition_basis": "documented",
+      "canonical_task_pointer": "docs/panel-task-research/tasks.json#/tasks[id=replenish-specified-lubricant-reservoir]",
+      "phase": [
+        "maintenance"
+      ],
+      "current_frequency_basis": "Haas describes spindle/axis lubricant additions as regular intervals often months or years; this is a prescription, not a numeric per-subsystem rate. Rotary Lube is a conditional cue with no interval. No pilot oil-refill row is identified to one of these subsystems.",
+      "evidence_scope": "Haas NGC Rev T §1.1.1 names spindle/axis lubricant addition and §2.1 labels distinct spindle-oil and axis-grease reservoirs; §3.1 says to fill the rotary-table lubrication-oil reservoir. These do not establish a shared fluid, procedure, cadence, task duration, or single all-systems completion. Hydraulic-power-unit, PulseJet, rotary-brake and gearbox oil are outside this record.",
+      "primary_evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.25 / printed p.3, §1.1.1; PDF p.51 / printed p.29, Figure 2.9; PDF p.112 / printed p.90, §3.1 Rotary Lube icon",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Operator lubricant addition and distinct named supplies; no subsystem equivalence or observed cadence."
+        }
+      ],
+      "proposed_applicability": "One named, installed subsystem/reservoir at a time, using its approved procedure. Use separate instances for spindle oil, axis grease, rotary-table oil, etc. The values are conditional planning assumptions; do not infer one shared fluid or all-reservoir visit.",
+      "frequency_formula": "L × assumed probability that the named reservoir requires topping up (low/reference/high: 0.5%/2%/5%). Refill count is a subset of check opportunities; do not aggregate across different reservoir instances.",
+      "frequency_by_profile": {
+        "occasional": {
+          "low_reference_high_per_30_calendar_days": [
+            0.0005,
+            0.006,
+            0.03
+          ],
+          "opportunity_denominator": "lubrication-service opportunity L",
+          "prevalence_weight": null
+        },
+        "prototype": {
+          "low_reference_high_per_30_calendar_days": [
+            0.0015,
+            0.02,
+            0.1
+          ],
+          "opportunity_denominator": "lubrication-service opportunity L",
+          "prevalence_weight": null
+        },
+        "repeat-production": {
+          "low_reference_high_per_30_calendar_days": [
+            0.005,
+            0.06,
+            0.3
+          ],
+          "opportunity_denominator": "lubrication-service opportunity L",
+          "prevalence_weight": null
+        }
+      },
+      "base_active_minutes_per_episode_low_reference_high": [
+        [
+          3,
+          8
+        ],
+        [
+          5,
+          15
+        ],
+        [
+          10,
+          25
+        ]
+      ],
+      "active_minutes_by_profile": {
+        "occasional": {
+          "low_reference_high_ranges": [
+            [
+              3,
+              14.4
+            ],
+            [
+              5,
+              27.0
+            ],
+            [
+              10,
+              45.0
+            ]
+          ],
+          "duration_multiplier_used": [
+            1,
+            1.8
+          ]
+        },
+        "prototype": {
+          "low_reference_high_ranges": [
+            [
+              2.4,
+              10.4
+            ],
+            [
+              4.0,
+              19.5
+            ],
+            [
+              8.0,
+              32.5
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.8,
+            1.3
+          ]
+        },
+        "repeat-production": {
+          "low_reference_high_ranges": [
+            [
+              1.8,
+              8
+            ],
+            [
+              3.0,
+              15
+            ],
+            [
+              6.0,
+              25
+            ]
+          ],
+          "duration_multiplier_used": [
+            0.6,
+            1
+          ]
+        }
+      },
+      "screen_mapping": "Unknown/unassigned. No interface_id/screen_id evidence is provided for these task definitions; do not convert task active minutes into panel attention or screen scores."
+    }
+  ],
+  "opportunity_scenarios": {
+    "coolant_service_opportunities_per_30_calendar_days": {
+      "occasional": [
+        0.25,
+        0.75,
+        1.5
+      ],
+      "prototype": [
+        1,
+        4,
+        10
+      ],
+      "repeat-production": [
+        4,
+        12,
+        22
+      ]
+    },
+    "lubrication_service_opportunities_per_30_calendar_days": {
+      "occasional": [
+        0.1,
+        0.3,
+        0.6
+      ],
+      "prototype": [
+        0.3,
+        1,
+        2
+      ],
+      "repeat-production": [
+        1,
+        3,
+        6
+      ]
+    },
+    "interpretation": "These are assumed shared service windows, not additional generic maintenance task occurrences or duration budgets. All coolant child frequencies are derived from N; lubrication-reservoir child frequency is derived from L. They are not additive as visits."
+  },
+  "overlap_ledger": [
+    {
+      "boundary": "coolant-service opportunity → inspect-cutting-coolant-level",
+      "rule": "The level-check task is the root task occurrence for each N opportunity. Do not add another generic coolant-maintenance visit/time owner."
+    },
+    {
+      "boundary": "level check → replenish-cutting-coolant",
+      "rule": "Refill occurs only as a conditional child of a level-check opportunity; only refill-specific active minutes are additional. Level check minutes remain one task."
+    },
+    {
+      "boundary": "service opportunity → maintain-cutting-coolant-concentration",
+      "rule": "Assumed in 25% of N opportunities. If concentration sampling/correction is part of the same service visit, count one shared opportunity and this task’s own exclusive active minutes only."
+    },
+    {
+      "boundary": "concentration work → mixture preparation",
+      "rule": "Manual sample/mix/correct/verify is one maintain-cutting-coolant-concentration episode; mixture preparation is a component, never a separate task episode."
+    },
+    {
+      "boundary": "optional refill system → replenish-coolant-refill-concentrate",
+      "rule": "Only installed option; low-concentrate refill is a child action in N. If co-occurring with concentration work, count incremental fill minutes, not a second service visit or concentration correction."
+    },
+    {
+      "boundary": "lubrication service opportunity → inspect-specified-lubricant-reservoir → replenish-specified-lubricant-reservoir",
+      "rule": "One named reservoir instance; refill is a conditional child of its check. Do not sum independent visits across different reservoirs without separate identity and opportunity assumptions."
+    },
+    {
+      "boundary": "existing lubricate task",
+      "rule": "Current lubricate outcome covers manufacturer-specified mechanical contact points and expressly excludes reservoir inspection, reservoir replenishment, and oil replacement. Keep its existing budget separate; do not count these reservoir tasks inside it."
+    },
+    {
+      "boundary": "daily-clean and inspect-stock",
+      "rule": "Neither is a coolant/lubricant task. Do not roll chip removal, stock inspection, cleaning, or material checks into these fluid-task minutes. If performed during the same shop visit, a shared visit is not a reason to count their active minutes twice."
+    },
+    {
+      "boundary": "automatic/manual supply systems",
+      "rule": "No shared manual/automatic reservoir model. A refill alert or scheduled automatic-lube service can replace the relevant opportunity assumption only after exact subsystem, controller, and applicable procedure are identified."
+    },
+    {
+      "boundary": "future composite maintenance parent",
+      "rule": "If a composite parent task/time budget is retained later, either replace it with the six disjoint child tasks or split its budget into exclusive owner shares; never add parent total plus child totals."
+    }
+  ],
+  "unknowns_that_remain": [
+    "Observed frequency, duration, real-operator variation, and population prevalence remain unknown; prevalence weights stay null.",
+    "The six values are not screen-visit counts or UI attention. Current task definitions have no exact screen bindings or panel fractions for these physical/mixed tasks.",
+    "Task applicability beyond the documented Haas NGC mill and exact fitted options remains machine-specific; dry/air/mist/neat-oil and absent options are not modeled as zero.",
+    "No exact concentration ratio, sample method, correction procedure, refill quantity, coolant system capacity, or maintenance trigger is supplied for general transfer.",
+    "Lubricant reservoir evidence does not bind a generic pilot oil row to a specific spindle, axis, rotary table, HPU, gearbox, hydraulic, PulseJet or brake subsystem; use one identified instance only.",
+    "Active work time depends on safe-state steps, access, fluid handling, equipment, spills, distance and local procedure; numbers are analyst scenario ranges, not safe-work instructions or manufacturer time standards.",
+    "No task mapping, numerical model change, score, UI visit, or physical maintenance instruction is authorized by this proposal."
+  ],
+  "integration_recommendation": "Review as one bounded proposed analyst-assumption package. If accepted by the parent, integrate only after verifying each task remains unknown-usage until explicit approval; keep the source task definition and source claims unchanged, leave prevalence/panel fraction/screen mapping unknown, and validate no additive parent/child budget double counting.",
+  "integration_constraints": {
+    "lubrication_example_subsystem": "one identified rotary-table lubrication-oil reservoir, shared by the check and refill estimates",
+    "unknown_fields": [
+      "profile prevalence",
+      "panel attention fraction",
+      "screen bindings",
+      "screen importance"
+    ],
+    "episode_interpretation": "Child task episodes may share a service opportunity; never sum them as separate service visits.",
+    "source_boundary": "Rates and minutes are analyst assumptions; manufacturer citations establish scoped tasks and conditions only."
+  },
+  "independent_review": {
+    "verdict": "pass for separately labelled analytical task-scenario display only",
+    "numeric_errors": 0,
+    "frequency_cells_checked": 54,
+    "duration_ranges_checked": 54,
+    "markdown_json_cells_checked": 54,
+    "profile_contract_matches": 3,
+    "canonical_changes_made": false,
+    "findings": [
+      {
+        "severity": "medium integration constraint",
+        "location": "proposal.json:586, 601, 732",
+        "detail": "Use the same identified reservoir for lubrication check and refill. The check evidence directly supports rotary-table oil; broad spindle/axis refill support does not independently qualify those check instances. For a linked numerical example, select rotary-table oil or retain an explicit unresolved subsystem applicability condition."
+      },
+      {
+        "severity": "low clarification",
+        "location": "proposal.json:71 (time_method); proposal.md:8",
+        "detail": "Active human time can include an unknown amount of panel attention. Explain that no panel-only quantity is estimated; the phrase panel-only attention excluded can otherwise suggest known zero panel time. Leave panel fraction null/unknown, not zero."
+      }
+    ],
+    "source_verification": "Proposal evidence locators match canonical task evidence and supplied manufacturer-evidence findings. No independent re-extraction of the PDF performed; this is scoped consistency validation, not a new primary-document audit.",
+    "probability_assessment": "All child rates match stated conditional shares of N/L. Maximum coolant marginal sum is 0.55 (0.25 refill + 0.25 concentration + 0.05 optional concentrate), but marginals neither require mutual exclusivity nor specify joint occurrence. Expected exclusive task minutes may be summed; do not sum child episodes into separate visits or infer a unique service-visit count.",
+    "overlap_assessment": "Current lubricate definition expressly excludes reservoir checks/refill/oil replacement; daily-clean owns cleaning and inspect-stock owns stock condition. Ledger prevents direct definition overlap. Exclusive minutes remain an assumption; no empirical validation of shared setup/travel time exists.",
+    "integration_recommendation": [
+      "Display all six tasks in an explicitly named analyst-scenario section with task evidence and separate assumption provenance.",
+      "Retain observed usage unknown; show estimated scenarios separately. Keep prevalence, panel fractions, screen bindings and screen importance unknown.",
+      "Show profiles, low/reference/high workload settings, units per 30 calendar days, active-time ranges and formulas. No probabilities or duration estimates should inherit manufacturer-source status.",
+      "Gate optional concentrate reservoir on installed system; do not represent absent systems as measured zero. Key lubrication assumptions to one reservoir identity.",
+      "Keep N/L denominator bookkeeping out of counted task/time owners. Show task episodes separately from service visits.",
+      "Do not add graph nodes, arrows, screen-visit counts, score allocations or panel minutes without exact binding evidence."
+    ],
+    "limits": [
+      "No empirical plausibility or population representativeness established for invented rates/minutes.",
+      "No full suite, browser acceptance, canonical integration, hardware or network work performed."
+    ]
+  }
+}

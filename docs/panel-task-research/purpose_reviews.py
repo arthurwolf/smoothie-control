@@ -3,7 +3,8 @@
 Schema version 1 resolves exact uncertain taxonomy-review rows, never other
 resolutions. This one-hop graph cannot contain self/cyclic supersession. Evidence
 is a retained repository-relative JSON artifact with state-specific PDF pages
-or explicit source-code file digests and inclusive line ranges. A valid digest binds evidence;
+or explicit source-code / web-document file digests and inclusive line ranges.
+Web documents also require exact state-bound screenshot image digests. A valid digest binds evidence;
 it does not establish that its interpretation, usage or runtime was verified.
 """
 import hashlib
@@ -92,6 +93,60 @@ def _source_code_errors(project_root, artifact, source, resolution):
     return errors
 
 
+def _web_document_errors(project_root, artifact, source, resolution):
+    """Bind retained HTML and image bytes; no fetching or image interpretation."""
+    errors = [error.replace('source-code', 'web-document') for error in
+              _source_code_errors(project_root, artifact, source, resolution)]
+    files = source.get('files')
+    if isinstance(files, list):
+        for entry in files:
+            if isinstance(entry, dict) and isinstance(entry.get('path'), str):
+                if Path(entry['path']).suffix.lower() not in {'.html', '.htm'}:
+                    errors.append('web-document file must be retained HTML (.html or .htm)')
+    images = source.get('images')
+    if not isinstance(images, list) or not images:
+        return errors + ['web-document images must be a nonempty array']
+    identity = artifact.get('source_identity', {}) if isinstance(artifact, dict) else {}
+    identity = identity if isinstance(identity, dict) else {}
+    artifact_interface = artifact.get('interface_id', identity.get('interface_id')) if isinstance(artifact, dict) else None
+    if artifact_interface is None and isinstance(identity.get('dataset'), str):
+        artifact_interface = Path(identity['dataset']).stem
+    records = [node for node in _nodes(artifact) if isinstance(node, dict)
+               and node.get('screen_id') == resolution.get('screen_id')
+               and node.get('interface_id', artifact_interface) == resolution.get('interface_id')]
+    seen = set()
+    for entry in images:
+        if not isinstance(entry, dict):
+            errors.append('web-document image entry must be an object')
+            continue
+        relative = entry.get('path')
+        if not isinstance(relative, str) or not relative or Path(relative).is_absolute() or '..' in Path(relative).parts:
+            errors.append('web-document image path must be repository-relative without traversal')
+            continue
+        path = (project_root / relative).resolve()
+        if not path.is_relative_to(project_root):
+            errors.append('web-document image path escapes repository')
+            continue
+        if path in seen:
+            errors.append('duplicate web-document image path')
+        seen.add(path)
+        try:
+            raw = path.read_bytes()
+        except OSError:
+            errors.append('retained web-document image is missing')
+            continue
+        if not raw or hashlib.sha256(raw).hexdigest() != entry.get('sha256'):
+            errors.append('retained web-document image digest mismatch or empty image')
+        supported = any(isinstance(image, dict)
+                        and image.get('path') == relative
+                        and image.get('sha256') == entry.get('sha256')
+                        for record in records
+                        for image in (record.get('images') if isinstance(record.get('images'), list) else []))
+        if not supported:
+            errors.append('web-document image/digest not explicitly supported for this state and interface')
+    return errors
+
+
 def _source_errors(folder, resolution):
     source = resolution.get('source')
     if not isinstance(source, dict):
@@ -112,6 +167,8 @@ def _source_errors(folder, resolution):
     if hashlib.sha256(raw).hexdigest() != source.get('artifact_sha256'):
         errors.append('retained source artifact digest mismatch')
     evidence_kind = source.get('evidence_kind', 'pdf')
+    if evidence_kind == 'web_document':
+        return errors + _web_document_errors(project_root, artifact, source, resolution)
     if evidence_kind == 'source_code':
         return errors + _source_code_errors(project_root, artifact, source, resolution)
     if evidence_kind != 'pdf':

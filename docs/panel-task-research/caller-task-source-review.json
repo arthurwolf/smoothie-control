@@ -1,0 +1,299 @@
+{
+  "schema": "caller-task-source-review/v1",
+  "scope": "Two documentary task-participation corrections; source inspection is not successful device execution.",
+  "fanuc": {
+    "source": "docs/research/panel-research/sources/cnc-fanuc-20ta-crt-mdi-1994/fanuc-20ta-operators-manual.pdf",
+    "sha256": "d02df176f3c8b8b123149affa85d55818484e671f60f3f7009b701c2ba7252e4",
+    "manual": "GFZ/B-62204E/02",
+    "pdf_page": 263,
+    "printed_page": 251,
+    "finding": "Function-key diagram identifies [MSG] as message display, alongside [ALARM] and [HISTRY]. It does not document file selection or program review on this state.",
+    "decision": "Preserve documentary identity, message classification and fk-msg caller; task participation unresolved, empty task links, excluded from eligible reference states. Unknown is not nonuse or zero demand."
+  },
+  "klipperscreen_independent_source_review": {
+    "schema": "klipperscreen-shutdown-caller-review/v1",
+    "scope": "Exactly named splash source/config and three research assumptions; source route review only, no runtime or model edits.",
+    "source_identity": {
+      "commit": "f2eb6919c0fcbcd4bab91ba59a5708415963d2ac",
+      "date": "2026-10-02",
+      "basis": {
+        "path": "docs/research/panel-research/data/fdm-klipperscreen-touch.json",
+        "sha256": "1955b396b09a4dfe6402c628c5063f683e81832d6ce94c5cd3b4acb3a5adfee7"
+      }
+    },
+    "evidence": [
+      {
+        "path": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__splash_screen.py",
+        "sha256": "8eb184e1e150ba1613448d7630fc6108073cbd89f541dbcbef4b89d73359c54a",
+        "line_ranges": [
+          [
+            26,
+            37
+          ],
+          [
+            67,
+            94
+          ],
+          [
+            106,
+            110
+          ],
+          [
+            119,
+            176
+          ]
+        ]
+      },
+      {
+        "path": "docs/research/panel-research/sources/fdm-klipperscreen-touch/splash_menu.conf",
+        "sha256": "6c1733db4bf88b701be3c283de40620148a4206a119b48f884f7c3393de3ef32",
+        "line_ranges": [
+          [
+            5,
+            34
+          ]
+        ]
+      }
+    ],
+    "model_bindings": [
+      {
+        "path": "docs/panel-task-research/catalog.json",
+        "sha256": "b7047a683ae036d368009b5049e07bc3083f5df672a1d72ca19ebc767e11274a"
+      },
+      {
+        "path": "docs/panel-task-research/hypothetical-state-assumptions.json",
+        "sha256": "40bacb4a63f299e8fa5550b31050a831dfa53c54bf4e898906baa4b3edec3218"
+      }
+    ],
+    "target_assumptions_readback": [
+      {
+        "interface_id": "fdm-klipperscreen-touch",
+        "screen_id": "splash",
+        "state_id": "fdm-klipperscreen-touch:splash",
+        "entity_status": "assumed_state",
+        "attention_owner_id": "fdm-klipperscreen-touch",
+        "task_ids": [
+          "connect-host",
+          "connection-fault"
+        ],
+        "role": "edit",
+        "component_id": "fdm-klipperscreen-touch:network",
+        "relationship": "distinct state",
+        "basis": "analyst-authored hypothetical allocation; documentary identity/conditions separately retained",
+        "rationale": "Persistent connection/disconnection interface has restart and retry controls; support connection/recovery task attention rather than treat as passive boot art. Analyst-authored conditional participation; source conditions remain mandatory and frequencies are not observed.",
+        "source_conditions": "Depends on connection state",
+        "source_entity_kind": "screen-state",
+        "source_review_status": "legacy-unverified",
+        "type_id": "network",
+        "compatible_configuration_ids": [
+          "fdm-klipperscreen-touch:reference"
+        ],
+        "participation_basis": "conditional task-linked participation; no observed visits",
+        "caller_state_ids": [],
+        "attention_role_weight": 4,
+        "allocation_scope": "task component before views; no screenshot-count multiplier",
+        "startup_semantic_review": "Reviewed retained source title, features and conditions; distinguished transient pass-through from interactive persistent function."
+      },
+      {
+        "interface_id": "fdm-klipperscreen-touch",
+        "screen_id": "splash-menu",
+        "state_id": "fdm-klipperscreen-touch:splash-menu",
+        "entity_status": "assumed_state",
+        "attention_owner_id": "fdm-klipperscreen-touch",
+        "task_ids": [
+          "connect-host",
+          "connection-fault",
+          "software-update",
+          "shutdown"
+        ],
+        "role": "read",
+        "component_id": "fdm-klipperscreen-touch:navigation",
+        "relationship": "distinct state",
+        "basis": "analyst-authored hypothetical allocation; documentary identity/conditions separately retained",
+        "rationale": "Actual splash-system menu exposes power/update/system, not job file selection. Analyst-authored conditional participation; source conditions remain mandatory and frequencies are not observed.",
+        "source_conditions": "Power: moonraker.power_devices.count > 0; Update and System: moonraker_connected",
+        "source_entity_kind": "screen-state",
+        "source_review_status": "legacy-unverified",
+        "type_id": "navigation",
+        "compatible_configuration_ids": [
+          "fdm-klipperscreen-touch:reference"
+        ],
+        "participation_basis": "conditional task-linked participation; no observed visits",
+        "caller_state_ids": [],
+        "attention_role_weight": 2,
+        "allocation_scope": "task component before views; no screenshot-count multiplier",
+        "startup_semantic_review": "Reviewed retained source title, features and conditions; distinguished transient pass-through from interactive persistent function."
+      },
+      {
+        "interface_id": "fdm-klipperscreen-touch",
+        "screen_id": "splash-confirm",
+        "state_id": "fdm-klipperscreen-touch:splash-confirm",
+        "entity_status": "assumed_state",
+        "attention_owner_id": "fdm-klipperscreen-touch",
+        "task_ids": [
+          "shutdown",
+          "connection-fault"
+        ],
+        "role": "glance",
+        "component_id": "fdm-klipperscreen-touch:caller-input",
+        "relationship": "caller-dependent surface",
+        "basis": "analyst-authored hypothetical allocation; documentary identity/conditions separately retained",
+        "rationale": "Confirmation explicitly restarts/shuts down the host; reserve shutdown/reconnection workflow, not network-address editing. Analyst-authored conditional participation; source conditions remain mandatory and frequencies are not observed.",
+        "source_conditions": "",
+        "source_entity_kind": "screen-state",
+        "source_review_status": "legacy-unverified",
+        "type_id": "confirmation",
+        "compatible_configuration_ids": [
+          "fdm-klipperscreen-touch:reference"
+        ],
+        "participation_basis": "caller task participation; no independent budget",
+        "caller_state_ids": [
+          "fdm-klipperscreen-touch:splash"
+        ],
+        "attention_role_weight": 1,
+        "allocation_scope": "task component before views; no screenshot-count multiplier",
+        "startup_semantic_review": "Reviewed retained source title, features and conditions; distinguished transient pass-through from interactive persistent function."
+      }
+    ],
+    "findings": [
+      {
+        "claim": "Splash directly creates System Shutdown, connecting click to reboot_poweroff with literal shutdown; show_restart_buttons adds this button when state.initialized is false. It does not require going through splash-menu.",
+        "citation": {
+          "path": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__splash_screen.py",
+          "sha256": "8eb184e1e150ba1613448d7630fc6108073cbd89f541dbcbef4b89d73359c54a",
+          "line_ranges": [
+            [
+              34,
+              37
+            ],
+            [
+              75,
+              81
+            ]
+          ]
+        }
+      },
+      {
+        "claim": "Shutdown branch constructs Shutdown confirmation with shutdown-system question, Host and Cancel choices. Connected state additionally inserts Printer. Dialog callback receives method shutdown.",
+        "citation": {
+          "path": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__splash_screen.py",
+          "sha256": "8eb184e1e150ba1613448d7630fc6108073cbd89f541dbcbef4b89d73359c54a",
+          "line_ranges": [
+            [
+              119,
+              149
+            ]
+          ]
+        }
+      },
+      {
+        "claim": "Host confirmation OK invokes run_systemctl(poweroff); Printer APPLY shutdown can turn off configured associated power devices and requests machine.shutdown. Function calls are documented, success and external implementation effects not verified.",
+        "citation": {
+          "path": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__splash_screen.py",
+          "sha256": "8eb184e1e150ba1613448d7630fc6108073cbd89f541dbcbef4b89d73359c54a",
+          "line_ranges": [
+            [
+              151,
+              176
+            ]
+          ]
+        }
+      },
+      {
+        "claim": "Power On Printer is a distinct optional button bound to power_devices with True; associated configuration, connection and available devices gate its addition. It is not host System Shutdown.",
+        "citation": {
+          "path": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__splash_screen.py",
+          "sha256": "8eb184e1e150ba1613448d7630fc6108073cbd89f541dbcbef4b89d73359c54a",
+          "line_ranges": [
+            [
+              69,
+              73
+            ],
+            [
+              90,
+              104
+            ]
+          ]
+        }
+      },
+      {
+        "claim": "System Restart uses method reboot, with run_systemctl(reboot) for Host and machine.reboot for Printer. Klipper Restart and Firmware Restart are separate initialized-state actions using API restart and restart_firmware.",
+        "citation": {
+          "path": "docs/research/panel-research/sources/fdm-klipperscreen-touch/panels__splash_screen.py",
+          "sha256": "8eb184e1e150ba1613448d7630fc6108073cbd89f541dbcbef4b89d73359c54a",
+          "line_ranges": [
+            [
+              28,
+              35
+            ],
+            [
+              75,
+              80
+            ],
+            [
+              106,
+              110
+            ],
+            [
+              122,
+              127
+            ],
+            [
+              154,
+              169
+            ]
+          ]
+        }
+      },
+      {
+        "claim": "Splash menu configuration lists Power, Network, Update, KlipperScreen and System panels; Update and System require moonraker_connected. These entries do not themselves document System Shutdown or splash-confirm route.",
+        "citation": {
+          "path": "docs/research/panel-research/sources/fdm-klipperscreen-touch/splash_menu.conf",
+          "sha256": "6c1733db4bf88b701be3c283de40620148a4206a119b48f884f7c3393de3ef32",
+          "line_ranges": [
+            [
+              5,
+              34
+            ]
+          ]
+        }
+      }
+    ],
+    "caller_assessment": {
+      "caller": "fdm-klipperscreen-touch:splash",
+      "dependent": "fdm-klipperscreen-touch:splash-confirm",
+      "shutdown_path_source_supported": true,
+      "reason": "Direct source signal -> reboot_poweroff(shutdown) -> Dialog callback establishes caller without extra files. Preserve uninitialized-state condition; connected status changes available confirmation targets.",
+      "current_mismatch": "splash-confirm has shutdown task and caller splash, while splash task_ids only connect-host and connection-fault; shutdown task candidate filtering can exclude the documented caller despite retaining its dependent confirmation. This is an analytical task-binding mismatch, not missing UI source."
+    },
+    "recommendation": {
+      "decision": "minimal conditional research-model correction supported",
+      "change": "Add shutdown to splash.task_ids, with rationale explicitly citing System Shutdown and source condition state.initialized false. Preserve existing caller splash for splash-confirm. Do not remap to splash-menu, merge power-on/restart/update or alter role/component weights as part of this correction.",
+      "acceptance": "Parent independently validates current files, regenerates controlled model and reports exact numerical deltas/conservation. Correct source-linked participation does not imply observed visits or universal availability."
+    },
+    "dependency_limits": [
+      {
+        "question": "Whether the splash-menu System panel offers its own shutdown workflow",
+        "required_file": "retained panels/system.py (likely panels__system.py), and routing implementation screen.py if needed",
+        "decision": "Not inspected; no claim on its shutdown participation, and no recommendation to remove splash-menu shutdown task solely from these two files."
+      },
+      {
+        "question": "Exact host poweroff implementation, OS permission and actual shutdown success",
+        "required_file": "ks_includes/functions.py run_systemctl plus runtime evidence",
+        "decision": "Outside scope; literal invocation only verified."
+      }
+    ],
+    "limits": [
+      "Source source-conditional path, not installed hardware/runtime proof.",
+      "Retained aggregate confirmation covers reboot and shutdown; task-specific target/conditions must remain explicit.",
+      "No frequency, causal residual amount or successful action inferred.",
+      "No shared data, numerical model, firmware, hardware or network changed."
+    ]
+  },
+  "integration": {
+    "klipperscreen": "Add shutdown to existing splash caller; preserve splash-confirm caller and task links. Source conditions distinguish uninitialized splash and connected-only Printer choice.",
+    "predicate_limit": "Source conditions are prose. Compiler does not evaluate initialization/connection or empirical predicate frequency; co-allocation with splash-menu is an analyst-selected hypothetical opportunity, not a proven sequence.",
+    "preintegration_bindings": "Embedded independent model hashes and target assumptions describe the frozen before-correction inputs, not current generated results.",
+    "advisor": "Independent verified gpt-6-sol max-effort A-D review supports decisions; erroneous quoted configuration hash rejected in favor of frozen parent baseline."
+  }
+}

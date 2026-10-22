@@ -1,9 +1,11 @@
-// Merge worker outputs and verify integrity. Usage: bun tools/merge.ts  (run from panel-research/)
+// Merge worker outputs and verify integrity. Usage: bun tools/merge.ts [--explorer-only]
+// --explorer-only refreshes graph consumers while preserving the source inventory ledger.
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
+const explorer_only = process.argv.includes("--explorer-only");
 const read_json = (p: string) => JSON.parse(readFileSync(join(root, p), "utf8"));
 const list = (d: string) => (existsSync(join(root, d)) ? readdirSync(join(root, d)) : []);
 const reserved = new Set(["index.json", "bundle.js"]);
@@ -60,7 +62,16 @@ for (const g of graphs) {
     check_ev(`transition ${t.id}`, t.evidence);
   }
   const cov = coverage.find((c) => c.id === g.id);
-  if (!cov) problem(`${g.id}: no coverage fragment`);
+  if (!cov) {
+    // A graph is not a coverage review: retain the missing-review boundary explicitly.
+    coverage.push({ id: g.id, dedup_key: g.id, machine_type: g.machine_type, form: g.form,
+      era: g.identity?.era ?? "unknown", year: g.identity?.year ?? null, status: "discovered",
+      depth_status: "Coverage not reviewed; no authored coverage fragment",
+      visual_status: g.screens.every((s: any) => s.image?.src && s.image?.type !== "missing") ? "all-nodes" : "some-missing",
+      screens: g.screens.length, transitions: g.transitions.length,
+      blockers: ["No authored coverage fragment; graph presence does not establish completeness"],
+      next_steps: ["Review documented depth, visuals and version provenance before assigning coverage status"] });
+  }
   else if (cov.status === "complete") {
     const missing = g.screens.filter((s: any) => s.image?.type === "missing").length;
     if (missing) problem(`${g.id}: marked complete but ${missing} node(s) lack images`);
@@ -77,7 +88,7 @@ for (const c of coverage) {
 const counts = { interfaces: coverage.length, complete: 0, partial: 0, blocked: 0, discovered: 0 } as Record<string, number>;
 for (const c of coverage) counts[c.status] = (counts[c.status] ?? 0) + 1;
 
-writeFileSync(join(root, "inventory.json"), JSON.stringify(inventory, null, 1));
+if (!explorer_only) writeFileSync(join(root, "inventory.json"), JSON.stringify(inventory, null, 1));
 writeFileSync(join(root, "coverage.json"), JSON.stringify({ generated: new Date().toISOString(), counts, interfaces: coverage }, null, 1));
 const index = graphs.map((g) => ({ id: g.id, title: g.title, machine_type: g.machine_type, form: g.form, era: g.identity?.era, thumb: g.thumb,
   status: coverage.find((c) => c.id === g.id)?.status ?? "discovered" }));

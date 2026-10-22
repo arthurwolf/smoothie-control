@@ -1,0 +1,442 @@
+{
+  "schema": "prusa-sl1-two-purpose-review/v1",
+  "scope": "Exactly two read-only retained-state reviews; no integration authorization.",
+  "registered_definitions_binding": {
+    "path": "docs/panel-task-research/catalog.json",
+    "sha256": "b7047a683ae036d368009b5049e07bc3083f5df672a1d72ca19ebc767e11274a"
+  },
+  "coverage_binding": {
+    "path": "docs/panel-task-research/classification-review-coverage.json",
+    "sha256": "dd6ac70099467282680230ec5d320262a8da09a37fde0677032bc0e95964b90d"
+  },
+  "records": [
+    {
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "platform-tank",
+      "current_assignment": {
+        "category_id": "materials",
+        "type_id": "material-handling",
+        "entity_kind": "screen-state",
+        "entity_kind_review_status": "legacy-unverified"
+      },
+      "historical_review": [
+        {
+          "group": "calibration",
+          "verdict": "uncertain",
+          "reason": "[{\"source_id\": \"S1\", \"source_path\": \"docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html\", \"source_sha256\": \"fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96\", \"locator\": \"HTML lines 195-206, Menu hierarchy > Settings > Platform & Resin tank\", \"kind\": \"mixed nested option list\", \"finding\": \"Eight entries combine three action labels with five parameter/value labels.\", \"limit\": \"The article does not show their widgets, consequences or which operation dominates; no resin loading/unloading is listed.\"}, {\"source_id\": \"S3\", \"source_path\": \"docs/research/panel-research/sources/resin-prusa-sl1-touch/settings-screen.jpg\", \"source_sha256\": \"3e3977533a5b386e00f08ad4b615af7cc6c5305acd7797b5aa5b7298ea043425\", \"locator\": \"retained Settings image, Platform & Resin Tank row\", \"kind\": \"primary embedded image\", \"finding\": \"Settings screenshot shows the Platform & Resin Tank row with a chevron.\", \"limit\": \"This is the parent Settings screenshot, not the mixed destination page.\"}] Evidence/conditions: [] Official hierarchy applies to SL1 and SL1S Speed; firmware unspecified. Parent images do not prove destination pixels. Area Fill Threshold/Above/Below are siblings in the retained article, not verified nested destinations.",
+          "type_at_review": "material-handling"
+        }
+      ],
+      "source_identity": {
+        "machine": "Original Prusa SL1 / SL1S Speed (MSLA resin printer)",
+        "controller": "Built-in capacitive touchscreen (800x480 per photo S2)",
+        "software_firmware": "SL1 firmware (version not stated in S1)",
+        "version": "KB article current on 2026-10-13; photos from 2021/11 and 2024/09 upload paths",
+        "year_basis": "S1 embedded photos' upload paths /wp-content/uploads/2021/11/ and /2024/09/ and EXIF (S2, S3); printer release year not established in corpus",
+        "year": 2024,
+        "era": "post2010"
+      },
+      "evidence": [
+        {
+          "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "line_ranges": [
+            [
+              195,
+              206
+            ]
+          ]
+        }
+      ],
+      "graph_binding": {
+        "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+        "sha256": "cd3d0a3b4ddec297b2b640b06c225dc834f0b47dd130187d2ff3ce943bdb4f0b"
+      },
+      "graph_record": {
+        "id": "platform-tank",
+        "title": "Platform & Resin tank",
+        "depth": 2,
+        "kind": "settings",
+        "labels": [
+          "Move Platform",
+          "Move Resin Tank",
+          "Disable Steppers",
+          "Platform Axis Sensitivity - [0 / +1 / +2]",
+          "Tank Axis Sensitivity - [0 / +1 / +2]",
+          "Limit for Fast Tilt - Default 45% [0-100%]",
+          "Platform Offset - Default 50 um",
+          "Tank Surface Cleaning Exposure - Default 30 s"
+        ],
+        "features": [],
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "\u00a7Menu hierarchy",
+            "quote": "Platform & Resin tank"
+          }
+        ],
+        "image": {
+          "src": "assets/resin-prusa-sl1-touch/recon-platform-tank.svg",
+          "type": "reconstruction",
+          "alt": "Reconstruction of Platform & Resin tank item list",
+          "source": "S1",
+          "locator": "\u00a7Menu hierarchy",
+          "note": "Item names from S1; list style (Back arrow top-left, chevrons) borrowed from photo S3 as styling hint only; icons, row order on device, value widgets (toggles, sliders) not evidenced"
+        }
+      },
+      "graph_transitions": [
+        {
+          "id": "t015",
+          "from": "settings",
+          "to": "platform-tank",
+          "action": "Touch 'Platform & Resin tank'",
+          "input": "touch",
+          "type": "deeper",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "\u00a7Menu hierarchy",
+              "quote": "Platform & Resin tank"
+            },
+            {
+              "source": "S1",
+              "locator": "\u00a7intro paragraph",
+              "quote": "Touch each option to select them"
+            }
+          ]
+        },
+        {
+          "id": "t016",
+          "from": "platform-tank",
+          "to": "settings",
+          "action": "Touch Back (top left)",
+          "input": "touch",
+          "type": "return",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "\u00a7intro paragraph",
+              "quote": "use the Back option on the top left of the screen to go to the previous menu"
+            }
+          ]
+        }
+      ],
+      "state_linked_original_image": {
+        "available": false,
+        "sha256": null,
+        "reason": "Target record uses reconstruction SVG; no original photograph of destination is retained."
+      },
+      "reconstruction": {
+        "path": "docs/research/panel-research/assets/resin-prusa-sl1-touch/recon-platform-tank.svg",
+        "sha256": "866194a71407b03e3b0981afdad0a2006947a06fa7bd8845ddc0d85409e92275",
+        "kind": "labelled reconstruction, not primary device pixels"
+      },
+      "candidate_definitions": {
+        "material-handling": {
+          "category_id": "materials",
+          "type": {
+            "id": "material-handling",
+            "title": "Material loading, unloading and consumables",
+            "definition": "Load/unload/change filament, resin, sheet/roll media or cartridges."
+          }
+        },
+        "process-settings": {
+          "category_id": "process",
+          "type": {
+            "id": "process-settings",
+            "title": "Process rates, power, focus and auxiliaries",
+            "definition": "Adjust process-specific feed/speed/power/focus/exposure/fans/air/coolant and output geometry."
+          }
+        },
+        "service-geometry": {
+          "category_id": "calibration",
+          "type": {
+            "id": "service-geometry",
+            "title": "Mechanical geometry, force and service adjustment",
+            "definition": "Specialist alignment, force, encoder and geometry adjustment or verification."
+          }
+        },
+        "service-calibration": {
+          "category_id": "support",
+          "type": {
+            "id": "service-calibration",
+            "title": "Service adjustment and factory calibration",
+            "definition": "Specialist mechanical/electrical adjustment, verification or test workflows."
+          }
+        },
+        "navigation": {
+          "category_id": "overview",
+          "type": {
+            "id": "navigation",
+            "title": "Area selectors, mode selectors and utility hubs",
+            "definition": "Navigate between major operating areas or utility functions."
+          }
+        },
+        "manual_operation": {
+          "category_id": "process",
+          "type": {
+            "id": "manual_operation",
+            "title": "Direct manual machine operation",
+            "definition": "Provide one documented operating surface for integrated direct manual operation of a machine or bounded operating subsystem. Its organizing function must be exercising substantive individually commanded machine operations through that surface, potentially together with related operating adjustments. Controls may address movement, material advance or retraction, thermal operation and auxiliaries; dedicated value-entry interactions may support those controls. Mere links to separate operating areas do not establish their operation on this surface. Excludes documentary unions of separate states or incompatible variants, status-only overviews, navigation-only selectors, controller lifecycle administration, persistent configuration alone, parameter tuning alone covered by process-settings, and screens organized around a more specific existing jogging, homing, heating, material-handling, calibration, command-entry or job-lifecycle function. Multiple features or an unresolved dominant type are not sufficient for membership."
+          }
+        }
+      },
+      "context_images": [
+        {
+          "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/settings-screen.jpg",
+          "sha256": "3e3977533a5b386e00f08ad4b615af7cc6c5305acd7797b5aa5b7298ea043425",
+          "kind": "original parent Settings photo, inspected with view_image; target link only"
+        },
+        {
+          "path": "docs/research/panel-research/assets/resin-prusa-sl1-touch/settings.jpg",
+          "sha256": "3e3977533a5b386e00f08ad4b615af7cc6c5305acd7797b5aa5b7298ea043425",
+          "kind": "retained parent Settings image copy"
+        }
+      ],
+      "observations": [
+        {
+          "claim": "Parent Settings photograph visibly shows Platform & Resin Tank with right chevron; it does not reveal the target destination controls.",
+          "citation": {
+            "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/settings-screen.jpg",
+            "sha256": "3e3977533a5b386e00f08ad4b615af7cc6c5305acd7797b5aa5b7298ea043425"
+          }
+        },
+        {
+          "claim": "Target hierarchy lists Move Platform, Move Resin Tank, Disable Steppers, two axis sensitivities, fast-tilt limit, platform offset and cleaning exposure.",
+          "citation": {
+            "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+            "sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+            "line_ranges": [
+              [
+                195,
+                206
+              ]
+            ]
+          }
+        }
+      ],
+      "fit_assessment": "material-handling requires loading/unloading/changing materials, not established by a tank-named heading. process-settings may cover some parameters but cannot absorb movement, stepper controls and sensitivity/offset labels without evidence of organizing purpose. service-geometry/service-calibration require adjustment or verification workflow, not merely mechanical nouns. navigation is plausible if the page routes to separate utility functions, but a mixed menu can also contain direct actions/value controls. manual_operation requires an integrated operating surface with substantive individually commanded operations; the hierarchy alone does not establish which entries execute on this surface.",
+      "recommendation": {
+        "decision": "retain unresolved",
+        "reason": "Retained evidence supports a mixed platform/tank subsystem menu, but does not distinguish child navigation, direct controls, procedure execution and settings editing sufficiently to select a single existing organizing purpose."
+      },
+      "blockers": [
+        "Original destination image/widgets absent.",
+        "Click outcomes and action-versus-screen boundaries unspecified.",
+        "No evidence of material loading/unloading or service adjustment workflow."
+      ]
+    },
+    {
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "area-fill",
+      "current_assignment": {
+        "category_id": "process",
+        "type_id": "process-settings",
+        "entity_kind": "screen-state",
+        "entity_kind_review_status": "legacy-unverified"
+      },
+      "historical_review": [
+        {
+          "group": "settings",
+          "verdict": "uncertain",
+          "reason": "[{\"source_id\": \"S1\", \"source_path\": \"docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html\", \"source_sha256\": \"fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96\", \"locator\": \"HTML lines 157-165, Menu hierarchy > Print settings\", \"kind\": \"nested menu list\", \"finding\": \"Exposure, First layer Expo., Area Fill Threshold, Above Area Fill Threshold Settings and Below Area Fill Threshold Settings are sibling list items under Print settings.\", \"limit\": \"The article does not define their values, effect, editability or native screen layout. The graph incorrectly treats Above/Below as labels within an Area Fill Threshold child screen.\"}] Evidence/conditions: [] Official hierarchy applies to SL1 and SL1S Speed; firmware unspecified. Parent images do not prove destination pixels. Area Fill Threshold/Above/Below are siblings in the retained article, not verified nested destinations.",
+          "type_at_review": "process-settings"
+        }
+      ],
+      "source_identity": {
+        "machine": "Original Prusa SL1 / SL1S Speed (MSLA resin printer)",
+        "controller": "Built-in capacitive touchscreen (800x480 per photo S2)",
+        "software_firmware": "SL1 firmware (version not stated in S1)",
+        "version": "KB article current on 2026-10-13; photos from 2021/11 and 2024/09 upload paths",
+        "year_basis": "S1 embedded photos' upload paths /wp-content/uploads/2021/11/ and /2024/09/ and EXIF (S2, S3); printer release year not established in corpus",
+        "year": 2024,
+        "era": "post2010"
+      },
+      "evidence": [
+        {
+          "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "line_ranges": [
+            [
+              152,
+              167
+            ]
+          ]
+        }
+      ],
+      "graph_binding": {
+        "path": "docs/research/panel-research/data/resin-prusa-sl1-touch.json",
+        "sha256": "cd3d0a3b4ddec297b2b640b06c225dc834f0b47dd130187d2ff3ce943bdb4f0b"
+      },
+      "graph_record": {
+        "id": "area-fill",
+        "title": "Area Fill Threshold",
+        "depth": 3,
+        "kind": "settings",
+        "labels": [],
+        "features": [
+          "S1 hierarchy lines157\u2013165 lists threshold and Above/Below settings as siblings under conditional Print settings. A separate threshold destination page, its controls and return path are not established; this retained identity and its edges remain provisional."
+        ],
+        "conditions": "Only when starting the print",
+        "evidence": [
+          {
+            "source": "S1",
+            "locator": "\u00a7Menu hierarchy",
+            "quote": "Area Fill Threshold"
+          }
+        ],
+        "image": {
+          "src": "assets/resin-prusa-sl1-touch/recon-area-fill.svg",
+          "type": "reconstruction",
+          "alt": "Evidence placeholder: threshold destination content unknown",
+          "source": "S1",
+          "locator": "\u00a7Menu hierarchy",
+          "note": "S1 hierarchy lines157\u2013165 lists threshold and Above/Below settings as siblings under conditional Print settings. A separate threshold destination page, its controls and return path are not established; this retained identity and its edges remain provisional."
+        }
+      },
+      "graph_transitions": [
+        {
+          "id": "t005",
+          "from": "print-settings",
+          "to": "area-fill",
+          "action": "Touch 'Area Fill Threshold'",
+          "input": "touch",
+          "type": "deeper",
+          "conditions": "Only when starting the print",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "\u00a7Menu hierarchy",
+              "quote": "Area Fill Threshold"
+            },
+            {
+              "source": "S1",
+              "locator": "\u00a7intro paragraph",
+              "quote": "Touch each option to select them"
+            }
+          ]
+        },
+        {
+          "id": "t006",
+          "from": "area-fill",
+          "to": "print-settings",
+          "action": "Touch Back (top left)",
+          "input": "touch",
+          "type": "return",
+          "conditions": "",
+          "evidence": [
+            {
+              "source": "S1",
+              "locator": "\u00a7intro paragraph",
+              "quote": "use the Back option on the top left of the screen to go to the previous menu"
+            }
+          ]
+        }
+      ],
+      "state_linked_original_image": {
+        "available": false,
+        "sha256": null,
+        "reason": "Target record uses reconstruction SVG; no original photograph of destination is retained."
+      },
+      "reconstruction": {
+        "path": "docs/research/panel-research/assets/resin-prusa-sl1-touch/recon-area-fill.svg",
+        "sha256": "1a514fe351bee026b50f869930667ebfc81a60d6030425e99f82c98310ac0db7",
+        "kind": "labelled reconstruction, not primary device pixels"
+      },
+      "candidate_definitions": {
+        "material-handling": {
+          "category_id": "materials",
+          "type": {
+            "id": "material-handling",
+            "title": "Material loading, unloading and consumables",
+            "definition": "Load/unload/change filament, resin, sheet/roll media or cartridges."
+          }
+        },
+        "process-settings": {
+          "category_id": "process",
+          "type": {
+            "id": "process-settings",
+            "title": "Process rates, power, focus and auxiliaries",
+            "definition": "Adjust process-specific feed/speed/power/focus/exposure/fans/air/coolant and output geometry."
+          }
+        },
+        "service-geometry": {
+          "category_id": "calibration",
+          "type": {
+            "id": "service-geometry",
+            "title": "Mechanical geometry, force and service adjustment",
+            "definition": "Specialist alignment, force, encoder and geometry adjustment or verification."
+          }
+        },
+        "service-calibration": {
+          "category_id": "support",
+          "type": {
+            "id": "service-calibration",
+            "title": "Service adjustment and factory calibration",
+            "definition": "Specialist mechanical/electrical adjustment, verification or test workflows."
+          }
+        },
+        "navigation": {
+          "category_id": "overview",
+          "type": {
+            "id": "navigation",
+            "title": "Area selectors, mode selectors and utility hubs",
+            "definition": "Navigate between major operating areas or utility functions."
+          }
+        },
+        "manual_operation": {
+          "category_id": "process",
+          "type": {
+            "id": "manual_operation",
+            "title": "Direct manual machine operation",
+            "definition": "Provide one documented operating surface for integrated direct manual operation of a machine or bounded operating subsystem. Its organizing function must be exercising substantive individually commanded machine operations through that surface, potentially together with related operating adjustments. Controls may address movement, material advance or retraction, thermal operation and auxiliaries; dedicated value-entry interactions may support those controls. Mere links to separate operating areas do not establish their operation on this surface. Excludes documentary unions of separate states or incompatible variants, status-only overviews, navigation-only selectors, controller lifecycle administration, persistent configuration alone, parameter tuning alone covered by process-settings, and screens organized around a more specific existing jogging, homing, heating, material-handling, calibration, command-entry or job-lifecycle function. Multiple features or an unresolved dominant type are not sufficient for membership."
+          }
+        }
+      },
+      "context_images": [],
+      "observations": [
+        {
+          "claim": "Under Print settings (only when starting the print), Exposure, First layer Expo., Area Fill Threshold and Above/Below Area Fill Threshold Settings are siblings in one ul.",
+          "citation": {
+            "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+            "sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+            "line_ranges": [
+              [
+                157,
+                165
+              ]
+            ]
+          }
+        }
+      ],
+      "fit_assessment": "process-settings is semantically plausible for a print-start threshold, but the source gives no definition/value/effect or concrete edit interaction. navigation cannot be inferred from the separate Above/Below sibling names; they are not nested beneath Area Fill Threshold. service-geometry, service-calibration and material-handling have no established workflow in this source.",
+      "recommendation": {
+        "decision": "retain unresolved",
+        "reason": "Name and print-start context alone do not establish a distinct destination screen or parameter adjustment interaction. Preserve provisional entity boundary and avoid importing sibling Above/Below controls into this record."
+      },
+      "blockers": [
+        "Distinct Area Fill Threshold destination existence, widgets, values and semantics unverified.",
+        "Graph incoming and Back edges rely on generic intro behavior, not state-specific evidence.",
+        "No original destination image retained."
+      ]
+    }
+  ],
+  "source_version_limit": "Retained Prusa Knowledge Base article covers SL1/SL1S; exact firmware not stated. Retrieval date and image upload dates do not establish installed firmware.",
+  "delegator": {
+    "exit_code": 1,
+    "result": "no shard produced an answer; job_retry_not_due; model_route narrowed to3paths; direct primary-source assessment supplied instead"
+  },
+  "limits": [
+    "Hashes establish retained-byte identity only.",
+    "Reconstructions are not original images. Parent Settings photo establishes parent link, not destination content.",
+    "No network, hardware, source acceptance, classification or project data changes."
+  ],
+  "parent_disposition": {
+    "decision": "Retain both holds; eight bindings verified and cited HTML hierarchy rechecked",
+    "newer_source_lead": "prusa-sl1-newer-profile-source-lead.json; firmware1.8.0 profile semantics do not bind unversioned target record",
+    "data_changes": "No classification, entity, demand, score or numerical allocation changes."
+  }
+}

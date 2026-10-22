@@ -1,0 +1,151 @@
+{
+  "schema": "residual-attention-independent-review/v1",
+  "scope": "Read-only reference-case arithmetic/branch review; no regenerated numerical model or causal diagnosis.",
+  "bindings": [
+    {
+      "path": "docs/panel-task-research/hypothetical-results.json",
+      "sha256": "91a0cf61496d1c394fb8860b79128bb9d963f36d7001f010dfaadf84c512dfc2"
+    },
+    {
+      "path": "docs/panel-task-research/hypothetical_model.py",
+      "sha256": "f474307f68a8559c7ae5fdd578df9cb3d33baa49b65232e4db8d81ffea3f6ac0"
+    }
+  ],
+  "counts": {
+    "reference_rows": 1260,
+    "owner_detail_rows": 1236,
+    "rows_without_owner_details": 24,
+    "no_candidate_equals_residual_within_1e_minus8": 1230,
+    "positive_remainder_rows": 6,
+    "negative_remainder_rows": 0
+  },
+  "verification": {
+    "maximum_owner_product_budget_absolute_error_minutes": 1.2732925824820995e-11,
+    "maximum_budget_minus_allocated_minus_unresolved_absolute_error_minutes": 1.4551915228366852e-11,
+    "maximum_roundoff_remainder_among_equal_rows_minutes": 1.8189894035458565e-12
+  },
+  "source_findings": [
+    {
+      "lines": [
+        196,
+        221
+      ],
+      "finding": "Each owner receives frequency, duration and panel fraction; candidates are modelled records whose task_ids include owner task_id. matched_state_count records candidate cardinality, not feasibility of each selected branch."
+    },
+    {
+      "lines": [
+        127,
+        158
+      ],
+      "finding": "Caller-dependent sequence returns None for absent/cyclic state paths or no feasible callers. Active states are unioned from sequences; allocations retain component weight divided by total weight and unresolved_ui_share is1 minus total allocation. Candidate presence therefore does not guarantee full allocation."
+    },
+    {
+      "lines": [
+        159,
+        160
+      ],
+      "finding": "No candidates yields an unresolved branch with unresolved_ui_share1; multiplying owner event_count, active_minutes and ui_fraction yields no-candidate budget."
+    },
+    {
+      "lines": [
+        212,
+        221
+      ],
+      "finding": "Zero-duration/fraction owner produces empty branch but zero attention budget; must not interpret matched count alone as positive residual."
+    },
+    {
+      "lines": [
+        228,
+        239
+      ],
+      "finding": "scope_raw evaluates ledger; audit merges evaluated audit with owner details. attention_minutes_by_owner groups demand by record attention_owner_id, not necessarily canonical episode owner_id; do not conflate labels."
+    }
+  ],
+  "partition": {
+    "formula_no_candidate": "math.fsum(event_count * active_minutes * ui_fraction for owners if matched_state_count == 0)",
+    "formula_remainder": "unresolved_attention_minutes - no_candidate_budget_minutes",
+    "safe_display_rule": "Only for rows with validated owner products and nonnegative remainder within tolerance; report no-candidate budget and additional unattributed remainder. Clamp tiny negative roundoff to0 only after checking tolerance; reject/materially flag any genuine negative difference.",
+    "interpretation": "An accounting decomposition, not causal attribution. Remainder is compatible with incomplete dependent branch allocation but these audit fields alone do not identify exact owners/callers/conditions.",
+    "positive_remainders": [
+      {
+        "configuration_id": "cnc-fanuc-20ta-crt-mdi-1994:reference",
+        "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+        "profile_id": "occasional",
+        "phase": "day-to-day",
+        "json_pointer": "/accounting_audit/892",
+        "unresolved_attention_minutes": 167.1721875,
+        "no_candidate_budget_minutes": 155.68312500000002,
+        "positive_remainder_minutes": 11.489062499999989
+      },
+      {
+        "configuration_id": "cnc-fanuc-20ta-crt-mdi-1994:reference",
+        "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+        "profile_id": "prototype",
+        "phase": "day-to-day",
+        "json_pointer": "/accounting_audit/941",
+        "unresolved_attention_minutes": 579.5289375,
+        "no_candidate_budget_minutes": 538.473075,
+        "positive_remainder_minutes": 41.05586249999999
+      },
+      {
+        "configuration_id": "cnc-fanuc-20ta-crt-mdi-1994:reference",
+        "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+        "profile_id": "repeat-production",
+        "phase": "day-to-day",
+        "json_pointer": "/accounting_audit/990",
+        "unresolved_attention_minutes": 1750.6203750000002,
+        "no_candidate_budget_minutes": 1625.503275,
+        "positive_remainder_minutes": 125.11710000000016
+      },
+      {
+        "configuration_id": "fdm-klipperscreen-touch:reference",
+        "interface_id": "fdm-klipperscreen-touch",
+        "profile_id": "occasional",
+        "phase": "day-to-day",
+        "json_pointer": "/accounting_audit/7090",
+        "unresolved_attention_minutes": 120.44406249999999,
+        "no_candidate_budget_minutes": 117.4690625,
+        "positive_remainder_minutes": 2.97499999999998
+      },
+      {
+        "configuration_id": "fdm-klipperscreen-touch:reference",
+        "interface_id": "fdm-klipperscreen-touch",
+        "profile_id": "prototype",
+        "phase": "day-to-day",
+        "json_pointer": "/accounting_audit/7139",
+        "unresolved_attention_minutes": 434.18658750000003,
+        "no_candidate_budget_minutes": 423.65596250000004,
+        "positive_remainder_minutes": 10.530624999999986
+      },
+      {
+        "configuration_id": "fdm-klipperscreen-touch:reference",
+        "interface_id": "fdm-klipperscreen-touch",
+        "profile_id": "repeat-production",
+        "phase": "day-to-day",
+        "json_pointer": "/accounting_audit/7188",
+        "unresolved_attention_minutes": 1280.3893,
+        "no_candidate_budget_minutes": 1248.4093,
+        "positive_remainder_minutes": 31.980000000000018
+      }
+    ],
+    "negative_remainders": []
+  },
+  "correction_to_parent_hypothesis": "Six positive rows in the bound current artifact consist of three FANUC20TA and three KlipperScreen day-to-day profile contexts, not six FANUC rows. Source may have changed since earlier inspection.",
+  "rows_without_owners": {
+    "count": 24,
+    "handling": "Do not derive no-candidate partition from missing owner details or assume0; preserve reported unresolved total separately as not attributable by this schema."
+  },
+  "limits": [
+    "Reference cases only; no inference for all sensitivity cases.",
+    "No owner/caller-level causal tracing or external scoring-file inspection performed; source locations show possible branch mechanisms, not proven realized cause for every positive row.",
+    "Hypothetical model budgets are analytical assumptions, not empirical visits, operator measurements or missing real-user time.",
+    "No aggregation across incompatible phases/horizons/profiles proposed.",
+    "Read-only; no shared project files, mappings, numerical inputs, outputs or hardware changed."
+  ],
+  "historical_basis": {
+    "stage": "Before caller/task corrections published in chapter38",
+    "hypothetical_results_sha256": "91a0cf61496d1c394fb8860b79128bb9d963f36d7001f010dfaadf84c512dfc2",
+    "status": "Historical chapter37 analysis; six additional residuals are pre-correction findings, not current model claims.",
+    "successor": "caller-task-participation-qualification.json"
+  }
+}

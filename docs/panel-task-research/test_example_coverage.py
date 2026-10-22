@@ -21,7 +21,7 @@ class ExampleCoverageTests(unittest.TestCase):
         coverage = json.loads((Path(__file__).parent / 'classification-review-coverage.json').read_text())
         unresolved = sum(screen.get('entity_kind') != 'physical-reference' and screen.get('effective_purpose_review', {}).get('status') == 'uncertain' for screen in coverage['screens'])
         self.assertIn(f'{unresolved} screen-state candidates', row['evidence'])
-        self.assertIn('4 physical references', row['evidence'])
+        self.assertIn('5 physical references', row['evidence'])
         self.assertNotIn('Resolve the 97', row['remaining'])
 
     def test_lathe_example_discloses_unresolved_budget_and_four_state_denominator(self):

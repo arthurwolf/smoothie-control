@@ -1,0 +1,150 @@
+{
+  "proposal_format": "panel_taxonomy_extension_method_proposal_v1",
+  "proposal_status": "recommendations_not_applied",
+  "source_evidence_status": "investigator_report_only_originals_not_independently_inspected",
+  "new_categories": [],
+  "existing_type_definition_changes": [],
+  "record_classification_changes": [],
+  "type_additions": [
+    {
+      "category_id": "process",
+      "type_definition": {
+        "id": "manual_operation",
+        "title": "Direct manual machine operation",
+        "definition": "Provide one documented operating surface for integrated direct manual operation of a machine or bounded operating subsystem. Its organizing function must be exercising substantive individually commanded machine operations through that surface, potentially together with related operating adjustments. Controls may address movement, material advance or retraction, thermal operation and auxiliaries; dedicated value-entry interactions may support those controls. Mere links to separate operating areas do not establish their operation on this surface. Excludes documentary unions of separate states or incompatible variants, status-only overviews, navigation-only selectors, controller lifecycle administration, persistent configuration alone, parameter tuning alone covered by process-settings, and screens organized around a more specific existing jogging, homing, heating, material-handling, calibration, command-entry or job-lifecycle function. Multiple features or an unresolved dominant type are not sufficient for membership."
+      },
+      "exclusions": [
+        "A record admitted only because no dominant existing type has been established.",
+        "Controls combined only across separate tabs, child screens, documentation sections or incompatible variants.",
+        "Status display or utility navigation without a demonstrated integrated direct-operation function.",
+        "Incidental controls within an otherwise established specific task.",
+        "Process-parameter adjustment whose organizing function is already process-settings.",
+        "Controller lifecycle administration, persistent configuration, production-job lifecycle control or manual source-command entry as the organizing function."
+      ],
+      "acceptance_requirements": [
+        "Establish the exact documentary state or bounded variant before assigning the type.",
+        "Separate controls offered by the represented state from generic destination links and child content.",
+        "Support the integrated manual-operation purpose positively; do not use control counts, visual area or assumed usage dominance.",
+        "Preserve each operation, adjustment, telemetry item and conditional feature as a distinct facet.",
+        "Retain an existing more specific type when it describes the documented organizing function."
+      ]
+    },
+    {
+      "category_id": "overview",
+      "type_definition": {
+        "id": "startup_presentation",
+        "title": "Controller startup and initialization presentation",
+        "definition": "Present a transient controller startup or initialization stage on the path to the ordinary operational interface, using welcome, build/version, waiting or progress information. The source must establish the startup context and the display's exit or transition relationship; a logo or version string alone is insufficient. Excludes operational-status surveys, persistent About or identity utilities, boot-time mode or destination selectors, first-run configuration wizards, firmware-update progress, production-job loading or progress, and specifically identified diagnostic self-test, alarm or recovery workflows. A waiting indication does not itself establish measured initialization progress or machine readiness, and configured transition timing does not establish observed duration or human attention."
+      },
+      "exclusions": [
+        "An ordinary operating-status or readiness dashboard.",
+        "A persistent About or device-identity screen outside the startup presentation.",
+        "A boot-time selector or first-run configuration wizard.",
+        "Firmware installation or update progress.",
+        "Production-job loading, preparation or execution progress.",
+        "A specifically identified diagnostic self-test, alarm or recovery workflow."
+      ],
+      "acceptance_requirements": [
+        "Establish the startup phase and the represented display's relationship to the operational interface.",
+        "Distinguish the communication of a startup stage from claims about actual hardware initialization or readiness.",
+        "Keep conditional graphics, display models and reconstruction limitations explicit.",
+        "Keep timer thresholds separate from observed exposure, boot duration, encounter frequency and attention."
+      ]
+    },
+    {
+      "category_id": "configuration",
+      "type_definition": {
+        "id": "controller_restart",
+        "title": "Controller and control-software restart",
+        "definition": "Offer explicit requests to restart or reinitialize controller firmware or associated machine-control software as the organizing function of a dedicated control surface. Includes selection among documented restart requests and target-specific confirmations of those requests. Preserve the intended target, literal command and source conditions as separate claims. Excludes firmware installation or update workflows with incidental restart, persistent-configuration or factory reset, backup or restoration, production-job restart or recovery, shutdown or power-off alone, connection reconnection alone, mere links to a restart utility, incidental restart controls within another established workflow, and unspecified reset actions whose intended operation is unknown. This type does not establish operating-system reboot, hardware power cycling, detailed command effects or successful execution."
+      },
+      "exclusions": [
+        "Firmware installation or update, including an incidental restart within that workflow.",
+        "Persistent-configuration reset, factory reset, backup or restoration.",
+        "Production-job restart, pause, resume or recovery.",
+        "Shutdown-only, power-off-only or reconnection-only surfaces.",
+        "Navigation that merely links to restart functionality.",
+        "An unspecified reset whose intended operation is not established.",
+        "A restart control that is secondary to another established organizing function."
+      ],
+      "acceptance_requirements": [
+        "Establish that the represented surface requests a controller or control-software restart rather than another reset operation.",
+        "Record menu labels, literal commands and independently supported command effects separately.",
+        "Do not infer an operating-system reboot from a host label.",
+        "Preserve availability predicates without claiming continuous enforcement or operational safety.",
+        "Do not require a fault or troubleshooting motive unless the source establishes one."
+      ]
+    }
+  ],
+  "proposal_dispositions": [
+    {
+      "proposed_category_id": "machine-operation",
+      "proposed_type_id": "composite-controls",
+      "disposition": "reject_definition_replace_with_positive_function",
+      "conceptual_destination": {
+        "category_id": "process",
+        "type_id": "manual_operation"
+      },
+      "reason": "Use a positively established integrated manual-operation function, not lack of an established dominant domain. No new category is necessary."
+    },
+    {
+      "proposed_category_id": "materials",
+      "proposed_type_id": "extruder-hotend-controls",
+      "disposition": "defer_separate_type",
+      "conceptual_destination": null,
+      "reason": "Shared subsystem identity and one panel's combination of feed, heat and nozzle metadata do not yet establish the need for a distinct reusable type. Existing functions and the proposed manual_operation type remain alternatives for later source-bound assessment."
+    },
+    {
+      "proposed_category_id": "process",
+      "proposed_type_id": "live-process-tuning",
+      "disposition": "merge_concept_with_existing_type_without_redefinition",
+      "conceptual_destination": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "reason": "The existing type already covers process-rate adjustment. Preserve live availability and coordinate-offset facets separately; do not broaden the existing definition or remap the record."
+    },
+    {
+      "proposed_category_id": "calibration",
+      "proposed_type_id": "calibration-hub",
+      "disposition": "merge_selector_concept_with_existing_navigation",
+      "conceptual_destination": {
+        "category_id": "overview",
+        "type_id": "navigation"
+      },
+      "reason": "A verified utility selector already fits navigation. Direct calibration execution or a guided procedure must be evaluated on its own function; buttons and labels alone do not prove routing."
+    },
+    {
+      "proposed_category_id": "system-lifecycle",
+      "proposed_type_id": "startup-initialization",
+      "disposition": "recommend_refined_type_in_existing_category",
+      "conceptual_destination": {
+        "category_id": "overview",
+        "type_id": "startup_presentation"
+      },
+      "reason": "A documented startup presentation is a distinct function without requiring a new lifecycle category or a claim of measured initialization progress."
+    },
+    {
+      "proposed_category_id": "system-lifecycle",
+      "proposed_type_id": "controller-restart",
+      "disposition": "recommend_refined_type_in_existing_category",
+      "conceptual_destination": {
+        "category_id": "configuration",
+        "type_id": "controller_restart"
+      },
+      "reason": "Controller restart is distinct from update, configuration reset and job recovery. The existing configuration category can group controller administration without treating restart as parameter editing."
+    }
+  ],
+  "preservation_policy": {
+    "current_category_type_pairs": "unchanged_for_all_eight_records",
+    "active_purpose_holds": "preserved",
+    "historical_reviews_and_resolutions": "preserved",
+    "entity_ids_and_aliases": "unchanged",
+    "graph_nodes_edges_and_conditions": "unchanged",
+    "source_and_image_bindings": "unchanged",
+    "task_definitions_and_mappings": "unchanged",
+    "numerical_models_and_results": "unchanged",
+    "automatic_record_assignment": "prohibited",
+    "automatic_task_or_demand_inheritance": "prohibited"
+  }
+}

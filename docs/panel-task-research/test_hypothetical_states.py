@@ -195,7 +195,15 @@ class RetainedStateTests(unittest.TestCase):
     def test_caller_surface_does_not_get_independent_budget(self):
         callers=[r for r in self.model['records'] if r['relationship']=='caller-dependent surface']
         self.assertTrue(callers)
-        self.assertTrue(all(r['caller_state_ids'] and r['participation_basis']=='caller task participation; no independent budget' for r in callers))
+        for record in callers:
+            self.assertTrue(record['caller_state_ids'])
+            if record['entity_status']=='unresolved':
+                self.assertFalse(record['task_ids'])
+                self.assertTrue(record['hold_reason'])
+                self.assertIn('no numerical task allocation',record['participation_basis'])
+            else:
+                self.assertEqual(record['participation_basis'],
+                                 'caller task participation; no independent budget')
 
     def test_aliases_share_demand_and_components_precede_view_weights(self):
         records=self.model['records']

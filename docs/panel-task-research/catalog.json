@@ -43,6 +43,11 @@
           "id": "account",
           "title": "Accounts, access and legal permissions",
           "definition": "Configure user/account access, passwords, cloud permissions or terms."
+        },
+        {
+          "id": "controller_restart",
+          "title": "Controller and control-software restart",
+          "definition": "Offer explicit requests to restart or reinitialize controller firmware or associated machine-control software as the organizing function of a dedicated control surface. Includes selection among documented restart requests and target-specific confirmations of those requests. Preserve the intended target, literal command and source conditions as separate claims. Excludes firmware installation or update workflows with incidental restart, persistent-configuration or factory reset, backup or restoration, production-job restart or recovery, shutdown or power-off alone, connection reconnection alone, mere links to a restart utility, incidental restart controls within another established workflow, and unspecified reset actions whose intended operation is unknown. This type does not establish operating-system reboot, hardware power cycling, detailed command effects or successful execution."
         }
       ]
     },
@@ -173,6 +178,11 @@
           "id": "lighting-output",
           "title": "Machine and work-light output",
           "definition": "Directly switch, set, or configure an operator-addressable physical illumination output intended to illuminate the machine work area, process chamber, task area, or camera scene; includes on/off, intensity, color, and operating mode. Excludes panel backlight, UI brightness/themes, passive or status-indicator lamps (even if their state is displayed), status-only telemetry, diagnostic I/O tests whose primary purpose is testing hardware, and mere menu links. For a mixed-purpose screen, use this type only when direct illumination control is its primary function; otherwise retain the screen's primary type and record the light control as a secondary feature."
+        },
+        {
+          "id": "manual_operation",
+          "title": "Direct manual machine operation",
+          "definition": "Provide one documented operating surface for integrated direct manual operation of a machine or bounded operating subsystem. Its organizing function must be exercising substantive individually commanded machine operations through that surface, potentially together with related operating adjustments. Controls may address movement, material advance or retraction, thermal operation and auxiliaries; dedicated value-entry interactions may support those controls. Mere links to separate operating areas do not establish their operation on this surface. Excludes documentary unions of separate states or incompatible variants, status-only overviews, navigation-only selectors, controller lifecycle administration, persistent configuration alone, parameter tuning alone covered by process-settings, and screens organized around a more specific existing jogging, homing, heating, material-handling, calibration, command-entry or job-lifecycle function. Multiple features or an unresolved dominant type are not sufficient for membership."
         }
       ]
     },
@@ -277,6 +287,11 @@
           "id": "live-video",
           "title": "Configured live-video viewing",
           "definition": "Select, watch, or control a configured live camera/video stream when a screen's main function is viewing the live stream. Excludes camera/network setup, route links, still photographs, captured screenshots, recorded media, toolpath/job previews, and streams whose documented primary purpose is a more specific diagnostic, alignment, or job-inspection workflow; classify mixed viewer/capture screens only when live viewing is demonstrably dominant and preserve capture as a separate feature."
+        },
+        {
+          "id": "startup_presentation",
+          "title": "Controller startup and initialization presentation",
+          "definition": "Present a transient controller startup or initialization stage on the path to the ordinary operational interface, using welcome, build/version, waiting or progress information. The source must establish the startup context and the display's exit or transition relationship; a logo or version string alone is insufficient. Excludes operational-status surveys, persistent About or identity utilities, boot-time mode or destination selectors, first-run configuration wizards, firmware-update progress, production-job loading or progress, and specifically identified diagnostic self-test, alarm or recovery workflows. A waiting indication does not itself establish measured initialization progress or machine readiness, and configured transition timing does not establish observed duration or human attention."
         }
       ]
     },
@@ -11191,8 +11206,8 @@
     {
       "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
       "screen_id": "ofs-opr",
-      "category_id": "overview",
-      "type_id": "status",
+      "category_id": "process",
+      "type_id": "manual_operation",
       "title": "Software operator's panel screen",
       "image": {
         "src": "panel-task-research/images/623bb591f5782b9ddaf55bf2eaa221ba4c85b91838d6d832e2e134f7add54380.png",
@@ -11243,7 +11258,7 @@
         }
       ],
       "confidence": "high",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: Software operator's panel screen.",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: Software operator's panel screen. Independent semantic correction: The retained image is the first illustrated CRT/MDI software operator-panel page in section 11.4.8. The section says the panel has several pages and depicts another page under the same panel heading. Classify the documented operator-panel function anchored by that image and its procedure; do not merge every optional or physical-panel configuration into a single installed state. Direct operating switch selection and numeric-key jog establish the organizing operation function; position/status readouts are supporting facets, not the purpose.",
       "source_file": "docs/research/panel-research/data/cnc-fanuc-20ta-crt-mdi-1994.json",
       "machine_type": "lathe",
       "source_kind": "other",
@@ -13426,8 +13441,8 @@
     {
       "interface_id": "cnc-fanuc-30i-lathe-2004",
       "screen_id": "opr",
-      "category_id": "overview",
-      "type_id": "status",
+      "category_id": "process",
+      "type_id": "manual_operation",
       "title": "Software operator's panel",
       "image": {
         "src": "panel-task-research/images/3e9dfe02b61580942cdee59ab0a80b375ac96c94eccdd5e633139d2881fde882.png",
@@ -13478,7 +13493,7 @@
         }
       ],
       "confidence": "high",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: Software operator's panel.",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: Software operator's panel. Independent semantic correction: The retained image is Fig. 12.3.8(a), explicitly the panel without manual handle feed. The first illustrated panel has mode and override selection; the procedure sets switches and performs numeric-key jog in the panel context. Fig. (b) is an alternative with manual handle feed, and Fig. (c) is another illustrated panel view within the several-page section. Their extra controls must not be attributed to the retained Fig. (a) image. Direct operating switch selection and numeric-key jog establish the organizing operation function; position/status readouts are supporting facets, not the purpose.",
       "source_file": "docs/research/panel-research/data/cnc-fanuc-30i-lathe-2004.json",
       "machine_type": "lathe",
       "source_kind": "settings",
@@ -59913,8 +59928,8 @@
     {
       "interface_id": "fdm-bambu-a1-touch",
       "screen_id": "home.control",
-      "category_id": "overview",
-      "type_id": "status",
+      "category_id": "process",
+      "type_id": "manual_operation",
       "title": "Control",
       "image": {
         "src": "panel-task-research/images/380b464701be14febd628d4b392d86cb5cf67247b6e92558b99618e66d85ddab.jpg",
@@ -60042,7 +60057,7 @@
         }
       ],
       "confidence": "medium",
-      "rationale": "Functional title/terminal identifier review; primary purpose is status. Original title: Control. Composite functions remain documented in features.",
+      "rationale": "Functional title/terminal identifier review; primary purpose is status. Original title: Control. Composite functions remain documented in features. Independent semantic correction: This exact Control state has direct thermal value entry and manual filament advance/retraction on the documented screen, which positively establishes integrated machine operation. Do not include the separate XYZ state or count its jog controls toward this assignment. Speed/fan detail pages are also separately documented child states; the assignment does not rely on their functions. The direct extruder control plus temperature entry are sufficient for the bounded operating-surface definition.",
       "source_file": "docs/research/panel-research/data/fdm-bambu-a1-touch.json",
       "machine_type": "fdm",
       "source_kind": "menu",
@@ -65419,8 +65434,8 @@
     {
       "interface_id": "fdm-bambu-x1c-touch",
       "screen_id": "controls.nozzle-extruder",
-      "category_id": "materials",
-      "type_id": "material-handling",
+      "category_id": "process",
+      "type_id": "manual_operation",
       "title": "Nozzle & Extruder",
       "image": {
         "src": "panel-task-research/images/bb174cabf842c5e2647bd0cdaf01936893f1d5ac06c80e631dc05754aa6c2703.jpg",
@@ -65552,7 +65567,7 @@
         }
       ],
       "confidence": "high",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: Nozzle & Extruder.",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: Nozzle & Extruder. Independent semantic correction: Accept for this separate bounded nozzle/extruder operating surface: it directly commands material advance/retraction and includes related thermal and nozzle adjustments on the same documented page. This is a positive subsystem-operation case, not a claim that every feature on the parent Controls page belongs to it. Do not merge its separate nozzle-temperature and nozzle-type child screens into this screen identity; they remain child states.",
       "source_file": "docs/research/panel-research/data/fdm-bambu-x1c-touch.json",
       "machine_type": "fdm",
       "source_kind": "menu",
@@ -78914,7 +78929,7 @@
       "interface_id": "fdm-klipper-lcd-menu-cfg",
       "screen_id": "main.setup.restart",
       "category_id": "configuration",
-      "type_id": "machine-settings",
+      "type_id": "controller_restart",
       "title": "Restart",
       "image": {
         "src": "panel-task-research/images/a9f5d52876a3bcc47feeef4ee476eb67cb6b4b4c8cc855ead393b130fe77274f.svg",
@@ -78962,7 +78977,7 @@
         }
       ],
       "confidence": "high",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: Restart.",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: Restart. Independent semantic correction: The exact retained documentary entity is a dedicated Restart submenu/list with two explicit restart requests, not a generic configuration page containing an incidental restart link. Its organizing function fits the registered definition. The title, command names and literal configured G-code establish intended request targets; they do not independently establish execution effects or success. Keep host RESTART and firmware FIRMWARE_RESTART as distinct literal commands/targets. Do not infer OS reboot, hardware power cycle, safety, actual MCU reset, configured host topology, command success, or user motive. No task demand, frequency, attention or risk follows from the type assignment.",
       "source_file": "docs/research/panel-research/data/fdm-klipper-lcd-menu-cfg.json",
       "machine_type": "fdm",
       "source_kind": "menu",
@@ -114205,8 +114220,8 @@
     {
       "interface_id": "fdm-qidi-q2-touch",
       "screen_id": "control",
-      "category_id": "overview",
-      "type_id": "navigation",
+      "category_id": "process",
+      "type_id": "manual_operation",
       "title": "Control",
       "image": {
         "src": "panel-task-research/images/da00010bdfd680af753748457a2bdf094b5a502d8c05d62de0a916ed95e69cd2.png",
@@ -114276,7 +114291,7 @@
         }
       ],
       "confidence": "medium",
-      "rationale": "Functional title/terminal identifier review; primary purpose is navigation. Original title: Control. Composite functions remain documented in features.",
+      "rationale": "Functional title/terminal identifier review; primary purpose is navigation. Original title: Control. Composite functions remain documented in features. Independent semantic correction: The exact Control tab is a positively evidenced direct-operation surface spanning movement, thermal operation and material advance/retraction, rather than a navigation-only selector. Its title and screenshot support the integrated operating function. This assignment does not use separately shown Filament, Tools or Others tabs, nor infer a single dominant task from the largest/central jog pad.",
       "source_file": "docs/research/panel-research/data/fdm-qidi-q2-touch.json",
       "machine_type": "fdm",
       "source_kind": "menu",
@@ -115341,7 +115356,7 @@
       "interface_id": "fdm-smoothieware-glcd-panel",
       "screen_id": "startup",
       "category_id": "overview",
-      "type_id": "status",
+      "type_id": "startup_presentation",
       "title": "Startup splash",
       "image": {
         "src": "panel-task-research/images/57c10fbdfdabedf9264696b73844380baf7a28535720265b57423ea059e95d51.svg",
@@ -115392,7 +115407,7 @@
         }
       ],
       "confidence": "high",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: Startup splash.",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: Startup splash. Independent semantic correction: The exact documentary entity is a transient startup display branch/stage rather than a persistent machine-status screen. Source establishes boot initialization context, welcome/build/date/waiting presentation and transition to the ordinary Watch interface, satisfying the registered startup_presentation definition. The historical status assignment should be replaced only through a purpose-only review resolution. The 'Please wait....' string is not measured initialization progress or proof of machine readiness. No duration beyond the source's code threshold, attention, encounter rate, startup success, or hardware effect is inferred. Retain screen-state identity as documentary modeling, not runtime proof.",
       "source_file": "docs/research/panel-research/data/fdm-smoothieware-glcd-panel.json",
       "machine_type": "fdm",
       "source_kind": "other",
@@ -136352,8 +136367,8 @@
     {
       "interface_id": "plasma-hypertherm-powermax-sync-lcd",
       "screen_id": "power-supply-data",
-      "category_id": "process",
-      "type_id": "process-settings",
+      "category_id": "support",
+      "type_id": "diagnostics",
       "title": "Power Supply Data screen (POWER SUPPLY DATA)",
       "image": {
         "type": "screenshot",
@@ -136397,7 +136412,7 @@
         }
       ],
       "confidence": "high",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: Power Supply Data screen (POWER SUPPLY DATA).",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: Power Supply Data screen (POWER SUPPLY DATA). Independent semantic correction: Inspect power-supply operating and internal hardware readouts for performance/service diagnosis. Lifetime usage counters are secondary fields in the same readout.",
       "source_file": "docs/research/panel-research/data/plasma-hypertherm-powermax-sync-lcd.json",
       "machine_type": "plasma",
       "source_kind": "status",
@@ -137376,8 +137391,18 @@
         "Resets the plotter to the power-on condition; equivalent to the HP-GL IN command"
       ],
       "conditions": "Enter then Clear",
-      "entity_kind": "screen-state",
-      "entity_kind_review_status": "legacy-unverified"
+      "entity_kind": "physical-reference",
+      "entity_kind_review_status": "primary-manual-supported",
+      "entity_kind_reason": "Retained object is the Enter+Clear key-sequence/action reference. Manual describes reset but binds no distinct screen or LED presentation to this record. Preserve the operation; do not invent a confirmation screen. See hp-draftpro-entity-review.json.",
+      "entity_kind_evidence": [
+        {
+          "source": "S1",
+          "locator": "PDF pp.38–39 / printed pp.3-19–3-20 item f",
+          "quote": "Resets the plotter.",
+          "source_path": "docs/research/panel-research/sources/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986/hp7570a-draftpro-hardware-support-manual-07570-90000.pdf",
+          "source_sha256": "ce084f8da5f33cf54c87e832bc39aacb444806b7b7bc2df78ffd1c39d9c2f5bf"
+        }
+      ]
     },
     {
       "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",

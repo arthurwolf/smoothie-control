@@ -31,7 +31,7 @@ class QidiFlashforgePurposeTest(unittest.TestCase):
     document=copy.deepcopy(self.document);next(r for r in document['resolutions'] if r['id']==resolution)['source']['artifact_sha256']='0'*64
     result=self.evaluate(document);self.assertTrue(result['errors']);self.assertEqual(result['screens'][identity]['status'],'uncertain');self.assertEqual({k for k in result['screens'] if result['screens'][k]!=reference['screens'][k]},{identity})
  def test_composite_controls_keep_exact_current_pair_and_hold(self):
-  for identity,category,type_id in [(('fdm-qidi-q1-pro-touch','calibration'),'calibration','thermal-motion-calibration'),(('fdm-qidi-q2-touch','control'),'overview','navigation')]:
+  for identity,category,type_id in [(('fdm-qidi-q1-pro-touch','calibration'),'calibration','thermal-motion-calibration')]:
    row=next(r for r in self.catalog['screens'] if (r['interface_id'],r['screen_id'])==identity)
    self.assertEqual((row['category_id'],row['type_id']),(category,type_id))
    self.assertEqual(self.evaluate()['screens'][identity]['status'],'uncertain')

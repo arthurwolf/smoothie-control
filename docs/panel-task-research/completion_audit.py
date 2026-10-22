@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 import re
 from diary_evidence import validate_diary_evidence
+from cnc_time_evidence import validate_cnc_time_evidence
 from task_evidence import validate_task_evidence
 
 
@@ -35,11 +36,35 @@ def render_reported_percentage_finding(finding):
             + ''.join(rows) + '</tbody></table><p>' + html.escape(finding['limits']) + '</p>')
 
 
+
+def presentation_evidence(browser_record):
+    """Summarize retained observations without promoting them to full acceptance."""
+    followups = browser_record.get('followups', [])
+    observed = next((row for row in reversed(followups)
+                     if row.get('scope') == 'All catalogue image loading and layout; focused mobile note overflow regression'), None)
+    if not observed:
+        return None
+    desktop, mobile = observed.get('desktop', {}), observed.get('mobile_before', {})
+    return (f"Recorded browser observation on {observed.get('checked_at', 'unknown date')}: "
+            f"{desktop.get('groups_open', 'unknown')} type groups and "
+            f"{desktop.get('cards', 'unknown')} cards expanded; "
+            f"{desktop.get('images_loaded', 'unknown')} desktop images loaded and "
+            f"{mobile.get('images_loaded', 'unknown')} images loaded at measured "
+            f"{mobile.get('viewport_css_px', 'unknown')} CSS-pixel mobile width. "
+            'Two mobile source-note overflows were repaired and rechecked in the affected Prusa subset. '
+            'These are retained loading/layout observations, not source-fidelity or native-runtime acceptance.')
+
+
 def generate():
     folder = Path(__file__).resolve().parent
     names = ['catalog.json', 'classification-review-coverage.json', 'tasks.json',
              'usage-model.json', 'scores.json', 'allocation-coverage.json', 'canonical-coverage.json']
     catalog, review, tasks, usage, scores, coverage, canonical = [json.loads((folder / name).read_text()) for name in names]
+    browser_path = folder / 'browser-acceptance.json'
+    browser_record = json.loads(browser_path.read_text()) if browser_path.exists() else {}
+    browser_evidence = presentation_evidence(browser_record)
+    if browser_evidence:
+        names.append('browser-acceptance.json')
     hypothetical_path = folder / 'hypothetical-results.json'
     hypothetical = json.loads(hypothetical_path.read_text()) if hypothetical_path.exists() else None
     task_evidence = validate_task_evidence(tasks['tasks'], json.loads((folder / 'supplemental-model.json').read_text())['canonical_task_models'])
@@ -58,6 +83,14 @@ def generate():
         names.extend(['waterjet-task-review.json',source['local_path']])
     prevalence_path=folder/'profile-prevalence-evidence.json'
     prevalence=json.loads(prevalence_path.read_text()) if prevalence_path.exists() else None
+    cnc_path=folder/'cnc-operator-time-evidence.json'
+    cnc=json.loads(cnc_path.read_text()) if cnc_path.exists() else None
+    if cnc:
+        validate_cnc_time_evidence(cnc)
+        local=(folder/cnc['source']['local_path']).resolve()
+        assert local.is_relative_to(folder), 'CNC source escapes asset folder'
+        assert hashlib.sha256(local.read_bytes()).hexdigest()==cnc['source']['local_pdf_sha256'], 'CNC source drifted'
+        names.extend(['cnc-operator-time-evidence.json','cnc_time_evidence.py','test_cnc_time_evidence.py',cnc['source']['local_path']])
     diary_path=folder/'industrial-am-diary-evidence.json'
     diary=json.loads(diary_path.read_text()) if diary_path.exists() else None
     if diary:
@@ -137,10 +170,10 @@ def generate():
          'remaining': 'Finish applicable task routes, state identity/version checks, parent attention partitions and shared-encounter accounting before claiming complete scores. Functional-type proxies and partial route indices remain distinct.',
          'files': ['screen-allocation-pilot.json', 'allocation-coverage.json', 'canonical-allocation.json', 'canonical-coverage.json', 'scores.json']},
         {'id': 'html-presentation', 'request': 'Present the research in HTML under docs without reorganizing product interfaces',
-         'status': 'authored and structurally checked; rendered acceptance unverified',
-         'evidence': 'The offline atlas bundles catalog images, tasks, timelines, analytical scores, route citations and coverage tables. Product interfaces are outside this research change.',
-         'remaining': 'Perform permitted desktop/mobile rendering and interaction checks. Structural and source checks do not establish visual acceptance.',
-         'files': ['../panel-task-research.html', 'verify.py']},
+         'status': ('loading and focused browser checks recorded; full source-fidelity acceptance incomplete' if browser_evidence else 'authored and structurally checked; rendered acceptance unverified'),
+         'evidence': 'The offline atlas bundles catalog images, tasks, timelines, analytical scores, route citations and coverage tables. Product interfaces are outside this research change.' + (' ' + browser_evidence if browser_evidence else ''),
+         'remaining': ('Verify source-image fidelity, remaining interactions and cache freshness beyond the recorded browser scopes. Loading and container geometry do not establish complete visual acceptance.' if browser_evidence else 'Perform permitted desktop/mobile rendering and interaction checks. Structural and source checks do not establish visual acceptance.'),
+         'files': ['../panel-task-research.html', 'verify.py', 'browser-acceptance.json']},
     ]
     if hypothetical:
         results = [row for scope in hypothetical['scopes'] for row in scope['results']]
@@ -224,6 +257,10 @@ def generate():
         denominator=diary['denominators']
         requirement['evidence']+=f" Separate industrial additive-manufacturing diaries cover {denominator['operators']} operators at {denominator['facilities']} facilities and {denominator['measurements_total']} measurements. Reported work-time shares and daily ranges are retained without conversion into event durations, panel attention or profile weights."
         requirement['files'].extend(['industrial-am-diary-evidence.json', 'diary_evidence.py', 'test_industrial_diary.py'])
+    if cnc:
+        requirement=next(row for row in requirements if row['id']=='frequency-duration')
+        requirement['evidence']+=' Separate CNC pilot covers one experienced operator and ten cycles per mode; 25 source task rows reconstruct projected 100-part totals. Automatic, on-site and remote categories remain distinct; no panel attention or profile weights are inferred.'
+        requirement['files'].extend(['cnc-operator-time-evidence.json','cnc_time_evidence.py','test_cnc_time_evidence.py'])
     if waterjet:
         requirement=next(row for row in requirements if row['id']=='task-taxonomy')
         integrated=bool(hypothetical and hypothetical.get('source_model',{}).get('scenarios'))
@@ -244,6 +281,7 @@ def generate():
             'waterjet_task_review': waterjet,
             'profile_prevalence_evidence': prevalence,
             'industrial_diary_evidence': diary,
+            'cnc_operator_time_evidence': cnc,
             'families_without_any_individual_route_allocation': missing_families,
             'input_sha256': {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in names}}
 

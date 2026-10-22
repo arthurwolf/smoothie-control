@@ -1,0 +1,125 @@
+{
+  "scope": "Parent-accepted source-bound organizing-purpose decisions only",
+  "states": [
+    {
+      "interface_id": "fdm-klipper-lcd-menu-cfg",
+      "screen_id": "main.setup.restart",
+      "recommendation": "accept controller_restart",
+      "current_assignment": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "existing_semantic_correction": null,
+      "existing_resolution": null,
+      "prior_hold": "taxonomy-review.json group settings: exact restart commands and non-Printing enable conditions are already evidenced, but the earlier taxonomy had no restart-specific type; machine-settings and firmware/software-update were poor fits. The hold explicitly identifies taxonomy fit, rather than missing control evidence, as unresolved.",
+      "primary_source": [
+        {
+          "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+          "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+          "lines": "669-683",
+          "observation": "A named Restart list contains two direct command rows: Restart host / RESTART and Restart FW / FIRMWARE_RESTART. Both are enabled only when printer.idle_timeout.state != Printing."
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+          "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+          "lines": "348-355, 796-809, 926-945",
+          "observation": "Menu lists filter items through is_enabled on update; entering a list populates, evaluates enabled items and initializes selection. Selecting a command runs its configured gcode and queues the result. List back item is direct navigation, not the organizing task."
+        }
+      ],
+      "entity_and_function_assessment": "The exact retained documentary entity is a dedicated Restart submenu/list with two explicit restart requests, not a generic configuration page containing an incidental restart link. Its organizing function fits the registered definition. The title, command names and literal configured G-code establish intended request targets; they do not independently establish execution effects or success.",
+      "availability_condition": "Both commands are conditionally available when the saved Klipper menu template evaluates the idle-timeout state as not Printing. Source menu.py evaluates enabled items when the list is entered/re-entered and on update_items, so do not claim continuous interlock enforcement while the list is open. No installed printer/configuration or live state was checked.",
+      "visual_and_runtime_boundary": "The linked image is recon-main.setup.restart.svg, SHA256 a9f5d52876a3bcc47feeef4ee476eb67cb6b4b4c8cc855ead393b130fe77274f, explicitly a source-based reconstruction, not an original controller screenshot. Hardware, installed configuration, command dispatch and host/MCU effects remain unverified.",
+      "classification_limits": "Keep host RESTART and firmware FIRMWARE_RESTART as distinct literal commands/targets. Do not infer OS reboot, hardware power cycle, safety, actual MCU reset, configured host topology, command success, or user motive. No task demand, frequency, attention or risk follows from the type assignment.",
+      "resolution_binding_if_parent_adopts": "Use schema version 1 purpose-only record: exact interface/screen; baseline type machine-settings and canonical baseline source-screen digest; effective configuration/controller_restart and current type-definition digest; supersede the exact original uncertain settings row by group and canonical row digest; source_code evidence with retained menu.cfg and menu.py paths, exact hashes and structured inclusive line_ranges; retained state-specific evidence artifact hash; explicit no-demand policy. Existing assignment, features, predicates and historical review remain preserved.",
+      "evidence": [
+        {
+          "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+          "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+          "line_ranges": [
+            [
+              669,
+              683
+            ]
+          ]
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+          "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+          "line_ranges": [
+            [
+              348,
+              355
+            ],
+            [
+              796,
+              809
+            ],
+            [
+              926,
+              945
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "interface_id": "fdm-smoothieware-glcd-panel",
+      "screen_id": "startup",
+      "recommendation": "accept startup_presentation",
+      "current_assignment": {
+        "category_id": "overview",
+        "type_id": "status"
+      },
+      "existing_semantic_correction": null,
+      "existing_resolution": null,
+      "prior_hold": "taxonomy-review.json group remaining: startup splash has no machine-state survey and the old taxonomy had no splash/loading type.",
+      "primary_source": [
+        {
+          "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/Panel.cpp",
+          "sha256": "3ad89fc84e05ed57f5ca420c7ef681f9dba0c19f4f4df384fd52626018c7ae66",
+          "lines": "85-92, 351-378",
+          "observation": "Panel construction sets start_up=true and current_screen=NULL. On the startup branch, firmware initializes/clears the LCD and writes Welcome to Smoothie, build string, build date and Please wait....; it refreshes the display, creates the ordinary MainMenuScreen, then clears start_up and returns."
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/Panel.cpp",
+          "sha256": "3ad89fc84e05ed57f5ca420c7ef681f9dba0c19f4f4df384fd52626018c7ae66",
+          "lines": "210, 234-241, 393-415",
+          "observation": "The refresh ticker is attached at interval 20; refresh_tick is documented as called 20 times per second and increments idle_time. While current_screen is NULL, idle_time > 20*4 enters Watch; any nonzero button input while current_screen is NULL also enters Watch."
+        }
+      ],
+      "entity_and_function_assessment": "The exact documentary entity is a transient startup display branch/stage rather than a persistent machine-status screen. Source establishes boot initialization context, welcome/build/date/waiting presentation and transition to the ordinary Watch interface, satisfying the registered startup_presentation definition. The historical status assignment should be replaced only through a purpose-only review resolution.",
+      "availability_condition": "This branch occurs when the Panel object has start_up=true during panel initialization. The source corpus does not prove a particular installed board, panel module configuration or firmware build. Any button exits to Watch; absent that, the source threshold is greater than 80 refresh ticks (~4 s based on the source comment), not a measured duration for a physical boot or human exposure.",
+      "visual_and_runtime_boundary": "The linked recon-startup.svg, SHA256 57c10fbdfdabedf9264696b73844380baf7a28535720265b57423ea059e95d51, is a text-layout reconstruction from source, not an original screenshot. Build/date are runtime values; sample values/font/glyph pixels are not evidenced. Source says a logo glyph is blitted on graphics displays, but the retained reconstruction notes that the bitmap was not inspected/rendered. No runtime or live firmware was tested.",
+      "classification_limits": "The 'Please wait....' string is not measured initialization progress or proof of machine readiness. No duration beyond the source's code threshold, attention, encounter rate, startup success, or hardware effect is inferred. Retain screen-state identity as documentary modeling, not runtime proof.",
+      "resolution_binding_if_parent_adopts": "Use schema version 1 purpose-only record: exact interface/screen; baseline type status and canonical baseline source-screen digest; effective overview/startup_presentation and type-definition digest; supersede the exact original uncertain remaining row by group and canonical row digest; source_code evidence with retained Panel.cpp path, exact SHA256 and structured inclusive line_ranges; retained state-specific evidence artifact hash; explicit no-demand policy. Preserve the exact transition predicate and notes distinguishing 4-second code threshold from observed duration.",
+      "evidence": [
+        {
+          "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/Panel.cpp",
+          "sha256": "3ad89fc84e05ed57f5ca420c7ef681f9dba0c19f4f4df384fd52626018c7ae66",
+          "line_ranges": [
+            [
+              85,
+              92
+            ],
+            [
+              351,
+              378
+            ],
+            [
+              210,
+              210
+            ],
+            [
+              234,
+              241
+            ],
+            [
+              393,
+              415
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

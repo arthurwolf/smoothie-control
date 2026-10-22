@@ -98,6 +98,29 @@ def _index_spec(spec):
             raise ValueError('State task namespace differs from binding: '+sid)
         if len(row['preimage_sha256'])!=64:
             raise ValueError('Missing exact target preimage: '+sid)
+    rules=spec.get('phase_nonparticipation',[])
+    if not isinstance(rules,list):
+        raise ValueError('Phase nonparticipation must be a list')
+    canonical_linked={sid for sid,row in states.items()
+                      if row['conditional_world_id']==WAZER_ID and row['task_ids']}
+    if len(canonical_linked)!=14:
+        raise ValueError('Unexpected WAZER canonical-linked inventory')
+    seen_rules=set()
+    for rule in rules:
+        if not isinstance(rule,dict):
+            raise ValueError('Invalid phase nonparticipation rule')
+        sid,phase=rule.get('state_id'),rule.get('phase')
+        if sid not in canonical_linked or phase not in ('setup','day-to-day','debugging','maintenance'):
+            raise ValueError('Phase nonparticipation outside WAZER canonical-linked states/phases')
+        if rule.get('basis')!='analyst_assumption' or not isinstance(rule.get('reason'),str) or not rule['reason'].strip():
+            raise ValueError('Phase nonparticipation needs an analyst assumption and reason')
+        if (sid,phase) in seen_rules:
+            raise ValueError('Duplicate phase nonparticipation rule')
+        seen_rules.add((sid,phase))
+        if any(sid in (m['state_id'] for c in binding['components'] for m in c['members'])
+               for binding in spec['bindings'] if binding['conditional_world_id']==WAZER_ID
+               and phase in binding['phases']):
+            raise ValueError('Phase nonparticipation conflicts with a state binding')
     return worlds,states,bindings
 
 
@@ -277,17 +300,20 @@ def compile_conditional_context(config,profile,phase,records,owners,
               and r['entity_status']=='assumed_state'}
     active_ids={m['state_id'] for b in phase_bindings.values() for c in b['components']
                 for m in c['members']}
+    phase_rules={r['state_id']:r for r in spec.get('phase_nonparticipation',[])
+                 if world==WAZER_ID and r['phase']==phase}
     if not active_ids<=set(eligible):
         raise ValueError('Conditional phase binding names ineligible state')
     compiled=[]
     canonical={r['state_id']:r for r in records if r['entity_status']!='alias'}
     for row in records:
-        disposition=('modelled' if row['state_id'] in active_ids else
+        disposition=('modelled' if row['state_id'] in active_ids or row['state_id'] in phase_rules else
                      'not_applicable' if row['entity_status']=='physical_reference' else
                      'unresolved' if row['state_id'] in eligible or row['entity_status'] not in ('assumed_state','alias') else
                      'not_applicable')
         entry=dict(record_key=_key(row),disposition=disposition,
-                   explicit_nonuse_reason='Explicit zero within this authored phase/case when a bound owner has no selected events or UI.',
+                   explicit_nonuse_reason=(phase_rules[row['state_id']]['reason'] if row['state_id'] in phase_rules else
+                       'Explicit zero within this authored phase/case when a bound owner has no selected events or UI.'),
                    hold_reason=('No task/owner participation was authored for this state in this phase; demand is unknown.'
                                 if row['state_id'] in eligible and row['state_id'] not in active_ids else
                                 row.get('hold_reason') or row.get('rationale') or 'Not eligible in this world.'))
@@ -310,6 +336,12 @@ def compile_conditional_context(config,profile,phase,records,owners,
         group_index={g['owner_id']:g for g in groups}
         if len(group_index)!=len(groups):
             raise ValueError('Duplicate selected conditional owner')
+        if phase_rules:
+            states={s['state_id']:s for s in spec['states']}
+            for sid in phase_rules:
+                for owner in states[sid]['owner_ids']:
+                    if owner in group_index and group_index[owner]['event_count']>0:
+                        raise ValueError('Phase nonparticipation conflicts with positive owner events: '+sid)
         if set(owner for owner,_part in phase_bindings)-set(group_index):
             raise ValueError('Binding owner absent from selected workload')
         probabilities=dict(spec['optional_cohorts'])

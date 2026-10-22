@@ -1,0 +1,260 @@
+{
+  "status": "independently reviewed source-bounded design; implementation pending",
+  "proposed_tasks": [
+    {
+      "id": "inspect-cutting-coolant-level",
+      "category_id": "maintenance",
+      "title": "Check cutting-coolant supply level",
+      "description": "Determine the level of the main cutting-coolant supply using a documented gauge or approved physical check. Ends when its low or adequate state is known; this does not measure concentration or add coolant.",
+      "machine_types": [
+        "mill"
+      ],
+      "phases": [
+        "maintenance"
+      ],
+      "interaction_mode": "mixed",
+      "prerequisites": [
+        "The machine uses liquid cutting coolant; the cited control/model and gauge or manufacturer-approved physical method apply.",
+        "Use the machine-specific safe state for any physical inspection; a screen reading alone does not authorize opening the enclosure."
+      ],
+      "outcomes": [
+        "Main cutting-coolant level is known for this machine"
+      ],
+      "screen_type_hints": [
+        "coolant",
+        "gauge",
+        "maintenance"
+      ],
+      "basis": "documented",
+      "safety_critical": true,
+      "frequency_basis": "Haas prescribes coolant maintenance at regular intervals but gives no transferable numeric check rate here; the pilot's once-per-batch entry is a study parameter, not a population rate.",
+      "evidence_scope": "Haas NGC mill operator manual Rev T documents the level gauge in OPERATION:MEM and DIAGNOSTICS/GAUGES, with a keep-above-red instruction. This supports a level check on applicable machines, not concentration inspection, a panel image match, observed visits, or universal mill capability. The study's generic 'check coolant' row is not proven to be this level check.",
+      "evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.24 / printed p.2, §1.1.1; PDF p.88 / printed p.66, §2.5 Coolant Display",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Manufacturer maintenance and level-gauge text; no identified catalogue screen image or usage measurement."
+        }
+      ]
+    },
+    {
+      "id": "replenish-cutting-coolant",
+      "category_id": "maintenance",
+      "title": "Replenish the main cutting-coolant supply",
+      "description": "Add machine-approved cutting coolant to the main supply when needed. Ends when its level meets the machine-specific requirement; filling the separate concentrate reservoir or establishing the coolant concentration is outside this task.",
+      "machine_types": [
+        "mill"
+      ],
+      "phases": [
+        "maintenance"
+      ],
+      "interaction_mode": "physical",
+      "prerequisites": [
+        "The applicable machine uses liquid cutting coolant, and the operator has its approved fluid and procedure.",
+        "Perform maintenance from a safe position outside the work enclosure or, if the doors are open, with the machine stopped, as the cited manual requires."
+      ],
+      "outcomes": [
+        "Main cutting-coolant supply level restored under the machine-specific procedure"
+      ],
+      "screen_type_hints": [
+        "coolant",
+        "maintenance"
+      ],
+      "basis": "documented",
+      "safety_critical": true,
+      "frequency_basis": "Haas says adding coolant is required at regular intervals without a numeric interval. The study's 300-second row and once-per-batch projection are descriptive for one process only.",
+      "evidence_scope": "Haas NGC mill manual Rev N and Rev T identify adding coolant as operator maintenance. Rev T provides a main coolant level gauge and a low-coolant warning, but no universally transferable refill procedure or duration. The main tank and the optional coolant-refill system's concentrate reservoir are different supplies.",
+      "evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.24 / printed p.2, §1.1.1; PDF p.88 / printed p.66, §2.5; PDF p.114 / printed p.92, §3.1 Low Coolant warning",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Operator coolant addition and main-level indication, not a concentrate-reservoir refill or observed cadence."
+        }
+      ]
+    },
+    {
+      "id": "maintain-cutting-coolant-concentration",
+      "category_id": "maintenance",
+      "title": "Maintain cutting-coolant concentration",
+      "description": "Assess and, when required, correct the cutting-coolant mixture under the machine and coolant supplier's approved procedure. Ends only when the mixture is verified against the applicable recommendation; main-tank level alone is insufficient.",
+      "machine_types": [
+        "mill"
+      ],
+      "phases": [
+        "maintenance"
+      ],
+      "interaction_mode": "physical",
+      "prerequisites": [
+        "The machine uses a coolant mixture and an applicable manufacturer/supplier specification and approved verification method are available.",
+        "Follow the cited manual's safe-location and stopped-machine condition for any work through open enclosure doors; do not infer a ratio or test method from the cited pages."
+      ],
+      "outcomes": [
+        "Cutting-coolant concentration verified or corrected to the applicable recommendation"
+      ],
+      "screen_type_hints": [
+        "coolant",
+        "maintenance"
+      ],
+      "basis": "documented",
+      "safety_critical": true,
+      "frequency_basis": "Haas prescribes concentration maintenance at regular intervals but states no numeric interval in these passages; no mapped observed operator demand or duration is available.",
+      "evidence_scope": "Haas NGC mill Rev N and Rev T explicitly require maintaining coolant concentration; Rev T's informational symbol explains lean and rich mixtures. The supplied pages provide no concentration ratio, measuring instrument, exact correction procedure, or concentration-specific controller screen. Do not treat level gauge or concentrate-reservoir warning as a concentration measurement.",
+      "evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.24 / printed p.2, §1.1.1; PDF p.43 / printed p.21, Table 1.7",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Manufacturer concentration duty and lean/rich caution; no ratio, method, cadence or screen mapping."
+        }
+      ]
+    },
+    {
+      "id": "replenish-coolant-refill-concentrate",
+      "category_id": "maintenance",
+      "title": "Fill the coolant-refill system concentrate reservoir",
+      "description": "Fill the concentrate reservoir of an installed coolant-refill system in response to its low-concentrate condition using the machine-specific procedure. Ends when that reservoir's supply is restored; main coolant level and resulting mixture concentration remain separate outcomes.",
+      "machine_types": [
+        "mill"
+      ],
+      "phases": [
+        "maintenance"
+      ],
+      "interaction_mode": "physical",
+      "prerequisites": [
+        "The applicable Haas NGC mill has the coolant-refill system and its concentrate reservoir.",
+        "A qualified operator uses the specified concentrate and safe machine-specific refill procedure; the icon text alone is not a procedure."
+      ],
+      "outcomes": [
+        "Coolant-refill system concentrate reservoir supply restored"
+      ],
+      "screen_type_hints": [
+        "coolant",
+        "concentrate",
+        "maintenance"
+      ],
+      "basis": "documented",
+      "safety_critical": true,
+      "frequency_basis": "Conditional low-concentrate cue only; no interval, prevalence or observed task duration is supplied.",
+      "evidence_scope": "The Haas NGC Rev T Low Coolant Concentrate icon instructs filling the concentrate reservoir for the coolant-refill system. This is option-specific and is not the main coolant tank, a concentration measurement, or evidence that every mill has this system.",
+      "evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.113 / printed p.91, §3.1 Low Coolant Concentrate icon",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Conditional refill-system concentrate-reservoir action; no main-tank or actual mixture state proof."
+        }
+      ]
+    },
+    {
+      "id": "inspect-specified-lubricant-reservoir",
+      "category_id": "maintenance",
+      "title": "Check an identified lubrication reservoir",
+      "description": "Check the condition identified by the manufacturer for one named lubrication reservoir. Ends when that reservoir's relevant level or supply state is known; this does not establish the condition of every oil or grease system or the chemical condition of its fluid.",
+      "machine_types": [
+        "mill"
+      ],
+      "phases": [
+        "maintenance"
+      ],
+      "interaction_mode": "mixed",
+      "prerequisites": [
+        "The exact lubrication subsystem, installed option and operator-authorized check procedure are identified; the supplied Haas NGC evidence directly supports the rotary-table lubrication-oil reservoir cue.",
+        "Use the machine-specific safe inspection procedure; a low-oil icon alone is not a service instruction for other systems."
+      ],
+      "outcomes": [
+        "The identified lubrication reservoir's specified supply state is known"
+      ],
+      "screen_type_hints": [
+        "lubrication",
+        "rotary",
+        "maintenance"
+      ],
+      "basis": "documented",
+      "safety_critical": true,
+      "frequency_basis": "Conditional Rotary Lube cue, not a transferable inspection interval; the pilot's unspecified oil-condition row has no subsystem identity and supplies no rate for this task.",
+      "evidence_scope": "The currently supported instance is the Haas NGC rotary-table lubrication-oil reservoir, whose Rotary Lube cue says check and fill. Spindle sight glasses and other low-oil icons are evidence leads, not automatically additional check instances or proof of lubricant chemical condition. A future implementation must key every occurrence to a verified subsystem, never count one generic check as covering all oil systems.",
+      "evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.112 / printed p.90, §3.1 Rotary Lube icon",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Explicit check of one rotary-table lubrication-oil reservoir; no generic oil-condition or replacement claim."
+        }
+      ]
+    },
+    {
+      "id": "replenish-specified-lubricant-reservoir",
+      "category_id": "maintenance",
+      "title": "Add lubricant to an identified lubrication reservoir",
+      "description": "Add the approved lubricant to one identified spindle, axis, or rotary-table lubrication supply using that subsystem's procedure. Ends when that one supply meets its requirement; spindle oil, axis grease, and rotary-table oil are separate instances and substances.",
+      "machine_types": [
+        "mill"
+      ],
+      "phases": [
+        "maintenance"
+      ],
+      "interaction_mode": "physical",
+      "prerequisites": [
+        "The exact lubrication subsystem, approved lubricant and operator-authorized procedure are known; the source's model and option apply.",
+        "Perform spindle/axis lubricant addition from a safe position outside the work enclosure as the cited Haas NGC maintenance text requires; do not substitute oil for axis grease."
+      ],
+      "outcomes": [
+        "One identified spindle, axis, or rotary lubrication supply restored under its own procedure"
+      ],
+      "screen_type_hints": [
+        "lubrication",
+        "maintenance"
+      ],
+      "basis": "documented",
+      "safety_critical": true,
+      "frequency_basis": "Haas describes spindle/axis lubricant additions as regular intervals often months or years; this is a prescription, not a numeric per-subsystem rate. Rotary Lube is a conditional cue with no interval. No pilot oil-refill row is identified to one of these subsystems.",
+      "evidence_scope": "Haas NGC Rev T §1.1.1 names spindle/axis lubricant addition and §2.1 labels distinct spindle-oil and axis-grease reservoirs; §3.1 says to fill the rotary-table lubrication-oil reservoir. These do not establish a shared fluid, procedure, cadence, task duration, or single all-systems completion. Hydraulic-power-unit, PulseJet, rotary-brake and gearbox oil are outside this record.",
+      "evidence": [
+        {
+          "interface_id": null,
+          "screen_id": null,
+          "source_id": "haas-mill-ngc-2023-rev-t",
+          "title": "Haas Mill Operator's Manual, Next Generation Control",
+          "local": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "locator": "PDF p.25 / printed p.3, §1.1.1; PDF p.51 / printed p.29, Figure 2.9; PDF p.112 / printed p.90, §3.1 Rotary Lube icon",
+          "source_version": "96-8210 Revision T, March 2023",
+          "relation": "Operator lubricant addition and distinct named supplies; no subsystem equivalence or observed cadence."
+        }
+      ]
+    }
+  ],
+  "parent_decisions": [
+    "Add explicit usage_model_status=unknown to every accepted new task; no numerical owner.",
+    "Generic pilot oil rows remain unmapped; manufacturer-specific eligibility stays prerequisite.",
+    "Clarify existing contact-point lubrication boundary without changing its numeric assumptions."
+  ],
+  "held_leads": [
+    "unidentified study oil condition/replacement/refill",
+    "HPU operator/service role",
+    "other subsystem refill/change procedures",
+    "coolant filter maintenance ownership"
+  ],
+  "source": "cnc-fluid-manufacturer-evidence.json"
+}

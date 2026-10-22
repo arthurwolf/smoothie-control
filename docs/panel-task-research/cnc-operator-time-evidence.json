@@ -1,0 +1,535 @@
+{
+  "schema_version": 1,
+  "status": "bounded_primary_task_time_evidence_not_model_calibration",
+  "source": {
+    "title": "Design and validation of remote collaboration modes for part manufacturing under reduced workforce conditions",
+    "authors": "Philipp Schworm et al.",
+    "journal": "Production Engineering 20:47 (2026)",
+    "doi": "10.1007/s11740-026-01430-w",
+    "url": "https://doi.org/10.1007/s11740-026-01430-w",
+    "published_online": "2026-02-16",
+    "local_pdf_sha256": "170b47daf53b6f6daf171a93b5a4666c5aec4016243f53407464b0a593136c6b",
+    "locators": {
+      "machine": "PDF p. 5, §3.1",
+      "mode_definitions_and_sampling": "PDF pp. 7–8, §3.4",
+      "pilot_and_projection": "PDF p. 13, §4.3.1",
+      "baseline_rows": "PDF p. 13, Table 1",
+      "baseline_summary": "PDF p. 13, Table 2",
+      "remote_rows": "PDF p. 14, Table 3",
+      "remote_summary": "PDF p. 14, Table 4",
+      "comparison": "PDF p. 14, Table 5",
+      "projection_equation": "PDF p. 15, Eq. 2 and Fig. 10",
+      "two_machine_trial": "PDF p. 15, §4.3.4 and Table 6",
+      "assisted_tool_change": "PDF pp. 15–16, §4.3.5 and Table 7",
+      "program_modification": "PDF p. 16, §4.3.6",
+      "limitations_and_raw_data": "PDF p. 19, Data Availability"
+    },
+    "local_path": "sources/cnc-operator-time-study-2026/article.pdf"
+  },
+  "scope": {
+    "machine": "Röders RXP601DSH CNC machining centre",
+    "workpiece": "one standard part regularly made by the operator; drawing on PDF p. 5, Fig. 1",
+    "experienced_operators_in_primary_comparison": 1,
+    "measured_cycles_per_mode_reported": 10,
+    "cycle_modes": [
+      "traditional_on_site",
+      "remote_framework"
+    ],
+    "mode_order": "traditional first, remote framework subsequently",
+    "higher_volume_part_counts": [
+      100,
+      500
+    ],
+    "higher_volume_status": "calculated projections, not observed batches",
+    "supplementary_experiments": "three distinct scenarios, each once with both methods; operator plus less-experienced assistant",
+    "raw_cycle_times_retained_here": false,
+    "published_cycle_variance_or_confidence_interval": false,
+    "population_operator_denominator": null
+  },
+  "units_and_denominators": {
+    "row_duration": "seconds per stated task occurrence, converted from Table 1 or 3 printed minutes/seconds",
+    "projected_summary": "seconds per one 100-part production batch",
+    "mode_category_values": [
+      "manual_on_site",
+      "automatic_on_site",
+      "remote_execution"
+    ],
+    "incidence_values": [
+      "once_per_batch",
+      "per_workpiece",
+      "once_per_100_parts",
+      "once_per_50_parts"
+    ],
+    "incidence_basis": "§4.3.1 setup/per-part description plus Eq. 2; periodic table annotations preserved; these are study projection parameters rather than observed cross-operator frequencies",
+    "automatic_is_human_attention": false,
+    "site_or_remote_category_is_native_panel_attention": false,
+    "parts_are_jobs_or_panel_visits": false
+  },
+  "operation_rows": [
+    {
+      "id": "cam_create",
+      "label": "Create NC program with CAM",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 3600,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 3600,
+        "category": "remote_execution",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "check_nc",
+      "label": "Check NC program",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 300,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": null
+    },
+    {
+      "id": "simulate_nc",
+      "label": "Simulate NC program",
+      "incidence": "once_per_batch",
+      "baseline": null,
+      "remote_mode": {
+        "seconds": 900,
+        "category": "remote_execution",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "check_coolant",
+      "label": "Check coolant",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "refill_coolant",
+      "label": "Refill coolant",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 300,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 300,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "check_oil",
+      "label": "Check oil condition per maintenance plan",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "replace_oil",
+      "label": "Replace oil",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 600,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 600,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "refill_oil",
+      "label": "Refill oil",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 300,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 300,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "check_tool_condition",
+      "label": "Check tool condition",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 300,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 300,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "measure_tools_magazine",
+      "label": "Measure tools and store in tool magazine",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 480,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 480,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "store_tool_position",
+      "label": "Store tool position in control",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 120,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 120,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "transfer_nc",
+      "label": "Transfer NC program to control computer",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 60,
+        "category": "remote_execution",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "test_without_workpiece",
+      "label": "Test run NC program without workpiece",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 1440,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 1440,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "measure_clamp_test_piece",
+      "label": "Measure and clamp workpiece for test run",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 150,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 150,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "measure_zero",
+      "label": "Measure zero point",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 1080,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 1080,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "test_with_workpiece",
+      "label": "Test run NC program with workpiece",
+      "incidence": "once_per_batch",
+      "baseline": {
+        "seconds": 600,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": null
+    },
+    {
+      "id": "clamp_workpiece",
+      "label": "Clamp workpiece",
+      "incidence": "per_workpiece",
+      "baseline": {
+        "seconds": 90,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 90,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "workpiece_machining",
+      "label": "Workpiece machining",
+      "incidence": "per_workpiece",
+      "baseline": {
+        "seconds": 496,
+        "category": "automatic_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 496,
+        "category": "automatic_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "unclamp_workpiece",
+      "label": "Unclamp workpiece",
+      "incidence": "per_workpiece",
+      "baseline": {
+        "seconds": 30,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 30,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "clean_workpiece",
+      "label": "Clean workpiece",
+      "incidence": "per_workpiece",
+      "baseline": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "check_quality",
+      "label": "Check finished part quality",
+      "incidence": "per_workpiece",
+      "baseline": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "confirm_tool_change",
+      "label": "Confirm tool change at control computer",
+      "incidence": "per_workpiece",
+      "baseline": {
+        "seconds": 120,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 120,
+        "category": "remote_execution",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "identify_error",
+      "label": "Identify error via machine status display / remotely",
+      "incidence": "once_per_100_parts",
+      "baseline": {
+        "seconds": 60,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 30,
+        "category": "remote_execution",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "troubleshoot_error",
+      "label": "Troubleshoot error",
+      "incidence": "once_per_100_parts",
+      "baseline": {
+        "seconds": 120,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 120,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    },
+    {
+      "id": "replace_worn_tool",
+      "label": "Replace tool when wear limit reached",
+      "incidence": "once_per_50_parts",
+      "baseline": {
+        "seconds": 480,
+        "category": "manual_on_site",
+        "table": "Table 1"
+      },
+      "remote_mode": {
+        "seconds": 480,
+        "category": "manual_on_site",
+        "table": "Table 3"
+      }
+    }
+  ],
+  "reported_100_part_summaries": {
+    "status": "projected_from_10_cycle_averages_and_study_operation_parameters",
+    "baseline": {
+      "parts": 100,
+      "manual_on_site_seconds": 46590,
+      "automatic_on_site_seconds": 49600,
+      "remote_execution_seconds": 0,
+      "total_production_seconds": 96190,
+      "available_other_operator_seconds": 25600,
+      "source": "PDF p. 13, Table 2"
+    },
+    "remote_mode": {
+      "parts": 100,
+      "manual_on_site_seconds": 29970,
+      "automatic_on_site_seconds": 49600,
+      "remote_execution_seconds": 16590,
+      "total_production_seconds": 96160,
+      "available_other_operator_seconds": 37600,
+      "available_other_remote_worker_seconds": 37600,
+      "source": "PDF p. 14, Table 4"
+    },
+    "reported_comparison": {
+      "manual_on_site_reduction_seconds": 16620,
+      "manual_on_site_reduction_percent_rounded": 36,
+      "total_production_reduction_seconds": 30,
+      "automatic_difference_seconds": 0,
+      "other_on_site_task_availability_increase_seconds": 12000,
+      "other_on_site_task_availability_increase_percent_rounded": 47,
+      "remote_operator_availability_baseline_seconds": 0,
+      "remote_operator_availability_remote_mode_seconds": 37600,
+      "source": "PDF p. 14, Table 5"
+    }
+  },
+  "equation_2": {
+    "source": "PDF p. 15, Eq. 2",
+    "variable_A": "number of parts in projected batch",
+    "on_site_baseline_minutes": "157.5 + 3*floor(A/100) + 8*floor(A/50) + 6*A",
+    "on_site_remote_mode_minutes": "81.5 + 2*floor(A/100) + 8*floor(A/50) + 4*A",
+    "recomputed_100_parts": {
+      "baseline_minutes": 776.5,
+      "remote_mode_minutes": 499.5,
+      "reduction_percent": 35.67
+    },
+    "recomputed_500_parts": {
+      "baseline_minutes": 3252.5,
+      "remote_mode_minutes": 2171.5,
+      "reduction_percent": 33.24
+    },
+    "asymptotic_reduction_percent": 32.471728594507276,
+    "recomputation_status": "analyst arithmetic from published equation; 500-part batch not observed",
+    "figure_10_note": "Paper says figure uses continuous averaging for trend while production interventions are discrete.",
+    "asymptotic_basis": "Analyst limit retaining periodic interventions: 1 - (4 + 2/100 + 8/50)/(6 + 3/100 + 8/50); separate from source about33% at500."
+  },
+  "separate_single_scenario_results": [
+    {
+      "id": "two_machine_coordination",
+      "trial_denominator": "one trial per method, not part of primary ten-cycle timing comparison",
+      "machines": "CNC mill and wire EDM 10 m apart",
+      "traditional_seconds": 645,
+      "remote_framework_seconds": 615,
+      "traditional_round_trips": 6,
+      "remote_round_trips": 3,
+      "traditional_walking_meters": 60,
+      "remote_walking_meters": 30,
+      "source": "PDF p. 15, §4.3.4 and Table 6"
+    },
+    {
+      "id": "tool_change_expert_assistance",
+      "trial_denominator": "one trial per method, not part of primary ten-cycle timing comparison",
+      "traditional_seconds": 170,
+      "remote_framework_seconds": 85,
+      "traditional_communication": "three image-transmission cycles",
+      "remote_communication": "direct real-time guidance",
+      "source": "PDF pp. 15–16, §4.3.5 and Table 7"
+    },
+    {
+      "id": "program_modification",
+      "trial_denominator": "one qualitative comparison per method",
+      "numeric_task_time": null,
+      "result": "participating experts reported better problem identification and correction via direct remote access; no quantitative interval published",
+      "source": "PDF p. 16, §4.3.6"
+    }
+  ],
+  "interpretation_limits": [
+    "One experienced operator, one regular workpiece, one CNC machining centre; no probability operator sample or profile-prevalence denominator.",
+    "Ten cycles per mode are the reported directly timed basis; 100/500-part outcomes are extrapolated and cannot be called observed batch durations.",
+    "Published tables contain no per-cycle raw timing, variance, confidence interval, panel gaze/dwell/visit observation, or human/machine interval-overlap trace.",
+    "Table rows mix physical work, control interaction and off-machine or remote software; site/remote labels do not partition native-panel attention.",
+    "Machine-automatic seconds are excluded from human active attention and cannot be converted to UI minutes.",
+    "Every-50/100-part incidences are projection parameters for this process; the paper does not publish ten-cycle event counts establishing transferable fault/tool rates.",
+    "Available-for-other-tasks rows are reported separately; they are not independent additive labor capacity or empirical utilization.",
+    "Remote quality-assessment prose is broader than Table 3, which keeps finished-part quality checking on site.",
+    "The 99.5–99.9% production-time wording on PDF p. 15 is not explained by the 100-part table ratio of about 99.969%; leave denominator unresolved.",
+    "No numeric task budgets, state visits, panel fractions, frequency priors, safety classes, scores, or profile weights should be changed from this record."
+  ],
+  "model_integration": {
+    "mode": "descriptive_evidence_only",
+    "numeric_calibration_allowed": false,
+    "native_panel_attention_established": false,
+    "population_prevalence_established": false,
+    "model_inputs_modified": []
+  }
+}

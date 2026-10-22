@@ -24,7 +24,8 @@ for tag,key,ref in r.refs:
         continue # Optional primary citations do not make offline runtime assets remote.
     assert not re.match(r'^[a-z]+:',ref) and not ref.startswith('//'),ref
     assert ref.startswith('panel-task-research/'),ref
-    assert (ROOT.parent/ref).is_file(),ref
+    # Query and fragment identify a resource version or location, not a disk filename.
+    assert (ROOT.parent/ref.partition('#')[0].partition('?')[0]).is_file(),ref
 c=read('catalog.json');m=read('mapping.json');t=read('tasks.json');u=read('usage-model.json');sup=read('supplemental-model.json');scores=read('scores.json');audit=read('allocation-audit.json')
 reconciliation_ids=[row['graph_id'] for row in u['corpus_reconciliation']]
 assert len(set(reconciliation_ids))==len(reconciliation_ids), 'Duplicate usage reconciliation graph'

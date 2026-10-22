@@ -1,5 +1,19 @@
 # Comparative synthesis of machine control-panel navigation
 
+## Current corpus reconciliation — 2026-10-22
+
+The current source corpus contains **83 mapped graphs, 2,102 screen records and 3,734 transitions**. The explorer generator now includes the previously omitted Brother PR1000e and WAZER graphs and refreshes five stale graph projections. This is a correction to the explorer's coverage, not evidence that the source panels have been fully documented or physically tested.
+
+The coverage ledger contains **85 records: 1 complete, 80 partial, 2 blocked and 2 discovered**. The two discovered records are Brother and WAZER: their graphs exist, but their authored coverage reviews are missing. They have not been promoted to partial or complete. The two blocked records remain separate from mapped graphs.
+
+Current imagery comprises 1,491 screenshots/crops, 557 labelled reconstructions and 54 photos. The mapped set contains 77 physical-panel references and 6 desktop interfaces. These are documentary records, not installed Smoothie interface packages.
+
+The focused generator regression passes, and an independent isolated regeneration matches all 83 source graphs. All 3,153 named local thumbnail, source, extra-source and screen-image references exist. Explorer-only generation preserves the source inventory ledger. The I.C.T N6 identity-metadata correction has now refreshed its canonical projection: all 83 bundled graph objects and the index match current sources. Its 27 screen objects and 39 transitions are preserved. Full-corpus rendered acceptance remains unverified.
+
+The dated third-round synthesis below is retained as a historical snapshot. Its 81-graph counts, quote audits and browser spot checks must not be read as qualification of the current 83-graph corpus. Task classifications, usage estimates and importance scores are separate consumers and are not validated merely by restoring explorer parity.
+
+## Historical third-round snapshot — 2026-10-15
+
 Status: third research round, still not exhaustive. Generated 2026-10-15 from the local corpus in this folder. 83 interface records exist: 81 mapped graphs and 2 coverage-only blocked records. Of these, 1 is `complete` (Klipper LCD menu config, which is code-defined), 80 are `partial` and 2 are `blocked`. Every number below is computed from `data/*.json`, `coverage.json`, `inventory.json` and `verification/*`. Findings about navigation describe only what the mapped screens and transitions show, not whole products. "Partial" means documented depth, labels or versions are still unmapped; nothing here claims 50 interfaces are fully mapped.
 
 ## 1. Method

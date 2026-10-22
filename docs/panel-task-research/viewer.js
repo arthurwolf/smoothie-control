@@ -103,11 +103,33 @@
   const dialog_body = el('div',{class:'dialog-content'});
   dialog.append(dialog_body); document.body.append(dialog);
   dialog.addEventListener('click',event=>{if(event.target===dialog || event.target.tagName==='IMG')dialog.close();});
-  const open_image = screen => {
+  let image_opener = null;
+  dialog.addEventListener('close',()=>{
+    const opener=image_opener;
+    image_opener=null;
+    if(opener?.isConnected)opener.focus({preventScroll:true});
+  });
+  const open_image = (screen, opener=document.activeElement) => {
+    image_opener=opener;
     const image=screen.image || {};
     dialog_body.replaceChildren(el('button',{type:'button',class:'dialog-close',onclick:()=>dialog.close()},'Close image'),el('h2',{},screen.title),el('p',{},image.caption_prefix || image.type || 'Source image'),el('img',{src:image.src,alt:image.alt || screen.title}),el('p',{},`${screen.interface_id} / ${screen.screen_id}`),el('p',{},image.locator || ''),image.note ? note(image.note) : null);
     dialog.showModal();
   };
+  // Chapter figures are authored outside the generated catalogue. Native buttons
+  // supply Enter/Space activation and keep existing linked/button images intact.
+  document.querySelectorAll('.chapter img').forEach(image=>{
+    if(image.closest('a,button,dialog') || app.contains(image))return;
+    const chapter=image.closest('.chapter');
+    const caption=image.closest('figure')?.querySelector('figcaption')?.textContent?.trim() || '';
+    const heading=image.alt || caption || 'Research chapter figure';
+    const button=el('button',{type:'button',class:'chapter-image-open',
+      'aria-label':`Open full-size image: ${heading}`,
+      onclick:event=>open_image({title:heading,interface_id:'Research chapter',screen_id:chapter.id || 'figure',
+        image:{src:image.currentSrc || image.src,alt:image.alt || heading,
+          caption_prefix:'Documentary chapter figure',locator:caption}},event.currentTarget)});
+    image.replaceWith(button);
+    button.append(image);
+  });
   const screen_card = screen => {
     const image = screen.image || {};
     const available = image.src && image.status !== 'missing';
@@ -279,7 +301,7 @@
       const selected=candidates.filter(s=>s.scope.comparator_id===comparator);
       const selected_configuration=configurations.find(c=>c.configuration_id===configuration);
       const timelines=select_hypothetical_timelines(model.timelines||[],selected_configuration,phase,profile);
-      timeline_body.replaceChildren(...(selected_configuration?.conditional_world_id?[note('This is one selected hypothetical workload world. Missing phase bindings remain unknown. A recurring-total score requires authored participation in every recurring phase; select Day-to-day, Debugging or Maintenance to inspect the available contributions.'),disclosure('Selected world conditions and assumptions',selected_configuration)]:[]),title(selected_configuration?.conditional_world_id?'Selected conditional-world task timelines':'Canonical task timelines','Exclusive task budgets used by this hypothetical model. Inventory order is an analytical task list, not a validated operating procedure. Ranges show low / reference / high assumptions; percentage shares use the coherent reference case only.'),note('Each percentage compares task owners within this phase and horizon. Occurrence share is not the proportion of jobs, sessions or people; several tasks can occur during one job. Active-work and interactive-attention shares have separate minute denominators. Setup is never mixed with monthly use. Missing or zero-total dimensions are not estimated.'),...timelines.map(t=>{
+      timeline_body.replaceChildren(...(selected_configuration?.conditional_world_id?[note('This is one selected hypothetical workload world. Missing phase bindings remain unknown unless an explicit analyst assumption assigns zero use for that phase and all declared owners have zero events. These zeros describe this finite workload, not observed nonuse. A recurring-total score requires known positive or explicitly assumed zero participation in every recurring phase; select Day-to-day, Debugging or Maintenance to inspect the contributions and reasons.'),disclosure('Selected world conditions and assumptions',selected_configuration)]:[]),title(selected_configuration?.conditional_world_id?'Selected conditional-world task timelines':'Canonical task timelines','Exclusive task budgets used by this hypothetical model. Inventory order is an analytical task list, not a validated operating procedure. Ranges show low / reference / high assumptions; percentage shares use the coherent reference case only.'),note('Each percentage compares task owners within this phase and horizon. Occurrence share is not the proportion of jobs, sessions or people; several tasks can occur during one job. Active-work and interactive-attention shares have separate minute denominators. Setup is never mixed with monthly use. Missing or zero-total dimensions are not estimated.'),...timelines.map(t=>{
         const shares=relative_task_shares(t.actions.map(reference_task_metrics));
         return el('details',{},el('summary',{},`${profile_labels.get(t.profile_id)||t.profile_id} · ${t.phase} · ${t.horizon_length} ${t.horizon_unit}`),table(['Task / boundary','Occurrences / horizon','Active minutes / occurrence','Interactive attention fraction','Reference occurrence share','Reference active-work share','Reference interactive-attention share'],t.actions.map((a,index)=>[el('div',{},(task_data.tasks||[]).find(task=>task.id===a.task_id)?.title||a.task_label||a.task_id||a.owner_id,el('small',{},a.semantic_boundary||''),a.owner_part_receipts?disclosure('Owner-part allocation and unresolved attention',a.owner_part_receipts):null),range(a.frequency),range(a.active_minutes),range(a.panel_fraction),share_label(shares[index].occurrences),share_label(shares[index].active_minutes),share_label(shares[index].ui_minutes)])));
       }));

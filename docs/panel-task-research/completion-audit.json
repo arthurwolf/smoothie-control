@@ -6,8 +6,8 @@
       "id": "screen-catalog",
       "request": "Classify every researched screen into two levels and show its image",
       "status": "semantic decisions retained; visual acceptance incomplete",
-      "evidence": "2102 retained records in 83 interfaces, including 10 static physical references excluded from screen demand; 2102 retained individual classification decisions, including 69 screen-state candidates with unresolved functional-type uncertainty. Historical uncertain reviews remain on 4 physical references; their screen taxonomy is inapplicable.",
-      "remaining": "Resolve the 69 retained uncertain functional classifications and verify category/image presentation in a permitted rendered view.",
+      "evidence": "2102 retained records in 83 interfaces, including 11 static physical references excluded from screen demand; 2102 retained individual classification decisions, including 50 screen-state candidates with unresolved functional-type uncertainty. Historical uncertain reviews remain on 5 physical references; their screen taxonomy is inapplicable.",
+      "remaining": "Resolve the 50 retained uncertain functional classifications and verify category/image presentation in a permitted rendered view.",
       "files": [
         "catalog.json",
         "image-manifest.json",
@@ -21,7 +21,7 @@
       "id": "task-taxonomy",
       "request": "Categorize machine setup, operation, debugging and maintenance tasks",
       "status": "analytical inventory authored; exhaustive real-world coverage unproven",
-      "evidence": "167 canonical tasks in 10 categories; documentary support and inferred workflows are distinguished. 0 tasks explicitly lack numerical usage models; 0 have unknown workflow phases. Separate waterjet manual review: 8 documented functions, four source-specific roots and four components of existing owners; numerical integration present as a separate assumed replacement world. The retained waterjet catalogue has 17 documentary states; 1 separate conditional attention world is authored. Documentary routes do not establish observed visits or attention.",
+      "evidence": "173 canonical tasks in 10 categories; documentary support and inferred workflows are distinguished. 6 tasks explicitly lack numerical usage models; 0 have unknown workflow phases. Separate waterjet manual review: 8 documented functions, four source-specific roots and four components of existing owners; numerical integration present as a separate assumed replacement world. The retained waterjet catalogue has 17 documentary states; 1 separate conditional attention world is authored. Documentary routes do not establish observed visits or attention.",
       "remaining": "Reconcile remaining model-specific source coverage and generic applicability. Independent replacement-world checks cover exclusive owners, component arithmetic, conserved active/panel/physical budgets, sensitivity cases and exported timelines; they do not validate the assumed numerical inputs. Eight reviewed functions and the retained documentary routes do not establish every possible operator activity or complete controller coverage.",
       "files": [
         "tasks.json",
@@ -36,7 +36,7 @@
       "id": "frequency-duration",
       "request": "Estimate absolute/relative task frequency and active duration for different users",
       "status": "scenario estimates authored; empirical calibration unresolved",
-      "evidence": "42 machine/profile scenarios retain analytical occurrence and active-attention ranges, dependency rules and relative phase shares. Canonical timelines expose reference-case shares of task occurrences, active work and interactive attention within each phase; source-specific timelines use the selected complete case and exclusive parent owners. Separate industrial additive-manufacturing diaries cover 7 operators at 4 facilities and 33 measurements. Reported work-time shares and daily ranges are retained without conversion into event durations, panel attention or profile weights.",
+      "evidence": "42 machine/profile scenarios retain analytical occurrence and active-attention ranges, dependency rules and relative phase shares. Canonical timelines expose reference-case shares of task occurrences, active work and interactive attention within each phase; source-specific timelines use the selected complete case and exclusive parent owners. Separate industrial additive-manufacturing diaries cover 7 operators at 4 facilities and 33 measurements. Reported work-time shares and daily ranges are retained without conversion into event durations, panel attention or profile weights. Separate CNC pilot covers one experienced operator and ten cycles per mode; 25 source task rows reconstruct projected 100-part totals. Automatic, on-site and remote categories remain distinct; no panel attention or profile weights are inferred.",
       "remaining": "Validate empirical parameters where evidence is available. Preserve unknown elapsed duration, overlap and adherence; do not reinterpret analytical ranges as measured behavior.",
       "files": [
         "usage-model.json",
@@ -45,7 +45,10 @@
         "test_relative_task_shares.test.js",
         "industrial-am-diary-evidence.json",
         "diary_evidence.py",
-        "test_industrial_diary.py"
+        "test_industrial_diary.py",
+        "cnc-operator-time-evidence.json",
+        "cnc_time_evidence.py",
+        "test_cnc_time_evidence.py"
       ]
     },
     {
@@ -79,7 +82,7 @@
       "id": "screen-importance",
       "request": "Transfer task demand to every individual screen and derive importance",
       "status": "Hypothetical individual-state estimates authored; empirical validation separate",
-      "evidence": "Separate canonical-only hypothetical model: 2102 retained identities represented in 1590 configuration/profile/phase/surface scopes; 54465 numeric results. Alias and physical-reference dispositions do not add screen demand. Legacy source-supported full scores remain unchanged.",
+      "evidence": "Separate canonical-only hypothetical model: 2102 retained identities represented in 1590 configuration/profile/phase/surface scopes; 54435 numeric results. Alias and physical-reference dispositions do not add screen demand. Legacy source-supported full scores remain unchanged.",
       "remaining": "Inspect conditional participation assumptions and residual attention. Named-case ranges are analytical sensitivity, not confidence intervals. Empirical usage and rendered acceptance remain unverified.",
       "files": [
         "screen-allocation-pilot.json",
@@ -94,17 +97,25 @@
     {
       "id": "html-presentation",
       "request": "Present the research in HTML under docs without reorganizing product interfaces",
-      "status": "authored and structurally checked; rendered acceptance unverified",
-      "evidence": "The offline atlas bundles catalog images, tasks, timelines, analytical scores, route citations and coverage tables. Product interfaces are outside this research change.",
-      "remaining": "Perform permitted desktop/mobile rendering and interaction checks. Structural and source checks do not establish visual acceptance.",
+      "status": "loading and focused browser checks recorded; full source-fidelity acceptance incomplete",
+      "evidence": "The offline atlas bundles catalog images, tasks, timelines, analytical scores, route citations and coverage tables. Product interfaces are outside this research change. Recorded browser observation on 2026-10-21: 49 type groups and 2102 cards expanded; 2102 desktop images loaded and 2102 images loaded at measured 390 CSS-pixel mobile width. Two mobile source-note overflows were repaired and rechecked in the affected Prusa subset. These are retained loading/layout observations, not source-fidelity or native-runtime acceptance.",
+      "remaining": "Verify source-image fidelity, remaining interactions and cache freshness beyond the recorded browser scopes. Loading and container geometry do not establish complete visual acceptance.",
       "files": [
         "../panel-task-research.html",
-        "verify.py"
+        "verify.py",
+        "browser-acceptance.json"
       ]
     }
   ],
   "task_evidence_gaps": {
-    "unknown_usage_task_ids": [],
+    "unknown_usage_task_ids": [
+      "inspect-cutting-coolant-level",
+      "inspect-specified-lubricant-reservoir",
+      "maintain-cutting-coolant-concentration",
+      "replenish-coolant-refill-concentrate",
+      "replenish-cutting-coolant",
+      "replenish-specified-lubricant-reservoir"
+    ],
     "unknown_phase_task_ids": []
   },
   "analytical_state_model": {
@@ -114,10 +125,10 @@
     "result_rows": 58875,
     "status_counts": {
       "alias": 195,
-      "estimated": 30564,
-      "explicit_zero": 23901,
+      "estimated": 30561,
+      "explicit_zero": 23874,
       "not_applicable": 3465,
-      "unresolved": 750
+      "unresolved": 780
     },
     "measured_behavior": false,
     "composite_totals_imported": false,
@@ -1098,30 +1109,570 @@
       "No workload profile weights, event durations, frequencies or numerical screen scores change."
     ]
   },
+  "cnc_operator_time_evidence": {
+    "schema_version": 1,
+    "status": "bounded_primary_task_time_evidence_not_model_calibration",
+    "source": {
+      "title": "Design and validation of remote collaboration modes for part manufacturing under reduced workforce conditions",
+      "authors": "Philipp Schworm et al.",
+      "journal": "Production Engineering 20:47 (2026)",
+      "doi": "10.1007/s11740-026-01430-w",
+      "url": "https://doi.org/10.1007/s11740-026-01430-w",
+      "published_online": "2026-02-16",
+      "local_pdf_sha256": "170b47daf53b6f6daf171a93b5a4666c5aec4016243f53407464b0a593136c6b",
+      "locators": {
+        "machine": "PDF p. 5, §3.1",
+        "mode_definitions_and_sampling": "PDF pp. 7–8, §3.4",
+        "pilot_and_projection": "PDF p. 13, §4.3.1",
+        "baseline_rows": "PDF p. 13, Table 1",
+        "baseline_summary": "PDF p. 13, Table 2",
+        "remote_rows": "PDF p. 14, Table 3",
+        "remote_summary": "PDF p. 14, Table 4",
+        "comparison": "PDF p. 14, Table 5",
+        "projection_equation": "PDF p. 15, Eq. 2 and Fig. 10",
+        "two_machine_trial": "PDF p. 15, §4.3.4 and Table 6",
+        "assisted_tool_change": "PDF pp. 15–16, §4.3.5 and Table 7",
+        "program_modification": "PDF p. 16, §4.3.6",
+        "limitations_and_raw_data": "PDF p. 19, Data Availability"
+      },
+      "local_path": "sources/cnc-operator-time-study-2026/article.pdf"
+    },
+    "scope": {
+      "machine": "Röders RXP601DSH CNC machining centre",
+      "workpiece": "one standard part regularly made by the operator; drawing on PDF p. 5, Fig. 1",
+      "experienced_operators_in_primary_comparison": 1,
+      "measured_cycles_per_mode_reported": 10,
+      "cycle_modes": [
+        "traditional_on_site",
+        "remote_framework"
+      ],
+      "mode_order": "traditional first, remote framework subsequently",
+      "higher_volume_part_counts": [
+        100,
+        500
+      ],
+      "higher_volume_status": "calculated projections, not observed batches",
+      "supplementary_experiments": "three distinct scenarios, each once with both methods; operator plus less-experienced assistant",
+      "raw_cycle_times_retained_here": false,
+      "published_cycle_variance_or_confidence_interval": false,
+      "population_operator_denominator": null
+    },
+    "units_and_denominators": {
+      "row_duration": "seconds per stated task occurrence, converted from Table 1 or 3 printed minutes/seconds",
+      "projected_summary": "seconds per one 100-part production batch",
+      "mode_category_values": [
+        "manual_on_site",
+        "automatic_on_site",
+        "remote_execution"
+      ],
+      "incidence_values": [
+        "once_per_batch",
+        "per_workpiece",
+        "once_per_100_parts",
+        "once_per_50_parts"
+      ],
+      "incidence_basis": "§4.3.1 setup/per-part description plus Eq. 2; periodic table annotations preserved; these are study projection parameters rather than observed cross-operator frequencies",
+      "automatic_is_human_attention": false,
+      "site_or_remote_category_is_native_panel_attention": false,
+      "parts_are_jobs_or_panel_visits": false
+    },
+    "operation_rows": [
+      {
+        "id": "cam_create",
+        "label": "Create NC program with CAM",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 3600,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 3600,
+          "category": "remote_execution",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "check_nc",
+        "label": "Check NC program",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 300,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": null
+      },
+      {
+        "id": "simulate_nc",
+        "label": "Simulate NC program",
+        "incidence": "once_per_batch",
+        "baseline": null,
+        "remote_mode": {
+          "seconds": 900,
+          "category": "remote_execution",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "check_coolant",
+        "label": "Check coolant",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "refill_coolant",
+        "label": "Refill coolant",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 300,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 300,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "check_oil",
+        "label": "Check oil condition per maintenance plan",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "replace_oil",
+        "label": "Replace oil",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 600,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 600,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "refill_oil",
+        "label": "Refill oil",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 300,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 300,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "check_tool_condition",
+        "label": "Check tool condition",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 300,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 300,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "measure_tools_magazine",
+        "label": "Measure tools and store in tool magazine",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 480,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 480,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "store_tool_position",
+        "label": "Store tool position in control",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 120,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 120,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "transfer_nc",
+        "label": "Transfer NC program to control computer",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 60,
+          "category": "remote_execution",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "test_without_workpiece",
+        "label": "Test run NC program without workpiece",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 1440,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 1440,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "measure_clamp_test_piece",
+        "label": "Measure and clamp workpiece for test run",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 150,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 150,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "measure_zero",
+        "label": "Measure zero point",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 1080,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 1080,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "test_with_workpiece",
+        "label": "Test run NC program with workpiece",
+        "incidence": "once_per_batch",
+        "baseline": {
+          "seconds": 600,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": null
+      },
+      {
+        "id": "clamp_workpiece",
+        "label": "Clamp workpiece",
+        "incidence": "per_workpiece",
+        "baseline": {
+          "seconds": 90,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 90,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "workpiece_machining",
+        "label": "Workpiece machining",
+        "incidence": "per_workpiece",
+        "baseline": {
+          "seconds": 496,
+          "category": "automatic_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 496,
+          "category": "automatic_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "unclamp_workpiece",
+        "label": "Unclamp workpiece",
+        "incidence": "per_workpiece",
+        "baseline": {
+          "seconds": 30,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 30,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "clean_workpiece",
+        "label": "Clean workpiece",
+        "incidence": "per_workpiece",
+        "baseline": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "check_quality",
+        "label": "Check finished part quality",
+        "incidence": "per_workpiece",
+        "baseline": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "confirm_tool_change",
+        "label": "Confirm tool change at control computer",
+        "incidence": "per_workpiece",
+        "baseline": {
+          "seconds": 120,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 120,
+          "category": "remote_execution",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "identify_error",
+        "label": "Identify error via machine status display / remotely",
+        "incidence": "once_per_100_parts",
+        "baseline": {
+          "seconds": 60,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 30,
+          "category": "remote_execution",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "troubleshoot_error",
+        "label": "Troubleshoot error",
+        "incidence": "once_per_100_parts",
+        "baseline": {
+          "seconds": 120,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 120,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      },
+      {
+        "id": "replace_worn_tool",
+        "label": "Replace tool when wear limit reached",
+        "incidence": "once_per_50_parts",
+        "baseline": {
+          "seconds": 480,
+          "category": "manual_on_site",
+          "table": "Table 1"
+        },
+        "remote_mode": {
+          "seconds": 480,
+          "category": "manual_on_site",
+          "table": "Table 3"
+        }
+      }
+    ],
+    "reported_100_part_summaries": {
+      "status": "projected_from_10_cycle_averages_and_study_operation_parameters",
+      "baseline": {
+        "parts": 100,
+        "manual_on_site_seconds": 46590,
+        "automatic_on_site_seconds": 49600,
+        "remote_execution_seconds": 0,
+        "total_production_seconds": 96190,
+        "available_other_operator_seconds": 25600,
+        "source": "PDF p. 13, Table 2"
+      },
+      "remote_mode": {
+        "parts": 100,
+        "manual_on_site_seconds": 29970,
+        "automatic_on_site_seconds": 49600,
+        "remote_execution_seconds": 16590,
+        "total_production_seconds": 96160,
+        "available_other_operator_seconds": 37600,
+        "available_other_remote_worker_seconds": 37600,
+        "source": "PDF p. 14, Table 4"
+      },
+      "reported_comparison": {
+        "manual_on_site_reduction_seconds": 16620,
+        "manual_on_site_reduction_percent_rounded": 36,
+        "total_production_reduction_seconds": 30,
+        "automatic_difference_seconds": 0,
+        "other_on_site_task_availability_increase_seconds": 12000,
+        "other_on_site_task_availability_increase_percent_rounded": 47,
+        "remote_operator_availability_baseline_seconds": 0,
+        "remote_operator_availability_remote_mode_seconds": 37600,
+        "source": "PDF p. 14, Table 5"
+      }
+    },
+    "equation_2": {
+      "source": "PDF p. 15, Eq. 2",
+      "variable_A": "number of parts in projected batch",
+      "on_site_baseline_minutes": "157.5 + 3*floor(A/100) + 8*floor(A/50) + 6*A",
+      "on_site_remote_mode_minutes": "81.5 + 2*floor(A/100) + 8*floor(A/50) + 4*A",
+      "recomputed_100_parts": {
+        "baseline_minutes": 776.5,
+        "remote_mode_minutes": 499.5,
+        "reduction_percent": 35.67
+      },
+      "recomputed_500_parts": {
+        "baseline_minutes": 3252.5,
+        "remote_mode_minutes": 2171.5,
+        "reduction_percent": 33.24
+      },
+      "asymptotic_reduction_percent": 32.471728594507276,
+      "recomputation_status": "analyst arithmetic from published equation; 500-part batch not observed",
+      "figure_10_note": "Paper says figure uses continuous averaging for trend while production interventions are discrete.",
+      "asymptotic_basis": "Analyst limit retaining periodic interventions: 1 - (4 + 2/100 + 8/50)/(6 + 3/100 + 8/50); separate from source about33% at500."
+    },
+    "separate_single_scenario_results": [
+      {
+        "id": "two_machine_coordination",
+        "trial_denominator": "one trial per method, not part of primary ten-cycle timing comparison",
+        "machines": "CNC mill and wire EDM 10 m apart",
+        "traditional_seconds": 645,
+        "remote_framework_seconds": 615,
+        "traditional_round_trips": 6,
+        "remote_round_trips": 3,
+        "traditional_walking_meters": 60,
+        "remote_walking_meters": 30,
+        "source": "PDF p. 15, §4.3.4 and Table 6"
+      },
+      {
+        "id": "tool_change_expert_assistance",
+        "trial_denominator": "one trial per method, not part of primary ten-cycle timing comparison",
+        "traditional_seconds": 170,
+        "remote_framework_seconds": 85,
+        "traditional_communication": "three image-transmission cycles",
+        "remote_communication": "direct real-time guidance",
+        "source": "PDF pp. 15–16, §4.3.5 and Table 7"
+      },
+      {
+        "id": "program_modification",
+        "trial_denominator": "one qualitative comparison per method",
+        "numeric_task_time": null,
+        "result": "participating experts reported better problem identification and correction via direct remote access; no quantitative interval published",
+        "source": "PDF p. 16, §4.3.6"
+      }
+    ],
+    "interpretation_limits": [
+      "One experienced operator, one regular workpiece, one CNC machining centre; no probability operator sample or profile-prevalence denominator.",
+      "Ten cycles per mode are the reported directly timed basis; 100/500-part outcomes are extrapolated and cannot be called observed batch durations.",
+      "Published tables contain no per-cycle raw timing, variance, confidence interval, panel gaze/dwell/visit observation, or human/machine interval-overlap trace.",
+      "Table rows mix physical work, control interaction and off-machine or remote software; site/remote labels do not partition native-panel attention.",
+      "Machine-automatic seconds are excluded from human active attention and cannot be converted to UI minutes.",
+      "Every-50/100-part incidences are projection parameters for this process; the paper does not publish ten-cycle event counts establishing transferable fault/tool rates.",
+      "Available-for-other-tasks rows are reported separately; they are not independent additive labor capacity or empirical utilization.",
+      "Remote quality-assessment prose is broader than Table 3, which keeps finished-part quality checking on site.",
+      "The 99.5–99.9% production-time wording on PDF p. 15 is not explained by the 100-part table ratio of about 99.969%; leave denominator unresolved.",
+      "No numeric task budgets, state visits, panel fractions, frequency priors, safety classes, scores, or profile weights should be changed from this record."
+    ],
+    "model_integration": {
+      "mode": "descriptive_evidence_only",
+      "numeric_calibration_allowed": false,
+      "native_panel_attention_established": false,
+      "population_prevalence_established": false,
+      "model_inputs_modified": []
+    }
+  },
   "families_without_any_individual_route_allocation": [],
   "input_sha256": {
-    "catalog.json": "36d1b370a73b2bc8f8841bb1e07923b28ec534c4f68a68e8d17e7f6f93cb17c6",
-    "classification-review-coverage.json": "f1a5292ef88126be4438cc6c0ae52c56b67a009d5b5403439711f3f7eb311606",
-    "tasks.json": "e7c20cd0fbe50142acf766f09ee74c83849d426f255e96e7808ba807b30a0e5f",
+    "catalog.json": "12069ed904af15e2c0fe9d947b729fc35b67aa835095c11ff8ceb19b60d7f42d",
+    "classification-review-coverage.json": "fa061dda3bfffedfad6f4bbd04901755b21c39665861dc601b5255d8369d12a3",
+    "tasks.json": "8ad01f70e055569356ab71e5a848089717b89518c6d58494e355b692c741efa0",
     "usage-model.json": "330b6568863a14b8ef4482116797216d6f403a33bba7407753799d389b58a85c",
-    "scores.json": "9f2dba69cc62eed6c920134e948babe1af7fdd6adfb0fe58a66b9907d98c4169",
-    "allocation-coverage.json": "8b7299d85fe5cd4f166b5e9436422c5cba4d61136088ac1dec5af9df422f3df0",
-    "canonical-coverage.json": "3dff20bae8ff2b4dbfb368c7f51f95ed916a737d2c8c8435b9ca2ab922597692",
+    "scores.json": "3e5f2388cc1929dee7bcb7bad792542ad528313dc8548505a581e9b77a61acda",
+    "allocation-coverage.json": "49111241e688b88dbe05a319805b8196f93d1261e89de838f5b41e49d54093b3",
+    "canonical-coverage.json": "6983e1d2487763ad85bed4922a463aa5fbcb3c5e4bf9b6c77016c14364c609a6",
+    "browser-acceptance.json": "6bc98f526c839387d5f3c73b22fa44ae3d67758c8fb894e3af50929da8b26455",
     "supplemental-model.json": "3e9a6f9da46cbf862d164d02cadb87f7b615f6e54376d0b368e2f1ba518275fa",
     "task_evidence.py": "f10c52269da15c95066f0879d2e294582f0fb871cb2a76a4cc5fd3b355124103",
     "waterjet-task-review.json": "6aa523fb8697f45f42a140fc3b799f9e4d9a5c1b8623f2d557c8f97773d981e4",
     "sources/wazer-user-manual-v7.pdf": "be0b847329a457712b27cf9ef83135c5b9623343153d1daad58c5d7729bb49e2",
+    "cnc-operator-time-evidence.json": "38b1712280d2154006eb004e7a2474ddbadc01c5967fea5531c5d5e8f970f827",
+    "cnc_time_evidence.py": "72e6a37f4c391736c094ab4e94b446054cb0142e46f5222fefb68bae143457ea",
+    "test_cnc_time_evidence.py": "75ff0b5258a78a8cdaea99f687b1d0699e464f7bca92ab4c11b9880a07f82fc9",
+    "sources/cnc-operator-time-study-2026/article.pdf": "170b47daf53b6f6daf171a93b5a4666c5aec4016243f53407464b0a593136c6b",
     "industrial-am-diary-evidence.json": "4144199ded5925b80a1a6cc909a3ca24c7c22e9cb2ed3d38404e3c32b6c26d24",
     "diary_evidence.py": "ded11ccda366f37ae559a111fcb2b5ff77734d773d8b0384cd9ad0fba7853f98",
     "test_industrial_diary.py": "8d46013cd4f7355413433c5b11f3207b34dedf2b07ee1851d2367f11642fc3d0",
     "profile-prevalence-evidence.json": "a4c1494eba6eeabd5d44c9f742a995a7509e17c14da35ca3e30563a9d8df242a",
-    "completion_audit.py": "2522454b9bd75909c3c705b6b28083b59a185091d84f7c1062e4924248645389",
+    "completion_audit.py": "b84853a54e33e6972962305dbf39dae68e22e01ab174465f5b81f95e7f4add3b",
     "test_prevalence_percentages.py": "156bd00b302a04033535a6b076bcbee10979ab14dcf141a829859ca65f5f774f",
     "sources/malaysia-usage-2023.pdf": "79a07c3b8f549483b2198d036bd8d0ea5b47bf059cc077e43eb661808dc1882f",
     "sources/sculpteo-2021.pdf": "eb5883134e3507fb9cf6d3acc33a82c55ab8e6d46959e141197eaf4bcec7eb96",
     "sources/admasys-2021.pdf": "debf279138063937f346b165ef5975b017872cd206e795de0f0990c9f29a75cf",
     "sources/prevalence-followup-20261018/eurostat-data.json": "11dd29dddef6bc3cdf051b30e152dec5214eee727608b226c4feab01c7c5bce3",
-    "hypothetical-results.json": "6b5a4d0164caadca5a990ab3b690bd683200f8ecd51e9c2f0437eb733b9cf241",
+    "hypothetical-results.json": "e8b6d7aa69e4afa7e4ffc30cf199d6ef69365c01dfb68122dbf357809a0861ca",
     "phase-gap-review.json": "781bba47e47218fcd4378bbd7ac2a9fec01cb7b23572930abb494b0079284062"
   }
 }

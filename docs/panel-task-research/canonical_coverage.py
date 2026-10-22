@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import re
 from phase_partition import effective_profile
+from task_evidence import validate_task_evidence
 
 
 def owner_panel_demand(task, assumption):
@@ -59,31 +60,41 @@ def generate(folder):
     represented = {task for row in mapping['timeline_tasks'] for task in row['canonical_task_ids']}
     canonical = {row['id']: row for row in tasks['tasks']}
     assumptions = {row['task_id']: row for row in supplemental['canonical_task_models']}
-    assert len(canonical) == len(tasks['tasks']) == len(assumptions)
+    evidence = validate_task_evidence(tasks['tasks'], supplemental['canonical_task_models'])
+    unknown_usage = set(evidence['unknown_usage_task_ids'])
     assert represented <= canonical.keys()
     models = defaultdict(list)
     for item in allocations['models']:
         model = item['model']
         assert model['owner_ledger'] == 'canonical-exclusive'
+        if model['usage_task_id'] in unknown_usage:
+            raise ValueError('Cannot allocate a numeric route to a task with unknown usage')
         assert model['usage_task_id'] not in represented
         models[model['usage_task_id']].append(item)
     assert models.keys() <= canonical.keys()
     records = []
     for task_id in sorted(canonical.keys() - represented):
         task = canonical[task_id]
-        assumption = assumptions[task_id]
+        assumption = assumptions.get(task_id)
         members = models.get(task_id, [])
         states = {(item['model']['interface_id'], state) for item in members
                   for config in item['configurations'] for state in config['state_sequence']}
-        demand = owner_panel_demand(task, assumption)
-        lacks_episode = assumption['phase'] == 'setup' and any(
+        demand = owner_panel_demand(task, assumption) if assumption else {
+            'panel_demand_status': 'unknown', 'panel_route_not_applicable': False,
+            'phase_contract_status': 'no numeric usage model',
+            'canonical_task_phases': task['phases'],
+            'missing_task_phase_models': sorted(task['phases']),
+            'effective_profile_rows': 0, 'profile_rows': [],
+            'demand_basis': 'Explicit unknown usage; no numeric owner, frequency, duration or panel fraction established.'}
+        lacks_episode = assumption is not None and assumption['phase'] == 'setup' and any(
             not row['frequency_assumption_valid'] for row in demand['profile_rows'])
         records.append({
             'task_id': task_id, 'title': task['title'], 'category_id': task['category_id'],
             **demand,
-            'phase': assumption['phase'], 'interaction_mode': task['interaction_mode'],
-            'supplemental_profile_ids': sorted(assumption['profiles']),
-            'machine_ids': assumption['machine_ids'], 'model_ids': [item['model']['id'] for item in members],
+            'phase': assumption['phase'] if assumption else ', '.join(task['phases']) or 'unknown',
+            'interaction_mode': task['interaction_mode'],
+            'supplemental_profile_ids': sorted(assumption['profiles']) if assumption else [],
+            'machine_ids': assumption['machine_ids'] if assumption else [], 'model_ids': [item['model']['id'] for item in members],
             'interfaces': sorted({item['model']['interface_id'] for item in members}),
             'partial_unique_states_in_this_task_ledger': len(states),
             'owner_status': ('partial alternative routes only' if members else
@@ -106,7 +117,8 @@ def generate(folder):
     return {
         'scope': 'Exact canonical-ID ownership inventory. Alternative canonical estimates never add to composite demand; semantic overlaps remain unresolved.',
         'input_sha256': {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in names},
-        'summary': {'canonical_tasks': len(canonical), 'named_in_composite_mapping': len(represented),
+        'summary': {'canonical_tasks': len(canonical),
+                    'numeric_owner_tasks': len(assumptions), 'unknown_usage_tasks': len(unknown_usage), 'named_in_composite_mapping': len(represented),
                     'absent_from_composite_mapping': len(records),
                     'absent_tasks_with_partial_alternative_routes': sum(bool(row['model_ids']) for row in records),
                     'absent_tasks_without_individual_routes': sum(not row['model_ids'] for row in records),
@@ -129,7 +141,7 @@ def render(data):
                  str(len(row['model_ids'])), str(row['partial_unique_states_in_this_task_ledger']), row['remaining']]
         rows.append('<tr>' + ''.join('<td>' + html.escape(cell) + '</td>' for cell in cells) + '</tr>')
     return ('<section class="findings"><h2>Canonical task ownership gaps</h2><p>'
-            f"Of {summary['canonical_tasks']} canonical tasks, {summary['named_in_composite_mapping']} are named in composite mappings "
+            f"Of {summary['canonical_tasks']} canonical tasks ({summary['numeric_owner_tasks']} numeric owners; {summary['unknown_usage_tasks']} explicitly unknown usage), {summary['named_in_composite_mapping']} are named in composite mappings "
             f"and {summary['absent_from_composite_mapping']} are absent. Among absent IDs, "
             f"{summary['absent_tasks_with_partial_alternative_routes']} have some separate alternative routes and "
             f"{summary['absent_tasks_without_individual_routes']} have none. Of those route-less IDs, "

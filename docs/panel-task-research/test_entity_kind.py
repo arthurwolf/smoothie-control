@@ -87,14 +87,14 @@ class EntityKind(unittest.TestCase):
         self.assertEqual(audit['unresolved_panel_minutes'], [0, 0])
         self.assertEqual(len(json.loads(writes['catalog.json'])['screens']), 2)
 
-    def test_ten_inventory_overrides_and_external_attention_surface(self):
+    def test_eleven_inventory_overrides_and_external_attention_surface(self):
         folder = Path(__file__).resolve().parent
         mapping = json.loads((folder / 'mapping.json').read_text())
         screens = json.loads((folder / 'source-catalog.json').read_text())['screens']
         before = [(s['interface_id'], s['screen_id'], s['category_id'], s['type_id']) for s in screens]
         build.apply_entity_kind_overrides(screens, mapping)
         refs = [s for s in screens if s['entity_kind'] == 'physical-reference']
-        self.assertEqual(len(refs), 10)
+        self.assertEqual(len(refs), 11)
         self.assertEqual(len(screens), len(before))
         self.assertEqual(before, [(s['interface_id'], s['screen_id'], s['category_id'], s['type_id']) for s in screens])
         portal = next(s for s in screens if s['interface_id'] == 'cnc-fluidnc-or-grbl-pendant' and s['screen_id'] == 'captive-portal')

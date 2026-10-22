@@ -1,0 +1,354 @@
+{
+  "schema": "panel-taxonomy-primary-source-verification/v1",
+  "date": "2026-10-21",
+  "scope": "Read-only primary-source and retained-image verification of the eight records marked taxonomy_coverage_ambiguity. This assesses purpose evidence and proposed type fit only; no screen classification is resolved.",
+  "integrity": {
+    "source_and_image_bindings_checked": 19,
+    "hash_matches": 19,
+    "missing_or_mismatched": 0,
+    "scope_limit": "SHA-256 matching verifies retained byte identity, not source interpretation, installed firmware, physical operation or runtime rendering."
+  },
+  "type_fit_summary": {
+    "fit_with_refinement": 5,
+    "fit_as_proposed": 3,
+    "classification_resolved": 0,
+    "extensions_recommended": [
+      {
+        "category_id": "machine-operation",
+        "type_id": "composite-controls",
+        "definition": "A directly interactive operating screen presents actionable controls from multiple machine domains, with no single domain established as its dominant purpose. Preserve each documented control as a separate secondary facet.",
+        "fits": [
+          "fdm-bambu-a1-touch/home.control",
+          "fdm-bambu-x1c-touch/controls",
+          "fdm-qidi-q2-touch/control"
+        ],
+        "excludes": [
+          "navigation-only tabs or area selectors",
+          "status-only overviews",
+          "single-purpose jogging, heating, material handling or process adjustment",
+          "conditional controls unavailable on the exact machine",
+          "assumed operator frequency or attention time"
+        ]
+      },
+      {
+        "category_id": "materials",
+        "type_id": "extruder-hotend-controls",
+        "definition": "Direct control of filament extrusion or ejection together with nozzle thermal or nozzle-configuration controls on an extruder/hotend panel.",
+        "fits": [
+          "fdm-bambu-x1c-touch/controls.nozzle-extruder"
+        ],
+        "excludes": [
+          "filament loading/unloading wizards as a whole",
+          "general material profiles or spool inventory",
+          "heater-only screens",
+          "assumed compatibility with other printer models"
+        ]
+      },
+      {
+        "category_id": "process",
+        "type_id": "live-process-tuning",
+        "definition": "In-process adjustment of active-job rate or flow overrides and closely coupled live offsets. Record each parameter as a separate task facet.",
+        "fits": [
+          "fdm-klipper-lcd-menu-cfg/main.tune"
+        ],
+        "excludes": [
+          "static machine profiles",
+          "off-job calibration procedures",
+          "general multi-domain operation dashboards",
+          "unconfigured or unavailable menu entries"
+        ]
+      },
+      {
+        "category_id": "calibration",
+        "type_id": "calibration-hub",
+        "definition": "A screen that routes to multiple distinct calibration procedures without itself performing one of those procedures.",
+        "fits": [
+          "fdm-qidi-q1-pro-touch/calibration"
+        ],
+        "excludes": [
+          "a single calibration procedure",
+          "general machine-settings pages",
+          "maintenance hubs that merely list care actions"
+        ]
+      },
+      {
+        "category_id": "system-lifecycle",
+        "type_id": "startup-initialization",
+        "definition": "A transient boot or initialization splash that displays build/readiness information before entering the operational interface.",
+        "fits": [
+          "fdm-smoothieware-glcd-panel/startup"
+        ],
+        "excludes": [
+          "operational status overview",
+          "boot-time area selection",
+          "error and recovery prompts"
+        ]
+      },
+      {
+        "category_id": "system-lifecycle",
+        "type_id": "controller-restart",
+        "definition": "A control surface with explicit host, controller or firmware restart commands.",
+        "fits": [
+          "fdm-klipper-lcd-menu-cfg/main.setup.restart"
+        ],
+        "excludes": [
+          "firmware installation/update",
+          "configuration reset or restore",
+          "job pause/resume/recovery",
+          "shutdown-only screens"
+        ]
+      }
+    ],
+    "primary_screenshots_visually_inspected": 5
+  },
+  "records": [
+    {
+      "key": "fdm-bambu-a1-touch/home.control",
+      "current_pair": [
+        "overview",
+        "status"
+      ],
+      "source": {
+        "path": "docs/research/panel-research/sources/fdm-bambu-a1-touch/screen-operation.html",
+        "sha256": "27dabc87239a3ce78789aad6b5d4cbec34ad3ad4d8df9bab37683599b38fd6d2",
+        "verified": true,
+        "locator": "§Control, source HTML lines 464–508; guide describes the Control and XYZ tabs and their controls. Page metadata: A1 Series Printers Screen Operation Guide, last updated 2026-07-01."
+      },
+      "image": {
+        "path": "docs/research/panel-research/assets/fdm-bambu-a1-touch/14_a1-screen-operation_XX-en.jpg",
+        "sha256": "380b464701be14febd628d4b392d86cb5cf67247b6e92558b99618e66d85ddab",
+        "verified": true,
+        "kind": "official guide screenshot with numbered callouts",
+        "pixels_seen": true,
+        "dimensions": "321x241",
+        "observed": "Control tab, adjacent XYZ tab, nozzle and bed temperature values/set controls, speed/fan/light controls, and up/down extruder controls."
+      },
+      "supported_facts": [
+        "The guide explicitly describes nozzle and heatbed temperature entry, speed and fan/light controls, manual 1 cm extrusion/ejection and a separate XYZ tab for movement."
+      ],
+      "conditions_and_identity_limits": [
+        "The source is for the A1 Series, not a version-pinned installed A1 unit; the exact A1/A1 mini and firmware applicability of every control is not established by the cited screenshot."
+      ],
+      "type_assessment": "Composite direct-controls fits provisionally. The visible buttons are direct operations; Control/XYZ tab navigation is secondary. Keep uncertainty until exact variant/screen scope is confirmed; do not infer frequency from the guide."
+    },
+    {
+      "key": "fdm-bambu-x1c-touch/controls",
+      "current_pair": [
+        "materials",
+        "material-handling"
+      ],
+      "source": {
+        "path": "docs/research/panel-research/sources/fdm-bambu-x1c-touch/screen-operation.html",
+        "sha256": "a38ccf4652defd0b3b673697d807f7be9dee975e51e7759e60d1a169f09098b7",
+        "verified": true,
+        "locator": "§Controls, source HTML lines 381–441; page is titled X1 Series Printers Screen Operation Guide, last updated 2026-02-09."
+      },
+      "image": {
+        "path": "docs/research/panel-research/assets/fdm-bambu-x1c-touch/ctl-ed17b8.jpg",
+        "sha256": "dadd2bffeb34eccc1bca7cfbb5fd7928ed0767ae3cd4433f7133eba8687c0c9c",
+        "verified": true,
+        "kind": "official guide screenshot with numbered callouts",
+        "pixels_seen": true,
+        "dimensions": "1280x720",
+        "observed": "Controls view groups fans, speed, motion, nozzle/extruder, chamber, heatbed and light; a left icon rail provides navigation, while the main content contains direct control/telemetry areas."
+      },
+      "supported_facts": [
+        "The source describes fan on/off and speed, print-speed mode, X/Y toolhead and heatbed motion, nozzle/extruder actions, heatbed target, and LED-light toggle."
+      ],
+      "conditions_and_identity_limits": [
+        "The source covers the X1 series. Chamber temperature is display-only in the source description, with active chamber setting explicitly limited to X1E. It does not establish exact installed X1C firmware or feature availability."
+      ],
+      "type_assessment": "Composite direct-controls fits. Tabs/icons are secondary navigation; direct operation spans several domains. Exclude the X1E-only chamber setpoint from an X1C classification."
+    },
+    {
+      "key": "fdm-bambu-x1c-touch/controls.nozzle-extruder",
+      "current_pair": [
+        "materials",
+        "material-handling"
+      ],
+      "source": {
+        "path": "docs/research/panel-research/sources/fdm-bambu-x1c-touch/screen-operation.html",
+        "sha256": "a38ccf4652defd0b3b673697d807f7be9dee975e51e7759e60d1a169f09098b7",
+        "verified": true,
+        "locator": "§Controls > 4. Nozzle & Extruder, source HTML lines 418–433."
+      },
+      "image": {
+        "path": "docs/research/panel-research/assets/fdm-bambu-x1c-touch/screen-operation_20250513-165853.jpg",
+        "sha256": "bb174cabf842c5e2647bd0cdaf01936893f1d5ac06c80e631dc05754aa6c2703",
+        "verified": true,
+        "kind": "official guide screenshot",
+        "pixels_seen": true,
+        "dimensions": "1280x720",
+        "observed": "Nozzle & Extruder screen shows manual up/down filament controls, nozzle temperature target and editable nozzle type."
+      },
+      "supported_facts": [
+        "Guide text says buttons manually extrude or eject 1 cm filament; enter a left-nozzle temperature; set nozzle type, material and diameter."
+      ],
+      "conditions_and_identity_limits": [
+        "Guide is X1 series; model/firmware binding to the exact X1C unit is not stated. The displayed 33/0°C values are example state, not target behavior or active-machine telemetry."
+      ],
+      "type_assessment": "Refine the generic composite-controls proposal to a reusable extruder-hotend-controls type. All evidence belongs to one subsystem, even though it spans material feed, heat and nozzle metadata; keep the three task facets distinct."
+    },
+    {
+      "key": "fdm-klipper-lcd-menu-cfg/main.tune",
+      "current_pair": [
+        "process",
+        "process-settings"
+      ],
+      "source": {
+        "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+        "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+        "verified": true,
+        "locator": "menu.cfg:98–132; Tune list is enabled only when printer.idle_timeout.state == Printing; Speed and Flow are realtime inputs; Offset Z is a separate realtime input."
+      },
+      "rendering": {
+        "path": "docs/research/panel-research/assets/fdm-klipper-lcd-menu-cfg/recon-main.tune.svg",
+        "sha256": "603c791c5eae411f74946adec005c4a9275451b9665ddec3e9ebf6f69510b5b2",
+        "verified": true,
+        "kind": "source-derived reconstruction, not a primary screenshot",
+        "visual_acceptance": "Not used as pixel evidence."
+      },
+      "supported_facts": [
+        "The default Klipper menu exposes Speed, Flow and Offset Z while Printing; the first two change live speed/extrusion factors, while the third changes the homing-origin Z offset."
+      ],
+      "conditions_and_identity_limits": [
+        "This is Klipper's default menu configuration at commit c7d572441f7d; a deployed printer can override or omit it. No exact display, printer configuration or current parameter values are established."
+      ],
+      "type_assessment": "Refine the broad composite-controls proposal to process/live-process-tuning. The screen is conditional in-print tuning; retain the Z-offset as a separate calibration/coordinate facet and do not classify it as navigation.",
+      "renderer_source": {
+        "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+        "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+        "verified": true,
+        "locator": "menu.py:586–599 adds Back; 601–657 renders list rows and selection state. It establishes generic list interaction/layout only; menu.cfg establishes labels and commands."
+      }
+    },
+    {
+      "key": "fdm-klipper-lcd-menu-cfg/main.setup.restart",
+      "current_pair": [
+        "configuration",
+        "machine-settings"
+      ],
+      "source": {
+        "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+        "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+        "verified": true,
+        "locator": "menu.cfg:669–683; `Restart host` runs RESTART and `Restart FW` runs FIRMWARE_RESTART, both enabled only when printer state is not Printing."
+      },
+      "rendering": {
+        "path": "docs/research/panel-research/assets/fdm-klipper-lcd-menu-cfg/recon-main.setup.restart.svg",
+        "sha256": "a9f5d52876a3bcc47feeef4ee476eb67cb6b4b4c8cc855ead393b130fe77274f",
+        "verified": true,
+        "kind": "source-derived reconstruction, not a primary screenshot",
+        "visual_acceptance": "Not used as pixel evidence."
+      },
+      "supported_facts": [
+        "Two explicit restart commands are configured; their availability is gated while Printing."
+      ],
+      "conditions_and_identity_limits": [
+        "The retained source is default menu configuration, not proof that a specific host/MCU accepts either command or that restart completes successfully."
+      ],
+      "type_assessment": "System-lifecycle/controller-restart fits. This is a restart action selector, not machine settings, firmware update, shutdown or job recovery. Preserve the host-versus-firmware distinction as action facets.",
+      "renderer_source": {
+        "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+        "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+        "verified": true,
+        "locator": "menu.py:586–599 adds Back; 601–657 renders list rows and selection state. It establishes generic list interaction/layout only; menu.cfg establishes labels and commands."
+      }
+    },
+    {
+      "key": "fdm-qidi-q1-pro-touch/calibration",
+      "current_pair": [
+        "calibration",
+        "thermal-motion-calibration"
+      ],
+      "source": {
+        "path": "docs/research/panel-research/sources/fdm-qidi-q1-pro-touch/ui-introduction.html",
+        "sha256": "7a1ce5990447749419e0eade92c60ea04debb7866af1d058465cfab52a2367d0",
+        "verified": true,
+        "locator": "§Printer Settings, image en校准设置2024-3-21.jpg; source HTML line 3; page updated 2026-09-16."
+      },
+      "image": {
+        "path": "docs/research/panel-research/assets/fdm-qidi-q1-pro-touch/calibration.jpg",
+        "sha256": "a54bc3df63dfba90575cbc105df71e120274c0052d4adb91dbddc267d98884ce",
+        "verified": true,
+        "kind": "official guide screenshot with explanatory callouts",
+        "pixels_seen": true,
+        "dimensions": "1890x1417",
+        "observed": "Selected Calibration tab, Settings tab, nozzle-cleanliness instruction and three buttons: Auto Bed Leveling, Input shaping and Platform calibration."
+      },
+      "supported_facts": [
+        "This screen routes to separate procedure buttons; the manual says bed leveling is usually repeated after nozzle/build-plate changes, input shaping after belt adjustment, and platform calibration when tilted."
+      ],
+      "conditions_and_identity_limits": [
+        "Figure filename dates to 2024-03-21; the page's 2026 update date does not establish the exact screenshot firmware or installed Q1 Pro state. Actual procedure destinations are not shown in this figure."
+      ],
+      "type_assessment": "Calibration/calibration-hub fits strongly. It is a selector with a preparation instruction, not itself a leveling or input-shaping procedure. Retain separate action facets and cadence conditions."
+    },
+    {
+      "key": "fdm-qidi-q2-touch/control",
+      "current_pair": [
+        "overview",
+        "navigation"
+      ],
+      "source": {
+        "path": "docs/research/panel-research/sources/fdm-qidi-q2-touch/ui-introduction.html",
+        "sha256": "9f57d42d81418b24d28399ac9142316464388ee03e0408efddf0b62f73080316",
+        "verified": true,
+        "locator": "§Control, source HTML lines 7–8; page created 2025-08-20 and updated 2026-09-05."
+      },
+      "image": {
+        "path": "docs/research/panel-research/assets/fdm-qidi-q2-touch/control.png",
+        "sha256": "da00010bdfd680af753748457a2bdf094b5a502d8c05d62de0a916ed95e69cd2",
+        "verified": true,
+        "kind": "official guide screenshot with explanatory callouts",
+        "pixels_seen": true,
+        "dimensions": "1501x651",
+        "observed": "Control tab combines temperature targets, X/Y jog with home return, Z movement, filament load/unload arrows, motor unlock and selectable step distances."
+      },
+      "supported_facts": [
+        "Caption text labels temperature control of nozzle/build plate/chamber; X-Y and Z movement; center-button home return; filament feed/retract; motor unlock; 1/10/50/100 mm steps."
+      ],
+      "conditions_and_identity_limits": [
+        "Manual warns touchscreen commands may be delayed and asks the operator to wait. It does not name firmware revision or prove all controls are active/available on a particular installed Q2."
+      ],
+      "type_assessment": "Composite direct-controls fits strongly. The Control/Filament/Tools/Others tabs are navigation; the selected Control screen performs direct operations. Keep each operation separate for task mapping."
+    },
+    {
+      "key": "fdm-smoothieware-glcd-panel/startup",
+      "current_pair": [
+        "overview",
+        "status"
+      ],
+      "source": {
+        "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/Panel.cpp",
+        "sha256": "3ad89fc84e05ed57f5ca420c7ef681f9dba0c19f4f4df384fd52626018c7ae66",
+        "verified": true,
+        "locator": "Panel.cpp:352–371 initializes LCD, prints Welcome/build/date/Please wait, conditionally draws logo, then creates MainMenu; Panel.cpp:235–240 increments idle counter 20 times/s; Panel.cpp:393–395 enters Watch after >80 ticks; Panel.cpp:407–414 any button press exits startup to Watch."
+      },
+      "rendering": {
+        "path": "docs/research/panel-research/assets/fdm-smoothieware-glcd-panel/recon-startup.svg",
+        "sha256": "57c10fbdfdabedf9264696b73844380baf7a28535720265b57423ea059e95d51",
+        "verified": true,
+        "kind": "source-derived reconstruction, not a primary screenshot; notes say logo bitmap not included and font/layout details are not evidenced",
+        "visual_acceptance": "Not used as pixel evidence."
+      },
+      "supported_facts": [
+        "Boot shows a transient welcome/build/date/wait display; graphics logo is conditional on LCD capability; a button or >80 refresh ticks transitions to Watch. At 20 ticks/s the timeout threshold is just over four seconds."
+      ],
+      "conditions_and_identity_limits": [
+        "Source is a retained Smoothieware commit, not a current physical controller capture. Exact GLCD model, visible rendering, build strings, actual boot duration and deployed firmware are not established."
+      ],
+      "type_assessment": "System-lifecycle/startup-initialization fits. This is a transient initialization state, not an operating-status survey or navigation menu. Keep the SVG labelled as a reconstruction."
+    }
+  ],
+  "acceptance_limits": [
+    "Five available source screenshots were visually inspected; all 19 source/image bindings in the reviewed records matched their retained hashes. Three SVGs are source-derived reconstructions and were not treated as photographs or primary screen pixels.",
+    "No installed device, firmware configuration, runtime navigation, task frequency, attention duration, population prevalence or screen-importance score was tested or established.",
+    "The parent agent reported current live coverage as 69 uncertain, 24 resolved, 1,999 supported and 10 not applicable. The retained remaining-purpose-audit.json still contains its earlier 71-record snapshot and must not be treated as the current effective count without regeneration/reconciliation."
+  ],
+  "parent_integrity_readback": {
+    "unique_bindings": 15,
+    "all_hashes_match": true,
+    "classification_changes": 0
+  }
+}

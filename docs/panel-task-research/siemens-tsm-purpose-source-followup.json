@@ -1,0 +1,190 @@
+{
+  "schema": "siemens-tsm-purpose-source-followup.v1",
+  "scope": "Two exact documentary screen-purpose holds; no product, graph, demand, or runtime change",
+  "definition": {
+    "rejected_pair": [
+      "process",
+      "manual_operation"
+    ],
+    "definition_sha256": "dc3353aa30b474acfc0ca1d88f423daceb2098bd253e5b92f64606549e82358f",
+    "more_specific_existing_pair_considered": [
+      "programs",
+      "command-entry"
+    ]
+  },
+  "decisions": [
+    {
+      "record_key": "cnc-siemens-808d-milling-ppu/tsm-window",
+      "interface_id": "cnc-siemens-808d-milling-ppu",
+      "screen_id": "tsm-window",
+      "proposal": "retain_purpose_hold",
+      "proposed_effective_pair": null,
+      "baseline_effective_pair": [
+        "overview",
+        "status"
+      ],
+      "baseline_review_status": "uncertain",
+      "hold_pointer_at_packet": "docs/panel-task-research/current-purpose-hold-inventory.json#/remaining_uncertain_screen_states/15",
+      "screen_source": {
+        "path": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+        "sha256": "f3acbd4f7a538caf1e26bc1c93380f17e9aec10233198498c10640ce886be0ba",
+        "pointer_at_packet": "/screens/2",
+        "screen_image_sha256": "ef6fa6f8a9c6f22d22840964dabbd0d1aaaaba3a487355cdd93be19642264f18"
+      },
+      "primary_source": {
+        "title": "SINUMERIK 808D / 808D ADVANCED Programming and Operating Manual (Milling)",
+        "edition": "01/2017; software V4.7.4",
+        "path": "docs/research/panel-research/sources/cnc-siemens-808d-milling-ppu/808D_808D_ADV_milling_op_man_0117_en-US.pdf",
+        "sha256": "c9b7e8afd2cc3e1779958def4a3e1a8e4ed2fd5a4dde7b33f4fa72449ddfeffd",
+        "locators": [
+          "PDF/printed p.21: separate tool creation and cutting-edge context",
+          "PDF/printed p.22 §6.3: JOG, open T,S,M, enter tool number, form figure",
+          "PDF/printed p.23 §6.3: speed/direction, MCP CYCLE START and RESET, Back"
+        ],
+        "page_owned_copy": "docs/panel-task-research/sources/siemens-808d-milling-0117.pdf"
+      },
+      "reason": "One structured T/S/M manual-command form stages machine values; the source places activation and spindle stop on physical MCP keys. Its organizing function is better tested against command-entry than adopted general direct-operation type.",
+      "command_entry_alternative": "strong_source_supported_candidate_not_accepted_in_this_review",
+      "evidence_limits": [
+        "MCP keys are physical panel controls, not on-screen widgets",
+        "Separate tool-list, measurement, handwheel and other softkey states are excluded",
+        "Manual covers multiple 808D milling PPU variants; installed variant and runtime outcome unknown"
+      ],
+      "decision": "retain_purpose_hold",
+      "candidate_acceptance": "No command-entry classification accepted by this follow-up."
+    },
+    {
+      "record_key": "cnc-siemens-sinumerik-one-or-840d-sl/tsm",
+      "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+      "screen_id": "tsm",
+      "proposal": "retain_purpose_hold",
+      "proposed_effective_pair": null,
+      "baseline_effective_pair": [
+        "motion",
+        "jog"
+      ],
+      "baseline_review_status": "uncertain",
+      "hold_pointer_at_packet": "docs/panel-task-research/current-purpose-hold-inventory.json#/remaining_uncertain_screen_states/23",
+      "screen_source": {
+        "path": "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json",
+        "sha256": "081b54413594eb15e3e693553ec364c04f63fb097436da65d711a760bce51950",
+        "pointer_at_packet": "/screens/1",
+        "screen_image_sha256": "af7c968ef86345e157f88bda70c12948436388d136c11c2c6e9f68c47f0f4d5d"
+      },
+      "primary_source": {
+        "title": "My SINUMERIK Operate User Guide",
+        "edition": "retained 10/2015 file edition; exact UI software build unstated",
+        "path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-one-or-840d-sl/sinumerik-operate-2015-10.pdf",
+        "sha256": "7401bfd290bd71c133004ae01ae4b1905df0b366a747fda5abe44a42f223b206",
+        "locators": [
+          "PDF/printed p.17: input tooltip and Select-field context",
+          "PDF/printed p.18 §2.3 upper figure: TSM form and listed functions",
+          "PDF/printed p.18 §2.3 lower figure: distinct Set ZO dialog",
+          "PDF/printed p.19 §2.4: separate measurement logging"
+        ],
+        "page_owned_copy": "docs/panel-task-research/sources/siemens-operate-2015-10.pdf"
+      },
+      "reason": "The TSM form contains manual-command and selection fields, but these pages do not establish individual on-surface actuation or an execution key; the separate Set ZO dialog cannot be merged to supply one. Manual-operation membership is not positively established.",
+      "command_entry_alternative": "plausible_specific_candidate_needs_exact_activation_and_scope_review",
+      "evidence_limits": [
+        "Do not import the 808D MCP activation sequence",
+        "2015 cited page does not name SINUMERIK ONE or an exact Operate build",
+        "Retained graph metadata names 840D sl/828D; installed controller and runtime outcome unknown"
+      ],
+      "decision": "retain_purpose_hold",
+      "candidate_acceptance": "No command-entry classification accepted by this follow-up."
+    }
+  ],
+  "conservation": {
+    "accepted_resolutions_added": false,
+    "task_or_timing_change_proposed": false,
+    "graph_or_source_change_proposed": false,
+    "runtime_or_empirical_claims": [],
+    "generic_proxy_redistribution_now": "none; conditional only if a later exact type resolution changes a proxy group without an allocation owner"
+  },
+  "status": "parent_adopted_two_retained_holds",
+  "adopted_rule": "Specialized manual T/S/M command forms do not satisfy manual_operation merely by listing multiple effects; the more-specific command-entry exclusion must be considered. Physical activation keys alone neither establish nor disqualify direct operation.",
+  "manual_operation_definition": {
+    "id": "manual_operation",
+    "title": "Direct manual machine operation",
+    "definition": "Provide one documented operating surface for integrated direct manual operation of a machine or bounded operating subsystem. Its organizing function must be exercising substantive individually commanded machine operations through that surface, potentially together with related operating adjustments. Controls may address movement, material advance or retraction, thermal operation and auxiliaries; dedicated value-entry interactions may support those controls. Mere links to separate operating areas do not establish their operation on this surface. Excludes documentary unions of separate states or incompatible variants, status-only overviews, navigation-only selectors, controller lifecycle administration, persistent configuration alone, parameter tuning alone covered by process-settings, and screens organized around a more specific existing jogging, homing, heating, material-handling, calibration, command-entry or job-lifecycle function. Multiple features or an unresolved dominant type are not sufficient for membership."
+  },
+  "independent_review_complete": {
+    "source_grounded_decisions": true,
+    "proposed_decision_json": true,
+    "conservation_checklist": true
+  },
+  "source_manifest_inputs": [
+    {
+      "path": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
+      "bytes": 126376,
+      "sha256": "f3acbd4f7a538caf1e26bc1c93380f17e9aec10233198498c10640ce886be0ba"
+    },
+    {
+      "path": "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json",
+      "bytes": 55955,
+      "sha256": "081b54413594eb15e3e693553ec364c04f63fb097436da65d711a760bce51950"
+    },
+    {
+      "path": "docs/panel-task-research/current-purpose-hold-inventory.json",
+      "bytes": 717363,
+      "sha256": "717df161654a298f637a9f0a79451426d057bc4aa4f8470f27a6dbfd8a636e93"
+    },
+    {
+      "path": "docs/panel-task-research/classification-review-coverage.json",
+      "bytes": 2725111,
+      "sha256": "9534e24d6d97a78f5c1de5b31ad3f2094be4a3b445e876a839424ea7f3680b16"
+    },
+    {
+      "path": "docs/panel-task-research/source-catalog.json",
+      "bytes": 8451417,
+      "sha256": "f9752db0ada683f3e40e6f4c597f3469e16737ba07a4dcc66089214ced0de447"
+    },
+    {
+      "path": "docs/panel-task-research/purpose-review-resolutions.json",
+      "bytes": 89535,
+      "sha256": "4bd7aaa09e4d92a60686ff36f4829e9a533cba572623c89827d92a9fb328d96d"
+    },
+    {
+      "path": "docs/panel-task-research/manual-operation-source-review.json",
+      "bytes": 5691,
+      "sha256": "9caf02fc9985594d59d9e177073dd698685832c4e7648ffc75a994935b078f31"
+    },
+    {
+      "path": "docs/panel-task-research/808d-mill-spindle-controls-allocation-model.json",
+      "bytes": 5675,
+      "sha256": "28a4756087f7acf3adb8f7dbf388162cb6285b94cd464bf1401451a07aed2292"
+    },
+    {
+      "path": "docs/research/panel-research/sources/cnc-siemens-808d-milling-ppu/808D_808D_ADV_milling_op_man_0117_en-US.pdf",
+      "bytes": 10447403,
+      "sha256": "c9b7e8afd2cc3e1779958def4a3e1a8e4ed2fd5a4dde7b33f4fa72449ddfeffd"
+    },
+    {
+      "path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-one-or-840d-sl/sinumerik-operate-2015-10.pdf",
+      "bytes": 18124594,
+      "sha256": "7401bfd290bd71c133004ae01ae4b1905df0b366a747fda5abe44a42f223b206"
+    },
+    {
+      "path": "docs/panel-task-research/images/ef6fa6f8a9c6f22d22840964dabbd0d1aaaaba3a487355cdd93be19642264f18.png",
+      "bytes": 40137,
+      "sha256": "ef6fa6f8a9c6f22d22840964dabbd0d1aaaaba3a487355cdd93be19642264f18"
+    },
+    {
+      "path": "docs/research/panel-research/assets/cnc-siemens-808d-milling-ppu/tsm-window.png",
+      "bytes": 40137,
+      "sha256": "ef6fa6f8a9c6f22d22840964dabbd0d1aaaaba3a487355cdd93be19642264f18"
+    },
+    {
+      "path": "docs/panel-task-research/images/af7c968ef86345e157f88bda70c12948436388d136c11c2c6e9f68c47f0f4d5d.png",
+      "bytes": 78146,
+      "sha256": "af7c968ef86345e157f88bda70c12948436388d136c11c2c6e9f68c47f0f4d5d"
+    },
+    {
+      "path": "docs/research/panel-research/assets/cnc-siemens-sinumerik-one-or-840d-sl/tsm.png",
+      "bytes": 78146,
+      "sha256": "af7c968ef86345e157f88bda70c12948436388d136c11c2c6e9f68c47f0f4d5d"
+    }
+  ],
+  "source_manifest_verified_entries": 26
+}

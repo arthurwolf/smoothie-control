@@ -1,0 +1,187 @@
+{
+  "schema": "fanuc-operator-purpose-review.proposed-decisions.v1",
+  "status": "accepted_after_parent_primary_source_verification",
+  "review_scope": "screen_purpose_only",
+  "question": "Whether each exact retained Fanuc software operator-panel record meets the current process/manual_operation definition",
+  "type_definition": {
+    "category_id": "process",
+    "type_id": "manual_operation",
+    "title": "Direct manual machine operation",
+    "source": "docs/panel-task-research/source-catalog.json, complete categories/types excerpt in advisor-packet.md",
+    "precedent_definition_sha256": "dc3353aa30b474acfc0ca1d88f423daceb2098bd253e5b92f64606549e82358f"
+  },
+  "decisions": [
+    {
+      "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+      "screen_id": "ofs-opr",
+      "source_record_key": "cnc-fanuc-20ta-crt-mdi-1994/ofs-opr",
+      "proposal": "accepted_bounded_documentary_purpose",
+      "baseline": {
+        "category_id": "overview",
+        "type_id": "status",
+        "effective_review_status": "uncertain",
+        "entity_kind_review_status": "legacy-unverified",
+        "source_file": "docs/research/panel-research/data/cnc-fanuc-20ta-crt-mdi-1994.json",
+        "source_file_sha256": "c2f522561784c9311b91406af90742e5cdf93dee2731236d0c9c429f962c084f",
+        "source_screen_pointer_in_packet_json": "/screens/27",
+        "retained_image_sha256": "623bb591f5782b9ddaf55bf2eaa221ba4c85b91838d6d832e2e134f7add54380",
+        "catalog_sha256": "b7047a683ae036d368009b5049e07bc3083f5df672a1d72ca19ebc767e11274a",
+        "classification_review_sha256": "dd6ac70099467282680230ec5d320262a8da09a37fde0677032bc0e95964b90d"
+      },
+      "proposed_effective_pair": [
+        "process",
+        "manual_operation"
+      ],
+      "documented_surface_boundary": "The retained image is the first illustrated CRT/MDI software operator-panel page in section 11.4.8. The section says the panel has several pages and depicts another page under the same panel heading. Classify the documented operator-panel function anchored by that image and its procedure; do not merge every optional or physical-panel configuration into a single installed state.",
+      "primary_source": {
+        "id": "S1",
+        "title": "GE Fanuc Series 20-TA Operator's Manual GFZ-62204E/02",
+        "url": "https://archive.org/download/fanuc-series-20-ta-operators-manual/Fanuc%20Series%2020-TA%20Operator%27s%20Manual.pdf",
+        "path": "docs/research/panel-research/sources/cnc-fanuc-20ta-crt-mdi-1994/fanuc-20ta-operators-manual.pdf",
+        "sha256": "d02df176f3c8b8b123149affa85d55818484e671f60f3f7009b701c2ba7252e4",
+        "locators": [
+          {
+            "pdf_page": 259,
+            "printed_page": 247,
+            "claim": "Operational Devices branch routes [OPR] to software operator panel."
+          },
+          {
+            "pdf_page": 456,
+            "printed_page": 444,
+            "section": "11.4.8",
+            "claim": "One panel with page keys; first illustration contains mode, handle-axis and multiplier selections and feed/rapid/jog overrides; second illustration contains block skip, single block, machine lock, protect key and feed hold."
+          },
+          {
+            "pdf_page": 457,
+            "printed_page": 445,
+            "section": "11.4.8",
+            "claim": "Cursor/mark keys set switch conditions; numeric arrow keys jog when this panel is shown; parameter 7200 allocates seven groups between CRT and physical panel; parameters 7210-7215 set jog arrow mapping; builder manual defines optional-switch meanings."
+          }
+        ]
+      },
+      "feature_annotations": [
+        "Direct jog feed is documented as an MDI numeric-key action in this screen context, not a touch button in the retained image.",
+        "Mode and override controls are selectable operating controls. Position readout is a status facet, not the organizing function.",
+        "Handle-axis and multiplier controls select pulse-generator operation; physical handle movement is not shown as an on-screen command.",
+        "The second illustrated panel page is context for the same documented panel; its controls are not claimed visible on the retained first-page crop.",
+        "Parameter 7200 can remove groups from the CRT panel in a particular installation. The illustrated documentary surface does not prove which groups any installed machine exposes."
+      ],
+      "alternatives_rejected": [
+        "overview/status describes the shared position/status display but omits the manual's switch-setting and jog procedure.",
+        "motion/jog is too narrow for the panel's documented mode, override and execution-switch controls.",
+        "process/process-settings is too narrow because this panel is used for direct operation, including jog, rather than parameter tuning alone."
+      ],
+      "unsupported_claims_to_reject": [
+        "That the eight builder-defined switches have a known purpose on an installed machine.",
+        "That parameters 7200 or 7210-7215 are edited on this panel.",
+        "That every documented group is simultaneously present on every installed CRT panel.",
+        "That the manual illustration proves physical motion, operating safety, runtime behavior, task demand or completed HTML rendering."
+      ],
+      "pdf_pages": [
+        259,
+        456,
+        457
+      ]
+    },
+    {
+      "interface_id": "cnc-fanuc-30i-lathe-2004",
+      "screen_id": "opr",
+      "source_record_key": "cnc-fanuc-30i-lathe-2004/opr",
+      "proposal": "accepted_bounded_documentary_purpose",
+      "baseline": {
+        "category_id": "overview",
+        "type_id": "status",
+        "effective_review_status": "uncertain",
+        "entity_kind_review_status": "legacy-unverified",
+        "source_file": "docs/research/panel-research/data/cnc-fanuc-30i-lathe-2004.json",
+        "source_file_sha256": "3009a52e2c55816c562864c850eed3bb33bacb11968a344108f67539cb96574e",
+        "source_screen_pointer_in_packet_json": "/screens/17",
+        "retained_image_sha256": "3e9dfe02b61580942cdee59ab0a80b375ac96c94eccdd5e633139d2881fde882",
+        "catalog_sha256": "b7047a683ae036d368009b5049e07bc3083f5df672a1d72ca19ebc767e11274a",
+        "classification_review_sha256": "dd6ac70099467282680230ec5d320262a8da09a37fde0677032bc0e95964b90d"
+      },
+      "proposed_effective_pair": [
+        "process",
+        "manual_operation"
+      ],
+      "documented_surface_boundary": "The retained image is Fig. 12.3.8(a), explicitly the panel without manual handle feed. The first illustrated panel has mode and override selection; the procedure sets switches and performs numeric-key jog in the panel context. Fig. (b) is an alternative with manual handle feed, and Fig. (c) is another illustrated panel view within the several-page section. Their extra controls must not be attributed to the retained Fig. (a) image.",
+      "primary_source": {
+        "id": "S1",
+        "title": "FANUC Series 30i/300i/300is-A, 31i-A5, 31i-A, 32i-A User's Manual, Common to Lathe System/Machining Center System B-63944EN/02",
+        "url": "https://archive.org/download/fanuc-cnc-30i-manual/B-63944EN_02.pdf",
+        "path": "docs/research/panel-research/sources/cnc-fanuc-30i-lathe-2004/fanuc-30i-users-manual-common-B-63944EN-02.pdf",
+        "sha256": "110a5a66ea7da7c79c4d3064080a8f176796047fe51d96e5d2d18e2b7d2496d3",
+        "locators": [
+          {
+            "pdf_page": 1252,
+            "printed_page": 1218,
+            "section": "12.3.8",
+            "claim": "MDI operation substitutes for machine-panel switches; procedure enters [OPR] and describes several pages; Fig. (a) is without manual handle feed and shows mode and overrides."
+          },
+          {
+            "pdf_page": 1253,
+            "printed_page": 1219,
+            "section": "12.3.8",
+            "claim": "Fig. (b) is the distinct with-handle-feed variant; Fig. (c) shows block skip, single block, machine lock, dry run, protect key and feed hold; cursor/mark keys set switch conditions."
+          },
+          {
+            "pdf_page": 1254,
+            "printed_page": 1220,
+            "section": "12.3.8",
+            "claim": "MDI arrow keys jog in the software-panel context; parameter 7200 selects displayed groups; parameters 7210-7217 map jog keys; builder manual defines general-purpose switches."
+          },
+          {
+            "pdf_pages": [
+              1,
+              12
+            ],
+            "claim": "Inspected front matter identifies this manual and says functions/options vary by machine; no issue date was verified in the inspected pages."
+          }
+        ]
+      },
+      "feature_annotations": [
+        "The retained Fig. (a) image is specifically without manual handle feed. Do not transfer Fig. (b) handle-axis or multiplier controls to it.",
+        "Numeric-key jogging is documented in the section as valid in the software operator-panel screen context; no on-image touch jog button or observed movement is claimed.",
+        "Mode and override settings are operator controls, while the common position, modal, timer and part-count fields are status facets.",
+        "Fig. (c) supports the broader several-page panel procedure but its execution switches are not asserted to coexist on the Fig. (a) page.",
+        "Group visibility and general-purpose switch semantics depend on parameter 7200 and the machine-tool builder."
+      ],
+      "alternatives_rejected": [
+        "overview/status fits the common left-hand display but misses the right-hand active operator-panel controls and jog procedure.",
+        "motion/jog is too narrow for the documented multi-function operator-panel organization.",
+        "configuration/machine-settings and process/process-settings mistake operational switch setting for persistent parameter editing or rate tuning alone."
+      ],
+      "unsupported_claims_to_reject": [
+        "That the interface slug's 2004 proves the issue date of B-63944EN/02.",
+        "That Fig. (a) has manual handle feed or contains every control shown in Figs. (b) and (c).",
+        "That actual parameter values, installed group availability, builder-switch purposes or installed machine identity are known.",
+        "That the panel edits parameters 7200 or 7210-7217, or that the manual illustration proves physical motion, safety, task demand, runtime behavior or HTML visual acceptance."
+      ],
+      "pdf_pages": [
+        1252,
+        1253,
+        1254
+      ]
+    }
+  ],
+  "factual_corrections_and_limits": [
+    "source-extraction.md names source JSON pointers /screens/21 and /screens/10, while its companion source-extraction.json gives /screens/27 and /screens/17. The parent must verify the live array index and target id before any resolution write; use id/key as the stable identity.",
+    "The inspected 30i B-63944EN/02 front matter does not verify an issue year. Preserve 2004 only as a legacy interface identifier, not a sourced publication date.",
+    "The 20-TA year 1994 is a retained research-source identity in the packet, not independently verified by the supplied operation-page images.",
+    "The 30i retained Fig. (a) is expressly without manual handle feed; handle controls visible in Fig. (b) describe a separate option variant."
+  ],
+  "demand_policy": "Purpose only. Preserve graph nodes/edges, task links, timelines, frequencies, durations, conditional models and screen-demand mappings. Empty mapping is unknown, not zero use. Any generic proxy regrouping caused by a purpose resolution must be recomputed and reported separately, never presented as measured attention.",
+  "integration_acceptance_gates": [
+    "Verify current source file, catalog, type definition, retained image and review-record identities/hashes; resolve the contradictory numeric /screens pointers by matching screen ids.",
+    "Read primary manual pages and retained images at the exact cited locators; check that the first-page Fig. (a) and 20-TA crop, their direct setting/jog procedures and variant limits still support each scoped decision.",
+    "Record each purpose-only resolution with exact baseline and source citations, supersede only its matching active uncertainty row, and leave historical reasons legible; keep entity and visual acceptance statuses independent.",
+    "Check all affected catalogue and coverage consumers for the new effective pair, with no unsupported group/handle-feed features or publication-year claim.",
+    "Diff task, duration, frequency, demand, graph and source records against baseline; verify no numerical values or routes changed. If generic proxy grouping changes by derivation, report that separately as proxy redistribution.",
+    "Validate JSON and local research rendering/readback for both records; classify manual documentary support separately from installed-machine, physical actuation and live-interface acceptance."
+  ],
+  "unresolved_evidence": [
+    "Installed machine configuration, parameter values and machine-tool-builder switch meanings are not supplied and are not prerequisites for the bounded documentary purpose claim.",
+    "The 30i publication date and each exact option set on an installed controller remain unverified."
+  ],
+  "scope_limits": "Documentary purpose only; neither installed-machine configuration nor runtime, visual or demand acceptance."
+}

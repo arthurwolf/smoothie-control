@@ -4031,6 +4031,36 @@
       "rationale": "Dedicated documented composition capability; no generic workload demand inferred.",
       "basis": "Parent-reviewed Brother manual PDF76–77 and independent taxonomy assessment; reusable capability, not an embroidery-only type.",
       "unmapped_reason": "Purpose classification does not establish task ownership, frequency, duration, encounter or operational risk. Empty mapping means unmapped demand, not observed zero use."
+    },
+    {
+      "type_id": "manual_operation",
+      "usage_tags": [],
+      "canonical_task_ids": [],
+      "supplemental_canonical_tasks": [],
+      "critical": 0,
+      "rationale": "Reusable functional definition registered without assigning any retained record.",
+      "basis": "Independent taxonomy-method review and bounded retained-source investigation; individual state acceptance remains separate.",
+      "unmapped_reason": "No task ownership, frequency, duration, encounter or risk is inferred from taxonomy registration. Empty mapping means unknown demand, not measured zero use."
+    },
+    {
+      "type_id": "startup_presentation",
+      "usage_tags": [],
+      "canonical_task_ids": [],
+      "supplemental_canonical_tasks": [],
+      "critical": 0,
+      "rationale": "Reusable functional definition registered without assigning any retained record.",
+      "basis": "Independent taxonomy-method review and bounded retained-source investigation; individual state acceptance remains separate.",
+      "unmapped_reason": "No task ownership, frequency, duration, encounter or risk is inferred from taxonomy registration. Empty mapping means unknown demand, not measured zero use."
+    },
+    {
+      "type_id": "controller_restart",
+      "usage_tags": [],
+      "canonical_task_ids": [],
+      "supplemental_canonical_tasks": [],
+      "critical": 0,
+      "rationale": "Reusable functional definition registered without assigning any retained record.",
+      "basis": "Independent taxonomy-method review and bounded retained-source investigation; individual state acceptance remains separate.",
+      "unmapped_reason": "No task ownership, frequency, duration, encounter or risk is inferred from taxonomy registration. Empty mapping means unknown demand, not measured zero use."
     }
   ],
   "corrections": [
@@ -10804,6 +10834,68 @@
       "previous_type_id": "machine-settings",
       "reason": "Both Zing editions explicitly say these factory settings normally need setting once at the factory to calibrate the system, then document one traversable menu: enter via Machine Settings/Config, Right scrolls options, Up/Down raises/lowers each value. The listed effects include machine and rotary home positions relative to rulers and left/right alignment of alternating raster lines (Laser Match and Stamp Match), plus Sys Units. This is positive factory adjustment evidence within existing service-calibration (specialist mechanical/electrical adjustment, verification or test workflows), rather than a correction inferred from a generic arrow or heading. Machine-settings is broadly compatible with parameters, but the source explicitly defines the narrower calibration organizer. Units is a genuine secondary global preference; no majority-by-count/use claim is needed. Save scope: Neither edition’s Machine Settings/Config paragraph specifies save/cancel or reboot persistence. The adjacent two-key section explicitly says Go saves, but that instruction is scoped to two-key settings and must not be transferred.",
       "basis": "Complete original Zing factory-calibration setting descriptions, both retained editions; parent accepted purpose only. Units secondary; save/persistence unknown."
+    },
+    {
+      "interface_id": "fdm-klipper-lcd-menu-cfg",
+      "screen_id": "main.setup.restart",
+      "category_id": "configuration",
+      "type_id": "controller_restart",
+      "reason": "The exact retained documentary entity is a dedicated Restart submenu/list with two explicit restart requests, not a generic configuration page containing an incidental restart link. Its organizing function fits the registered definition. The title, command names and literal configured G-code establish intended request targets; they do not independently establish execution effects or success. Keep host RESTART and firmware FIRMWARE_RESTART as distinct literal commands/targets. Do not infer OS reboot, hardware power cycle, safety, actual MCU reset, configured host topology, command success, or user motive. No task demand, frequency, attention or risk follows from the type assignment."
+    },
+    {
+      "interface_id": "fdm-smoothieware-glcd-panel",
+      "screen_id": "startup",
+      "category_id": "overview",
+      "type_id": "startup_presentation",
+      "reason": "The exact documentary entity is a transient startup display branch/stage rather than a persistent machine-status screen. Source establishes boot initialization context, welcome/build/date/waiting presentation and transition to the ordinary Watch interface, satisfying the registered startup_presentation definition. The historical status assignment should be replaced only through a purpose-only review resolution. The 'Please wait....' string is not measured initialization progress or proof of machine readiness. No duration beyond the source's code threshold, attention, encounter rate, startup success, or hardware effect is inferred. Retain screen-state identity as documentary modeling, not runtime proof."
+    },
+    {
+      "interface_id": "fdm-bambu-a1-touch",
+      "screen_id": "home.control",
+      "reason": "This exact Control state has direct thermal value entry and manual filament advance/retraction on the documented screen, which positively establishes integrated machine operation. Do not include the separate XYZ state or count its jog controls toward this assignment. Speed/fan detail pages are also separately documented child states; the assignment does not rely on their functions. The direct extruder control plus temperature entry are sufficient for the bounded operating-surface definition.",
+      "category_id": "process",
+      "type_id": "manual_operation",
+      "basis": "Parent reviewed retained official HTML and state-bound screenshot; purpose only, no demand or runtime inference."
+    },
+    {
+      "interface_id": "fdm-qidi-q2-touch",
+      "screen_id": "control",
+      "reason": "The exact Control tab is a positively evidenced direct-operation surface spanning movement, thermal operation and material advance/retraction, rather than a navigation-only selector. Its title and screenshot support the integrated operating function. This assignment does not use separately shown Filament, Tools or Others tabs, nor infer a single dominant task from the largest/central jog pad.",
+      "category_id": "process",
+      "type_id": "manual_operation",
+      "basis": "Parent reviewed retained official HTML and state-bound screenshot; purpose only, no demand or runtime inference."
+    },
+    {
+      "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+      "screen_id": "ofs-opr",
+      "category_id": "process",
+      "type_id": "manual_operation",
+      "reason": "The retained image is the first illustrated CRT/MDI software operator-panel page in section 11.4.8. The section says the panel has several pages and depicts another page under the same panel heading. Classify the documented operator-panel function anchored by that image and its procedure; do not merge every optional or physical-panel configuration into a single installed state. Direct operating switch selection and numeric-key jog establish the organizing operation function; position/status readouts are supporting facets, not the purpose.",
+      "basis": "Parent verified exact primary manual sections and retained images; bounded documentary purpose only."
+    },
+    {
+      "interface_id": "cnc-fanuc-30i-lathe-2004",
+      "screen_id": "opr",
+      "category_id": "process",
+      "type_id": "manual_operation",
+      "reason": "The retained image is Fig. 12.3.8(a), explicitly the panel without manual handle feed. The first illustrated panel has mode and override selection; the procedure sets switches and performs numeric-key jog in the panel context. Fig. (b) is an alternative with manual handle feed, and Fig. (c) is another illustrated panel view within the several-page section. Their extra controls must not be attributed to the retained Fig. (a) image. Direct operating switch selection and numeric-key jog establish the organizing operation function; position/status readouts are supporting facets, not the purpose.",
+      "basis": "Parent verified exact primary manual sections and retained images; bounded documentary purpose only."
+    },
+    {
+      "interface_id": "fdm-bambu-x1c-touch",
+      "screen_id": "controls.nozzle-extruder",
+      "category_id": "process",
+      "type_id": "manual_operation",
+      "reason": "Accept for this separate bounded nozzle/extruder operating surface: it directly commands material advance/retraction and includes related thermal and nozzle adjustments on the same documented page. This is a positive subsystem-operation case, not a claim that every feature on the parent Controls page belongs to it. Do not merge its separate nozzle-temperature and nozzle-type child screens into this screen identity; they remain child states.",
+      "basis": "Parent verified exact official HTML and retained child image; documentary purpose only, parent hub remains uncertain."
+    },
+    {
+      "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+      "screen_id": "power-supply-data",
+      "category_id": "support",
+      "type_id": "diagnostics",
+      "reason": "Inspect power-supply operating and internal hardware readouts for performance/service diagnosis. Lifetime usage counters are secondary fields in the same readout.",
+      "basis": "Parent verified primary manual810470Revision4.1, bounded leaf function only; no live or demand claim."
     }
   ],
   "input_sha256": {
@@ -11184,6 +11276,22 @@
           "source": "S1",
           "locator": "PDF p.8 / printed p.10",
           "quote": "Selects a menu or confirms a menu choice."
+        }
+      ]
+    },
+    {
+      "interface_id": "plotter-hp-7570a-draftpro-pushbutton-led-panel-1986",
+      "screen_id": "reset-in",
+      "entity_kind": "physical-reference",
+      "review_status": "primary-manual-supported",
+      "reason": "Retained object is the Enter+Clear key-sequence/action reference. Manual describes reset but binds no distinct screen or LED presentation to this record. Preserve the operation; do not invent a confirmation screen. See hp-draftpro-entity-review.json.",
+      "evidence": [
+        {
+          "source": "S1",
+          "locator": "PDF pp.38–39 / printed pp.3-19–3-20 item f",
+          "quote": "Resets the plotter.",
+          "source_path": "docs/research/panel-research/sources/plotter-hp-7570a-draftpro-pushbutton-led-panel-1986/hp7570a-draftpro-hardware-support-manual-07570-90000.pdf",
+          "source_sha256": "ce084f8da5f33cf54c87e832bc39aacb444806b7b7bc2df78ffd1c39d9c2f5bf"
         }
       ]
     }

@@ -1,0 +1,236 @@
+{
+  "scope": "Three definition registrations only; no individual assignment acceptance",
+  "checked_at": "2026-10-21T16:31:48+02:00",
+  "type_count_before": 46,
+  "type_count_after": 49,
+  "registered_type_ids": [
+    "controller_restart",
+    "manual_operation",
+    "startup_presentation"
+  ],
+  "preservation_checks": {
+    "scores.json": true,
+    "allocation-audit.json": true,
+    "purpose-review-resolutions.json": true,
+    "tasks.json": true,
+    "usage-model.json": true,
+    "supplemental-model.json": true,
+    "source_records": true,
+    "effective_records": true,
+    "existing_definitions": true,
+    "existing_mapping_and_corrections": true,
+    "hypothetical_all_sections_except_input_digests": true,
+    "purpose_review_screens": true,
+    "summary_except_type_count": true
+  },
+  "all_preservation_checks_pass": true,
+  "python_tests": 237,
+  "bun_tests": 33,
+  "bun_assertions": 294,
+  "input_hash_refresh": "Initial build rejected stale hypothetical catalog input; regeneration refreshed binding hashes, then all gates passed.",
+  "commands": [
+    {
+      "command": [
+        "python3",
+        "build.py"
+      ],
+      "exit_code": 1
+    },
+    {
+      "command": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import json; from hypothetical_model import generate_hypothetical_model; p=Path('.'); (p/'hypothetical-results.json').write_text(json.dumps(generate_hypothetical_model(p),ensure_ascii=False,separators=(',',':')))"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "build.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "classification_coverage.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "build.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "route_inventory.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "allocation_pilot.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "allocation_coverage.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "canonical_allocation.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "canonical_coverage.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "completion_audit.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "encounter_bounds.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "build.py",
+        "--verify-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "classification_coverage.py",
+        "--verify-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "route_inventory.py",
+        "--verify-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "allocation_pilot.py",
+        "--verify-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "allocation_coverage.py",
+        "--verify-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "canonical_allocation.py",
+        "--verify-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "canonical_coverage.py",
+        "--verify-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "completion_audit.py",
+        "--verify-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "encounter_bounds.py",
+        "--verify-only"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "verify.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "verify_hypothetical.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-p",
+        "test_*.py"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "bun",
+        "test",
+        "/home/arthur/dev/smoothieware/smoothie-control/docs/panel-task-research"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "limits": [
+    "No existing screen assigned to the new definitions.",
+    "69 purpose holds remain open.",
+    "No task demand or numerical result inferred.",
+    "Full corpus rendering, runtime, hardware and empirical usage remain unverified."
+  ],
+  "sha256": {
+    "source-catalog.json": "f9752db0ada683f3e40e6f4c597f3469e16737ba07a4dcc66089214ced0de447",
+    "mapping.json": "7a99e7cd42911291e756ffc82c6af05b24c3426187f9565a43cef2a6aa84eb1b",
+    "catalog.json": "3b020b6649dfa2b13fdbb78c077a7e50d208aec85be9e9724aac83e3d80aaefd",
+    "scores.json": "9f2dba69cc62eed6c920134e948babe1af7fdd6adfb0fe58a66b9907d98c4169",
+    "hypothetical-results.json": "315299a2e246dc614c1f1fc7697bc518175125a2918397d8e711a2a120b86fd5"
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "schema": "powermax-three-documentary-purpose-decisions/v1",
+  "snapshot_date": "2026-10-21",
+  "decision_scope": "Exactly three documented leaf screen states on one Powermax65/85/105 SYNC power-supply LCD; source-derived purpose only, not observed installation or runtime acceptance.",
+  "frozen_packet_sha256": "4dc90416c13bb87771078f9d22a5cccbabdb15dc9a3eaf8491b6ce551da722b3",
+  "source": {
+    "source_id": "S1",
+    "title": "Powermax65/85/105 SYNC Operator Manual",
+    "document_number": "810470",
+    "revision": "4.1",
+    "pdf_sha256": "925bedfa631c4dbaeb5805e36bd72e697c78541409fcc719734edad1f6a21f57",
+    "pdf_and_printed_page_offset": 0,
+    "local_pdf": "docs/research/panel-research/sources/plasma-hypertherm-powermax-sync-lcd/powermax-sync-operator-manual-810470-r4.1.pdf",
+    "recorded_url": "https://www.hypertherm.com/Download?fileId=HYP254734&zip=False"
+  },
+  "taxonomy_source": "Frozen packet, Complete adopted taxonomy definitions; source review taxonomy-review.json SHA-256 b4ba9750988f8b411f161a5d09a87d68fb140297460699a14d56ac49e9dc46e5",
+  "decisions": [
+    {
+      "key": "plasma-hypertherm-powermax-sync-lcd/power-supply-data",
+      "screen_id": "power-supply-data",
+      "decision": "resolve-purpose-hold-with-corrected-existing-pair",
+      "current_pair": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "proposed_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "organizing_purpose": "Inspect power-supply operating and internal hardware readouts for performance/service diagnosis. Lifetime usage counters are secondary fields in the same readout.",
+      "source_pages": [
+        {
+          "locator": "printed/PDF p.89",
+          "finding": "Cartridge and Power Supply Data submenu offers a separate power-supply use/performance data destination."
+        },
+        {
+          "locator": "printed/PDF p.158",
+          "finding": "Manual lists Power Supply Data among service screens used to see system information."
+        },
+        {
+          "locator": "printed/PDF pp.162-163, figure p.162",
+          "finding": "Dedicated leaf displays set/live current, set/actual gas pressure, active fault, electrical voltage/current and temperatures, plus lifetime starts/transfers/arc-time totals; no field editing is instructed."
+        },
+        {
+          "locator": "printed/PDF p.155-156",
+          "finding": "Smart mode records use data; basic mode does not record some power-supply data, so availability/completeness of counters is conditional."
+        }
+      ],
+      "alternatives": [
+        {
+          "pair": "process/process-settings",
+          "judgment": "reject",
+          "reason": "The leaf shows setpoints as data but documents no adjustment on this leaf; process setting is performed elsewhere."
+        },
+        {
+          "pair": "support/statistics",
+          "judgment": "secondary",
+          "reason": "Lifetime counters occupy part of the leaf, while current electrical/gas/thermal values and active fault make internal inspection the stronger organizing task."
+        },
+        {
+          "pair": "overview/status",
+          "judgment": "secondary",
+          "reason": "Live values and a fault resemble status, but the separate default status screen is the operating overview; this leaf exposes specialized internal measurements."
+        },
+        {
+          "pair": "support/identity",
+          "judgment": "reject",
+          "reason": "This leaf does not organize model, serial, PCB version or firmware identification."
+        }
+      ],
+      "limits": [
+        "IP and TP appear only on CSA and Powermax105 SYNC 230-400 V CE models (p.162).",
+        "Basic mode can omit some recorded power-supply data (p.156); exact affected fields are not identified here.",
+        "The manual figure is a representative readout, not a live measurement or proof that a specific unit has these values.",
+        "The leaf return to status is inferred in the graph, not explicitly documented for this leaf."
+      ],
+      "catalog_screen_pointer": "/screens/8",
+      "catalog_transition_pointers": [
+        "/transitions/13",
+        "/transitions/25"
+      ],
+      "historical_taxonomy_review_pointer": "/3/reviewed/328",
+      "historical_review_status": "uncertain",
+      "visual_source_image_sha256": "7a0f20cb58800200c54408d85e3af3bfb83ae242b830db04ac4970f1cb3be8f5",
+      "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+      "pdf_pages": [
+        89,
+        155,
+        156,
+        158,
+        162,
+        163
+      ]
+    },
+    {
+      "key": "plasma-hypertherm-powermax-sync-lcd/rf-data",
+      "screen_id": "rf-data",
+      "decision": "resolve-purpose-hold-with-existing-pair",
+      "current_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "proposed_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "organizing_purpose": "Read service-related radio-frequency values and logs for qualified troubleshooting; no adjustment, pairing or communications setup is established.",
+      "source_pages": [
+        {
+          "locator": "printed/PDF p.91",
+          "finding": "Radio-frequency information is under Service Information and described for qualified service technicians."
+        },
+        {
+          "locator": "printed/PDF p.168, figure",
+          "finding": "RF DATA is explicitly a troubleshooting service screen; figure shows LC TRIM S, RF AMPL S/L, AM RSSI L, W/R COUNT, ERROR RF and ERROR COM numeric fields. A cartridge and green ready-to-fire torch-lock position are prerequisites to seeing values."
+        }
+      ],
+      "alternatives": [
+        {
+          "pair": "support/statistics",
+          "judgment": "secondary",
+          "reason": "The manual mentions logs and the figure includes counts/errors, but it frames the whole leaf as technical troubleshooting information."
+        },
+        {
+          "pair": "configuration/network or configuration/network-wifi",
+          "judgment": "reject",
+          "reason": "Radio frequency is not evidence of Wi-Fi, pairing or network setup; no such action appears on this leaf."
+        },
+        {
+          "pair": "configuration/machine-settings",
+          "judgment": "reject",
+          "reason": "The manual calls the information settings and logs but does not instruct editing any RF field on this leaf."
+        },
+        {
+          "pair": "support/identity",
+          "judgment": "reject",
+          "reason": "The leaf does not organize component identity or firmware version."
+        }
+      ],
+      "limits": [
+        "The manual does not define LC TRIM S, RF AMPL S/L, AM RSSI L or W/R COUNT here; do not decode them.",
+        "Seeing values requires an installed cartridge and torch-lock in the green ready-to-fire position; this is a source prerequisite, not an instruction to operate hardware.",
+        "Whether the source figure represents every variant or a specific installed unit is not established.",
+        "The leaf return to status is inferred in the graph, not explicitly documented for this leaf."
+      ],
+      "catalog_screen_pointer": "/screens/14",
+      "catalog_transition_pointers": [
+        "/transitions/19",
+        "/transitions/31"
+      ],
+      "historical_taxonomy_review_pointer": "/3/reviewed/329",
+      "historical_review_status": "uncertain",
+      "visual_source_image_sha256": "a4f441d7d36209e4bc261ff013807ff7bff484d56a872d3b372a5430b3b394b0",
+      "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+      "pdf_pages": [
+        91,
+        168
+      ]
+    },
+    {
+      "key": "plasma-hypertherm-powermax-sync-lcd/feature-config",
+      "screen_id": "feature-config",
+      "decision": "resolve-purpose-hold-with-existing-pair",
+      "current_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "proposed_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "organizing_purpose": "Inspect and, after unlocking, set power-supply system feature options and defaults through the documented screen controls.",
+      "source_pages": [
+        {
+          "locator": "printed/PDF p.92",
+          "finding": "System Settings submenu item 3 is for switching system configuration features on or off."
+        },
+        {
+          "locator": "printed/PDF p.153",
+          "finding": "Manual explicitly calls FEATURE CONFIG a screen for changing system settings; it is locked by default and documents unlock, field selection, knob change and button acceptance. Non-default settings trigger an icon on the status screen."
+        },
+        {
+          "locator": "printed/PDF p.154, figure",
+          "finding": "UPL low-gas-pressure detection, EOL cartridge end-of-life detection, GFL reserved, GEN generator mode; figure also visibly contains a fifth 5.0-SMART value and lock field."
+        },
+        {
+          "locator": "printed/PDF p.155",
+          "finding": "Post-advisor parent and independent visual check confirms matching cartridge icons on pages154–155 and fifth-field smart/basic choices; no runtime persistence inference."
+        },
+        {
+          "locator": "printed/PDF pp.156-157",
+          "finding": "Separate factory-default procedure resets all FEATURE CONFIG fields, supporting their role as system defaults without proving power-cycle retention."
+        }
+      ],
+      "alternatives": [
+        {
+          "pair": "process/process-settings",
+          "judgment": "reject",
+          "reason": "These are system feature options and detection/generator modes, not direct process power, feed, focus or gas setpoint adjustment."
+        },
+        {
+          "pair": "configuration/backup",
+          "judgment": "reject",
+          "reason": "A separate all-screens factory-reset workflow is described on pp.156-157; FEATURE CONFIG itself is organized around individual options, not saving/restoring configuration."
+        },
+        {
+          "pair": "support/diagnostics",
+          "judgment": "secondary",
+          "reason": "The settings can be used while troubleshooting, but the documented primary operation is changing system options."
+        }
+      ],
+      "limits": [
+        "Power-cycle or nonvolatile retention of an accepted value is not established.",
+        "UPL-off suppresses 0-20-0 and carries documented cut-quality/cartridge/torch risks; EOL may be temporarily disabled by FineCut or low-current conditions; GEN-off is recommended outside generator use; GFL is reserved.",
+        "No live edit, save, installed-unit behavior or physical actuation is evidenced.",
+        "The leaf return to status is inferred in the graph, not explicitly documented for this leaf.",
+        "Post-advisor parent and independent visual comparison verifies matching cartridge icons on pages154–155 and the fifth0-SMART field association with0-SMART/1-TORCH(reserved)/2-BASIC. Prior advisor caution was an extraction limitation, superseded for this exact visual association. No new graph field/state. Nonvolatile retention remains unknown."
+      ],
+      "catalog_screen_pointer": "/screens/18",
+      "catalog_transition_pointers": [
+        "/transitions/23",
+        "/transitions/35"
+      ],
+      "historical_taxonomy_review_pointer": "/3/reviewed/331",
+      "historical_review_status": "uncertain",
+      "visual_source_image_sha256": "2d40a8952803dcc89d1f7c7be17d477a040ff305bf7039ef7794e018bd7b005b",
+      "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+      "pdf_pages": [
+        92,
+        153,
+        154,
+        155,
+        156,
+        157
+      ]
+    }
+  ],
+  "integration_conservation": {
+    "exact_identity_count": 3,
+    "source_graph_change_requested": false,
+    "new_type_requested": false,
+    "new_task_or_usage_requested": false,
+    "new_allocation_owner_requested": false,
+    "historical_holds": "Retain historical uncertainty text and review provenance; append source-backed resolution as new current disposition only after parent validation.",
+    "existing_accepted_resolutions": "Preserve the 34 previously accepted resolutions unchanged.",
+    "conditional_workloads": "Preserve all 1590 conditional workloads and existing route probability, partition and state-share assumptions; the three Hypertherm allocation models remain conditional and do not prove measured use.",
+    "demand": "Do not change task occurrence, duration, attention, empirical prevalence or residual demand; do not sum shared-navigation encounters as distinct visits.",
+    "generic_proxy_regrouping": "Only power-supply-data changes pair, from process/process-settings to support/diagnostics. Recompute any category/type generic-proxy grouping derived from the existing source classifications; RF DATA and FEATURE CONFIG stay in their existing groups. Do not invent a task owner or fill unresolved attention.",
+    "graph_and_visual": "Keep the three existing screen identities and all recorded transitions, retaining inferred leaf-return labels. Purpose resolution does not upgrade the unverified visual or hardware acceptance status.",
+    "acceptance": "Parent validates exactly three current keys, the PDF/page/hash evidence and adopted pair IDs; preserves all unrelated records and workload sums; separately checks any derived grouping before claiming a corpus update."
+  },
+  "status": "accepted_after_parent_source_verification",
+  "field_mapping_policy": "Post-advisor parent and independent visual comparison verifies matching cartridge icons on pages154–155 and the fifth0-SMART field association with0-SMART/1-TORCH(reserved)/2-BASIC. Prior advisor caution was an extraction limitation, superseded for this exact visual association. No new graph field/state. Nonvolatile retention remains unknown."
+}

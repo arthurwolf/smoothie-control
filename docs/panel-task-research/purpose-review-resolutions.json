@@ -1037,6 +1037,852 @@
         "One explicitly traversable parameter-menu family is supported, unlike the independent two-key shortcuts. Exact native LCD field layout is not pictured. Key naming differs: Machine Settings in excerpt versus Config in2020; retain both version bindings rather than claim installed equivalence."
       ],
       "demand_policy": "Purpose only; preserve entities, routes, task/profile/frequency/duration and allocation inputs. Generic proxies regenerate; no empirical/native/runtime acceptance."
+    },
+    {
+      "id": "klipper-controller-restart-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-klipper-lcd-menu-cfg",
+      "screen_id": "main.setup.restart",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "d7d35cc396b353f31f2ecc55d14ae8f1a8c76d49c9e2bae254130520ebef5d49",
+      "effective_type_id": "controller_restart",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "b2293d666a55c8e713eee7219823e1027cb4d6f3d618596245cf8e6af99c2947",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "763b9333b832e3e859618e79300d340a4248c9f7cf01280ce2586c5e0fa0ced2",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/controller-lifecycle-source-review.json",
+        "artifact_sha256": "2af952f3393dd7ffb9c4d59b762f0fb411814a82da607790f37f6403b127bda3",
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+            "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+            "line_ranges": [
+              [
+                669,
+                683
+              ]
+            ]
+          },
+          {
+            "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+            "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+            "line_ranges": [
+              [
+                348,
+                355
+              ],
+              [
+                796,
+                809
+              ],
+              [
+                926,
+                945
+              ]
+            ]
+          }
+        ]
+      },
+      "reason": "The exact retained documentary entity is a dedicated Restart submenu/list with two explicit restart requests, not a generic configuration page containing an incidental restart link. Its organizing function fits the registered definition. The title, command names and literal configured G-code establish intended request targets; they do not independently establish execution effects or success. Keep host RESTART and firmware FIRMWARE_RESTART as distinct literal commands/targets. Do not infer OS reboot, hardware power cycle, safety, actual MCU reset, configured host topology, command success, or user motive. No task demand, frequency, attention or risk follows from the type assignment.",
+      "feature_annotations": [
+        "Both commands are conditionally available when the saved Klipper menu template evaluates the idle-timeout state as not Printing. Source menu.py evaluates enabled items when the list is entered/re-entered and on update_items, so do not claim continuous interlock enforcement while the list is open. No installed printer/configuration or live state was checked.",
+        "The linked image is recon-main.setup.restart.svg, SHA256 a9f5d52876a3bcc47feeef4ee476eb67cb6b4b4c8cc855ead393b130fe77274f, explicitly a source-based reconstruction, not an original controller screenshot. Hardware, installed configuration, command dispatch and host/MCU effects remain unverified."
+      ],
+      "demand_policy": "Purpose only. Empty demand mapping remains unknown, not zero use. Preserve source graphs, entities, tasks, frequencies, duration and conditional model values; report generic proxy redistribution separately."
+    },
+    {
+      "id": "smoothieware-startup-presentation-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-smoothieware-glcd-panel",
+      "screen_id": "startup",
+      "baseline_type_id": "status",
+      "baseline_screen_sha256": "fa6b7fd3c78ba9ee0cd9cf5d5ad817be58117593c4ecd4c433aa7d46a3564d0f",
+      "effective_type_id": "startup_presentation",
+      "effective_category_id": "overview",
+      "type_definition_sha256": "aa615376fae24ef975fca8f3ef3cbeb20c51b92e91f160d15efc050eb55599de",
+      "supersedes": [
+        {
+          "group": "remaining",
+          "row_sha256": "a562832b06d437dbfb1cf87ca1904df591299e8b5f67ed736d8487832abd1572",
+          "type_at_review": "status",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/controller-lifecycle-source-review.json",
+        "artifact_sha256": "2af952f3393dd7ffb9c4d59b762f0fb411814a82da607790f37f6403b127bda3",
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/Panel.cpp",
+            "sha256": "3ad89fc84e05ed57f5ca420c7ef681f9dba0c19f4f4df384fd52626018c7ae66",
+            "line_ranges": [
+              [
+                85,
+                92
+              ],
+              [
+                351,
+                378
+              ],
+              [
+                210,
+                210
+              ],
+              [
+                234,
+                241
+              ],
+              [
+                393,
+                415
+              ]
+            ]
+          }
+        ]
+      },
+      "reason": "The exact documentary entity is a transient startup display branch/stage rather than a persistent machine-status screen. Source establishes boot initialization context, welcome/build/date/waiting presentation and transition to the ordinary Watch interface, satisfying the registered startup_presentation definition. The historical status assignment should be replaced only through a purpose-only review resolution. The 'Please wait....' string is not measured initialization progress or proof of machine readiness. No duration beyond the source's code threshold, attention, encounter rate, startup success, or hardware effect is inferred. Retain screen-state identity as documentary modeling, not runtime proof.",
+      "feature_annotations": [
+        "This branch occurs when the Panel object has start_up=true during panel initialization. The source corpus does not prove a particular installed board, panel module configuration or firmware build. Any button exits to Watch; absent that, the source threshold is greater than 80 refresh ticks (~4 s based on the source comment), not a measured duration for a physical boot or human exposure.",
+        "The linked recon-startup.svg, SHA256 57c10fbdfdabedf9264696b73844380baf7a28535720265b57423ea059e95d51, is a text-layout reconstruction from source, not an original screenshot. Build/date are runtime values; sample values/font/glyph pixels are not evidenced. Source says a logo glyph is blitted on graphics displays, but the retained reconstruction notes that the bitmap was not inspected/rendered. No runtime or live firmware was tested."
+      ],
+      "demand_policy": "Purpose only. Empty demand mapping remains unknown, not zero use. Preserve source graphs, entities, tasks, frequencies, duration and conditional model values; report generic proxy redistribution separately."
+    },
+    {
+      "id": "bambu-a1-manual-operation-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-bambu-a1-touch",
+      "screen_id": "home.control",
+      "baseline_type_id": "status",
+      "baseline_screen_sha256": "4a0abf798bb00f9e4b148ea412aee4e952792572549f31a1bca81e19def90528",
+      "effective_type_id": "manual_operation",
+      "effective_category_id": "process",
+      "type_definition_sha256": "dc3353aa30b474acfc0ca1d88f423daceb2098bd253e5b92f64606549e82358f",
+      "supersedes": [
+        {
+          "group": "remaining",
+          "row_sha256": "5b285042a2fd24a3ddaabf8454fe4229fd5e377e066f744e027c214f94ec970d",
+          "type_at_review": "status",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/manual-operation-source-review.json",
+        "artifact_sha256": "9caf02fc9985594d59d9e177073dd698685832c4e7648ffc75a994935b078f31",
+        "evidence_kind": "web_document",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-bambu-a1-touch/screen-operation.html",
+            "sha256": "27dabc87239a3ce78789aad6b5d4cbec34ad3ad4d8df9bab37683599b38fd6d2",
+            "line_ranges": [
+              [
+                464,
+                496
+              ]
+            ]
+          }
+        ],
+        "images": [
+          {
+            "path": "docs/panel-task-research/images/380b464701be14febd628d4b392d86cb5cf67247b6e92558b99618e66d85ddab.jpg",
+            "sha256": "380b464701be14febd628d4b392d86cb5cf67247b6e92558b99618e66d85ddab"
+          }
+        ]
+      },
+      "reason": "This exact Control state has direct thermal value entry and manual filament advance/retraction on the documented screen, which positively establishes integrated machine operation. Do not include the separate XYZ state or count its jog controls toward this assignment. Speed/fan detail pages are also separately documented child states; the assignment does not rely on their functions. The direct extruder control plus temperature entry are sufficient for the bounded operating-surface definition.",
+      "feature_annotations": [
+        "The guide identifies A1 series and a lower firmware bound elsewhere in its source material; the exact firmware build associated with this Control screenshot is not established. Do not infer installed firmware, exact page behavior on every A1 release, print-time use, or task demand. The screen's visible speed/fan/light widgets do not by themselves establish their full interaction or destination semantics.",
+        "Parent visually inspected the original retained screenshot and checked original guide passage. Source screenshots and vendor annotations establish the documentary operating surface; installed firmware, physical execution, continuous interlocks, task frequency and numerical demand remain unverified."
+      ],
+      "demand_policy": "Purpose only. Empty demand mapping remains unknown, not zero use. Preserve source graphs, entities, tasks, frequencies, duration and conditional model values; report generic proxy redistribution separately."
+    },
+    {
+      "id": "qidi-q2-manual-operation-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-qidi-q2-touch",
+      "screen_id": "control",
+      "baseline_type_id": "navigation",
+      "baseline_screen_sha256": "d2bc60d775cd15dc0de1f0df769fef85a07007b63e8148becc1e4e2f65a5c5c0",
+      "effective_type_id": "manual_operation",
+      "effective_category_id": "process",
+      "type_definition_sha256": "dc3353aa30b474acfc0ca1d88f423daceb2098bd253e5b92f64606549e82358f",
+      "supersedes": [
+        {
+          "group": "job",
+          "row_sha256": "2639302cc1dd6f3b4227f252e9063eef6b3225c1ed4c7c8d785dac1eb62c0220",
+          "type_at_review": "navigation",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/manual-operation-source-review.json",
+        "artifact_sha256": "9caf02fc9985594d59d9e177073dd698685832c4e7648ffc75a994935b078f31",
+        "evidence_kind": "web_document",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-qidi-q2-touch/ui-introduction.html",
+            "sha256": "9f57d42d81418b24d28399ac9142316464388ee03e0408efddf0b62f73080316",
+            "line_ranges": [
+              [
+                7,
+                8
+              ]
+            ]
+          }
+        ],
+        "images": [
+          {
+            "path": "docs/panel-task-research/images/da00010bdfd680af753748457a2bdf094b5a502d8c05d62de0a916ed95e69cd2.png",
+            "sha256": "da00010bdfd680af753748457a2bdf094b5a502d8c05d62de0a916ed95e69cd2"
+          }
+        ]
+      },
+      "reason": "The exact Control tab is a positively evidenced direct-operation surface spanning movement, thermal operation and material advance/retraction, rather than a navigation-only selector. Its title and screenshot support the integrated operating function. This assignment does not use separately shown Filament, Tools or Others tabs, nor infer a single dominant task from the largest/central jog pad.",
+      "feature_annotations": [
+        "The page identifies QIDI Q2 and the retained interface graph describes a landscape touchscreen; exact firmware for this Control screenshot is not established. A V1.1.1 update string elsewhere in Settings is not proof that this image has that build. Screenshot callouts are vendor annotations, not live runtime evidence. No actual motion, heating, extrusion, unlock effect, safety condition or task demand is claimed.",
+        "Parent visually inspected the original retained screenshot and checked original guide passage. Source screenshots and vendor annotations establish the documentary operating surface; installed firmware, physical execution, continuous interlocks, task frequency and numerical demand remain unverified."
+      ],
+      "demand_policy": "Purpose only. Empty demand mapping remains unknown, not zero use. Preserve source graphs, entities, tasks, frequencies, duration and conditional model values; report generic proxy redistribution separately."
+    },
+    {
+      "id": "klipper-tune-organizing-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-klipper-lcd-menu-cfg",
+      "screen_id": "main.tune",
+      "baseline_type_id": "process-settings",
+      "baseline_screen_sha256": "13b9e4e1f5897dfb51106c1e691d179b056d38e9e4c919c78fdad8329f7eca14",
+      "effective_type_id": "process-settings",
+      "effective_category_id": "process",
+      "type_definition_sha256": "a9e212de1d1428c5224b4dcc34c5be23930d83e08a82f4073a29561c3e1879ac",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "1dcbfcbefe8f02e74038b0aeb181554d5df0a7cd90c4e1182e5a0e14f4702e6e",
+          "type_at_review": "process-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/remaining-two-purpose-review.json",
+        "artifact_sha256": "7729f85bb8912bff39daf7dea9829e4a720a0e532cea297502af0e49adccae28",
+        "evidence_kind": "source_code",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+            "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+            "line_ranges": [
+              [
+                98,
+                134
+              ]
+            ]
+          },
+          {
+            "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+            "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+            "line_ranges": [
+              [
+                431,
+                451
+              ],
+              [
+                462,
+                493
+              ],
+              [
+                573,
+                599
+              ],
+              [
+                601,
+                657
+              ],
+              [
+                926,
+                939
+              ]
+            ]
+          }
+        ]
+      },
+      "reason": "process/process-settings explicitly includes adjustment of feed/speed and output geometry. Speed and Flow are runtime input fields in one process-tuning list, with Offset Z a bounded additional coordinate/geometry adjustment facet. The source renderer supports in-place editing, so classifying this solely as navigation would discard its direct adjustment purpose. Calibration procedures are not shown.",
+      "feature_annotations": [
+        "This is retained default source configuration, not evidence of a configured installed printer or enabled menu on hardware.",
+        "Source-derived SVG uses sample values; no native-pixel or runtime acceptance.",
+        "Literal command templates do not verify downstream effects, safety, availability, printing success or real usage frequency.",
+        "Z-offset remains a separate coordinate/geometry adjustment facet. A source Printing enable predicate is not a continuous safety interlock or installed availability."
+      ],
+      "demand_policy": "Existing purpose assignment and all numerical demand mappings unchanged. Purpose-only resolution is not observed attention, frequency or runtime acceptance."
+    },
+    {
+      "id": "hp-designjet-demo-navigation-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "plotter-hp-designjet-650c-lcd-quickref-1993",
+      "screen_id": "menu-demo-plots",
+      "baseline_type_id": "navigation",
+      "baseline_screen_sha256": "15c8d0168e0bdbb46e12946c55174b91a737237e7536a7edfb55809b4c95b3a5",
+      "effective_type_id": "navigation",
+      "effective_category_id": "overview",
+      "type_definition_sha256": "77fa715999f6a500746dfb2a5bc611fc4d9127283bc493c7d408bd2573f22f0a",
+      "supersedes": [
+        {
+          "group": "job",
+          "row_sha256": "248059d484ca2d94efc80d35662fc15cb7a232e45d3d14863066737cc7937585",
+          "type_at_review": "navigation",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/hp-purpose-followup-review.json",
+        "artifact_sha256": "29a9d4150b30ee9b6e4e592c1c478c65c08573f349ceae9ccfe9bab03ebcf803",
+        "evidence_kind": "pdf",
+        "pdf_sha256": "26dbb31ca8aea4b1b665e0093ceceb64bfd1fd1eb1aa8d91af07165b5bf1cfa5",
+        "pdf_pages": [
+          8,
+          9
+        ]
+      },
+      "reason": "Existing definition covers movement among utility functions; the explicit chart hierarchy plus menu-selection instructions establishes this branch organizing function. No inference about Palette/Samples output is needed. Their eventual diagnostic/demo/job function remains unknown and must not be imported into this parent branch.",
+      "feature_annotations": [
+        "Does not resolve whether child outputs are diagnostic, demonstration or ordinary production jobs.",
+        "No independently captured LCD, runtime, usage or output verification.",
+        "Retain generic-graph-return inference as such; no observed hardware interaction.",
+        "Short/full-menu availability and installed firmware remain conditional. Crop is a manual chart, not an original LCD capture."
+      ],
+      "demand_policy": "Purpose only; existing type, task demand, numerical scores and hypothetical results unchanged. No measured use or attention acceptance."
+    },
+    {
+      "id": "fanuc-20ta-operator-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+      "screen_id": "ofs-opr",
+      "baseline_type_id": "status",
+      "baseline_screen_sha256": "9c24b0dbc56cecb58f0b0e2d7b6d22d18d1a62cbeace8100e6418e6a7a3105fd",
+      "effective_type_id": "manual_operation",
+      "effective_category_id": "process",
+      "type_definition_sha256": "dc3353aa30b474acfc0ca1d88f423daceb2098bd253e5b92f64606549e82358f",
+      "supersedes": [
+        {
+          "group": "remaining",
+          "row_sha256": "f850d4c8e26ff0912a8bb12fe8f06e69697371cf5ef6f10dd6ace0fd9766e59e",
+          "type_at_review": "status",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/fanuc-operator-purpose-review.json",
+        "artifact_sha256": "93adbd945e9c54c23f4b06a23b1c99d2258d49f4cd8d31960cf1223ed8839d1a",
+        "pdf_sha256": "d02df176f3c8b8b123149affa85d55818484e671f60f3f7009b701c2ba7252e4",
+        "pdf_pages": [
+          259,
+          456,
+          457
+        ]
+      },
+      "reason": "The retained image is the first illustrated CRT/MDI software operator-panel page in section 11.4.8. The section says the panel has several pages and depicts another page under the same panel heading. Classify the documented operator-panel function anchored by that image and its procedure; do not merge every optional or physical-panel configuration into a single installed state. Direct operating switch selection and numeric-key jog establish the organizing operation function; position/status readouts are supporting facets, not the purpose.",
+      "feature_annotations": [
+        "Direct jog feed is documented as an MDI numeric-key action in this screen context, not a touch button in the retained image.",
+        "Mode and override controls are selectable operating controls. Position readout is a status facet, not the organizing function.",
+        "Handle-axis and multiplier controls select pulse-generator operation; physical handle movement is not shown as an on-screen command.",
+        "The second illustrated panel page is context for the same documented panel; its controls are not claimed visible on the retained first-page crop.",
+        "Parameter 7200 can remove groups from the CRT panel in a particular installation. The illustrated documentary surface does not prove which groups any installed machine exposes."
+      ],
+      "demand_policy": "Purpose only. Preserve graph nodes/edges, task links, timelines, frequencies, durations, conditional models and screen-demand mappings. Empty mapping is unknown, not zero use. Any generic proxy regrouping caused by a purpose resolution must be recomputed and reported separately, never presented as measured attention."
+    },
+    {
+      "id": "fanuc-30i-operator-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "cnc-fanuc-30i-lathe-2004",
+      "screen_id": "opr",
+      "baseline_type_id": "status",
+      "baseline_screen_sha256": "5248bd0ae396b3b6ca3efe9a70846ed13bbe70075a0853bee1d670c8746368f8",
+      "effective_type_id": "manual_operation",
+      "effective_category_id": "process",
+      "type_definition_sha256": "dc3353aa30b474acfc0ca1d88f423daceb2098bd253e5b92f64606549e82358f",
+      "supersedes": [
+        {
+          "group": "remaining",
+          "row_sha256": "d69e433e34356d0c920ead18adcfd6221a3dcf7e6b8415495d0d6fc49a17f0ad",
+          "type_at_review": "status",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/fanuc-operator-purpose-review.json",
+        "artifact_sha256": "93adbd945e9c54c23f4b06a23b1c99d2258d49f4cd8d31960cf1223ed8839d1a",
+        "pdf_sha256": "110a5a66ea7da7c79c4d3064080a8f176796047fe51d96e5d2d18e2b7d2496d3",
+        "pdf_pages": [
+          1252,
+          1253,
+          1254
+        ]
+      },
+      "reason": "The retained image is Fig. 12.3.8(a), explicitly the panel without manual handle feed. The first illustrated panel has mode and override selection; the procedure sets switches and performs numeric-key jog in the panel context. Fig. (b) is an alternative with manual handle feed, and Fig. (c) is another illustrated panel view within the several-page section. Their extra controls must not be attributed to the retained Fig. (a) image. Direct operating switch selection and numeric-key jog establish the organizing operation function; position/status readouts are supporting facets, not the purpose.",
+      "feature_annotations": [
+        "The retained Fig. (a) image is specifically without manual handle feed. Do not transfer Fig. (b) handle-axis or multiplier controls to it.",
+        "Numeric-key jogging is documented in the section as valid in the software operator-panel screen context; no on-image touch jog button or observed movement is claimed.",
+        "Mode and override settings are operator controls, while the common position, modal, timer and part-count fields are status facets.",
+        "Fig. (c) supports the broader several-page panel procedure but its execution switches are not asserted to coexist on the Fig. (a) page.",
+        "Group visibility and general-purpose switch semantics depend on parameter 7200 and the machine-tool builder."
+      ],
+      "demand_policy": "Purpose only. Preserve graph nodes/edges, task links, timelines, frequencies, durations, conditional models and screen-demand mappings. Empty mapping is unknown, not zero use. Any generic proxy regrouping caused by a purpose resolution must be recomputed and reported separately, never presented as measured attention."
+    },
+    {
+      "id": "bambu-x1-nozzle-extruder-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "fdm-bambu-x1c-touch",
+      "screen_id": "controls.nozzle-extruder",
+      "baseline_type_id": "material-handling",
+      "baseline_screen_sha256": "6a87bcf1b1230c811cc386683a6da9315b571240777814445e08488310fd7d35",
+      "effective_type_id": "manual_operation",
+      "effective_category_id": "process",
+      "type_definition_sha256": "dc3353aa30b474acfc0ca1d88f423daceb2098bd253e5b92f64606549e82358f",
+      "supersedes": [
+        {
+          "group": "calibration",
+          "row_sha256": "3fc3fffd286b7236920216987a20aa53a63c37e40193fcf8af79f64073b1f7c7",
+          "type_at_review": "material-handling",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/bambu-x1-controls-purpose-review.json",
+        "artifact_sha256": "d9c764e36d97efb1beec8497cc53f5ecf33b7f9cc51f11551c8b724716f60538",
+        "evidence_kind": "web_document",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-bambu-x1c-touch/screen-operation.html",
+            "sha256": "a38ccf4652defd0b3b673697d807f7be9dee975e51e7759e60d1a169f09098b7",
+            "line_ranges": [
+              [
+                418,
+                433
+              ]
+            ]
+          }
+        ],
+        "images": [
+          {
+            "path": "docs/research/panel-research/sources/fdm-bambu-x1c-touch/images/screen-operation_20250513-165853.jpg",
+            "sha256": "bb174cabf842c5e2647bd0cdaf01936893f1d5ac06c80e631dc05754aa6c2703"
+          }
+        ]
+      },
+      "reason": "Accept for this separate bounded nozzle/extruder operating surface: it directly commands material advance/retraction and includes related thermal and nozzle adjustments on the same documented page. This is a positive subsystem-operation case, not a claim that every feature on the parent Controls page belongs to it. Do not merge its separate nozzle-temperature and nozzle-type child screens into this screen identity; they remain child states.",
+      "feature_annotations": [
+        "Exact Nozzle & Extruder operating surface only: extrusion arrows and thermal-value widget with nozzle-type selection. Temperature-entry and nozzle-type editors remain separate child states; their contents are not merged into this identity. Parent motion, fans, heatbed and chamber controls are excluded.",
+        "Live guide and retained figures do not establish one firmware snapshot, installed nozzle or runtime execution. Parent Controls figure has a different current-HTML binding; its hold remains. X1E chamber setting is not an X1C child capability. Dedicated temperature entry supports the operating surface; nozzle-type editor configuration is not itself direct extrusion."
+      ],
+      "demand_policy": "Purpose only. Preserve graph, tasks, duration, frequency and conditional model values; unknown is not zero. Report generic proxy regrouping separately."
+    },
+    {
+      "id": "powermax-supply-data-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+      "screen_id": "power-supply-data",
+      "baseline_type_id": "process-settings",
+      "baseline_screen_sha256": "6c166184f8041858c642eb892692eaabe9c8242a392c3f913e4d82b3082e21a3",
+      "effective_type_id": "diagnostics",
+      "effective_category_id": "support",
+      "type_definition_sha256": "78a59c86cdb905640af86cb6d829c281b22ebbbe71429746191c4ebfdafc0580",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "ca1624c57f6efaf66367709e80d3376379f2ad8a040630cad454ad59c264bea5",
+          "type_at_review": "process-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/powermax-purpose-review.json",
+        "artifact_sha256": "e8ddbd25746c3930069707d0c817ac79d6333c3321b414cef785da1c750edf9e",
+        "pdf_sha256": "925bedfa631c4dbaeb5805e36bd72e697c78541409fcc719734edad1f6a21f57",
+        "pdf_pages": [
+          89,
+          155,
+          156,
+          158,
+          162,
+          163
+        ]
+      },
+      "reason": "Inspect power-supply operating and internal hardware readouts for performance/service diagnosis. Lifetime usage counters are secondary fields in the same readout.",
+      "feature_annotations": [
+        "IP and TP appear only on CSA and Powermax105 SYNC 230-400 V CE models (p.162).",
+        "Basic mode can omit some recorded power-supply data (p.156); exact affected fields are not identified here.",
+        "The manual figure is a representative readout, not a live measurement or proof that a specific unit has these values.",
+        "The leaf return to status is inferred in the graph, not explicitly documented for this leaf."
+      ],
+      "demand_policy": "Purpose only; preserve source graphs, route models, all conditional workloads, owners, frequencies, duration and attention inputs. Generic proxy regrouping reported separately."
+    },
+    {
+      "id": "powermax-rf-data-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+      "screen_id": "rf-data",
+      "baseline_type_id": "diagnostics",
+      "baseline_screen_sha256": "620e503b8a51907c2d571d2e2e3b0a7a4bafb8aaf4a8d0bdeb085132d4c6336d",
+      "effective_type_id": "diagnostics",
+      "effective_category_id": "support",
+      "type_definition_sha256": "78a59c86cdb905640af86cb6d829c281b22ebbbe71429746191c4ebfdafc0580",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "9978b5996ba57da886da614c9aa67b3c9664ae1213790297e7ccc3755b02579a",
+          "type_at_review": "diagnostics",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/powermax-purpose-review.json",
+        "artifact_sha256": "e8ddbd25746c3930069707d0c817ac79d6333c3321b414cef785da1c750edf9e",
+        "pdf_sha256": "925bedfa631c4dbaeb5805e36bd72e697c78541409fcc719734edad1f6a21f57",
+        "pdf_pages": [
+          91,
+          168
+        ]
+      },
+      "reason": "Read service-related radio-frequency values and logs for qualified troubleshooting; no adjustment, pairing or communications setup is established.",
+      "feature_annotations": [
+        "The manual does not define LC TRIM S, RF AMPL S/L, AM RSSI L or W/R COUNT here; do not decode them.",
+        "Seeing values requires an installed cartridge and torch-lock in the green ready-to-fire position; this is a source prerequisite, not an instruction to operate hardware.",
+        "Whether the source figure represents every variant or a specific installed unit is not established.",
+        "The leaf return to status is inferred in the graph, not explicitly documented for this leaf."
+      ],
+      "demand_policy": "Purpose only; preserve source graphs, route models, all conditional workloads, owners, frequencies, duration and attention inputs. Generic proxy regrouping reported separately."
+    },
+    {
+      "id": "powermax-feature-config-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "plasma-hypertherm-powermax-sync-lcd",
+      "screen_id": "feature-config",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "dac731443964ad8c012d3b763ea57cabc76647cb3fc859d3381fcd19a6637e65",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "18226283624bcbf7e7fb8d57073563d9409ed8596e26bf7863dd0b810e0deece",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/powermax-purpose-review.json",
+        "artifact_sha256": "e8ddbd25746c3930069707d0c817ac79d6333c3321b414cef785da1c750edf9e",
+        "pdf_sha256": "925bedfa631c4dbaeb5805e36bd72e697c78541409fcc719734edad1f6a21f57",
+        "pdf_pages": [
+          92,
+          153,
+          154,
+          155,
+          156,
+          157
+        ]
+      },
+      "reason": "Inspect and, after unlocking, set power-supply system feature options and defaults through the documented screen controls.",
+      "feature_annotations": [
+        "Power-cycle or nonvolatile retention of an accepted value is not established.",
+        "UPL-off suppresses 0-20-0 and carries documented cut-quality/cartridge/torch risks; EOL may be temporarily disabled by FineCut or low-current conditions; GEN-off is recommended outside generator use; GFL is reserved.",
+        "No live edit, save, installed-unit behavior or physical actuation is evidenced.",
+        "The leaf return to status is inferred in the graph, not explicitly documented for this leaf.",
+        "Post-advisor parent and independent visual comparison verifies matching cartridge icons on pages154–155 and the fifth0-SMART field association with0-SMART/1-TORCH(reserved)/2-BASIC. Prior advisor caution was an extraction limitation, superseded for this exact visual association. No new graph field/state. Nonvolatile retention remains unknown."
+      ],
+      "demand_policy": "Purpose only; preserve source graphs, route models, all conditional workloads, owners, frequencies, duration and attention inputs. Generic proxy regrouping reported separately."
+    },
+    {
+      "id": "pathpilot-settings-purpose-20261021",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "settings",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "5f6fbda25602824e8cb6d89df974c2e72683c6a0ab013d07757fae055f460d91",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "c743c63007f6caf3c20d7d73a9efd7e430e9c876abdd1af00b59347ae0d04205",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/pathpilot-purpose-source-followup.json",
+        "artifact_sha256": "bc4d6a9783a29ac5a7136bd148c81f04687b159d00e770b1d7913d0f3d8f1895",
+        "evidence_kind": "web_document",
+        "files": [
+          {
+            "path": "docs/research/panel-research/sources/cnc-tormach-pathpilot-touch/pathpilot-interface-overview-770m.html",
+            "sha256": "d457fd46819271ac69035ae31113f32b6e122c0c13728150884be682d89cd341",
+            "line_ranges": [
+              [
+                1578,
+                1625
+              ]
+            ]
+          },
+          {
+            "path": "docs/research/panel-research/sources/cnc-tormach-pathpilot-touch/pathpilot-tools-and-features-770m.html",
+            "sha256": "0b71c991024ffa2e54b7c6b4da5da2c997dde8b6a4631341f5adad2ee08715ac",
+            "line_ranges": [
+              [
+                3491,
+                3560
+              ]
+            ]
+          }
+        ],
+        "images": [
+          {
+            "path": "docs/panel-task-research/images/2a23ede5fc78945be485ad987087c4af39bde0bd1ecdee5027179eb823f32a69.png",
+            "sha256": "2a23ede5fc78945be485ad987087c4af39bde0bd1ecdee5027179eb823f32a69"
+          }
+        ]
+      },
+      "reason": "The Settings Tab section explicitly organizes configuration of the PathPilot controller, machine/accessory options, and configurable operating options. Spindle, tool-change, door, probing, rotary, conversational, and G30 options fit the adopted machine-settings definition. Network name and layout are distinct configuration facets, but do not change this shared parent function. This is a semantic parent classification, not a count-based claim about which child is used most.",
+      "feature_annotations": [
+        "The documented parent organizing function is controller/machine configuration, not empirical child dominance.",
+        "Keep network, display, camera, rotary and other separately modeled child purposes and routes distinct.",
+        "Configurable operating options do not establish that every option survives a power-cycle. Installed release, complete unblurred controls, usage, runtime and visual acceptance remain unverified."
+      ],
+      "demand_policy": "Purpose only; preserve source graph, task mappings, routes, allocation models and numerical assumptions. No type reassignment."
+    },
+    {
+      "id": "universal-vls-system-purpose-20261022",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "laser-universal-vls-ucp-2008",
+      "screen_id": "system",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "aee96a98537fc7e2ecd7b648cdddfefb36ff0396da6b5dea0fac0a76d901c41f",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "8bf25f302198663721dcc0bbdb1586d134a324efc25c8aba8bf81a9828be4a91",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/universal-vls-purpose-source-followup.json",
+        "pdf_sha256": "02bbed41f4bbabd2ae8d276602bae748cf8f37f4b09514acea572885f27028ff",
+        "pdf_pages": [
+          18,
+          23,
+          24
+        ],
+        "artifact_sha256": "c062e69737a3154a0bebd2e76f050868196636076ced97e3aae0e2a73f5755e6"
+      },
+      "reason": "Configure laser-system features, options and operating defaults through the System tab; some specialist calibrations are located within that settings surface. The explicit tab description and direct settings controls support the broader machine-settings parent type. This is a documentary semantic classification, not an assertion of most visits, persistent storage for every control, or one invariant model layout.",
+      "feature_annotations": [
+        "S1 System heading names VLS2.30, VLS3.50, VLS3.60, VLS4.60 and VLS6.60 and explicitly says not all features appear.",
+        "Lens replacement and cutting-table/rotary installation condition related controls; Manual Air Assist conditions Detect Air Pressure, while Computer Controlled Air Assist handles pressure automatically.",
+        "Tuning and Alignment Mode are subject to customer-service guidance; pulse calibration requires factory training or approval.",
+        "The one bound image is the System Setup figure on PDF p.23 / printed p.29, not a complete image of launched calibration windows.",
+        "Actual installed model, software revision, accessories and visible controls.",
+        "Exact child-window content, return paths and physical calibration outcomes.",
+        "Per-control durability, observed use frequency, duration and operator priority."
+      ],
+      "demand_policy": "Purpose only; preserve effective pair, historical review, task mappings, routes, frequencies, durations, allocations and all numerical assumptions."
+    },
+    {
+      "id": "universal-vls-diagnostics-purpose-20261022",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "laser-universal-vls-ucp-2008",
+      "screen_id": "diagnostics",
+      "baseline_type_id": "diagnostics",
+      "baseline_screen_sha256": "4311c83b10e515d71ebcf9924a3848260a4197fd4202bd9cf67d025bfce1abbf",
+      "effective_type_id": "diagnostics",
+      "effective_category_id": "support",
+      "type_definition_sha256": "78a59c86cdb905640af86cb6d829c281b22ebbbe71429746191c4ebfdafc0580",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "5b620fdf4287e559a0ae47bbb9fd29b1d33573f16e6a73c6a96c88aa24217a00",
+          "type_at_review": "diagnostics",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/universal-vls-purpose-source-followup.json",
+        "pdf_sha256": "02bbed41f4bbabd2ae8d276602bae748cf8f37f4b09514acea572885f27028ff",
+        "pdf_pages": [
+          18,
+          25
+        ],
+        "artifact_sha256": "c062e69737a3154a0bebd2e76f050868196636076ced97e3aae0e2a73f5755e6"
+      },
+      "reason": "Inspect machine and computer information and perform the documented USB check for troubleshooting and service diagnosis. The troubleshooting statement and direct test/status content make support/diagnostics the parent purpose. Version and alarm panels are supporting diagnostic evidence, not a source of measured attention or separate dominant function.",
+      "feature_annotations": [
+        "The S1 Diagnostics heading explicitly names VLS3.60, VLS4.60 and VLS6.60; it does not establish this exact tab for VLS2.30 or VLS3.50.",
+        "Runtime Diagnostics is marked for ULS Engineering use only.",
+        "S2's update/peripheral fields are later-edition contrast, not 2008 content.",
+        "Installed UCP revision and presence of each conditional device or fixture.",
+        "Exact PDF export destination/return and live alarm semantics beyond the manual.",
+        "Observed use frequency, duration, diagnosis success and operator priority."
+      ],
+      "demand_policy": "Purpose only; preserve effective pair, historical review, task mappings, routes, frequencies, durations, allocations and all numerical assumptions."
+    },
+    {
+      "id": "universal-vls-printer-driver-purpose-20261022",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "laser-universal-vls-ucp-2008",
+      "screen_id": "printer-driver",
+      "baseline_type_id": "job-control",
+      "baseline_screen_sha256": "b5847c0ca5ada7e9a00f8097fb7db79b41ea90142e953c8060dfb256acd98224",
+      "effective_type_id": "process-settings",
+      "effective_category_id": "process",
+      "type_definition_sha256": "a9e212de1d1428c5224b4dcc34c5be23930d83e08a82f4073a29561c3e1879ac",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "e884591e4b314f7bd3cc0ac6bfa44fe060a331e73270fbe2282905f78e373f6a",
+          "type_at_review": "process-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/universal-vls-purpose-source-followup.json",
+        "pdf_sha256": "02bbed41f4bbabd2ae8d276602bae748cf8f37f4b09514acea572885f27028ff",
+        "pdf_pages": [
+          19,
+          30,
+          31,
+          32,
+          33,
+          41,
+          42
+        ],
+        "artifact_sha256": "c062e69737a3154a0bebd2e76f050868196636076ced97e3aae0e2a73f5755e6"
+      },
+      "reason": "Configure laser processing parameters and output geometry for the job through the printer driver's Manual Control family and Raster, Vector and Engraving Field sub-tabs. The manual establishes a coherent driver-settings family despite the graph binding only one child image. Process-specific power, speed, focus and output geometry match process/process-settings more precisely than job lifecycle. This is a family-level documentary purpose, not proof all sub-tabs are simultaneously visible or the installed dialog matches every text section.",
+      "feature_annotations": [
+        "The graph's single image is the Engraving Field child on S1 PDF p.42 / printed p.60; Manual Control, Raster and Vector are supported by manual text and figures but not bound as separate graph images.",
+        "S1 describes Manual Control for advanced users and recommends tests on scrap after adjustments; classification does not recommend actuating a laser.",
+        "Dual Head is explicitly PLS-only and optional; do not mark it as present on a VLS. Rotary requires an installed fixture and user familiarity.",
+        "The S1 pages are a documented edition and do not establish an installed driver version or active hardware options.",
+        "Exact installed printer-driver version, chosen driver tab and conditional settings availability.",
+        "Complete native visual coverage of Manual Control, Raster and Vector child states and their exact returns.",
+        "Observed job preparation frequency, duration, relative importance and physical process results."
+      ],
+      "demand_policy": "Purpose only; preserve effective pair, historical review, task mappings, routes, frequencies, durations, allocations and all numerical assumptions."
+    },
+    {
+      "id": "ict-n6-vision-align-purpose-20261022",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "pnp-ict-n6-neoden4-software",
+      "screen_id": "vision-align",
+      "baseline_type_id": "work-coordinate",
+      "baseline_screen_sha256": "951ccf1a240b00a938d64080b04dde359190b758f1f2728d67a2f6fde15e6ea0",
+      "effective_type_id": "work-coordinate",
+      "effective_category_id": "calibration",
+      "type_definition_sha256": "fccb5fe512d84eb05993bc810b319009223c034a2482019f8c3d73f0a4c6a89e",
+      "supersedes": [
+        {
+          "group": "calibration",
+          "row_sha256": "b31323f04632128271aecd0c2d27647ff087b3b83cd6b4e3ff769964831f2570",
+          "type_at_review": "work-coordinate",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/ict-n6-purpose-source-followup.json",
+        "artifact_sha256": "8a694da0631626e8650965feee0fafc1091b2e63c9896c47f240e1f6ceae5054",
+        "pdf_sha256": "cb3c8184a57ff796b2b1427872f3bc72a52c84077e712f03354b5ac7ce06c7c4",
+        "pdf_pages": [
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          13,
+          14
+        ]
+      },
+      "reason": "Select and align a caller-specified physical target in the camera view, capturing its position for the caller on Save. The adopted work-coordinate type includes locating work and alignment. For this pick-and-place use it means camera-guided target-position capture for PCB, mark, component and feeder pickup references. It does not assert G-code work offsets, G54-like coordinate systems, probing, or stock zeroing on this interface.",
+      "feature_annotations": [
+        "Caller-specific coordinates and Save returns stay with PCB-feed, panel, mark, chip-list and feeder-basic workflows; this decision does not merge their tasks or fields.",
+        "Recurring layouts prove a documentary screen family; one reusable runtime component, several pages with a template, default caller state and simultaneous content are unverified.",
+        "The p.14 nozzle-info action and t20 destination remain separately uncertain.",
+        "The screenshot's low resolution and the source's language defects limit exact sidebar/control semantics beyond visible labels and cited procedure.",
+        "Installed N6 software, actual machine movement, coordinate precision, storage, operator frequency, duration and importance remain unverified."
+      ],
+      "demand_policy": "Documentary purpose only; preserve task ownership, routes, usage, durations, frequencies, allocations and all numerical inputs."
+    },
+    {
+      "id": "ict-n6-system-purpose-20261022",
+      "status": "accepted",
+      "review_scope": "screen_purpose",
+      "interface_id": "pnp-ict-n6-neoden4-software",
+      "screen_id": "system",
+      "baseline_type_id": "machine-settings",
+      "baseline_screen_sha256": "e340735aa44883a9598062d08ddbf5985d7326c17dbacdde65956560181851d3",
+      "effective_type_id": "machine-settings",
+      "effective_category_id": "configuration",
+      "type_definition_sha256": "ba668da1274d31db92477877baf52fc2162b54442a2eff36dedbe1ba0b45f840",
+      "supersedes": [
+        {
+          "group": "settings",
+          "row_sha256": "8f259013b57fdbefa07f248b48ccfe840b02ce095323819708c5ec89b7820f47",
+          "type_at_review": "machine-settings",
+          "review_scope": "screen_purpose"
+        }
+      ],
+      "source": {
+        "artifact_path": "docs/panel-task-research/ict-n6-purpose-source-followup.json",
+        "artifact_sha256": "8a694da0631626e8650965feee0fafc1091b2e63c9896c47f240e1f6ceae5054",
+        "pdf_sha256": "cb3c8184a57ff796b2b1427872f3bc72a52c84077e712f03354b5ac7ce06c7c4",
+        "pdf_pages": [
+          19,
+          21,
+          22,
+          23
+        ]
+      },
+      "reason": "Set global machine operating parameters and calibration references within the System configuration tab. Chapter 4 explicitly frames these factory settings as global parameters affecting all mounting files. The pictured System tab exposes speed/vibration defaults, machine reference positions and Save, while offering specialist nozzle/camera calibration destinations. This fits the adopted machine-settings definition's machine-parameter clause without proving that every control persists after power-off.",
+      "feature_annotations": [
+        "The N6 manual, NeoDen 4 pictured application title and pictured V0.9.4.0 do not establish an installed N6 build or full compatibility.",
+        "The p.23 trash-box sentence trails off; do not invent range, dependencies or full procedure.",
+        "No physical calibration, version upgrade, machine actuation or password test was performed.",
+        "Observed operator visits, durations, maintenance frequency and priority were not measured.",
+        "Joint nozzle calibration, individual nozzle correction and nozzle/camera alignment are separate graph children t34-t36; their Lens rotation, center selection and dot procedures are not direct controls on the System parent.",
+        "The right-side Modify Feed ID, Version upgrade and language controls are subsidiary actions of the shared System setup shell; no update, account, feeder-ID or locale workflow is reclassified onto this exact parent.",
+        "The p.19 password description and p.22 Config pwd label support a protection condition, but not exact credential roles, enforcement states or read permissions.",
+        "Save controls and instructions support documented saving; power-cycle retention, authoritative readback and effect on an installed machine remain unverified."
+      ],
+      "demand_policy": "Documentary purpose only; preserve task ownership, routes, usage, durations, frequencies, allocations and all numerical inputs."
     }
   ]
 }

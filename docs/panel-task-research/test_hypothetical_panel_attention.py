@@ -46,6 +46,77 @@ class ConditionalAttentionTests(unittest.TestCase):
                     if a['configuration_id']==cfg and a['profile_id']==profile
                     and a['phase']==phase and a['case_id']==case)
 
+    def wazer_context(self,phase,spec,profile='occasional'):
+        cfg=next(c for c in self.result['configurations'] if c['configuration_id']==W_CFG)
+        records=[r for r in self.result['records'] if r['interface_id']==cfg['interface_id']]
+        return compile_conditional_context(cfg,profile,phase,records,self.owners,
+            self.result['source_model'],self.brother,spec,CASES)[0]
+
+    def test_authored_phase_nonparticipation_is_explicit_zero_without_owner_allocation(self):
+        spec=copy.deepcopy(self.spec)
+        spec['phase_nonparticipation']=[dict(state_id='waterjet-wazer-v7:close-door',
+            phase='maintenance',basis='analyst_assumption',
+            reason='Selected maintenance workload has no start event.')]
+        _index_spec(spec)
+        baseline=self.wazer_context('maintenance',{**spec,'phase_nonparticipation':[]})
+        self.assertEqual(next(r for r in baseline['compiled']
+            if r['record_key']=='waterjet-wazer-v7/close-door')['disposition'],'unresolved')
+        changed=self.wazer_context('maintenance',spec)
+        target=next(r for r in changed['compiled']
+            if r['record_key']=='waterjet-wazer-v7/close-door')
+        self.assertEqual(target['disposition'],'modelled')
+        self.assertEqual(target['explicit_nonuse_reason'],spec['phase_nonparticipation'][0]['reason'])
+        for case in changed['cases']:
+            self.assertEqual(case['demand'][target['record_key']],
+                             {'state_use_episodes':0,'attention_minutes':0})
+        self.assertEqual(changed['cases'][0]['demand'].keys()-baseline['cases'][0]['demand'].keys(),
+                         {target['record_key']})
+
+    def test_phase_nonparticipation_rejects_positive_owner_even_without_binding(self):
+        spec=copy.deepcopy(self.spec)
+        spec['phase_nonparticipation']=[dict(state_id='waterjet-wazer-v7:lift-nozzle',
+            phase='debugging',basis='analyst_assumption',reason='Hypothetical absence.')]
+        _index_spec(spec)
+        with self.assertRaisesRegex(ValueError,'positive'):
+            self.wazer_context('debugging',spec)
+
+    def test_phase_nonparticipation_rejects_invalid_rules(self):
+        valid=dict(state_id='waterjet-wazer-v7:close-door',phase='maintenance',
+                   basis='analyst_assumption',reason='No start event in this selected phase.')
+        invalid=[
+            [valid,valid],
+            [{**valid,'state_id':'waterjet-wazer-v7:does-not-exist'}],
+            [{**valid,'state_id':'embroidery-brother-pr1000e:pattern-type'}],
+            [{**valid,'state_id':'waterjet-wazer-v7:maintenance'}],
+            [{**valid,'phase':'day-to-day'}],
+            [{**valid,'phase':'steady-state'}],
+            [{**valid,'basis':'observed'}],
+            [{**valid,'reason':'  '}],
+        ]
+        for rules in invalid:
+            with self.subTest(rules=rules):
+                with self.assertRaises(ValueError):
+                    _index_spec({**self.spec,'phase_nonparticipation':rules})
+
+    def test_phase_rules_preserve_owner_budgets_and_existing_raw_contributions(self):
+        cfg=next(c for c in self.result['configurations'] if c['configuration_id']==W_CFG)
+        records=[r for r in self.result['records'] if r['interface_id']==cfg['interface_id']]
+        no_rules={**self.spec,'phase_nonparticipation':[]}
+        for profile in ('occasional','prototype','repeat-production'):
+            for phase in ('setup','day-to-day','debugging','maintenance'):
+                baseline,old_audits=compile_conditional_context(cfg,profile,phase,records,
+                    self.owners,self.result['source_model'],self.brother,no_rules,CASES)
+                changed,new_audits=compile_conditional_context(cfg,profile,phase,records,
+                    self.owners,self.result['source_model'],self.brother,self.spec,CASES)
+                self.assertEqual(old_audits,new_audits)
+                for old_case,new_case in zip(baseline['cases'],changed['cases'],strict=True):
+                    self.assertEqual(old_case['case_id'],new_case['case_id'])
+                    for key,demand in old_case['demand'].items():
+                        self.assertEqual(new_case['demand'][key],demand)
+                    for key in new_case['demand'].keys()-old_case['demand'].keys():
+                        self.assertEqual(new_case['demand'][key],
+                                         {'state_use_episodes':0,'attention_minutes':0})
+
     def test_exact_24_targets_and_original_configs_preserved(self):
         original=json.loads((FOLDER/'hypothetical-configurations.json').read_text())['configurations']
         output={c['configuration_id']:c for c in self.result['configurations']}
@@ -64,12 +135,18 @@ class ConditionalAttentionTests(unittest.TestCase):
                   and r['state_use_episodes']>0 and r['attention_minutes']>0}
         self.assertEqual(positive,targets)
 
-    def test_unbound_phase_and_incomplete_steady_state_stay_unknown(self):
+    def test_unruled_brother_phase_stays_unknown_and_authored_wazer_zero_is_explicit(self):
         self.assertEqual(self.row(B_CFG,'pattern-type','debugging')['status'],'unresolved')
         self.assertIsNone(self.row(B_CFG,'pattern-type','debugging')['score'])
         self.assertEqual(self.row(B_CFG,'pattern-type','steady-state')['status'],'unresolved')
         self.assertIsNone(self.row(B_CFG,'pattern-type','steady-state')['attention_minutes'])
-        self.assertEqual(self.row(W_CFG,'close-door','maintenance')['status'],'unresolved')
+        close_door=self.row(W_CFG,'close-door','maintenance')
+        self.assertEqual(close_door['status'],'explicit_zero')
+        self.assertEqual(close_door['state_use_episodes'],0)
+        self.assertEqual(close_door['attention_minutes'],0)
+        self.assertEqual(close_door['explicit_nonuse_reason'],next(r['reason'] for r in
+            self.spec['phase_nonparticipation'] if r['state_id']=='waterjet-wazer-v7:close-door'
+            and r['phase']=='maintenance'))
 
     def test_world_and_horizon_separate_comparators(self):
         brother=self.scope(B_CFG)

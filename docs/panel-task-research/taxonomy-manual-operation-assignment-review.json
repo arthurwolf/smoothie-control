@@ -1,0 +1,66 @@
+{
+  "artifact": "taxonomy-manual-operation-assignment-review-v1",
+  "scope": "Independent read-only review of four exact retained screen states against source-catalog.json:183-185 manual_operation. Original locally retained guide passages and source screenshots were inspected. No project files or classifications changed.",
+  "manual_operation_rule_applied": "Require a positively evidenced single operating surface with direct, substantive machine commands (including a bounded subsystem with related adjustments). Do not use unrelated child pages/tabs as support. Exclude navigation hubs, status-only views and states organized around one more-specific jogging, heating, material-handling or other existing function.",
+  "scratch_checks": {"mount": "/media/arthur/tmp is mounted from /dev/sdd1 (ext4)", "marker": "/media/arthur/tmp/smoothie-shared-screens-20261019/.scratch-reaper exists"},
+  "reviews": [
+    {
+      "interface_id": "fdm-bambu-a1-touch",
+      "screen_id": "home.control",
+      "recommendation": "accept process/manual_operation",
+      "current_assignment": "overview/status (uncertain in taxonomy-review.json, group remaining)",
+      "correction_or_resolution": "No existing semantic correction or purpose resolution for this exact identity.",
+      "primary_sources": [
+        {"path": "docs/research/panel-research/sources/fdm-bambu-a1-touch/screen-operation.html", "sha256": "27dabc87239a3ce78789aad6b5d4cbec34ad3ad4d8df9bab37683599b38fd6d2", "locator": "§Control > Control (HTML lines 464-496); §Control > XYZ is a separate subsection at lines 497 onward", "observed": "The Control page says nozzle and heatbed target values can be entered and the extruder's up/down buttons manually extrude/eject 1 cm. Its screenshot also shows current/target temperatures, a speed selector, fan, light and extruder arrows."},
+        {"path": "docs/research/panel-research/assets/fdm-bambu-a1-touch/14_a1-screen-operation_XX-en.jpg", "sha256": "380b464701be14febd628d4b392d86cb5cf67247b6e92558b99618e66d85ddab", "locator": "Official guide §Control > Control, figure 14_a1-screen-operation_XX-en.jpg", "observed": "The actual retained image is a Control page with temperature fields, speed/fan/light widgets and direct extruder arrows; a separate XYZ tab is visible. This is a source screenshot, not a reconstruction."}
+      ],
+      "scope_and_reason": "This exact Control state has direct thermal value entry and manual filament advance/retraction on the documented screen, which positively establishes integrated machine operation. Do not include the separate XYZ state or count its jog controls toward this assignment. Speed/fan detail pages are also separately documented child states; the assignment does not rely on their functions. The direct extruder control plus temperature entry are sufficient for the bounded operating-surface definition.",
+      "model_version_and_limits": "The guide identifies A1 series and a lower firmware bound elsewhere in its source material; the exact firmware build associated with this Control screenshot is not established. Do not infer installed firmware, exact page behavior on every A1 release, print-time use, or task demand. The screen's visible speed/fan/light widgets do not by themselves establish their full interaction or destination semantics."
+    },
+    {
+      "interface_id": "fdm-bambu-x1c-touch",
+      "screen_id": "controls",
+      "recommendation": "retain hold; do not assign manual_operation",
+      "current_assignment": "materials/material-handling (taxonomy-review.json group calibration explicitly says this is unresolved, not endorsed)",
+      "correction_or_resolution": "No existing semantic correction or purpose resolution for this exact identity.",
+      "primary_sources": [
+        {"path": "docs/research/panel-research/sources/fdm-bambu-x1c-touch/screen-operation.html", "sha256": "a38ccf4652defd0b3b673697d807f7be9dee975e51e7759e60d1a169f09098b7", "locator": "§Controls (HTML lines 381-437), subsections 1 Fans through 7 Light", "observed": "The official page describes distinct destinations/operations for fans, speed, motion, nozzle/extruder, chamber, heatbed and light. It explicitly says X1C displays chamber temperature while X1E can actively set it."},
+        {"path": "docs/research/panel-research/assets/fdm-bambu-x1c-touch/ctl-ed17b8.jpg", "sha256": "dadd2bffeb34eccc1bca7cfbb5fd7928ed0767ae3cd4433f7133eba8687c0c9c", "locator": "Official X1 Series guide §Controls, figure ctl-ed17b8.jpg", "observed": "The root Controls screen displays separate labeled cards for Fans, Speed, Motion, Nozzle & Extruder, Chamber, Heatbed and a direct Light toggle. It is not a union of all controls on one state: separate detail pages are documented."}
+      ],
+      "scope_and_reason": "The root screen is an overview/navigation hub to separate control areas, with at least one direct light toggle. The manual_operation definition excludes mere links to separate operating areas; the child pages cannot be merged into this root record. A lone toggle does not establish integrated direct manual operation as the root screen's organizing function.",
+      "model_version_and_limits": "The source is an X1 Series guide; the retained corpus associates the family with X1-Carbon, but the live guide's figure set is not proven to be a single firmware snapshot. Preserve the stated X1E chamber-setting exception; do not describe the X1C chamber card as an active temperature control. Exact installed model/firmware remains unknown."
+    },
+    {
+      "interface_id": "fdm-bambu-x1c-touch",
+      "screen_id": "controls.nozzle-extruder",
+      "recommendation": "accept process/manual_operation",
+      "current_assignment": "materials/material-handling (taxonomy-review.json group calibration says unresolved, not endorsed)",
+      "correction_or_resolution": "No existing semantic correction or purpose resolution for this exact identity.",
+      "primary_sources": [
+        {"path": "docs/research/panel-research/sources/fdm-bambu-x1c-touch/screen-operation.html", "sha256": "a38ccf4652defd0b3b673697d807f7be9dee975e51e7759e60d1a169f09098b7", "locator": "§Controls > 4. Nozzle & Extruder (HTML lines 411-421)", "observed": "The manual says the page's up/down buttons manually extrude/eject 1 cm, allows entering a left-nozzle temperature, and allows setting nozzle type/material/diameter."},
+        {"path": "docs/research/panel-research/assets/fdm-bambu-x1c-touch/screen-operation_20250513-165853.jpg", "sha256": "bb174cabf842c5e2647bd0cdaf01936893f1d5ac06c80e631dc05754aa6c2703", "locator": "Official X1 Series guide §Controls > 4. Nozzle & Extruder, figure screen-operation_20250513-165853.jpg", "observed": "This is a distinct Nozzle & Extruder page, with extruder up/down buttons, nozzle temperature and nozzle-type fields. It is not the parent Controls hub or its other cards."}
+      ],
+      "scope_and_reason": "Accept for this separate bounded nozzle/extruder operating surface: it directly commands material advance/retraction and includes related thermal and nozzle adjustments on the same documented page. This is a positive subsystem-operation case, not a claim that every feature on the parent Controls page belongs to it. Do not merge its separate nozzle-temperature and nozzle-type child screens into this screen identity; they remain child states.",
+      "model_version_and_limits": "Guide text describes a left nozzle and source family X1; exact firmware/build for this figure is not fixed. Keep X1E's chamber-temperature exception separate; this record does not establish chamber control. Installed nozzle, actual temperature effects, command completion and use are unverified."
+    },
+    {
+      "interface_id": "fdm-qidi-q2-touch",
+      "screen_id": "control",
+      "recommendation": "accept process/manual_operation",
+      "current_assignment": "overview/navigation (taxonomy-review.json group job says navigation is inadequate but retains uncertainty over dominant operation)",
+      "correction_or_resolution": "No existing semantic correction or purpose resolution for this exact identity.",
+      "primary_sources": [
+        {"path": "docs/research/panel-research/sources/fdm-qidi-q2-touch/ui-introduction.html", "sha256": "9f57d42d81418b24d28399ac9142316464388ee03e0408efddf0b62f73080316", "locator": "§Control, HTML lines 7-8 points to figure img02.png (/q2/controls_final.png); the action labels are visible in that figure, not as page prose", "observed": "The Q2 UI introduction identifies a single Control page. The retained screenshot contains explicit vendor callouts describing nozzle/build-plate/chamber temperature setting, X-Y and Z manual movement, filament load/unload, motor unlock and movement-step selection."},
+        {"path": "docs/research/panel-research/assets/fdm-qidi-q2-touch/control.png", "sha256": "da00010bdfd680af753748457a2bdf094b5a502d8c05d62de0a916ed95e69cd2", "locator": "QIDI Wiki §Control, figure img02.png / controls_final.png", "observed": "One Control tab shows direct movement, heater-value, filament feed/retract, unlock and step-value controls together. The top Filament/Tools/Others tabs and left navigation are distinct destinations, not extra controls belonging to this state."}
+      ],
+      "scope_and_reason": "The exact Control tab is a positively evidenced direct-operation surface spanning movement, thermal operation and material advance/retraction, rather than a navigation-only selector. Its title and screenshot support the integrated operating function. This assignment does not use separately shown Filament, Tools or Others tabs, nor infer a single dominant task from the largest/central jog pad.",
+      "model_version_and_limits": "The page identifies QIDI Q2 and the retained interface graph describes a landscape touchscreen; exact firmware for this Control screenshot is not established. A V1.1.1 update string elsewhere in Settings is not proof that this image has that build. Screenshot callouts are vendor annotations, not live runtime evidence. No actual motion, heating, extrusion, unlock effect, safety condition or task demand is claimed."
+    }
+  ],
+  "assignment_boundary": {
+    "accepted": ["fdm-bambu-a1-touch/home.control", "fdm-bambu-x1c-touch/controls.nozzle-extruder", "fdm-qidi-q2-touch/control"],
+    "held": ["fdm-bambu-x1c-touch/controls"],
+    "non_merging_rule": "Do not merge X1C Controls with its separately documented child states; do not merge the A1 XYZ tab or separate speed/fan detail states into home.control; do not merge QIDI Filament/Tools/Others tabs into Control; do not merge X1C nozzle-temperature/nozzle-type child screens into controls.nozzle-extruder.",
+    "demand_and_runtime": "Purpose-only recommendations. They assign no task mapping, frequency, duration, score, prevalence, encounter or safety claim. Original screenshots and source guides do not prove installed firmware or live runtime behavior."
+  }
+}
