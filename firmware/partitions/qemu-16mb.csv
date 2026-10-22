@@ -1,6 +1,7 @@
 # Emulation only (SC_BOARD_EMULATED): factory app, no otadata partition (QEMU crashes with it).
+# "content" holds the read-only SD overlay built by tools/pack_emulated_content.py (type data, custom subtype 0x40).
 # Name, Type, SubType, Offset, Size, Flags
 nvs,data,nvs,0x9000,0x6000,
 phy_init,data,phy,0x11000,0x1000,
-factory,app,factory,0x20000,0x600000,
-interface,data,fat,0x620000,0x1e0000,
+factory,app,factory,0x20000,0x500000,
+content,data,0x40,0x520000,0xae0000,

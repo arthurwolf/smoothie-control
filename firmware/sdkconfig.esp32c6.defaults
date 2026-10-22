@@ -10,9 +10,11 @@ CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
 # About 328 KiB of internal heap is all there is: caches shrink, the Wasm plugin engine and its arena are off.
 CONFIG_SC_PREFETCH_CACHE_BYTES=32768
-CONFIG_SC_ASSET_BYTES=98304
-# Starting value; the real high-water mark must be measured on the device before shrinking further.
-CONFIG_ESP_MAIN_TASK_STACK_SIZE=65536
+CONFIG_SC_ASSET_BYTES=49152
+# Measured on the device: only about 7 KiB of the former 64 KiB were ever used (free minimum 58496 bytes at first scheduler turn); the theme decode runs deeper, so keep 24 KiB.
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=49152
 CONFIG_SC_EVENT_CAPACITY=16
 # The user confirmed the purchased SKU (Waveshare ESP32-C6-Touch-AMOLED-2.16); LCD CS and touch INT pins still need the hardware probe.
 CONFIG_SC_PROFILE_CONFIRMED=y
+# Larger app slots: the authored demo is linked into the image.
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/c6-16mb-ota.csv"

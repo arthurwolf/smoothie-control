@@ -268,6 +268,27 @@ const std::string &toggle_caption(const std::string &text, bool checked) {
     static const std::string on{"On"}, off{"Off"};
     return text.empty() ? (checked ? on : off) : text;
 }
+// Resolved against the theme once per presented frame (plan_node); the painter reads them for every repaint strip.
+NodeColors resolve_colors(const RenderNode &n, const palette::Palette &pal, const ThemeTokens *tokens) {
+    NodeColors c;
+    c.background = pal.resolve(n.style.background);
+    c.border = pal.resolve(n.style.border_color);
+    // Every colour of a node comes from the core-resolved style, else from the active theme's tokens (section 6
+    // fallback chains); emergency colours exist only for a theme that never arrived (palette.hpp).
+    c.foreground = pal.resolve(n.style.foreground).value_or(pal.token_or("foreground", palette::Emergency::foreground));
+    c.edge = c.border.value_or(pal.token_or("border", c.foreground));
+    c.opacity = static_cast<lv_opa_t>(
+        255 * std::clamp(n.style.opacity.value_or(1.0) *
+                             // Engine decorations (key hints, scroll-more pills) are disabled canvases by construction, but
+                             // their own 8-digit alpha is the whole look: never dim them like a disabled control.
+                             (n.interaction.enabled || n.decoration ? 1.0 : (tokens ? tokens->states.disabled_opacity : 0.5)),
+                         0.0, 1.0));
+    const bool has_fill = c.background && opa(c.background, c.opacity) > LV_OPA_TRANSP;
+    // Fill of a control's own part (progress track, toggle box, list row) when the node has no visible surface.
+    c.part = has_fill ? *c.background : pal.token_or("raised", palette::Emergency::raised);
+    c.accent = pal.token_or("accent", c.foreground);
+    return c;
+}
 double fraction(const RenderNode &n) {
     if (!n.value)
         return 0;
@@ -294,8 +315,8 @@ void Renderer::paint(lv_layer_t *layer) {
     auto render = [&] {
         for (size_t i = 0; i < frame_.nodes.size(); ++i)
             paint_node(layer, frame_.nodes[i], plan_[i]);
-        const auto ink = chrome();
         if (!paint_editor(layer) && dialog_) {
+            const auto ink = chrome();
             rectangle(layer, area({35, 40, 290, 290}), lv(ink.panel), LV_OPA_COVER, 8, lv(ink.panel_border), 2);
             label(layer, area({58, 52, 244, 58}), dialog_->text, lv(ink.text));
             if (dialog_->input) {
@@ -314,7 +335,8 @@ void Renderer::paint(lv_layer_t *layer) {
                     label(layer, choice, dialog_->choices[i].label, lv(selected ? ink.selected_text : ink.text));
                 }
         }
-        if (recovery_visible_)
+        if (recovery_visible_) {
+            const auto ink = chrome();
             for (size_t i = 0; i < recovery_choices_.size(); ++i) {
                 auto bounds = area({80, 216 + double(i) * 28, 200, 26});
                 const bool selected = i == recovery_selection_;
@@ -322,24 +344,36 @@ void Renderer::paint(lv_layer_t *layer) {
                           lv(selected ? ink.selected_border : ink.recovery_border), selected ? 2 : 1);
                 label(layer, bounds, recovery_choices_[i].first, lv(ink.text));
             }
+        }
     };
     render();
     if (frame_.viewport.shape == Viewport::Shape::round) {
-        // Render each node once, then mask the two exterior runs per dirty row.
-        // This avoids multiplying every canvas/image draw by display height.
+        // Render each node once, then mask the two exterior runs of the dirty rows. Consecutive rows with the same
+        // runs are one rectangle per side. This avoids multiplying every canvas/image draw by display height.
         // The mask is the physical bezel (unlit glass), not themed content.
         const double radius = board_.profile().width / 2.0;
+        const auto mask = [&](int first, int last, int left, int right) {
+            if (original.x1 < left)
+                rectangle(layer, {original.x1, first, std::min<int32_t>(original.x2, left - 1), last}, lv_color_black(),
+                          LV_OPA_COVER);
+            if (original.x2 > right)
+                rectangle(layer, {std::max<int32_t>(original.x1, right + 1), first, original.x2, last}, lv_color_black(),
+                          LV_OPA_COVER);
+        };
+        int first = original.y1, run_left = 0, run_right = 0;
         for (int y = original.y1; y <= original.y2; ++y) {
             const double dy = y + 0.5 - radius;
             const double half = std::abs(dy) < radius ? std::sqrt(radius * radius - dy * dy) : 0;
             const int left = int(std::ceil(radius - half)), right = int(std::floor(radius + half - 1));
-            if (original.x1 < left)
-                rectangle(layer, {original.x1, y, std::min<int32_t>(original.x2, left - 1), y}, lv_color_black(),
-                          LV_OPA_COVER);
-            if (original.x2 > right)
-                rectangle(layer, {std::max<int32_t>(original.x1, right + 1), y, original.x2, y}, lv_color_black(),
-                          LV_OPA_COVER);
+            if (y > first && (left != run_left || right != run_right)) {
+                mask(first, y - 1, run_left, run_right);
+                first = y;
+            }
+            run_left = left;
+            run_right = right;
         }
+        if (first <= original.y2)
+            mask(first, original.y2, run_left, run_right);
     }
     layer->_clip_area = original;
 }
@@ -354,23 +388,13 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
         return;
     layer->_clip_area = clipped;
     const auto bounds = area(n.bounds);
-    // Every colour of a node comes from the core-resolved style, else from the active theme's tokens (section 6
-    // fallback chains); emergency colours exist only for a theme that never arrived (palette.hpp).
-    const auto pal = theme_palette();
-    const auto foreground = pal.resolve(n.style.foreground);
-    const Rgba fg_color = foreground.value_or(pal.token_or("foreground", palette::Emergency::foreground));
-    const auto background = pal.resolve(n.style.background);
-    const auto border_color = pal.resolve(n.style.border_color);
-    const Rgba edge_color = border_color.value_or(pal.token_or("border", fg_color));
+    const auto pal = theme_palette(); // the colours below are planned; this serves the few token lookups left
+    const auto &colors = plan.colors;
+    const Rgba fg_color = colors.foreground, edge_color = colors.edge;
+    const auto &background = colors.background;
+    const auto &border_color = colors.border;
     const auto fg = lv(fg_color);
-    const lv_opa_t opacity = static_cast<lv_opa_t>(
-        255 * std::clamp(n.style.opacity.value_or(1.0) *
-                             // Engine decorations (key hints, scroll-more pills) are disabled canvases by construction, but
-                             // their own 8-digit alpha is the whole look: never dim them like a disabled control.
-                             (n.interaction.enabled || n.decoration
-                                  ? 1.0
-                                  : (frame_.theme_tokens ? frame_.theme_tokens->states.disabled_opacity : 0.5)),
-                         0.0, 1.0));
+    const lv_opa_t opacity = colors.opacity;
     const auto foreground_opacity = opa(fg_color, opacity), background_opacity = opa(background, opacity),
                edge_opacity = opa(border_color, opacity);
     const auto &text = plan.text;
@@ -399,9 +423,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
     if (!n.decoration && (has_fill || border_width > 0))
         rectangle(layer, bounds, lv(background.value_or(Rgba{})), has_fill ? background_opacity : lv_opa_t(LV_OPA_TRANSP), radius,
                   lv(edge_color), border_width, edge_opacity);
-    // Fill of a control's own part (progress track, toggle box, list row) when the node has no visible surface.
-    const Rgba part_color = has_fill ? *background : pal.token_or("raised", palette::Emergency::raised);
-    const Rgba accent_color = pal.token_or("accent", fg_color);
+    const Rgba part_color = colors.part, accent_color = colors.accent;
     switch (n.kind) {
     case PrimitiveKind::container:
         break;
@@ -442,7 +464,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
         for (size_t i = 0; i < n.list_items.size(); ++i) {
             const auto &item = n.list_items[i];
             auto row = area({n.bounds.x, n.bounds.y + i * row_height, n.bounds.width, row_height});
-            if (row.y1 > bounds.y2)
+            if (row.y1 > bounds.y2 || row.y1 > layer->_clip_area.y2)
                 break;
             if (n.selected_key && *n.selected_key == item.key)
                 rectangle(layer, row, lv(pal.token_or("surface_variant", part_color)), opacity, 2, lv(accent_color), 1);
@@ -504,7 +526,11 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
     }
     case PrimitiveKind::svg:
     case PrimitiveKind::canvas: {
-        for (const auto &primitive : n.draw) {
+        for (size_t index = 0; index < n.draw.size(); ++index) {
+            const auto &primitive = n.draw[index];
+            const auto &draw_plan = plan.draws[index];
+            if (!dirty_bands::overlaps(draw_plan.extent, box_of(layer->_clip_area)))
+                continue;
             lv_area_t draw_bounds =
                 area({n.bounds.x + primitive.x, n.bounds.y + primitive.y, primitive.width, primitive.height});
             // A primitive without a (resolvable) colour inherits the node's foreground, never a literal.
@@ -576,7 +602,7 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
                 break;
             }
             case DrawPrimitive::Kind::text:
-                paint_canvas_text(layer, n, primitive, c, draw_opacity);
+                paint_canvas_text(layer, primitive, draw_plan, c, draw_opacity);
                 break;
             case DrawPrimitive::Kind::image: {
                 AssetReference ref{package_revision_, primitive.asset};
@@ -639,6 +665,7 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
     const auto face = plan.face = font(role, theme_id);
     const auto spacing = plan.spacing = line_spacing(role, theme_id);
     plan.text = value_text(n);
+    plan.colors = resolve_colors(n, theme_palette(), frame_.theme_tokens ? &*frame_.theme_tokens : nullptr);
     const auto bounds = area(n.bounds);
     const Box clip = box_of(area(n.clip));
     // Everything the node can paint, so a repaint strip that misses it skips the node.
@@ -723,10 +750,16 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
     case PrimitiveKind::text_input:
     case PrimitiveKind::list:
     case PrimitiveKind::progress:
+        // Their labels wrap below the bounds: the clip is the limit.
+        extent = clip;
+        break;
     case PrimitiveKind::svg:
     case PrimitiveKind::canvas:
-        // Their labels wrap below the bounds and their primitives are free geometry: the clip is the limit.
+        // Free geometry: the clip is the limit for the node, each primitive has its own reach.
         extent = clip;
+        plan.draws.reserve(n.draw.size());
+        for (const auto &primitive : n.draw)
+            plan.draws.push_back(plan_draw(n, primitive, theme_id));
         break;
     }
     // The busy and error labels wrap below the bounds like any LVGL label.
@@ -740,10 +773,10 @@ const lv_font_t *Renderer::font(const std::string &role, const std::string &them
     double size = 14;
     auto tokens = font_themes_.find(theme);
     if (tokens != font_themes_.end()) {
-        auto style = tokens->second.text.find(role);
-        if (style == tokens->second.text.end())
-            style = tokens->second.text.find("body");
-        if (style != tokens->second.text.end())
+        auto style = tokens->second.find(role);
+        if (style == tokens->second.end())
+            style = tokens->second.find("body");
+        if (style != tokens->second.end())
             size = style->second.size;
     }
     // Faces are LVGL binary fonts loaded from the SD card (sd_fonts); they keep the generated
@@ -754,10 +787,10 @@ int32_t Renderer::line_spacing(const std::string &role, const std::string &theme
     double ratio = 1;
     auto tokens = font_themes_.find(theme);
     if (tokens != font_themes_.end()) {
-        auto text = tokens->second.text.find(role);
-        if (text == tokens->second.text.end())
-            text = tokens->second.text.find("body");
-        if (text != tokens->second.text.end())
+        auto text = tokens->second.find(role);
+        if (text == tokens->second.end())
+            text = tokens->second.find("body");
+        if (text != tokens->second.end())
             ratio = text->second.line_height;
     }
     if (!std::isfinite(ratio))

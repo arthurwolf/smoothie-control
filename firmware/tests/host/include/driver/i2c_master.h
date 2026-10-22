@@ -14,3 +14,4 @@ inline esp_err_t i2c_master_transmit_receive(i2c_master_dev_handle_t,const void*
  ++input_double::touch_reads;if(input_double::touch_error)return input_double::touch_error;if(count!=input_double::touch.size())return ESP_FAIL;std::memcpy(out,input_double::touch.data(),count);return ESP_OK;
 }
 inline esp_err_t i2c_master_transmit(i2c_master_dev_handle_t,const void* data,size_t count,int){if(count!=2)return ESP_FAIL;std::memcpy(input_double::last_write.data(),data,count);return input_double::write_error;}
+inline esp_err_t i2c_master_receive(i2c_master_dev_handle_t,void*,size_t,int){return ESP_FAIL;}

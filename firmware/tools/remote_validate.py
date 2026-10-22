@@ -26,7 +26,7 @@ def main():
     parser.add_argument("--debug-usb", action="store_true")
     parser.add_argument("--target", choices=("esp32s3", "esp32c6"), default="esp32s3")
     parser.add_argument("--size-optimized", action="store_true")
-    parser.add_argument("--suite", choices=("all", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "latency", "debug"), default="all")
+    parser.add_argument("--suite", choices=("all", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "latency", "interfaces", "debug", "themeprobe"), default="all")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185",))
     args = parser.parse_args()
     if args.debug_usb and args.mode != "target":
@@ -101,7 +101,10 @@ def main():
     output.mkdir()
     includes = ["firmware/tests/host", "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/system/allocation.cpp", "firmware/components/sc_platform/system/executor.cpp", "contracts/native/include", "firmware/components/sc_platform/include", "firmware/components/sc_platform/update/content.cpp", "firmware/components/sc_platform/update/firmware.cpp", "firmware/components/sc_platform/update/trust.cpp", "firmware/components/sc_platform/storage/revisions.cpp", "firmware/components/sc_platform/storage/settings.cpp", "firmware/components/sc_platform/board/profiles.cpp", "firmware/components/sc_platform/input/inputs.cpp", "firmware/components/sc_platform/input/button_edges.cpp", "firmware/components/sc_platform/display/editor.cpp", "firmware/components/sc_platform/display/dialog.cpp", "firmware/components/sc_platform/display/entry_model.cpp", "firmware/components/sc_platform/transport/endpoint.cpp", "firmware/components/sc_platform/transport/network.cpp", "firmware/components/sc_platform/transport/online.cpp", "firmware/components/sc_platform/transport/http_get.cpp", "firmware/components/sc_platform/system/settings_store.cpp", "native/core/include", "native/core/src/content.cpp", "native/core/src/content_decode.cpp", "native/core/src/internal.hpp"] if args.mode == "host" else ["firmware", "contracts/native", "native/core/CMakeLists.txt", "native/core/include", "native/core/src", "native/machine", "native/plugins"]
     includes.append("demos/3d-printer")
+    includes.append("demos/c6-compact")
     includes.append("themes")
+    if args.mode in ("target", "host"):
+        includes.append("examples/shared-screens")  # embed_demo.py resolves the demo's shared/ members from here (host run.sh and the C6 target embed the demo)
     if args.mode == "host" and args.suite == "debug":
         includes.extend(["firmware/components/sc_platform/system/debug.cpp", "firmware/tools/debug_client.py"])
     if args.mode == "emulate":
@@ -115,6 +118,9 @@ def main():
         includes.append("firmware/components/sc_platform/transport/transport.cpp")
         includes.append("firmware/components/sc_platform/display/panel.cpp")
         includes.append("firmware/components/sc_platform/display/st77916_original.hpp")
+        includes.extend(["firmware/tools/build_sd_content.py", "examples/interface-sets"])  # stage_interface_fixture.py stages the first-party SD tree
+        includes.append("firmware/components/sc_platform/storage/interface_catalogue.cpp")  # host interfaces suite compiles it
+        includes.append("firmware/components/sc_platform/display/sh8601.hpp")  # panel.cpp includes it unconditionally (only declarations; the C6 code path is not compiled on host)
         includes.append("firmware/components/sc_platform/display/present.cpp")
         includes.extend(["firmware/tools/target_job.py", "firmware/tools/prepare_host_sdk.py"])
     command = ["ni-build", "arm", "--root", str(source), "--out", str(output)]

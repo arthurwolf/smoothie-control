@@ -74,6 +74,7 @@ struct Rig {
     ContentPrefetchConfig config;
     std::unique_ptr<ContentPrefetcher> prefetcher;
     uint64_t now = 1000;
+    uint64_t scene_epoch = 0;
 
     Rig() {
         ports.visible = {"a.yaml", "b.yaml"};
@@ -90,6 +91,7 @@ struct Rig {
         value.storage_idle = true;
         value.revision = "rev";
         value.screen = "home.yaml";
+        value.scene_epoch = scene_epoch;
         return value;
     }
     void tick(uint64_t advance = 0, bool input = false) {
@@ -293,7 +295,7 @@ void an_invalid_document_is_not_decoded_twice() {
     CHECK(rig.prefetcher->stats().decode_failures == 1);
 }
 
-void a_screen_that_is_already_decoded_is_not_decoded_again() {
+void a_screen_that_is_already_decoded_is_only_asked_for_its_layout() {
     Rig rig;
     rig.ports.decoded = {"a.yaml"};
     rig.start();
@@ -301,7 +303,8 @@ void a_screen_that_is_already_decoded_is_not_decoded_again() {
     rig.finish("a.yaml");
     for (int i = 0; i < 4; ++i)
         rig.tick(10);
-    CHECK(rig.ports.decodes.empty());
+    CHECK(rig.ports.decodes == std::vector<ContentPath>{"a.yaml"}); // once, to prepare its scene
+    CHECK(rig.prefetcher->stats().decodes == 0 && rig.prefetcher->stats().scene_refreshes == 1);
 }
 
 void depth_one_never_asks_for_the_targets_of_decoded_screens() {
@@ -438,6 +441,80 @@ void a_budget_smaller_than_the_targets_does_not_cause_a_read_loop() {
     CHECK(rig.ports.reads == (std::vector<ContentPath>{"a.yaml", "b.yaml"}));
 }
 
+/** A rig whose only target is decoded ahead and then idle; returns once the screen is settled. */
+void settle_with_one_decoded_target(Rig &rig) {
+    rig.ports.visible = {"a.yaml"};
+    rig.start();
+    rig.quiet_tick();
+    rig.finish("a.yaml");
+    for (int i = 0; i < 4; ++i)
+        rig.tick(10);
+}
+
+void a_scene_epoch_change_prepares_a_decoded_target_again_once_per_epoch() {
+    Rig rig;
+    settle_with_one_decoded_target(rig);
+    CHECK(rig.ports.decodes == std::vector<ContentPath>{"a.yaml"});
+    CHECK(rig.prefetcher->stats().scene_refreshes == 0);
+    rig.scene_epoch = 1;
+    for (int i = 0; i < 4; ++i)
+        rig.tick(10);
+    CHECK(rig.ports.decodes == (std::vector<ContentPath>{"a.yaml", "a.yaml"}));
+    CHECK(rig.prefetcher->stats().scene_refreshes == 1);
+    CHECK(rig.prefetcher->stats().decodes == 1);
+    rig.scene_epoch = 2;
+    for (int i = 0; i < 4; ++i)
+        rig.tick(10);
+    CHECK(rig.ports.decodes.size() == 3);
+    CHECK(rig.prefetcher->stats().scene_refreshes == 2);
+}
+
+void a_target_that_left_the_core_cache_is_not_decoded_again_for_its_scene() {
+    Rig rig;
+    settle_with_one_decoded_target(rig);
+    rig.ports.decoded.clear();
+    rig.scene_epoch = 1;
+    for (int i = 0; i < 4; ++i)
+        rig.tick(10);
+    CHECK(rig.ports.decodes == std::vector<ContentPath>{"a.yaml"});
+}
+
+void a_target_whose_bytes_are_not_cached_yet_is_asked_after_its_read() {
+    Rig rig;
+    rig.ports.decoded = {"a.yaml"};
+    rig.ports.visible = {"a.yaml"};
+    rig.start();
+    rig.quiet_tick();
+    for (int i = 0; i < 4; ++i)
+        rig.tick(10); // the read of a.yaml is still outstanding
+    CHECK(rig.ports.decodes.empty());
+    rig.finish("a.yaml");
+    for (int i = 0; i < 4; ++i)
+        rig.tick(10);
+    CHECK(rig.ports.decodes == std::vector<ContentPath>{"a.yaml"});
+}
+
+void returning_to_a_screen_asks_for_the_layout_of_its_decoded_targets_again() {
+    Rig rig;
+    settle_with_one_decoded_target(rig);
+    auto away = rig.view();
+    away.screen = "other.yaml";
+    rig.now += 10;
+    away.now_ms = rig.now;
+    rig.prefetcher->tick(away);
+    auto back = rig.view();
+    back.screen = "home.yaml";
+    rig.now += 10;
+    back.now_ms = rig.now;
+    rig.prefetcher->tick(back);
+    for (int i = 0; i < 4; ++i) {
+        rig.now += rig.config.quiet_period_ms;
+        back.now_ms = rig.now;
+        rig.prefetcher->tick(back);
+    }
+    CHECK(rig.prefetcher->stats().scene_refreshes == 1);
+}
+
 } // namespace
 
 int main() {
@@ -455,7 +532,7 @@ int main() {
     low_memory_preserves_bytes_without_speculative_decode();
     decoding_ahead_can_be_disabled_and_skips_oversized_documents();
     an_invalid_document_is_not_decoded_twice();
-    a_screen_that_is_already_decoded_is_not_decoded_again();
+    a_screen_that_is_already_decoded_is_only_asked_for_its_layout();
     depth_one_never_asks_for_the_targets_of_decoded_screens();
     depth_two_reads_the_targets_of_a_decoded_target();
     the_depth_setting_is_clamped_to_the_supported_range();
@@ -466,6 +543,10 @@ int main() {
     a_settled_screen_is_not_analysed_on_every_tick();
     input_makes_a_settled_screen_eligible_again();
     a_budget_smaller_than_the_targets_does_not_cause_a_read_loop();
+    a_scene_epoch_change_prepares_a_decoded_target_again_once_per_epoch();
+    a_target_that_left_the_core_cache_is_not_decoded_again_for_its_scene();
+    a_target_whose_bytes_are_not_cached_yet_is_asked_after_its_read();
+    returning_to_a_screen_asks_for_the_layout_of_its_decoded_targets_again();
     std::cout << "content prefetcher: " << checks << " checks passed\n";
     return 0;
 }

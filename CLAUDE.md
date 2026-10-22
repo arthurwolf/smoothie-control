@@ -49,3 +49,11 @@ A pane can run up to 8 monitors at once, one per task: `set` adds a monitor with
 <!-- ilium-agent-feature: chatroom -->
 If `CHATROOM.md` exists in the project root, read recent coordination with `ilium chat context --limit 40` when beginning work and before changing shared areas. Use `ilium chat send --message "..."` only for a task claim or release, blocker, dependency, material discovery or decision, or a handoff; do not post routine progress narration. Never rewrite `CHATROOM.md` directly.
 <!-- /ilium-agent-feature: chatroom -->
+
+## Rebooting the original ESP32-S3 panel (installed 2026-10-21)
+
+Any agent may power-cycle or re-enumerate the original S3 panel (USB serial `80B54ED7B8E8`) with `sudo -n /usr/local/sbin/smoothie-s3-reset` (no arguments, no password; log `/var/log/smoothie-s3-reset.log`). It refuses when another process has the panel's serial port open. It is a hub-port cycle, not a chip reset: a hung firmware may still need the physical RESET button. It covers the S3 only; the ESP32-C6 board (`/dev/ttyACM1`) has no such helper.
+
+Two boards are shared by many agents (S3 and C6), so before any use of a board (serial, screenshot, flash, input, and this reset) post a claim in the chatroom, wait for the current holder's release, and post your own release afterwards. Never reset a board another agent has claimed.
+
+To test firmware without the hardware, read `docs/emulator-guide.md` (QEMU emulation on ni-vm with emulated display, SD card and screenshots).

@@ -1,3 +1,4 @@
+#include <sdkconfig.h>
 #include "sc_platform/network.hpp"
 #include <cstdlib>
 #include <cstring>
@@ -146,6 +147,16 @@ Status Network::start(const std::string &ssid, const std::string &password) {
         status_.state = ssid.empty() ? NetworkStatus::State::no_credentials : NetworkStatus::State::connecting;
         dirty_.store(true);
     }
+#if CONFIG_SC_BOARD_EMULATED
+    // Virtual station (emulation only): QEMU has no radio, so any non-empty SSID "connects" at once to QEMU's user-mode
+    // network address 10.0.2.15.
+    started_.store(true);
+    if (!ssid.empty()) {
+        got_ip(0x0F02000Au);
+        mark([](NetworkStatus &status) { status.rssi = -50; status.has_rssi = true; });
+    }
+    return {};
+#endif
     auto s = idf_status(esp_netif_init(), "network interface library");
     if (!s.ok())
         return s;
@@ -206,6 +217,26 @@ Status Network::reconfigure(const std::string &ssid, const std::string &password
         return start(ssid, password);
     if (ssid.size() > 32 || password.size() > 64)
         return Status::failure("network_config_invalid", "SSID/password bounds");
+#if CONFIG_SC_BOARD_EMULATED
+    connected_.store(false);
+    mark([&](NetworkStatus &status) {
+        status.ssid = ssid;
+        status.state = ssid.empty() ? NetworkStatus::State::no_credentials : NetworkStatus::State::connecting;
+        status.error.clear();
+        status.ip.clear();
+        status.has_rssi = false;
+        status.internet = NetworkStatus::Internet::unknown;
+    });
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        wanted_ = !ssid.empty();
+    }
+    if (!ssid.empty()) {
+        got_ip(0x0F02000Au);
+        mark([](NetworkStatus &status) { status.rssi = -50; status.has_rssi = true; });
+    }
+    return {};
+#endif
     wifi_config_t config{};
     memcpy(config.sta.ssid, ssid.data(), ssid.size());
     memcpy(config.sta.password, password.data(), password.size());
@@ -234,6 +265,9 @@ Status Network::reconfigure(const std::string &ssid, const std::string &password
 }
 Status Network::shutdown() {
     connected_.store(false);
+#if CONFIG_SC_BOARD_EMULATED
+    started_.store(false); // Virtual station: nothing to stop in the driver.
+#endif
     {
         std::lock_guard<std::mutex> lock(mutex_);
         wanted_ = false;
@@ -306,6 +340,13 @@ Status Network::scan() {
         if (status_.scanning)
             return {};
     }
+#if CONFIG_SC_BOARD_EMULATED
+    mark([](NetworkStatus &status) {
+        status.networks = {{"QEMU-Virtual-AP", -45, true}, {"QEMU-Open", -70, false}};
+        status.scanning = false;
+    });
+    return {};
+#endif
     wifi_scan_config_t config{};
     auto s = idf_status(esp_wifi_scan_start(&config, false), "Wi-Fi scan");
     if (s.ok())
@@ -336,6 +377,9 @@ void Network::collect_scan() {
 void Network::tick(uint64_t now) {
     if (!started_)
         return;
+#if CONFIG_SC_BOARD_EMULATED
+    return;
+#endif
     bool reconnect = false, refresh = false;
     {
         std::lock_guard<std::mutex> lock(mutex_);

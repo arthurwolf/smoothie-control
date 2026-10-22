@@ -21,7 +21,7 @@ static constexpr int lcd_pclk_hz = CONFIG_SC_DISPLAY_PCLK_HZ;
 static constexpr int lcd_pclk_hz = 40000000;
 #endif
 static constexpr unsigned min_strip_rows = 8;
-// LVGL schedules its own renders (animations) on this timer; invalidations are answered sooner by tick().
+// LVGL schedules its own renders (animations) on this timer; invalidations are answered sooner by present() and tick().
 static constexpr uint32_t refresh_fallback_ms = 16;
 static uint32_t tick_clock() {
     return static_cast<uint32_t>(now_ms());
@@ -53,7 +53,8 @@ Status Renderer::initialize(unsigned lines) {
         first_.reset();
         if (rows == min_strip_rows)
             return Status::failure("resource_limit", "Internal DMA partial buffers");
-        rows = std::max(min_strip_rows, rows / 2);
+        // Quarter steps keep the strips as tall as the free block allows: halving threw away up to half of it.
+        rows = std::max(min_strip_rows, rows - std::max(1u, rows / 4));
     }
     if (rows != lines)
         ESP_LOGW("sc_display", "Partial buffers reduced from %u to %u rows: internal DMA RAM", lines, rows);
@@ -237,15 +238,19 @@ void Renderer::complete_flush() {
         lv_display_flush_ready(display_);
     }
 }
+void Renderer::refresh_now() {
+    if (!display_ || !refresh_requested_)
+        return;
+    refresh_requested_ = false;
+    DebugSpan debug_draw("lvgl");
+    lv_refr_now(display_);
+}
 void Renderer::tick() {
     if (!display_)
         return;
     complete_flush();
-    DebugSpan debug_draw("lvgl");
-    if (refresh_requested_) {
-        refresh_requested_ = false;
-        lv_refr_now(display_);
-    }
+    refresh_now();
+    DebugSpan debug_timers("lvgl_timers");
     lv_timer_handler();
 }
 Status Renderer::shutdown() {

@@ -1,6 +1,34 @@
+#include <sdkconfig.h>
 #include "sc_platform/storage.hpp"
 #include <nvs_flash.h>
 #include <cstring>
+#if CONFIG_SC_BOARD_EMULATED
+// Emulation only: QEMU's flash reads corrupt the partition table, so no NVS partition is found. Settings live in RAM for
+// the emulated session (they do not survive a reboot) behind the same nvs_* calls.
+#include <map>
+#include <string>
+#include <vector>
+namespace {
+std::map<std::string,std::vector<uint8_t>> emu_nvs_store[3];
+esp_err_t emu_nvs_flash_init(){return ESP_OK;}
+esp_err_t emu_nvs_open(const char* ns,nvs_open_mode_t,nvs_handle_t* h){*h=std::string(ns)=="sc_secrets"?2:1;return ESP_OK;}
+void emu_nvs_close(nvs_handle_t){}
+esp_err_t emu_nvs_commit(nvs_handle_t){return ESP_OK;}
+esp_err_t emu_nvs_get_blob(nvs_handle_t h,const char* key,void* out,size_t* size){
+    auto it=emu_nvs_store[h].find(key);if(it==emu_nvs_store[h].end())return ESP_ERR_NVS_NOT_FOUND;
+    if(!out){*size=it->second.size();return ESP_OK;}
+    if(*size<it->second.size())return ESP_ERR_NVS_INVALID_LENGTH;
+    std::memcpy(out,it->second.data(),it->second.size());*size=it->second.size();return ESP_OK;}
+esp_err_t emu_nvs_set_blob(nvs_handle_t h,const char* key,const void* data,size_t size){
+    emu_nvs_store[h][key].assign(static_cast<const uint8_t*>(data),static_cast<const uint8_t*>(data)+size);return ESP_OK;}
+}
+#define nvs_flash_init emu_nvs_flash_init
+#define nvs_open emu_nvs_open
+#define nvs_close emu_nvs_close
+#define nvs_commit emu_nvs_commit
+#define nvs_get_blob emu_nvs_get_blob
+#define nvs_set_blob emu_nvs_set_blob
+#endif
 namespace smoothie_control::platform {
 namespace {
 constexpr uint32_t settings_version=1;

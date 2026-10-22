@@ -57,10 +57,26 @@ config SC_DISPLAY_LINES
     default 36
     help
         Preferred strip height. The original round panel shares scarce internal
-        DMA RAM with composite USB and worker stacks. The renderer halves the
-        height down to 8 rows (with a warning in the log) while the largest free
-        internal DMA block cannot hold both buffers, so a high value cannot fail
-        startup; it only costs more strips per frame when it has to shrink.
+        DMA RAM with composite USB and worker stacks. The renderer steps the
+        height down by a quarter, to no fewer than 8 rows (with a warning in the log),
+        while the largest free internal DMA block cannot hold both buffers, so a high
+        value cannot fail startup; it only costs more strips per frame when it has to shrink.
+config SC_SCHEDULER_PRIORITY_RAISE
+    bool "Raise the scheduler (main task) priority"
+    default n
+    help
+        Off: the main task keeps the ESP-IDF default priority (1), below the storage, audio, plugin,
+        update and net workers. On: app_main raises it to SC_SCHEDULER_PRIORITY at start. Meant for the
+        latency profile, which pins the main task to core 1 so the workers run on core 0. Unverified on
+        hardware: without that pinning a long render turn could starve the workers.
+config SC_SCHEDULER_PRIORITY
+    int "Scheduler priority when raised"
+    depends on SC_SCHEDULER_PRIORITY_RAISE
+    range 2 4
+    default 4
+    help
+        4 stays below transport (5) and TinyUSB (5) and above storage and audio (3), plugin, update and net (2).
+        IDF FreeRTOS has no vTaskCoreAffinitySet; the core split comes from Kconfig pinning.
 config SC_DISPLAY_PCLK_HZ
     int "LCD QSPI write clock in Hz"
     range 10000000 80000000
@@ -178,7 +194,9 @@ config SC_SD_SPI_KHZ
     default 20000
     help
         The SD card sits on SPI3 through the GPIO matrix, which is specified up to about 26 MHz without delay
-        compensation: values above 26000 are experimental and need a physical read/write soak test. The card is
+        compensation: values above 26000 are experimental and need a physical read/write soak test. The SPI clock
+        is the 80 MHz bus clock divided by an integer, so the usable speeds are 20000, 26667 and 40000; a value in
+        between runs at the next lower one (25 MHz is the SD default-speed ceiling, so 26667 and 40000 need a high-speed card). The card is
         selected through an I2C expander, so every transaction also pays that fixed overhead.
 config SC_SD_MAX_TRANSFER_BYTES
     int "Largest single SPI transfer on the SD bus"

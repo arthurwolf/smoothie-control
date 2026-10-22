@@ -95,7 +95,8 @@ BoardProfile selected_profile() {
     p.revision = "QEMU ESP32-S3 virtual board";
     p.evidence = "emulation: no hardware";
     p.flash_bytes = 16 * 1024 * 1024; p.psram_bytes = 8 * 1024 * 1024;
-    p.touch = p.audio = Presence::absent;
+    p.touch = Presence::absent;
+    p.audio = Presence::present; // virtual PCM sink, see audio/audio.cpp
     p.sd = Presence::present;  // host-served directory over UART2, see storage/emulated_sd.cpp
     p.controls = ControlScheme::two_button;
     p.emulated = true;

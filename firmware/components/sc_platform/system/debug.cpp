@@ -66,6 +66,7 @@ InputEvent event_from(const DebugInput& d){
     else if(d.kind=="cancel")e.kind=K::pointer_cancel;
     else if(d.kind=="adjust")e.kind=K::adjust;
     else if(d.kind=="scroll")e.kind=K::scroll;
+    else if(d.kind=="joystick"){e.kind=K::joystick;e.source=InputEvent::Source::joystick;}
     else if(d.kind=="key")e.kind=K::key;
     else if(d.kind=="text")e.kind=K::text;
     else {e.kind=K::focus_move;e.direction=d.kind=="up"?InputEvent::Direction::up:d.kind=="down-direction"?InputEvent::Direction::down:d.kind=="left"?InputEvent::Direction::left:InputEvent::Direction::right;}

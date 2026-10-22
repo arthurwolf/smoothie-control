@@ -67,6 +67,8 @@ struct BackgroundView {
     std::string revision;
     /** Identity of the visible screen instance; changes whenever a different screen is shown. */
     std::string screen;
+    /** Changes whenever scenes laid out ahead of time are invalidated (the host measurement generation). */
+    uint64_t scene_epoch = 0;
 };
 
 class BackgroundContentWork final : private PrefetchPorts {
@@ -128,6 +130,7 @@ class BackgroundContentWork final : private PrefetchPorts {
         prefetch_view.storage_idle = view.storage_idle;
         prefetch_view.revision = view.revision;
         prefetch_view.screen = view.screen;
+        prefetch_view.scene_epoch = view.scene_epoch;
         if (prefetcher_.tick(prefetch_view) || read_)
             return;
         ValidationView validation_view;

@@ -1,9 +1,13 @@
 #include "sc_platform/power.hpp"
+#include <sdkconfig.h>
 #include <driver/ledc.h>
 namespace smoothie_control::platform {
 Status Power::brightness(unsigned percent) {
     if (!owned_)
         return {"power_unavailable", "Backlight PWM not initialized"};
+#if CONFIG_SC_BOARD_EMULATED
+    return {}; // Virtual backlight: no PWM hardware; the level is only policy state.
+#endif
     auto status = idf_status(ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 1023 * std::min(percent, 100U) / 100),
                              "backlight duty");
     if (status.ok())
@@ -13,10 +17,19 @@ Status Power::brightness(unsigned percent) {
 Status Power::initialize(PowerPolicy policy) {
     if (owned_ || timer_owned_)
         return {"power_busy", "Backlight owner already initialized"};
-    if (!board_.ready() || !board_.profile().complete || board_.profile().backlight < 0 ||
+    if (!board_.ready() || !board_.profile().complete ||
+#if !CONFIG_SC_BOARD_EMULATED
+        board_.profile().backlight < 0 ||
+#endif
         policy.brightness_percent > 100 || policy.dim_percent > policy.brightness_percent ||
         policy.idle_dim_ms > 86400000)
         return {"power_configuration_invalid", "Verified backlight and bounded power policy required"};
+#if CONFIG_SC_BOARD_EMULATED
+    owned_ = true; // Virtual backlight (emulation only).
+    policy_ = policy;
+    last_input_ = now_ms();
+    return {};
+#endif
     ledc_timer_config_t timer{};
     timer.speed_mode = LEDC_LOW_SPEED_MODE;
     timer.timer_num = LEDC_TIMER_0;
@@ -84,6 +97,9 @@ Status Power::can_deep_sleep(bool authorized, bool drained) const {
     return {"wake_source_unconfigured", "No qualified deep-sleep wake source for this purchased board"};
 }
 Status Power::shutdown() {
+#if CONFIG_SC_BOARD_EMULATED
+    owned_ = false;
+#endif
     if (owned_) {
         auto s = idf_status(ledc_stop(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 0), "backlight PWM stop");
         if (!s.ok())

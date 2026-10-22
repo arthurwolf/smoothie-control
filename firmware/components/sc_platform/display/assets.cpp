@@ -58,19 +58,19 @@ Status AssetCache::ingest(const AssetReference &reference, const std::string &ex
     entry->cost = entry->encoded.size() + uint64_t(header.w) * header.h * 4;
     if (entry->cost > limit_)
         return Status::failure("resource_limit", "Encoded plus decoded raster");
-    // Pinned frame entries cannot be evicted. Reserve room before publishing.
-    while (bytes_ + entry->cost > limit_) {
+    // Pinned frame entries cannot be evicted. Reserve both byte and entry
+    // capacity before publishing; visiting many small icons must not exhaust
+    // the entry limit while unused older images remain available for eviction.
+    while (bytes_ + entry->cost > limit_ || entries_.size() >= 64) {
         auto victim = entries_.end();
         for (auto i = entries_.begin(); i != entries_.end(); ++i)
             if (i->second.use_count() == 1 && (victim == entries_.end() || i->second->used < victim->second->used))
                 victim = i;
         if (victim == entries_.end())
-            return Status::failure("resource_limit", "Asset cache pinned bytes");
+            return Status::failure("resource_limit", "Asset cache pinned capacity");
         bytes_ -= victim->second->cost;
         entries_.erase(victim);
     }
-    if (entries_.size() >= 64)
-        return Status::failure("resource_limit", "Asset cache entry count");
     // Decode once during admitted asset arrival, never during measurement.
     // Transient decode admission is separate from the retained cache charge.
     // A C allocation failure also latches host retirement through the heap hook.

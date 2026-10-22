@@ -1,0 +1,79 @@
+{
+  "scope": "Embedded shared-screen resolver and full firmware host suite; not physical or emulator acceptance",
+  "checked_at": "2026-10-21T15:09:46.852887+02:00",
+  "remote_receipt": "35c5c589b268412492dfc1e8069f3046",
+  "remote_exit_code": 0,
+  "remote_cleanup_verified": true,
+  "focused_tests": 5,
+  "embedded_demo": {
+    "logical_files": 99,
+    "bytes": 2202341
+  },
+  "native_component_parity": {
+    "passed": 659,
+    "failed": 0
+  },
+  "first_party_sd": {
+    "interfaces": 12,
+    "inspected_files": 2680,
+    "rendered": false
+  },
+  "storage_checks": 5743,
+  "interface_trial_checks": 68,
+  "recovery_frame_owner_checks": 16,
+  "input_checks": 298,
+  "sources": [
+    {
+      "path": "firmware/tools/embed_demo.py",
+      "qualified_sha256": "da511bfc18b51e77942b84d63d664eeeb9a3f93dd6468f9c6c6235de932cec4e",
+      "current_sha256": "b6ce3455ef0da3fed17091254919669113ed42d1a3549f2c410380ebd9b4b57d",
+      "matches_qualified": false
+    },
+    {
+      "path": "firmware/tests/tooling/test_embedded_shared_screens.py",
+      "qualified_sha256": "12bd18af669c50e7b4c4f29384031403975f9ddec470a597b45a3a86d351957f",
+      "current_sha256": "12bd18af669c50e7b4c4f29384031403975f9ddec470a597b45a3a86d351957f",
+      "matches_qualified": true
+    },
+    {
+      "path": "firmware/tests/host/include/esp_err.h",
+      "qualified_sha256": "718de69df4a6cce37fcd3020adfacae7fb3ed5258210feb60783592db3594c93",
+      "current_sha256": "718de69df4a6cce37fcd3020adfacae7fb3ed5258210feb60783592db3594c93",
+      "matches_qualified": true
+    },
+    {
+      "path": "native/core/src/input.cpp",
+      "qualified_sha256": "37c25a565560b127d6e45526058c7be40b0188092d012b1e208d48d73e362f57",
+      "current_sha256": "37c25a565560b127d6e45526058c7be40b0188092d012b1e208d48d73e362f57",
+      "matches_qualified": true
+    },
+    {
+      "path": "native/core/src/layout.cpp",
+      "qualified_sha256": "e7b8c7ad22ce980db3d9d55c4d36d56da59ff72ca1c798299c8bbba911f6c6fc",
+      "current_sha256": "e7b8c7ad22ce980db3d9d55c4d36d56da59ff72ca1c798299c8bbba911f6c6fc",
+      "matches_qualified": true
+    }
+  ],
+  "fixture_preparation": {
+    "scope": "isolated frozen snapshot only",
+    "command": "bun native/core/qualification/generate_component_fixtures.ts",
+    "cases": 657,
+    "changed": 658,
+    "reason": "Saved fixtures predated the compiled component registry; generated reference expectations were rebuilt from matching frozen TypeScript sources. Shared checkout fixtures were not overwritten."
+  },
+  "repairs": [
+    "Explicitly value-initialized ScrolledOutCheck maps and Builder scroll_metrics for strict native compilation.",
+    "Added ESP_ERR_INVALID_RESPONSE to the host-only ESP error stub."
+  ],
+  "remaining": [
+    "Physical SD switching and restart persistence",
+    "Emulator selected-interface navigation and rendering",
+    "Qualification is for frozen source; concurrent source changes require their own checks"
+  ],
+  "current_resolver_followup": {
+    "tests": 5,
+    "passed": 5,
+    "compact_theme_change": "Optional compact-theme argument added concurrently; shared resolver tests pass on current source. Compact mode is outside the frozen full-host receipt.",
+    "initial_test_setup_failure": "First invocation lacked required scratch marker; no tests reached their bodies. Created marked scratch folder, reran all five successfully."
+  }
+}

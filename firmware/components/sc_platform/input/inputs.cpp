@@ -1,9 +1,22 @@
 #include "sc_platform/input.hpp"
 #include "sc_platform/debug.hpp"
 #include <cmath>
+#include <cstring>
 #include <esp_log.h>
+#include <esp_rom_sys.h>
 #include "sdkconfig.h"
 namespace smoothie_control::platform {
+// The CST9217 needs the register address written with a STOP, a short pause, and a separate read; a combined
+// repeated-start read returns an invalid report (the manufacturer driver esp_lcd_touch_cst9217 does the same).
+static esp_err_t cst9217_read_report(i2c_master_dev_handle_t device, uint8_t *bytes, size_t length, int timeout_ms) {
+    const uint8_t report_register[2] = {0xd0, 0x00};
+    auto error = i2c_master_transmit(device, report_register, sizeof(report_register), timeout_ms);
+    if (error != ESP_OK)
+        return error;
+    esp_rom_delay_us(2000);
+    return i2c_master_receive(device, bytes, length, timeout_ms);
+}
+
 void Inputs::emit(InputEvent e) {
     emit(std::move(e), now_ms());
 }
@@ -91,13 +104,22 @@ Status Inputs::initialize_touch() {
         // CST9217: 16-bit big-endian register 0xD000 holds the report (protocol per waveshare esp_lcd_touch_cst9217,
         // Apache-2.0); a successful read proves the controller answers. Coordinates are mapped in poll().
         const uint8_t report_register[2]={0xd0,0x00};uint8_t report[7]{};
-        s=idf_status(i2c_master_transmit_receive(touch_,report_register,2,report,sizeof(report),20),"CST9217 report read");
+        s=idf_status(cst9217_read_report(touch_,report,sizeof(report),20),"CST9217 report read");
         if(!s.ok()){
             ESP_LOGE("sc_input","%s (address 0x%02x acknowledgement: %s)",s.message.c_str(),p.touch_address,
                 esp_err_to_name(i2c_master_probe(board_.touch_bus(),p.touch_address,50)));
             return s;
         }
         ESP_LOGI("sc_input","CST9217 answers at 0x%02x; report ack byte 0x%02x",p.touch_address,unsigned(report[6]));
+        { // Vendor read_config: enter command mode (written twice, as the vendor address+data pair) and stay in it.
+            const uint8_t command_mode[2]={0xd1,0x01};
+            i2c_master_transmit(touch_,command_mode,sizeof(command_mode),20);
+            i2c_master_transmit(touch_,command_mode,sizeof(command_mode),20);
+            vTaskDelay(pdMS_TO_TICKS(10));
+            const uint8_t regs[3][2]={{0xd1,0xfc},{0xd1,0xf8},{0xd2,0x04}};
+            for(const auto &reg:regs){uint8_t v[4]{};i2c_master_transmit(touch_,reg,2,20);vTaskDelay(pdMS_TO_TICKS(2));
+                i2c_master_receive(touch_,v,4,20);ESP_LOGI("sc_input","CST9217 cfg %02x%02x: %02x %02x %02x %02x",reg[0],reg[1],v[0],v[1],v[2],v[3]);}
+        }
     } else {
     // Original manufacturer CST816.c reads identity at 0xA7 and writes
     // AutoSleep_REG (0xFE) = 1 for continuous polling. Without this the
@@ -313,11 +335,17 @@ unsigned Inputs::poll(uint64_t at) {
     if (touch_ready_ && touch_ && at >= touch_next_read_at(at)) {
         last_touch_ = at;
         const uint32_t activity = edges_.activity_edges();
-        uint8_t reg = 2, bytes[7]{};
+        uint8_t reg = 2, bytes[10]{};
         const bool cst9217 = board_.profile().touch_kind == TouchKind::cst9217;
-        const uint8_t report_register[2] = {0xd0, 0x00};
-        auto error = cst9217 ? i2c_master_transmit_receive(touch_, report_register, 2, bytes, 7, 10)
+        auto error = cst9217 ? cst9217_read_report(touch_, bytes, 10, 10)
                              : i2c_master_transmit_receive(touch_, &reg, 1, bytes, 5, 10);
+        if (cst9217) { // Bring-up trace: raw report whenever it changes (remove once touch is verified).
+            static uint8_t traced[10]{}; static int traced_int = -1; static unsigned traced_lines = 0; static uint64_t traced_at = 0;
+            if (traced_lines < 400 && (std::memcmp(traced, bytes, 10) != 0 || traced_int != gpio_get_level(gpio_num_t(board_.profile().touch_irq)) || at - traced_at > 20000)) {
+                std::memcpy(traced, bytes, 10); traced_int = gpio_get_level(gpio_num_t(board_.profile().touch_irq)); ++traced_lines; traced_at = at;
+                ESP_LOGI("sc_input","CST9217 raw %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x err=%s int=%d",bytes[0],bytes[1],bytes[2],bytes[3],bytes[4],bytes[5],bytes[6],bytes[7],bytes[8],bytes[9],esp_err_to_name(error),gpio_get_level(gpio_num_t(board_.profile().touch_irq)));
+            }
+        }
         if (cst9217 && error == ESP_OK && bytes[6] != 0xab)
             error = ESP_ERR_INVALID_RESPONSE; // Report not valid (controller busy); treat like a failed read.
         if (error != ESP_OK) {

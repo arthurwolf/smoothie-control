@@ -28,6 +28,7 @@ The start-of-text byte resets an interrupted request without executing its prefi
 | `input up`, `input down-direction`, `input left`, `input right` | Spatial focus navigation |
 | `input down X Y`, `input move X Y`, `input up-pointer X Y`, `input cancel` | Pointer gesture in display pixels |
 | `input adjust DELTA`, `input scroll DX DY` | Encoder adjustment and scrolling |
+| `input joystick X Y` | Normalized stick position, each axis -1..1 (used by the emulated board, which has no ADC) |
 | `input key NAME`, `input text TEXT` | Keyboard/editor input |
 | `snapshot` | Freeze a completed raster; returns generation, width and height |
 | `bmp GENERATION OFFSET COUNT` | Independently decodable base64 chunk of a top-down 24-bit BMP; maximum 384 decoded bytes |

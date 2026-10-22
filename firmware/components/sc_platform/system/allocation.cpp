@@ -3,6 +3,7 @@
 #include "sc_platform/boot_trace.hpp"
 #ifdef ESP_PLATFORM
 #include <esp_log.h>
+#include <esp_debug_helpers.h>
 #endif
 namespace smoothie_control::platform {
 #ifdef ESP_PLATFORM
@@ -15,6 +16,9 @@ void AllocationBoundary::notice(size_t bytes,uint32_t caps,const char* function)
     boot_trace_allocation_failed(bytes,caps);
 #ifdef ESP_PLATFORM
     ESP_EARLY_LOGE("sc_memory","Allocation failed: %u bytes caps 0x%lx at %s",static_cast<unsigned>(bytes),static_cast<unsigned long>(caps),function);
+#if CONFIG_IDF_TARGET_ARCH_RISCV
+    esp_backtrace_print(14); // locate the failing caller; the C6 has no PSRAM headroom to hide behind
+#endif
 #else
     (void)bytes;(void)caps;(void)function;
 #endif
@@ -24,8 +28,9 @@ bool AllocationBoundary::initialize()noexcept{
     lvgl_allocator_link_anchor();
 #endif
     if(failed_.load())return false;
-    auto* internal=heap_caps_malloc(32768,MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
-    auto* external=heap_caps_malloc(65536,smoothie_control::platform::kBulkCaps);
+    auto* internal=heap_caps_malloc(smoothie_control::platform::kHasBulkMemory?32768:16384,MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT);
+    // Without PSRAM the "external" reserve is internal RAM too, so keep it small.
+    auto* external=heap_caps_malloc(smoothie_control::platform::kHasBulkMemory?65536:8192,smoothie_control::platform::kBulkCaps);
     if(!internal||!external){heap_caps_free(internal);heap_caps_free(external);return false;}
     internal_.store(internal);external_.store(external);
     if(heap_caps_register_failed_alloc_callback(&AllocationBoundary::notice)!=ESP_OK){failed();return false;}

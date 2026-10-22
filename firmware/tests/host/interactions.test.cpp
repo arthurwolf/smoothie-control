@@ -11,7 +11,8 @@ Status Board::shutdown(){return {};}
 Status SdSelect::shutdown(){return {};}
 Status RevisionStore::unmount(){return {};}
 Status Renderer::shutdown(){cancel_dialog();cancel_editor();return {};}
-Status Renderer::present(RenderFrame frame){static lv_obj_t surface;surface_=&surface;frame_=std::move(frame);recovery_visible_=false;return {};}
+Status Renderer::stage_frame(RenderFrame frame){static lv_obj_t surface;surface_=&surface;frame_=std::move(frame);recovery_visible_=false;return {};}
+Status Renderer::present(RenderFrame frame){return stage_frame(std::move(frame));}
 const lv_font_t* Renderer::font(const std::string&,const std::string&)const{return &lv_font_montserrat_14;}
 Result<TextMetrics> Renderer::measure_text(const TextMeasureRequest& request){return Result<TextMetrics>::success({double(request.text.size()*7),14,11,std::nullopt,std::nullopt});}
 Result<AssetMetrics> Renderer::measure_asset(const AssetReference&){return Result<AssetMetrics>::failure(sc_error("test_boundary","Asset measurement is outside this interaction fixture"));}

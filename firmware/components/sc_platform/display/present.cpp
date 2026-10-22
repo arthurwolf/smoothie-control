@@ -4,6 +4,12 @@
 #include <cmath>
 namespace smoothie_control::platform {
 Status Renderer::present(RenderFrame frame) {
+    auto staged = stage_frame(std::move(frame));
+    if (staged.ok())
+        refresh_now();
+    return staged;
+}
+Status Renderer::stage_frame(RenderFrame frame) {
     if (!surface_)
         return Status::failure("display_unavailable", "Renderer not initialized");
     // Geometry and canvas limits are admitted once where the frame is produced (frame_admission.hpp); this runs again

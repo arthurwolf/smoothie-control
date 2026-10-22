@@ -87,3 +87,8 @@ Second board of the same firmware (`SC_TARGET=esp32c6`, profile `waveshare-c6-to
 - Touch: CST9217 at I2C 0x5A (SDA 8, SCL 7), reset GPIO 11 (active low), INT GPIO 5; 16-bit register 0xD000 report, valid when byte 6 is 0xAB. Orientation: swap XY, mirror Y.
 - Unresolved vendor conflict: LCD CS 15 / INT 5 (display driver, XiaoZhi config) versus CS 5 / INT 15 (`user_config.h`). 15/5 is used until checked on hardware.
 - Accepted downsides: no Wasm engine and arena; prefetch cache 32 KiB, asset cache 96 KiB; debug screenshots unavailable; SD disabled (GPIO 0/1/2 shared with the LCD), content from the flash partition; no composite USB, storage handoff or maintenance mode; audio, IMU and RTC absent; KEY button GPIO unknown (BOOT = GPIO 9); slower rendering with software floats.
+
+### C6 measured state (2026-10-21)
+- Runs from a flash-embedded built-in package (4 small screens, compact theme without per-component overrides); the 3D-printer demo does not fit in about 350 KiB of RAM.
+- Main task stack 48 KiB (38,032 B free minimum); free internal heap 99,172 B at adoption_ready; asset cache 48 KiB, prefetch cache 32 KiB; Wasm engine off; no debug screenshots; SD, composite USB and maintenance mode unavailable.
+- Unverified: visual Home render, touch (CST9217 read returns an invalid response), LCD CS/touch INT pin conflict between vendor sources.

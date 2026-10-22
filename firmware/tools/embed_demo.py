@@ -11,7 +11,22 @@ from pathlib import Path
 import re
 
 
-def generate(source: Path, output: Path):
+def compact_theme(text: bytes) -> bytes:
+    """Drop the per-component override section: decoding it needs several hundred KiB of heap, more than a no-PSRAM target has."""
+    lines = text.split(b"\n")
+    kept, skipping = [], False
+    for line in lines:
+        if line.startswith(b"components:"):
+            skipping = True
+            continue
+        if skipping and line and not line.startswith((b" ", b"#")):
+            skipping = False
+        if not skipping:
+            kept.append(line)
+    return b"\n".join(kept)
+
+
+def generate(source: Path, output: Path, compact: bool = False):
     source = source.resolve(strict=True)
     manifest = (source / "package.yaml").read_bytes()
     text = manifest.decode("utf-8")
@@ -27,11 +42,16 @@ def generate(source: Path, output: Path):
         path = Path(name)
         if path.is_absolute() or ".." in path.parts or name in seen:
             raise ValueError("Unsafe or duplicate demo member: " + name)
-        candidate = source / path
-        if any(parent.is_symlink() for parent in (candidate, *candidate.parents) if parent != source and parent.is_relative_to(source)):
+        # Keep logical manifest paths unchanged, while resolving the same single
+        # shared library used by build_sd_content.py rather than a demo-local copy.
+        shared = name.startswith("shared/")
+        member_root = source.parents[1] / "examples/shared-screens" if shared else source
+        relative = Path(name[len("shared/"):]) if shared else path
+        candidate = member_root / relative
+        if any(parent.is_symlink() for parent in (candidate, *candidate.parents) if parent.is_relative_to(member_root)):
             raise ValueError("Demo symlinks are not package members")
         physical = candidate.resolve(strict=True)
-        if not physical.is_relative_to(source):
+        if not physical.is_relative_to(member_root.resolve(strict=True)):
             raise ValueError("Demo member escapes its source")
         data = physical.read_bytes()
         if len(data) != int(length) or hashlib.sha256(data).hexdigest() != expected:
@@ -41,6 +61,8 @@ def generate(source: Path, output: Path):
     if sum(len(data) for _, data, _ in members) > 4 * 1024 * 1024:
         raise ValueError("Embedded demo exceeds reserved application budget")
     theme = (source.parents[1] / "themes/material-dark.yaml").read_bytes()
+    if compact:
+        theme = compact_theme(theme)
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w") as target:
         target.write('// Generated from demos/3d-printer/package.yaml; do not edit.\n')
@@ -64,6 +86,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--compact-theme", action="store_true")
     args = parser.parse_args()
-    count, size = generate(args.source, args.output)
+    count, size = generate(args.source, args.output, args.compact_theme)
     print(json.dumps({"type": "result", "operation": "embed_existing_demo", "files": count, "bytes": size}))

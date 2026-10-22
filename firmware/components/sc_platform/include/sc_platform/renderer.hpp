@@ -5,8 +5,10 @@
 #include "text_layout.hpp"
 #include "entry_model.hpp"
 #include "dirty_bands.hpp"
+#include "draw_extent.hpp"
 #include "text_run_cache.hpp"
 #include "sdkconfig.h"
+#include <algorithm>
 #include <lvgl.h>
 // Pinned LVGL9.2 exposes the owned decoder descriptor in this private header.
 #include <esp_lcd_panel_io.h>
@@ -75,8 +77,23 @@ struct TextPlan {
 };
 // What one node paints that does not change between the repaint strips of one frame. Renderer::plan_frame decides it
 // once per presented frame, so a strip repaint culls nodes and draws them without measuring anything.
+// What one canvas primitive paints that does not change between strips: where it can reach, and for a text line the
+// face, measured width and top-left it is drawn at.
+struct DrawPlan {
+    dirty_bands::Box extent;
+    const lv_font_t *face = nullptr;
+    int32_t text_x = 0, text_y = 0, text_width = 0;
+};
+// The colours and opacity of one node, resolved against the theme once per presented frame.
+struct NodeColors {
+    palette::Rgba foreground, edge, part, accent;
+    std::optional<palette::Rgba> background, border;
+    lv_opa_t opacity = LV_OPA_COVER;
+};
 struct NodePlan {
     dirty_bands::Box extent, ink; // surface pixels: all the node can draw / where its text can draw
+    NodeColors colors;
+    std::vector<DrawPlan> draws;  // one per canvas primitive of an svg or canvas node
     std::string text;             // value_text of the node
     const lv_font_t *face = nullptr;
     int32_t spacing = 0;
@@ -101,10 +118,17 @@ class Renderer final : public MeasurementPort {
     // Given by the transfer-done ISR so the flush wait sleeps until the DMA finishes instead of polling.
     SemaphoreHandle_t flush_done_ = nullptr;
     std::atomic<TaskHandle_t> wake_task_{nullptr};
-    // Set by LVGL's refresh request (any invalidation); tick() answers it with one immediate render.
+    // Set by LVGL's refresh request (any invalidation); present() and tick() answer it with one immediate render.
     bool refresh_requested_ = false;
     std::string package_revision_;
-    std::map<std::string, ThemeTokens> font_themes_;
+    using TextStyles = std::map<std::string, TextToken>;
+    std::map<std::string, TextStyles> font_themes_;
+    static bool same_text_styles(const TextStyles &a, const TextStyles &b) {
+        return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](const auto &x, const auto &y) {
+            return x.first == y.first && x.second.size == y.second.size && x.second.weight == y.second.weight &&
+                   x.second.line_height == y.second.line_height;
+        });
+    }
     RenderFrame frame_;
     std::vector<std::shared_ptr<AssetCache::Entry>> frame_assets_;
     // One entry per frame_ node. Valid for the theme fonts and font files it was made with (plan_current).
@@ -165,13 +189,18 @@ class Renderer final : public MeasurementPort {
     static void refresh_request(lv_event_t *);
     static void flush(lv_display_t *, const lv_area_t *, uint8_t *);
     static void draw(lv_event_t *);
+    /// Renders the pending invalidation now instead of waiting for LVGL's refresh timer.
+    void refresh_now();
+    /// present() without the render: recovery() still adds its choices to the shell before the first paint.
+    Status stage_frame(RenderFrame frame);
     void paint(lv_layer_t *);
     void plan_frame();
     bool plan_current() const;
     NodePlan plan_node(const RenderNode &, const std::string &theme_id);
+    DrawPlan plan_draw(const RenderNode &, const DrawPrimitive &, const std::string &theme_id) const;
     void paint_node(lv_layer_t *, const RenderNode &, const NodePlan &);
     void paint_extended_draw(lv_layer_t *,const RenderNode &,const DrawPrimitive &,lv_color_t,lv_opa_t);
-    void paint_canvas_text(lv_layer_t *, const RenderNode &, const DrawPrimitive &, lv_color_t, lv_opa_t);
+    void paint_canvas_text(lv_layer_t *, const DrawPrimitive &, const DrawPlan &, lv_color_t, lv_opa_t);
     // Colours resolve against the theme of the frame on screen (palette.hpp); nothing else supplies a colour.
     palette::Palette theme_palette() const {
         return palette::Palette(frame_.theme_tokens ? &*frame_.theme_tokens : nullptr);
@@ -186,14 +215,21 @@ class Renderer final : public MeasurementPort {
         retain_until_detached([this] { return shutdown(); });
     }
     Status initialize(unsigned partial_lines);
+    /// Stages the frame and starts painting its dirty areas at once; the last strip may still be in flight on return.
     Status present(RenderFrame frame);
     void package_revision(std::string revision) {
         package_revision_ = std::move(revision);
     }
+    // Only the text styles are kept (faces and spacing are all this table serves), and the plans are invalidated only
+    // when they change: every presented frame hands over its theme again, and copying the whole theme each time cost
+    // more than the frame needed.
     void theme_tokens(const ThemeTokens &tokens) {
         if (font_themes_.size() >= 32 && !font_themes_.count(tokens.id))
             font_themes_.clear();
-        font_themes_[tokens.id] = tokens;
+        auto known = font_themes_.find(tokens.id);
+        if (known != font_themes_.end() && same_text_styles(known->second, tokens.text))
+            return;
+        font_themes_[tokens.id] = tokens.text;
         ++theme_epoch_;
     }
     void complete_flush();

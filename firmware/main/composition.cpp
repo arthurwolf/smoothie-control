@@ -15,6 +15,13 @@
 #include <cstring>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
+// The C6 has no PSRAM and about 350 KiB of heap, and its Wasm and audio engines are off: worker stacks are heap-allocated, so they are sized down there.
+#if defined(CONFIG_IDF_TARGET_ESP32C6)
+#define SC_STACK(full, small) (small)
+
+#else
+#define SC_STACK(full, small) (full)
+#endif
 namespace smoothie_control::platform {
 // Placeholder until the real documentation page exists.
 constexpr const char *kSdDataDocumentationUrl = "https://example.com/smoothie-control/docs/sd-card-data";
@@ -350,22 +357,29 @@ Status Application::initialize() try {
         diagnostic(configuration.error, "host_configuration");
     inputs_.calibration(configuration_.touch);
     debug_stage("workers_start");
-    auto s = storage_worker_.start("sc_storage", 32768, 3);
+    auto s = storage_worker_.start("sc_storage",
+#if CONFIG_SC_BOARD_EMULATED
+                              // QEMU emulation only: the recursive content validator needs ~64 KiB+ on the demo; the stack lives in PSRAM (see Executor::start) because internal RAM cannot hold it.
+                              131072,
+#else
+                              SC_STACK(32768, 16384),
+#endif
+                              3);
     if (!s.ok())
         return s;
     s = transport_worker_.start("sc_transport", 8192, 5);
     if (!s.ok())
         return s;
-    s = audio_worker_.start("sc_audio", 6144, 3);
+    s = audio_worker_.start("sc_audio", SC_STACK(6144, 3072), 3);
     if (!s.ok())
         return s;
-    s = plugin_worker_.start("sc_guest", 12288, 2);
+    s = plugin_worker_.start("sc_guest", SC_STACK(12288, 4096), 2);
     if (!s.ok())
         return s;
-    s = update_worker_.start("sc_update", 8192, 2);
+    s = update_worker_.start("sc_update", SC_STACK(8192, 4096), 2);
     if (!s.ok())
         return s;
-    s = network_worker_.start("sc_net", 8192, 2);
+    s = network_worker_.start("sc_net", SC_STACK(8192, 4096), 2);
     if (!s.ok())
         return s;
     online_ = std::make_unique<OnlineServices>(
@@ -497,7 +511,9 @@ Status Application::initialize() try {
             if(flash_theme.ok)document=std::move(flash_document);
         }
 #endif
+        debug_stage("theme_decode_begin");
         auto decoded=decode_theme(document,limits,theme->path);
+        debug_stage("theme_decode_end");
         if(!decoded.ok)return {decoded.error.code,decoded.error.message};
         runtime_config.theme=std::move(decoded.value);
     }
@@ -506,7 +522,9 @@ Status Application::initialize() try {
     active_viewport_ = runtime_config.viewport;
     debug_stage("runtime_create");
     runtime_configuration_=runtime_config;
+    debug_stage("runtime_config_copied");
     auto core = create_runtime(runtime_config);
+    debug_stage("runtime_created");
     if (!core.ok)
         return {core.error.code, core.error.message};
     runtime_ = std::move(core.value);
@@ -849,7 +867,7 @@ void Application::dispatch(Event value) {
                 [this](RecoveryListReady e) {
                     // LV_OS_NONE requires font creation and rendering on the same
                     // scheduler thread; the storage worker only discovers data.
-                    if (e.status.ok() && !e.records.empty()) {
+                    if (e.status.ok() && !e.records.empty() && (store_.state() == StorageState::ready || store_.state() == StorageState::read_only)) {
                         debug_stage("sd_fonts_load");
                         const auto fonts = sd_fonts::load("/sd");
                         debug_stage("sd_fonts_ready");
@@ -874,6 +892,7 @@ void Application::dispatch(Event value) {
                     recover_next();
                 },
                 [this](RecoveryReady e) {
+                    debug_stage("recovery_ready");
                     if (stopping_ || !recovery_key_ || !(*recovery_key_ == e.key))
                         return;
                     if (!e.manifest.ok) {
@@ -1757,6 +1776,13 @@ void Application::begin_recovery() {
                 enqueue(RecoveryListReady{status.code=="content_selection_missing"&&!records.empty()?Status{}:status,std::move(records),std::move(discovered)});
                 return;
             }
+#if defined(SC_EMBEDDED_DEMO)
+            // No SD card (the C6 shares its SD pins with the display): the demo linked into the image is the only candidate.
+            if(status.code=="storage_unavailable")if(const auto demo=store_.embedded_demo()){
+                enqueue(RecoveryListReady{Status{},std::vector<Selection>{*demo}});
+                return;
+            }
+#endif
             enqueue(RecoveryListReady{status, std::move(records)});
         }))
         enqueue(RecoveryListReady{Status::failure("resource_limit", "Recovery worker queue"), {}});
@@ -1778,12 +1804,16 @@ void Application::recover_next() {
     auto op = std::make_shared<Operation>(operation_id(request), now_ms() + 30000);
     if (!storage_work(op, [this, request, record, op] {
             Bytes manifest;
+            debug_stage("recovery_manifest_read");
             auto status = store_.read(record.revision, "package.yaml", 262144, manifest, op.get());
+            debug_stage("recovery_read_done");
             if (status.ok() && sha256_hex(manifest.data(), manifest.size()) != record.manifest_digest)
                 status = {"manifest_digest_mismatch", "Recovery selection differs from manifest"};
+            debug_stage("recovery_digest_done");
             std::vector<std::string> paths;
             if (status.ok()) {
                 auto inventory=decode_manifest(manifest,Limits{});
+                debug_stage("recovery_manifest_decoded");
                 if(!inventory.ok)status={inventory.error.code,inventory.error.message};
                 else {
                     std::vector<FileInfo> declared;for(const auto& file:inventory.value.files)declared.push_back({file.path,file.sha256,file.byte_length,{}});
@@ -1791,6 +1821,7 @@ void Application::recover_next() {
                 }
             }
             ESP_LOGI("sc_content","Recovery inventory: %u files; storage stack minimum %u bytes",static_cast<unsigned>(paths.size()),static_cast<unsigned>(uxTaskGetStackHighWaterMark(nullptr)));
+            debug_stage("recovery_indexed");
             auto decoded =
                 status.ok() ? decode_manifest(manifest, Limits{}) : Result<PackageManifest>::failure(canonical(status));
             if (decoded.ok) {
@@ -1853,6 +1884,7 @@ Result<ThemeTokens> Application::package_theme(const std::string &revision, cons
     return Result<ThemeTokens>::success(std::move(resolved.tokens));
 }
 void Application::activated(const ActivationCompleted &completed) {
+    debug_stage("activated");
     candidate_deadlines_.erase(completed.key);
     if (!completed.result.ok) {
         auto publication = publications_.find(completed.key);
@@ -1923,6 +1955,7 @@ void Application::remember_demo_validation(const Selection &selection) {
     if(!saved.ok())ESP_LOGW("sc_content","Demo validation cache unavailable: %s",saved.code.c_str());
 }
 void Application::adoption_ready(ActivationReady ready) {
+    debug_stage("adoption_ready");
     const auto request = ready.completed.key;
     const bool selecting_interface=interface_selections_.erase(request)>0;
     const bool published = committed_publication_ && *committed_publication_ == request;

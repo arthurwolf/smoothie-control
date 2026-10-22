@@ -10,6 +10,8 @@ CONFIG_COMPILER_CXX_RTTI=n
 # high-water mark under the deepest content is recorded yet: read
 # scheduler_stack_free_bytes (diagnostics snapshot) after opening the deepest
 # screen and the full-package validation, and only then shrink this value.
+# The stack cannot move to PSRAM: the main task writes flash (NVS, OTA), and a
+# PSRAM stack is unreachable while the flash cache is disabled.
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=98304
 CONFIG_FREERTOS_HZ=1000
 # Composite USB CDC carries only the debug protocol; boot/runtime logs use UART.
@@ -68,6 +70,9 @@ CONFIG_LV_USE_TEXTAREA=n
 CONFIG_LV_USE_TILEVIEW=n
 CONFIG_LV_USE_WIN=n
 CONFIG_LV_USE_OBSERVER=n
+# The label widget itself stays (theme), but nothing creates one: its selection and long-text hint fields are dead weight.
+CONFIG_LV_LABEL_TEXT_SELECTION=n
+CONFIG_LV_LABEL_LONG_TXT_HINT=n
 # LVGL ships example programs that use the removed widgets; the build must not compile them.
 CONFIG_LV_BUILD_EXAMPLES=n
 # Pixel formats the software renderer never blends: layers and decoded images are RGB565,
@@ -81,7 +86,3 @@ CONFIG_LV_DRAW_SW_SUPPORT_XRGB8888=n
 # Memory-file font loading is configured on the LVGL target in CMakeLists.txt.
 
 CONFIG_COMPILER_OPTIMIZATION_SIZE=y
-
-
-# Examples require widgets intentionally omitted from the panel renderer.
-CONFIG_LV_BUILD_EXAMPLES=n

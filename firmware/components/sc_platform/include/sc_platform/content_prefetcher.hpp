@@ -24,7 +24,11 @@
 //   * Each target is attempted at most once per (revision, visible screen), so a
 //     budget smaller than the target set cannot cause a read/evict loop. A missing
 //     or unreadable target is remembered until the revision changes.
-//   * At most one action (start a read or decode one screen) happens per tick.
+//   * At most one action (start a read, decode one screen or lay one out again) happens per tick.
+//   * A layout prepared ahead is lost when the host measurements change (an icon or font finished
+//     loading) and when the screen is opened. The policy therefore asks for the layout of every
+//     decoded target once per (visible screen, scene epoch): the epoch is the host measurement
+//     generation. Asking again for a layout that is still current is a cheap comparison.
 #include <smoothie_control/contracts.hpp>
 #include "content_bytes_cache.hpp"
 #include <algorithm>
@@ -64,6 +68,8 @@ struct PrefetchView {
     /** Active package revision and visible screen path; empty when nothing is visible. */
     std::string revision;
     ContentPath screen;
+    /** Changes whenever scenes prepared ahead of time are invalidated (the host measurement generation). */
+    uint64_t scene_epoch = 0;
 };
 
 /** Result of a prefetch read, delivered on the scheduler through `read_finished`. */
@@ -97,6 +103,8 @@ struct ContentPrefetchStats {
     uint32_t reads_started = 0, reads_cached = 0, reads_failed = 0, reads_cancelled = 0;
     uint32_t hits = 0, misses = 0;
     uint32_t decodes = 0, decode_failures = 0;
+    /** Decoded targets whose layout was requested again (a scene epoch change or a return to the screen). */
+    uint32_t scene_refreshes = 0;
     size_t cache_bytes = 0, cache_entries = 0;
 };
 
@@ -183,8 +191,14 @@ class ContentPrefetcher {
         if (new_screen) {
             attempted_reads_.clear();
             attempted_decodes_.clear();
+            scenes_asked_.clear();
             screen_ = view.screen;
             active_revision_ = view.revision;
+            settled_ = false;
+        }
+        if (view.scene_epoch != scene_epoch_) {
+            scene_epoch_ = view.scene_epoch;
+            scenes_asked_.clear();
             settled_ = false;
         }
         if (view.input_active || new_screen) {
@@ -253,6 +267,30 @@ class ContentPrefetcher {
                 continue;
             attempted_decodes_.insert(path);
             ++(ports_.decode(path, *cached->bytes) ? stats_.decodes : stats_.decode_failures);
+            scenes_asked_.insert(path);
+            return true;
+        }
+        return refresh_stale_scene();
+    }
+
+    /**
+     * Asks for the layout of one decoded target whose scene was not requested yet in this
+     * (screen, epoch). The decode port is the way to ask: on a document the core already holds it is a
+     * decoded-cache hit that only triggers the layout preparation. A target is asked once whatever the
+     * outcome, so a screen that cannot be laid out ahead (it reads the clock) costs one cheap refusal;
+     * a target whose bytes are not cached yet is asked after its read completes.
+     */
+    bool refresh_stale_scene() {
+        for (const auto &path : targets()) {
+            if (scenes_asked_.count(path))
+                continue;
+            const auto cached = cache_.find(active_revision_, path);
+            if (!cached || cached->bytes->size() > config_.decode_ahead_max_bytes ||
+                !ports_.can_decode(cached->bytes->size()) || !ports_.is_decoded(path))
+                continue;
+            scenes_asked_.insert(path);
+            if (ports_.decode(path, *cached->bytes))
+                ++stats_.scene_refreshes;
             return true;
         }
         return false;
@@ -269,6 +307,9 @@ class ContentPrefetcher {
     bool settled_ = false;
     std::optional<ContentPath> outstanding_;
     std::set<ContentPath> attempted_reads_, attempted_decodes_, unavailable_;
+    /** Scene epoch of the last tick, and the targets whose layout was already requested in it. */
+    uint64_t scene_epoch_ = 0;
+    std::set<ContentPath> scenes_asked_;
 };
 
 } // namespace smoothie_control::platform

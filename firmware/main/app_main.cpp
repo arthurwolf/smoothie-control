@@ -18,6 +18,11 @@ extern "C" void app_main(){
         // that object off the finite main-task stack, alive through teardown.
         auto application_owner=std::make_unique<Application>();
         Application& application=*application_owner;
+#ifdef CONFIG_SC_SCHEDULER_PRIORITY
+        // IDF FreeRTOS has no vTaskCoreAffinitySet; the core split comes from the latency profile's Kconfig pinning,
+        // so the scheduler can only claim priority over the storage, audio, plugin, update and net workers.
+        vTaskPrioritySet(nullptr,CONFIG_SC_SCHEDULER_PRIORITY);
+#endif
         try{
             const auto status=application.initialize();
             if(!status.ok())ESP_LOGE("sc_boot","%s: %s",status.code.c_str(),status.message.c_str());
@@ -27,9 +32,10 @@ extern "C" void app_main(){
             for(;;){
                 try{if(application.shutdown_requested()||AllocationBoundary::is_failed()){if(AllocationBoundary::is_failed()){AllocationBoundary::failed();debug_stage("scheduler_allocation_failed");}application.shutdown();}else application.turn();}
                 catch(const std::bad_alloc&){
+                    ESP_LOGE("sc_memory","main stack free minimum at allocation failure: %u bytes",unsigned(uxTaskGetStackHighWaterMark(nullptr)));
                     const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();debug_stage("scheduler_exception");ESP_LOGE("sc_memory","resource_limit: scheduler allocation; retiring services");if(exhausted)retain_faulted_owners();}
                 catch(const std::length_error&){const bool exhausted=AllocationBoundary::is_failed();AllocationBoundary::failed();debug_stage("scheduler_exception");ESP_LOGE("sc_memory","resource_limit: scheduler container bound; retiring services");if(exhausted)retain_faulted_owners();}
-                if(first_turn){first_turn=false;ESP_LOGI("sc_boot","First scheduler turn on core %d; main stack free minimum: %u bytes",int(xPortGetCoreID()),unsigned(uxTaskGetStackHighWaterMark(nullptr)));}
+                if(first_turn){first_turn=false;ESP_LOGI("sc_boot","First scheduler turn on core %d at priority %u; main stack free minimum: %u bytes",int(xPortGetCoreID()),unsigned(uxTaskPriorityGet(nullptr)),unsigned(uxTaskGetStackHighWaterMark(nullptr)));}
                 application.wait_for_work();
             }
         }catch(const std::bad_alloc&){AllocationBoundary::failed();ESP_LOGE("sc_boot","resource_limit: startup allocation");}

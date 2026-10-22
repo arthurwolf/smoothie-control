@@ -7,7 +7,7 @@ mkdir -p host-output
 # The sanitizer test programs are large and only their logs matter; the dispatcher caps what a job may return.
 trap 'rm -rf host-output' EXIT
 /usr/bin/g++ --version | head -1
-case "${1:-all}" in all|executor|interactions|transport|display|inputs|entry|settings|latency|interfaces) ;; *) exit 64 ;; esac
+case "${1:-all}" in all|executor|interactions|transport|display|inputs|entry|settings|latency|interfaces|themeprobe) ;; *) exit 64 ;; esac
 if [[ "${1:-all}" == all || "${1:-all}" == transport ]]; then
 python3 firmware/tools/prepare_host_sdk.py
 fi
@@ -162,4 +162,9 @@ if [[ "${1:-all}" == all || "${1:-all}" == interfaces ]]; then
 python3 firmware/tests/host/stage_interface_fixture.py host-output/first-party-sd
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/interface-catalogue host-output/interface-files host-output/first-party-sd
 python3 firmware/tests/host/stage_interface_fixture.py host-output/first-party-sd --cleanup
+fi
+
+if [[ "${1:-all}" == themeprobe ]]; then
+    /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Wno-misleading-indentation -Icontracts/native/include -Inative/core/include -Inative/core/src firmware/tests/host/theme_decode_peak.test.cpp native/core/src/*.cpp -o host-output/theme-decode-peak
+    host-output/theme-decode-peak
 fi

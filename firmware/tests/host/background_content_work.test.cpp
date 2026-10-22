@@ -52,7 +52,9 @@ struct Rig {
     /** Work the storage worker has been given but not yet run. */
     std::deque<std::pair<std::shared_ptr<Operation>, std::function<void()>>> queued;
     std::vector<std::string> member_reads;
-    uint64_t now_ms = 0;
+    /** Screens whose layout the platform was asked to prepare ahead of time. */
+    std::vector<ContentPath> scenes;
+    uint64_t now_ms = 0, scene_epoch = 0;
     bool refuse_work = false, tamper_digests = false;
     std::unique_ptr<BackgroundContentWork> work;
 
@@ -63,6 +65,7 @@ struct Rig {
         BackgroundContentEnvironment environment;
         environment.now_ms = [this] { return now_ms; };
         environment.screens = [this]() -> ScreenPreparation * { return &screens; };
+        environment.on_screen_prepared = [this](const ContentPath &path) { scenes.push_back(path); };
         environment.manifest = [this](const std::string &revision) -> const PackageManifest * {
             return revision == builtin_revision() ? &manifest : nullptr;
         };
@@ -107,6 +110,7 @@ struct Rig {
         view.storage_idle = queued.empty();
         view.revision = builtin_revision();
         view.screen = "home#1";
+        view.scene_epoch = scene_epoch;
         return view;
     }
 
@@ -294,6 +298,20 @@ void only_one_background_read_runs_at_a_time() {
     }
 }
 
+void a_scene_epoch_change_prepares_the_decoded_neighbours_layout_again() {
+    Rig rig;
+    rig.screens.targets = rig.some_screens(2);
+    uint64_t at_ms = 0;
+    settle(rig, at_ms, 40);
+    CHECK(rig.scenes.size() == 2);
+    settle(rig, at_ms, 40);
+    CHECK(rig.scenes.size() == 2); // nothing changed, nothing is prepared again
+    rig.scene_epoch = 1;
+    settle(rig, at_ms, 40);
+    CHECK(rig.scenes.size() == 4);
+    CHECK(rig.work->prefetch_stats().scene_refreshes == 2);
+}
+
 } // namespace
 
 int main() {
@@ -307,6 +325,7 @@ int main() {
     a_cancelled_validation_read_is_repeated();
     prefetching_goes_before_validation();
     only_one_background_read_runs_at_a_time();
+    a_scene_epoch_change_prepares_the_decoded_neighbours_layout_again();
     std::cout << "background content work: " << checks << " checks passed\n";
     return 0;
 }

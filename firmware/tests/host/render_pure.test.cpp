@@ -2,6 +2,7 @@
 // with its section 6 fallback chains, and the canvas geometry helpers. No LVGL is involved; glyph advances come
 // from a deterministic double, so every expectation below is exact.
 #include "sc_platform/dirty_bands.hpp"
+#include "sc_platform/draw_extent.hpp"
 #include "sc_platform/frame_admission.hpp"
 #include "sc_platform/geometry.hpp"
 #include "sc_platform/palette.hpp"
@@ -362,6 +363,70 @@ void dirty_bands_follow_regions_and_text_ink() {
     CHECK(same(db::grown({5, 5, 6, 6}, 2), {3, 3, 8, 8}) && db::grown(db::Box{}, 2).empty());
     CHECK(same(db::merged(db::Box{}, {1, 2, 3, 4}), {1, 2, 3, 4}) && same(db::merged({0, 0, 1, 1}, {5, 5, 6, 6}), {0, 0, 6, 6}));
 }
+// What a canvas primitive can reach: a strip that misses the box skips the primitive, so the box must contain every
+// pixel the painter sets and the empty cases must be exactly the ones the painter skips.
+void canvas_primitives_have_conservative_extents() {
+    namespace de = draw_extent;
+    using Kind = DrawPrimitive::Kind;
+    auto prim = [](Kind kind) {
+        DrawPrimitive p;
+        p.kind = kind;
+        return p;
+    };
+    auto covers = [](const dirty_bands::Box &b, int x1, int y1, int x2, int y2) {
+        return b.x1 <= x1 && b.y1 <= y1 && b.x2 >= x2 && b.y2 >= y2;
+    };
+    auto rect = prim(Kind::rect);
+    rect.x = 10;
+    rect.y = 20;
+    rect.width = 30;
+    rect.height = 8;
+    CHECK(covers(de::of(100, 200, rect), 110, 220, 140, 228) && !de::of(100, 200, rect).empty());
+    CHECK(!dirty_bands::overlaps(de::of(100, 200, rect), {0, 0, 300, 100})); // a strip above does not reach it
+    rect.width = 0;
+    CHECK(de::of(0, 0, rect).empty());
+    auto circle = prim(Kind::circle);
+    circle.x = 50;
+    circle.y = 50;
+    circle.radius = 10;
+    CHECK(covers(de::of(0, 0, circle), 40, 40, 60, 60));
+    circle.radius = 0;
+    CHECK(de::of(0, 0, circle).empty());
+    auto ellipse = prim(Kind::ellipse);
+    ellipse.x = 50;
+    ellipse.y = 50;
+    ellipse.rx = 20;
+    ellipse.ry = 5;
+    CHECK(covers(de::of(0, 0, ellipse), 30, 45, 70, 55));
+    ellipse.ry = 0;
+    CHECK(de::of(0, 0, ellipse).empty());
+    for (const auto kind : {Kind::arc, Kind::ring}) {
+        auto round = prim(kind);
+        round.x = 100;
+        round.y = 100;
+        round.radius = 40;
+        CHECK(covers(de::of(0, 0, round), 60, 60, 140, 140));
+        round.radius = -1;
+        CHECK(de::of(0, 0, round).empty());
+    }
+    auto line = prim(Kind::line);
+    line.points = {{10, 10}, {60, 10}};
+    line.width = 6;
+    CHECK(covers(de::of(0, 0, line), 10, 7, 60, 13)); // half the stroke either side
+    line.points.pop_back();
+    CHECK(de::of(0, 0, line).empty());
+    auto triangle = prim(Kind::triangle);
+    triangle.points = {{0, 0}, {20, 0}, {10, 30}};
+    CHECK(covers(de::of(5, 5, triangle), 5, 5, 25, 35));
+    triangle.points.pop_back();
+    CHECK(de::of(0, 0, triangle).empty());
+    // Anything bounded by LVGL rather than by us, and anything non-finite, can reach everywhere.
+    CHECK(covers(de::of(0, 0, prim(Kind::image)), -5000, -5000, 5000, 5000));
+    rect.width = std::numeric_limits<double>::infinity();
+    CHECK(covers(de::of(0, 0, rect), -5000, -5000, 5000, 5000));
+    // A text line covers its measured width and the bleed of its glyphs.
+    CHECK(covers(de::text_line(20, 40, 100, 16), 20, 40, 122, 56));
+}
 // The memo of laid-out text: a hit is the very answer, the least recently used entry goes first, and anything that
 // would cost more to keep than to recompute bypasses it.
 void text_layout_cache_is_bounded_and_least_recently_used() {
@@ -437,6 +502,7 @@ int main() {
     canvas_text_anchor_and_baseline();
     frame_admission_refuses_unbounded_geometry();
     dirty_bands_follow_regions_and_text_ink();
+    canvas_primitives_have_conservative_extents();
     text_layout_cache_is_bounded_and_least_recently_used();
     std::cout << "render_pure: " << checks << " checks passed\n";
     return 0;

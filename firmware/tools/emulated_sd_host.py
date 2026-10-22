@@ -20,6 +20,7 @@ class SdHost:
         self.files = {}
         self.next_fd = 3
         self.requests = 0
+        self.last_request = time.monotonic()
 
     def resolve(self, path: str) -> Path:
         target = (self.root / path.lstrip("/")).resolve()
@@ -87,6 +88,7 @@ class SdHost:
 
     def respond(self, request: bytes) -> bytes:
         """One SD request frame (op, lengths, path, data) to its reply (result, size, payload)."""
+        import time
         op, path_len, a, b, data_len = struct.unpack("<BIIII", request[:17])
         path = request[17:17 + path_len].decode(errors="replace")
         data = request[17 + path_len:17 + path_len + data_len]
@@ -97,7 +99,17 @@ class SdHost:
         except KeyError:
             result, payload = -errno.EBADF, b""
         self.requests += 1
+        self.last_request = time.monotonic()
         return struct.pack("<iI", result, len(payload)) + payload
+
+    @staticmethod
+    def paced_send(qemu: socket.socket, data: bytes):
+        """QEMU's UART model has a 128-byte receive FIFO and no flow control: a burst larger than the guest ISR can
+        drain is silently dropped, so replies are trickled in small pieces."""
+        import time
+        for start in range(0, len(data), 64):
+            qemu.sendall(data[start:start + 64])
+            time.sleep(0.001)
 
     def serve(self, qemu: socket.socket, listener: socket.socket, stop: threading.Event):
         """Multiplex QEMU UART1: 0x03 + u32 length frames are SD RPC; every other byte is the debug protocol,
@@ -142,7 +154,7 @@ class SdHost:
                             if len(frame) == need:
                                 state = 0
                                 reply = self.respond(bytes(frame))
-                                qemu.sendall(b"\x03" + struct.pack("<I", len(reply)) + reply)
+                                self.paced_send(qemu, b"\x03" + struct.pack("<I", len(reply)) + reply)
                     if passthrough and client:
                         try:
                             client.sendall(bytes(passthrough))

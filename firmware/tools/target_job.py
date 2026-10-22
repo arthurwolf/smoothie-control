@@ -126,7 +126,7 @@ def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=Fals
     if emulated:
         # Emulation only: virtual board, debug protocol on UART1, no USB stack. Never flash this image.
         with configured.open("a") as defaults:
-            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=n\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n\nCONFIG_SPIRAM_MEMTEST=n\nCONFIG_SPIRAM_SPEED_80M=n\nCONFIG_SPIRAM_SPEED_40M=y\nCONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/qemu-8mb.csv\"\n")
+            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_MBEDTLS_HARDWARE_SHA=n\nCONFIG_ESP_MAIN_TASK_STACK_SIZE=98304\nCONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=n\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n\nCONFIG_SPIRAM_MEMTEST=n\nCONFIG_SPIRAM_SPEED_80M=n\nCONFIG_SPIRAM_SPEED_40M=y\nCONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/qemu-16mb.csv\"\n")
     if size_optimized:
         with configured.open("a") as defaults:
             defaults.write("\nCONFIG_COMPILER_OPTIMIZATION_PERF=n\nCONFIG_COMPILER_OPTIMIZATION_SIZE=y\n")
@@ -148,6 +148,9 @@ def bmp_to_png(bmp, output):
         + chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b""))
 
 
+EMULATED_OVERLAY_SUBTREES = ("data", "shared", "interfaces/demo", "interfaces/universal-small")
+
+
 def stage_sd_content(python, source, build, out, env):
     """Stage the real SD content tree (interfaces, shared screens, fonts) for the emulated card; None if unavailable."""
     fonts_src = next(iter(Path("/data").glob("smoothie-control-esp32-validation-deps-*/managed-components-cache/*/lvgl__lvgl_*/src/font")), None)
@@ -162,10 +165,21 @@ def stage_sd_content(python, source, build, out, env):
     run([sys.executable, str(source / "firmware/tools/generate_sd_fonts.py"), "--lvgl-fonts", str(fonts_src), "--symbol-font", str(symbol), "--out", str(fonts)], env)
     run([sys.executable, str(source / "firmware/tools/build_sd_content.py"), "--out", str(sd), "--fonts", str(fonts)], env)
     event("emulated_sd_stage", status="staged", root=str(sd))
+    # The serial link carries only a few KB/s, so the bulk of the card is flashed as a read-only overlay (the partition
+    # holds about 11 MB; the host keeps the complete tree for writes and anything outside the overlay).
+    # A selection record (revisions.cpp encode_selection) makes the app open the bundled demo interface instead of the
+    # recovery screen. Generation 1 lives in slot 1 (generation % 2). Emulation-only staging; real cards are untouched.
+    manifest = (sd / "interfaces/demo/package.yaml").read_bytes()
+    prefix = f"SCSEL1\n1\ninterface-demo\n{hashlib.sha256(manifest).hexdigest()}\n"
+    (sd / "selection.1").write_text(prefix + hashlib.sha256(prefix.encode()).hexdigest() + "\n")
+    overlay = out / "emulated-content.bin"
+    subtrees = [item for name in EMULATED_OVERLAY_SUBTREES for item in ("--subtree", name)]
+    run([sys.executable, str(source / "firmware/tools/pack_emulated_content.py"), "--root", str(sd), "--out", str(overlay), *subtrees], env)
+    env["SC_EMULATED_CONTENT_IMAGE"] = str(overlay)
     return sd
 
 
-def emulate_display(python, sdk, build, env, out, source):
+def emulate_display(python, sdk, build, env, out, source, sd_root):
     """Boot the full emulated-board app in QEMU and fetch screenshots over UART1 (emulation, not hardware)."""
     import socket
     sys.path.insert(0, str(source / "firmware/tools"))
@@ -190,7 +204,6 @@ def emulate_display(python, sdk, build, env, out, source):
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         sd_port = probe.getsockname()[1]
-    sd_root = stage_sd_content(python, source, build, out, env)
     sd_stop = threading.Event()
     sd_hosts = []
     sd_thread = None
@@ -201,15 +214,24 @@ def emulate_display(python, sdk, build, env, out, source):
     event("emulate_display_boot", port=port, sd_port=sd_port, hardware=False)
     process = subprocess.Popen([str(python), str(sdk / "tools/idf.py"), "-C", str(source / "firmware"), "-B", str(build), "qemu",
         "--qemu-extra-args", f"-serial tcp:127.0.0.1:{port},server,nowait -global driver=ssi_psram,property=size_mbytes,value=8 -monitor tcp:127.0.0.1:{monitor_port},server,nowait -gdb tcp:127.0.0.1:{gdb_port} -d guest_errors,unimp,cpu_reset -D {out / 'qemu-debug.log'}"],
-        env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1, start_new_session=True)
+        env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     started = time.monotonic()
     transcript = []
-    reader = threading.Thread(target=lambda: transcript.extend(iter(process.stdout.readline, "")), daemon=True)
+    def read_transcript():
+        # Guest UART output may contain binary bytes during a crash. Preserve
+        # the exact stream and keep reading instead of losing later diagnostics
+        # to a UnicodeDecodeError in this background thread.
+        with (out / "qemu-emulation.raw").open("wb") as raw:
+            for line in iter(process.stdout.readline, b""):
+                raw.write(line)
+                raw.flush()
+                transcript.append(line.decode("utf-8", errors="replace"))
+    reader = threading.Thread(target=read_transcript, daemon=True)
     reader.start()
     shots = []
     failure = None
     try:
-        deadline = time.monotonic() + 240
+        deadline = time.monotonic() + 600
         while time.monotonic() < deadline and not shots:
             time.sleep(5)
             if process.poll() is not None:
@@ -236,22 +258,86 @@ def emulate_display(python, sdk, build, env, out, source):
                 result = subprocess.run([gdb, "-batch", "-ex", f"target remote 127.0.0.1:{gdb_port}", "-ex", "bt 12", "-ex", "info registers pc a0 a1 a2 a3 a4 a5 a6 a7", "-ex", "x/6i $pc", str(build / "smoothie_control_panel.elf")],
                     env=env, capture_output=True, text=True, timeout=60)
                 transcript.append("GDB " + result.stdout + result.stderr + "\n")
-            if time.monotonic() - started < 40:
+            if time.monotonic() - started < 330:  # ROM-served content loads in-guest (software SHA-256 is slow), so no SD traffic marks completion
+                continue
+            # The content loads over the slow emulated serial link: capture once the SD card has been idle for 15 s
+            # (or after 200 s regardless).
+            if sd_hosts and time.monotonic() - sd_hosts[0].last_request < 15 and time.monotonic() - started < 200:
                 continue
             try:
                 client = debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", 8)
             except OSError:
                 continue
             try:
-                if not client.request("hello").startswith("1 "):
+                hello = client.request("hello")
+                if not hello.startswith("1 "):
                     continue
                 shots.append(debug_client.capture_bmp(client))
-            except (OSError, RuntimeError, ValueError):
-                continue
+                # Virtual peripherals (emulation only): Wi-Fi station state, settings dump, injected joystick position.
+                # These console commands exist only in the USB-composite build, which QEMU cannot run: record, do not fail.
+                for probe in ("network", "settings"):
+                    try:
+                        event(f"emulated_{probe}", response=client.request(probe))
+                    except (OSError, RuntimeError, ValueError) as probe_error:
+                        event(f"emulated_{probe}", response=f"unavailable: {probe_error}")
+                client.request("enable 1")
+                try:
+                    event("emulated_joystick", response=client.request("input joystick 0.5 -0.5"))
+                    event("emulated_joystick_center", response=client.request("input joystick 0 0"))
+                except RuntimeError as probe_error:
+                    # Optional virtual ADC support is separately qualified. An
+                    # unsupported command is not evidence of joystick success.
+                    if str(probe_error) != "unsupported":
+                        raise
+                    event("emulated_joystick", status="unverified", error=str(probe_error))
+                finally:
+                    client.request("enable 0")
+                # Two-button control check (emulation only): BOOT = next, then PWR = click, one capture after each.
+                client.press_button("boot")
+                time.sleep(3)
+                shots.append(debug_client.capture_bmp(client))
+                try:
+                    client.press_button("pwr")
+                except (OSError, RuntimeError, ValueError) as error:
+                    event("emulate_pwr_click", status="press failed", error=str(error))
+                client.close()
+                # Activating a button reloads content over the slow emulated serial link: wait, then use a fresh connection.
+                time.sleep(25)
+                client = debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", 20)
+                shots.append(debug_client.capture_bmp(client))
+                # Drive the actual demo through the public input route,
+                # rather than replacing content or drawing a fixture.
+                # Home's Settings tile occupies this point on the fixed
+                # 360-pixel virtual panel; captures remain the authority
+                # for which screen was reached.
+                # Demo file navigation replaces the root, so Back can report
+                # at_root. Use the authored visible Home button instead.
+                for command in ("enable 1", "input down 225 310", "input up-pointer 225 310", "enable 0"):
+                    event("emulated_nav_back", command=command, response=client.request(command))
+                time.sleep(60)  # content reload over the emulated link is slow; 25 s captured the old frame
+                shots.append(debug_client.capture_bmp(client))
+                client.request("enable 1")
+                try:
+                    event("emulated_nav_tap", down=client.request("input down 250 270"), up=client.request("input up-pointer 250 270"))
+                finally:
+                    client.request("enable 0")
+                time.sleep(60)
+                shots.append(debug_client.capture_bmp(client))
+                event("emulated_asset_status", response=client.request("asset-status"))
+                for command in ("enable 1", "input back", "enable 0"):
+                    client.request(command)
+                if "trace_available=1" in hello.split():
+                    client.request("trace 0")
+                time.sleep(25)
+                shots.append(debug_client.capture_bmp(client))
+            except (OSError, RuntimeError, ValueError) as error:
+                # Never replay a gesture after an unknown input outcome. Partial
+                # screenshots are evidence, not successful navigation coverage.
+                failure = f"Emulated navigation capture failed: {error}"
             finally:
                 client.close()
         if not shots and failure is None:
-            failure = "No frame arrived over the emulated debug UART within 240 s"
+            failure = "No frame arrived over the emulated debug UART within 600 s"
     finally:
         sd_stop.set()
         if sd_hosts:
@@ -279,7 +365,13 @@ def emulate_display(python, sdk, build, env, out, source):
             subprocess.run([tool, "-pfiaC", "-e", str(build / "smoothie_control_panel.elf"), *["0x" + c for c in pcs]], env=env)
         print("".join(transcript[-40:])[-4000:], flush=True)
         panic_lines = [t for t in transcript if re.search(r"abort|assert|Guru|panic|Panic|E \(|Backtrace|exception|Exception", t)]
+        print("OVERFLOW_LINES", "".join(t for t in transcript if re.search(r"overflow|\*\*\*ERROR|Task |task ", t))[:3000], flush=True)
         print("PANIC_LINES", "".join(panic_lines[:30])[:5000], flush=True)
+        panic_start = text.find("Guru Meditation Error")
+        if panic_start >= 0:
+            # Include EXCCAUSE/EXCVADDR and registers, not only the backtrace:
+            # a bad pointer and stack exhaustion require different repairs.
+            print("PANIC_CONTEXT", text[panic_start:panic_start + 8000], flush=True)
         backtrace = re.search(r"Backtrace:((?: 0x[0-9a-f]+:0x[0-9a-f]+)+)", text)
         tool = shutil.which("xtensa-esp-elf-addr2line", path=env["PATH"]) or shutil.which("xtensa-esp32s3-elf-addr2line", path=env["PATH"])
         if backtrace and tool:
@@ -297,6 +389,10 @@ def emulate_display(python, sdk, build, env, out, source):
         raise RuntimeError(failure)
     (out / "emulated-screenshot.bmp").write_bytes(shots[0])
     bmp_to_png(shots[0], out / "emulated-screenshot.png")
+    for index, name in enumerate(("after-boot-next", "after-pwr-click", "home-return", "settings-candidate", "home-restored"), start=1):
+        if index < len(shots):
+            (out / f"emulated-{name}.bmp").write_bytes(shots[index])
+            bmp_to_png(shots[index], out / f"emulated-{name}.png")
     event("emulate_display_complete", screenshots=len(shots), hardware=False)
 
 
@@ -428,12 +524,15 @@ def main():
     if not args.sdk_tests_only:
         event("configure_and_build", target=args.target, sdk="5.5.2")
         build = job / "idf-build"
+        # The overlay image must exist before CMake configures the build (it is flashed into the "content" partition).
+        emulated_sd_root = stage_sd_content(python, work, build, out, env) if args.emulate_display else None
         run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized, args.emulate_display)), "build"], env)
         for name in ("smoothie_control_panel.elf", "smoothie_control_panel.bin", "smoothie_control_panel.map", "project_description.json", "size.json"):
             artifact = build / name
             if artifact.exists():
                 shutil.copy2(artifact, out / name)
-        export_flash_bundle(build, out)
+        if not args.emulate_display:  # the emulated image (with its overlay partition) is never a flashable bundle
+            export_flash_bundle(build, out)
         stack_usage = []
         for stack_file in (build / "esp-idf/main").rglob("*.su"):
             stack_usage.extend(stack_file.read_text().splitlines())
@@ -461,7 +560,7 @@ def main():
         if separator and name == "PATH":
             env[name] = value.replace("$PATH", env["PATH"]).replace("${PATH}", env["PATH"])
     if args.emulate_display:
-        emulate_display(python, sdk, build, env, out, work)
+        emulate_display(python, sdk, build, env, out, work, emulated_sd_root)
         return
     event("build_sdk_tests", target="esp32s3")
     test_build = job / "idf-test-build"

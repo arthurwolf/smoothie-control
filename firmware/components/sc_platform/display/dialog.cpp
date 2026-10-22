@@ -191,7 +191,7 @@ void Renderer::recovery(const std::string &text, std::vector<std::pair<std::stri
     n.style.background = "#101419";
     shell.nodes.push_back(std::move(n));
     auto saved = std::move(recovery_choices_);
-    present(std::move(shell));
+    stage_frame(std::move(shell));
     recovery_visible_ = true;
     recovery_choices_ = std::move(saved);
 }

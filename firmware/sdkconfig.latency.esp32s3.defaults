@@ -9,3 +9,11 @@ CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
 # drawing and input. USB and executor workers are not pinned (FreeRTOS pinning there needs source edits).
 CONFIG_ESP_MAIN_TASK_AFFINITY_CPU1=y
 CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y
+# Internal RAM is the scarce resource (DMA strips, USB, stacks), so static and TLS data that has no timing need moves out.
+# BSS of lwIP, net80211 and the Wi-Fi packet processor (the library fragments ESP-IDF marks for this) goes to PSRAM.
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+# mbedTLS contexts and record buffers (tens of KiB per connection) go to PSRAM instead of internal RAM.
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+# The scheduler outranks the storage, audio, plugin, update and net workers (priority 1 by default, below all of them).
+# Main is pinned to core 1 above, so those workers run on core 0 while a render turn is busy. Unmeasured.
+CONFIG_SC_SCHEDULER_PRIORITY_RAISE=y

@@ -110,6 +110,7 @@ void Application::run_background_work() {
     view.storage_idle = pending_storage_.empty() && storage_worker_.available();
     view.revision = last_snapshot_.package_revision.value_or("");
     view.screen = visible_screen_identity(last_snapshot_);
+    view.scene_epoch = measure_generation_;
     background_->tick(view);
     while (const auto conclusion = background_->take_validation_conclusion())
         finish_deferred_validation(*conclusion);
@@ -240,6 +241,7 @@ JsonValue Application::background_snapshot() const {
     snapshot.emplace("prefetch_misses", count(prefetch.misses));
     snapshot.emplace("prefetch_decodes", count(prefetch.decodes));
     snapshot.emplace("prefetch_decode_failures", count(prefetch.decode_failures));
+    snapshot.emplace("prefetch_scene_refreshes", count(prefetch.scene_refreshes));
     snapshot.emplace("prefetch_cache_bytes", count(prefetch.cache_bytes));
     snapshot.emplace("prefetch_cache_entries", count(prefetch.cache_entries));
     if (runtime_) {

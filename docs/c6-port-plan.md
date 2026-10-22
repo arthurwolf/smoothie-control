@@ -39,3 +39,10 @@ I2C 0x34. DC1: reg 0x82 = (mV-1500)/100, enable reg 0x80 bit0. ALDO1..4: reg 0x9
 - [ ] Square viewport + parity fixture.
 - [ ] Host tests, S3 and C6 builds via ni-build, flash `/dev/ttyACM1` only, hardware check.
 - [ ] CHANGELOG `[Unreleased]`, `firmware/docs/hardware.md` C6 section, README.
+
+## Status 2026-10-21 (measured on the board)
+- Boots and runs stably from the flash-embedded built-in package `demos/c6-compact` (4 small screens) with a compact theme (no per-component overrides). The 3D-printer demo cannot be decoded in about 350 KiB: its screens are 45-120 KB of YAML and the manifest alone peaks at 210 KB.
+- Main task stack 49152 B (peak use about 10 KB after boot, 38,032 B free minimum). A 24 KB and a 40 KB stack both faulted; the render path needs about 41 KB at its peak. Asset cache 48 KiB, prefetch 32 KiB.
+- Free internal heap 99,172 B (largest block 62,464 B) at adoption_ready.
+- New downsides: compact theme; tiny built-in content instead of the 3D-printer demo.
+- Open: Home render and touch not visually verified (no screenshots on C6); CS/INT vendor conflict; CST9217 report ack byte; AXP2101 power configuration warning; 658 stale parity fixtures from other agents' contract edits.

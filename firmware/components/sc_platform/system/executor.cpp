@@ -13,7 +13,15 @@ Status Executor::start(const char *name, unsigned stack, unsigned priority) {
         finished_.store(true);
         return Status::failure("resource_limit", "Executor stop semaphore");
     }
-    if (xTaskCreate(entry, name, stack, this, priority, &task_) != pdPASS) {
+#if CONFIG_SC_BOARD_EMULATED
+    // QEMU emulation only: stacks over 32 KiB come from PSRAM (internal RAM is exhausted by the main task); the
+    // emulated flash cache never stalls, which is why this is unsafe on hardware.
+    const BaseType_t created = stack > 32768 ? xTaskCreateWithCaps(entry, name, stack, this, priority, &task_, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+                                              : xTaskCreate(entry, name, stack, this, priority, &task_);
+#else
+    const BaseType_t created = xTaskCreate(entry, name, stack, this, priority, &task_);
+#endif
+    if (created != pdPASS) {
         vSemaphoreDelete(stopped_);
         stopped_ = nullptr;
         finished_.store(true);

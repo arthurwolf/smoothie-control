@@ -3,4 +3,8 @@ idf_component_register(SRCS app_main.cpp composition.cpp content_background.cpp 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
     target_compile_options(${COMPONENT_LIB} PRIVATE -fstack-usage)
+    # Emulation only: flash the read-only SD overlay (tools/pack_emulated_content.py) into the "content" partition.
+    if(CONFIG_SC_BOARD_EMULATED AND DEFINED ENV{SC_EMULATED_CONTENT_IMAGE})
+        esptool_py_flash_to_partition(flash "content" "$ENV{SC_EMULATED_CONTENT_IMAGE}")
+    endif()
 endif()

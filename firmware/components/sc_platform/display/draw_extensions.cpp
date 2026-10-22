@@ -105,21 +105,34 @@ void Renderer::paint_extended_draw(lv_layer_t* layer,const RenderNode& node,
 }
 
 // Canvas `text` (section 10.14: one unwrapped line): `anchor` places x at the start/middle/end of the line and
-// `baseline` places y on the top/middle/bottom of the line box or, by default, on the alphabetic baseline.
-void Renderer::paint_canvas_text(lv_layer_t* layer,const RenderNode& node,const DrawPrimitive& value,
-                                 lv_color_t color,lv_opa_t opacity) {
-    if(value.text.empty())return;
-    const auto face=font(value.text_role,frame_.theme_tokens?frame_.theme_tokens->id:std::string{});
+// `baseline` places y on the top/middle/bottom of the line box or, by default, on the alphabetic baseline. Decided
+// once per presented frame; the painter draws the line where the plan says.
+DrawPlan Renderer::plan_draw(const RenderNode& node,const DrawPrimitive& value,const std::string& theme_id) const {
+    DrawPlan plan;
+    plan.extent=draw_extent::of(node.bounds.x,node.bounds.y,value);
+    if(value.kind!=DrawPrimitive::Kind::text)return plan;
+    if(value.text.empty()) {
+        plan.extent={};
+        return plan;
+    }
+    const auto face=plan.face=font(value.text_role,theme_id);
     const double width=lv_text_get_width(value.text.c_str(),static_cast<uint32_t>(value.text.size()),face,0);
     const double ascent=face->line_height-face->base_line;
     const double left=geometry::text_left(node.bounds.x+value.x,value.anchor.c_str(),width);
     const double top=geometry::text_top(node.bounds.y+value.y,value.baseline.c_str(),face->line_height,ascent);
-    const int32_t x=int32_t(std::lround(left)),y=int32_t(std::lround(top));
+    plan.text_x=int32_t(std::lround(left));plan.text_y=int32_t(std::lround(top));
+    plan.text_width=int32_t(std::ceil(width));
+    plan.extent=draw_extent::text_line(left,top,width,face->line_height);
+    return plan;
+}
+void Renderer::paint_canvas_text(lv_layer_t* layer,const DrawPrimitive& value,const DrawPlan& plan,
+                                 lv_color_t color,lv_opa_t opacity) {
+    if(value.text.empty() || !plan.face)return;
     lv_draw_label_dsc_t draw;
     lv_draw_label_dsc_init(&draw);
-    draw.text=value.text.c_str();draw.font=face;draw.color=color;draw.opa=opacity;
+    draw.text=value.text.c_str();draw.font=plan.face;draw.color=color;draw.opa=opacity;
     draw.align=LV_TEXT_ALIGN_LEFT;draw.flag=LV_TEXT_FLAG_EXPAND;draw.text_local=1;
-    lv_area_t line{x,y,x+int32_t(std::ceil(width))+2,y+face->line_height-1};
+    lv_area_t line{plan.text_x,plan.text_y,plan.text_x+plan.text_width+2,plan.text_y+plan.face->line_height-1};
     lv_draw_label(layer,&draw,&line);
 }
 }

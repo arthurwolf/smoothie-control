@@ -49,6 +49,7 @@ Status Renderer::initialize(unsigned lines){
     lv_obj_add_event_cb(surface_,&Renderer::draw,LV_EVENT_DRAW_MAIN,this);
     return {};
 }
+void Renderer::refresh_now(){} // The headless display renders from tick(), whose LVGL clock advances by one refresh period.
 void Renderer::tick(){lv_tick_inc(40);lv_timer_handler();}
 Status Renderer::shutdown(){
     cancel_dialog();cancel_editor();frame_assets_.clear();frame_.nodes.clear();assets_.clear();

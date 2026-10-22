@@ -23,6 +23,7 @@ class DebugProtocol {
     std::array<Record,256> records_{};
 #endif
     uint64_t sequence_=0,generation_=0;
+    uint64_t asset_failure_count_=0,asset_failure_frame_=0,asset_failure_path_=0,asset_failure_code_=0;
     bool navigation_trace_=false;
     bool enabled_=false,tracing_=false,trace_available_=true,ready_=false,pointer_active_=false,cancel_pending_=false;
     uint64_t admitting_request_id_=0;
@@ -72,6 +73,14 @@ public:
     void complete(bool last){if(last&&live_&&covered_==size_t(width_)*height_)ready_=true;}
     void fail_frame(){ready_=false;covered_=0;if(seen_)std::memset(seen_,0,size_t(width_)*height_);}
     void record(uint64_t at,const char* kind,uint64_t duration=0,uint64_t value=0){
+        // Scheduler-owned diagnostic status, separate from the opt-in trace.
+        // Four integers retain the latest failure without paths or payloads,
+        // allocation, frame-by-frame repetition, or a startup timing window.
+        if(std::strcmp(kind,"asset_failed")==0){
+            ++asset_failure_count_;asset_failure_frame_=value;
+            asset_failure_path_=0;asset_failure_code_=0;
+        }else if(std::strcmp(kind,"asset_path_hash")==0)asset_failure_path_=value;
+        else if(std::strcmp(kind,"asset_code_hash")==0)asset_failure_code_=value;
         if(!tracing_||!trace_available_)return;
         // Filter before assigning sequence numbers: omissions are intentional,
         // while actual ring loss remains detectable by the normal log cursor.
@@ -94,6 +103,9 @@ public:
         auto ok=[&](const std::string& value=""){return prefix+" OK"+(value.empty()?"":" "+value)+"\n";};
         auto error=[&](const char* value){return prefix+" ERR "+value+"\n";};
         const auto& op=args[1];
+        if(op=="asset-status"&&args.size()==2)return ok(
+            "count="+std::to_string(asset_failure_count_)+" frame="+std::to_string(asset_failure_frame_)+
+            " path_hash="+std::to_string(asset_failure_path_)+" code_hash="+std::to_string(asset_failure_code_));
         if(op=="hello"&&args.size()==2)return ok("1 input="+std::to_string(enabled_)+" trace="+std::to_string(tracing_)+" trace_available="+std::to_string(trace_available_)+" pixels="+std::to_string(live_!=nullptr));
         if(op=="trace"&&args.size()==3&&args[2]=="navigation"){
             if(!trace_available_)return error("unavailable");
@@ -172,6 +184,9 @@ public:
                 if(n!=4||!number(args[3],event.delta))return error("range");
             }else if(event.kind=="scroll"){
                 if(n!=5||!number(args[3],event.x)||!number(args[4],event.y))return error("range");
+            }else if(event.kind=="joystick"){
+                // Normalized stick position after calibration/deadzone, -1..1 per axis (the emulated board has no ADC).
+                if(n!=5||!number(args[3],event.x)||!number(args[4],event.y)||event.x<-1||event.x>1||event.y<-1||event.y>1)return error("range");
             }else if(event.kind=="key"||event.kind=="text"){
                 if(n<4|| (event.kind=="key"&&n!=4))return error("syntax");
                 // Text is the remainder after the first three tokens, preserving

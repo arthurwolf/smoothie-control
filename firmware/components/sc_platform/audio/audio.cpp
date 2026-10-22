@@ -1,4 +1,6 @@
+#include <sdkconfig.h>
 #include "sc_platform/audio.hpp"
+#include <esp_log.h>
 #include <cmath>
 #include <cstring>
 namespace smoothie_control::platform {
@@ -57,6 +59,22 @@ Status Audio::pcm(const std::shared_ptr<Operation> &op, const int16_t *samples, 
                   unsigned rate) {
     if (!frames || frames > rate * 10 || channels < 1 || channels > 2 || rate < 8000 || rate > 48000)
         return Status::failure("audio_format_unsupported", "PCM duration/channels/rate");
+#if CONFIG_SC_BOARD_EMULATED
+    {
+        // Virtual PCM sink (emulation only): applies gain and counts what a DAC would have received.
+        const float gain = muted_.load() ? 0.0f : volume_.load();
+        uint64_t energy = 0;
+        for (size_t i = 0; i < frames; ++i) {
+            if ((i & 255) == 0 && (op->cancelled() || op->expired()))
+                return Status::failure("cancelled", "Sound cancelled/deadline");
+            const int v = int(samples[i * channels] * gain);
+            energy += uint64_t(v < 0 ? -v : v);
+        }
+        ESP_LOGW("sc_audio", "virtual sink: %u frames, %u Hz, %u ch, volume %.2f, mean level %u", unsigned(frames), rate,
+                 channels, double(gain), unsigned(energy / frames));
+        return {};
+    }
+#endif
     auto s = initialize();
     if (!s.ok())
         return s;
