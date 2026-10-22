@@ -1025,20 +1025,39 @@ int run_scene_cache_cases(const std::string &root) {
         });
     });
 
-    test("preparing a screen again replaces its scene and an adopted scene is consumed", [&] {
+    test("preparing a current screen again keeps its scene and an adopted scene is consumed", [&] {
         auto host = cached_host(first_scenario());
         host->start("dashboard.yaml");
         focus_open(*host);
         check(host->prefetch_screen("other.yaml") && host->prefetch_layout("other.yaml").ok, "could not prepare other.yaml");
         const PassCounter counter;
         check(host->prefetch_layout("other.yaml").ok, "preparing the same screen again failed");
-        check(counter.prelaid_scenes() == 1, "a second preparation did not replace the first");
+        check(counter.prelaid_scenes() == 0 && counter.layout_passes() == 0, "a current scene was laid out a second time");
         host->press_key(InputEvent::Kind::activate);  // adopts it
-        check(counter.prelaid_adoptions() == 1, "the replacement was not adopted");
+        check(counter.prelaid_adoptions() == 1, "the kept scene was not adopted");
         host->press_key(InputEvent::Kind::focus_next);
         host->press_key(InputEvent::Kind::activate);  // 'home' replaces 'other' with the dashboard
         host->press_key(InputEvent::Kind::back);
         check(counter.prelaid_adoptions() == 1, "a consumed scene was adopted a second time");
+    });
+
+    test("preparing again replaces a scene whose inputs changed without clearing it", [&] {
+        auto host = cached_host(first_scenario());
+        host->start("dashboard.yaml");
+        focus_open(*host);
+        check(host->prefetch_screen("other.yaml") && host->prefetch_layout("other.yaml").ok, "could not prepare other.yaml");
+        MachineSnapshot machine;
+        machine.session_id = 1;
+        machine.connection_state = MachineSnapshot::ConnectionState::connected;
+        machine.timestamp = 1;
+        host->send(CoreMachineSnapshot{machine});
+        focus_open(*host);
+        const PassCounter counter;
+        check(host->prefetch_layout("other.yaml").ok, "preparing again after a snapshot failed");
+        check(counter.prelaid_scenes() == 1 && counter.layout_passes() == 1, "the outdated scene was kept");
+        const PassCounter opening;
+        host->press_key(InputEvent::Kind::activate);
+        check(opening.layout_passes() == 0 && opening.prelaid_adoptions() == 1, "the replacement was not adopted");
     });
 
     test("at most four screens stay laid out ahead", [&] {

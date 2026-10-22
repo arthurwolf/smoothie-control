@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `toolbar` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `toolbar` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -107,6 +107,119 @@ content:
       - {id: round_jog, kind: button, text: Jog}
       - {id: round_probe, kind: button, text: Probe}
       - {id: round_stop, kind: button, text: Stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-icons_only_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/icons_only_light.png' | relative_url }}" alt="A toolbar made only of icon buttons: Icon buttons placed in the toolbar become compact text-variant tools on their own, so a row of icons needs no per-button styling. Every one still carries an accessible label." loading="lazy" width="508" height="218"><figcaption>light theme, 420 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>A toolbar made only of icon buttons</h3><p>Icon buttons placed in the toolbar become compact text-variant tools on their own, so a row of icons needs no per-button styling. Every one still carries an accessible label.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: icon_tools
+    kind: toolbar
+    a11y: {label: Machine tools}
+    children:
+      - id: it_home
+        kind: icon_button
+        icon: icons/home.png
+        label: Home
+        a11y: {label: Home}
+      - id: it_refresh
+        kind: icon_button
+        icon: icons/refresh.png
+        label: Refresh
+        a11y: {label: Refresh}
+      - id: it_folder
+        kind: icon_button
+        icon: icons/folder.png
+        label: Files
+        a11y: {label: Files}
+      - id: it_settings
+        kind: icon_button
+        icon: icons/settings.png
+        label: Settings
+        a11y: {label: Settings}
+    actions:
+      - id: it_stop
+        kind: icon_button
+        icon: icons/player-stop.png
+        label: Stop
+        tone: error
+        a11y: {label: Stop}
+  - id: icon_tools_note
+    kind: label
+    text: "Home, refresh, files and settings on the left; stop alone at the far end."
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-icons_with_title_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/icons_with_title_cyber.png' | relative_url }}" alt="Title, icon buttons and a labeled action together: A toolbar can mix kinds. The title leads, icon buttons carry the common actions, and a text button in the trailing group names the one action that needs words." loading="lazy" width="548" height="218"><figcaption>cyberpunk-dark theme, 460 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Title, icon buttons and a labeled action together</h3><p>A toolbar can mix kinds. The title leads, icon buttons carry the common actions, and a text button in the trailing group names the one action that needs words.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: mixed_tools
+    kind: toolbar
+    variant: tonal
+    title: Job
+    a11y: {label: Job tools}
+    children:
+      - id: mx_play
+        kind: icon_button
+        icon: icons/player-play.png
+        label: Start
+        tone: success
+        a11y: {label: Start}
+      - id: mx_pause
+        kind: icon_button
+        icon: icons/player-pause.png
+        label: Pause
+        tone: warning
+        a11y: {label: Pause}
+      - id: mx_stop
+        kind: icon_button
+        icon: icons/player-stop.png
+        label: Stop
+        tone: error
+        a11y: {label: Stop}
+    actions:
+      - {id: mx_files, kind: button, text: Choose file}
+  - id: mixed_note
+    kind: label
+    text: Ready to start
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-vertical_icon_rail_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/vertical_icon_rail_material.png' | relative_url }}" alt="A vertical rail of icon buttons: In a vertical toolbar the same icon buttons stack in a column and the bar takes its width from the size instead of its height." loading="lazy" width="448" height="368"><figcaption>material-dark theme, 360 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>A vertical rail of icon buttons</h3><p>In a vertical toolbar the same icon buttons stack in a column and the bar takes its width from the size instead of its height.</p><pre><code class="language-yaml">container: {direction: row, padding: 12, gap: 10}
+content:
+  - id: rail_tools
+    kind: toolbar
+    variant: tonal
+    orientation: vertical
+    divider: true
+    size: small
+    a11y: {label: View rail}
+    children:
+      - id: rl_top
+        kind: icon_button
+        icon: icons/arrows-vertical.png
+        label: Top view
+        a11y: {label: Top view}
+      - id: rl_iso
+        kind: icon_button
+        icon: icons/cube.png
+        label: Isometric view
+        a11y: {label: Isometric view}
+      - id: rl_layers
+        kind: icon_button
+        icon: icons/layers-intersect.png
+        label: Layers
+        a11y: {label: Layers}
+    actions:
+      - id: rl_reset
+        kind: icon_button
+        icon: icons/refresh.png
+        label: Reset view
+        a11y: {label: Reset view}
+  - id: rail_note
+    kind: label
+    text: Preview area
+    layout: {grow: 1}</code></pre></div>
 </section>
 </div>
 {% raw %}
@@ -251,7 +364,9 @@ children:
               border_color: outline
               border_width: 1
               radius: 8
-            layout: {min_width: 40}
+            layout:
+              min_width: 40
+              padding: {top: 6, right: 12, bottom: 6, left: 12}
           icon_button: {variant: text, size: small}
   - kind: container
     part: actions
@@ -271,7 +386,9 @@ children:
               border_color: outline
               border_width: 1
               radius: 8
-            layout: {min_width: 40}
+            layout:
+              min_width: 40
+              padding: {top: 6, right: 12, bottom: 6, left: 12}
           icon_button: {variant: text, size: small}
   - kind: container
     part: rule

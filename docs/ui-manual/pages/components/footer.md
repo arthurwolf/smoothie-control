@@ -240,7 +240,9 @@ children:
               border_color: outline
               border_width: 1
               radius: 8
-            layout: {min_width: 40}
+            layout:
+              min_width: 40
+              padding: {top: 6, right: 12, bottom: 6, left: 12}
           icon_button: {variant: text, size: small}
 ```
 

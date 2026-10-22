@@ -295,12 +295,15 @@ DrawEvalResult evaluate_node_draw(const NodeDefinition& node, const Rect& bounds
 bool PrelaidScenes::prepare(ScreenSession& fresh, const SceneEnvironment& environment) {
     // A package theme is resolved per instance and a clock reader is never reusable: neither can be laid out ahead.
     if (!scene_cache_enabled || fresh.definition->theme || definition_names_time(*fresh.definition)) return false;
-    auto built = build_full(fresh, environment);
-    if (!built.ok) return false;
-    built.value.artifacts->frame = std::make_shared<const RenderFrame>(std::move(built.value.frame));
     const auto same_screen = [&](const Entry& entry) {
         return entry.artifacts->inputs->definition == fresh.definition && entry.artifacts->inputs->package_revision == fresh.package_revision;
     };
+    // Asking again for a scene that is still current costs a comparison, not a layout pass.
+    const auto current = std::find_if(entries_.begin(), entries_.end(), same_screen);
+    if (current != entries_.end() && current->artifacts->inputs->difference(fresh, environment) == nullptr) return true;
+    auto built = build_full(fresh, environment);
+    if (!built.ok) return false;
+    built.value.artifacts->frame = std::make_shared<const RenderFrame>(std::move(built.value.frame));
     entries_.erase(std::remove_if(entries_.begin(), entries_.end(), same_screen), entries_.end());
     if (entries_.size() >= capacity) entries_.erase(entries_.begin());
     entries_.push_back(Entry{std::move(built.value.artifacts), std::move(fresh.scroll)});

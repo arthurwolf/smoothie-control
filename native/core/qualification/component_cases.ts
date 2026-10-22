@@ -311,6 +311,10 @@ export const CASES: readonly ParityCase[] = [
    { label: "tap the circle corner", events: [pointer_at("pointer_down", 12, 12), pointer_at("pointer_up", 12, 12)] },
    { label: "focus moves down", events: [move("down")] },
   ] },
+ { name: "slot-defaults", description: "Slot defaults fill unset child fields per kind with a * fallback; author values (layout.shrink 2) win and layout merges key-wise.", screen: screen("sd1", [
+   { id: "sdcard", kind: "card", title: "Defaults", actions: [{ id: "sd_a", kind: "button", text: "Cancel" }, { id: "sd_b", kind: "button", text: "Save", layout: { shrink: 2 } }, { id: "sd_c", kind: "icon_button", icon: "icons/flame.png", label: "Heat" }] },
+   { id: "sdbar", kind: "toolbar", a11y: { label: "Tools" }, children: [{ id: "sd_t", kind: "text", text: "Step" }, { id: "sd_ib", kind: "icon_button", icon: "icons/flame.png", label: "Heat" }, { id: "sd_btn", kind: "button", text: "10" }] },
+  ]) },
 ];
 
 /** Invalid library usages: decoding must fail with the same code, message and content pointer in both cores. */

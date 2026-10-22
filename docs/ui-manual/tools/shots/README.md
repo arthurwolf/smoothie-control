@@ -21,7 +21,7 @@ Check without a browser: `bun docs/ui-manual/tools/shots/check.ts <kind>` (JSON 
 Read `docs/ui-manual/pages/components/<kind>.md` for the kind's real options before writing.
 
 ## Rules
-- 3 to 6 shots per kind, genuinely different: options/variants, themes (use all four across the set), sizes, one round
+- 4 to 7 shots per kind, genuinely different: options/variants, themes (use all four across the set), sizes, one round
   and one portrait viewport where sensible, states (via state_defaults or after steps), and neighbour components.
 - At least one shot shows the kind next to other components in a realistic panel context.
 - Every node needs a unique `id`. Text ignores padding; single-line text needs `wrap: none` and `layout: {shrink: 0}`;

@@ -4,7 +4,7 @@
 import type {ComponentRegistry} from "./components.ts";
 
 /** sha256 of the canonical full registry (contracts/components/registry.json). Identical in the C++ bundle. */
-export const COMPONENT_REGISTRY_SHA256 = "80cac476f703a5b0ec59b8be200f8bd57cec3db09e3b9116804d5c9a5a09e16e";
+export const COMPONENT_REGISTRY_SHA256 = "a51c631972e32e856d9e17a0309b95b51cc3a91217a2c9929414e1b908df8577";
 /** The registry injected into the core: schema version, sorted kinds, hash and the runtime projection of every kind. */
 export const COMPONENT_REGISTRY: ComponentRegistry = {
  "schema_version": "0.1",
@@ -160,7 +160,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
   "z_control",
   "z_offset_control"
  ],
- "sha256": "80cac476f703a5b0ec59b8be200f8bd57cec3db09e3b9116804d5c9a5a09e16e",
+ "sha256": "a51c631972e32e856d9e17a0309b95b51cc3a91217a2c9929414e1b908df8577",
  "components": {
   "accordion": {
    "a11y": {
@@ -6929,7 +6929,13 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          },
          "button": {
           "layout": {
-           "min_width": 40
+           "min_width": 40,
+           "padding": {
+            "bottom": 6,
+            "left": 12,
+            "right": 12,
+            "top": 6
+           }
           },
           "style": {
            "background": "surface_variant",
@@ -16563,7 +16569,13 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          },
          "button": {
           "layout": {
-           "min_width": 40
+           "min_width": 40,
+           "padding": {
+            "bottom": 6,
+            "left": 12,
+            "right": 12,
+            "top": 6
+           }
           },
           "style": {
            "background": "surface_variant",
@@ -37569,7 +37581,13 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
            },
            "button": {
             "layout": {
-             "min_width": 40
+             "min_width": 40,
+             "padding": {
+              "bottom": 6,
+              "left": 12,
+              "right": 12,
+              "top": 6
+             }
             },
             "style": {
              "background": "surface_variant",
@@ -48612,7 +48630,13 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          },
          "button": {
           "layout": {
-           "min_width": 40
+           "min_width": 40,
+           "padding": {
+            "bottom": 6,
+            "left": 12,
+            "right": 12,
+            "top": 6
+           }
           },
           "style": {
            "background": "surface_variant",
@@ -48652,7 +48676,13 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
          },
          "button": {
           "layout": {
-           "min_width": 40
+           "min_width": 40,
+           "padding": {
+            "bottom": 6,
+            "left": 12,
+            "right": 12,
+            "top": 6
+           }
           },
           "style": {
            "background": "surface_variant",
