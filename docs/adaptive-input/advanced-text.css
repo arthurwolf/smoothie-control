@@ -1,0 +1,10 @@
+/* New chapter only: predictive and orthogonal keyboards. */
+.av-predictive-body{display:flex!important;flex-direction:column;gap:4px;min-height:0;overflow:auto!important}
+.av-completions{display:flex;gap:3px;flex:none;min-height:26px}.av-completions .av-key{flex:1;min-width:0;min-height:26px;background:color-mix(in srgb,var(--av-accent,#60c6ce) 13%,#15232e);border-color:#41747b}.av-completion .av-label{font-size:12px}
+.av-text-keys{flex:1;min-height:64px;gap:4px}.av-prediction-weighted{display:grid;grid-template-columns:1fr 2fr}.av-prediction-large{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(30px,1fr));gap:4px}.av-prediction-small{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(26px,1fr));gap:3px}.av-likely{background:#1c424d!important;border-color:#5dabb8!important}.av-prediction-grid{display:grid;grid-auto-rows:minmax(28px,1fr)}
+.av-keyboard-toggle{flex:0 0 28px!important;aspect-ratio:1;width:28px;min-width:28px!important;min-height:28px!important;padding:3px!important;position:relative}.av-keyboard-toggle svg{width:21px;height:21px;display:block;margin:auto}.av-keyboard-toggle .av-label{position:absolute;width:1px!important;height:1px!important;overflow:hidden;clip-path:inset(50%)}
+.av-orthogonal{display:flex;flex-direction:column;gap:3px;min-height:84px}.av-orthogonal-row{display:grid;grid-template-columns:repeat(10,minmax(24px,1fr));gap:2px;flex:1;min-height:26px}.av-orthogonal .av-key{min-width:24px!important;min-height:26px!important;padding:1px!important}.av-key-placeholder{visibility:hidden}.av-device[data-size="320"] .av-orthogonal-row{gap:2px}.av-device[data-size="240"] .av-completions .av-key{min-height:26px}
+/* In the short orthogonal view, give all three key rows priority over duplicate help. */
+:is(#experience,#pin-studio) .av-compact:has(.av-orthogonal) .av-help,
+:is(#experience,#pin-studio) .av-compact:has(.av-orthogonal) .av-completions{display:none}
+:is(#experience,#pin-studio) .av-nav .av-keyboard-toggle{position:sticky;right:0;z-index:2;background:#365363;box-shadow:-3px 0 0 #182b34}

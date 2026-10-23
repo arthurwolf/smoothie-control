@@ -1,0 +1,54 @@
+/* Chapter11: content boxes fit; lists change pages rather than expose half rows. */
+#refinement .av-device{gap:4px;padding:6px;overflow:hidden}
+#refinement .av-device button,#refinement .av-device button[data-fit-overflow=true]{overflow:hidden!important;align-items:center;box-sizing:border-box;min-width:0;min-height:0;flex-shrink:0}
+#refinement .av-title{flex:0 0 20px;min-height:20px;overflow:hidden}
+#refinement .av-output{flex:0 0 38px!important;min-height:38px;overflow:hidden;padding:3px 5px;line-height:1.15;box-sizing:border-box}
+#refinement .av-nav{flex:0 0 36px;min-height:36px;overflow:hidden!important;gap:3px}
+#refinement .av-actions{flex:0 0 32px;min-height:32px;overflow:hidden!important;gap:3px}
+#refinement .av-nav>button,#refinement .av-actions>button{min-width:0!important;min-height:0!important;flex:1 1 0;padding:3px!important}
+#refinement .av-nav>select{min-width:0;max-width:70px}
+#refinement .av-keyboard-toggle{width:28px!important;min-width:28px!important;flex:0 0 28px!important;aspect-ratio:auto}
+#refinement .av-icon,#refinement .av-keyboard-toggle svg{width:20px;height:20px;flex:0 0 20px;max-width:100%;max-height:100%;display:block}
+#refinement .av-icon-action>.av-label,#refinement .av-keyboard-toggle>.av-label{position:absolute!important;inset:0 auto auto 0;width:1px!important;height:1px!important;padding:0;clip-path:inset(50%);overflow:hidden!important}
+#refinement .av-label{width:auto!important;min-width:0;max-width:100%;flex:1 1 auto;max-height:none!important;white-space:normal;line-height:1.15}
+#refinement .av-has-icon:not(.av-icon-action){gap:4px}
+#refinement .av-body{overflow:hidden!important;min-height:0;min-width:0;flex:1 1 0;position:relative}
+#refinement .av-help{flex:0 0 25px;font-size:11px;overflow:hidden;line-height:1.15}
+#refinement .av-device.av-compact .av-help{display:none}
+#refinement .av-device.av-compact .av-output{flex-basis:38px}
+#refinement .av-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:auto;gap:3px}
+#refinement .rf-presets{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+#refinement .av-list.rf-paged{display:flex;flex-direction:column;height:auto;gap:0}
+#refinement .rf-list-content{display:flex;flex-direction:column;gap:4px;min-height:0;flex:1;overflow:hidden}
+#refinement .rf-list-content>button,#refinement .rf-list-content>.av-setting-row{flex:none;min-height:0;box-sizing:border-box}
+#refinement .rf-pages{display:flex;gap:4px;align-items:center;flex:0 0 28px;min-height:28px;margin-top:4px}
+#refinement .rf-pages>button{height:28px;min-width:36px;flex:1;font-size:12px;padding:2px}
+#refinement .rf-pages>span{font:11px system-ui;color:#c0d3df;white-space:nowrap}
+#refinement .av-rich>.av-label{display:flex;font-size:inherit!important;gap:2px}
+#refinement .av-rich small{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible;font-size:10px}
+#refinement .av-rich strong{font-size:inherit;line-height:1.15}
+#refinement .av-predictive-body{overflow:hidden!important;gap:3px}
+#refinement .av-text-keys{min-height:0!important;grid-auto-rows:minmax(0,1fr);gap:3px}
+#refinement .av-prediction-large{grid-template-rows:repeat(2,minmax(0,1fr));gap:3px}
+#refinement .av-prediction-small{grid-template-rows:repeat(4,minmax(0,1fr));gap:2px}
+#refinement .av-prediction-grid{grid-auto-rows:minmax(0,1fr)}
+#refinement .av-orthogonal{min-height:0!important}
+#refinement .av-orthogonal-row{grid-template-columns:repeat(10,minmax(0,1fr));min-height:0!important;flex:1;gap:2px}
+#refinement .av-orthogonal .av-key{min-width:0!important;min-height:0!important}
+#refinement .av-completions{min-height:24px;flex:0 0 24px;gap:3px}
+#refinement .av-completions .av-key{min-height:0!important;padding:2px}
+#refinement .rf-setting-presets{grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+#refinement .av-machine-grid{grid-template-rows:repeat(2,minmax(0,1fr));overflow:hidden}
+#refinement .rf-nav-page{flex:0 0 25px!important;width:25px!important;min-width:25px!important}
+#refinement .rf-detail{font:13px/1.4 system-ui;max-width:min(80vw,640px);max-height:80vh;overflow:auto;background:#142b36;color:#edf6fa;border:1px solid #7395a4}
+#refinement .rf-detail p{white-space:pre-wrap;overflow-wrap:anywhere}
+#refinement .rf-health{font:13px/1.5 system-ui;color:#bcd2df}
+#refinement .rf-rich-row{display:flex;gap:3px;min-width:0;min-height:0;flex:none}
+#refinement .rf-rich-row>.av-rich{flex:1;min-width:0;min-height:0}
+#refinement .rf-info-button{flex:0 0 28px;width:28px;padding:2px;font:16px ui-serif,serif}
+#refinement .rf-detail-entry{margin:0;padding:3px 5px;overflow-wrap:anywhere;white-space:normal;font:12px/1.2 system-ui;box-sizing:border-box}
+#refinement .rf-setting-button{height:100%;grid-template-rows:minmax(0,1fr)}
+#refinement .rf-setting-name,#refinement .rf-setting-value{display:block;min-height:0;align-content:center;line-height:1.15}
+#refinement .rf-setting-button:has(.rf-setting-readonly){grid-template-rows:minmax(0,1fr) 14px}
+
+#refinement .rf-fulltext{width:100%;height:100%;padding:1px 4px;font-size:12px;line-height:1.1;background:#173a48;color:#e9f5fa;border:1px solid #587d8c;border-radius:3px}

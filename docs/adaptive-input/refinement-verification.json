@@ -1,0 +1,909 @@
+{
+  "task": "Independent read-only verification of adaptive-input chapter 11",
+  "date": "2026-10-23",
+  "files": {
+    "new_test": "docs/adaptive-input/refinement-core.test.ts",
+    "production_files_edited_by_tester": false
+  },
+  "checks": [
+    {
+      "command": "bun test ./docs/adaptive-input/refinement-core.test.ts",
+      "status": "passed",
+      "tests": 6,
+      "assertions": 34,
+      "coverage": [
+        "G-code review interception reaches a ready local draft",
+        "Raw command text bypasses the review screen",
+        "G-code presets and custom keypad values apply without review",
+        "French suggestions use the current lowercase word and preserve uppercase tokens",
+        "French suggestions stay hidden until Show is enabled; All characters preserves the draft",
+        "Password entry sources contain no browser storage or network API calls"
+      ]
+    },
+    {
+      "command": "bun test ./docs/adaptive-input/refinement-settings-test.ts",
+      "status": "passed",
+      "tests": 12,
+      "assertions": 168,
+      "coverage": [
+        "UART data bits 5 through 9, stop bits 1 or 2, and microstep choices",
+        "Source-specific constraints, presets, defaults, enums, invalid values, cancellation, and historical scope",
+        "196 metadata settings including 63 numeric settings; 53 unknown records remain read-only"
+      ]
+    },
+    {
+      "command": "bun test ./docs/adaptive-input/refinement-pin-data.test.ts ./docs/adaptive-input/refinement-pin-ui.test.ts",
+      "status": "passed",
+      "tests": 8,
+      "assertions": 215,
+      "coverage": [
+        "45 named Prime2660 connectors and source hashes",
+        "GPIO eligibility, informational-only signals, motor coil and power exclusions",
+        "Local selection, commit, cancel, and fixture qualification"
+      ]
+    },
+    {
+      "command": "python3 docs/adaptive-input/dictionary-test.py",
+      "status": "passed",
+      "tests": 3,
+      "coverage": [
+        "Existing English dictionary generation and Hunspell validation"
+      ]
+    },
+    {
+      "check": "Historical content comparison against task-start baseline",
+      "status": "passed",
+      "result": "All 41 prior adaptive-input assets have identical SHA-256 hashes; all 10 prior chapter inner-markups are identical after HTML parsing. Chapter 11 is the only added chapter."
+    },
+    {
+      "check": "Chapter and local-reference inventory",
+      "status": "passed",
+      "result": "Chapter 11 contains six refinement demos; every local script and stylesheet reference resolves."
+    }
+  ],
+  "integration_defects_found_and_fixed": [
+    {
+      "file": "docs/adaptive-input/refinement-core.js",
+      "issue": "Lowercase-suffix matching treated the final `une` in `Lune` as a separate lowercase word and suggested `unetelle`.",
+      "resolution": "The parent agent changed context matching to preserve the complete alphabetic token; the regression test now passes and uppercase text receives no lowercase-only suggestion."
+    }
+  ],
+  "bun_totals": {
+    "tests": 26,
+    "assertions": 417,
+    "failures": 0
+  },
+  "not_verified_by_independent_tester": [
+    "Browser visual layout and actual pointer/keyboard behavior; the parent agent owns shared Chrome qualification.",
+    "Physical pin availability, electrical safety, firmware RAM, and machine execution."
+  ],
+  "parent_browser_acceptance": {
+    "date": "2026-10-23",
+    "final_matrix": {
+      "cases": 96,
+      "failures": 0,
+      "scope": "Six initial demo states \u00d7 four exact panel sizes \u00d7 four input methods, after historical-fitter isolation"
+    },
+    "additional_numeric_density_cases": {
+      "cases": 16,
+      "failures": 0,
+      "scope": "Four sizes \u00d7 four preset counts; before fitter isolation, base matrix repeated after isolation"
+    },
+    "desktop_viewport_css_pixels": 2327,
+    "mobile_viewport_css_pixels": 390,
+    "mobile_client_width": 376,
+    "mobile_scroll_width": 376,
+    "verified_interactions": [
+      "G0 custom -2.5 applies directly and finishes to editable G0 X-2.5 without review",
+      "UART bits choices 5,6,7,8,9 only; 9 applies directly and returns to preserved section page",
+      "All seven UART rows at 240\u00d7240 retain semantic key/value children and zero button borders",
+      "Board SVG region zoom; named X minimum endstop contact opens PD0 details; Use PD0 readback",
+      "Motor coil connector has no GPIO application action",
+      "French Show opt-in, j completion jardin, literal hyphen retained as jardin-; unrestricted fallback retains draft",
+      "Arrow Select, encoder turn/press and two-button Select activate visible choices",
+      "Compact disclaimer and single keyboard SVG fit their measured boxes"
+    ],
+    "console_errors_warnings": 0,
+    "fitter_compatibility": "Chapter11 lives outside historical fitter root; old chapters/assets unchanged. Hidden controls excluded from focus, semantic children retained, observers disposed; long text gets paged disclosure at readable font floor.",
+    "coverage_boundary": "Matrix covers initial states and listed interaction branches, not every possible arbitrary user string or every firmware combination.",
+    "matrix_results": [
+      {
+        "kind": "text",
+        "size": "240",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "text",
+        "size": "240",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "text",
+        "size": "240",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "text",
+        "size": "240",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "text",
+        "size": "320",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "text",
+        "size": "320",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "text",
+        "size": "320",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "text",
+        "size": "320",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "text",
+        "size": "480",
+        "method": "touch",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "text",
+        "size": "480",
+        "method": "two",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "text",
+        "size": "480",
+        "method": "arrows",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "text",
+        "size": "480",
+        "method": "encoder",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "text",
+        "size": "800",
+        "method": "touch",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "text",
+        "size": "800",
+        "method": "two",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "text",
+        "size": "800",
+        "method": "arrows",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "text",
+        "size": "800",
+        "method": "encoder",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "number",
+        "size": "240",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "number",
+        "size": "240",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "number",
+        "size": "240",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "number",
+        "size": "240",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "number",
+        "size": "320",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "number",
+        "size": "320",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "number",
+        "size": "320",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "number",
+        "size": "320",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "number",
+        "size": "480",
+        "method": "touch",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "number",
+        "size": "480",
+        "method": "two",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "number",
+        "size": "480",
+        "method": "arrows",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "number",
+        "size": "480",
+        "method": "encoder",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "number",
+        "size": "800",
+        "method": "touch",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "number",
+        "size": "800",
+        "method": "two",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "number",
+        "size": "800",
+        "method": "arrows",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "number",
+        "size": "800",
+        "method": "encoder",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "wifi",
+        "size": "240",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "wifi",
+        "size": "240",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "wifi",
+        "size": "240",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "wifi",
+        "size": "240",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "wifi",
+        "size": "320",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "wifi",
+        "size": "320",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "wifi",
+        "size": "320",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "wifi",
+        "size": "320",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "wifi",
+        "size": "480",
+        "method": "touch",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "wifi",
+        "size": "480",
+        "method": "two",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "wifi",
+        "size": "480",
+        "method": "arrows",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "wifi",
+        "size": "480",
+        "method": "encoder",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "wifi",
+        "size": "800",
+        "method": "touch",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "wifi",
+        "size": "800",
+        "method": "two",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "wifi",
+        "size": "800",
+        "method": "arrows",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "wifi",
+        "size": "800",
+        "method": "encoder",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "gcode",
+        "size": "240",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "gcode",
+        "size": "240",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "gcode",
+        "size": "240",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "gcode",
+        "size": "240",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "gcode",
+        "size": "320",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "gcode",
+        "size": "320",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "gcode",
+        "size": "320",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "gcode",
+        "size": "320",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "gcode",
+        "size": "480",
+        "method": "touch",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "gcode",
+        "size": "480",
+        "method": "two",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "gcode",
+        "size": "480",
+        "method": "arrows",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "gcode",
+        "size": "480",
+        "method": "encoder",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "gcode",
+        "size": "800",
+        "method": "touch",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "gcode",
+        "size": "800",
+        "method": "two",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "gcode",
+        "size": "800",
+        "method": "arrows",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "gcode",
+        "size": "800",
+        "method": "encoder",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "config",
+        "size": "240",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "config",
+        "size": "240",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "config",
+        "size": "240",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "config",
+        "size": "240",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "config",
+        "size": "320",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "config",
+        "size": "320",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "config",
+        "size": "320",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "config",
+        "size": "320",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "config",
+        "size": "480",
+        "method": "touch",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "config",
+        "size": "480",
+        "method": "two",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "config",
+        "size": "480",
+        "method": "arrows",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "config",
+        "size": "480",
+        "method": "encoder",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "config",
+        "size": "800",
+        "method": "touch",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "config",
+        "size": "800",
+        "method": "two",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "config",
+        "size": "800",
+        "method": "arrows",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "config",
+        "size": "800",
+        "method": "encoder",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "pin",
+        "size": "240",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "pin",
+        "size": "240",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "pin",
+        "size": "240",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "pin",
+        "size": "240",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 239
+      },
+      {
+        "kind": "pin",
+        "size": "320",
+        "method": "touch",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "pin",
+        "size": "320",
+        "method": "two",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "pin",
+        "size": "320",
+        "method": "arrows",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "pin",
+        "size": "320",
+        "method": "encoder",
+        "bad": [],
+        "h": 239,
+        "w": 319
+      },
+      {
+        "kind": "pin",
+        "size": "480",
+        "method": "touch",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "pin",
+        "size": "480",
+        "method": "two",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "pin",
+        "size": "480",
+        "method": "arrows",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "pin",
+        "size": "480",
+        "method": "encoder",
+        "bad": [],
+        "h": 319,
+        "w": 479
+      },
+      {
+        "kind": "pin",
+        "size": "800",
+        "method": "touch",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "pin",
+        "size": "800",
+        "method": "two",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "pin",
+        "size": "800",
+        "method": "arrows",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      },
+      {
+        "kind": "pin",
+        "size": "800",
+        "method": "encoder",
+        "bad": [],
+        "h": 479,
+        "w": 799
+      }
+    ]
+  },
+  "preservation": {
+    "historical_chapters": 10,
+    "changed_chapters": [],
+    "historical_assets": 41,
+    "changed_assets": [],
+    "missing_script_styles": [],
+    "new_demos": 6,
+    "new_fitter_outside_historical_scope": true
+  },
+  "french_dictionary": {
+    "entries": 45587,
+    "reproducible": true,
+    "exact_isp_pool_verified": false
+  },
+  "advisor": {
+    "surface": "Browser GPT-6 High 3 of 5, visibly verified; Pro unavailable",
+    "turns": 1,
+    "coverage": "D1 diagnosis, D2 conditional candidate and D3 acceptance recovered completely; adapted guards and preserved semantic/focus ownership, retained scoped implementation",
+    "acceptance": "Advisor did not execute browser checks; parent checked rendered behavior"
+  },
+  "handoff": {
+    "xdg_open_exit": 0,
+    "opened_file_url_seen_in_browser_inventory": true,
+    "file_content_ui_readback": "Unverified: browser URL policy permits HTTP/HTTPS only; same file was qualified through owned local HTTP preview before cleanup.",
+    "owned_preview_stopped": true,
+    "viewport_reset": true,
+    "owned_monitor_cleared": true,
+    "cleanup_denial": "Safety hook rejected recursive deletion outside cwd; cleanup retried from scratch parent with explicit relative task folder."
+  }
+}

@@ -1,0 +1,106 @@
+/* Chapter11: content boxes fit; lists change pages rather than expose half rows. */
+#scrolling .av-device{gap:4px;padding:6px;overflow:hidden}
+#scrolling .av-device button,#scrolling .av-device button[data-fit-overflow=true]{overflow:hidden!important;align-items:center;box-sizing:border-box;min-width:0;min-height:0;flex-shrink:0}
+#scrolling .av-title{flex:0 0 20px;min-height:20px;overflow:hidden}
+#scrolling .av-output{flex:0 0 38px!important;min-height:38px;overflow:hidden;padding:3px 5px;line-height:1.15;box-sizing:border-box}
+#scrolling .av-nav{flex:0 0 36px;min-height:36px;overflow:hidden!important;gap:3px}
+#scrolling .av-actions{flex:0 0 32px;min-height:32px;overflow:hidden!important;gap:3px}
+#scrolling .av-nav>button,#scrolling .av-actions>button{min-width:0!important;min-height:0!important;flex:1 1 0;padding:3px!important}
+#scrolling .av-nav>select{min-width:0;max-width:70px}
+#scrolling .av-keyboard-toggle{width:28px!important;min-width:28px!important;flex:0 0 28px!important;aspect-ratio:auto}
+#scrolling .av-icon,#scrolling .av-keyboard-toggle svg{width:20px;height:20px;flex:0 0 20px;max-width:100%;max-height:100%;display:block}
+#scrolling .av-icon-action>.av-label,#scrolling .av-keyboard-toggle>.av-label{position:absolute!important;inset:0 auto auto 0;width:1px!important;height:1px!important;padding:0;clip-path:inset(50%);overflow:hidden!important}
+#scrolling .av-label{width:auto!important;min-width:0;max-width:100%;flex:1 1 auto;max-height:none!important;white-space:normal;line-height:1.15}
+#scrolling .av-has-icon:not(.av-icon-action){gap:4px}
+#scrolling .av-body{overflow:hidden!important;min-height:0;min-width:0;flex:1 1 0;position:relative}
+#scrolling .av-help{flex:0 0 25px;font-size:11px;overflow:hidden;line-height:1.15}
+#scrolling .av-device.av-compact .av-help{display:none}
+#scrolling .av-device.av-compact .av-output{flex-basis:38px}
+#scrolling .av-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);height:auto;gap:3px}
+#scrolling .rf-presets{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+#scrolling .av-list.rf-paged{display:flex;flex-direction:column;height:auto;gap:0}
+#scrolling .rf-list-content{display:flex;flex-direction:column;gap:4px;min-height:0;flex:1;overflow:hidden}
+#scrolling .rf-list-content>button,#scrolling .rf-list-content>.av-setting-row{flex:none;min-height:0;box-sizing:border-box}
+#scrolling .rf-pages{display:flex;gap:4px;align-items:center;flex:0 0 28px;min-height:28px;margin-top:4px}
+#scrolling .rf-pages>button{height:28px;min-width:36px;flex:1;font-size:12px;padding:2px}
+#scrolling .rf-pages>span{font:11px system-ui;color:#c0d3df;white-space:nowrap}
+#scrolling .av-rich>.av-label{display:flex;font-size:inherit!important;gap:2px}
+#scrolling .av-rich small{display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible;font-size:10px}
+#scrolling .av-rich strong{font-size:inherit;line-height:1.15}
+#scrolling .av-predictive-body{overflow:hidden!important;gap:3px}
+#scrolling .av-text-keys{min-height:0!important;grid-auto-rows:minmax(0,1fr);gap:3px}
+#scrolling .av-prediction-large{grid-template-rows:repeat(2,minmax(0,1fr));gap:3px}
+#scrolling .av-prediction-small{grid-template-rows:repeat(4,minmax(0,1fr));gap:2px}
+#scrolling .av-prediction-grid{grid-auto-rows:minmax(0,1fr)}
+#scrolling .av-orthogonal{min-height:0!important}
+#scrolling .av-orthogonal-row{grid-template-columns:repeat(10,minmax(0,1fr));min-height:0!important;flex:1;gap:2px}
+#scrolling .av-orthogonal .av-key{min-width:0!important;min-height:0!important}
+#scrolling .av-completions{min-height:24px;flex:0 0 24px;gap:3px}
+#scrolling .av-completions .av-key{min-height:0!important;padding:2px}
+#scrolling .rf-setting-presets{grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+#scrolling .av-machine-grid{grid-template-rows:repeat(2,minmax(0,1fr));overflow:hidden}
+#scrolling .rf-nav-page{flex:0 0 25px!important;width:25px!important;min-width:25px!important}
+#scrolling .rf-detail{font:13px/1.4 system-ui;max-width:min(80vw,640px);max-height:80vh;overflow:auto;background:#142b36;color:#edf6fa;border:1px solid #7395a4}
+#scrolling .rf-detail p{white-space:pre-wrap;overflow-wrap:anywhere}
+#scrolling .rf-health{font:13px/1.5 system-ui;color:#bcd2df}
+#scrolling .rf-rich-row{display:flex;gap:3px;min-width:0;min-height:0;flex:none}
+#scrolling .rf-rich-row>.av-rich{flex:1;min-width:0;min-height:0}
+#scrolling .rf-info-button{flex:0 0 28px;width:28px;padding:2px;font:16px ui-serif,serif}
+#scrolling .rf-detail-entry{margin:0;padding:3px 5px;overflow-wrap:anywhere;white-space:normal;font:12px/1.2 system-ui;box-sizing:border-box}
+#scrolling .rf-setting-button{height:100%;grid-template-rows:minmax(0,1fr)}
+#scrolling .rf-setting-name,#scrolling .rf-setting-value{display:block;min-height:0;align-content:center;line-height:1.15}
+#scrolling .rf-setting-button:has(.rf-setting-readonly){grid-template-rows:minmax(0,1fr) 14px}
+
+#scrolling .rf-fulltext{width:100%;height:100%;padding:1px 4px;font-size:12px;line-height:1.1;background:#173a48;color:#e9f5fa;border:1px solid #587d8c;border-radius:3px}
+
+/* Borderless configuration-file skin, scoped to the new refinement chapter. */
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .av-setting-list { gap: 0; align-content: start; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-row { display: flex; min-width: 0; gap: 2px; border: 0; border-bottom: 1px solid #ffffff12; align-items: stretch; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-button { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,.65fr); gap: 5px; flex: 1; min-width: 0; min-height: 36px; padding: 7px 5px; border: 0; border-radius: 0; box-shadow: none; background: transparent; text-align: left; align-items: center; overflow: visible; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-button:hover { background: #66d9ef12; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-name { color: #bcd8e8; text-align: left; overflow-wrap: anywhere; min-width: 0; white-space: normal; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-value { color: #a9e8bc; text-align: right; justify-self: stretch; overflow-wrap: anywhere; min-width: 0; white-space: normal; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-equals { color: #849eaf; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-reset { flex: 0 0 32px; width: 32px; min-width: 28px; border: 0; background: transparent; border-radius: 0; padding: 4px; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-reset .av-label { font-size: 0; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-reset .av-icon { flex: 0 0 16px; width: 16px; height: 16px; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .av-dirty .rf-setting-name::before { content: '• '; color: #ffd479; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-readonly { grid-column: 1 / -1; color: #9eb0c0; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .rf-setting-button.av-focused { outline: 2px solid #79d8ff; outline-offset: -2px; background: #66d9ef18; }
+#scrolling .advanced-demo[data-refinement="true"][data-kind="config"] .av-device[data-size="240"] .rf-setting-button { grid-template-columns: minmax(0,1fr) auto minmax(0,.8fr); font-size: 11px; min-height: 36px; }
+
+/* Latest chapter only. Map and rows consume available height; action rows are whole. */
+#scrolling .rp-device .av-body {min-height:0;min-width:0;overflow:hidden;gap:4px}
+#scrolling .rp-board {display:block;width:100%;height:100%;min-height:0;min-width:0;overflow:visible;touch-action:manipulation}
+#scrolling .rp-board [role=button]{cursor:pointer;outline:none}
+#scrolling .rp-board [role=button]:hover>rect,#scrolling .rp-board [role=button]:focus>rect{stroke:#fff5c6;stroke-width:1.2;fill:#5ca992}
+#scrolling .rp-board-screen {display:grid;grid-template-rows:minmax(0,1fr) 44px}
+#scrolling .rp-region-screen {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#scrolling .rp-zones {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;min-height:0}
+#scrolling :is(.rp-connectors,.rp-signal-list,.rp-option-list) {display:grid;grid-template-rows:repeat(var(--rp-rows,2),minmax(0,1fr));gap:4px;min-height:0;min-width:0;overflow:hidden}
+#scrolling :is(.rp-connector-screen,.rp-search-screen) {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#scrolling .rp-option-list {grid-template-columns:minmax(0,1fr)}
+#scrolling .rp-info-screen {display:grid;grid-template-rows:repeat(3,minmax(0,1fr));align-items:stretch}
+#scrolling .rp-info-line {margin:0;padding:3px 5px;min-width:0;min-height:0;display:flex;align-items:center;font:clamp(10px,2.4cqi,14px)/1.15 ui-monospace,monospace;overflow-wrap:anywhere;background:#152b2c;border-left:2px solid #8eb9a4}
+#scrolling .rp-empty {min-width:0;min-height:0;margin:0;align-self:center;font-size:clamp(11px,2.7cqi,16px);line-height:1.15;overflow-wrap:anywhere}
+#scrolling .rp-device .av-key {min-width:0;min-height:0;overflow:hidden}
+#scrolling .rp-device .av-label {min-width:0;min-height:0;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#scrolling .rp-use {background:#28523f;border-color:#a5d5b2}
+#scrolling .rp-option-list [aria-pressed=true] {background:#315c48;box-shadow:inset 0 0 0 2px #a5d5b2}
+#scrolling .av-compact .rp-region-screen {grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+#scrolling .av-compact .rp-zones .av-key {font-size:10px;padding:2px}
+#scrolling .av-compact .rp-info-line {padding:2px 3px;font-size:10px}
+
+/* Continuous viewports: scroll the list, never the inside of an action button. */
+#scrolling .av-body.av-list {display:flex;flex-direction:column;gap:4px;height:auto;overflow-y:auto!important;overflow-x:hidden!important}
+#scrolling .rf-list-content,#scrolling .sc-list {display:flex!important;flex-direction:column;gap:4px;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#7295a4 #142b36}
+#scrolling .rf-list-content {flex:1 1 0}
+#scrolling .rf-list-content>*,#scrolling .sc-list>* {flex:0 0 auto!important;min-height:44px!important;height:auto!important;box-sizing:border-box}
+#scrolling .rf-list-content>:is(.av-rich,.av-setting-row,.rf-rich-row) {min-height:64px!important}
+#scrolling .rf-rich-row>.av-rich {min-height:64px!important}
+#scrolling .rf-setting-button {min-height:64px!important}
+#scrolling .rf-detail-entry,#scrolling .rp-info-line {display:block!important;min-height:44px;padding:8px!important;font:12px/1.3 system-ui!important;overflow:visible!important}
+#scrolling .av-nav {overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-x}
+#scrolling .av-nav>button {flex:1 0 70px!important}
+#scrolling .av-nav>.av-icon-action,#scrolling .av-nav>.av-keyboard-toggle {flex:0 0 28px!important}
+#scrolling .sc-reading-row.av-focused {outline:2px solid #f7ce75;outline-offset:-2px;background:#244651}
