@@ -3,7 +3,7 @@
 set(sc_requires sc_contracts sc_core heap pthread spi_flash esp_partition esp_timer esp_lcd esp_driver_gpio esp_driver_i2c
     esp_driver_usb_serial_jtag esp_driver_spi esp_driver_ledc esp_driver_sdspi esp_driver_uart esp_driver_i2s esp_adc fatfs sdmmc
     nvs_flash wear_levelling esp_wifi esp_netif esp_event esp_http_client esp_websocket_client
-    app_update esp_app_format mbedtls http_parser lwip lvgl)
+    app_update esp_app_format esp_rom mbedtls http_parser lwip lvgl)
 if(IDF_TARGET STREQUAL "esp32s3")
     list(APPEND sc_requires esp_psram usb espressif__tinyusb esp_lcd_st77916)
 endif()
@@ -12,15 +12,30 @@ idf_component_register(
     INCLUDE_DIRS include
     REQUIRES ${sc_requires})
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
+    target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../../recovery/include")
     target_compile_features(${COMPONENT_LIB} PUBLIC cxx_std_17)
     target_compile_options(${COMPONENT_LIB} PRIVATE -fstack-usage)
-    if(IDF_TARGET STREQUAL "esp32c6")
-        # No SD card on the C6 (it shares GPIO 0/1/2 with the LCD), so the authored demo is linked into the image and
-        # served as the immutable built-in revision. It sits in flash; only the RAM budget of the C6 is tight.
+    if(SC_EMULATED_NO_SD)
+        if(NOT CONFIG_SC_BOARD_EMULATED)
+            message(FATAL_ERROR "SC_EMULATED_NO_SD requires the virtual board")
+        endif()
+        target_compile_definitions(${COMPONENT_LIB} PRIVATE SC_EMULATED_NO_SD=1)
+    endif()
+    if(IDF_TARGET STREQUAL "esp32c6" OR IDF_TARGET STREQUAL "esp32s3")
+        # The authored demo remains available without an SD card. Compress S3
+        # members independently so ordinary bounded file reads need no archive
+        # extraction, writable filesystem, or full-package RAM allocation.
         get_filename_component(sc_repo_root "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+        if(IDF_TARGET STREQUAL "esp32c6")
+            set(sc_demo_source "${sc_repo_root}/demos/c6-compact")
+            set(sc_demo_options --compact-theme)
+        else()
+            set(sc_demo_source "${sc_repo_root}/demos/3d-printer")
+            set(sc_demo_options --compress)
+        endif()
         execute_process(
-            COMMAND python3 "${sc_repo_root}/firmware/tools/embed_demo.py" "${sc_repo_root}/demos/c6-compact"
-                    "${CMAKE_BINARY_DIR}/builtin_demo.generated.hpp" --compact-theme
+            COMMAND python3 "${sc_repo_root}/firmware/tools/embed_demo.py" "${sc_demo_source}"
+                    "${CMAKE_BINARY_DIR}/builtin_demo.generated.hpp" ${sc_demo_options}
             RESULT_VARIABLE sc_embed_result OUTPUT_VARIABLE sc_embed_output ERROR_VARIABLE sc_embed_error)
         if(NOT sc_embed_result EQUAL 0)
             message(FATAL_ERROR "embed_demo.py failed: ${sc_embed_error}")

@@ -3,11 +3,14 @@
 #include "button_edges.hpp"
 #include "button_gesture.hpp"
 #include "wake_schedule.hpp"
+#include <smoothie_control/press_recognizer.hpp>
+#include <set>
 #include <esp_adc/adc_oneshot.h>
 #include <freertos/queue.h>
 namespace smoothie_control::platform {
 struct TouchCalibration {double xx=1,xy=0,x0=0,yx=0,yy=1,y0=0;};
 using InputSink=std::function<bool(InputEvent)>;
+using GestureSink=std::function<bool(GestureAction)>;
 struct ButtonConfig {int gpio=-1;bool active_low=true;InputEvent::Kind action=InputEvent::Kind::activate;uint32_t debounce_ms=25,repeat_ms=0;bool navigation_gestures=false;bool select_gestures=false;/** Used only by action focus_move (cross control scheme). */InputEvent::Direction direction=InputEvent::Direction::up;/** Settle a release at its edge instead of after debounce_ms; only presses are debounced (see ButtonDebouncer). */bool immediate_release=true;};
 struct EncoderConfig {int a=-1,b=-1;unsigned transitions_per_detent=4;bool adjust_mode=false;};
 struct JoystickConfig {int x_gpio=-1,y_gpio=-1;int x_min=0,x_center=2048,x_max=4095,y_min=0,y_center=2048,y_max=4095;double deadzone=0.15;};
@@ -23,6 +26,12 @@ class Inputs {
         ButtonConfig config;ButtonDebouncer line;bool armed=false;uint64_t next_repeat=0,pressed_at=0;
     };
     std::vector<ButtonState> buttons_;
+    std::optional<GestureConfiguration> gesture_configuration_;
+    PressRecognizer press_recognizer_;GestureSink gesture_sink_;
+    std::map<PressButton,std::set<int>> gesture_holders_;
+    std::optional<PressButton> gesture_role(const ButtonState&) const;
+    void gesture_edge(ButtonState&,PressButton);
+    void deliver_gestures(const std::vector<RecognizedPress>&);
     // Console buttons have independent levels; never drive or override physical GPIO.
     std::vector<ButtonState> injected_buttons_;
     bool injected_chord_active_=false;
@@ -59,6 +68,10 @@ class Inputs {
     unsigned admitted_=0;
 public:
     Inputs(Board& board,InputSink sink):board_(board),sink_(std::move(sink)){}
+    /** Opt-in until the host has loaded validated per-scheme preferences and supplied an action sink. */
+    Status configure_gestures(const GestureConfiguration&,GestureSink);
+    /** Abandon pending presses when the host consumes an input for wake or changes ownership. */
+    void cancel_gestures(){press_recognizer_.cancel();gesture_holders_.clear();}
     ~Inputs(){retain_until_detached([this]{return shutdown();});}
     /** Scheduler-only virtual BOOT/PWR edges, using the production gesture path. */
     bool inject_button(const std::string& name,bool pressed,uint64_t at);
@@ -73,7 +86,7 @@ public:
     /** Scheme implied by what is actually attached: encoder, else directional buttons/joystick (cross), else the board's own scheme. */
     ControlScheme derive_controls() const;
     /** Selects the event mapping; two_button enables the Next+Click chord (back), cross maps the joystick to focus_move. */
-    void controls(ControlScheme scheme){controls_=scheme;chord_active_=false;joystick_move_=-1;}
+    void controls(ControlScheme scheme){cancel_gestures();controls_=scheme;chord_active_=false;joystick_move_=-1;}
     ControlScheme controls() const {return controls_;}
     /** Samples every attached control once; returns how many events the sink accepted during this call. */
     unsigned poll(uint64_t at);

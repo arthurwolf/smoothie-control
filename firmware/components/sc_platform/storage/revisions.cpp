@@ -375,9 +375,12 @@ Status RevisionStore::inspect(const std::string &revision, const std::string &pa
         if(member->bytes>limit)return {"resource_limit","Internal package member bound"};
         if(operation&&(operation->cancelled()||operation->expired()))return {"cancelled","Internal package read retired"};
 
-        out={};out.path=path;out.bytes=member->bytes;out.sha256=sha256_hex(member->data,member->bytes);
+        Bytes decoded(member->bytes);
+        if(!builtin_unpack(*member,decoded.data(),decoded.size()))
+            return {"content_decode_failed","Internal package decompression"};
+        out={};out.path=path;out.bytes=member->bytes;out.sha256=sha256_hex(decoded.data(),decoded.size());
         if(out.sha256!=member->sha256)return {"content_digest_mismatch","Internal flash member integrity"};
-        if(document)out.document.assign(member->data,member->data+member->bytes);
+        if(document)out.document=std::move(decoded);
         return {};
     }
     std::string physical;

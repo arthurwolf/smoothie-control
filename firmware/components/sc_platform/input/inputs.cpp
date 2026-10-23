@@ -6,6 +6,48 @@
 #include <esp_rom_sys.h>
 #include "sdkconfig.h"
 namespace smoothie_control::platform {
+Status Inputs::configure_gestures(const GestureConfiguration& configuration,GestureSink sink){
+    for(const auto& button:configuration.bindings){
+        if(std::size_t(button.first)>=std::size_t(PressButton::count))return Status::failure("gesture_settings_invalid","Unknown button role");
+        for(const auto& binding:button.second)if(binding.first==PressGesture::single||std::size_t(binding.first)>std::size_t(PressGesture::triple)||!validate_gesture_action(binding.second))return Status::failure("gesture_settings_invalid","Invalid special press binding");
+    }
+    if(configuration.version!=1||!sink||!press_recognizer_.configure(configuration.timing))
+        return Status::failure("gesture_settings_invalid","Invalid gesture timing, version or action sink");
+    cancel_gestures();gesture_configuration_=configuration;gesture_sink_=std::move(sink);
+    return {};
+}
+std::optional<PressButton> Inputs::gesture_role(const ButtonState& button)const{
+    if(!gesture_configuration_)return {};
+    if(button.config.navigation_gestures)return button.config.select_gestures?PressButton::enter:PressButton::next;
+    if(button.config.action==InputEvent::Kind::activate)return PressButton::enter;
+    if(button.config.action==InputEvent::Kind::back)return PressButton::back;
+    if(button.config.action==InputEvent::Kind::focus_next&&controls_==ControlScheme::two_button)return PressButton::next;
+    return {};
+}
+void Inputs::gesture_edge(ButtonState& button,PressButton role){
+    const bool injected=std::any_of(injected_buttons_.begin(),injected_buttons_.end(),[&](const ButtonState& item){return &item==&button;});
+    auto& holders=gesture_holders_[role];const int source=button.config.gpio+(injected?128:0);
+    const bool was_pressed=!holders.empty();
+    if(button.line.stable())holders.insert(source);else holders.erase(source);
+    const bool pressed=!holders.empty();
+    if(was_pressed!=pressed)deliver_gestures(press_recognizer_.feed({role,pressed,double(button.line.changed_at()),false}));
+}
+void Inputs::deliver_gestures(const std::vector<RecognizedPress>& presses){
+    for(const auto& press:presses){
+        if(press.gesture==PressGesture::single){
+            InputEvent event;event.source=InputEvent::Source::button;
+            event.kind=press.button==PressButton::enter?InputEvent::Kind::activate:press.button==PressButton::back?InputEvent::Kind::back:InputEvent::Kind::focus_next;
+            emit(event,uint64_t(press.timestamp));continue;
+        }
+        const auto defaults=default_gesture_bindings(controls_!=ControlScheme::two_button);
+        GestureAction action;
+        const auto fallback=defaults.find(press.button);
+        if(fallback!=defaults.end()){const auto found=fallback->second.find(press.gesture);if(found!=fallback->second.end())action=found->second;}
+        const auto button=gesture_configuration_->bindings.find(press.button);
+        if(button!=gesture_configuration_->bindings.end()){const auto found=button->second.find(press.gesture);if(found!=button->second.end())action=found->second;}
+        if(action.kind!=GestureAction::Kind::none&&gesture_sink_(std::move(action)))++admitted_;
+    }
+}
 // The CST9217 needs the register address written with a STOP, a short pause, and a separate read; a combined
 // repeated-start read returns an invalid report (the manufacturer driver esp_lcd_touch_cst9217 does the same).
 static esp_err_t cst9217_read_report(i2c_master_dev_handle_t device, uint8_t *bytes, size_t length, int timeout_ms) {
@@ -87,12 +129,13 @@ Status Inputs::initialize_touch() {
     // The manufacturer resets touch after LCD initialization, immediately
     // before reading identity; the board's earlier shared reset is insufficient
     // if the controller has entered its default automatic sleep meanwhile.
-    auto reset=board_.set_pin(p.touch_reset,true);
-    if(!reset.ok())return reset;
-    vTaskDelay(pdMS_TO_TICKS(10));
-    reset=board_.set_pin(p.touch_reset,false);
-    if(!reset.ok())return reset;
-    vTaskDelay(pdMS_TO_TICKS(50));
+    { // The CST9217 drives INT low for ~24 ms after reset release and is ready ~65 ms later (measured), so the
+      // manufacturer's 50 ms is too short for a warm reset; wait 150 ms before the first read.
+        auto r=board_.set_pin(p.touch_reset,true);if(!r.ok())return r;
+        vTaskDelay(pdMS_TO_TICKS(15));
+        r=board_.set_pin(p.touch_reset,false);if(!r.ok())return r;
+        vTaskDelay(pdMS_TO_TICKS(150));
+    }
     i2c_device_config_t c{};
     c.dev_addr_length = I2C_ADDR_BIT_LEN_7;
     c.device_address = p.touch_address;
@@ -103,7 +146,7 @@ Status Inputs::initialize_touch() {
     if (p.touch_kind == TouchKind::cst9217) {
         // CST9217: 16-bit big-endian register 0xD000 holds the report (protocol per waveshare esp_lcd_touch_cst9217,
         // Apache-2.0); a successful read proves the controller answers. Coordinates are mapped in poll().
-        const uint8_t report_register[2]={0xd0,0x00};uint8_t report[7]{};
+        uint8_t report[7]{};
         s=idf_status(cst9217_read_report(touch_,report,sizeof(report),20),"CST9217 report read");
         if(!s.ok()){
             ESP_LOGE("sc_input","%s (address 0x%02x acknowledgement: %s)",s.message.c_str(),p.touch_address,
@@ -111,15 +154,6 @@ Status Inputs::initialize_touch() {
             return s;
         }
         ESP_LOGI("sc_input","CST9217 answers at 0x%02x; report ack byte 0x%02x",p.touch_address,unsigned(report[6]));
-        { // Vendor read_config: enter command mode (written twice, as the vendor address+data pair) and stay in it.
-            const uint8_t command_mode[2]={0xd1,0x01};
-            i2c_master_transmit(touch_,command_mode,sizeof(command_mode),20);
-            i2c_master_transmit(touch_,command_mode,sizeof(command_mode),20);
-            vTaskDelay(pdMS_TO_TICKS(10));
-            const uint8_t regs[3][2]={{0xd1,0xfc},{0xd1,0xf8},{0xd2,0x04}};
-            for(const auto &reg:regs){uint8_t v[4]{};i2c_master_transmit(touch_,reg,2,20);vTaskDelay(pdMS_TO_TICKS(2));
-                i2c_master_receive(touch_,v,4,20);ESP_LOGI("sc_input","CST9217 cfg %02x%02x: %02x %02x %02x %02x",reg[0],reg[1],v[0],v[1],v[2],v[3]);}
-        }
     } else {
     // Original manufacturer CST816.c reads identity at 0xA7 and writes
     // AutoSleep_REG (0xFE) = 1 for continuous polling. Without this the
@@ -298,6 +332,7 @@ void Inputs::set_session(uint32_t session) {
     }
 }
 void Inputs::focus_changed() {
+    cancel_gestures();
     encoder_accumulator_ = 0;
     // A held cross direction repeats through the engine gate; only the legacy joystick path is fenced per focus move.
     if (controls_ != ControlScheme::cross)
@@ -339,13 +374,6 @@ unsigned Inputs::poll(uint64_t at) {
         const bool cst9217 = board_.profile().touch_kind == TouchKind::cst9217;
         auto error = cst9217 ? cst9217_read_report(touch_, bytes, 10, 10)
                              : i2c_master_transmit_receive(touch_, &reg, 1, bytes, 5, 10);
-        if (cst9217) { // Bring-up trace: raw report whenever it changes (remove once touch is verified).
-            static uint8_t traced[10]{}; static int traced_int = -1; static unsigned traced_lines = 0; static uint64_t traced_at = 0;
-            if (traced_lines < 400 && (std::memcmp(traced, bytes, 10) != 0 || traced_int != gpio_get_level(gpio_num_t(board_.profile().touch_irq)) || at - traced_at > 20000)) {
-                std::memcpy(traced, bytes, 10); traced_int = gpio_get_level(gpio_num_t(board_.profile().touch_irq)); ++traced_lines; traced_at = at;
-                ESP_LOGI("sc_input","CST9217 raw %02x %02x %02x %02x %02x %02x %02x %02x %02x %02x err=%s int=%d",bytes[0],bytes[1],bytes[2],bytes[3],bytes[4],bytes[5],bytes[6],bytes[7],bytes[8],bytes[9],esp_err_to_name(error),gpio_get_level(gpio_num_t(board_.profile().touch_irq)));
-            }
-        }
         if (cst9217 && error == ESP_OK && bytes[6] != 0xab)
             error = ESP_ERR_INVALID_RESPONSE; // Report not valid (controller busy); treat like a failed read.
         if (error != ESP_OK) {
@@ -408,6 +436,7 @@ unsigned Inputs::poll(uint64_t at) {
     }
     poll_buttons(at);
     for(auto& button:injected_buttons_)sample_button(button,button.line.raw(),std::max(at,button.line.changed_at()),false);
+    if(gesture_configuration_)deliver_gestures(press_recognizer_.tick(double(at)));
     if (encoder_) {
         unsigned next = (gpio_get_level(gpio_num_t(encoder_->a)) << 1) | gpio_get_level(gpio_num_t(encoder_->b));
         static constexpr int8_t transitions[16] = {0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
@@ -472,6 +501,7 @@ unsigned Inputs::poll(uint64_t at) {
 }
 
 void Inputs::register_deadlines(uint64_t at,WakeDeadlines& deadlines) const {
+    if(gesture_configuration_){const auto deadline=press_recognizer_.deadline();if(deadline)deadlines.add(uint64_t(*deadline));}
     if(edges_.pending()) {deadlines.add(at);return;}
     // Encoders are sampled by level and have no interrupt, so they keep the scheduler turning at the old 2 ms rate.
     constexpr uint64_t encoder_sample_ms = 2;
@@ -504,11 +534,13 @@ bool Inputs::inject_button(const std::string& name,bool pressed,uint64_t at) {
     return true;
 }
 void Inputs::cancel_injected_buttons() {
+    cancel_gestures();
     injected_buttons_.clear();
     injected_chord_active_=false;
 }
 void Inputs::poll_buttons(uint64_t at) {
     if(edges_.take_overflow()) {
+        cancel_gestures();
         for(auto& button:buttons_){button.line.rebaseline();button.armed=false;}
         chord_active_=false;
         ESP_LOGE("sc_input","Button edge queue overflow; release controls to rearm");
@@ -549,7 +581,7 @@ void Inputs::sample_button(ButtonState& b,bool raw,uint64_t at,bool allow_repeat
         ESP_LOGI("sc_input","Navigation GPIO%d signal: %s",b.config.gpio,raw?"pressed":"released");
     if(observation.settled && settle_button(b,at))
         return;
-    if (allow_repeat && b.line.stable() && b.armed && b.config.repeat_ms && at >= b.next_repeat) {
+    if (allow_repeat && !gesture_role(b) && b.line.stable() && b.armed && b.config.repeat_ms && at >= b.next_repeat) {
         // The first repeat respects the frozen 350 ms delay. Delayed polls
         // emit one repeat, never a burst replay of missed operator inputs.
         b.next_repeat = at + b.config.repeat_ms;
@@ -571,6 +603,18 @@ bool Inputs::settle_button(ButtonState& b,uint64_t at) {
     key.key = std::to_string(b.config.gpio);
     key.pressed = b.line.stable();
     emit(key,edge_at);
+    if(const auto role=gesture_role(b)){
+        if(b.line.stable()&&b.armed&&b.config.navigation_gestures&&controls_==ControlScheme::two_button)detect_chord(b);
+        const bool injected=std::any_of(injected_buttons_.begin(),injected_buttons_.end(),[&](const ButtonState& item){return &item==&b;});
+        bool& chord=injected?injected_chord_active_:chord_active_;
+        if(b.armed&&!chord)gesture_edge(b,*role);
+        if(!b.line.stable()){
+            b.armed=true;
+            const auto& group=injected?injected_buttons_:buttons_;
+            if(chord&&std::none_of(group.begin(),group.end(),[](const ButtonState& item){return item.config.navigation_gestures&&item.line.stable();}))chord=false;
+        }
+        return true;
+    }
     if(b.config.navigation_gestures) {
         if(b.line.stable() && b.armed)b.pressed_at=edge_at;
         if(b.line.stable() && b.armed && controls_==ControlScheme::two_button)
@@ -600,6 +644,7 @@ void Inputs::detect_chord(ButtonState& pressed) {
     bool& chord_latched=(&group==&injected_buttons_)?injected_chord_active_:chord_active_;
     if(!other_held||chord_latched)return;
     chord_latched=true;
+    cancel_gestures();
     InputEvent chord;chord.kind=InputEvent::Kind::back;chord.source=InputEvent::Source::button;
     ESP_LOGI("sc_input","Two-button chord: back");
     emit(chord,pressed.line.changed_at());

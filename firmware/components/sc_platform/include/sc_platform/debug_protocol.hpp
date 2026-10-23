@@ -88,6 +88,7 @@ public:
            std::strncmp(kind,"scene_",6)!=0 && std::strncmp(kind,"core_",5)!=0 &&
            std::strncmp(kind,"navigate",8)!=0 && std::strncmp(kind,"nav_",4)!=0 &&
            std::strncmp(kind,"asset_",6)!=0 &&
+           std::strncmp(kind,"title_",6)!=0 &&
            std::strcmp(kind,"flush_failed")!=0 && std::strcmp(kind,"storage_read")!=0 &&
            std::strcmp(kind,"content_decode")!=0 && std::strcmp(kind,"activate")!=0 &&
            std::strcmp(kind,"input_admitted")!=0 && std::strcmp(kind,"input_dispatch")!=0)return;

@@ -513,6 +513,11 @@ int vfs_closedir(void *, DIR *dir) { delete reinterpret_cast<Listing *>(dir); re
 Status emulated_sd_mount(const char *mount_path) {
     if (!open_link())
         return Status::failure("storage_unavailable", "Emulated SD link (UART1) unavailable");
+#if defined(SC_EMULATED_NO_SD)
+    // Qualification mode: retain the debug UART but expose no SD filesystem,
+    // so the real startup/recovery path must load the linked package.
+    return Status::failure("storage_unavailable", "SD deliberately absent in internal-demo qualification");
+#endif
     std::vector<uint8_t> reply;
     if (rpc(op_space, "", 0, 0, nullptr, 0, &reply) < 0)
         return Status::failure("storage_unavailable", "Emulated SD host did not answer on UART1");

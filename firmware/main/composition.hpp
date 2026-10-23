@@ -105,9 +105,13 @@ class Application {
     uint64_t last_input_poll_=0,last_input_health_=0,max_input_poll_gap_=0;
     uint64_t max_event_us_=0,max_effect_us_=0,max_lifetime_us_=0,max_input_us_=0,max_render_us_=0;
     ControlScheme control_scheme_=ControlScheme::none;
+    std::optional<GestureConfiguration> gesture_configuration_;
+    FavoriteConfiguration favorite_configuration_;
     RuntimeSnapshot last_snapshot_;ThemeTokens base_theme_;std::string active_theme_id_;Viewport active_viewport_;
     std::optional<RenderFrame> pending_frame_;
     size_t pending_asset_count_=0;
+    // One storage operation per pinned asset; repeated frames share its read.
+    std::map<std::string,uint64_t> asset_read_frames_;
     TaskHandle_t scheduler_task_=nullptr;
     static size_t event_bytes(const Event&);
     static size_t effect_bytes(const Effect&);

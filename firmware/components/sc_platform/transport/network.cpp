@@ -1,4 +1,5 @@
 #include <sdkconfig.h>
+#include <esp_log.h>
 #include "sc_platform/network.hpp"
 #include <cstdlib>
 #include <cstring>
@@ -151,8 +152,9 @@ Status Network::start(const std::string &ssid, const std::string &password) {
     // Virtual station (emulation only): QEMU has no radio, so any non-empty SSID "connects" at once to QEMU's user-mode
     // network address 10.0.2.15.
     started_.store(true);
+    ESP_LOGW("sc_network", "virtual station started, ssid %s", ssid.empty() ? "(none)" : ssid.c_str());
     if (!ssid.empty()) {
-        got_ip(0x0F02000Au);
+        // No IP is reported: lwIP is not initialised in QEMU, and a "connected" state makes the HTTP transport call getaddrinfo, which aborts.
         mark([](NetworkStatus &status) { status.rssi = -50; status.has_rssi = true; });
     }
     return {};
@@ -232,7 +234,7 @@ Status Network::reconfigure(const std::string &ssid, const std::string &password
         wanted_ = !ssid.empty();
     }
     if (!ssid.empty()) {
-        got_ip(0x0F02000Au);
+        // No IP is reported: lwIP is not initialised in QEMU, and a "connected" state makes the HTTP transport call getaddrinfo, which aborts.
         mark([](NetworkStatus &status) { status.rssi = -50; status.has_rssi = true; });
     }
     return {};

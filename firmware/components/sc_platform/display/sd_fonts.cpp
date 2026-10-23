@@ -61,7 +61,42 @@ Status load(const char *root) {
 }
 
 const lv_font_t *face(double size) {
-    if (!loaded()) return fallback();
+    if (!loaded()) {
+        // Compiled faces need no filesystem or mutable decoder state. Targets
+        // with only the recovery face enabled retain their small flash budget.
+        struct Face { int size; const lv_font_t* font; };
+        static const Face builtin[] = {
+            {14, &lv_font_montserrat_14},
+#if LV_FONT_MONTSERRAT_12
+            {12, &lv_font_montserrat_12},
+#endif
+#if LV_FONT_MONTSERRAT_16
+            {16, &lv_font_montserrat_16},
+#endif
+#if LV_FONT_MONTSERRAT_18
+            {18, &lv_font_montserrat_18},
+#endif
+#if LV_FONT_MONTSERRAT_20
+            {20, &lv_font_montserrat_20},
+#endif
+#if LV_FONT_MONTSERRAT_22
+            {22, &lv_font_montserrat_22},
+#endif
+#if LV_FONT_MONTSERRAT_24
+            {24, &lv_font_montserrat_24},
+#endif
+#if LV_FONT_MONTSERRAT_28
+            {28, &lv_font_montserrat_28},
+#endif
+#if LV_FONT_MONTSERRAT_32
+            {32, &lv_font_montserrat_32},
+#endif
+        };
+        const Face* best = &builtin[0];
+        for (const auto& candidate : builtin)
+            if (std::abs(candidate.size-size) < std::abs(best->size-size)) best=&candidate;
+        return best->font;
+    }
     size_t best = 0;
     for (size_t index = 1; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index)
         if (std::abs(kSizes[index] - size) < std::abs(kSizes[best] - size)) best = index;

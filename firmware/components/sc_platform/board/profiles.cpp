@@ -74,7 +74,7 @@ BoardProfile selected_profile() {
     p.touch = Presence::present; p.sd = Presence::absent; p.audio = Presence::absent;
     p.controls = ControlScheme::none; // KEY button GPIO unknown; BOOT (GPIO9) is wired below.
     p.navigation_button = 9;
-    // Vendor sources disagree on LCD CS / touch INT (15/5 vs 5/15); 15/5 is used until probed on hardware.
+    // Vendor sources disagree on LCD CS / touch INT (15/5 vs 5/15); 15/5 matches the vendor DisplayPort defaults and works on hardware (touch verified).
     p.lcd_clock = 0; p.lcd_data = {{1,2,3,4}}; p.lcd_cs = 15;
     p.touch_reset = {11, PinDomain::gpio, false}; // active low
     p.system_sda = 8; p.system_scl = 7; p.pmic_address = 0x34; p.display_rail = 3;

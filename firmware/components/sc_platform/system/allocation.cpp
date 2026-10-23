@@ -16,9 +16,6 @@ void AllocationBoundary::notice(size_t bytes,uint32_t caps,const char* function)
     boot_trace_allocation_failed(bytes,caps);
 #ifdef ESP_PLATFORM
     ESP_EARLY_LOGE("sc_memory","Allocation failed: %u bytes caps 0x%lx at %s",static_cast<unsigned>(bytes),static_cast<unsigned long>(caps),function);
-#if CONFIG_IDF_TARGET_ARCH_RISCV
-    esp_backtrace_print(14); // locate the failing caller; the C6 has no PSRAM headroom to hide behind
-#endif
 #else
     (void)bytes;(void)caps;(void)function;
 #endif

@@ -1,4 +1,5 @@
 #include "sc_platform/board.hpp"
+#include <esp_log.h>
 #include <esp_flash.h>
 #include <soc/soc_caps.h>
 #if SOC_SPIRAM_SUPPORTED
@@ -200,12 +201,19 @@ Status Board::pmic_start_rails() {
         s = pmic_set_bits(0x90, uint8_t(1u << (profile_.display_rail - 1)), false);
         vTaskDelay(pdMS_TO_TICKS(100));
     }
+    auto write_if_different = [&](uint8_t reg, uint8_t wanted) {
+        uint8_t value = 0;
+        auto r = idf_status(i2c_master_transmit_receive(pmic_, &reg, 1, &value, 1, 50), "pmic read");
+        if (r.ok() && (value & 0x1f) != wanted) {
+            ESP_LOGW("sc_board", "AXP2101 reg %02x was %02x, setting %02x", reg, value, wanted);
+            return pmic_write(reg, wanted);
+        }
+        return r;
+    };
     if (s.ok())
-        s = pmic_write(0x82, (3300 - 1500) / 100);
+        s = write_if_different(0x82, (3300 - 1500) / 100);
     for (uint8_t reg = 0x92; s.ok() && reg <= 0x95; ++reg)
-        s = pmic_write(reg, (3300 - 500) / 100);
-    if (s.ok())
-        s = pmic_set_bits(0x80, 0x01); // Read-modify-write: other rails (DC2..5, BLDO) stay as the PMIC has them.
+        s = write_if_different(reg, (3300 - 500) / 100);
     if (s.ok())
         s = pmic_set_bits(0x90, 0x0f);
     vTaskDelay(pdMS_TO_TICKS(100));

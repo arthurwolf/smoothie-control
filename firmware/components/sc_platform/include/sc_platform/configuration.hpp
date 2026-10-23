@@ -1,4 +1,5 @@
 #pragma once
+#include <sdkconfig.h>
 #include "input.hpp"
 #include "storage.hpp"
 #include "power.hpp"
@@ -12,7 +13,11 @@ struct HostConfiguration {
     std::optional<EncoderConfig> encoder;
     std::optional<JoystickConfig> joystick;
     TouchCalibration touch;PowerPolicy power;
+#if CONFIG_SC_BOARD_EMULATED
+    bool sound_enabled=true;double sound_volume=0.5,density=1;  // emulation only: the virtual audio sink then logs every played sound
+#else
     bool sound_enabled=false;double sound_volume=0,density=1;
+#endif
     std::optional<JsonValue::Object> theme_override;
 };
 // Host configuration is separate from interface content and guest permissions.

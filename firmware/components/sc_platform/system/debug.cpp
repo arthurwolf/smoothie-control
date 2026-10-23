@@ -1,5 +1,6 @@
 #include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/debug.hpp"
+#include "sc_platform/recovery_boot.hpp"
 #if CONFIG_SC_DEBUG_USB || CONFIG_SC_USB_COMPOSITE
 #include "sc_platform/debug_protocol.hpp"
 #if CONFIG_SC_USB_COMPOSITE
@@ -103,6 +104,7 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     if(nvs_open("sc_debug",NVS_READONLY,&settings)==ESP_OK){uint8_t value=0;if(nvs_get_u8(settings,"maintenance",&value)==ESP_OK)candidate->maintenance=value==1;nvs_close(settings);}
     candidate->protocol.console=[owner](const std::vector<std::string>& args)->std::string{
         const auto& op=args[1];
+        if(op=="recovery-ping"&&args.size()==2){recovery_host_heartbeat();return "OK recovery_lease_renewed";}
         if(op=="help"&&args.size()==2)return "OK hello info enable input snapshot bmp pixels trace log storage network settings maintenance reboot";
         if(op=="info"&&args.size()==2)return "OK firmware="+std::string(esp_app_get_description()->version)+" uptime_us="+std::to_string(esp_timer_get_time())+" stage="+std::string(boot_stage)+" maintenance="+std::to_string(owner->maintenance)+" "+usb_storage_info();
         if(op=="storage"&&args.size()==2)return "OK "+usb_storage_info();
@@ -128,6 +130,10 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
             if(!owner->maintenance)return "ERR maintenance_required";
             if(usb_storage_ready(0)||usb_storage_ready(1))return "ERR eject_host_drives_first";
             owner->reboot=2;owner->reboot_at=esp_timer_get_time()+300000;return "OK entering_rom_download";
+        }
+        if(op=="reboot"&&args.size()==3&&args[2]=="rescue"){
+            if(usb_storage_ready(0)||usb_storage_ready(1))return "ERR eject_host_drives_first";
+            owner->reboot=1;owner->reboot_at=esp_timer_get_time()+300000;return "OK entering_rescue";
         }
         return "";
     };

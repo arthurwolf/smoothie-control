@@ -3,7 +3,9 @@
 #include "sc_platform/interface_recovery_order.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include "sc_platform/debug.hpp"
+#include "sc_platform/recovery_boot.hpp"
 #include "sc_platform/frame_admission.hpp"
+#include "sc_platform/gesture_preferences.hpp"
 #if CONFIG_SC_USB_COMPOSITE
 #include "sc_platform/usb_storage.hpp"
 #endif
@@ -178,6 +180,14 @@ size_t Application::event_bytes(const Event &value) {
                             },
                             [&](const ThemeChanged &p) { bytes = sum(bytes, theme(p.tokens)); },
                             [&](const CoreInput &p) { bytes = sum(bytes, input(p.event)); },
+                            [&](const CoreGesture &p) {
+                                bytes=sum(bytes,json(encode_gesture_action(p.action)));
+                                if(p.favorites)for(const auto& entry:p.favorites->entries)bytes=sum(bytes,entry.id.size()+entry.label.size()+128+json(encode_gesture_action(entry.action)));
+                                if(p.configuration)for(const auto& button:p.configuration->bindings){
+                                    bytes=sum(bytes,128);
+                                    for(const auto& binding:button.second)bytes=sum(bytes,128+json(encode_gesture_action(binding.second)));
+                                }
+                            },
                             [&](const CoreMachineCompleted &p) { bytes = sum(bytes, result(p.result)); },
                             [&](const PluginFinished &p) { bytes = sum(bytes, result(p.result)); },
                             [&](const SoundCompleted &p) { bytes = sum(bytes, result(p.result)); },
@@ -434,6 +444,12 @@ Status Application::initialize() try {
                 diagnostic(canonical(status), "joystick");
         }
         audio_.preferences(configuration_.sound_enabled, configuration_.sound_volume);
+#if CONFIG_SC_BOARD_EMULATED
+        // Emulation-only self-test: exercises the virtual Wi-Fi station and the virtual PCM sink once at boot so a run's
+        // log shows them working. Not part of any hardware build.
+        (void)network_.reconfigure("QEMU-Virtual-AP", "");
+        (void)audio_.play(RequestKey{0xE0, 1}, std::nullopt, Tone{440.0, 100.0}, std::nullopt, [](Result<JsonValue>) {});
+#endif
         debug_stage("sd_mount");
         auto mounted = store_.mount();
         if (!mounted.ok())
@@ -479,6 +495,23 @@ Status Application::initialize() try {
     // Without working board hardware there are no physical controls and the scheme stays none (touch only).
     control_scheme_ = hardware_ready_ ? inputs_.derive_controls() : ControlScheme::none;
     inputs_.controls(control_scheme_);
+    const auto restored_favorites=GesturePreferences(settings_).read_favorites(favorite_configuration_);
+    if(!restored_favorites.ok())diagnostic(sc_error(restored_favorites.code,restored_favorites.message),"favorites_restore");
+    if(control_scheme_!=ControlScheme::none){
+        GestureConfiguration preferences;
+        const auto restored=GesturePreferences(settings_).read(control_scheme_,preferences);
+        if(!restored.ok())diagnostic(sc_error(restored.code,restored.message),"gesture_preferences");
+        else {
+            const auto configured=inputs_.configure_gestures(preferences,[this](GestureAction action){
+                InputEvent wake;wake.kind=InputEvent::Kind::activate;wake.source=InputEvent::Source::button;wake.timestamp=now_ms();
+                if(power_.input(wake)){inputs_.cancel_gestures();return true;}
+                return enqueue(CoreEvent{now_ms(),CoreGesture{std::move(action),gesture_configuration_,favorite_configuration_}},false);
+            });
+            if(configured.ok())gesture_configuration_=std::move(preferences);
+            else diagnostic(sc_error(configured.code,configured.message),"gesture_preferences");
+        }
+    }
+
     // The text entry screen derives grid (2D) or scan (wheel/buttons) mode from the attached controls.
     renderer_.entry_controls(control_scheme_, hardware_ready_);
     runtime_config.controls = control_scheme_;
@@ -640,7 +673,17 @@ Status Application::initialize() try {
                                std::string line;
                                for (const auto &entry : host_settings_.dump())
                                    line += (line.empty() ? "" : " ") + entry;
-                               return line + (settings_available_ ? " available=1" : " available=0");
+                               line += settings_available_ ? " available=1" : " available=0";
+                               // Last recorded diagnostics (storage, display, settings) so a headless console can see why
+                               // e.g. the SD mount failed; printable ASCII only, bounded to fit one reply.
+                               const auto entries = diagnostics_.snapshot();
+                               for (size_t i = entries.size() > 4 ? entries.size() - 4 : 0; i < entries.size(); ++i) {
+                                   std::string text = entries[i].operation + ":" + entries[i].code + ":" + entries[i].detail;
+                                   for (auto &c : text)
+                                       if (c < 33 || c > 126) c = '_';
+                                   line += " diag=" + text.substr(0, 70);
+                               }
+                               return line;
                            });
     if(debug_maintenance_mode())renderer_.recovery("USB storage maintenance. Eject host drives before leaving maintenance.",{});
     else begin_recovery();
@@ -811,6 +854,12 @@ void Application::dispatch(Event value) {
                                     "plugin_asset_completion");
                 },
                 [this](AssetReady ready) {
+                    const auto read_identity = ready.reference.package_revision + "\n" + ready.reference.path;
+                    const auto outstanding = asset_read_frames_.find(read_identity);
+                    if (outstanding != asset_read_frames_.end()) {
+                        ready.frame_revision = outstanding->second;
+                        asset_read_frames_.erase(outstanding);
+                    }
                     if(interface_trial_ && interface_trial_->previous && interface_trial_->frame &&
                        interface_trial_->selection.revision==ready.reference.package_revision &&
                        interface_trial_->frame->revision==ready.frame_revision &&
@@ -839,11 +888,18 @@ void Application::dispatch(Event value) {
                         if (!s.ok()) {
                             failed_assets_.insert(identity);
                             trace_asset_failure(ready.reference.path, s.code, ready.frame_revision);
+#if CONFIG_SC_BOARD_EMULATED
+                            ESP_LOGW("sc_assets", "decode rejected: %s (%s); bulk largest=%u", s.code.c_str(),
+                                     s.message.c_str(), unsigned(heap_caps_get_largest_free_block(kBulkCaps)));
+#endif
                             diagnostic(canonical(s), "asset_decode");
                         }
                     } else {
                         failed_assets_.insert(identity);
                         trace_asset_failure(ready.reference.path, ready.status.code, ready.frame_revision);
+#if CONFIG_SC_BOARD_EMULATED
+                        ESP_LOGW("sc_assets", "read rejected: %s (%s)", ready.status.code.c_str(), ready.status.message.c_str());
+#endif
                         diagnostic(canonical(ready.status), "asset_read");
                     }
                     if (pending_asset_count_)
@@ -1777,8 +1833,12 @@ void Application::begin_recovery() {
                 return;
             }
 #if defined(SC_EMBEDDED_DEMO)
-            // No SD card (the C6 shares its SD pins with the display): the demo linked into the image is the only candidate.
-            if(status.code=="storage_unavailable")if(const auto demo=store_.embedded_demo()){
+            // A missing or unreadable card must not prevent the immutable demo
+            // from starting. Retain the SD error for diagnostics, and never
+            // format, repair or overwrite the card as part of this fallback.
+            if(status.code!="cancelled" && store_.state()!=StorageState::ready &&
+               store_.state()!=StorageState::read_only)if(const auto demo=store_.embedded_demo()){
+                ESP_LOGW("sc_content","SD unavailable (%s); using internal demo",status.code.c_str());
                 enqueue(RecoveryListReady{Status{},std::vector<Selection>{*demo}});
                 return;
             }
@@ -2063,6 +2123,15 @@ std::optional<FileRecord> Application::file_record(const AssetReference &asset) 
     return {};
 }
 void Application::inspect_asset(AssetReference reference, uint64_t frame_revision) {
+    const auto identity = reference.package_revision + "\n" + reference.path;
+    const auto admitted = asset_read_frames_.emplace(identity, frame_revision);
+    if (!admitted.second) {
+        // Storage can outlive many animation/measurement frames. Publishing
+        // another identical read per frame exhausts the bounded work queue and
+        // turns a transient backlog into a permanently failed icon.
+        admitted.first->second = frame_revision;
+        return;
+    }
     auto manifest = manifests_.find(reference.package_revision);
     std::optional<FileRecord> file;
     if (manifest != manifests_.end())
@@ -2573,7 +2642,9 @@ void Application::turn() {
                           hardware_ready_,
                           services_ready_,
                           recovery_readable_};
-        if (firmware_.state() == FirmwareState::pending_boot_confirmation) {
+        const bool recovery_confirmed = recovery_boot_healthy(health.configuration && health.scheduler &&
+            health.storage && health.display && health.services && health.recovery_records);
+        if (recovery_confirmed && firmware_.state() == FirmwareState::pending_boot_confirmation) {
             auto confirmed = firmware_.confirm(health);
 #if CONFIG_SC_MACHINE_ENABLED
             if (confirmed.ok() && firmware_.state() == FirmwareState::confirmed) {

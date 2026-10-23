@@ -213,6 +213,11 @@ void Application::finish_deferred_validation(const ValidationConclusion &conclus
         // Every later content read of the revision now fails with this error (see reject_failed_revision_read).
         ESP_LOGE(log_tag, "Package %s failed background validation: %s", conclusion.revision.c_str(),
                  conclusion.error->code.c_str());
+#if CONFIG_SC_BOARD_EMULATED
+        // Virtual-board diagnostics never enter a physical serial console.
+        ESP_LOGE(log_tag, "Validation detail: %s at %s", conclusion.error->message.c_str(),
+                 conclusion.error->path.value_or("").c_str());
+#endif
         diagnostic(*conclusion.error, "deferred_validation");
         return;
     }
