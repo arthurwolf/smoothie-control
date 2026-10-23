@@ -32,7 +32,7 @@ def report(status, percent, message, **extra):
 report("running",10,"Snapshotting shared runtime qualification inputs - step 1 of 3")
 snapshot = out / "source"
 snapshot.mkdir()
-for relative in ["contracts", "packages/contracts", "packages/core", "native/core", "themes", "examples/change-triggers", "examples/component-lab"]:
+for relative in ["contracts", "packages/contracts", "packages/core", "native/core", "themes", "examples/change-triggers", "examples/component-lab", "examples/shared-screens", "examples/interface-sets", "demos/3d-printer"]:
     destination = snapshot / relative
     destination.parent.mkdir(parents=True,exist_ok=True)
     shutil.copytree(root / relative,destination,ignore=shutil.ignore_patterns("target","node_modules","__pycache__"))
@@ -41,7 +41,7 @@ for relative in ["package.json","tsconfig.json"]:
 artifacts = out / "artifacts"
 artifacts.mkdir()
 command = ["ni-build","arm","--root",str(snapshot),"--out",str(artifacts)]
-for relative in ["contracts","packages/contracts","packages/core","native/core","themes","examples/change-triggers","examples/component-lab","package.json","tsconfig.json"]:
+for relative in ["contracts","packages/contracts","packages/core","native/core","themes","examples/change-triggers","examples/component-lab", "examples/shared-screens","examples/interface-sets","demos/3d-printer","package.json","tsconfig.json"]:
     command += ["--include",relative]
 script = "check_types.sh" if args.check_types else "check_native.sh" if args.check_native else "run.sh"
 command += ["--","bash","-c",("SC_SANITIZE=ON " if args.sanitize else "") + "bash native/core/qualification/" + script]

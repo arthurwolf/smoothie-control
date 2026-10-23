@@ -4,7 +4,7 @@
 import type {ComponentRegistry} from "./components.ts";
 
 /** sha256 of the canonical full registry (contracts/components/registry.json). Identical in the C++ bundle. */
-export const COMPONENT_REGISTRY_SHA256 = "a51c631972e32e856d9e17a0309b95b51cc3a91217a2c9929414e1b908df8577";
+export const COMPONENT_REGISTRY_SHA256 = "c48ae0908b6d61cf6af88e19298c4b26f45ce9abe275268ecf03ee74cb969658";
 /** The registry injected into the core: schema version, sorted kinds, hash and the runtime projection of every kind. */
 export const COMPONENT_REGISTRY: ComponentRegistry = {
  "schema_version": "0.1",
@@ -36,6 +36,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
   "code",
   "color_picker",
   "combobox",
+  "configurable_entry_list",
   "console_log",
   "context_menu",
   "coolant_control",
@@ -160,7 +161,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
   "z_control",
   "z_offset_control"
  ],
- "sha256": "a51c631972e32e856d9e17a0309b95b51cc3a91217a2c9929414e1b908df8577",
+ "sha256": "c48ae0908b6d61cf6af88e19298c4b26f45ce9abe275268ecf03ee74cb969658",
  "components": {
   "accordion": {
    "a11y": {
@@ -9232,6 +9233,61 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
      "filled": {},
      "outlined": {},
      "plain": {}
+    }
+   }
+  },
+  "configurable_entry_list": {
+   "category": "navigation",
+   "expand": {
+    "a11y": {
+     "label": "{{label}}"
+    },
+    "bindings": {
+     "items": "{{source}}"
+    },
+    "events": {
+     "activate": [
+      {
+       "kind": "invoke_entry"
+      }
+     ],
+     "change": [
+      {
+       "kind": "invoke_entry"
+      }
+     ]
+    },
+    "kind": "list",
+    "layout": {
+     "height": "{{height}}",
+     "shrink": 1,
+     "width": {
+      "percent": 100
+     }
+    },
+    "part": "root"
+   },
+   "kind": "configurable_entry_list",
+   "parts": {
+    "root": {}
+   },
+   "props": {
+    "height": {
+     "default": 200,
+     "max": 1200,
+     "min": 48,
+     "type": "number"
+    },
+    "label": {
+     "default": "Shortcuts",
+     "max_length": 80,
+     "type": "string"
+    },
+    "source": {
+     "bindable": true,
+     "max_items": 64,
+     "required": true,
+     "type": "list<item>"
     }
    }
   },

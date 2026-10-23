@@ -927,6 +927,16 @@ slide_2:
   - {id: tour_two, kind: label, text: Probe the bed once a day}
 ```
 
+### [Configurable entry list](../components/configurable_entry_list/)
+
+A reusable menu whose labels and validated gesture commands come from bounded configuration data.
+
+```yaml
+id: favorites
+kind: configurable_entry_list
+bindings: {source: session.favorite_entries}
+```
+
 ### [Page indicator](../components/page_indicator/)
 
 A row or column of small dots, or pills, that shows which of several pages is current.

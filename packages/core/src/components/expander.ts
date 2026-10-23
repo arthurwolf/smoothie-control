@@ -396,7 +396,7 @@ function build_scope(use:Obj,pointer:string,level:number,def:ComponentDefinition
    if(prop.type==="enum"&&typeof prop.default==="string"){const row=enum_row(prop,prop.default);if(row)for(const [field,v] of Object.entries(row))if(field!=="doc")locals.set(`${name}_${field}`,v);}
   }else props.set(name,{kind:"unset"});
  }
- for(const name of Object.keys(bindings))if(!Object.hasOwn(def.props ?? {},name)&&![...["text","value","visible","enabled","selected_key"],...BINDABLE_LAYOUT].includes(name))return bad(`Unknown binding ${name} on ${kind}`,pointer);
+ for(const name of Object.keys(bindings))if(!Object.hasOwn(def.props ?? {},name)&&![...["text","value","visible","enabled","selected_key","items"],...BINDABLE_LAYOUT].includes(name))return bad(`Unknown binding ${name} on ${kind}`,pointer);
  let variant:string|undefined;
  const section=(name:"variants"|"sizes"):string|undefined=>{
   const s=def[name];if(!s)return undefined;const key=name==="variants"?"variant":"size";const chosen=use[key]===undefined?s.default:use[key];

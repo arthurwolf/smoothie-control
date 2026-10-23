@@ -85,6 +85,15 @@ export function use_controls(): ControlsState {
  const taken_keys = new Map<string, ControlButton>();
  /** True after Tab was pressed and until the next pointer press: focus then came from the keyboard. */
  let tab_navigated = false;
+ let gesture_timer:ReturnType<typeof setTimeout>|undefined;
+ let preference_signature='';
+ let disposed=false;
+ function schedule_gesture_deadline():void{
+  if(gesture_timer!==undefined)clearTimeout(gesture_timer);gesture_timer=undefined;
+  const deadline=input.deadline();if(disposed||deadline===undefined)return;
+  gesture_timer=setTimeout(()=>{gesture_timer=undefined;input.tick(Math.max(0,Math.floor(window.performance.now())));},Math.max(0,deadline-window.performance.now()));
+ }
+
 
  const input = new ControlsInput({
   now_ms: () => Math.max(0, Math.floor(window.performance.now())),
@@ -93,6 +102,8 @@ export function use_controls(): ControlsState {
    if (event.source === 'encoder' && event.kind === 'focus_previous') dial_angle.value -= DIAL_DETENT_DEGREES;
    shell.application?.dispatch_input(event);
   },
+  on_deadline_change:schedule_gesture_deadline,
+  on_gesture:(_press,action)=>{if(action)shell.application?.dispatch_gesture(action);},
   on_held_change: (next_held, next_chord) => { held.value = next_held; chord_active.value = next_chord; },
  });
  input.set_scheme(scheme.value);
@@ -117,6 +128,8 @@ export function use_controls(): ControlsState {
  function on_keydown(event: KeyboardEvent): void {
   // Native modal dialogs own keyboard interaction, including Escape and arrow keys.
   if (document.querySelector('dialog[open]')) return;
+  // Settings diagnostics own their keys; the capture adapter must not operate the panel as well.
+  if (event.target instanceof Element && event.target.closest('[data-panel-keyboard="local"]')) return;
   if (event.key === 'Tab') tab_navigated = true;
   if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
   const button = button_for_key(scheme.value, event.key);
@@ -196,7 +209,19 @@ export function use_controls(): ControlsState {
  });
  watch(collapsed, value => write_stored(COLLAPSED_STORAGE_KEY, value ? '1' : '0'));
  // Startup (and any later re-attach of the application): the engine starts with the default scheme.
- watch(() => shell.application, application => { application?.set_controls(scheme.value); }, { immediate: true });
+ watch([()=>shell.application,scheme],([application,current_scheme])=>{
+  preference_signature='';input.configure_gestures(undefined);application?.set_controls(current_scheme);
+  if(application)void application.read_gesture_settings(current_scheme).then(result=>{
+   if(!result.ok&&!disposed&&shell.application===application&&scheme.value===current_scheme)shell.error=result.error.message;
+  }).catch(()=>{if(!disposed)shell.error='Unable to load button preferences.';});
+ },{immediate:true});
+ watch(()=>shell.snapshot?.gesture_preferences?.[scheme.value],value=>{
+  const signature=JSON.stringify(value)??'';if(signature===preference_signature)return;
+  preference_signature=signature;input.configure_gestures(value);
+ },{immediate:true});
+ // A pending click belongs to the screen where it began, never a newly loaded screen.
+ watch(()=>`${shell.snapshot?.runtime.package_revision??''}:${shell.snapshot?.runtime.screen_instance_id??''}`,reset_held);
+
 
  onMounted(() => {
   window.addEventListener('keydown', on_keydown, { capture: true });
@@ -206,6 +231,7 @@ export function use_controls(): ControlsState {
   document.addEventListener('visibilitychange', on_visibility_change);
  });
  onBeforeUnmount(() => {
+  disposed=true;if(gesture_timer!==undefined)clearTimeout(gesture_timer);
   window.removeEventListener('keydown', on_keydown, { capture: true });
   window.removeEventListener('keyup', on_keyup, { capture: true });
   window.removeEventListener('pointerdown', on_pointerdown, { capture: true });

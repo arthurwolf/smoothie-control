@@ -1,4 +1,5 @@
-import type { ControlScheme, InputEvent } from '@smoothie-control/contracts';
+import type { ControlScheme, InputEvent, GestureAction, GestureConfiguration, PressButton, RecognizedPress } from '@smoothie-control/contracts';
+import { PressRecognizer, default_gesture_bindings, validate_gesture_configuration } from '@smoothie-control/core';
 
 /**
  * Host side of contracts/spec/controls-and-indicators-v0.1.md section 2.
@@ -72,6 +73,8 @@ export function event_for_button(scheme: ActiveControlScheme, button: ControlBut
 /** Callbacks for {@link ControlsInput}. */
 export interface ControlsInputConfig {
  readonly emit: (event: InputEvent) => void;
+ readonly on_gesture?:(press:RecognizedPress,action?:GestureAction)=>void;
+ readonly on_deadline_change?:()=>void;
  readonly now_ms: () => number;
  /** Called whenever the set of held buttons or the chord state (the highlight state) changes. */
  readonly on_held_change?: (held: ReadonlySet<ControlButton>, chord_active: boolean) => void;
@@ -93,6 +96,9 @@ export class ControlsInput {
  private readonly sources = new Map<ControlButton, Set<string>>();
  private readonly origins = new Map<string, ControlOrigin>();
  private chord_active = false;
+ private gestures?:GestureConfiguration;
+ private recognizer=new PressRecognizer();
+ private readonly gesture_origins=new Map<PressButton,ControlOrigin>();
 
  constructor(private readonly config: ControlsInputConfig) {}
 
@@ -104,6 +110,35 @@ export class ControlsInput {
  }
 
  get_scheme(): ControlScheme { return this.scheme; }
+ /** Enable validated extra presses; undefined restores the legacy adapter. */
+ configure_gestures(value:GestureConfiguration|undefined):boolean {
+  if(value!==undefined&&!validate_gesture_configuration(value))return false;
+  this.release_all();this.gestures=value?structuredClone(value):undefined;
+  this.recognizer=new PressRecognizer(value);this.config.on_deadline_change?.();return true;
+ }
+ tick(timestamp:number):void {this.deliver_gestures(this.recognizer.tick(timestamp));this.config.on_deadline_change?.();}
+ deadline():number|undefined {return this.gestures?this.recognizer.deadline():undefined;}
+ private gesture_role(button:ControlButton):PressButton|undefined {
+  if(!this.gestures)return undefined;
+  return button==='click'?'enter':button==='back'?'back':button==='next'&&this.scheme==='two_button'?'next':undefined;
+ }
+ private deliver_gestures(presses:readonly RecognizedPress[]):void {
+  if(!this.gestures||!is_active_scheme(this.scheme))return;
+  const defaults=default_gesture_bindings(this.scheme!=='two_button');
+  for(const press of presses){
+   if(press.gesture==='single'){
+    const button=press.button==='enter'?'click':press.button as ControlButton;
+    const event=event_for_button(this.scheme,button,this.gesture_origins.get(press.button)??'pointer',press.timestamp);
+    if(event)this.config.emit(event);this.config.on_gesture?.(press);
+   }else this.config.on_gesture?.(press,this.gestures.bindings[press.button]?.[press.gesture]??defaults[press.button]?.[press.gesture]??{kind:'none'});
+  }
+ }
+ private gesture_edge(button:ControlButton,pressed:boolean,origin:ControlOrigin):boolean {
+  const role=this.gesture_role(button);if(!role)return false;
+  this.gesture_origins.set(role,origin);
+  this.deliver_gestures(this.recognizer.feed({button:role,pressed,timestamp:this.config.now_ms()}));
+  this.config.on_deadline_change?.();return true;
+ }
 
  /** True while a two_button chord (Back) is being held, for the card's chord indicator. */
  is_chord_active(): boolean { return this.chord_active; }
@@ -124,14 +159,16 @@ export class ControlsInput {
   if (scheme === 'two_button' && (button === 'next' || button === 'click')) {
    if (!was_held && this.is_held('next') && this.is_held('click') && !this.chord_active) {
     this.chord_active = true;
+    this.recognizer.cancel();this.config.on_deadline_change?.();
     this.emit_back_chord(origin);
    }
-   if (!was_held) this.notify();
+   if (!was_held) {this.notify();if(!this.chord_active)this.gesture_edge(button,true,origin);}
    return;
   }
   if (!was_held) this.notify();
   if (repeat && !is_repeatable(button)) return;
   if (was_held && !repeat) return;
+  if(!repeat&&this.gesture_edge(button,true,origin))return;
   this.emit_button(scheme, button, origin, repeat);
  }
 
@@ -148,9 +185,10 @@ export class ControlsInput {
    if (this.chord_active) {
     if (!this.is_held('next') && !this.is_held('click')) this.chord_active = false;
    } else {
-    this.emit_button(scheme, button, origin, false);
+    if(!this.gesture_edge(button,false,origin))this.emit_button(scheme, button, origin, false);
    }
   }
+  if(scheme!=='two_button'||button!=='next'&&button!=='click')this.gesture_edge(button,false,origin);
   this.notify();
  }
 
@@ -166,6 +204,7 @@ export class ControlsInput {
   this.sources.clear();
   this.origins.clear();
   this.chord_active = false;
+  this.recognizer.cancel();this.gesture_origins.clear();this.config.on_deadline_change?.();
   if (had_state) this.notify();
  }
 

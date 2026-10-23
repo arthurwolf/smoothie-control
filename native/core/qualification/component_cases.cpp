@@ -82,8 +82,8 @@ JsonValue node_json(const RenderNode& n){
  Object interaction{{"enabled",n.interaction.enabled},{"unknown",n.interaction.unknown},{"focused",n.interaction.focused},{"pressed",n.interaction.pressed},{"busy",n.interaction.busy}};
  if(n.interaction.disabled_reason)interaction["disabled_reason"]=*n.interaction.disabled_reason;if(n.interaction.error_reason)interaction["error_reason"]=*n.interaction.error_reason;o["interaction"]=interaction;
  Object a11y;if(n.a11y.label)a11y["label"]=*n.a11y.label;if(n.a11y.description)a11y["description"]=*n.a11y.description;if(n.a11y.role)a11y["role"]=*n.a11y.role;o["a11y"]=a11y;
- if(!n.list_keys.empty()){Array keys;for(const auto& k:n.list_keys)keys.emplace_back(k);o["list_keys"]=keys;}
- if(!n.list_items.empty()){Array items;for(const auto& item:n.list_items){Object entry{{"key",item.key},{"text",item.text}};if(item.value)entry["value"]=*item.value;items.emplace_back(entry);}o["list_items"]=items;}
+ if(n.kind==PrimitiveKind::list||!n.list_keys.empty()){Array keys;for(const auto& k:n.list_keys)keys.emplace_back(k);o["list_keys"]=keys;}
+ if(n.kind==PrimitiveKind::list||!n.list_items.empty()){Array items;for(const auto& item:n.list_items){Object entry{{"key",item.key},{"text",item.text}};if(item.value)entry["value"]=*item.value;items.emplace_back(entry);}o["list_items"]=items;}
  if(n.selected_key)o["selected_key"]=*n.selected_key;if(n.placeholder)o["placeholder"]=*n.placeholder;
  if(n.min)o["min"]=*n.min;if(n.max)o["max"]=*n.max;if(n.step)o["step"]=*n.step;if(n.max_length)o["max_length"]=double(*n.max_length);
  if(n.interactive)o["interactive"]=true;

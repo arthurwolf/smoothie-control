@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <smoothie_control/gestures.hpp>
 #include <cstddef>
 #include <utility>
 #include <string>
@@ -123,7 +124,8 @@ class AuthorizationPort {public:virtual ~AuthorizationPort()=default;virtual Res
 struct TelemetryPolicy {std::uint64_t stale_after_ms=3000,poll_interval_ms=1000;std::optional<std::uint64_t> idle_poll_interval_ms,running_poll_interval_ms;};
 struct MachineConfig {MachineProfile profile;TransportLimits limits;TelemetryPolicy telemetry_policy;AuthorizationPort* authorization_port=nullptr;};
 struct Action {
- enum class Kind{navigate,back,set_state,run_plugin,machine_request,play_sound,show_dialog,close_dialog,start_timer,cancel_timer,set_setting};Kind kind=Kind::back;
+ enum class Kind{navigate,back,set_state,run_plugin,machine_request,play_sound,show_dialog,close_dialog,start_timer,cancel_timer,set_setting,gesture,invoke_entry};Kind kind=Kind::back;
+ GestureAction gesture;
  ContentPath target;enum class NavigationMode{push,replace};NavigationMode mode=NavigationMode::push;enum class Scope{screen,session};Scope scope=Scope::screen;
  std::string key,plugin_id,entry,dialog_id;JsonValue value;std::optional<JsonValue> payload,result;std::optional<ContentPath> asset;std::optional<Tone> tone;MachineIntent intent;DialogDefinition dialog;
  std::optional<std::string> value_expr;std::map<std::string,std::string> expressions; // set_state value_expr / machine_request intent expressions (event scope)
@@ -224,6 +226,7 @@ struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0
 struct RuntimeConfig {Limits limits;Viewport viewport;ThemeTokens theme;MeasurementPort* measurement_port=nullptr;std::map<std::string,bool> capabilities;U32 initial_session_id=1;const ComponentRegistry* registry=nullptr;ControlScheme controls=ControlScheme::none;DefinitionCacheLimits definition_cache;};
 struct CoreStart {std::string package_revision;ContentPath entry_screen;};struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};struct ContentFailed {RequestKey key;ScError error;};
 struct CoreNavigate {ContentPath target;Action::NavigationMode mode=Action::NavigationMode::push;std::optional<RequestKey> key;};
+struct CoreGesture {GestureAction action;std::optional<GestureConfiguration> configuration={};std::optional<FavoriteConfiguration> favorites={};};
 struct CoreInput {InputEvent event;};struct ViewportChanged {Viewport viewport;};struct ThemeChanged {ThemeTokens tokens;};struct ControlsChanged {ControlScheme scheme=ControlScheme::none;};struct CoreMachineSnapshot {MachineSnapshot snapshot;};
 struct CoreMachineCompleted {RequestKey key;Result<JsonValue> result;DeliveryState delivery_state=DeliveryState::outcome_unknown;};
 struct PluginScene {U32 session_id=0;ScreenDefinition screen;std::optional<RequestKey> key;std::optional<std::uint64_t> scene_revision;};struct PluginFinished {RequestKey key;Result<JsonValue> result;};
@@ -234,7 +237,7 @@ struct DialogFailed {RequestKey key;std::string dialog_id;ScError error;};
 struct DialogResult {RequestKey key;std::string dialog_id;JsonValue result;};
 /** Host-owned binding root replaced wholesale (`root` is `settings`, `network` or `live`); `rejected` lists writes the host refused, each reported as a `setting_rejected` diagnostic. */
 struct SettingRejection {std::string key,message;};struct HostRootChanged {std::string root;JsonValue value;std::vector<SettingRejection> rejected;};
-struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,ContentLoaded,ContentFailed,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged> data;};
+struct CoreEvent {std::uint64_t now_ms=0;std::variant<CoreStart,CoreNavigate,ContentLoaded,ContentFailed,CoreInput,ViewportChanged,ThemeChanged,ControlsChanged,CoreMachineSnapshot,CoreMachineCompleted,PluginScene,PluginFinished,CorePluginAction,CorePluginStateRequest,PluginScopeRetired,SoundCompleted,MeasurementsChanged,DialogResult,DialogFailed,Tick,Shutdown,HostRootChanged,CoreGesture> data;};
 struct ReadContent {RequestKey key;ContentPath path;std::size_t max_bytes=0;std::string package_revision;};struct Render {RenderFrame frame;};struct CorePluginRequest {RequestKey key;PluginRequest request;};
 struct SoundRequest {RequestKey key;std::optional<ContentPath> asset;std::optional<Tone> tone;std::string package_revision;};struct PlatformDialog {RequestKey key;DialogDefinition dialog;};
 struct Cancel {RequestKey key;};struct CorePluginInput {U32 plugin_session_id=0;std::uint64_t scene_revision=0;InputEvent event;};

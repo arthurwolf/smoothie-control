@@ -21,7 +21,7 @@
   <p v-if="storage_blocked" role="alert" class="notice">Browser storage is waiting for another tab. Close other Smoothie Control tabs, then retry storage.</p>
   <div v-if="shell.application" id="workspace" class="host-workspace" :class="{'setup-is-open':setup_open}">
    <DisplayStage :display="display" :fit="fit" :show-floats="show_floats && display.shape==='round'" @load-demo="load_demo"/>
-   <aside v-show="setup_open" id="platform-setup" class="host-tools" aria-label="Platform setup"><div class="inspector-heading"><div><h2>Platform setup</h2><p>Packages, connection & preferences</p></div><button class="icon-button" aria-label="Close setup" @click="setup_open=false"><IconX :size="19"/></button></div><PackagePicker/><ConnectionSetup/><AppearanceSettings/><DiagnosticsView/></aside>
+   <aside v-show="setup_open" id="platform-setup" class="host-tools" aria-label="Platform setup"><div class="inspector-heading"><div><h2>Platform setup</h2><p>Packages, connection & preferences</p></div><button class="icon-button" aria-label="Close setup" @click="setup_open=false"><IconX :size="19"/></button></div><PackagePicker/><ConnectionSetup/><AppearanceSettings/><GestureSettings @opened="setup_open=false"/><FavoriteSettings @opened="setup_open=false"/><DiagnosticsView/></aside>
   </div>
   <ControlsCard/>
   <footer class="workspace-footer"><span><IconPlugConnected :size="14"/>{{ shell.snapshot?.selected_revision ? 'Panel loaded' : 'Ready to load a panel' }}</span><span>Adaptive content runtime</span></footer>
@@ -39,6 +39,8 @@ import { use_shell } from './stores/shell';
 import PackagePicker from './components/PackagePicker.vue';
 import ConnectionSetup from './components/ConnectionSetup.vue';
 import AppearanceSettings from './components/AppearanceSettings.vue';
+import GestureSettings from './components/GestureSettings.vue';
+import FavoriteSettings from './components/FavoriteSettings.vue';
 import DiagnosticsView from './components/DiagnosticsView.vue';
 import DisplayStage from './components/DisplayStage.vue';
 import ControlsCard from './components/ControlsCard.vue';

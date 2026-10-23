@@ -13,5 +13,12 @@ export { evaluate_draw, view_transform, type DrawEnv, type DrawEvalResult } from
 export { parse_svg } from "./content/svg_parser.ts";
 export type { DecodeOptions } from "./content/screen_decoder.ts";
 export { is_interactive } from "./layout/hit_test.ts";
+export { PressRecognizer, default_gesture_bindings, validate_gesture_configuration, validate_gesture_action } from "./input/press_recognizer.ts";
 
 export { decode_interface_metadata,valid_interface_settings,INTERFACE_SELECTOR_PATH } from "./content/interface_decoder.ts";
+
+export { GESTURE_ACTION_CATALOGUE,effective_gesture_bindings,gesture_action_label,gesture_help_entries } from "./input/gesture_catalogue.ts";
+export { customize_screen_yaml } from "./content/screen_customization.ts";
+
+export {GestureTester,type GesturePreview} from "./input/gesture_tester";
+export {validate_favorite_configuration} from "./input/favorites";

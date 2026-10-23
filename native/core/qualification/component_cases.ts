@@ -81,6 +81,15 @@ const scroll = (node_id: string, dx: number, dy: number): Record<string, JsonVal
 const pointer_at = (kind: string, x: number, y: number): Record<string, JsonValue> => ({ kind, source: "pointer", timestamp: 0, repeat: false, id: 1, x, y });
 
 export const CASES: readonly ParityCase[] = [
+ {name:"configured-entry-list",description:"Bound entries share key selection and validated invocation",screen:screen("configured_entries",[
+  {id:"entries",kind:"configurable_entry_list",bindings:{source:"session.entries"},height:120},
+ ],{initial_focus:"entries",session_defaults:{entries:[{key:"first",text:"First shortcut",value:{kind:"none"}},{key:"second",text:"Second shortcut",value:{kind:"none"}}]}}),steps:[
+  {label:"select_second",events:[{kind:"adjust",delta:1,source:"button",timestamp:0,repeat:false}]},
+  {label:"invoke_selected",events:[{kind:"activate",source:"button",timestamp:1,repeat:false}]},
+ ]},
+ {name:"configured-entry-duplicates",description:"Duplicate keys disable the list and clear stale choices",screen:screen("duplicate_entries",[
+  {id:"entries",kind:"list",layout:{width:200,height:100},items:[{key:"stale",text:"Stale"}],bindings:{items:"session.entries",enabled:"true"}},
+ ],{session_defaults:{entries:[{key:"same",text:"First"},{key:"same",text:"Second"}]}})},
  ...WRAP_CASES,
  // Seed components: every registry kind expands to the same primitive tree.
  { name: "seed-label", description: "label component roles, tones, bound text and icon", screen: screen("seed_label", [

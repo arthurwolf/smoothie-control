@@ -1,0 +1,26 @@
+schema_version: "0.1"
+id: gesture_favorites
+title: Favorites
+extensions:
+  smoothie:navigation: {utility: true}
+root:
+  id: favorites_root
+  kind: container
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}, overflow: scroll}
+  children:
+    - {id: favorites_title, kind: text, text: Favorites, layout: {shrink: 0}}
+    - id: favorites_empty
+      kind: text
+      text: Add screen shortcuts in Settings.
+      wrap: word
+      visible_when: '(session.favorite_count ?? 0) == 0'
+    - id: favorite_entries
+      kind: configurable_entry_list
+      label: Favorite screens and macros
+      height: 180
+      bindings: {source: session.favorite_entries}
+    - id: favorites_close
+      kind: button
+      text: Back
+      layout: {height: 44, shrink: 0}
+      events: {activate: [{kind: back}]}

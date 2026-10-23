@@ -16,6 +16,9 @@ import type { BrowserApplicationConfig, BrowserApplication, ConnectionSelection,
 import { load_package_theme } from '../content/package_theme';
 import { ActivationStore } from '../content/activation_store';
 import { SettingsRepository, DEFAULT_SETTINGS, type BrowserSettings } from '../storage/settings_repository';
+import {FavoritesRepository} from '../storage/favorites_repository';
+import { GestureSettingsRepository } from '../storage/gesture_settings_repository';
+import type { GestureAction, GestureConfiguration, FavoriteConfiguration } from '@smoothie-control/contracts';
 import { ConnectionProfiles } from '../storage/connection_profiles';
 import { DiagnosticRepository } from '../storage/diagnostic_repository';
 import { AssetCache } from '../render/asset_cache';
@@ -41,7 +44,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   const registry=new SessionRegistry(config.limits.max_pending_effects);construction_cleanup.push(()=>registry.dispose());
   const authorization=new BrowserAuthorizationPolicy(()=>config.crypto.randomUUID());construction_cleanup.push(()=>authorization.revoke_all());
   const diagnostics=new DiagnosticRepository(config.database,config.now_ms);construction_cleanup.push(()=>diagnostics.dispose());
-  const profiles=new ConnectionProfiles(config.database);const settings_repository=new SettingsRepository(config.database);const activations=new ActivationStore(config.repository);
+  const profiles=new ConnectionProfiles(config.database);const settings_repository=new SettingsRepository(config.database);const gesture_settings=new GestureSettingsRepository(config.database);const favorites_repository=new FavoritesRepository(config.database);const activations=new ActivationStore(config.repository);
   let pump:EventPump|undefined;let router:EffectRouter|undefined;let renderer:SceneRenderer|undefined;let last_frame:RenderFrame|undefined;let machine:MachineService|undefined;let machine_snapshot:MachineSnapshot|undefined;
   let recovery_promise:Promise<Result<void>>|undefined;const profile_jobs=new Set<Promise<unknown>>();
   let phase:HostSnapshot['phase']='idle';let host_error:ScError|undefined;let pending_revision:string|undefined;let previous_revision:string|undefined;let selected_revision:string|undefined;let settings:BrowserSettings={...DEFAULT_SETTINGS};let saving=false;let prior_outcome_unknown=false;let current_theme=config.initial_theme;let package_theme:ThemeTokens|undefined;let selected_manifest:import('@smoothie-control/contracts').PackageManifest|undefined;
@@ -53,7 +56,11 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   /** PREVIEW-ONLY simulated settings, network and live data (see host_preview.ts). */
   let host_preview:HostPreview|undefined;
   let graph_navigation: {event:Extract<import('@smoothie-control/contracts').CoreEvent,{kind:'navigate'}>;revision:string}|undefined;
-  const snapshot=():HostSnapshot=>({...(host_preview?{host_preview:host_preview.state()}:{}),machine_preview:{enabled:machine_preview_flags!==undefined,flags:preview_flags(machine_preview_flags??machine_snapshot?.interface_profile)},phase,storage_mode:config.repository.storage_mode,runtime:runtime.get_snapshot(),...(machine_snapshot?{machine:machine_snapshot}:{}),...(pending_revision?{pending_revision}:{}),...(previous_revision?{previous_revision}:{}),...(selected_revision?{selected_revision}:{}),...(selected_manifest?{selected_package_id:selected_manifest.package_id}:{}),...(host_error?{error:host_error}:{}),diagnostics:diagnostics.snapshot(),capabilities:config.capabilities,settings:{...settings},saving,prior_outcome_unknown});
+  const gesture_preferences:Partial<Record<ControlScheme,GestureConfiguration>>={};
+  const gesture_jobs=new Map<ControlScheme|'favorites',Promise<unknown>>();
+  let favorites:FavoriteConfiguration={version:1,entries:[]};
+  let pending_preference_operations=0;
+  const snapshot=():HostSnapshot=>({favorites:structuredClone(favorites),gesture_preferences:structuredClone(gesture_preferences),...(host_preview?{host_preview:host_preview.state()}:{}),machine_preview:{enabled:machine_preview_flags!==undefined,flags:preview_flags(machine_preview_flags??machine_snapshot?.interface_profile)},phase,storage_mode:config.repository.storage_mode,runtime:runtime.get_snapshot(),...(machine_snapshot?{machine:machine_snapshot}:{}),...(pending_revision?{pending_revision}:{}),...(previous_revision?{previous_revision}:{}),...(selected_revision?{selected_revision}:{}),...(selected_manifest?{selected_package_id:selected_manifest.package_id}:{}),...(host_error?{error:host_error}:{}),diagnostics:diagnostics.snapshot(),capabilities:config.capabilities,settings:{...settings},saving,prior_outcome_unknown});
   const notify=():void=>{if(!subscribers.size||config.document.hidden)return;const value=snapshot();for(const listener of subscribers){try{listener(value);}catch{}}};
   const report=(service:string,operation:string,error:ScError,key?:RequestKey):void=>{diagnostics.record(service,operation,error,key);host_error=error;notify();};
   const enqueue=(value:ServiceEvent,replace_key?:string):Result<void>=>{const result=pump?.enqueue(value,replace_key)??failure('not_initialized','Browser service pump is unavailable.',false);if(!result.ok&&pump&&!is_closed()&&fatal_shutdown_timer===undefined){host_error=result.error;phase='failed';notify();fatal_shutdown_timer=config.window.setTimeout(()=>{fatal_shutdown_timer=undefined;void dispose().catch(()=>undefined);},0);}return result;};
@@ -61,7 +68,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   let measurement_generation=0;
   const measurement=new TextMeasurement(config.document,current_theme,reference=>assets.metrics_for(reference),generation=>{const result=enqueue({service:'core',event:{kind:'measurements_changed',generation:++measurement_generation,now_ms:config.now_ms()}},'measurements');if(!result.ok)report('renderer','font_metrics',result.error);},1024,error=>report('renderer','measurement',error));construction_cleanup.push(()=>measurement.dispose());
   const component_registry=config.registry??COMPONENT_REGISTRY;
-  const created=create_runtime({registry:component_registry,limits:config.limits,viewport:config.viewport,theme:current_theme,measurement_port:measurement,capabilities:{serial:config.capabilities.serial,worker:config.capabilities.worker,wasm:config.capabilities.wasm,audio:config.capabilities.audio,indexed_db:config.capabilities.indexed_db}});
+  const created=create_runtime({registry:component_registry,limits:config.limits,viewport:config.viewport,theme:current_theme,measurement_port:measurement,capabilities:{serial:config.capabilities.serial,worker:config.capabilities.worker,wasm:config.capabilities.wasm,audio:config.capabilities.audio,indexed_db:config.capabilities.indexed_db,motion:config.capabilities.motion??true}});
   if(!created.ok){for(const cleanup of construction_cleanup.reverse())cleanup();return created;}const runtime=created.value;construction_cleanup.push(()=>runtime.dispose());
   // Admission validates and durably stores every package file, unlike one runtime
   // request. Supported bundled packages measured 31 seconds in headless mobile
@@ -136,6 +143,34 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
    machine_preview_flags=next_flags;authorization.revoke_all();notify();return result;
   }
   function dispatch_input(event:InputEvent):Result<void>{if(!is_closed()&&entry_controller.intercept(event))return success(undefined);return dispatch_raw_input(event);}
+  /** Serialize preference reads and writes per scheme so a late read cannot publish stale bindings. */
+  function gesture_operation<T>(scheme:ControlScheme|'favorites',operation:()=>Promise<Result<T>>):Promise<Result<T>>{
+   if(is_closed())return Promise.resolve(failure('disposed','Button preference storage is closed.',false));
+   if(pending_preference_operations>=16)return Promise.resolve(failure('preferences_busy','Too many pending preference operations. Retry explicitly.',false));
+   pending_preference_operations++;
+   const pending=gesture_jobs.get(scheme)??Promise.resolve();
+   const result=pending.then(operation,operation);gesture_jobs.set(scheme,result);
+   void result.finally(()=>{pending_preference_operations--;if(gesture_jobs.get(scheme)===result)gesture_jobs.delete(scheme);}).catch(()=>undefined);
+   return result;
+  }
+  function read_gesture_settings(scheme:ControlScheme):Promise<Result<GestureConfiguration>>{
+   return gesture_operation(scheme,async()=>{const result=await gesture_settings.read(scheme);if(result.ok&&!is_closed()){gesture_preferences[scheme]=structuredClone(result.value);notify();}return result;});
+  }
+  function save_gesture_settings(scheme:ControlScheme,value:GestureConfiguration):Promise<Result<void>>{
+   const requested=structuredClone(value);
+   return gesture_operation(scheme,async()=>{const result=await gesture_settings.write(scheme,requested);if(result.ok&&!is_closed()){gesture_preferences[scheme]=requested;notify();}return result;});
+  }
+  function read_favorites():Promise<Result<FavoriteConfiguration>>{
+   return gesture_operation('favorites',async()=>{const result=await favorites_repository.read();if(result.ok&&!is_closed()){favorites=structuredClone(result.value);notify();}return result;});
+  }
+  function save_favorites(value:FavoriteConfiguration):Promise<Result<void>>{
+   const requested=structuredClone(value);
+   return gesture_operation('favorites',async()=>{const result=await favorites_repository.write(requested);if(result.ok&&!is_closed()){favorites=requested;notify();}return result;});
+  }
+  function dispatch_gesture(action:GestureAction):Result<void>{
+   if(is_closed())return failure('disposed','Browser runtime is closed.',false);
+   return enqueue({service:'core',event:{kind:'gesture_action',action,favorites,...(gesture_preferences[controls]?{configuration:gesture_preferences[controls]}:{}),now_ms:config.now_ms()}},'gesture');
+  }
   function dispatch_raw_input(event:InputEvent):Result<void>{if(is_closed())return failure('disposed','Browser runtime is closed.',false);const result=enqueue({service:'core',event:{kind:'input',event,now_ms:config.now_ms()}},event.kind==='pointer_move'?`input:pointer:${event.id}`:undefined);if(!result.ok)report('input','dispatch',result.error);return result;}
   function mount(surface:HTMLElement,display?:Pick<Viewport,'width'|'height'|'shape'|'round_layout'>):Result<()=>void>{
    if(is_closed())return failure('disposed','Browser application is closed.',false);
@@ -258,7 +293,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
   }
   async function recover_storage_once():Promise<Result<void>>{
    if(is_closed())return failure('disposed','Browser storage owner is closed.',false);
-   try{await config.database.open();if(is_closed())return failure('disposed','Browser storage owner retired.',false);const restored=await settings_repository.read();if(restored.ok){settings=restored.value;audio.configure(settings.sound,settings.volume);}else report('settings','restore',restored.error);
+   try{await config.database.open();if(is_closed())return failure('disposed','Browser storage owner retired.',false);const restored_favorites=await read_favorites();if(!restored_favorites.ok)report('settings','favorites_restore',restored_favorites.error);const restored=await settings_repository.read();if(restored.ok){settings=restored.value;audio.configure(settings.sound,settings.volume);}else report('settings','restore',restored.error);
     const prior=await config.database.settings.get('prior-session.v1');prior_outcome_unknown=prior?.value==='outcome_unknown';const restored_theme=config.themes?.[settings.theme];if(restored_theme){const applied=await update_settings(settings,restored_theme);if(!applied.ok)report('settings','restore_theme',applied.error);}
     const recovered=await activations.recover();if(is_closed())return failure('disposed','Storage recovery retired.',false);if(!recovered.ok){phase=selected_revision?'ready':'failed';report('storage','recover',recovered.error);return recovered;}pending_revision=recovered.value.verified?recovered.value.current?.revision:undefined;previous_revision=recovered.value.previous_available?recovered.value.current?.previous_revision:undefined;if(recovered.value.current&&!recovered.value.verified)report('storage','recover',{code:'invalid_activation',message:recovered.value.previous_available?'Stored selection is incomplete. Select the previous revision explicitly.':'Stored selection is unavailable. Import the package again.',retryable:true});notify();if(recovered.value.verified&&recovered.value.current&&!selected_revision&&!selecting)return select_package({kind:'stored',revision:recovered.value.current.revision});return success(undefined);
    }catch(error){const result={ok:false as const,error:boundary_error(error,'Open browser storage; close other tabs if an upgrade is blocked')};phase=selected_revision?'ready':'failed';report('storage','open',result.error);return result;}
@@ -288,7 +323,7 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
     release('pending_events',()=>pump!.drain_shutdown());const now_ms=config.now_ms();
     for(const service of ['core','plugin','machine','package'] as const){const result=enqueue({service,event:{kind:'shutdown',now_ms}});if(!result.ok){cleanup_failed=true;report(service,'shutdown',result.error);}}
     release('shutdown_events',()=>pump!.drain_shutdown());release('authorization',()=>authorization.revoke_all());release('dialogs',()=>dialogs.dispose());
-    const cleanup=await Promise.allSettled([Promise.resolve().then(()=>router!.dispose()),Promise.resolve().then(()=>transport.dispose()),Promise.resolve().then(()=>audio.dispose()),settings_writes,recovery_promise??Promise.resolve(),...profile_jobs]);
+    const cleanup=await Promise.allSettled([Promise.resolve().then(()=>router!.dispose()),Promise.resolve().then(()=>transport.dispose()),Promise.resolve().then(()=>audio.dispose()),settings_writes,recovery_promise??Promise.resolve(),...profile_jobs,...gesture_jobs.values()]);
     if(cleanup.some(result=>result.status==='rejected'||result.status==='fulfilled'&&result.value&&typeof result.value==='object'&&'ok'in result.value&&!result.value.ok))cleanup_failed=true;
     release('completion_events',()=>pump!.drain_shutdown());
     for(const [id,pending]of host_operations){release('connection_timer',()=>config.window.clearTimeout(pending.timer));pending.resolve(failure('cancelled','Host operation retired during application shutdown.'));host_operations.delete(id);}
@@ -298,6 +333,6 @@ export function create_browser_application(config:BrowserApplicationConfig):Resu
     return cleanup_failed?failure('cleanup_failed','Application resources retired; one cleanup operation reported failure.'):success(undefined);
    })();return dispose_promise;
   }
-  return success({set_interface_catalogue:(entries,resolve)=>{if(is_closed())return failure('disposed','Browser runtime is closed.',false);if(selecting||interface_selection)return failure('package_busy','Wait for interface selection to finish.');if(entries.length>64||new Set(entries.map(entry=>entry.id)).size!==entries.length||entries.some(entry=>!decode_interface_metadata(new TextEncoder().encode(JSON.stringify(entry)),entry.id,config.limits).ok))return failure('interface_catalogue_invalid','Invalid interface catalogue.',false);const admitted=entries.map(entry=>({...entry}));interface_source=resolve;host_preview?.set_interface_catalogue(admitted);notify();return success(undefined);},set_network_override:(next:NetworkOverride)=>{if(is_closed())return failure('disposed','Browser runtime is closed.',false);host_preview?.set_network_override(next);notify();return success(undefined);},reset_preview_settings:()=>{if(is_closed())return failure('disposed','Browser runtime is closed.',false);host_preview?.reset_settings();notify();return success(undefined);},set_machine_preview,mount,select_package,get_interface_graph,navigate_interface_screen,request_connection,list_connection_profiles:()=>profile_operation(()=>profiles.list()),save_connection_profile:profile=>profile_operation(()=>profiles.save(profile)),disconnect:()=>host_machine({kind:'disconnect'}),refresh_machine_configuration:()=>host_machine({kind:'query',query_kind:'machine_config'}),pick_serial_port:()=>transport.pick_serial_port(),dispatch_input,set_controls,get_host_snapshot:snapshot,subscribe(listener){if(is_closed()){listener(snapshot());return ()=>undefined;}subscribers.add(listener);listener(snapshot());return ()=>subscribers.delete(listener);},update_settings,unlock_audio:()=>audio.unlock(),recover_storage,use_ephemeral_storage(){if(is_closed())return failure('disposed','Package storage is closed.',false);if(selected_revision||selecting)return failure('storage_busy','Choose temporary storage before selecting a package.');config.repository.use_ephemeral();notify();return success(undefined);},dispose});
+  return success({set_interface_catalogue:(entries,resolve)=>{if(is_closed())return failure('disposed','Browser runtime is closed.',false);if(selecting||interface_selection)return failure('package_busy','Wait for interface selection to finish.');if(entries.length>64||new Set(entries.map(entry=>entry.id)).size!==entries.length||entries.some(entry=>!decode_interface_metadata(new TextEncoder().encode(JSON.stringify(entry)),entry.id,config.limits).ok))return failure('interface_catalogue_invalid','Invalid interface catalogue.',false);const admitted=entries.map(entry=>({...entry}));interface_source=resolve;host_preview?.set_interface_catalogue(admitted);notify();return success(undefined);},set_network_override:(next:NetworkOverride)=>{if(is_closed())return failure('disposed','Browser runtime is closed.',false);host_preview?.set_network_override(next);notify();return success(undefined);},reset_preview_settings:()=>{if(is_closed())return failure('disposed','Browser runtime is closed.',false);host_preview?.reset_settings();notify();return success(undefined);},set_machine_preview,mount,select_package,get_interface_graph,navigate_interface_screen,request_connection,list_connection_profiles:()=>profile_operation(()=>profiles.list()),save_connection_profile:profile=>profile_operation(()=>profiles.save(profile)),disconnect:()=>host_machine({kind:'disconnect'}),refresh_machine_configuration:()=>host_machine({kind:'query',query_kind:'machine_config'}),pick_serial_port:()=>transport.pick_serial_port(),dispatch_input,dispatch_gesture,read_gesture_settings,save_gesture_settings,read_favorites,save_favorites,set_controls,get_host_snapshot:snapshot,subscribe(listener){if(is_closed()){listener(snapshot());return ()=>undefined;}subscribers.add(listener);listener(snapshot());return ()=>subscribers.delete(listener);},update_settings,unlock_audio:()=>audio.unlock(),recover_storage,use_ephemeral_storage(){if(is_closed())return failure('disposed','Package storage is closed.',false);if(selected_revision||selecting)return failure('storage_busy','Choose temporary storage before selecting a package.');config.repository.use_ephemeral();notify();return success(undefined);},dispose});
  }catch(error){for(const cleanup of construction_cleanup.reverse()){try{cleanup();}catch{}}return {ok:false,error:boundary_error(error,'Construct browser application')};}
 }

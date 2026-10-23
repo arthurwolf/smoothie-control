@@ -1,0 +1,26 @@
+schema_version: "0.1"
+id: gesture_machine_controls
+title: Machine controls
+extensions:
+  smoothie:navigation: {utility: true}
+root:
+  id: machine_controls_root
+  kind: container
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}, overflow: scroll}
+  children:
+    - {id: machine_controls_title, kind: text, text: Machine controls}
+    - id: machine_controls_empty
+      kind: text
+      text: No machine control destinations are configured for this interface.
+      wrap: word
+      visible_when: '(session.machine_controls_count ?? 0) == 0'
+    - id: machine_controls_entries
+      kind: configurable_entry_list
+      label: Machine control screens
+      height: 160
+      bindings: {source: session.machine_controls_entries}
+    - id: machine_controls_close
+      kind: button
+      text: Back
+      layout: {height: 44, shrink: 0}
+      events: {activate: [{kind: back}]}

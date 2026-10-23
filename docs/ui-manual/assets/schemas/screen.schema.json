@@ -157,6 +157,134 @@
   "additionalProperties": false,
   "maxProperties": 256,
   "$defs": {
+    "gesture_action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "none",
+                "home",
+                "history_back",
+                "previous_screen",
+                "favorites",
+                "context_menu",
+                "item_help",
+                "gesture_help",
+                "fine_coarse",
+                "reset_default",
+                "revert_edit",
+                "first",
+                "last",
+                "machine_controls",
+                "brightness"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "levels"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "parent"
+            },
+            "levels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "path"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "open_screen"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\\\\\u0000-\\u0020\\u007f:?#%]+(?:/[^/\\\\\\u0000-\\u0020\\u007f:?#%]+)*$",
+              "description": "SD-relative path; runtimes additionally enforce a maximum of 256 UTF-8 bytes."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "macro_id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "run_macro"
+            },
+            "macro_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,96}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "increment"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "values"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "brightness_presets"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      ]
+    },
     "json": {
       "oneOf": [
         {
@@ -738,6 +866,45 @@
     },
     "action": {
       "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "invoke_entry"
+            },
+            "if": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "gesture"
+            },
+            "action": {
+              "$ref": "#/$defs/gesture_action"
+            },
+            "if": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16384
+            }
+          },
+          "required": [
+            "kind",
+            "action"
+          ],
+          "additionalProperties": false,
+          "maxProperties": 256
+        },
         {
           "type": "object",
           "properties": {
@@ -5527,6 +5694,11 @@
                   "minLength": 1,
                   "maxLength": 16384
                 },
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 16384
+                },
                 "selected_key": {
                   "type": "string",
                   "minLength": 1,
@@ -6257,6 +6429,7 @@
             "code",
             "color_picker",
             "combobox",
+            "configurable_entry_list",
             "console_log",
             "context_menu",
             "coolant_control",
@@ -6791,6 +6964,21 @@
           },
           "then": {
             "$ref": "#/$defs/components/properties/combobox"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "configurable_entry_list"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/components/properties/configurable_entry_list"
           }
         },
         {
@@ -11904,6 +12092,100 @@
           "required": [
             "items",
             "label"
+          ]
+        },
+        "configurable_entry_list": {
+          "type": "object",
+          "properties": {
+            "height": {
+              "type": "number",
+              "minimum": 48,
+              "maximum": 1200,
+              "default": 200,
+              "description": "Preferred height in logical pixels; the host layout may constrain it."
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 80,
+              "default": "Shortcuts",
+              "description": "Accessible name of the list."
+            },
+            "source": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 16384
+                  },
+                  "icon": {
+                    "$ref": "#/$defs/library_types/properties/icon"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/library_types/properties/any"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "maxProperties": 256
+              },
+              "maxItems": 64,
+              "description": "Bind this prop to a bounded entry array, for example bindings.source set to session.favorite_entries."
+            },
+            "bindings": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                },
+                "source": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                },
+                "visible": {
+                  "$ref": "#/$defs/library_types/properties/expression"
+                }
+              },
+              "additionalProperties": false,
+              "maxProperties": 256
+            },
+            "events": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false,
+              "maxProperties": 256
+            }
+          },
+          "required": [],
+          "allOf": [
+            {
+              "anyOf": [
+                {
+                  "required": [
+                    "source"
+                  ]
+                },
+                {
+                  "required": [
+                    "bindings"
+                  ],
+                  "properties": {
+                    "bindings": {
+                      "required": [
+                        "source"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
           ]
         },
         "console_log": {

@@ -1,7 +1,7 @@
 ---
 title: "Actions and events"
 section: "Reference"
-description: "Eleven action kinds express navigation, state, settings, timers and host requests, with optional conditions and expression values."
+description: "Actions express navigation, gesture commands, state, settings, timers and host requests, with optional conditions and expression values."
 permalink: /pages/actions/
 ---
 
@@ -24,6 +24,8 @@ The assignment runs before the navigation request. Action chains have a budget; 
 | --- | --- | --- | --- |
 | `navigate` | `target` | `mode` push/replace; default push | Load a package screen |
 | `back` | none | none | Return/cancel pending navigation |
+| `gesture` | validated `action` descriptor | `if` | Invoke the shared special-press command dispatcher |
+| `invoke_entry` | none | `if` | Validate and invoke the selected configurable-list entry |
 | `set_state` | `scope`, `key`, `value` | none | Assign literal inert data, or the result of an `{expr}` |
 | `set_setting` | `key`, and exactly one of `value` or `value_expr` | `if` | Ask the host to store a persisted setting; see [Settings](../settings/) |
 | `run_plugin` | `plugin_id`, `entry` | `payload` | Start a declared admitted guest |
@@ -33,6 +35,30 @@ The assignment runs before the navigation request. Action chains have a budget; 
 | `close_dialog` | `dialog_id` | `result` | Close an owned live modal |
 | `start_timer` | `key`, `delay_ms` | `repeat`, `then` | Run an action list after a delay; see [Timers](../timers-animation/) |
 | `cancel_timer` | `key` | none | Remove a timer |
+
+## Gesture commands in authored screens
+
+The gesture feature is being integrated; its utility screens and Settings editor are not yet available in released builds. An authored button can request the same command as a physical special press:
+
+```yaml
+id: home_shortcut
+kind: button
+text: Home
+events:
+  activate:
+    - kind: gesture
+      action: {kind: home}
+```
+
+The outer `kind: gesture` is an ordinary screen action. Its inner `action` is a validated command descriptor, shared with gesture settings. `home` resolves the active interface entry. `history_back` follows visited screens; `previous_screen` alternates the two most recent ordinary screens. `parent` takes a positive `levels` count and follows the explicitly authored hierarchy; directories are not a hierarchy.
+
+```yaml
+- {kind: gesture, action: {kind: parent, levels: 2}}
+- {kind: gesture, action: {kind: open_screen, path: prepare.yaml}}
+- {kind: gesture, action: {kind: run_macro, macro_id: prepare}}
+```
+
+Macros are action sequences declared under the screen extension `smoothie:gestures.macros`. They share the normal action-chain budget, confirmations and host permissions; recursive macros fail when the budget is exhausted. Plugin-owned screens cannot use gesture actions to bypass their service permissions. Gesture navigation is rejected during lifecycle navigation, and commands unavailable for the current item produce a diagnostic. Merely displaying a help preview never invokes this action.
 
 ## Conditions and expression values
 
@@ -52,6 +78,23 @@ A value that must be computed when the event happens is written `{expr: "..."}` 
 The expression sees the roots of the event scope, which include the pointer position during canvas `press`, `drag` and `release` events and `delta` in `adjust` events ([Canvas draw reference](../canvas/#pointer-events)). If it is unknown, that one action is skipped with a diagnostic and the other actions of the event still run.
 
 No ordinary action accepts an origin, grant token, transport handle or credentials. Those are host-owned identities.
+
+## Configurable list entries
+
+`configurable_entry_list` expands into an ordinary list. Bind its `source` to a bounded array of `{key, text, value}` records; `key` is stable and unique, and `value` is a validated gesture command descriptor. Malformed or duplicate lists are cleared and disabled. Entries are inert until activated.
+
+```yaml
+kind: configurable_entry_list
+id: shortcuts
+label: My shortcuts
+bindings: {source: session.favorite_entries}
+```
+
+Its `activate` and `change` events use `invoke_entry`, which reads the actual resolved selected item, validates its descriptor, and calls the shared gesture dispatcher. It cannot run arbitrary action arrays or bypass machine permissions. Plugin-owned views cannot invoke it. A custom primitive list can use the same action explicitly.
+
+The shared templates live in `examples/shared-screens/gestures-v1/` and are addressed as `shared/gestures-v1/*.yaml` inside a package. They are ordinary editable YAML. After changing these authored files, run `python3 examples/shared-screens/sync_gesture_manifests.py` and its `--check` mode to refresh only their hash/length records in the twelve first-party package manifests. This does not regenerate other screens.
+
+For contextual menus, the service projects origin label/help and applicable entries into session data. The originating screen extension may add `context_entries` with validated descriptors and stable keys; `machine_controls` and `gesture_help` are reserved built-in keys. A selected contextual macro executes against the retained originating screen through its normal macro/action pipeline. Close restores that screen's focus. These utility templates and host integration are still under qualification.
 
 ## set_setting
 

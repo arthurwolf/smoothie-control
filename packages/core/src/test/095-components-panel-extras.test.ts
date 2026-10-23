@@ -16,8 +16,8 @@ describe("panel extras: registry", () => {
   expect(mine.map(i => `${i.kind} ${i.code} ${i.path} ${i.message}`)).toEqual([]);
   for (const kind of KINDS) expect(entries.get(kind)?.category).toBe(CATEGORY[kind]);
  });
- it("should keep the library at 150 kinds with 35 input and 25 display kinds", () => {
-  expect(entries.size).toBe(150);
+ it("should keep the library at 151 kinds with 35 input and 25 display kinds", () => {
+  expect(entries.size).toBe(151);
   expect([...entries.values()].filter(entry => entry.category === "input").length).toBe(35);
   expect([...entries.values()].filter(entry => entry.category === "display").length).toBe(25);
  });

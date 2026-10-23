@@ -1,0 +1,26 @@
+schema_version: "0.1"
+id: gesture_brightness
+title: Brightness
+extensions:
+  smoothie:navigation: {utility: true}
+root:
+  id: brightness_root
+  kind: container
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}, overflow: scroll}
+  children:
+    - {id: brightness_title, kind: text, text: Brightness percent}
+    - id: brightness_value
+      kind: number_input
+      min: 5
+      max: 100
+      step: 5
+      layout: {height: 48, shrink: 0}
+      bindings: {value: 'settings.display.brightness ?? 80'}
+      a11y: {label: Brightness percent}
+      events:
+        change: [{kind: set_setting, key: display.brightness, value_expr: screen.draft_brightness_value}]
+    - id: brightness_close
+      kind: button
+      text: Back
+      layout: {height: 44, shrink: 0}
+      events: {activate: [{kind: back}]}

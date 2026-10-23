@@ -128,7 +128,7 @@ class EntryChecker {
   else if (prop.fields !== undefined) this.add("prop_object_fields", path, "`fields` is only valid on object props");
   if (prop.bindable === true) {
    if (!top_level) this.add("prop_bindable_type", path, "only top-level props can be bindable");
-   else if (!BINDABLE_TYPES.includes(type)) this.add("prop_bindable_type", path, `props of type ${type} cannot be bindable (only ${BINDABLE_TYPES.join(", ")})`);
+   else if (!BINDABLE_TYPES.includes(type) && type !== "list<item>") this.add("prop_bindable_type", path, `props of type ${type} cannot be bindable (only ${BINDABLE_TYPES.join(", ")})`);
   }
   if (prop.min !== undefined && prop.max !== undefined && prop.min > prop.max) this.add("prop_range", path, "`min` is greater than `max`");
   if ((prop.min !== undefined || prop.max !== undefined) && !["number", "integer", "length"].includes(type)) this.add("prop_range", path, "`min`/`max` are only valid on number, integer and length props");
@@ -414,7 +414,7 @@ class EntryChecker {
  private walk_bindings(value: unknown, kind: string, child: RegistryEntry | undefined, path: string, loops: readonly LoopVar[]): void {
   if (!is_rec(value)) { this.add("template_bindings", path, "`bindings` must be a mapping"); return; }
   for (const [name, expression] of Object.entries(value)) {
-   const ok = child ? (child.props?.[name]?.bindable === true || name === "visible" || name === "enabled") : MAPPABLE_FIELDS.includes(name) || LAYOUT_BINDABLE.includes(name);
+   const ok = child ? (child.props?.[name]?.bindable === true || name === "visible" || name === "enabled") : MAPPABLE_FIELDS.includes(name) || kind === "list" && name === "items" || LAYOUT_BINDABLE.includes(name);
    if (!ok) this.add("template_binding_name", `${path}/${name}`, `${kind} cannot bind "${name}"`);
    this.check_value_refs(expression, `${path}/${name}`, "expression", loops);
   }

@@ -1,0 +1,26 @@
+schema_version: "0.1"
+id: gesture_item_help
+title: Item help
+extensions:
+  smoothie:navigation: {utility: true}
+root:
+  id: item_help_root
+  kind: container
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}, overflow: scroll}
+  children:
+    - id: item_help_title
+      kind: text
+      text: Item help
+      bindings: {text: 'session.gesture_origin.label ?? "Item help"'}
+      wrap: word
+    - id: item_help_text
+      kind: text
+      text: No help is available for this item.
+      bindings: {text: 'session.gesture_origin.help ?? "No help is available for this item."'}
+      wrap: word
+      layout: {shrink: 0}
+    - id: item_help_close
+      kind: button
+      text: Back
+      layout: {height: 44, shrink: 0}
+      events: {activate: [{kind: back}]}

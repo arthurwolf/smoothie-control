@@ -1,7 +1,7 @@
 ---
 title: "Component catalogue"
 section: "Components"
-description: "Twelve built-in primitives plus 150 library components cover structure, display, interaction and drawing."
+description: "Twelve built-in primitives plus 151 library components cover structure, display, interaction and drawing."
 permalink: /pages/components/
 ---
 
@@ -127,6 +127,7 @@ permalink: /pages/components/
 | [`accordion`](accordion/) | A stack of section headers of which one or several can be opened to reveal their content. |
 | [`breadcrumbs`](breadcrumbs/) | A trail of path segments, such as Files / Projects / Benchy, in which every segment but the last is a link back. |
 | [`carousel`](carousel/) | A stage that shows one slide at a time, with previous and next arrows and a row of position dots. |
+| [`configurable_entry_list`](configurable_entry_list/) | A reusable menu whose labels and validated gesture commands come from bounded configuration data. |
 | [`page_indicator`](page_indicator/) | A row or column of small dots, or pills, that shows which of several pages is current. |
 | [`pagination`](pagination/) | Previous and next buttons with page numbers, for stepping through a long list in pages. |
 | [`stepper`](stepper/) | A numbered line of steps in which the operator can see the current step and tap another one to go there. |

@@ -18,7 +18,7 @@ struct Port final:MeasurementPort {
 };
 struct Driver {
  Port port;std::unique_ptr<Runtime> runtime;std::uint64_t now=0;
- explicit Driver(const std::string& root,std::uint64_t timeout=30000,double width=320,double height=240){RuntimeConfig config;config.measurement_port=&port;config.viewport.width=width;config.viewport.height=height;config.theme=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),config.limits));config.capabilities={{"motion",true}};config.limits.request_timeout_ms=timeout;runtime=require(create_runtime(config));}
+ explicit Driver(const std::string& root,std::uint64_t timeout=30000,double width=320,double height=240){RuntimeConfig config;config.measurement_port=&port;config.viewport.width=width;config.viewport.height=height;config.theme=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),config.limits));config.capabilities={{"motion",true}};config.registry=&generated_component_registry();config.limits.request_timeout_ms=timeout;runtime=require(create_runtime(config));}
  template<class E>std::vector<CoreEffect> send(E event,std::uint64_t elapsed=1){now+=elapsed;return require(runtime->dispatch(CoreEvent{now,std::move(event)}));}
  std::vector<CoreEffect> load(const std::string& json,const std::string& path="fixture.yaml"){
   auto effects=runtime->get_snapshot().stack_depth?send(CoreNavigate{path}):send(CoreStart{"fixture-revision",path});auto read=find_effect<ReadContent>(effects);check(read,"Missing content read");return send(ContentLoaded{read->key,read->path,encode(json)});
@@ -30,6 +30,77 @@ const std::string other=R"({"schema_version":"0.1","id":"other","root":{"id":"ro
 }
 int run_runtime_cases(const std::string& root){std::size_t passed=0,failed=0;
  auto test=[&](const std::string& name,const std::function<void()>& body){try{body();++passed;}catch(const std::exception& error){++failed;std::cerr<<"FAIL native runtime "<<name<<": "<<error.what()<<"\n";}};
+ test("favorites validate and project through the authored template without early execution",[&]{
+  const auto document=read_restricted_yaml(encode(R"({"version":1,"entries":[{"id":"prepare","label":"Preparation","action":{"kind":"open_screen","path":"prepare.yaml"}}]})"),Limits{});check(document.ok,"Favorite document invalid");auto favorites=decode_favorite_configuration(document.value);check(favorites.ok,"Favorite configuration invalid");
+  Driver driver(root);driver.load(other,"origin.yaml");GestureAction action;action.kind=GestureAction::Kind::favorites;auto effects=driver.send(CoreGesture{action,{},favorites.value});auto read=require_effect<ReadContent>(effects);check(read.path=="shared/gestures-v1/favorites.yaml","Favorites bypassed authored template");
+  effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/favorites.yaml"))});const auto& nodes=require_effect<Render>(effects).frame.nodes;const auto list=std::find_if(nodes.begin(),nodes.end(),[](const auto& node){return node.kind==PrimitiveKind::list;});check(list!=nodes.end()&&list->list_items.size()==1,"Saved favorites missing");check(list->list_items[0].text=="Preparation","Saved favorite label lost");check(!find_effect<ReadContent>(effects),"Opening favorites activated an entry");
+  InputEvent focus;focus.kind=InputEvent::Kind::focus;focus.node_id=list->id;focus.timestamp=driver.now+1;driver.send(CoreInput{focus});effects=driver.input(InputEvent::Kind::activate);check(require_effect<ReadContent>(effects).path=="prepare.yaml","Favorite shortcut not dispatched");
+  favorites.value.entries.push_back(favorites.value.entries[0]);check(!validate_favorite_configuration(favorites.value),"Duplicate favorite ids accepted");
+ });
+ test("authored gesture help follows active binding selection without execution",[&]{
+  Driver driver(root);driver.load(other,"home.yaml");GestureConfiguration configuration;configuration.timing={900,350};GestureAction home;home.kind=GestureAction::Kind::home;configuration.bindings[PressButton::enter][PressGesture::long_press]=home;GestureAction target;target.kind=GestureAction::Kind::open_screen;target.path="prepare.yaml";configuration.bindings[PressButton::next][PressGesture::double_click]=target;
+  GestureAction help;help.kind=GestureAction::Kind::gesture_help;auto effects=driver.send(CoreGesture{help,configuration});auto read=require_effect<ReadContent>(effects);effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/gesture-help.yaml"))});
+  const auto& entries=find_node(require_effect<Render>(effects).frame,"gesture_help_entries");check(entries.list_items.size()==6,"Active help bindings missing");check(entries.list_items.front().text.find("Home")!=std::string::npos,"Custom help binding absent");
+  InputEvent selection;selection.kind=InputEvent::Kind::select_item;selection.node_id="gesture_help_entries";selection.item_key="next-double";selection.timestamp=driver.now+1;effects=driver.send(CoreInput{selection});
+  const auto caption=find_node(require_effect<Render>(effects).frame,"gesture_help_caption").text;check(caption&&caption->find("prepare.yaml")!=std::string::npos,"Help selection did not update preview");check(!find_effect<ReadContent>(effects),"Help selection executed navigation");check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("gesture_help"),"Help selection left screen");
+ });
+ test("authored contextual YAML projects the origin and restores reset focus",[&]{
+  Driver driver(root);driver.load(R"({"schema_version":"0.1","id":"edit","initial_focus":"amount","root":{"id":"amount","kind":"number_input","value":5,"min":0,"max":20,"step":1,"a11y":{"label":"Travel","description":"Travel distance in mm"}}})","edit.yaml");
+  GestureAction action;action.kind=GestureAction::Kind::context_menu;auto effects=driver.send(CoreGesture{action});const auto read=require_effect<ReadContent>(effects);check(read.path=="shared/gestures-v1/context.yaml","Context did not use authored shared template");
+  effects=driver.send(ContentLoaded{read.key,read.path,encode(file_text(root+"/examples/shared-screens/gestures-v1/context.yaml"))});
+  check(find_node(require_effect<Render>(effects).frame,"context_title").text==std::optional<std::string>("Travel"),"Origin label lost");
+  bool reset=false;for(const auto& node:require_effect<Render>(effects).frame.nodes)for(const auto& item:node.list_items)if(item.key=="reset_default")reset=true;check(reset,"Input reset entry absent");
+  action.kind=GestureAction::Kind::reset_default;effects=driver.send(CoreGesture{action});check(driver.runtime->get_snapshot().screen_id==std::optional<std::string>("edit"),"Reset did not restore origin");check(driver.runtime->get_snapshot().focus_id==std::optional<std::string>("amount"),"Origin focus lost");check(find_node(require_effect<Render>(effects).frame,"amount").value==std::optional<JsonValue>(JsonValue(5.0)),"Origin default not restored");
+ });
+ test("configured entry activation uses the validated gesture dispatcher",[&]{
+  Driver driver(root);driver.load(other,"interface/start.yaml");driver.load(R"({"schema_version":"0.1","id":"favorites","initial_focus":"entries","session_defaults":{"entries":[{"key":"home","text":"Home","value":{"kind":"home"}}]},"root":{"id":"entries","kind":"list","layout":{"width":200,"height":100},"bindings":{"items":"session.entries"},"events":{"activate":[{"kind":"invoke_entry"}],"change":[{"kind":"invoke_entry"}]}}})","favorites.yaml");
+  const auto effects=driver.input(InputEvent::Kind::activate);check(require_effect<ReadContent>(effects).path=="interface/start.yaml","Configured entry bypassed gesture dispatcher");
+ });
+ test("configured list entries share rendering and key selection",[&]{
+  Driver driver(root);auto effects=driver.load(R"({"schema_version":"0.1","id":"favorites","initial_focus":"entries","session_defaults":{"entries":[{"key":"home","text":"Home","value":{"kind":"home"}},{"key":"help","text":"Special presses","value":{"kind":"gesture_help"}}]},"root":{"id":"entries","kind":"list","layout":{"width":200,"height":100},"bindings":{"items":"session.entries"}}})");
+  check(find_node(require_effect<Render>(effects).frame,"entries").list_items.size()==2,"Configured entries did not render");
+  GestureAction action;action.kind=GestureAction::Kind::last;effects=driver.send(CoreGesture{action});check(find_node(require_effect<Render>(effects).frame,"entries").selected_key==std::optional<std::string>("help"),"Key selection used stale authored entries");
+ });
+ test("invalid configured entries clear and disable the list",[&]{
+  Driver driver(root);auto effects=driver.load(R"({"schema_version":"0.1","id":"bad","session_defaults":{"entries":[{"key":"duplicate","text":"A"},{"key":"duplicate","text":"B"}]},"root":{"id":"entries","kind":"list","layout":{"width":200,"height":100},"items":[{"key":"stale","text":"Stale"}],"bindings":{"items":"session.entries"}}})");
+  const auto& list=find_node(require_effect<Render>(effects).frame,"entries");check(list.list_items.empty()&&!list.interaction.enabled&&list.interaction.unknown,"Invalid configured entries retained actionable data");
+ });
+ test("authored gesture actions use the same dispatcher and reject malformed parameters",[&]{
+  Driver driver(root);driver.load(other,"interface/start.yaml");driver.load(R"({"schema_version":"0.1","id":"context","initial_focus":"home","root":{"id":"home","kind":"button","text":"Home","events":{"activate":[{"kind":"gesture","action":{"kind":"home"}}]}}})","custom-context.yaml");
+  auto effects=driver.input(InputEvent::Kind::activate);check(require_effect<ReadContent>(effects).path=="interface/start.yaml","Authored Home did not resolve interface entry");
+  check(!decode_screen(encode(R"({"schema_version":"0.1","id":"bad","root":{"id":"b","kind":"button","events":{"activate":[{"kind":"gesture","action":{"kind":"parent","levels":0}}]}}})"),Limits{}).ok,"Invalid authored gesture decoded");
+ });
+ test("gesture macros use ordinary effects and brightness advances configured presets",[&]{
+  Driver driver(root);driver.load(R"({"schema_version":"0.1","id":"macro","extensions":{"smoothie:gestures":{"macros":{"quiet":[{"kind":"set_setting","key":"sound.enabled","value":false}]}}},"root":{"id":"root","kind":"container"}})");
+  GestureAction macro;macro.kind=GestureAction::Kind::run_macro;macro.macro_id="quiet";
+  auto effects=driver.send(CoreGesture{macro});const auto& setting=require_effect<SettingWrite>(effects);check(setting.key=="sound.enabled"&&setting.value==JsonValue(false),"Macro bypassed ordinary setting effect");
+  macro.macro_id="absent";check(require_effect<Diagnostic>(driver.send(CoreGesture{macro})).error.code=="action_unavailable","Missing macro was executable");
+  driver.send(HostRootChanged{"settings",Object{{"display",Object{{"brightness",40}}}}, {}});GestureAction brightness;brightness.kind=GestureAction::Kind::brightness_presets;brightness.values={20,40,80};
+  effects=driver.send(CoreGesture{brightness});const auto& next=require_effect<SettingWrite>(effects);check(next.key=="display.brightness"&&next.value==JsonValue(80),"Brightness did not advance");
+ });
+ test("gesture first and last select inside focused list and root Back is unavailable",[&]{
+  Driver driver(root);driver.load(R"({"schema_version":"0.1","id":"list","initial_focus":"choices","root":{"id":"choices","kind":"list","layout":{"width":200,"height":100},"items":[{"key":"a","text":"A"},{"key":"b","text":"B"}]}})");
+  GestureAction action;action.kind=GestureAction::Kind::last;auto effects=driver.send(CoreGesture{action});check(find_node(require_effect<Render>(effects).frame,"choices").selected_key==std::optional<std::string>("b"),"Last moved outside list");
+  action.kind=GestureAction::Kind::first;effects=driver.send(CoreGesture{action});check(find_node(require_effect<Render>(effects).frame,"choices").selected_key==std::optional<std::string>("a"),"First moved outside list");
+  action.kind=GestureAction::Kind::history_back;check(require_effect<Diagnostic>(driver.send(CoreGesture{action})).error.code=="action_unavailable","Root Back was not unavailable");
+ });
+ test("gesture home and previous-screen alternate ordinary screens",[&]{
+  Driver driver(root);driver.load(other,"interface/start.yaml");driver.load(other,"a.yaml");driver.load(other,"b.yaml");
+  auto gesture=[&](GestureAction::Kind kind,const std::string& expected){GestureAction action;action.kind=kind;auto effects=driver.send(CoreGesture{action});auto read=require_effect<ReadContent>(effects);check(read.path==expected,"Wrong gesture navigation target");driver.send(ContentLoaded{read.key,read.path,encode(other)});};
+  gesture(GestureAction::Kind::previous_screen,"a.yaml");
+  gesture(GestureAction::Kind::previous_screen,"b.yaml");
+  gesture(GestureAction::Kind::home,"interface/start.yaml");
+ });
+ test("gesture utility context preserves owner and chronological history",[&]{
+  Driver driver(root);driver.load(other,"home.yaml");driver.load(counter,"input.yaml");auto owner=driver.runtime->get_snapshot().screen_instance_id;
+  GestureAction action;action.kind=GestureAction::Kind::context_menu;auto effects=driver.send(CoreGesture{action});auto read=require_effect<ReadContent>(effects);driver.send(ContentLoaded{read.key,read.path,encode(other)});
+  action.kind=GestureAction::Kind::history_back;driver.send(CoreGesture{action});check(driver.runtime->get_snapshot().screen_instance_id==owner,"Context close replaced origin");
+  action.kind=GestureAction::Kind::previous_screen;effects=driver.send(CoreGesture{action});check(require_effect<ReadContent>(effects).path=="home.yaml","Context polluted previous-screen toggle");
+ });
+ test("gesture parent never guesses from directories or visits",[&]{
+  Driver driver(root);driver.load(other,"home.yaml");driver.load(other,"deep/input.yaml");GestureAction action;action.kind=GestureAction::Kind::parent;
+  auto effects=driver.send(CoreGesture{action});check(require_effect<Diagnostic>(effects).error.code=="action_unavailable","Unspecified parent was guessed");check(!find_effect<ReadContent>(effects),"Unavailable parent changed screen");
+ });
  test("theme change refreshes current and suspended screen themes",[&]{Driver driver(root);driver.load(counter);driver.load(other,"other.yaml");auto theme=require(decode_theme(encode(file_text(root+"/themes/light.yaml")),Limits{}));theme.colors["accent"]="#123456";auto changed=driver.send(ThemeChanged{theme});check(require_effect<Render>(changed).frame.theme_tokens->colors.at("accent")=="#123456","Current theme stale");auto restored=driver.input(InputEvent::Kind::back);check(require_effect<Render>(restored).frame.theme_tokens->colors.at("accent")=="#123456","Suspended theme stale");auto focused=driver.input(InputEvent::Kind::focus_next);check(require_effect<Render>(focused).frame.theme_tokens->colors.at("accent")=="#123456","Input lost updated theme");});
  test("push/back preserves instance and state",[&]{Driver driver(root);auto first=driver.load(counter);auto instance=require_effect<Render>(first).frame.screen_instance_id;auto changed=driver.input(InputEvent::Kind::activate);check(find_node(require_effect<Render>(changed).frame,"readout").value==std::optional<JsonValue>(3),"State action not rendered");driver.load(other,"other.yaml");auto effects=driver.input(InputEvent::Kind::back);const auto& restored=require_effect<Render>(effects).frame;check(restored.screen_instance_id==instance,"Back replaced owner");check(find_node(restored,"readout").value==std::optional<JsonValue>(3),"Back lost state");});
  test("failed load preserves owner and completes host key",[&]{Driver driver(root);driver.load(counter);auto before=driver.runtime->get_snapshot();auto reads=driver.send(CoreNavigate{"bad.yaml",Action::NavigationMode::replace,RequestKey{99,8}});auto read=require_effect<ReadContent>(reads);auto effects=driver.send(ContentLoaded{read.key,read.path,encode("schema_version: wrong")});auto after=driver.runtime->get_snapshot();check(before.screen_instance_id==after.screen_instance_id&&before.revision==after.revision&&after.pending_count==0,"Failed candidate changed committed model");auto completion=find_effect<RequestCompleted>(effects);check(completion&&completion->key==RequestKey{99,8}&&!completion->result.ok,"Missing host failure completion");});

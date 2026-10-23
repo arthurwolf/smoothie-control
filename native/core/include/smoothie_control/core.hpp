@@ -5,6 +5,11 @@ Result<std::unique_ptr<Runtime>> create_runtime(const RuntimeConfig& config);
 Result<std::unique_ptr<PackageCoordinator>> create_package_coordinator(const PackageConfig& config);
 Result<ContentPath> normalize_content_path(const std::string& path);
 Result<JsonValue> read_restricted_yaml(const Bytes& bytes,const Limits& limits,const std::string& path="");
+Result<GestureAction> decode_gesture_action(const JsonValue& value);
+JsonValue encode_gesture_action(const GestureAction& action);
+Result<GestureConfiguration> decode_gesture_configuration(const JsonValue& value);
+Result<FavoriteConfiguration> decode_favorite_configuration(const JsonValue& value);
+GestureBindings default_gesture_bindings(bool has_back);
 Result<PackageManifest> decode_manifest(const Bytes& bytes,const Limits& limits);
 /** `registry` (optional) enables library component kinds; without it only primitive kinds decode. */
 Result<ScreenDefinition> decode_screen(const Bytes& bytes,const Limits& limits,const ContentPath& path="",const ComponentRegistry* registry=nullptr);

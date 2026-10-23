@@ -222,3 +222,18 @@ it('should retain the old selection and home when a candidate image cannot decod
  expect((await app.select_package({kind:'source',source:candidate})).ok).toBe(false);
  expect((await database.activations.get('current'))?.revision).toBe(revision);expect(app.get_host_snapshot().selected_revision).toBe(revision);expect(app.get_host_snapshot().runtime.package_revision).toBe(revision);expect(app.get_host_snapshot().runtime.lifecycle).toBe('visible');
 });
+
+it('publishes only persisted gesture preferences to live controls and isolates schemes',async()=>{
+ const app=application(async()=>({ok:true,value:source('unused')}));
+ const preferences=required(await app.read_gesture_settings('two_button'));
+ expect(app.get_host_snapshot().gesture_preferences?.two_button).toEqual(preferences);
+ const notifications:HostSnapshot[]=[];const unsubscribe=app.subscribe(snapshot=>notifications.push(snapshot));
+ const changed={...preferences,long_ms:900};required(await app.save_gesture_settings('two_button',changed));
+ expect(notifications.at(-1)?.gesture_preferences?.two_button?.long_ms).toBe(900);
+ expect(app.get_host_snapshot().gesture_preferences?.encoder).toBeUndefined();
+ expect((await app.save_gesture_settings('two_button',{...changed,long_ms:0})).ok).toBe(false);
+ expect(app.get_host_snapshot().gesture_preferences?.two_button?.long_ms).toBe(900);
+ unsubscribe();await app.dispose();
+ expect((await app.read_gesture_settings('two_button')).ok).toBe(false);
+ expect((await app.save_gesture_settings('two_button',changed)).ok).toBe(false);
+});

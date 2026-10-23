@@ -11648,6 +11648,88 @@
         }
       }
     },
+    "configurable_entry_list": {
+      "category": "navigation",
+      "description": "Use this component in favorites, contextual menus and shortcut screens. The source expression reads an array of inert records with stable key, text and value fields. Value is a gesture command descriptor; selecting an entry invokes it through the ordinary action dispatcher and host permission checks. Missing, malformed or duplicate entry data clears and disables the list, so an old command never stays selectable. The renderer does not store preferences. Use a normal menu for fixed authored links.",
+      "example": {
+        "caption": "Read shortcuts from configuration supplied by the host service.",
+        "complete": {
+          "bindings": {
+            "source": "session.context_entries"
+          },
+          "height": 240,
+          "id": "context_actions",
+          "kind": "configurable_entry_list",
+          "label": "Actions for the selected item"
+        },
+        "minimal": {
+          "bindings": {
+            "source": "session.favorite_entries"
+          },
+          "id": "favorites",
+          "kind": "configurable_entry_list"
+        }
+      },
+      "expand": {
+        "a11y": {
+          "label": "{{label}}"
+        },
+        "bindings": {
+          "items": "{{source}}"
+        },
+        "events": {
+          "activate": [
+            {
+              "kind": "invoke_entry"
+            }
+          ],
+          "change": [
+            {
+              "kind": "invoke_entry"
+            }
+          ]
+        },
+        "kind": "list",
+        "layout": {
+          "height": "{{height}}",
+          "shrink": 1,
+          "width": {
+            "percent": 100
+          }
+        },
+        "part": "root"
+      },
+      "kind": "configurable_entry_list",
+      "parts": {
+        "root": {
+          "doc": "The selectable list of configured entries."
+        }
+      },
+      "props": {
+        "height": {
+          "default": 200,
+          "doc": "Preferred height in logical pixels; the host layout may constrain it.",
+          "max": 1200,
+          "min": 48,
+          "type": "number"
+        },
+        "label": {
+          "default": "Shortcuts",
+          "doc": "Accessible name of the list.",
+          "max_length": 80,
+          "type": "string"
+        },
+        "source": {
+          "bindable": true,
+          "doc": "Bind this prop to a bounded entry array, for example bindings.source set to session.favorite_entries.",
+          "max_items": 64,
+          "required": true,
+          "type": "list<item>"
+        }
+      },
+      "summary": "A reusable menu whose labels and validated gesture commands come from bounded configuration data.",
+      "title": "Configurable entry list"
+    },
     "console_log": {
       "a11y": {
         "keyboard": "Tab reaches the log and the quick buttons; Up and Down or the encoder scroll the log; Enter on a quick button sends its line.",
@@ -66363,6 +66445,7 @@
     "code",
     "color_picker",
     "combobox",
+    "configurable_entry_list",
     "console_log",
     "context_menu",
     "coolant_control",
@@ -66488,5 +66571,5 @@
     "z_offset_control"
   ],
   "schema_version": "0.1",
-  "sha256": "a51c631972e32e856d9e17a0309b95b51cc3a91217a2c9929414e1b908df8577"
+  "sha256": "c48ae0908b6d61cf6af88e19298c4b26f45ce9abe275268ecf03ee74cb969658"
 }

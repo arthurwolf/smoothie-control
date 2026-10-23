@@ -4,10 +4,93 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 ## [Unreleased]
 
+- Added research chapter89 with the Siemens802S/C manual’s Alarms destination and source-bound support/alarms description. Conflicting priority/chronological ordering statements stay explicit; primary classifications and numerical models remain unchanged.
+
+- Added a source-scoped Siemens 808D Tool list description and original manual figure in research chapter 88. Tool-management labels are distinguished from the broader OFFSET area; unresolved purpose, enabled-control state and importance remain explicit.
+
+- Added adaptive-input chapter 11 with isolated text/icon fitting, whole-row pagination, optional licensed French word assistance, direct G-code editing, borderless source-specific configuration controls and a zoomable Prime2660 GPIO picker. Motor coils remain informational; conflicting documentation pin-fixture data is explicitly qualified. Historical chapters and assets are preserved.
+
+- Added adaptive-input chapter 10 with 61,934 licensed English source words, 50,835 rule-generated additional forms and 112,880 total editor entries; includes reproducible generation, word lists, eligible-word groups, provenance and license notices. Historical demos remain unchanged.
+
+- Added two advanced adaptive-input documentation chapters: dictionary-driven text, orthogonal keyboards, icon controls, screen-filling actions, password examples, descriptive configuration editors and a source-based Smoothieboard v2 pin studio.
+
+- Fixed six CNC-fluid task cards claiming no frequency or duration estimates were available. The cards now show their existing 54 conditional analytical estimates, including small nonzero frequencies, while keeping panel attention, prevalence, screen bindings and importance unknown. The document now versions the viewer asset by its content hash so cached scripts cannot hide this correction.
+
+- Added a reproducible research audit separating configuration compatibility from task eligibility for all 600 unresolved score rows: 75 eligible, 150 compatible but excluded, and 375 incompatible. A recurring-attention example explains partial contributions without changing importance scores or numerical models.
+
+- Added an appended adaptive-input design chapter covering fitted button labels, weighted text and full keyboards, compact numeric presets, Wi-Fi styles, G0/G1 movement entry and typed Smoothieboard v2 configuration drafts. Documentation prototype only; no product or machine changes.
+
+- Fixed research status conflating six missing canonical demand owners with missing task estimates: their 54 separate conditional frequency/duration contexts remain available. Added a reconciliation chapter separating alternative waterjet results from the 600 original unresolved screen rows; historical chapters and numerical models are preserved.
+
+- Added USB-only ESP32-S3 recovery under qualification: independent factory rescue, one-use boot tickets, persistent host hold, bounded inactive-slot image updates, startup watchdog and optional host heartbeat supervision. Installation and physical fault acceptance remain pending.
+- Fixed native gesture-action serialization required by the integrated S3 build; preserves all descriptor parameters when plugin scenes are validated.
+
+- Restored the round ESP32-S3 internal demo fallback for missing or unreadable SD cards. The existing authored package is embedded with per-file compression and checksum verification; compiled antialiased font sizes preserve text roles without SD font files. Qualification is in progress.
+- Added research-only descriptions for all 42 purpose-held screen identities: 103 source-scoped claims, with explicit unknown evidence for Creality Tune. Chapters81–83 preserve classifications and numerical models; independent source/publication reviews and 26 focused/offline tests pass. Desktop/measured390px publication, images, Escape and keyboard scrolling are verified. Corrected source edition/caption precision. Chapter85 corrects our subsequent Haas interpretation: the 2020 manual explicitly names the disputed tabs; their native layout remains unverified.
+- Fixed the panel navigation capture client sending unsupported trace commands on trace-disabled firmware; screenshot/input capture and input cleanup remain available, with trace coverage explicitly unverified.
+- Changed the research classification of Siemens HMI Embedded 2004 configured channel selection to a narrow operating-channel overview type, with no invented task demand. Added chapter 80 with source evidence, six before/after rows, preserved historical chapters and 402 passing research regressions; desktop/mobile publication and keyboard table scrolling verified.
+- Added configurable-button gesture contracts and deterministic recognizers, with long/double/triple exclusivity, default bindings, isolated gesture previews, browser/device preference storage and authored YAML gesture actions. Browser controls now consume persisted per-scheme bindings, and authored context/help templates include origin-aware actions and inert animated binding previews. Firmware integration, favorites and persistent screen customization remain in progress; this is not yet a complete end-user feature.
+
+- Added a separately identified hypothetical WAZER recovery-clearance research specification, preserving documentary uncertainty and historical scores while declaring finite owner exclusions and attention-budget assumptions. Separate normalized results, timelines and accounting are qualified by398research regressions and independent score review; illustrated desktop/mobile comparison is available.
+
+- Added an exhaustive census of600unresolved panel-importance rows, retaining exact scope, reason and missing-owner fields while distinguishing repeated coverage gaps from screen importance.
+
+- Fixed the separate panel-demand overview omitting qualified FluidDial estimates:18existing cells now retain their alternative sensitivity scopes, unknown accepted-command counts and unresolved complete importance.
+
+- Added illustrated Prusa alternative-fan task qualification, separating intentionally unallocated analyst parameters from actual screen demand and preserving source applicability limits.
+
+- Improved full-app emulator qualification: capture Wi-Fi focus/navigation through debounced serial button commands and run the existing 16 SDK cases against the same snapshot. Real demo Home/Print/Settings rendering is now available; emulation does not qualify physical hardware.
+
+- Added a source-qualified FluidDial Tools participation review and18 explicitly hypothetical usage cases separating Idle tool-selection attempts from physical exchange, with joint-workload and fixed-host sensitivity views; complete importance remains unresolved.
+
+- Fixed panel research coverage omitting existing Brother partial contributions:69 reference contexts now preserve allocated task episodes, attention minutes and unknown owners without inferring complete scores or physical visits.
+
+- Added illustrated partial attention estimates for four more canonically unscored panel screens, preserving unknown accepted-action counts and complete-score gaps.
+
+- Added a source-fingerprinted supplemental demand overlay for panel research, attaching conditional Siemens estimates to retained screen identities while preserving complete-score gaps and canonical results.
+
+- Added illustrated Siemens optional final-thread infeed research estimates:18 explicitly hypothetical cases across three profiles and two phases, checked against existing action budgets without changing canonical scores or navigation.
+
+- Fixed partial-route research qualification totals to include all six models:24 conserved result records and81 states with unresolved complete scores; model values and HTML remain unchanged.
+
+- Added current-input replay of six partial research models for four canonically unscored screens, with illustrated conditional estimates and a keyboard-scrollable mobile results table. Complete scores remain unresolved.
+
+- Added a reproducible all-screen importance-coverage audit and illustrated gap inventory, distinguishing identities unscored everywhere from unresolved scenario-specific results without changing scores.
+
+- Added a source-bound BTT print-summary reporting-purpose resolution without numerical changes, and explicit data-only research generation that preserves historical HTML.
+
+- Added a documentation-only adaptive input interaction lab with six scenarios, screen/control switching, retained Smoothieware YAML, guided G-code and local review flows.
+
+- Fixed offline research validation for source-declared local primary citations, retaining runtime-asset restrictions and rejecting undeclared, missing, traversal and symlink-escape targets.
+
+- Corrected two source-qualified Siemens tool/spindle forms to manual-operation classification; generic proxy redistribution is explicitly audited, with unmet demand retained as unknown and individual-screen numerical results preserved.
+
+- Added a research-only multifunction screen review:48 individually triaged identities, two complete semantic proposals and explicit separation of organizing purpose, secondary features, whole-screen membership and numerical attention.
+
+- Added a source-bound PanelDue Setup organizing-purpose resolution with explicit secondary functions, conditional persistence and reconstruction limits; numerical outputs remain unchanged.
+
+- Added a source-bound LulzBot Configuration purpose resolution and manual-map comparison to panel research, preserving entity/reconstruction uncertainty and all numerical outputs.
+
+- Fixed research regression fixtures to test the Brother baseline independently of the selected published overlay, while retaining separate enabled-route and numerical-oracle checks.
+
+- Added a source-bound MakerBot General Settings purpose resolution to panel research, preserving reconstruction and physical-behavior limits and all numerical outputs.
+
+- Added a source-bound calibration procedure selection type to panel research, with the QIDI example, explicit unknown demand and a comparison of all50 held classifications.
+
+- Fixed repeated UI renders flooding the storage queue with duplicate icon reads. Outstanding reads are shared by pinned asset identity and complete against the latest requesting frame; queue limits remain bounded.
+
+### Changed
+
+- Published the conditional Brother phase research: twelve guarded exclusions and three partial running allocations preserve source budgets and daily raw contributions. Complete importance stays unknown with owner gaps; overall unresolved rows move from615 to600, including69 partial Brother rows.
+- Research viewer distinguishes allocated partial screen attention from unknown complete demand, including zero allocated attention; incomplete owner coverage cannot appear as a complete estimate.
+
 ### Added
+- Added a separate waterjet nozzle-route sensitivity comparison across three profiles and fifteen workload cases. It preserves inherited homing budgets and six unknown complete nozzle scores; endpoint contributions are explicitly analytical.
+- Published six separately guarded source-task phase assumptions for three waterjet screens, reducing unresolved analytical results from642 to615 while preserving owner budgets. Added nine relative coolant/lubrication task comparisons and an explicit source-limited commonness conclusion; retained historical chapters and uncertain documentary purposes.
+- Refreshed the current panel-research acceptance audit to642 unresolved analytical results while retaining50 functional-purpose holds. Recorded that the commonness search cannot rank workload profiles, separated empirical calibration from analytical deliverables, and preserved historical HTML chapters.
 - Published reviewed analytical waterjet phase assumptions and six coolant/lubrication task scenarios in the panel research. Added 33 guarded phase rules, preserving source workloads and owner budgets; unresolved result rows fall from780 to642. Kept empirical usage, coolant screen attention and user prevalence unknown, with the previous gap audit preserved.
 - Published a current panel-research coverage chapter with the retained Ruida return-screen figure and local manual. Distinguished analytical estimates, source-backed functions and unresolved task ownership; preserved historical chapters and all task frequencies and scores. Added a score-gap findings chapter with the corrected49-type census,780-row reason audit and14 existing WAZER task bindings; unknown participation remains distinct from zero.
-- Emulation only: virtual backlight, in-RAM settings store, virtual Wi-Fi station and virtual audio sink in the QEMU board profile, plus `input joystick X Y` in the debug protocol. Verified by a clean emulated boot (no power/platform I/O warnings); not hardware qualification.
+- Emulation only: virtual backlight, in-RAM settings store, virtual Wi-Fi station (no IP) and virtual audio sink, with a boot self-test, in the QEMU board profile, plus `input joystick X Y` in the debug protocol. Verified by a clean emulated boot (no power/platform I/O warnings); not hardware qualification.
 
 - Fixed full-size image access for research chapter figures: native buttons support pointer, Enter and Space, with focus restored after dialog dismissal. Preserved catalogue image behavior and historical chapter bodies; added a behavioral regression refreshed the viewer script URL for cached browsers, and corrected offline resource checks to resolve URL query strings separately from filenames.
 
@@ -68,7 +151,7 @@ History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased en
 
 - Retained the HP DraftPro reset key sequence as a physical action reference, excluding six unsupported screen-demand estimates while preserving the operation, image and history. All allocation totals and conditional importance results remain unchanged; chapter35 documents the source boundary.
 
-- Added ESP32-C6 (Waveshare 2.16 inch 480x480 AMOLED) support from the same codebase (`SC_TARGET=esp32c6`): own board profile, AXP2101 power, SH8601 display, CST9217 touch, 16 MB OTA partition table, and a flash-embedded built-in package (`demos/c6-compact`) with a compact theme. Known C6 limits: Wasm plugins, debug screenshots, SD, composite USB and maintenance mode are unavailable; asset cache 48 KiB, prefetch 32 KiB; display and touch not yet verified visually.
+- Added ESP32-C6 (Waveshare 2.16 inch 480x480 AMOLED) support from the same codebase (`SC_TARGET=esp32c6`): own board profile, AXP2101 power, SH8601 display, CST9217 touch, 16 MB OTA partition table, and a flash-embedded built-in package (`demos/c6-compact`) with a compact theme. Known C6 limits: Wasm plugins, debug screenshots, SD, composite USB and maintenance mode are unavailable; asset cache 48 KiB, prefetch 32 KiB; Home screen and CST9217 touch (coordinates, press/release) verified on hardware; touch after a plain reset, button navigation and finger navigation across screens are not yet verified.
 
 - Resolved HP DesignJet Demo plots navigation purpose using the retained manual, preserving every mapping and numerical model. DraftPro reset remains held pending screen-entity review. Published full-catalogue image-loading and layout checks with explicit source-fidelity limits.
 

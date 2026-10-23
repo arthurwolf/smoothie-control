@@ -548,7 +548,7 @@ bool Expander::build_scope(const Object& use,const std::string& pointer,std::siz
   if(auto d=member(*prop,"default")){value.kind=PropValue::Kind::value;value.value=*d;if(string(member(*prop,"type"))=="enum")if(auto chosen=as_string(d))enum_row_locals(name,*prop,*chosen);}
   sc.props[name]=std::move(value);}
  for(const auto& kv:*bindings){
-  static const char* const kPrimitiveBindings[]={"text","value","visible","enabled","selected_key","grow","shrink","basis","width","height","min_width","max_width","min_height","max_height","gap"};const NameSet primitive_bindings=name_set(kPrimitiveBindings);
+  static const char* const kPrimitiveBindings[]={"text","value","visible","enabled","selected_key","items","grow","shrink","basis","width","height","min_width","max_width","min_height","max_height","gap"};const NameSet primitive_bindings=name_set(kPrimitiveBindings);
   if((!props_def||!props_def->count(kv.first))&&!primitive_bindings.count(kv.first)){bad("Unknown binding "+kv.first+" on "+kind,pointer);return false;}}
  auto section=[&](const char* name,const Object* s)->std::optional<std::string>{
   if(!s)return std::nullopt;

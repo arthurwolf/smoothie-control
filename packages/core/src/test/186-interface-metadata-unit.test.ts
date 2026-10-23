@@ -2,7 +2,7 @@ import {expect,it} from 'bun:test';
 import {DEFAULT_LIMITS} from '@smoothie-control/contracts';
 import {decode_interface_metadata,valid_interface_settings} from '../content/interface_decoder';
 const bytes=(value:unknown)=>new TextEncoder().encode(JSON.stringify(value));
-const valid={schema_version:'0.1',id:'custom-panel',title:'Workshop panel',description:'A custom interface installed on SD.'};
+const valid={schema_version:'0.1' as const,id:'custom-panel',title:'Workshop panel',description:'A custom interface installed on SD.'};
 it('should decode metadata independently from executable package manifests',()=>{expect(decode_interface_metadata(bytes(valid),'custom-panel',DEFAULT_LIMITS)).toEqual({ok:true,value:valid});});
 it('should reject unsafe ids, mismatches, missing descriptions and oversized text',()=>{for(const value of [{...valid,id:'../x'},{...valid,id:'Custom'},{...valid,id:'different'},{...valid,description:''},{...valid,title:'é'.repeat(41)},{...valid,description:'x'.repeat(241)},{...valid,schema_version:'9'}])expect(decode_interface_metadata(bytes(value),'custom-panel',DEFAULT_LIMITS).ok).toBe(false);});
 

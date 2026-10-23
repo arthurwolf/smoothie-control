@@ -1,0 +1,27 @@
+schema_version: "0.1"
+id: gesture_context
+title: Contextual actions
+extensions:
+  smoothie:navigation: {utility: true}
+root:
+  id: context_root
+  kind: container
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}, overflow: scroll}
+  children:
+    - id: context_title
+      kind: text
+      text: Contextual actions
+      wrap: word
+      max_lines: 2
+      bindings: {text: 'session.gesture_origin.label ?? "Contextual actions"'}
+      layout: {shrink: 0}
+    - id: context_entries
+      kind: configurable_entry_list
+      label: Actions for the selected item
+      height: 180
+      bindings: {source: session.context_entries}
+    - id: context_close
+      kind: button
+      text: Back
+      layout: {height: 44, shrink: 0}
+      events: {activate: [{kind: back}]}

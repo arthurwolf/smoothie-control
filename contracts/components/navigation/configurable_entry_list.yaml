@@ -1,0 +1,52 @@
+kind: configurable_entry_list
+title: Configurable entry list
+category: navigation
+summary: A reusable menu whose labels and validated gesture commands come from bounded configuration data.
+description: >-
+  Use this component in favorites, contextual menus and shortcut screens. The source expression reads an
+  array of inert records with stable key, text and value fields. Value is a gesture command descriptor;
+  selecting an entry invokes it through the ordinary action dispatcher and host permission checks.
+  Missing, malformed or duplicate entry data clears and disables the list, so an old command never
+  stays selectable. The renderer does not store preferences. Use a normal menu for fixed authored links.
+props:
+  source:
+    type: list<item>
+    max_items: 64
+    bindable: true
+    required: true
+    doc: Bind this prop to a bounded entry array, for example bindings.source set to session.favorite_entries.
+  label:
+    type: string
+    default: Shortcuts
+    max_length: 80
+    doc: Accessible name of the list.
+  height:
+    type: number
+    default: 200
+    min: 48
+    max: 1200
+    doc: Preferred height in logical pixels; the host layout may constrain it.
+parts:
+  root:
+    doc: The selectable list of configured entries.
+expand:
+  part: root
+  kind: list
+  layout: {width: {percent: 100}, height: "{{height}}", shrink: 1}
+  a11y: {label: "{{label}}"}
+  bindings: {items: "{{source}}"}
+  events:
+    activate: [{kind: invoke_entry}]
+    change: [{kind: invoke_entry}]
+example:
+  caption: Read shortcuts from configuration supplied by the host service.
+  minimal:
+    id: favorites
+    kind: configurable_entry_list
+    bindings: {source: session.favorite_entries}
+  complete:
+    id: context_actions
+    kind: configurable_entry_list
+    label: Actions for the selected item
+    bindings: {source: session.context_entries}
+    height: 240

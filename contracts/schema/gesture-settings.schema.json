@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoothie-control/schema/gesture-settings-v1.json",
+  "title": "Smoothie Control button gesture preferences",
+  "type": "object",
+  "required": [
+    "version",
+    "long_ms",
+    "gap_ms",
+    "bindings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "long_ms": {
+      "type": "integer",
+      "minimum": 350,
+      "maximum": 3000
+    },
+    "gap_ms": {
+      "type": "integer",
+      "minimum": 150,
+      "maximum": 1000
+    },
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enter": {
+          "$ref": "#/$defs/bindings"
+        },
+        "next": {
+          "$ref": "#/$defs/bindings"
+        },
+        "back": {
+          "$ref": "#/$defs/bindings"
+        },
+        "previous": {
+          "$ref": "#/$defs/bindings"
+        },
+        "up": {
+          "$ref": "#/$defs/bindings"
+        },
+        "down": {
+          "$ref": "#/$defs/bindings"
+        },
+        "left": {
+          "$ref": "#/$defs/bindings"
+        },
+        "right": {
+          "$ref": "#/$defs/bindings"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "bindings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "long": {
+          "$ref": "#/$defs/action"
+        },
+        "double": {
+          "$ref": "#/$defs/action"
+        },
+        "triple": {
+          "$ref": "#/$defs/action"
+        }
+      }
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "none",
+                "home",
+                "history_back",
+                "previous_screen",
+                "favorites",
+                "context_menu",
+                "item_help",
+                "gesture_help",
+                "fine_coarse",
+                "reset_default",
+                "revert_edit",
+                "first",
+                "last",
+                "machine_controls",
+                "brightness"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "levels"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "parent"
+            },
+            "levels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "path"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "open_screen"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^/\\\\\\u0000-\\u0020\\u007f:?#%]+(?:/[^/\\\\\\u0000-\\u0020\\u007f:?#%]+)*$",
+              "description": "SD-relative path; runtimes additionally enforce a maximum of 256 UTF-8 bytes."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "macro_id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "run_macro"
+            },
+            "macro_id": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,96}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "increment"
+            },
+            "value": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "values"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "brightness_presets"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
