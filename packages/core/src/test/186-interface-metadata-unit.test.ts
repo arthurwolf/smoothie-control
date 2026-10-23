@@ -15,6 +15,5 @@ it('should require a real unconditional selector button in every Settings geomet
  expect(valid_interface_settings({...screen,root:{...button,bindings:{enabled:'true'}}})).toBe(false);
  expect(valid_interface_settings({...screen,root:{kind:'container',id:'guard',enabled_when:'false',children:[button]}})).toBe(false);
  expect(valid_interface_settings({...screen,root:{...button,events:{activate:[{...button.events.activate[0]!,if:'true'}]}}})).toBe(false);
- expect(valid_interface_settings({...screen,variants:[{root:{kind:'text',id:'inert',text:'shared/device-v1/responsive/interfaces.yaml'}}]})).toBe(false);
  expect(valid_interface_settings({...screen,root:{...button,events:{activate:[{kind:'back'},...button.events.activate]}}})).toBe(false);
 });

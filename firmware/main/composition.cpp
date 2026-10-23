@@ -454,7 +454,7 @@ Status Application::initialize() try {
     limits.max_package_bytes = CONFIG_SC_PACKAGE_BYTES;
     limits.max_pending_effects = 64;
     limits.max_nodes = 1024;
-    limits.max_package_files = 512;
+    limits.max_package_files = 1048576;
     limits.max_draw_primitives = 256;
     // Scroll-more blips request min(20, this) fps (controls-and-indicators-v0.1 section 5); the core default is 10.
     limits.max_animation_fps = 20;
@@ -1703,7 +1703,7 @@ Status Application::select_interface_owned(RequestKey request,const std::string&
     auto op=std::make_shared<Operation>(operation_id(request),now_ms()+30000);
     auto failed=[this,request,sink]{enqueue(ImportFinished{request,Result<PackageBegin>::failure(sc_error("resource_limit","Interface selection allocation")),sink});};
     if(!storage_work(op,[this,request,revision,family,sink,op]{
-        Bytes bytes;auto status=store_.read(revision,"package.yaml",262144,bytes,op.get());
+        Bytes bytes;auto status=store_.read(revision,"package.yaml",manifest_read_ceiling_bytes,bytes,op.get());
         auto manifest=status.ok()?decode_manifest(bytes,Limits{}):Result<PackageManifest>::failure(canonical(status));
         std::vector<std::string> paths;
         if(manifest.ok){
@@ -1778,7 +1778,7 @@ void Application::recover_next() {
     auto op = std::make_shared<Operation>(operation_id(request), now_ms() + 30000);
     if (!storage_work(op, [this, request, record, op] {
             Bytes manifest;
-            auto status = store_.read(record.revision, "package.yaml", 262144, manifest, op.get());
+            auto status = store_.read(record.revision, "package.yaml", manifest_read_ceiling_bytes, manifest, op.get());
             if (status.ok() && sha256_hex(manifest.data(), manifest.size()) != record.manifest_digest)
                 status = {"manifest_digest_mismatch", "Recovery selection differs from manifest"};
             std::vector<std::string> paths;
@@ -1882,19 +1882,23 @@ void Application::activated(const ActivationCompleted &completed) {
     const bool interface_selection=interface_selections_.count(completed.key)>0;
     // A package whose members are still being validated in the background has not earned its receipt yet.
     const bool validation_deferred=validation_pending(selection.revision);
-    if (!storage_work(op, [this, completed, selection, manifest = manifest->second, op, interface_selection, validation_deferred] {
+    // The selected per-size file of the declared home depends on the viewport the runtime will start with (per-size-screens-v0.1 section 3).
+    const auto home_viewport = runtime_configuration_.viewport;
+    if (!storage_work(op, [this, completed, selection, manifest = manifest->second, op, interface_selection, validation_deferred, home_viewport] {
             auto theme = package_theme(selection.revision, manifest, op);
             std::string entry_screen_id;
             Status entry_status;
             if(interface_selection){
-                const auto record=std::find_if(manifest.files.begin(),manifest.files.end(),[&](const auto& item){return item.path==manifest.entry_screen;});
+                const auto home_file=resolve_screen_file(manifest.screens,manifest.entry_screen,home_viewport);
+                const auto record=home_file.ok?std::find_if(manifest.files.begin(),manifest.files.end(),[&](const auto& item){return item.path==home_file.value;}):manifest.files.end();
                 FileInfo entry;
-                if(record==manifest.files.end())entry_status={"interface_home_missing","Declared home is not pinned"};
+                if(!home_file.ok)entry_status={home_file.error.code,home_file.error.message};
+                else if(record==manifest.files.end())entry_status={"interface_home_missing","Declared home is not pinned"};
                 else {
-                    entry_status=store_.inspect(selection.revision,manifest.entry_screen,262144,true,entry,op.get());
+                    entry_status=store_.inspect(selection.revision,home_file.value,262144,true,entry,op.get());
                     if(entry_status.ok() && (entry.bytes!=record->byte_length||entry.sha256!=record->sha256))entry_status={"content_digest_mismatch","Declared home changed after validation"};
                     if(entry_status.ok()){
-                        const auto screen=decode_screen(entry.document,Limits{},manifest.entry_screen,&generated_component_registry());
+                        const auto screen=decode_screen(entry.document,Limits{},home_file.value,&generated_component_registry());
                         if(!screen.ok)entry_status={screen.error.code,screen.error.message};
                         else entry_screen_id=screen.value.id;
                     }
@@ -2008,7 +2012,7 @@ void Application::adoption_ready(ActivationReady ready) {
     renderer_.theme_tokens(ready.theme);
     event(CoreEvent{now_ms(), ThemeChanged{std::move(ready.theme)}});
     failed_assets_.clear();
-    event(CoreEvent{now_ms(), CoreStart{plan.revision, manifest->second.entry_screen}});
+    event(CoreEvent{now_ms(), CoreStart{plan.revision, manifest->second.entry_screen, manifest->second.screens}});
     candidates_.erase(request);
     recovering_.erase(request);
     recovery_key_.reset();
@@ -2087,7 +2091,7 @@ void Application::interface_trial_begin() {
             if(replay)return replay;
             if(!interface_trial_)return sc_error("cancelled","Candidate retired during context replay");
             const auto revision=interface_trial_->selection.revision;
-            dispatch_core(CoreEvent{now_ms(),CoreStart{revision,manifests_.at(revision).entry_screen}});
+            dispatch_core(CoreEvent{now_ms(),CoreStart{revision,manifests_.at(revision).entry_screen,manifests_.at(revision).screens}});
             return {};
         },
         [this,request]{
@@ -2704,7 +2708,7 @@ Status Application::download_content(ContentDownload request, AdminSink sink) tr
         return {"wrong_owner", "Host administration requires scheduler task"};
     if (stopping_ || !services_ready_ || !importer_ || !sink)
         return {"administration_unavailable", "Content importer and callback required"};
-    if (request.manifest_bytes.size() > 262144)
+    if (request.manifest_bytes.size() > manifest_read_ceiling_bytes)
         return {"resource_limit", "Manifest admission bound"};
     if (admin_activations_.count(request.key))
         return {"request_key_busy", "Content activation still owns the transaction"};

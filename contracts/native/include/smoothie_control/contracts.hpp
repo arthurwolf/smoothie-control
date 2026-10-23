@@ -45,8 +45,10 @@ struct RequestKey {U32 session_id=0,request_id=0;bool operator==(const RequestKe
 enum class DeliveryState {not_sent,partially_sent,sent_unacknowledged,acknowledged,outcome_unknown};
 struct Origin {enum class Service {core,plugin,platform};Service service=Service::core;U32 session_id=0;std::optional<U32> screen_instance_id;std::optional<std::string> node_id,plugin_id;};
 struct HostGrantRef {U32 session_id=0;std::string token;};
+/** Ceiling for reading `package.yaml` into memory; equals the default Limits::max_package_bytes. The manifest is part of the package, so it may be as large as the package budget allows. */
+inline constexpr std::size_t manifest_read_ceiling_bytes = 67108864;
 struct Limits {
- std::size_t max_document_bytes=262144,max_depth=32,max_nodes=1024,max_mapping_properties=256,max_sequence_items=4096,max_string_bytes=16384,max_binding_depth=32,max_binding_operations=2048,max_navigation_depth=32,max_theme_depth=32,max_pending_effects=256,max_package_files=4096,max_package_bytes=67108864,max_asset_bytes=8388608,max_actions_per_dispatch=64,max_dialogs=8,max_draw_primitives=4096,max_dirty_regions=64,
+ std::size_t max_document_bytes=262144,max_depth=32,max_nodes=1024,max_mapping_properties=256,max_sequence_items=4096,max_string_bytes=16384,max_binding_depth=32,max_binding_operations=2048,max_navigation_depth=32,max_theme_depth=32,max_pending_effects=256,max_package_files=1048576,max_package_bytes=67108864,max_asset_bytes=8388608,max_actions_per_dispatch=64,max_dialogs=8,max_draw_primitives=4096,max_dirty_regions=64,
   max_path_segments=512,max_repeat_count=512,max_group_depth=8,max_expanded_nodes=512,max_expansion_depth=4,max_svg_bytes=16384,max_draw_operations=262144,max_flattened_points=2048,
   /** Upper bound of the animation clock in frames per second (components-v0.1 section 10.1); scroll-more indicators request min(20, this). */max_animation_fps=10,
   /** Timers per screen instance (components-v0.1 section 10.1). */max_timers=8,
@@ -57,12 +59,16 @@ using ContentPath=std::string;
 struct AssetReference {std::string package_revision;ContentPath path;};
 struct FileRecord {ContentPath path;std::uint64_t byte_length=0;std::string sha256,media_type;};
 struct PluginDeclaration {std::string id;ContentPath wasm_path;std::vector<std::string> permissions;std::map<std::string,double> limits;};
-struct PackageManifest {std::string schema_version="0.1",package_id,package_version;ContentPath entry_screen;std::vector<FileRecord> files;std::optional<ContentPath> theme;std::vector<std::string> required_capabilities;std::vector<PluginDeclaration> plugins;};
 struct Insets {double top=0,right=0,bottom=0,left=0;};
 struct Rect {double x=0,y=0,width=0,height=0;};
 struct Viewport {enum class Shape{rect,round};double width=0,height=0,scale=1;Shape shape=Shape::rect;Insets safe_insets;double density=1;enum class Orientation{portrait,landscape};Orientation orientation=Orientation::portrait;
  /** Round displays flow content along exact circle chords by default; safe_square keeps the inscribed square (fractal floats are a browser-preview-only variant). */
  enum class RoundLayout{chord,safe_square};RoundLayout round_layout=RoundLayout::chord;};
+/** One selectable file of a logical screen (per-size-screens-v0.1 section 2). Sized candidates carry `shape` and the authored extent (`width` x `height`; a round candidate stores its diameter in both); the fallback has `fallback=true` and its path equals the logical path. */
+struct ScreenFileCandidate {ContentPath path;bool fallback=false;Viewport::Shape shape=Viewport::Shape::rect;std::uint64_t width=0,height=0;};
+/** A logical screen and its candidate files in manifest order. */
+struct ScreenFileSet {ContentPath logical;std::vector<ScreenFileCandidate> files;};
+struct PackageManifest {std::string schema_version="0.1",package_id,package_version;ContentPath entry_screen;std::vector<FileRecord> files;std::optional<ContentPath> theme;std::vector<std::string> required_capabilities;std::vector<PluginDeclaration> plugins;/** Optional `screens` section; empty means every listed screen file is its own single fallback file. */std::vector<ScreenFileSet> screens;};
 struct Length {enum class Kind{automatic,fixed,percent};Kind kind=Kind::automatic;double value=0;static Length fixed(double v){return {Kind::fixed,v};}static Length percent(double v){return {Kind::percent,v};}};
 /** Absolute-position inset: pixels or percent of the parent (components-v0.1 section 7). */
 struct Inset {bool is_percent=false;double value=0;};
@@ -144,9 +150,8 @@ struct ListItem {std::string key,text;std::optional<JsonValue> value;};
 /** Host-derived origin of a node generated from a library component; authored content cannot set it. */
 struct ComponentOrigin {std::string kind,part;std::optional<std::string> variant;std::shared_ptr<const std::map<std::string,PartStyle>> parts;};
 struct NodeDefinition {std::string id;PrimitiveKind kind=PrimitiveKind::container;LayoutDefinition layout;NodeStyle style;std::optional<std::string> visible_when,enabled_when;A11y a11y;std::map<std::string,std::string> bindings;std::map<std::string,std::vector<Action>> events;std::vector<ChangeTrigger> on_change;std::vector<NodeDefinition> children;std::optional<std::string> text,placeholder;std::optional<ContentPath> asset;std::optional<JsonValue> value;std::optional<double> min,max,step;std::optional<std::size_t> max_length;/** text_input only: masked draft and entry-screen key page (`text|ssid|password|hostname|number`). */std::optional<bool> secret;std::optional<std::string> charset;/** Text layout (section 10.2): wrap is normalized to none/word/char; absent keeps the legacy single measurement. */std::optional<std::string> text_wrap,overflow,text_align;std::optional<std::size_t> max_lines;/** `animate: {fps}` (section 10.1). */std::optional<double> animate_fps;std::vector<ListItem> items;std::size_t window_start=0,window_size=32;std::optional<std::string> selected_key;std::shared_ptr<const JsonValue> draw;std::optional<std::array<double,4>> view_box;std::optional<std::string> fit;std::shared_ptr<const ComponentOrigin> component;JsonValue::Object extensions;};
-struct ScreenVariant {int priority=0;std::optional<double> min_width,max_width,min_height,max_height,density;std::optional<Viewport::Shape> shape;NodeDefinition root;std::optional<std::string> when;};
 struct SourceLocation {std::string path;std::size_t byte_offset=0;U32 source_line=1,source_column=1;std::optional<std::size_t> end_byte_offset;std::optional<U32> end_line,end_column;};
-struct ScreenDefinition {std::string schema_version="0.1",id;NodeDefinition root;std::optional<std::string> title;std::optional<ContentPath> theme;std::vector<ScreenVariant> variants;std::optional<std::string> initial_focus;JsonValue::Object state_defaults,session_defaults;std::optional<double> animate_fps;std::vector<Action> on_enter,on_leave;std::vector<ChangeTrigger> on_change;JsonValue::Object extensions;std::map<std::string,SourceLocation> source_locations;};
+struct ScreenDefinition {std::string schema_version="0.1",id;NodeDefinition root;std::optional<std::string> title;std::optional<ContentPath> theme;std::optional<std::string> initial_focus;JsonValue::Object state_defaults,session_defaults;std::optional<double> animate_fps;std::vector<Action> on_enter,on_leave;std::vector<ChangeTrigger> on_change;JsonValue::Object extensions;std::map<std::string,SourceLocation> source_locations;};
 struct TextToken {double size=16,weight=400,line_height=1.25;};
 struct ThemeTokens {std::string schema_version="0.1",id;std::optional<ContentPath> extends;std::map<std::string,std::string> colors;std::map<std::string,TextToken> text;std::map<std::string,double> spacing,radii,borders,sizing;struct Focus{std::string color;double width=2;}focus;struct States{double disabled_opacity=0.5;std::string busy_label="Busy",error_label="Error";}states;struct Sound{bool enabled=false;double volume=0.5;}sound;std::map<std::string,std::map<std::string,ThemePartStyle>> components;std::map<std::string,std::vector<std::string>> ramps;};
 struct InputEvent {enum class Kind{pointer_down,pointer_move,pointer_up,pointer_cancel,focus_next,focus_previous,activate,back,adjust,key,text,composition_start,composition_update,composition_end,joystick,focus,select_item,scroll,
@@ -222,7 +227,7 @@ struct DefinitionCacheLimits {std::size_t max_entries=6,max_source_bytes=1048576
 /** Counters of the decoded-screen cache; `entries`, `source_bytes`, `compiled_entries` and `compiled_bytes` are current occupancy, the rest are monotonic. */
 struct DefinitionCacheStats {std::uint64_t hits=0,misses=0,inserts=0,evictions=0,compiled_hits=0;std::size_t entries=0,source_bytes=0,compiled_entries=0,compiled_bytes=0;};
 struct RuntimeConfig {Limits limits;Viewport viewport;ThemeTokens theme;MeasurementPort* measurement_port=nullptr;std::map<std::string,bool> capabilities;U32 initial_session_id=1;const ComponentRegistry* registry=nullptr;ControlScheme controls=ControlScheme::none;DefinitionCacheLimits definition_cache;};
-struct CoreStart {std::string package_revision;ContentPath entry_screen;};struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};struct ContentFailed {RequestKey key;ScError error;};
+/** `screens` is the manifest's resolved screens section; the runtime selects the file of a logical target from it (per-size-screens-v0.1 section 4). */struct CoreStart {std::string package_revision;ContentPath entry_screen;std::vector<ScreenFileSet> screens{};};struct ContentLoaded {RequestKey key;ContentPath path;Bytes bytes;};struct ContentFailed {RequestKey key;ScError error;};
 struct CoreNavigate {ContentPath target;Action::NavigationMode mode=Action::NavigationMode::push;std::optional<RequestKey> key;};
 struct CoreInput {InputEvent event;};struct ViewportChanged {Viewport viewport;};struct ThemeChanged {ThemeTokens tokens;};struct ControlsChanged {ControlScheme scheme=ControlScheme::none;};struct CoreMachineSnapshot {MachineSnapshot snapshot;};
 struct CoreMachineCompleted {RequestKey key;Result<JsonValue> result;DeliveryState delivery_state=DeliveryState::outcome_unknown;};
@@ -256,7 +261,7 @@ using PackageEffect=std::variant<InspectFile,Publish,ActivationCompleted,Diagnos
  * dispatches, never while a dispatch runs. Defaults make a runtime without a cache behave as "nothing known".
  */
 class ScreenPreparation {public:virtual ~ScreenPreparation()=default;
- /** Literal navigate targets of the visible screen (static superset; see navigation_graph.hpp). Empty when no screen is visible. */
+ /** Concrete files of the navigate targets of the visible screen (static superset; see navigation_graph.hpp), each logical target resolved with the current viewport like `navigate` does (per-size-screens-v0.1). Empty when no screen is visible. */
  virtual std::vector<ContentPath> reachable_screens() const {return {};}
  /** Same for a screen of the current package revision that is in the cache; empty when it is not cached. */
  virtual std::vector<ContentPath> reachable_screens_of_cached(const ContentPath&) const {return {};}

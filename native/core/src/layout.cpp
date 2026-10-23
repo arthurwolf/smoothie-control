@@ -223,23 +223,12 @@ struct Builder {
   for(auto child:absolute){Measured settled=measure(*child->node,full.width,full.height);const Rect assigned=absolute_rect(settled,full);if(child->node->layout.wrap)settled=measure(*child->node,full.width,full.height,assigned.width,assigned.height);place(settled,assigned,full,busy);}}
 };
 }
-std::size_t select_screen_variant(const ScreenDefinition& screen,const Viewport& vp,const BindingSnapshot& snapshot,const Limits& limits){
- std::size_t selected=0;int priority=std::numeric_limits<int>::min();
- for(std::size_t i=0;i<screen.variants.size();i++){
-  const auto& v=screen.variants[i];
-  if((v.min_width&&vp.width<*v.min_width)||(v.max_width&&vp.width>*v.max_width)||(v.min_height&&vp.height<*v.min_height)||(v.max_height&&vp.height>*v.max_height)||(v.shape&&vp.shape!=*v.shape)||(v.density&&vp.density!=*v.density))continue;
-  if(v.when){auto parsed=parse_binding(*v.when,limits);if(!parsed.ok)continue;auto condition=evaluate_binding(parsed.value,snapshot,limits);if(!condition.known||!std::holds_alternative<bool>(condition.value.data)||!std::get<bool>(condition.value.data))continue;}
-  if(!selected||v.priority>priority){selected=i+1;priority=v.priority;}
- }
- return selected;
-}
 Result<SceneResult> build_scene(ScreenSession& screen,const RuntimeConfig& config,const BindingSnapshot& snapshot,std::uint64_t revision,std::uint64_t generation,const std::set<std::string>& busy,const ThemeTokens* theme_override,SceneRecord* record,TextMeasureMemo* text_memo){
  DispatchProfile scene_profile(true);
  scene_statistics.geometry_builds++;
  const auto& resolved_theme=theme_override?*theme_override:config.theme;
- const auto selected=select_screen_variant(*screen.definition,config.viewport,snapshot,config.limits);
- const NodeDefinition* root=selected?&screen.definition->variants[selected-1].root:&screen.definition->root;const auto& vp=config.viewport;
- Builder builder{screen,config,resolved_theme,snapshot,generation,{},{},{},record,text_memo};builder.result.frame.revision=revision;builder.result.frame.viewport=vp;builder.result.frame.theme_tokens=resolved_theme;builder.result.frame.screen_instance_id=screen.id;builder.result.frame.plugin_session_id=screen.plugin_session_id;builder.result.frame.focus_id=screen.input.focus_id;
+ const NodeDefinition* root=&screen.definition->root;const auto& vp=config.viewport;
+ Builder builder{screen,config,resolved_theme,snapshot,generation,{},{},{},record,text_memo,{}};builder.result.frame.revision=revision;builder.result.frame.viewport=vp;builder.result.frame.theme_tokens=resolved_theme;builder.result.frame.screen_instance_id=screen.id;builder.result.frame.plugin_session_id=screen.plugin_session_id;builder.result.frame.focus_id=screen.input.focus_id;
  scene_profile.mark("scene_setup");auto resolved=builder.resolve(*root);scene_profile.mark("scene_resolve");
  if(resolved){
   // Every resolved node is placed once, so the node and hidden-side vectors never reallocate while placing.

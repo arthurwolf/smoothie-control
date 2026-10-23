@@ -1,7 +1,9 @@
 import { it, expect } from 'bun:test';
 import type { CoreEffect, JsonValue } from '@smoothie-control/contracts';
 import { HostPreview, STORAGE_KEY, PREVIEW_NETWORKS, type HostPreviewPorts, type SettingRejection } from '../composition/host_preview';
-import { Driver } from '../../../core/src/test/runtime_helpers';
+import { DEFAULT_LIMITS } from '@smoothie-control/contracts';
+import { decode_manifest } from '@smoothie-control/core';
+import { Driver, required } from '../../../core/src/test/runtime_helpers';
 
 type JsonObject = {readonly [key: string]: JsonValue};
 interface Emission {readonly root: string; readonly value: JsonObject; readonly rejected?: readonly SettingRejection[]}
@@ -176,10 +178,12 @@ it('should reset to defaults and remove the stored copy', async () => {
 const root = new URL('../../../../demos/3d-printer/', import.meta.url);
 async function demo_driver(path: string, h: ReturnType<typeof harness>) {
  const driver = new Driver();
- const bytes = new Uint8Array(await Bun.file(new URL(path, root)).arrayBuffer());
- const effects: CoreEffect[] = [...driver.send({kind: 'start', package_revision: 'demo', entry_screen: path})];
+ // Start with the manifest's per-size screen sets so the core selects the file for its own viewport, as a host would.
+ const manifest = required(decode_manifest(new Uint8Array(await Bun.file(new URL('package.yaml', root)).arrayBuffer()), DEFAULT_LIMITS));
+ const effects: CoreEffect[] = [...driver.send({kind: 'start', package_revision: 'demo', entry_screen: path, ...(manifest.screens ? {screens: manifest.screens} : {})})];
  const read = effects.find(effect => effect.kind === 'read_content');
  if (!read || read.kind !== 'read_content') throw new Error('Expected content read');
+ const bytes = new Uint8Array(await Bun.file(new URL(read.path, root)).arrayBuffer());
  for (const item of h.emitted) driver.send({kind: 'host_root_changed', root: item.root as 'settings', value: item.value});
  const loaded = driver.send({kind: 'content_loaded', key: read.key, path: read.path, bytes});
  return {driver, loaded};

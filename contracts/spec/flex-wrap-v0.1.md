@@ -4,7 +4,7 @@
 
 ## Deterministic rules
 
-- Resolve visibility and variants first; hidden children contribute nothing. Absolute and overlay children do not form lines, affect intrinsic flow size or scroll extents. Preserve source order and z paint ordering.
+- Resolve visibility first; hidden children contribute nothing. Absolute and overlay children do not form lines, affect intrinsic flow size or scroll extents. Preserve source order and z paint ordering.
 - Main axis is width for row, height for column. Children and lines advance positively. Padding excludes available space; nonnegative margins are outside child sizes. `gap` separates adjacent children and adjacent nonempty lines, with no trailing gap. Empty flow has zero intrinsic extent before padding.
 - Every measurement has finite available axes supplied by the viewport/parent. For wrapping, resolve the container's authored width/height and min/max against those axes before measuring children; auto uses that available axis as the packing budget. Percent child lengths, basis and constraints resolve against the full definite inner container axis, never residual space or the current line. This bounded available-space rule avoids CSS percentage cycles.
 - Base = basis if supplied, otherwise measured main size. Existing basis zero without grow means auto. Clamp bases to min/max (minimum wins conflicting bounds); add main margins. Greedily append while sum plus gaps is <= available main. Exact equality fits. Oversized first children always occupy a singleton; do not create empty lines or shrink to decide membership. Do not repack after flex allocation.

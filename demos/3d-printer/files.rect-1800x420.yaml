@@ -1,0 +1,91 @@
+schema_version: "0.1"
+id: "files"
+title: "Print from media"
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Demo printer", layout: {height: 44.8, shrink: 0}, style: {text_role: "medium_section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+        - {kind: "text", text: "Single extruder", layout: {height: 36.4, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+        - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+        - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 67.2, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+        - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+        - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+        - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 67.2, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+        - {kind: "text", text: "Illustrative values", layout: {height: 33.6, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+      layout: {direction: "column", width: 266.0, padding: 28.0, gap: 14.0, shrink: 0}
+      style: {background: "surface"}
+      id: "wide-11"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/folder.png", layout: {width: 36.4, height: 36.4, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "folder"}, id: "wide-23"}, {kind: "text", text: "Print from media", layout: {height: 53.2, shrink: 0, grow: 1, basis: 0.0}, style: {text_role: "medium_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 11.2, height: 53.2, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-22"
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 25.2, shrink: 0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 4.2, shrink: 0}
+          style: {background: "transparent"}
+          id: "wide-21"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Demo files · no SD card required", layout: {height: "auto", min_height: 36.4, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "medium_body"}, id: "wide-24"}
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                  text: "Calibration cube · 20 min"
+                  layout: {height: 100.8, shrink: 0, basis: {percent: 48}}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "filename", value: "Calibration cube"}, {kind: "set_state", scope: "session", key: "duration", value: "20 min"}, {kind: "navigate", target: "file-details.yaml", mode: "replace"}]}
+                  a11y: {label: "Calibration cube · 20 min"}
+                  asset: "icons/file-3d.png"
+                  id: "wide-26"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                  text: "Benchy · 1 h 25 min"
+                  layout: {height: 100.8, shrink: 0, basis: {percent: 48}}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "filename", value: "Benchy"}, {kind: "set_state", scope: "session", key: "duration", value: "1 h 25 min"}, {kind: "navigate", target: "file-details.yaml", mode: "replace"}]}
+                  a11y: {label: "Benchy · 1 h 25 min"}
+                  asset: "icons/file-3d.png"
+                  id: "wide-27"
+                -
+                  kind: "button"
+                  style: {background: "raised", foreground: "foreground", text_role: "medium_button", radius: 14.0}
+                  text: "Bracket · 45 min"
+                  layout: {height: 100.8, shrink: 0, basis: {percent: 48}}
+                  events: {activate: [{kind: "set_state", scope: "session", key: "filename", value: "Bracket"}, {kind: "set_state", scope: "session", key: "duration", value: "45 min"}, {kind: "navigate", target: "file-details.yaml", mode: "replace"}]}
+                  a11y: {label: "Bracket · 45 min"}
+                  asset: "icons/file-3d.png"
+                  id: "wide-28"
+              layout: {direction: "row", wrap: true, gap: 16.8, height: 218.4, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-25"
+          layout: {direction: "column", grow: 1, gap: 22.4, overflow: "scroll", padding: 28.0}
+          style: {background: "surface", radius: 19.6}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Choose a print from your library", layout: {height: 50.4, shrink: 0, grow: 3, basis: 0.0}, style: {text_role: "medium_caption", foreground: "muted", background: "transparent"}, id: "wide-30"}
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-31"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 61.6, shrink: 0, grow: 1, basis: 0.0, max_width: 196.0}, style: {background: "raised", foreground: "foreground", radius: 14.0, text_role: "medium_label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-32"}
+          layout: {direction: "row", height: 61.6, gap: 11.2, shrink: 0}
+          style: {background: "transparent"}
+          id: "wide-29"
+      layout: {direction: "column", grow: 1, gap: 25.2, padding: 33.6}
+      style: {background: "background"}
+      id: "wide-20"
+  layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+  style: {background: "background"}
+  id: "n1"

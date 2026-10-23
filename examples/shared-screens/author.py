@@ -1,30 +1,22 @@
 """Author the common device library once; package inventories pin these bytes.
 
-The existing Wi-Fi authoring output supplies the established settings/network
-controls. Only its content area is reused: machine-specific chrome is removed.
-No files are written on import.
+The demo's per-size Wi-Fi files supply the established settings/network controls. Only their
+content area is reused: machine-specific chrome is removed. Each size class of the demo becomes
+one flat shared file (`wifi.rect-480x320.yaml`, ...) plus the manifest `screens` entries that
+tell a host which file to pick (contracts/spec/per-size-screens-v0.1.md). The shared Back button
+is a build-time fragment resolved per size by tools/screen_build.py. No files are written on import.
 """
 from copy import deepcopy
 from pathlib import Path
 import json
-import yaml
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools import screen_build as SB  # noqa: E402
 
 PREFIX = 'shared/device-v1/responsive/'
 FAMILIES = ['demo', 'universal', 'printer', 'cnc', 'laser', 'plotter', 'lathe',
             'marlin', 'smoothie-glcd', 'prusa', 'universal-small', 'universal-large']
-
-
-def encode(value, indent=0):
-    """Use the same restricted block YAML subset as the machine authoring tool."""
-    pad = ' ' * indent
-    if isinstance(value, dict):
-        return '\n'.join(pad + str(key) + (':\n' + encode(item, indent + 2)
-                        if isinstance(item, (dict, list)) and item
-                        else ': ' + json.dumps(item, ensure_ascii=False))
-                        for key, item in value.items())
-    if isinstance(value, list):
-        return '\n'.join(pad + '-\n' + encode(item, indent + 2) for item in value)
-    return pad + json.dumps(value, ensure_ascii=False)
 
 
 def find_body(node):
@@ -38,8 +30,19 @@ def find_body(node):
     return None
 
 
-def neutral_root(title, body, compact=False):
-    """Keep device controls and a real stack Back, without machine navigation."""
+def shared_back(compact=False):
+    """The shared Back button: 28 px on the tiny panel, 44 px elsewhere."""
+    height = 28 if compact else 44
+    return {'kind': 'button', 'id': 'shared_back', 'text': 'Back',
+            'layout': {'height': height, 'shrink': 0},
+            'style': {'background': 'raised', 'foreground': 'foreground', 'text_role': 'button'},
+            'events': {'activate': [{'kind': 'back'}]}}
+
+
+def neutral_root(title, body, compact=False, back=None):
+    """Keep device controls and a real stack Back, without machine navigation.
+
+    `back` is the node placed last; the library passes a build-time include entry instead of the node."""
     height = 28 if compact else 44
     return {'kind': 'container', 'id': 'shared_root',
             'layout': {'direction': 'column', 'width': {'percent': 100},
@@ -49,11 +52,7 @@ def neutral_root(title, body, compact=False):
                  'layout': {'height': height, 'shrink': 0},
                  'style': {'foreground': 'foreground', 'text_role': 'section'}},
                 body,
-                {'kind': 'button', 'id': 'shared_back', 'text': 'Back',
-                 'layout': {'height': height, 'shrink': 0},
-                 'style': {'background': 'raised', 'foreground': 'foreground', 'text_role': 'button'},
-                 'events': {'activate': [{'kind': 'back'}]}}]}
-
+                back if back is not None else shared_back(compact)]}
 
 
 def rewrite_network_paging(body):
@@ -105,9 +104,29 @@ def rewrite_network_paging(body):
     body['children'] = rewritten
 
 
+def size_suffix(shape, size):
+    return '' if shape is None else '.' + shape + '-' + 'x'.join(str(part) for part in size)
+
+
+def demo_size_files(project, name):
+    """The demo's per-size files of one screen: [(shape, size, parsed document)] in selection-neutral order."""
+    found = []
+    for path in sorted((project / 'demos/3d-printer').glob('*.yaml')):
+        try:
+            info = SB.parse_name(path.name)
+        except SB.BuildError:
+            continue
+        if info['logical'] == name + '.yaml':
+            found.append((info['shape'], info['size'], SB.load_restricted(path.read_bytes(), path.name)))
+    if not found:
+        raise ValueError('demo screen ' + name + ' has no files; run demos/3d-printer/source/author.py first')
+    return found
+
+
 def build_library(project):
-    """Return logical paths and exact bytes for a geometry-neutral responsive set."""
+    """Return (files, screens): logical/concrete paths with exact bytes, and the manifest `screens` entries."""
     files = {}
+    source = {}
 
     def rewrite(value):
         if isinstance(value, dict):
@@ -134,19 +153,29 @@ def build_library(project):
             for child in value:
                 rewrite(child)
 
-    for name in ('wifi', 'wifi-networks'):
-        screen = yaml.safe_load((project / 'demos/3d-printer' / (name + '.yaml')).read_text())
-        for item in [screen] + screen.get('variants', []):
-            body = find_body(item['root'])
+    demo = {name: demo_size_files(project, name) for name in ('wifi', 'wifi-networks')}
+    sizes = [(shape, size) for shape, size, _ in demo['wifi']]
+    rounds = sorted(size for shape, size in sizes if shape == 'round')
+    for shape, size in sizes:
+        # round-240 fits every larger round viewport, so one round fragment serves all round files.
+        anchor = ('round', rounds[0]) if shape == 'round' else (shape, size)
+        compact = (shape, size) == ('rect', (320, 200))
+        source['parts/shared_back' + size_suffix(*anchor) + '.yaml'] = SB.dump_yaml({'nodes': [shared_back(compact)]}).decode()
+    for name, items in demo.items():
+        if [(shape, size) for shape, size, _ in items] != sizes:
+            raise ValueError('demo Wi-Fi screens do not ship the same size classes')
+        for shape, size, screen in items:
+            body = find_body(screen['root'])
             if body is None:
                 raise ValueError('Wi-Fi content region missing')
             if name == 'wifi-networks':
                 rewrite_network_paging(body)
             rewrite(body)
-            compact = item.get('max_width', 10000) < 320 or item.get('max_height', 10000) <= 200
-            item['root'] = neutral_root(screen['title'], body, compact)
-        screen['id'] = 'shared-' + name
-        files[PREFIX + name + '.yaml'] = (encode(screen) + '\n').encode()
+            compact = (shape, size) == ('rect', (320, 200))
+            screen['root'] = neutral_root(screen['title'], body, compact, {'include': 'parts/shared_back'})
+            screen['id'] = 'shared-' + name
+            screen.pop('variants', None)
+            source[name + size_suffix(shape, size) + '.yaml'] = SB.dump_yaml(screen).decode()
 
     # Three visible rows page through the host-discovered installation catalogue.
     count = '(settings.interfaces.count ?? 0)'
@@ -176,16 +205,28 @@ def build_library(project):
     body = {'kind': 'container', 'id': 'shared_interfaces', 'children': children,
             'layout': {'direction': 'column', 'grow': 1, 'overflow': 'scroll', 'gap': 4}}
     screen = {'schema_version': '0.1', 'id': 'shared-interfaces', 'title': 'Choose interface',
-              'root': neutral_root('Interfaces', body, True)}
-    files[PREFIX + 'interfaces.yaml'] = (encode(screen) + '\n').encode()
+              'root': neutral_root('Interfaces', body, True, {'include': 'parts/shared_back_compact'})}
+    source['interfaces.yaml'] = SB.dump_yaml(screen).decode()
+    source['parts/shared_back_compact.yaml'] = SB.dump_yaml({'nodes': [shared_back(True)]}).decode()
+    built = SB.build(source)
+    for path, data in built.files.items():
+        files[PREFIX + path] = data
     files[PREFIX + 'icons/LICENSE.txt'] = (project / 'demos/3d-printer/icons/LICENSE.txt').read_bytes()
-    return files
+    screens = [{'logical': PREFIX + entry['logical'],
+                'files': [dict(item, path=PREFIX + item['path']) for item in entry['files']]} for entry in built.screens]
+    return files, screens
 
 
 def main():
     """Write exactly the authored library members beneath this shared location."""
     project = Path(__file__).resolve().parents[2]
-    for path, data in build_library(project).items():
+    files, _ = build_library(project)
+    library = Path(__file__).resolve().parent / PREFIX.removeprefix('shared/')
+    expected = {Path(__file__).resolve().parent / path.removeprefix('shared/') for path in files}
+    for stale in sorted(library.glob('*.yaml')):
+        if stale not in expected:
+            stale.unlink()  # screen files of an earlier size-class set
+    for path, data in files.items():
         target = Path(__file__).resolve().parent / path.removeprefix('shared/')
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)

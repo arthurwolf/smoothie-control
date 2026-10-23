@@ -46,21 +46,25 @@ struct PackageCandidate {RequestKey key;std::string revision;std::optional<std::
 Result<void> references(const PackageCandidate& c,const Limits& limits){
  std::set<std::string> files,plugins;for(const auto& file:c.manifest.files)files.insert(file.path);for(const auto& plugin:c.manifest.plugins)plugins.insert(plugin.id);
  std::set<std::string> refs;
+ // Logical screens (per-size-screens-v0.1 section 2): every `screens` logical plus every decoded screen file that no entry claims. Candidate files are never navigation targets; each one must have decoded as a screen.
+ std::set<std::string> logicals,claimed;std::map<std::string,const ScreenFileSet*> sets;
+ for(const auto& set:c.manifest.screens){logicals.insert(set.logical);sets.emplace(set.logical,&set);for(const auto& candidate:set.files){claimed.insert(candidate.path);if(!c.screens.count(candidate.path)){auto error=sc_error("missing_file","Screen file not validated as screen");error.path=candidate.path;return Result<void>::failure(error);}}}
+ for(const auto& item:c.screens)if(!claimed.count(item.first))logicals.insert(item.first);
+ auto members=[&](const std::string& logical){std::vector<std::string> out;auto set=sets.find(logical);if(set==sets.end())out.push_back(logical);else for(const auto& candidate:set->second->files)out.push_back(candidate.path);return out;};
+ auto every_member=[&](const std::string& logical,bool ScreenReferences::*property){if(!logicals.count(logical))return false;for(const auto& path:members(logical)){auto found=c.screens.find(path);if(found==c.screens.end()||!(found->second.*property))return false;}return true;};
  for(const auto& item:c.screens){const auto& screen=item.second;
   if(screen.theme){if(!c.themes.count(*screen.theme))return Result<void>::failure(sc_error("missing_file","Screen theme not validated"));refs.insert(*screen.theme);}
   for(const auto& reference:screen.ordered){
-   if(reference.kind==ScreenReference::Kind::navigation&&!c.screens.count(reference.target))return Result<void>::failure(sc_error("missing_file","Navigation target not validated as screen"));
+   if(reference.kind==ScreenReference::Kind::navigation&&!logicals.count(reference.target))return Result<void>::failure(sc_error("missing_file","Navigation target not validated as screen"));
    if(reference.kind==ScreenReference::Kind::plugin){if(!plugins.count(reference.target))return Result<void>::failure(sc_error("invalid_content","Undeclared plugin "+reference.target));}
    else refs.insert(reference.target);
   }
  }
  if(files.count("interface.yaml")){
-  const auto settings=c.screens.find("settings.yaml");
-  const auto entry=c.screens.find(c.manifest.entry_screen);
-  if(settings==c.screens.end()||!settings->second.interface_settings||!c.screens.count(interface_selector_path)||entry==c.screens.end()||!entry->second.settings_entry)return Result<void>::failure(sc_error("interface_settings_missing","Installed interfaces require a visible selector button in every Settings geometry"));
+  if(!every_member("settings.yaml",&ScreenReferences::interface_settings)||!logicals.count(interface_selector_path)||!every_member(c.manifest.entry_screen,&ScreenReferences::settings_entry))return Result<void>::failure(sc_error("interface_settings_missing","Installed interfaces require a visible selector button in every Settings geometry"));
  }
  if(c.manifest.theme&&!c.themes.count(*c.manifest.theme))return Result<void>::failure(sc_error("missing_file","Package theme not validated"));
- if(!c.screens.count(c.manifest.entry_screen))return Result<void>::failure(sc_error("invalid_content","Entry was not validated as screen YAML"));
+ if(!logicals.count(c.manifest.entry_screen))return Result<void>::failure(sc_error("invalid_content","Entry was not validated as screen YAML"));
  for(const auto& path:refs)if(!files.count(path)){auto error=sc_error("missing_file","Unlisted referenced content");error.path=path;return Result<void>::failure(error);}
  for(const auto& item:c.themes){std::set<std::string> seen{item.first};auto parent=item.second.extends;while(parent){if(seen.count(*parent)||seen.size()>=limits.max_theme_depth)return Result<void>::failure(sc_error("invalid_theme","Theme cycle/depth exceeded"));seen.insert(*parent);auto next=c.themes.find(*parent);if(next==c.themes.end())return Result<void>::failure(sc_error("missing_file","Theme parent not validated"));parent=next->second.extends;}}
  return Result<void>::success();

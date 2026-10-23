@@ -13,14 +13,27 @@ Eleven authored YAML packages with a shared device-screen library sit alongside 
 | `marlin` | 172 | Info → Main → Motion / Temperature / Tune / Configuration → Advanced |
 | `smoothie-glcd` | 172 | Watch → Main → Play / Jog increment → axis / Prepare / Custom / Configure / Probe |
 | `prusa` | 171 | Print / Preheat / Filament / Control / Settings / Info; extended controls |
-| `universal-small` | 169 | Single-column focus navigation with explicit Back and micro-height variants |
-| `universal-large` | 169 | Wide task workspace with sidebar; responsive machine-specific homes |
+| `universal-small` | 169 | Single-column focus navigation with explicit Back and micro-height files |
+| `universal-large` | 169 | Wide task workspace with sidebar; machine-specific homes |
 
-Total: **1,867 machine-specific screen files**, plus three shared device screens stored once. Each family includes the common operating pages so an operator does not lose connection, detection, diagnostics or work-coordinate features when changing navigation style. Family roots and legacy trees are authored separately; shared task pages intentionally retain common semantics. The packages are not vendor firmware, pixel reproductions, or claims of vendor feature parity.
+Total: **1,867 machine-specific logical screens**, each shipped as several per-size files (see below), plus three shared device screens stored once. Each family includes the common operating pages so an operator does not lose connection, detection, diagnostics or work-coordinate features when changing navigation style. Family roots and legacy trees are authored separately; shared task pages intentionally retain common semantics. The packages are not vendor firmware, pixel reproductions, or claims of vendor feature parity.
 
 The redesign adds grouped live observations, labelled static machine schematics, preparation and recovery routes, focused fine/coarse motion, numeric override/output editors, coordinate/tool selection and process-specific running monitors. Screen count describes authored coverage, not proven visual quality.
 
-Universal pages select machine-specific roots through `variants[].when`. Incoming links and direct page access share one availability rule. Descriptive cards disappear together; direct graph navigation to an unavailable page shows a configuration explanation. Bed-only machines retain thermal access, and absent-axis controls are hidden. Browser **Machine & peripherals** presets and individual flags preview these configurations temporarily; simulated profiles deny panel machine requests. Reset restores detected flags. See [redesign contracts and limits](../../docs/implementation/interface-redesign.md).
+Universal pages select machine-specific roots inside one file: sibling roots with complementary `visible_when` conditions share a wrapper container, so exactly one is shown for a machine profile. The universal homes (`universal`, `universal-small` at 320x160 and `universal-large` at 700x160) put the Setup button row in an unguarded `frame` beside that wrapper, because the interface catalogue only lists an interface whose entry screen reaches Settings through a button with no conditional ancestor in every per-size file. Incoming links and direct page access share one availability rule. Descriptive cards disappear together; direct graph navigation to an unavailable page shows a configuration explanation. Bed-only machines retain thermal access, and absent-axis controls are hidden. Browser **Machine & peripherals** presets and individual flags preview these configurations temporarily; simulated profiles deny panel machine requests. Reset restores detected flags. See [redesign contracts and limits](../../docs/implementation/interface-redesign.md).
+
+## Per-size screen files
+
+The retired screen field `variants` is not used. Every logical screen (for example `jobs.yaml`) is shipped as flat files `jobs.rect-128x64.yaml`, `jobs.rect-128x160.yaml`, `jobs.rect-320x160.yaml` and the bare `jobs.yaml`, listed in the manifest `screens` section; the host loads one of them by the rule in `contracts/spec/per-size-screens-v0.1.md`. `generate.py` writes them through `tools/screen_build.py`; never edit the generated files by hand.
+
+| Size class | Authored for | Serves |
+|---|---|---|
+| `rect-128x64` | micro height | panels shorter than 160 px, any width |
+| `rect-128x160` | compact | widths below 320 px from 160 px high; the bare `<key>.yaml` is the same document and serves round displays |
+| `rect-320x160` | standard | 320 px wide and taller; for `universal-large` up to 699 px wide |
+| `rect-700x160` | wide workspace (`universal-large` only) | 700 px wide and wider, with the sidebar |
+
+A file authored for a smaller viewport also serves larger panels when nothing closer exists, so these four sizes are the lower bounds of the regions that the retired predicates described. Panels narrower than 128 px select the micro file. Round displays have no round candidate and use the compact bare file. The migration check `tools/interface_set_parity.py` compares the old and new output at every authored size and at the boundary viewports for every machine-profile scenario. `python3 tools/package_limits.py <package>` prints file counts, bytes and the largest document and node count against the admission limits.
 
 ## Loading a package
 
@@ -42,7 +55,7 @@ Detected modules are descriptions, not permission grants. Heater/fan/spindle act
 - G54–G59 selection, separate confirmed work-origin zeroing, tool selection, feed/speed/flow overrides and small Z babysteps and a committed M206 Z home-offset field (effective after homing, not persisted by this interface).
 - Mapped heater/fan/spindle presets, alarm/sensor/axis observations, configuration provenance and session-local jog defaults.
 - Authorized manual console input without supplied command recipes.
-- Explicit Back and software Stop routes; scrollable task areas, compact-width and micro-height variants, and a large workspace layout.
+- Explicit Back and software Stop routes; scrollable task areas, compact-width and micro-height files, and a large workspace layout.
 
 The machine service retains its limits and authorization checks. Software Stop is not a safety-rated emergency stop. The authored screens do not execute commands until an operator activates a control on an authorized connected host.
 

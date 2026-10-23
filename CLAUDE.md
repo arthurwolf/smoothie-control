@@ -24,6 +24,7 @@ All layout, geometry, flex flow, round-display placement, theming and screen beh
 - A layout or geometry feature is not done until both cores implement it and the TypeScript-versus-native parity trace tests cover it. A preview-only variant must be labelled as such everywhere it appears (README, CHANGELOG, UI).
 - Do not special-case a host in layout code; use the shared contracts (`contracts/`) for any new viewport or node field, and mirror arithmetic exactly (1/64 snapping, `-ffp-contract=off`).
 - Round displays default to the exact-chord layout (`Viewport.round_layout` absent means `chord`) in both cores; `safe_square` is the explicit opt-out, and fractal floats are a browser-preview-only variant until ported.
+- Screen file selection is part of the engine too: a logical screen is shipped as flat per-size files (`<stem>.<shape>-<size>.yaml`, manifest `screens`) and both cores apply the identical rule of `contracts/spec/per-size-screens-v0.1.md`, proven by `contracts/fixtures/screen-selection-v0.1.json`. The screen field `variants` is retired. Build-time includes (`tools/screen_build.py`) exist only in the authoring tools; the cores and hosts never merge or include at runtime. Generated per-size files are never edited by hand: change the generator or its source tree and rebuild.
 
 ## Existing project tooling instructions (preserved verbatim)
 

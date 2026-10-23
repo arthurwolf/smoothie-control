@@ -8,7 +8,7 @@ All strings obey max_string_bytes in UTF-8; content paths additionally obey the 
 
 | Fields | Required/default and additional policy |
 | --- | --- |
-| schema_version, package_id, package_version, entry_screen, files | Required; version exact string 0.1. files has 1..max_package_files records. Entry is a listed validated screen. |
+| schema_version, package_id, package_version, entry_screen, files | Required; version exact string 0.1. files has 1..max_package_files records (default 1,048,576). The manifest is not subject to max_document_bytes or max_sequence_items: it is bounded by max_package_bytes and max_package_files. Entry is a listed validated screen. |
 | FileRecord path, byte_length, sha256, media_type | All required. Nonnegative safe length <=max_asset_bytes; aggregate <=max_package_bytes. SHA-256 is 64 lowercase hex digits. Exact and ASCII case-fold path collisions fail. package.yaml cannot inventory itself. |
 | theme | Absent means host-selected base theme; if present, a listed validated theme. Host composition applies a manifest theme as the base for that package. |
 | required_capabilities | Defaults empty; unique nonempty strings. Coordinator rejects any unavailable requirement. This is availability, not permission. |
@@ -23,9 +23,9 @@ Package YAML files are identified by .yaml/.yml suffix or a media type containin
 
 | Fields | Required/default and additional policy |
 | --- | --- |
-| Screen schema_version, id, root | Required; each root is a bounded acyclic tree with unique IDs. max_nodes counts the default tree and all variants together. |
+| Screen schema_version, id, root | Required; each root is a bounded acyclic tree with unique IDs. max_nodes counts the one root tree of the file. |
 | title, theme, initial_focus | Absent means no title, base theme, no initial focus. Theme is a package path. Initial focus must name an interactive node in every possible root. |
-| variants | Defaults empty. Each item requires a full root. No partial merge. priority defaults 0, signed 32-bit integer; inclusive min/max dimensions default unbounded, min <= max. shape optional rect/round, density optional exact nonnegative number. First declaration wins equal priorities. |
+| variants | Removed. A screen file holds exactly one root for one size; sizes are separate files selected from the package manifest `screens` list (`per-size-screens-v0.1.md`). A document containing `variants` is rejected as an unknown field. |
 | state_defaults | Defaults empty; immutable initial data copied into each new screen instance. No automatic session/machine assignment. |
 | on_enter, on_leave | Defaults empty; each bounded by max_actions_per_dispatch, with a shared per-dispatch chain ceiling. Lifecycle navigation recursion fails. |
 | extensions | Defaults empty. Every key contains a colon and all values obey normal inert-data limits. |

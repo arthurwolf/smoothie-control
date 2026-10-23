@@ -121,8 +121,6 @@ inline size_t node(const NodeDefinition &v, unsigned depth = 0) {
 }
 inline size_t screen(const ScreenDefinition &s) {
     size_t n = sizeof(s) + text(s.id) + node(s.root) + object(s.extensions) + object(s.state_defaults);
-    for (auto &v : s.variants)
-        n = sum(n, node(v.root));
     for (auto &a : s.on_enter)
         n = sum(n, action(a));
     for (auto &a : s.on_leave)
@@ -181,6 +179,11 @@ inline size_t manifest(const PackageManifest &m) {
     }
     for (auto &s : m.required_capabilities)
         n = sum(n, text(s));
+    for (auto &set : m.screens) {
+        n = sum(n, sizeof(set) + text(set.logical));
+        for (auto &file : set.files)
+            n = sum(n, sizeof(file) + text(file.path));
+    }
     return n;
 }
 inline size_t snapshot(const MachineSnapshot &s) {

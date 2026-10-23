@@ -12,7 +12,7 @@ The project now contains shared runtime contracts and source implementations, br
 
 The [eleven interface packages](examples/interface-sets/README.md) add universal, 3D printer, CNC, plotter, laser, lathe, Marlin-inspired, Smoothieware GLCD-inspired, Prusa-inspired, compact universal and large universal layouts alongside the default demo. The browser **Interface** selector loads the bundled YAML; the ESP32 source provides an SD family chooser. Universal variants use advisory configuration discovery, including multiple machine roles together. [Implementation and installation notes](docs/implementation/interface-sets.md) describe selection, configuration hints and limits.
 
-The redesign now authors 1,867 screen files with shared dashboards, focused operator workflows and machine-conditioned page versions. Browser **Machine & peripherals** controls preview detected-role and peripheral combinations; simulation denies panel machine commands. See [adaptive-page authoring](docs/implementation/interface-redesign.md).
+The redesign now authors 1,867 logical screens, each shipped as per-size files (see [per-size screen files](contracts/spec/per-size-screens-v0.1.md)), with shared dashboards, focused operator workflows and machine-conditioned page versions. Browser **Machine & peripherals** controls preview detected-role and peripheral combinations; simulation denies panel machine commands. See [adaptive-page authoring](docs/implementation/interface-redesign.md).
 
 This addition is **source-only and unqualified**: no compilation, tests, browser rendering or firmware flashing were performed for the interface-set request. Unsupported machine-specific routines are visibly unavailable. Existing machine authorization and configured limits still apply.
 

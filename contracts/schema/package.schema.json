@@ -57,8 +57,118 @@
         "additionalProperties": false,
         "maxProperties": 256
       },
-      "maxItems": 4096,
+      "maxItems": 1048576,
       "minItems": 1
+    },
+    "screens": {
+      "type": "array",
+      "description": "per-size-screens-v0.1 section 2. Optional; absent means every listed screen file is its own single fallback file. Each candidate path must also appear in files. The sized-path-equals-stem.shape-size rule, uniqueness and the single fallback are enforced by the decoders, not expressible here.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "logical": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^(?!/)(?!.*[\\\\\\u0000-\\u001f\\u007f:?#])(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$",
+            "description": "Normalized content path ending in .yaml; unique across screens."
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 256,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "pattern": "^(?!/)(?!.*[\\\\\\u0000-\\u001f\\u007f:?#])(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$"
+                    },
+                    "shape": {
+                      "const": "rect"
+                    },
+                    "size": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "shape",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "pattern": "^(?!/)(?!.*[\\\\\\u0000-\\u001f\\u007f:?#])(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$"
+                    },
+                    "shape": {
+                      "const": "round"
+                    },
+                    "size": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      "minItems": 1,
+                      "maxItems": 1
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "shape",
+                    "size"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "pattern": "^(?!/)(?!.*[\\\\\\u0000-\\u001f\\u007f:?#])(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$"
+                    },
+                    "fallback": {
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "fallback"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "logical",
+          "files"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1048576
     },
     "theme": {
       "type": "string",

@@ -15,8 +15,8 @@ root:
           kind: "icon"
           asset: "icons/arrows-move.png"
           layout:
-            width: 24
-            height: 24
+            width: 20
+            height: 20
             shrink: 0
           style:
             foreground: "accent"
@@ -29,12 +29,12 @@ root:
           text: "Jog increment"
           wrap: "word"
           layout:
-            height: 34
+            height: 20
             shrink: 0
             grow: 1
             basis: 0
           style:
-            text_role: "section"
+            text_role: "tiny_title"
             foreground: "foreground"
           max_lines: 1
           overflow: "ellipsis"
@@ -43,7 +43,7 @@ root:
         direction: "row"
         align: "center"
         gap: 6
-        height: 34
+        height: 20
         shrink: 0
       style:
         background: "transparent"
@@ -55,10 +55,10 @@ root:
           kind: "button"
           text: "10 mm"
           layout:
-            height: 48
+            height: 28
             shrink: 0
           style:
-            text_role: "button"
+            text_role: "tiny_button"
             background: "raised"
             foreground: "foreground"
             radius: 8
@@ -80,10 +80,10 @@ root:
           kind: "button"
           text: "1 mm"
           layout:
-            height: 48
+            height: 28
             shrink: 0
           style:
-            text_role: "button"
+            text_role: "tiny_button"
             background: "raised"
             foreground: "foreground"
             radius: 8
@@ -105,10 +105,10 @@ root:
           kind: "button"
           text: "0.1 mm"
           layout:
-            height: 48
+            height: 28
             shrink: 0
           style:
-            text_role: "button"
+            text_role: "tiny_button"
             background: "raised"
             foreground: "foreground"
             radius: 8
@@ -130,10 +130,10 @@ root:
           kind: "button"
           text: "0.01 mm"
           layout:
-            height: 48
+            height: 28
             shrink: 0
           style:
-            text_role: "button"
+            text_role: "tiny_button"
             background: "raised"
             foreground: "foreground"
             radius: 8
@@ -153,7 +153,7 @@ root:
           id: "n9"
       layout:
         direction: "column"
-        gap: 12
+        gap: 4
         grow: 1
         basis: 0
         overflow: "scroll"
@@ -167,12 +167,12 @@ root:
           kind: "button"
           text: "Back"
           layout:
-            height: 40
+            height: 28
             shrink: 0
             grow: 1
             basis: 0
           style:
-            text_role: "button"
+            text_role: "tiny_button"
             background: "raised"
             foreground: "foreground"
             radius: 8
@@ -187,12 +187,12 @@ root:
           kind: "button"
           text: "Stop"
           layout:
-            height: 40
+            height: 28
             shrink: 0
             grow: 1
             basis: 0
           style:
-            text_role: "button"
+            text_role: "tiny_button"
             background: "danger_surface"
             foreground: "error"
             radius: 8
@@ -210,7 +210,7 @@ root:
         wrap: false
         gap: 6
         shrink: 0
-        height: 40
+        height: 28
       style:
         background: "transparent"
       id: "n10"
@@ -220,447 +220,8 @@ root:
       percent: 100
     height:
       percent: 100
-    gap: 8
-    padding: 8
+    gap: 3
+    padding: 3
   style:
     background: "background"
   id: "n1"
-variants:
-  -
-    max_width: 319
-    priority: 10
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/arrows-move.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Jog increment"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Jog increment"
-              wrap: "word"
-              layout:
-                height: 20
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            gap: 6
-            height: 20
-            shrink: 0
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "10 mm"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "10 mm"
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "jog_step"
-                    value: 10
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n6"
-            -
-              kind: "button"
-              text: "1 mm"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "1 mm"
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "jog_step"
-                    value: 1
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n7"
-            -
-              kind: "button"
-              text: "0.1 mm"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "0.1 mm"
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "jog_step"
-                    value: 0.1
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n8"
-            -
-              kind: "button"
-              text: "0.01 mm"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "0.01 mm"
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "jog_step"
-                    value: 0.01
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n9"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n11"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n12"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n10"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_height: 159
-    priority: 20
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Jog increment"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "10 mm"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "10 mm"
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "jog_step"
-                    value: 10
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n5"
-            -
-              kind: "button"
-              text: "1 mm"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "1 mm"
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "jog_step"
-                    value: 1
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n6"
-            -
-              kind: "button"
-              text: "0.1 mm"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "0.1 mm"
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "jog_step"
-                    value: 0.1
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n7"
-            -
-              kind: "button"
-              text: "0.01 mm"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "0.01 mm"
-              events:
-                activate:
-                  -
-                    kind: "set_state"
-                    scope: "session"
-                    key: "jog_step"
-                    value: 0.01
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n8"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n10"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n11"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 18
-          style:
-            background: "transparent"
-          id: "n9"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 1
-        padding: 1
-      style:
-        background: "background"
-      id: "n1"

@@ -1,0 +1,153 @@
+schema_version: "0.1"
+id: "wifi"
+title: "Wi-Fi"
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children: [{kind: "icon", asset: "icons/wifi.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "wifi"}, id: "compact-13"}, {kind: "text", text: "Wi-Fi", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+          layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-12"
+        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+      layout: {direction: "column", gap: 0, shrink: 0}
+      style: {background: "transparent"}
+      id: "compact-11"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "canvas"
+              id: "wifi_signal_bars"
+              layout: {width: 30, height: 22, shrink: 0}
+              draw:
+                - {kind: "rounded_rect", x: "=w * 0.04", y: "=h * 0.75", width: "=w * 0.19", height: "=h * 0.25", radius: "=1", fill: "=(network.rssi ?? -127) >= -90 ? 'accent' : 'disabled'"}
+                - {kind: "rounded_rect", x: "=w * 0.29", y: "=h * 0.5", width: "=w * 0.19", height: "=h * 0.5", radius: "=1", fill: "=(network.rssi ?? -127) >= -75 ? 'accent' : 'disabled'"}
+                - {kind: "rounded_rect", x: "=w * 0.54", y: "=h * 0.25", width: "=w * 0.19", height: "=h * 0.75", radius: "=1", fill: "=(network.rssi ?? -127) >= -65 ? 'accent' : 'disabled'"}
+                - {kind: "rounded_rect", x: "=w * 0.79", y: "=h * 0.0", width: "=w * 0.19", height: "=h * 1.0", radius: "=1", fill: "=(network.rssi ?? -127) >= -55 ? 'accent' : 'disabled'"}
+              style: {background: "transparent"}
+              a11y: {label: "Signal strength bars"}
+              enabled_when: "false"
+            -
+              kind: "canvas"
+              id: "wifi_state_dot"
+              layout: {width: 12, height: 12, shrink: 0}
+              draw: [{kind: "circle", x: "=w / 2", y: "=h / 2", radius: "=min(w, h) / 2", fill: "=(network.state ?? 'off') == 'connected' ? 'success' : (network.state ?? 'off') == 'connecting' ? 'warning' : (network.state ?? 'off') == 'failed' ? 'error' : (network.state ?? 'off') == 'no_credentials' ? 'warning' : 'disabled'"}]
+              style: {background: "transparent"}
+              a11y: {label: "Connection state indicator"}
+              enabled_when: "false"
+            -
+              kind: "text"
+              id: "wifi_state_text"
+              text: "Wi-Fi is off"
+              layout: {height: "auto", min_height: 22, shrink: 0, grow: 1, basis: 0}
+              style: {background: "transparent", foreground: "foreground", text_role: "compact_title"}
+              bindings: {text: "(network.state ?? \"off\") == \"connected\" ? \"Connected\" : (network.state ?? \"off\") == \"connecting\" ? \"Connecting...\" : (network.state ?? \"off\") == \"failed\" ? \"Connection failed\" : (network.state ?? \"off\") == \"no_credentials\" ? \"No network chosen\" : \"Wi-Fi is off\""}
+          layout: {direction: "row", align: "center", gap: 6, shrink: 0}
+          style: {background: "transparent"}
+          id: "wifi_state_row"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text_input"
+              id: "wifi_ssid"
+              bindings: {value: "settings.wifi.ssid ?? \"\""}
+              placeholder: "Network name"
+              max_length: 32
+              charset: "ssid"
+              layout: {height: 36, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
+              a11y: {label: "Network name"}
+              events: {change: [{kind: "set_setting", key: "wifi.ssid", value_expr: "screen.draft_wifi_ssid"}]}
+            -
+              kind: "text_input"
+              id: "wifi_password"
+              bindings: {value: "settings.wifi.password ?? \"\""}
+              placeholder: "Password"
+              max_length: 63
+              charset: "password"
+              layout: {height: 36, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", border_color: "border", border_width: 1, radius: 8, text_role: "label"}
+              a11y: {label: "Password"}
+              events: {change: [{kind: "set_setting", key: "wifi.password", value_expr: "screen.draft_wifi_password"}]}
+              secret: true
+          layout: {direction: "row", align: "start", gap: 6, shrink: 0}
+          style: {background: "transparent"}
+          id: "wifi_entry_row"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              id: "wifi_enabled"
+              asset: "icons/wifi.png"
+              text: "Wi-Fi"
+              bindings: {text: "(settings.wifi.enabled ?? true) ? \"Wi-Fi: on\" : \"Wi-Fi: off\""}
+              layout: {height: 40, shrink: 0, grow: 1, basis: 0}
+              style: {background: "raised", foreground: "foreground", radius: 6, text_role: "label"}
+              a11y: {label: "Wi-Fi"}
+              events: {activate: [{kind: "set_setting", key: "wifi.enabled", value_expr: "!(settings.wifi.enabled ?? true)"}]}
+            - {kind: "button", asset: "icons/scan.png", text: "Scan", layout: {height: 40, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Scan"}, events: {activate: [{kind: "set_setting", key: "network.scan", value: true}, {kind: "navigate", target: "wifi-networks.yaml", mode: "replace"}]}, id: "wifi_scan"}
+          layout: {direction: "row", align: "start", gap: 6, shrink: 0}
+          style: {background: "transparent"}
+          id: "wifi_action_row"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", id: "wifi_ssid_text", text: "Network: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"Network: \", network.ssid ?? \"-\")"}}
+            - {kind: "text", id: "wifi_ip_text", text: "IP address: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "concat(\"IP address: \", network.ip ?? \"-\")"}}
+            - {kind: "text", id: "wifi_signal_text", text: "Signal: -", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "(network.rssi ?? 0) == 0 ? \"Signal: -\" : concat(\"Signal: \", fmt(network.rssi, 0), \" dBm\")"}}
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "canvas"
+                  id: "wifi_internet_dot"
+                  layout: {width: 12, height: 12, shrink: 0}
+                  draw: [{kind: "circle", x: "=w / 2", y: "=h / 2", radius: "=min(w, h) / 2", fill: "=(network.internet ?? 'unknown') == 'online' ? 'success' : (network.internet ?? 'unknown') == 'checking' ? 'warning' : (network.internet ?? 'unknown') == 'offline' ? 'error' : 'disabled'"}]
+                  style: {background: "transparent"}
+                  a11y: {label: "Internet state indicator"}
+                  enabled_when: "false"
+                -
+                  kind: "text"
+                  id: "wifi_internet_text"
+                  text: "Internet: unknown"
+                  layout: {height: "auto", min_height: 16, shrink: 0, grow: 1, basis: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "caption"}
+                  bindings: {text: "(network.internet ?? \"unknown\") == \"online\" ? \"Internet: online\" : (network.internet ?? \"unknown\") == \"checking\" ? \"Internet: checking...\" : (network.internet ?? \"unknown\") == \"offline\" ? \"Internet: offline\" : \"Internet: unknown\""}
+              layout: {direction: "row", align: "center", gap: 6, shrink: 0}
+              style: {background: "transparent"}
+              id: "wifi_internet_row"
+            - {kind: "text", id: "wifi_error_text", text: "", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, bindings: {text: "network.error ?? \"\""}, visible_when: "(network.error ?? \"\") != \"\""}
+          layout: {direction: "column", gap: 6, padding: 8, shrink: 0}
+          style: {background: "raised", radius: 6}
+          id: "wifi_status_card"
+      layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+      style: {background: "transparent"}
+      id: "n4"
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-15"}
+        -
+          kind: "container"
+          children:
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "compact-17"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-18"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-16"
+      layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+      style: {background: "transparent"}
+      id: "compact-14"
+  layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
+  style: {background: "background"}
+  id: "n1"

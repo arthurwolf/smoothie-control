@@ -88,7 +88,7 @@ struct Rig {
         auto coordinator = create_package_coordinator([] {
             PackageConfig config;
             config.limits.max_pending_effects = 64;
-            config.limits.max_package_files = 512;
+            config.limits.max_package_files = 1048576;
             return config;
         }());
         CHECK(coordinator.ok);

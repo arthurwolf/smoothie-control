@@ -20,7 +20,7 @@ namespace smoothie_control::detail {
  * package reports.
  */
 struct ScreenVisitor {
-    /** Called once per node: the screen root, each variant root, then every descendant (pre-order). */
+    /** Called once per node: the screen root, then every descendant (pre-order). */
     std::function<void(const NodeDefinition &)> on_node;
     /** Called once per action, parents before the actions nested in their `then` list. */
     std::function<void(const Action &)> on_action;

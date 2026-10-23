@@ -30,8 +30,7 @@ class ScreenBudget {
  }
 public:
  explicit ScreenBudget(const Limits& limits):limits_(limits),remaining_(limits.max_document_bytes){}
- Result<void> screen(const ScreenDefinition& s){bool valid=text(s.schema_version)&&text(s.id)&&text(s.title)&&text(s.theme)&&text(s.initial_focus)&&mapping(s.state_defaults)&&mapping(s.session_defaults)&&mapping(s.extensions)&&actions(s.on_enter)&&actions(s.on_leave)&&triggers(s.on_change)&&s.variants.size()<=limits_.max_sequence_items&&node(s.root,0);
-  if(valid)for(const auto& variant:s.variants)if(!text(variant.when)||(variant.shape&&!enumeration(*variant.shape,2))||!node(variant.root,0)){valid=false;break;}
+ Result<void> screen(const ScreenDefinition& s){bool valid=text(s.schema_version)&&text(s.id)&&text(s.title)&&text(s.theme)&&text(s.initial_focus)&&mapping(s.state_defaults)&&mapping(s.session_defaults)&&mapping(s.extensions)&&actions(s.on_enter)&&actions(s.on_leave)&&triggers(s.on_change)&&node(s.root,0);
   return valid?Result<void>::success():Result<void>::failure(error_.value_or(sc_error("limit_exceeded","Typed screen invalid enum, depth, count or byte limit")));
  }
  Result<void> one_action(const Action& value){return action(value)?Result<void>::success():Result<void>::failure(error_.value_or(sc_error("limit_exceeded","Typed action exceeds resource or enum limits")));}

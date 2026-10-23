@@ -327,7 +327,7 @@ Status RevisionStore::pin(const std::string &revision) {
     std::string path;
     #if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
     std::vector<uint8_t> manifest;
-    auto s=revision==usb_flash_revision?usb_storage_flash_read("package.yaml",262144,manifest):
+    auto s=revision==usb_flash_revision?usb_storage_flash_read("package.yaml",manifest_read_ceiling_bytes,manifest):
         revision==builtin_revision() && builtin_file("package.yaml")?Status{}:resolve(revision,"package.yaml",path);
 #else
     auto s = revision==builtin_revision() && builtin_file("package.yaml") ? Status{} : resolve(revision, "package.yaml", path);
@@ -779,7 +779,7 @@ Status RevisionStore::publication(const std::string &revision, const std::string
     if (digest.size() != 64 || !revision_name(revision))
         return Status::failure("publication_invalid", "Record fields");
     FileInfo manifest;
-    auto s = inspect(revision, "package.yaml", 262144, false, manifest);
+    auto s = inspect(revision, "package.yaml", manifest_read_ceiling_bytes, false, manifest);
     if (!s.ok())
         return s;
     if (manifest.sha256 != digest)
@@ -817,7 +817,7 @@ Status RevisionStore::select_verified(const Selection &s, const std::function<St
     std::lock_guard<std::mutex> lock(mutex_);
 #if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
     if(s.revision==usb_flash_revision) {
-        std::vector<uint8_t> bytes;auto result=usb_storage_flash_read("package.yaml",262144,bytes);
+        std::vector<uint8_t> bytes;auto result=usb_storage_flash_read("package.yaml",manifest_read_ceiling_bytes,bytes);
         if(!result.ok())return result;
         if(s.generation!=0 || s.manifest_digest!=sha256_hex(bytes.data(),bytes.size()))return {"manifest_digest_mismatch","Flash selection must match mounted manifest"};
         active_revision_=s.revision;return {};
@@ -840,7 +840,7 @@ Status RevisionStore::select_verified(const Selection &s, const std::function<St
 std::optional<Selection> RevisionStore::internal_demo() const {
 #if defined(ESP_PLATFORM) || defined(SC_FLASH_STORAGE_TEST)
     std::vector<uint8_t> bytes;
-    if(usb_storage_flash_read("package.yaml",262144,bytes).ok())return Selection{0,usb_flash_revision,sha256_hex(bytes.data(),bytes.size())};
+    if(usb_storage_flash_read("package.yaml",manifest_read_ceiling_bytes,bytes).ok())return Selection{0,usb_flash_revision,sha256_hex(bytes.data(),bytes.size())};
 #endif
     return embedded_demo();
 }

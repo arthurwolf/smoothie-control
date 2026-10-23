@@ -4,7 +4,7 @@
 #include <cstring>
 namespace smoothie_control::detail {
 bool valid_utf8(const std::string& s){for(std::size_t i=0;i<s.size();){unsigned c=static_cast<unsigned char>(s[i++]);if(c<128)continue;unsigned cp=0,n=0,min=0;if(c>=0xc2&&c<=0xdf){n=1;cp=c&31;min=128;}else if(c>=0xe0&&c<=0xef){n=2;cp=c&15;min=2048;}else if(c>=0xf0&&c<=0xf4){n=3;cp=c&7;min=65536;}else return false;if(i+n>s.size())return false;while(n--){c=static_cast<unsigned char>(s[i++]);if((c&0xc0)!=0x80)return false;cp=(cp<<6)|(c&63);}if(cp<min||cp>0x10ffff||(cp>=0xd800&&cp<=0xdfff))return false;}return true;}
-Result<void> validate_limits(const Limits& l){const std::size_t values[]={l.max_document_bytes,l.max_depth,l.max_nodes,l.max_mapping_properties,l.max_sequence_items,l.max_string_bytes,l.max_binding_depth,l.max_binding_operations,l.max_navigation_depth,l.max_theme_depth,l.max_pending_effects,l.max_package_files,l.max_package_bytes,l.max_asset_bytes,l.max_actions_per_dispatch,l.max_dialogs,l.max_draw_primitives,l.max_dirty_regions,l.max_path_segments,l.max_repeat_count,l.max_group_depth,l.max_expanded_nodes,l.max_expansion_depth,l.max_svg_bytes,l.max_draw_operations,l.max_flattened_points,l.max_animation_fps,l.max_timers,l.max_text_lines};for(auto n:values)if(!n||static_cast<long double>(n)>9007199254740991.0L)return Result<void>::failure(sc_error("invalid_config","Zero resource limit"));if(!l.request_timeout_ms||!valid_time(l.request_timeout_ms)||l.max_string_bytes>1048576||l.max_mapping_properties>65536||l.max_sequence_items>65536||l.max_pending_effects>4096||l.max_navigation_depth>128||l.max_theme_depth>128||l.max_package_files>65536||l.max_actions_per_dispatch>65536||l.max_dialogs>128||l.max_draw_primitives>65536||l.max_dirty_regions>4096||l.max_depth>128||l.max_binding_operations>65536||l.max_binding_depth>128||l.max_nodes>65536||l.max_document_bytes>16777216||l.max_path_segments>65536||l.max_repeat_count>65536||l.max_group_depth>128||l.max_expanded_nodes>65536||l.max_expansion_depth>16||l.max_svg_bytes>1048576||l.max_draw_operations>16777216||l.max_flattened_points>65536||l.max_animation_fps>60||l.max_timers>64||l.max_text_lines>256)return Result<void>::failure(sc_error("invalid_config","Portable hard ceiling exceeded"));return Result<void>::success();}
+Result<void> validate_limits(const Limits& l){const std::size_t values[]={l.max_document_bytes,l.max_depth,l.max_nodes,l.max_mapping_properties,l.max_sequence_items,l.max_string_bytes,l.max_binding_depth,l.max_binding_operations,l.max_navigation_depth,l.max_theme_depth,l.max_pending_effects,l.max_package_files,l.max_package_bytes,l.max_asset_bytes,l.max_actions_per_dispatch,l.max_dialogs,l.max_draw_primitives,l.max_dirty_regions,l.max_path_segments,l.max_repeat_count,l.max_group_depth,l.max_expanded_nodes,l.max_expansion_depth,l.max_svg_bytes,l.max_draw_operations,l.max_flattened_points,l.max_animation_fps,l.max_timers,l.max_text_lines};for(auto n:values)if(!n||static_cast<long double>(n)>9007199254740991.0L)return Result<void>::failure(sc_error("invalid_config","Zero resource limit"));if(!l.request_timeout_ms||!valid_time(l.request_timeout_ms)||l.max_string_bytes>1048576||l.max_mapping_properties>65536||l.max_sequence_items>16777216||l.max_pending_effects>4096||l.max_navigation_depth>128||l.max_theme_depth>128||l.max_package_files>16777216||l.max_actions_per_dispatch>65536||l.max_dialogs>128||l.max_draw_primitives>65536||l.max_dirty_regions>4096||l.max_depth>128||l.max_binding_operations>65536||l.max_binding_depth>128||l.max_nodes>65536||l.max_document_bytes>67108864||l.max_path_segments>65536||l.max_repeat_count>65536||l.max_group_depth>128||l.max_expanded_nodes>65536||l.max_expansion_depth>16||l.max_svg_bytes>1048576||l.max_draw_operations>16777216||l.max_flattened_points>65536||l.max_animation_fps>60||l.max_timers>64||l.max_text_lines>256)return Result<void>::failure(sc_error("invalid_config","Portable hard ceiling exceeded"));return Result<void>::success();}
 namespace {
 Result<void> json_walk(const JsonValue& v,const Limits& l,std::size_t depth,std::size_t& remaining){
  auto charge=[&](std::size_t bytes){if(bytes>remaining)return false;remaining-=bytes;return true;};
@@ -64,5 +64,48 @@ Result<YamlDocument> read_yaml_document(const Bytes& bytes,const Limits& limits,
 } // detail
 namespace smoothie_control {
 Result<ContentPath> normalize_content_path(const std::string& path){if(path.empty()||path.size()>1024||path.front()=='/'||!detail::valid_utf8(path))return Result<ContentPath>::failure(sc_error("invalid_path","Invalid root-relative path"));std::size_t start=0;for(std::size_t i=0;i<=path.size();i++){if(i<path.size()){unsigned c=static_cast<unsigned char>(path[i]);if(c<32||c==127||c=='\\'||c==':'||c=='?'||c=='#')return Result<ContentPath>::failure(sc_error("invalid_path","Forbidden path byte"));}if(i==path.size()||path[i]=='/'){auto segment=path.substr(start,i-start);if(segment.empty()||segment=="."||segment=="..")return Result<ContentPath>::failure(sc_error("invalid_path","Forbidden path segment"));start=i+1;}}return Result<ContentPath>::success(path);}
+namespace {
+// Exact 128-bit product of two safe integers: the ESP32 toolchains have no __int128, and authored areas must compare exactly like the TypeScript BigInt arithmetic.
+struct WideProduct {std::uint64_t hi=0,lo=0;};
+WideProduct wide_product(std::uint64_t a,std::uint64_t b){
+ const std::uint64_t mask=0xffffffffULL,a0=a&mask,a1=a>>32,b0=b&mask,b1=b>>32;
+ const std::uint64_t p00=a0*b0,p01=a0*b1,p10=a1*b0,p11=a1*b1,middle=(p00>>32)+(p01&mask)+(p10&mask);
+ return {p11+(p01>>32)+(p10>>32)+(middle>>32),(p00&mask)|(middle<<32)};
+}
+int compare_products(const WideProduct& a,const WideProduct& b){return a.hi!=b.hi?(a.hi<b.hi?-1:1):a.lo!=b.lo?(a.lo<b.lo?-1:1):0;}
+// abs(w/h - width/height) in IEEE double, same expression order as the TypeScript core; a round candidate and viewport both have ratio 1.
+double aspect_delta(const ScreenFileCandidate& candidate,const Viewport& viewport){
+ if(viewport.shape==Viewport::Shape::round)return 0.0;
+ return std::fabs(double(candidate.width)/double(candidate.height)-viewport.width/viewport.height);
+}
+}
+Result<ContentPath> select_screen_file(const std::vector<ScreenFileCandidate>& candidates,const Viewport& viewport){
+ // Round viewports are measured by their smaller axis; a round candidate stores its diameter in width and height, so one fit test serves both shapes.
+ const double extent_width=viewport.shape==Viewport::Shape::round?std::min(viewport.width,viewport.height):viewport.width;
+ const double extent_height=viewport.shape==Viewport::Shape::round?extent_width:viewport.height;
+ const ScreenFileCandidate *fallback=nullptr,*largest_fit=nullptr,*smallest_over=nullptr;
+ WideProduct fit_area,over_area;double fit_delta=0,over_delta=0;
+ for(const auto& candidate:candidates){
+  if(candidate.fallback){if(!fallback)fallback=&candidate;continue;}
+  if(candidate.shape!=viewport.shape)continue;
+  const auto area=wide_product(candidate.width,candidate.height);const double delta=aspect_delta(candidate,viewport);
+  if(double(candidate.width)<=extent_width&&double(candidate.height)<=extent_height){
+   const int order=largest_fit?compare_products(area,fit_area):0;
+   if(!largest_fit||order>0||(order==0&&delta<fit_delta)){largest_fit=&candidate;fit_area=area;fit_delta=delta;}
+  }else{
+   const int order=smallest_over?compare_products(area,over_area):0;
+   if(!smallest_over||order<0||(order==0&&delta<over_delta)){smallest_over=&candidate;over_area=area;over_delta=delta;}
+  }
+ }
+ const auto* chosen=largest_fit?largest_fit:smallest_over?smallest_over:fallback;
+ if(chosen)return Result<ContentPath>::success(chosen->path);
+ return Result<ContentPath>::failure(sc_error("missing_file","No screen file qualifies for the viewport shape"));
+}
+Result<ContentPath> resolve_screen_file(const std::vector<ScreenFileSet>& screens,const ContentPath& logical,const Viewport& viewport){
+ for(const auto& set:screens)if(set.logical==logical){auto selected=select_screen_file(set.files,viewport);if(!selected.ok)selected.error.path=logical;return selected;}
+ // A claimed sized candidate is not a logical screen: refusing it here keeps every host from reading one directly (section 2).
+ for(const auto& set:screens)for(const auto& file:set.files)if(!file.fallback&&file.path==logical){auto error=sc_error("invalid_content","Sized screen file is not a navigation target: "+logical);error.path=logical;return Result<ContentPath>::failure(error);}
+ return Result<ContentPath>::success(logical);
+}
 Result<JsonValue> read_restricted_yaml(const Bytes& bytes,const Limits& limits,const std::string& path){auto document=detail::read_yaml_document(bytes,limits,path,false);return document.ok?Result<JsonValue>::success(std::move(document.value.value)):Result<JsonValue>::failure(document.error);}
 }

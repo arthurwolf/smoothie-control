@@ -208,7 +208,6 @@ static void interface_settings_contract(){
  ScreenDefinition screen;screen.root.kind=PrimitiveKind::button;Action action;action.kind=Action::Kind::navigate;action.target=interface_selector_path;screen.root.events["activate"]={action};
  CHECK(valid_interface_settings(screen));
  CHECK(!valid_interface_route(screen,"settings.yaml"));screen.root.events["activate"][0].target="settings.yaml";CHECK(valid_interface_route(screen,"settings.yaml"));screen.root.events["activate"][0].target=interface_selector_path;
- ScreenVariant variant;variant.root.kind=PrimitiveKind::text;screen.variants.push_back(variant);CHECK(!valid_interface_settings(screen));screen.variants[0].root=screen.root;CHECK(valid_interface_settings(screen));
  screen.root.visible_when="true";CHECK(!valid_interface_settings(screen));screen.root.visible_when.reset();screen.root.enabled_when="true";CHECK(!valid_interface_settings(screen));screen.root.enabled_when.reset();
  screen.root.bindings["visible"]="true";CHECK(!valid_interface_settings(screen));screen.root.bindings.clear();screen.root.bindings["enabled"]="true";CHECK(!valid_interface_settings(screen));screen.root.bindings.clear();
  screen.root.events["activate"][0].condition="true";CHECK(!valid_interface_settings(screen));screen.root.events["activate"][0].condition.reset();
@@ -231,13 +230,13 @@ static void first_party_catalogue(const fs::path& directory){
  size_t total_inspected=0;uint32_t request_id=0;
  for(const auto& item:catalogue){
   CHECK(!item.title.empty());CHECK(!item.description.empty());const auto revision="interface-"+item.id;
-  Bytes bytes;CHECK(store.read(revision,"package.yaml",262144,bytes).ok());
+  Bytes bytes;CHECK(store.read(revision,"package.yaml",manifest_read_ceiling_bytes,bytes).ok());
   auto manifest=decode_manifest(bytes,Limits{});CHECK(manifest.ok);
   std::vector<FileInfo> declared;for(const auto& file:manifest.value.files)declared.push_back({file.path,file.sha256,file.byte_length,{}});
   std::vector<std::string> inventory;CHECK(store.index(revision,4097,inventory,declared).ok());
   std::set<std::string> expected_paths{"package.yaml"};for(const auto& file:manifest.value.files)expected_paths.insert(file.path);
   CHECK(std::set<std::string>(inventory.begin(),inventory.end())==expected_paths);
-  PackageConfig config;config.limits.max_pending_effects=64;config.limits.max_package_files=512;config.registry=&generated_component_registry();
+  PackageConfig config;config.limits.max_pending_effects=64;config.limits.max_package_files = 1048576;config.registry=&generated_component_registry();
   auto service=create_package_coordinator(config);CHECK(service.ok);const RequestKey request{77,++request_id};
   uint64_t now=1;size_t inspected=0,completed=0;const auto started=Clock::now();
   auto result=service.value->dispatch({now++,PackageRecover{request,revision,std::move(bytes),true}});CHECK(result.ok);

@@ -11,8 +11,6 @@ class ScreenWalker {
 
     void walk(const ScreenDefinition &screen) {
         visit_node(screen.root);
-        for (const auto &variant : screen.variants)
-            visit_node(variant.root);
         visit_actions(screen.on_enter);
         visit_actions(screen.on_leave);
         visit_triggers(screen.on_change);

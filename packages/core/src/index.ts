@@ -15,3 +15,4 @@ export type { DecodeOptions } from "./content/screen_decoder.ts";
 export { is_interactive } from "./layout/hit_test.ts";
 
 export { decode_interface_metadata,valid_interface_settings,INTERFACE_SELECTOR_PATH } from "./content/interface_decoder.ts";
+export { select_screen_file,resolve_screen_target,representative_screen_file,screen_candidate_paths,logical_screen_paths } from "./packages/screen_selection.ts";

@@ -50,7 +50,7 @@ Status RevisionStore::interfaces(std::vector<InterfaceInfo>& out) {
         if(++candidates>64){out.clear();return {"interface_limit","At most 64 interface folders are supported"};}
         const auto revision="interface-"+name;
         std::vector<uint8_t> manifest_bytes;
-        if(!read(revision,"package.yaml",262144,manifest_bytes).ok())continue;
+        if(!read(revision,"package.yaml",manifest_read_ceiling_bytes,manifest_bytes).ok())continue;
         const auto manifest=decode_manifest(manifest_bytes,Limits{});
         if(!manifest.ok)continue;
         const auto member=std::find_if(manifest.value.files.begin(),manifest.value.files.end(),[](const auto& file){return file.path=="interface.yaml";});
@@ -66,12 +66,18 @@ Status RevisionStore::interfaces(std::vector<InterfaceInfo>& out) {
         auto valid=[](const std::string& value,size_t maximum){return !value.empty()&&value.find_first_not_of(" \t\r\n")!=std::string::npos&&value.size()<=maximum&&std::none_of(value.begin(),value.end(),[](unsigned char c){return c<32||c==127;});};
         if(text("schema_version")!="0.1"||text("id")!=name||!valid(title,80)||!valid(description,240))continue;
         bool settings_valid=true;
-        for(const auto& path:std::vector<std::string>{"settings.yaml",interface_selector_path,manifest.value.entry_screen}) {
-            const auto record=std::find_if(manifest.value.files.begin(),manifest.value.files.end(),[&](const auto& file){return file.path==path;});
-            FileInfo document;
-            if(record==manifest.value.files.end()||!inspect(revision,path,262144,true,document).ok()||document.bytes!=record->byte_length||document.sha256!=record->sha256){settings_valid=false;break;}
-            const auto screen=decode_screen(document.document,Limits{},path,&generated_component_registry());
-            if(!screen.ok||(path=="settings.yaml"&&!valid_interface_settings(screen.value))||(path==manifest.value.entry_screen&&!valid_interface_route(screen.value,"settings.yaml"))){settings_valid=false;break;}
+        // Every per-size file of a logical screen must satisfy that screen's rule: each geometry needs its own Settings button and route home (per-size-screens-v0.1).
+        for(const auto& logical:std::vector<std::string>{"settings.yaml",interface_selector_path,manifest.value.entry_screen}) {
+            std::vector<std::string> files{logical};
+            for(const auto& set:manifest.value.screens)if(set.logical==logical){files.clear();for(const auto& candidate:set.files)files.push_back(candidate.path);}
+            for(const auto& path:files) {
+                const auto record=std::find_if(manifest.value.files.begin(),manifest.value.files.end(),[&](const auto& file){return file.path==path;});
+                FileInfo document;
+                if(record==manifest.value.files.end()||!inspect(revision,path,262144,true,document).ok()||document.bytes!=record->byte_length||document.sha256!=record->sha256){settings_valid=false;break;}
+                const auto screen=decode_screen(document.document,Limits{},path,&generated_component_registry());
+                if(!screen.ok||(logical=="settings.yaml"&&!valid_interface_settings(screen.value))||(logical==manifest.value.entry_screen&&!valid_interface_route(screen.value,"settings.yaml"))){settings_valid=false;break;}
+            }
+            if(!settings_valid)break;
         }
         if(!settings_valid)continue;
         out.push_back({name,title,description,sha256_hex(manifest_bytes.data(),manifest_bytes.size())});

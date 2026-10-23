@@ -1,11 +1,16 @@
 """Author the portable demo package from its content and design definitions.
 Run with Python 3 from any directory. No application/dependency execution.
-YAML output uses a deterministic restricted subset; manifest digests follow bytes.
+Every screen is authored once per shipped size class as a source tree with build-time includes (shared title,
+footer, rail and warning fragments); tools/screen_build.py expands it into flat per-size files
+(contracts/spec/per-size-screens-v0.1.md). YAML output uses a deterministic restricted subset; manifest digests
+follow bytes. `--emit-source DIR` also writes the unexpanded source tree for inspection.
 """
 from pathlib import Path
 from copy import deepcopy
-import json, hashlib, shutil, re
+import json, hashlib, shutil, re, sys
 ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT.parents[1]))
+from tools import screen_build as SB
 CONTENT=json.loads((ROOT/'source/content.json').read_text())
 
 def node(kind,**values):return {'kind':kind,**values}
@@ -21,7 +26,8 @@ PAGE_ICONS.update({'wifi':'wifi','wifi-networks':'scan','display-settings':'sun'
 # Screens that read and write the host-owned settings, network and live roots (docs/wifi-setup/DESIGN.md).
 HOST_SCREENS={'wifi','wifi-networks','display-settings','live-iss'}
 # The embedded package must fit the firmware application slot, so the four host-root screens omit the three
-# upscaled variants (priority 12, 15, 17): a 4K preview falls back to the wide layout. Flip a switch to restore them.
+# upscaled size classes (rect-1800x420, rect-1800x900, rect-3000x1200): a 4K preview selects the wide layout instead.
+# Flip a switch to restore them.
 UPSCALED_FOR_EXISTING_SCREENS=True
 UPSCALED_FOR_HOST_SCREENS=False
 # Compact flow-style YAML roughly halves a screen; it decodes to the identical document (checked by comparing parsed JSON).
@@ -354,67 +360,88 @@ def upscale(tree,factor,prefix):
   for child in n.get('children',[]):visit(child)
  visit(tree);return tree
 
-KEY_PATTERN=re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
-FLOW_LIMIT=420
-def flow(value):
- """Flow-style (inline) form of a value, or None when a key is not a plain identifier."""
- if isinstance(value,dict):
-  parts=[]
-  for key,item in value.items():
-   inner=flow(item)
-   if inner is None or not KEY_PATTERN.match(key):return None
-   parts.append(key+': '+inner)
-  return '{'+', '.join(parts)+'}'
- if isinstance(value,list):
-  parts=[flow(item) for item in value]
-  return None if None in parts else '['+', '.join(parts)+']'
- return json.dumps(value,ensure_ascii=False)
-def yaml(value,indent=0,compact=False):
- """Restricted-YAML block style. compact=True writes every small subtree as a flow map or sequence, which removes the
- deep indentation (about half of the bytes of a screen) without changing the decoded document."""
- pad=' '*indent;out=[]
- def inline(prefix,item):
-  if not compact:return None
-  text=flow(item)
-  return pad+prefix+text if text is not None and len(pad)+len(prefix)+len(text)<=FLOW_LIMIT else None
- if isinstance(value,dict):
-  for key,item in value.items():
-   if isinstance(item,(dict,list)) and item:
-    line=inline(key+': ',item)
-    if line is not None:out.append(line);continue
-    out.append(pad+key+':');out.extend(yaml(item,indent+2,compact))
-   else:out.append(pad+key+': '+json.dumps(item,ensure_ascii=False))
- else:
-  for item in value:
-   if isinstance(item,(dict,list)):
-    line=inline('- ',item) if item else None
-    if line is not None:out.append(line);continue
-    out.append(pad+'-');out.extend(yaml(item,indent+2,compact))
-   else:out.append(pad+'- '+json.dumps(item,ensure_ascii=False))
- return out
-files=[]
-for name,screen in CONTENT.items():
- variants=[{'priority':10,'min_width':1100,'min_height':420,'root':root(name,wide=True)}]
- if has_upscaled_variants(name):variants+=[{'priority':12,'min_width':1800,'min_height':420,'root':upscale(root(name,wide=True),1.4,'medium')},{'priority':15,'min_width':1800,'min_height':900,'root':upscale(root(name,wide=True),1.8,'large')},{'priority':17,'min_width':3000,'min_height':1200,'root':upscale(root(name,wide=True),2.5,'huge')}]
- variants+=[{'priority':20,'max_width':799,'root':root(name,compact=True)},{'priority':30,'shape':'round','root':root(name,compact=True)},{'priority':40,'max_height':200,'root':root(name,compact=True,tiny=True)}]
- document={'schema_version':'0.1','id':name,'title':screen['title'],'root':root(name),'variants':variants}
- data=('\n'.join(yaml(document,compact=name in HOST_SCREENS and COMPACT_YAML_FOR_HOST_SCREENS or name not in HOST_SCREENS and COMPACT_YAML_FOR_EXISTING_SCREENS))+'\n').encode();path=name+'.yaml';(ROOT/path).write_bytes(data);files.append({'path':path,'byte_length':len(data),'sha256':hashlib.sha256(data).hexdigest(),'media_type':'application/yaml'})
+# ---- Shipped size classes -------------------------------------------------------------------------------------
+# (shape, authored size, layout mode). Selection (spec section 3) picks the largest file that fits the viewport, so a
+# viewport that falls between two classes gets the smaller one: this replaces the old threshold variants
+# (greatest priority wins). None is the bare fallback <name>.yaml; it carries the standard 800x480 content.
+UPSCALES={'medium':1.4,'large':1.8,'huge':2.5}
+SIZE_CLASSES=[('rect',(320,200),'tiny'),('rect',(480,320),'compact'),('rect',(800,480),'standard'),('rect',(1100,420),'wide'),
+ ('rect',(1800,420),'medium'),('rect',(1800,900),'large'),('rect',(3000,1200),'huge'),
+ ('round',(240,),'compact'),('round',(320,),'compact'),('round',(466,),'compact'),(None,None,'standard')]
+def classes_for(name):
+ return [c for c in SIZE_CLASSES if c[2] not in UPSCALES or has_upscaled_variants(name)]
+def class_tree(name,mode):
+ if mode=='tiny':return root(name,compact=True,tiny=True)
+ if mode=='compact':return root(name,compact=True)
+ if mode=='standard':return root(name)
+ if mode=='wide':return root(name,wide=True)
+ return upscale(root(name,wide=True),UPSCALES[mode],mode)
+def suffix(shape,size):return '' if shape is None else '.'+shape+'-'+'x'.join(str(part) for part in size)
+def anchor(shape,size):
+ # round-240 is the only round fragment: it fits every larger round viewport, so round-320 and round-466 reuse it.
+ return ('round',(240,)) if shape=='round' else (shape,size)
+def put_fragment(source,stem,shape,size,nodes):
+ a_shape,a_size=anchor(shape,size);path=stem+suffix(a_shape,a_size)+'.yaml'
+ text=SB.dump_yaml({'nodes':nodes},compact=True).decode()
+ if path in source and source[path]!=text:raise SystemExit('fragment %s differs between size classes that must share it'%path)
+ source[path]=text
+def split_tree(source,name,shape,size,mode,tree):
+ """Replace the shared pieces of one size class by include entries and store them as fragments."""
+ main=tree['children'][1] if mode in {'wide','medium','large','huge'} else tree
+ heading,_,footer=main['children']
+ title_row,warning=heading['children']
+ put_fragment(source,'parts/'+name+'/title',shape,size,[title_row]);put_fragment(source,'parts/common/warning',shape,size,[warning]);put_fragment(source,'parts/'+name+'/footer',shape,size,[footer])
+ heading['children']=[{'include':'parts/'+name+'/title'},{'include':'parts/common/warning'}];main['children'][2]={'include':'parts/'+name+'/footer'}
+ if main is not tree:
+  put_fragment(source,'parts/'+name+'/rail',shape,size,[tree['children'][0]]);tree['children'][0]={'include':'parts/'+name+'/rail'}
+ return tree
+def author_source(names=None):
+ """The unexpanded source tree: {relative path: YAML text}."""
+ source={}
+ for name,screen in CONTENT.items():
+  for shape,size,mode in classes_for(name):
+   tree=split_tree(source,name,shape,size,mode,class_tree(name,mode))
+   document={'schema_version':'0.1','id':name,'title':screen['title'],'root':tree}
+   source[name+suffix(shape,size)+'.yaml']=SB.dump_yaml(document,compact=True).decode()
+ return source
+def compact_yaml(logical):
+ name=logical.removesuffix('.yaml')
+ return COMPACT_YAML_FOR_HOST_SCREENS if name in HOST_SCREENS else COMPACT_YAML_FOR_EXISTING_SCREENS
+def clean_screen_outputs():
+ # Remove earlier per-size outputs of this tool (never icons, source or anything that is not a screen of CONTENT).
+ for path in sorted(ROOT.glob('*.yaml')):
+  try:info=SB.parse_name(path.name)
+  except SB.BuildError:continue
+  if info['stem'] in CONTENT:path.unlink()
+emit_source=None
+if '--emit-source' in sys.argv:emit_source=Path(sys.argv[sys.argv.index('--emit-source')+1])
+source=author_source()
+if emit_source:
+ for path,text in sorted(source.items()):
+  (emit_source/path).parent.mkdir(parents=True,exist_ok=True);(emit_source/path).write_text(text)
+built=SB.build(source,compact=compact_yaml)
+clean_screen_outputs()
+for path,data in sorted(built.files.items()):(ROOT/path).write_bytes(data)
+files=list(built.inventory)
+screens=list(built.screens)
 # Package-contained raster assets keep offline/SD loading independent of the
 # authoring repository. Every licensed byte participates in the manifest.
 (ROOT/'icons').mkdir(exist_ok=True)
-for source in sorted((ICON_ROOT/'png').glob('*.png')):
- destination=ROOT/'icons'/source.name;shutil.copyfile(source,destination)
- data=destination.read_bytes();files.append({'path':'icons/'+source.name,'byte_length':len(data),'sha256':hashlib.sha256(data).hexdigest(),'media_type':'image/png'})
+for icon_file in sorted((ICON_ROOT/'png').glob('*.png')):
+ destination=ROOT/'icons'/icon_file.name;shutil.copyfile(icon_file,destination)
+ data=destination.read_bytes();files.append({'path':'icons/'+icon_file.name,'byte_length':len(data),'sha256':hashlib.sha256(data).hexdigest(),'media_type':'image/png'})
 license_bytes=(ICON_ROOT/'LICENSE').read_bytes();(ROOT/'icons/LICENSE.txt').write_bytes(license_bytes);files.append({'path':'icons/LICENSE.txt','byte_length':len(license_bytes),'sha256':hashlib.sha256(license_bytes).hexdigest(),'media_type':'text/plain'})
 # Standard installation metadata and one physical shared selector library.
 metadata={'schema_version':'0.1','id':'demo','title':'3D printer demonstration','description':'Illustrative printer workflows and device settings.'}
-metadata_bytes=('\n'.join(yaml(metadata))+'\n').encode();(ROOT/'interface.yaml').write_bytes(metadata_bytes)
+metadata_bytes=SB.dump_yaml(metadata);(ROOT/'interface.yaml').write_bytes(metadata_bytes)
 files.append({'path':'interface.yaml','byte_length':len(metadata_bytes),'sha256':hashlib.sha256(metadata_bytes).hexdigest(),'media_type':'application/vnd.smoothie-control.interface+yaml'})
 import importlib.util
 _shared_spec=importlib.util.spec_from_file_location('shared_screens',ROOT.parents[1]/'examples/shared-screens/author.py')
 _shared=importlib.util.module_from_spec(_shared_spec);_shared_spec.loader.exec_module(_shared)
-for path,data in sorted(_shared.build_library(ROOT.parents[1]).items()):
+shared_files,shared_screens=_shared.build_library(ROOT.parents[1])
+for path,data in sorted(shared_files.items()):
  files.append({'path':path,'byte_length':len(data),'sha256':hashlib.sha256(data).hexdigest(),'media_type':'image/png' if path.endswith('.png') else 'text/plain' if path.endswith('.txt') else 'application/yaml'})
-manifest={'schema_version':'0.1','package_id':'smoothie-control.demo.fdm','package_version':'2.1.0','entry_screen':'home.yaml','files':files}
-(ROOT/'package.yaml').write_text('\n'.join(yaml(manifest))+'\n')
-print(json.dumps({'type':'result','screens':len(CONTENT),'files':len(files),'variants_per_screen':7,'host_root_screens':sorted(HOST_SCREENS),'host_root_variants_per_screen':7 if UPSCALED_FOR_HOST_SCREENS else 5}))
+screens+=shared_screens
+manifest={'schema_version':'0.1','package_id':'smoothie-control.demo.fdm','package_version':'2.1.0','entry_screen':'home.yaml','files':files,'screens':screens}
+(ROOT/'package.yaml').write_bytes(SB.dump_yaml(manifest,compact=True))
+print(json.dumps({'type':'result','screens':len(screens),'files':len(files),'screen_files':sum(len(entry['files']) for entry in screens),'host_root_screens':sorted(HOST_SCREENS),'size_classes':[suffix(c[0],c[1]) or 'fallback' for c in SIZE_CLASSES]}))

@@ -7,171 +7,15 @@ session_defaults:
   job_path: ""
 root:
   kind: "container"
-  children:
-    -
-      kind: "container"
-      children:
-        -
-          kind: "icon"
-          asset: "icons/vector-bezier.png"
-          layout:
-            width: 20
-            height: 20
-            shrink: 0
-          style:
-            foreground: "accent"
-            background: "transparent"
-          a11y:
-            label: "Load and align media"
-          id: "n3"
-        -
-          kind: "text"
-          text: "Unavailable"
-          wrap: "word"
-          layout:
-            height: 20
-            shrink: 0
-            grow: 1
-            basis: 0
-          style:
-            text_role: "tiny_title"
-            foreground: "foreground"
-          max_lines: 1
-          overflow: "ellipsis"
-          id: "n4"
-      layout:
-        direction: "row"
-        align: "center"
-        gap: 6
-        height: 20
-        shrink: 0
-      style:
-        background: "transparent"
-      id: "n2"
-    -
-      kind: "container"
-      children:
-        -
-          kind: "text"
-          text: "Not installed for this machine."
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "caption"
-            foreground: "foreground"
-          id: "n6"
-        -
-          kind: "text"
-          text: "The profile updates automatically after connection."
-          wrap: "word"
-          layout:
-            height: "auto"
-            shrink: 0
-          style:
-            text_role: "caption"
-            foreground: "foreground"
-          id: "n7"
-        -
-          kind: "button"
-          text: "Available tools"
-          layout:
-            height: 28
-            shrink: 0
-          style:
-            text_role: "tiny_button"
-            background: "transparent"
-            foreground: "accent"
-            radius: 8
-          a11y:
-            label: "Available tools"
-          events:
-            activate:
-              -
-                kind: "navigate"
-                target: "extensions.yaml"
-                mode: "push"
-          id: "n8"
-      layout:
-        direction: "column"
-        gap: 4
-        grow: 1
-        basis: 0
-        overflow: "scroll"
-      style:
-        background: "transparent"
-      id: "n5"
-    -
-      kind: "container"
-      children:
-        -
-          kind: "button"
-          text: "Back"
-          layout:
-            height: 28
-            shrink: 0
-            grow: 1
-            basis: 0
-          style:
-            text_role: "tiny_button"
-            background: "raised"
-            foreground: "foreground"
-            radius: 8
-          a11y:
-            label: "Back"
-          events:
-            activate:
-              -
-                kind: "back"
-          id: "n10"
-        -
-          kind: "button"
-          text: "Stop"
-          layout:
-            height: 28
-            shrink: 0
-            grow: 1
-            basis: 0
-          style:
-            text_role: "tiny_button"
-            background: "danger_surface"
-            foreground: "error"
-            radius: 8
-          a11y:
-            label: "Stop"
-          events:
-            activate:
-              -
-                kind: "navigate"
-                target: "stop.yaml"
-                mode: "push"
-          id: "n11"
-      layout:
-        direction: "row"
-        wrap: false
-        gap: 6
-        shrink: 0
-        height: 28
-      style:
-        background: "transparent"
-      id: "n9"
+  id: "alternatives"
   layout:
     direction: "column"
     width:
       percent: 100
     height:
       percent: 100
-    gap: 3
-    padding: 3
-  style:
-    background: "background"
-  id: "n1"
-variants:
-  -
-    max_width: 319
-    priority: 10
-    root:
+  children:
+    -
       kind: "container"
       children:
         -
@@ -371,207 +215,8 @@ variants:
       style:
         background: "background"
       id: "n1"
-    when: "machine.interface_profile.plotter == true"
-  -
-    max_height: 159
-    priority: 20
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Load and align media"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "1. Load sheet or roll. 2. Align and clamp. 3. Raise pen with the machine-approved control. 4. Set drawing origin."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              id: "n5"
-            -
-              kind: "button"
-              text: "Move carriage"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Move carriage"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n6"
-            -
-              kind: "button"
-              text: "Set origin"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Set origin"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "work-offset.yaml"
-                    mode: "push"
-              id: "n7"
-            -
-              kind: "button"
-              text: "Automatic crop-mark alignment"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Automatic crop-mark alignment"
-                disabled_reason: "This action is unavailable; read the explanation on this screen."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n8"
-            -
-              kind: "text"
-              text: "No vision or registration-cycle capability is configured."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              id: "n9"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n11"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n12"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 18
-          style:
-            background: "transparent"
-          id: "n10"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 1
-        padding: 1
-      style:
-        background: "background"
-      id: "n1"
-    when: "machine.interface_profile.plotter == true"
-  -
-    when: "machine.interface_profile.plotter == true"
-    priority: 1
-    root:
+      visible_when: "machine.interface_profile.plotter == true"
+    -
       kind: "container"
       children:
         -
@@ -589,210 +234,7 @@ variants:
                 background: "transparent"
               a11y:
                 label: "Load and align media"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Load and align media"
-              wrap: "word"
-              layout:
-                height: 20
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            gap: 6
-            height: 20
-            shrink: 0
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "1. Load sheet or roll. 2. Align and clamp. 3. Raise pen with the machine-approved control. 4. Set drawing origin."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-              id: "n6"
-            -
-              kind: "button"
-              text: "Move carriage"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Move carriage"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n7"
-            -
-              kind: "button"
-              text: "Set origin"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Set origin"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "work-offset.yaml"
-                    mode: "push"
-              id: "n8"
-            -
-              kind: "button"
-              text: "Automatic crop-mark alignment"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Automatic crop-mark alignment"
-                disabled_reason: "This action is unavailable; read the explanation on this screen."
-              events:
-                activate: []
-              enabled_when: "false"
-              id: "n9"
-            -
-              kind: "text"
-              text: "No vision or registration-cycle capability is configured."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-              id: "n10"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n12"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n13"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n11"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_width: 319
-    priority: 2
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/vector-bezier.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Load and align media"
-              id: "n3"
+              id: "alt1-n3"
             -
               kind: "text"
               text: "Unavailable"
@@ -807,7 +249,7 @@ variants:
                 foreground: "foreground"
               max_lines: 1
               overflow: "ellipsis"
-              id: "n4"
+              id: "alt1-n4"
           layout:
             direction: "row"
             align: "center"
@@ -816,7 +258,7 @@ variants:
             shrink: 0
           style:
             background: "transparent"
-          id: "n2"
+          id: "alt1-n2"
         -
           kind: "container"
           children:
@@ -830,7 +272,7 @@ variants:
               style:
                 text_role: "caption"
                 foreground: "foreground"
-              id: "n6"
+              id: "alt1-n6"
             -
               kind: "text"
               text: "The profile updates automatically after connection."
@@ -841,7 +283,7 @@ variants:
               style:
                 text_role: "caption"
                 foreground: "foreground"
-              id: "n7"
+              id: "alt1-n7"
             -
               kind: "button"
               text: "Available tools"
@@ -861,7 +303,7 @@ variants:
                     kind: "navigate"
                     target: "extensions.yaml"
                     mode: "push"
-              id: "n8"
+              id: "alt1-n8"
           layout:
             direction: "column"
             gap: 4
@@ -870,7 +312,7 @@ variants:
             overflow: "scroll"
           style:
             background: "transparent"
-          id: "n5"
+          id: "alt1-n5"
         -
           kind: "container"
           children:
@@ -893,7 +335,7 @@ variants:
                 activate:
                   -
                     kind: "back"
-              id: "n10"
+              id: "alt1-n10"
             -
               kind: "button"
               text: "Stop"
@@ -915,7 +357,7 @@ variants:
                     kind: "navigate"
                     target: "stop.yaml"
                     mode: "push"
-              id: "n11"
+              id: "alt1-n11"
           layout:
             direction: "row"
             wrap: false
@@ -924,7 +366,7 @@ variants:
             height: 28
           style:
             background: "transparent"
-          id: "n9"
+          id: "alt1-n9"
       layout:
         direction: "column"
         width:
@@ -935,161 +377,5 @@ variants:
         padding: 3
       style:
         background: "background"
-      id: "n1"
-  -
-    max_height: 159
-    priority: 3
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Unavailable"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Not installed for this machine."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              id: "n5"
-            -
-              kind: "text"
-              text: "The profile updates automatically after connection."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              id: "n6"
-            -
-              kind: "button"
-              text: "Available tools"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Available tools"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "extensions.yaml"
-                    mode: "push"
-              id: "n7"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n9"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n10"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 18
-          style:
-            background: "transparent"
-          id: "n8"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 1
-        padding: 1
-      style:
-        background: "background"
-      id: "n1"
+      id: "alt1-n1"
+      visible_when: "!((machine.interface_profile.plotter == true) ?? false)"

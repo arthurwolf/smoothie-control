@@ -43,7 +43,7 @@ int main(){
     std::cout<<"YAML classification peak "<<plain_peak<<" bytes; provenance parse peak "<<located_peak<<" bytes\n";
     home_bytes.clear();home_bytes.shrink_to_fit();peak_bytes.store(baseline);
     {
-    PackageConfig config;config.limits.max_pending_effects=64;config.limits.max_package_files=512;
+    PackageConfig config;config.limits.max_pending_effects=64;config.limits.max_package_files = 1048576;
     auto service=create_package_coordinator(config);CHECK(service.ok);
     const auto* manifest=builtin_file("package.yaml");CHECK(manifest);
     const RequestKey key{1,1};uint64_t at=1;bool activated=false;

@@ -78,7 +78,7 @@ struct PrefetchedRead {
 class PrefetchPorts {
   public:
     virtual ~PrefetchPorts() = default;
-    /** Literal navigation targets of the visible screen. */
+    /** Concrete files the navigation targets of the visible screen resolve to (the runtime applies the per-size selection). */
     virtual std::vector<ContentPath> visible_targets() = 0;
     /** Navigation targets of a screen that is decoded in the core cache; empty otherwise. */
     virtual std::vector<ContentPath> targets_of_decoded(const ContentPath &screen) = 0;

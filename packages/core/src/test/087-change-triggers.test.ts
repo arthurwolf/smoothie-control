@@ -52,12 +52,11 @@ test("hidden trigger retirement and restoration initialize fresh baselines",()=>
  const restored=frame(press());expect(restored.nodes.some(n=>n.id==="owner")).toBe(true);expect(restored.nodes.find(n=>n.id==="value")?.value).toBe(2);
 });
 
-test("changing selected variants remounts node triggers despite reused IDs",()=>{
+test("a pushed screen mounts its own triggers despite reusing node and trigger IDs",()=>{
  const d=new Driver();const trigger=(value:number)=>[{id:"mount",watch:"screen.count",initial:true,then:[{...assignment("count",value),if:`screen.count != ${value}`}]}];
- const definition=fixture([],{});definition.root={id:"root",kind:"container",children:[{id:"value",kind:"value",bindings:{value:"screen.count"}},{id:"owner",kind:"text",on_change:trigger(1)}]};
- const value:Record<string,JsonValue>={...definition,variants:[{min_width:400,root:{id:"root",kind:"container",children:[{id:"value",kind:"value",bindings:{value:"screen.count"}},{id:"owner",kind:"text",on_change:trigger(2)}]}}]};
- expect(frame(load_fixture(d,value)).nodes.find(n=>n.id==="value")?.value).toBe(1);
- expect(frame(d.send({kind:"viewport_changed",viewport:{...config().viewport,width:500}})).nodes.find(n=>n.id==="value")?.value).toBe(2);
+ const authored=(id:string,value:number):Record<string,JsonValue>=>({...fixture([],{}),id,root:{id:"root",kind:"container",children:[{id:"value",kind:"value",bindings:{value:"screen.count"}},{id:"owner",kind:"text",on_change:trigger(value)}]}});
+ expect(frame(load_fixture(d,authored("first",1))).nodes.find(n=>n.id==="value")?.value).toBe(1);
+ expect(frame(d.load(required(validate_screen(authored("second",2),DEFAULT_LIMITS)))).nodes.find(n=>n.id==="value")?.value).toBe(2);
 });
 
 test("trigger declaration and action budgets validate before activation",()=>{

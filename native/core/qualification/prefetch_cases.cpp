@@ -496,6 +496,30 @@ void prepared_screen_is_a_cache_hit_when_the_user_navigates(const std::string &r
     check(after.hits == before.hits + 1 && after.misses == before.misses, "Navigation did not reuse the prepared decode");
 }
 
+/** The idle prefetcher keys on concrete files: the runtime resolves logical targets with the viewport before it reports them (per-size-screens-v0.1 section 4). */
+void prefetched_targets_are_the_concrete_per_size_files(const std::string &root) {
+    RuntimeHarness harness(root);
+    const std::vector<ScreenFileSet> screens{{"next.yaml",
+                                              {ScreenFileCandidate{"next.rect-480x320.yaml", false, Viewport::Shape::rect, 480, 320},
+                                               ScreenFileCandidate{"next.rect-320x240.yaml", false, Viewport::Shape::rect, 320, 240},
+                                               ScreenFileCandidate{"next.yaml", true, Viewport::Shape::rect, 0, 0}}}};
+    auto effects = harness.send(CoreStart{"revision-1", "home.yaml", screens});
+    const ReadContent *read = find_effect<ReadContent>(effects);
+    check(read != nullptr && read->path == "home.yaml", "A target without a screens entry did not resolve to itself");
+    harness.send(ContentLoaded{read->key, read->path, encode(screen_with_button_to("home", "next.yaml"))});
+    check(harness.runtime->reachable_screens() == std::vector<ContentPath>{"next.rect-320x240.yaml"}, "Prefetch target is not the selected concrete file");
+    const std::string next = screen_with_button_to("next", "home.yaml");
+    check(harness.runtime->prepare_screen("next.rect-320x240.yaml", encode(next)).ok, "Concrete file could not be prepared");
+    check(harness.runtime->is_screen_cached("next.rect-320x240.yaml") && !harness.runtime->is_screen_cached("next.yaml"), "Cache not keyed on the concrete file");
+    auto before = harness.runtime->definition_cache_stats();
+    auto navigated = harness.send(CoreNavigate{"next.yaml"});
+    const ReadContent *next_read = find_effect<ReadContent>(navigated);
+    check(next_read != nullptr && next_read->path == "next.rect-320x240.yaml", "Navigation did not read the concrete file");
+    harness.send(ContentLoaded{next_read->key, next_read->path, encode(next)});
+    auto after = harness.runtime->definition_cache_stats();
+    check(after.hits == before.hits + 1 && after.misses == before.misses, "Navigation did not reuse the prepared concrete decode");
+}
+
 void preparing_invalid_bytes_fails_and_caches_nothing(const std::string &root) {
     RuntimeHarness harness(root);
     harness.load(screen_with_button_to("home", "next.yaml"), "home.yaml");
@@ -568,6 +592,7 @@ int run_prefetch_cases(const std::string &root) {
     test("retain_revision drops compiled forms", retaining_a_revision_drops_its_compiled_forms);
     test("equal bytes decode once across loads", [&] { screen_loaded_twice_with_equal_bytes_is_decoded_once(root); });
     test("prepared screen hits on navigation", [&] { prepared_screen_is_a_cache_hit_when_the_user_navigates(root); });
+    test("prefetch targets are concrete per-size files", [&] { prefetched_targets_are_the_concrete_per_size_files(root); });
     test("invalid bytes are not prepared", [&] { preparing_invalid_bytes_fails_and_caches_nothing(root); });
     test("prepare without package fails", [&] { preparing_before_a_package_is_active_fails(root); });
     test("cache does not change behaviour", [&] { cache_does_not_change_observable_behaviour(root); });

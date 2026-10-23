@@ -22,5 +22,5 @@ export function valid_interface_settings(screen:ScreenDefinition,target:string=I
   if(node.kind==='button'&&actions?.length===1){const action=actions[0]!;if(action.kind==='navigate'&&action.if===undefined&&action.target===target)return true;}
   return node.children?.some(reachable)??false;
  };
- return reachable(screen.root)&&(screen.variants??[]).every(variant=>reachable(variant.root));
+ return reachable(screen.root);
 }

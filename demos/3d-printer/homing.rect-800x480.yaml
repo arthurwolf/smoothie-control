@@ -1,0 +1,82 @@
+schema_version: "0.1"
+id: "homing"
+title: "Home axes"
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children: [{kind: "icon", asset: "icons/home.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "home"}, id: "standard-13"}, {kind: "text", text: "Home axes", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+          layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-12"
+        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+      layout: {direction: "column", gap: 3, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-11"
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Clear the motion area on a real printer.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-14"}
+        - {kind: "text", text: "This demo records local status only.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-15"}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+              text: "Home all axes"
+              layout: {height: 60, shrink: 0, basis: {percent: 48}}
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated XYZ homed"}]}
+              a11y: {label: "Home all axes"}
+              asset: "icons/home.png"
+              id: "standard-17"
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+              text: "Home X"
+              layout: {height: 60, shrink: 0, basis: {percent: 48}}
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
+              a11y: {label: "Home X"}
+              asset: "icons/home.png"
+              id: "standard-18"
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+              text: "Home Y"
+              layout: {height: 60, shrink: 0, basis: {percent: 48}}
+              events: {activate: [{kind: "set_state", scope: "session", key: "y", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Y homed"}]}
+              a11y: {label: "Home Y"}
+              asset: "icons/home.png"
+              id: "standard-19"
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+              text: "Home Z"
+              layout: {height: 60, shrink: 0, basis: {percent: 48}}
+              events: {activate: [{kind: "set_state", scope: "session", key: "z", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated Z homed"}]}
+              a11y: {label: "Home Z"}
+              asset: "icons/home.png"
+              id: "standard-20"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Move axes", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Move axes"}, asset: "icons/arrows-move.png", id: "standard-21"}
+          layout: {direction: "row", wrap: true, gap: 12, height: 204, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-16"
+      layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+      style: {background: "surface", radius: 14}
+      id: "n4"
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Establish a known position", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-23"}
+        - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "standard-24"}
+        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-25"}
+      layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-22"
+  layout: {direction: "column", grow: 1, gap: 18, padding: 24, width: {percent: 100}, height: {percent: 100}}
+  style: {background: "background"}
+  id: "n1"

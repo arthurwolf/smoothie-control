@@ -15,9 +15,10 @@ def generate(source: Path, output: Path):
     source = source.resolve(strict=True)
     manifest = (source / "package.yaml").read_bytes()
     text = manifest.decode("utf-8")
-    pattern = re.compile(r'(?m)^    path: ("[^"\n]+")\n    byte_length: ([0-9]+)\n    sha256: "([0-9a-f]{64})"\n    media_type: "[^"\n]+"$')
+    # The authoring tool writes one compact flow-style mapping per inventory file (tools/screen_build.py dump_yaml).
+    pattern = re.compile(r'(?m)^  - \{path: ("[^"\n]+"), byte_length: ([0-9]+), sha256: "([0-9a-f]{64})", media_type: "[^"\n]+"\}$')
     records = pattern.findall(text)
-    if not records or len(records) != len(re.findall(r'(?m)^    path:', text)):
+    if not records or len(records) != len(re.findall(r'(?m)^  - \{path:', text)):
         raise ValueError("Unsupported or empty authored demo manifest")
     digest = hashlib.sha256(manifest).hexdigest()
     members = [("package.yaml", manifest, digest)]
@@ -27,11 +28,13 @@ def generate(source: Path, output: Path):
         path = Path(name)
         if path.is_absolute() or ".." in path.parts or name in seen:
             raise ValueError("Unsafe or duplicate demo member: " + name)
-        candidate = source / path
-        if any(parent.is_symlink() for parent in (candidate, *candidate.parents) if parent != source and parent.is_relative_to(source)):
+        # `shared/<library>/...` members keep one physical copy in examples/shared-screens (as build_sd_content.py stages them).
+        root = source.parents[1] / "examples/shared-screens" if path.parts[0] == "shared" else source
+        candidate = root / (Path(*path.parts[1:]) if root != source else path)
+        if any(parent.is_symlink() for parent in (candidate, *candidate.parents) if parent != root and parent.is_relative_to(root)):
             raise ValueError("Demo symlinks are not package members")
         physical = candidate.resolve(strict=True)
-        if not physical.is_relative_to(source):
+        if not physical.is_relative_to(root):
             raise ValueError("Demo member escapes its source")
         data = physical.read_bytes()
         if len(data) != int(length) or hashlib.sha256(data).hexdigest() != expected:

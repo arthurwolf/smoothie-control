@@ -181,7 +181,7 @@ export class EffectRouter {
      if(!restored.ok){finish(restored);return;}
      if(this.closed){finish({ok:false,error});return;}
      const old_revision=candidate.previous_snapshot.package_revision;const old_manifest=old_revision?this.manifests.get(old_revision):undefined;
-     if(old_revision&&old_manifest){await p.activated(old_revision,old_manifest,new AbortController().signal);const home=this.wait_for_home(old_revision,candidate.previous_snapshot.screen_path??old_manifest.entry_screen);const queued=p.enqueue({service:'core',event:{kind:'start',package_revision:old_revision,entry_screen:candidate.previous_snapshot.screen_path??old_manifest.entry_screen,now_ms:this.now()}});if(!queued.ok)this.home_wait?.resolve(queued);const visible=await home;if(!visible.ok){finish(visible);return;}}
+     if(old_revision&&old_manifest){await p.activated(old_revision,old_manifest,new AbortController().signal);const home=this.wait_for_home(old_revision,candidate.previous_snapshot.screen_path??old_manifest.entry_screen);const queued=p.enqueue({service:'core',event:{kind:'start',package_revision:old_revision,entry_screen:candidate.previous_snapshot.screen_path??old_manifest.entry_screen,...(old_manifest.screens?{screens:old_manifest.screens}:{}),now_ms:this.now()}});if(!queued.ok)this.home_wait?.resolve(queued);const visible=await home;if(!visible.ok){finish(visible);return;}}
      finish({ok:false,error});
     };
     this.task('activate_runtime',effect.key,async()=>{
@@ -191,7 +191,7 @@ export class EffectRouter {
      if(this.closed||candidate.controller.signal.aborted){await rollback({code:'cancelled',message:'Runtime activation retired.',retryable:true});return;}
      this.manifests.set(candidate.revision,manifest);
      const home=this.wait_for_home(candidate.revision,manifest.entry_screen);
-     const accepted=p.enqueue({service:'core',event:{kind:'start',package_revision:candidate.revision,entry_screen:manifest.entry_screen,now_ms:this.now()}});
+     const accepted=p.enqueue({service:'core',event:{kind:'start',package_revision:candidate.revision,entry_screen:manifest.entry_screen,...(manifest.screens?{screens:manifest.screens}:{}),now_ms:this.now()}});
      if(!accepted.ok)this.home_wait?.resolve(accepted);
      const visible=await home;if(!visible.ok){await rollback(visible.error);return;}
      for(const revision of this.manifests.keys())if(revision!==candidate.revision)this.manifests.delete(revision);

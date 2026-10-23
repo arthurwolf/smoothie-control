@@ -101,6 +101,7 @@ def main():
     output.mkdir()
     includes = ["firmware/tests/host", "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/system/allocation.cpp", "firmware/components/sc_platform/system/executor.cpp", "contracts/native/include", "firmware/components/sc_platform/include", "firmware/components/sc_platform/update/content.cpp", "firmware/components/sc_platform/update/firmware.cpp", "firmware/components/sc_platform/update/trust.cpp", "firmware/components/sc_platform/storage/revisions.cpp", "firmware/components/sc_platform/storage/settings.cpp", "firmware/components/sc_platform/board/profiles.cpp", "firmware/components/sc_platform/input/inputs.cpp", "firmware/components/sc_platform/input/button_edges.cpp", "firmware/components/sc_platform/display/editor.cpp", "firmware/components/sc_platform/display/dialog.cpp", "firmware/components/sc_platform/display/entry_model.cpp", "firmware/components/sc_platform/transport/endpoint.cpp", "firmware/components/sc_platform/transport/network.cpp", "firmware/components/sc_platform/transport/online.cpp", "firmware/components/sc_platform/transport/http_get.cpp", "firmware/components/sc_platform/system/settings_store.cpp", "native/core/include", "native/core/src/content.cpp", "native/core/src/content_decode.cpp", "native/core/src/internal.hpp"] if args.mode == "host" else ["firmware", "contracts/native", "native/core/CMakeLists.txt", "native/core/include", "native/core/src", "native/machine", "native/plugins"]
     includes.append("demos/3d-printer")
+    includes.append("examples/shared-screens")
     includes.append("themes")
     if args.mode == "host" and args.suite == "debug":
         includes.extend(["firmware/components/sc_platform/system/debug.cpp", "firmware/tools/debug_client.py"])
@@ -108,14 +109,16 @@ def main():
         includes.extend(["firmware/tools/debug_client.py", "firmware/tools/emulated_sd_host.py", "firmware/tools/build_sd_content.py",
                          "firmware/tools/generate_sd_fonts.py", "examples/interface-sets", "examples/shared-screens"])
     if args.mode=="host":
-        includes.extend(["native/core", "contracts/fixtures"])
+        includes.extend(["native/core", "contracts/fixtures", "firmware/tools/build_sd_content.py", "examples/interface-sets"])
     includes.append("firmware/components/sc_platform/storage/builtin_demo.cpp")
     includes.append("firmware/tools/embed_demo.py")
     if args.mode == "host":
         includes.append("firmware/components/sc_platform/transport/transport.cpp")
         includes.append("firmware/components/sc_platform/display/panel.cpp")
         includes.append("firmware/components/sc_platform/display/st77916_original.hpp")
+        includes.append("firmware/components/sc_platform/display/sh8601.hpp")
         includes.append("firmware/components/sc_platform/display/present.cpp")
+        includes.append("firmware/components/sc_platform/storage/interface_catalogue.cpp")
         includes.extend(["firmware/tools/target_job.py", "firmware/tools/prepare_host_sdk.py"])
     command = ["ni-build", "arm", "--root", str(source), "--out", str(output)]
     for include in includes:

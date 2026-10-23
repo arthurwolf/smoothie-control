@@ -74,8 +74,6 @@ struct BindingSnapshot {Object screen,session;JsonValue machine;std::map<std::st
 /** Extra evaluation inputs for drawing and event-time expressions (components-v0.1 section 2). Pointers are borrowed; theme_cache is filled lazily. */
 struct EvalContext {const ThemeTokens* theme=nullptr;const std::map<std::string,double>* locals=nullptr;const JsonValue* pointer=nullptr;const JsonValue* component=nullptr;mutable std::shared_ptr<JsonValue> theme_cache;};
 BoundValue evaluate_binding(const BindingExpression&,const BindingSnapshot&,const Limits&,const EvalContext& context=EvalContext());
-/** Returns zero for fallback root, otherwise one-based matching variant index. */
-std::size_t select_screen_variant(const ScreenDefinition&,const Viewport&,const BindingSnapshot&,const Limits&);
 struct FunctionSpec {int min=0,max=0;bool color=false;};
 /** Allocation-free constant string table. Function-local std::set/map statics would keep heap alive past a package's lifetime. */
 struct NameSet {const char* const* names=nullptr;std::size_t size=0;
@@ -110,7 +108,7 @@ struct InputState {std::optional<std::string> focus_id,pressed_id;struct Surface
 /** One armed timer of a screen instance (components-v0.1 section 10.1); `serial` identifies the arming so a re-armed key is not fired from a stale snapshot. */
 struct TimerEntry {std::string key;std::uint64_t due_ms=0,delay_ms=0,serial=0;bool repeat=false;std::vector<Action> then;};
 struct TriggerBaseline {std::vector<BoundValue> dependencies;BoundValue value;};
-struct ChangeTriggerState {std::map<std::string,TriggerBaseline> entries;bool quarantined=false;std::optional<std::size_t> selected_variant;};
+struct ChangeTriggerState {std::map<std::string,TriggerBaseline> entries;bool quarantined=false;};
 // Entries alias immutable authored nodes and retain their owning screen tree.
 using NodeDefinitions=std::map<std::string,std::shared_ptr<const NodeDefinition>>;
 struct SceneArtifacts;struct SceneRecord;

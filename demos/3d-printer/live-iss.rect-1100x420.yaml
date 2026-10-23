@@ -1,0 +1,151 @@
+schema_version: "0.1"
+id: "live-iss"
+title: "Live: ISS"
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Demo printer", layout: {height: 32, shrink: 0}, style: {text_role: "section", foreground: "foreground", background: "transparent"}, id: "wide-12"}
+        - {kind: "text", text: "Single extruder", layout: {height: 26, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-13"}
+        - {kind: "button", asset: "icons/cube-3d-sphere.png", text: "Status", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Status"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-14"}
+        - {kind: "button", asset: "icons/folder.png", text: "Print", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Print"}, events: {activate: [{kind: "navigate", target: "files.yaml", mode: "replace"}]}, id: "wide-15"}
+        - {kind: "button", asset: "icons/tools.png", text: "Prepare", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Prepare"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "wide-16"}
+        - {kind: "button", asset: "icons/adjustments-horizontal.png", text: "Tune", layout: {height: 48, shrink: 0}, style: {background: "transparent", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Tune"}, events: {activate: [{kind: "navigate", target: "tune.yaml", mode: "replace"}]}, id: "wide-17"}
+        - {kind: "button", asset: "icons/settings.png", text: "Settings", layout: {height: 48, shrink: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Settings"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-18"}
+        - {kind: "text", text: "Illustrative values", layout: {height: 24, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-19"}
+      layout: {direction: "column", width: 190, padding: 20, gap: 10, shrink: 0}
+      style: {background: "surface"}
+      id: "wide-11"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            -
+              kind: "container"
+              children: [{kind: "icon", asset: "icons/satellite.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "satellite"}, id: "wide-23"}, {kind: "text", text: "Live: ISS", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+              layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
+              style: {background: "transparent"}
+              id: "wide-22"
+            - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+          layout: {direction: "column", gap: 3, shrink: 0}
+          style: {background: "transparent"}
+          id: "wide-21"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              id: "live_enabled"
+              asset: "icons/satellite.png"
+              text: "Live data"
+              bindings: {text: "(settings.live.enabled ?? true) ? \"Live data: on\" : \"Live data: off\""}
+              layout: {height: 52, shrink: 0, max_width: 640}
+              style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}
+              a11y: {label: "Live data"}
+              events: {activate: [{kind: "set_setting", key: "live.enabled", value_expr: "!(settings.live.enabled ?? true)"}]}
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "container"
+                  children: [{kind: "icon", asset: "icons/wifi.png", layout: {width: 36, height: 36, shrink: 0}, style: {foreground: "muted", background: "transparent"}, a11y: {label: "wifi"}, id: "iss_empty_icon"}, {kind: "text", id: "iss_empty_title", text: "Needs internet", layout: {height: "auto", min_height: 34, shrink: 0}, style: {background: "transparent", foreground: "foreground", text_role: "section"}}]
+                  layout: {direction: "row", align: "center", gap: 12, shrink: 0}
+                  style: {background: "transparent"}
+                  id: "iss_empty_row"
+                - {kind: "text", id: "iss_empty_hint", text: "Connect to Wi-Fi first, then this screen shows where the station is.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}}
+                - {kind: "button", asset: "icons/wifi.png", text: "Wi-Fi settings", layout: {height: 52, shrink: 0, max_width: 640}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "button"}, a11y: {label: "Wi-Fi settings"}, events: {activate: [{kind: "navigate", target: "wifi.yaml", mode: "replace"}]}, id: "iss_open_wifi"}
+              layout: {direction: "column", gap: 12, padding: 16, shrink: 0}
+              style: {background: "raised", radius: 12}
+              id: "iss_needs_internet"
+              visible_when: "(network.internet ?? \"unknown\") != \"online\""
+            -
+              kind: "container"
+              children:
+                -
+                  kind: "text"
+                  id: "iss_status_text"
+                  text: "Loading ISS data..."
+                  layout: {height: "auto", min_height: 34, shrink: 0}
+                  style: {background: "transparent", foreground: "foreground", text_role: "section"}
+                  bindings: {text: "(live.status ?? \"idle\") == \"ok\" ? \"International Space Station\" : (live.status ?? \"idle\") == \"error\" ? \"Could not load ISS data\" : (settings.live.enabled ?? true) == false ? \"Live data is off\" : \"Loading ISS data...\""}
+                - {kind: "text", id: "iss_latitude", text: "Latitude: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Latitude: \", fmt(live.iss_lat ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
+                - {kind: "text", id: "iss_longitude", text: "Longitude: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"Longitude: \", fmt(live.iss_lon ?? 0, 2), \"°\")"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
+                - {kind: "text", id: "iss_people", text: "People in space: -", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, bindings: {text: "concat(\"People in space: \", fmt(live.people_in_space ?? 0, 0))"}, visible_when: "(live.status ?? \"idle\") == \"ok\""}
+                -
+                  kind: "text"
+                  id: "iss_time"
+                  text: "Position time: -"
+                  layout: {height: "auto", min_height: 26, shrink: 0}
+                  style: {background: "transparent", foreground: "muted", text_role: "body"}
+                  bindings: {text: "concat(\"Position time: \", fmt(mod(floor((live.iss_time ?? 0) / 3600), 24), 0), \":\", mod(floor((live.iss_time ?? 0) / 60), 60) < 10 ? \"0\" : \"\", fmt(mod(floor((live.iss_time ?? 0) / 60), 60), 0), \" UTC\")"}
+                  visible_when: "(live.status ?? \"idle\") == \"ok\""
+                -
+                  kind: "canvas"
+                  id: "iss_age"
+                  layout: {width: {percent: 100}, height: 28, shrink: 0}
+                  draw: [{kind: "text", x: "=0", y: "=h / 2", baseline: "middle", text_role: "body", fill: "='muted'", text: "=concat(\"Updated \", fmt(floor(((time.ms ?? 0) - (live.updated_ms ?? 0)) / 1000), 0), \" s ago\")", if: "=(live.updated_ms ?? 0) > 0 && (time.ms ?? 0) >= (live.updated_ms ?? 0)"}]
+                  style: {background: "transparent"}
+                  a11y: {label: "Seconds since the last update"}
+                  visible_when: "(live.status ?? \"idle\") == \"ok\""
+                  enabled_when: "false"
+                  animate: {fps: 1}
+              layout: {direction: "column", gap: 12, padding: 16, shrink: 0}
+              style: {background: "raised", radius: 12}
+              id: "iss_data_card"
+              visible_when: "(network.internet ?? \"unknown\") == \"online\""
+            -
+              kind: "canvas"
+              id: "iss_map"
+              layout: {width: {percent: 100}, height: 190, shrink: 0}
+              draw:
+                - {kind: "rect", x: "=0", y: "=0", width: "=w", height: "=h", fill: "='background'"}
+                - {kind: "ellipse", x: "=((-100 + 180) / 360 * w)", y: "=((90 - 45) / 180 * h)", rx: "=w * 0.08888888888888889", ry: "=h * 0.09444444444444444", fill: "='muted'", opacity: "=0.3"}
+                - {kind: "ellipse", x: "=((-60 + 180) / 360 * w)", y: "=((90 - -15) / 180 * h)", rx: "=w * 0.03611111111111111", ry: "=h * 0.14444444444444443", fill: "='muted'", opacity: "=0.3"}
+                - {kind: "ellipse", x: "=((15 + 180) / 360 * w)", y: "=((90 - 50) / 180 * h)", rx: "=w * 0.05", ry: "=h * 0.05", fill: "='muted'", opacity: "=0.3"}
+                - {kind: "ellipse", x: "=((20 + 180) / 360 * w)", y: "=((90 - 5) / 180 * h)", rx: "=w * 0.058333333333333334", ry: "=h * 0.16666666666666666", fill: "='muted'", opacity: "=0.3"}
+                - {kind: "ellipse", x: "=((90 + 180) / 360 * w)", y: "=((90 - 45) / 180 * h)", rx: "=w * 0.1527777777777778", ry: "=h * 0.10555555555555556", fill: "='muted'", opacity: "=0.3"}
+                - {kind: "ellipse", x: "=((135 + 180) / 360 * w)", y: "=((90 - -25) / 180 * h)", rx: "=w * 0.04722222222222222", ry: "=h * 0.05", fill: "='muted'", opacity: "=0.3"}
+                - {kind: "rect", x: "=w * 0.16666666666666666", y: "=0", width: "=1", height: "=h", fill: "='border'"}
+                - {kind: "rect", x: "=w * 0.3333333333333333", y: "=0", width: "=1", height: "=h", fill: "='border'"}
+                - {kind: "rect", x: "=w * 0.5", y: "=0", width: "=1", height: "=h", fill: "='border'"}
+                - {kind: "rect", x: "=w * 0.6666666666666666", y: "=0", width: "=1", height: "=h", fill: "='border'"}
+                - {kind: "rect", x: "=w * 0.8333333333333334", y: "=0", width: "=1", height: "=h", fill: "='border'"}
+                - {kind: "rect", x: "=0", y: "=h * 0.25", width: "=w", height: "=1", fill: "='border'"}
+                - {kind: "rect", x: "=0", y: "=h * 0.5", width: "=w", height: "=1", fill: "='border'"}
+                - {kind: "rect", x: "=0", y: "=h * 0.75", width: "=w", height: "=1", fill: "='border'"}
+                - {kind: "circle", x: "=((live.iss_lon ?? 0) + 180) / 360 * w", y: "=(90 - (live.iss_lat ?? 0)) / 180 * h", radius: "=max(3, min(w, h) * 0.045) * 2.2", fill: "='accent'", opacity: "=0.3", if: "=(live.status ?? 'idle') == 'ok'"}
+                - {kind: "circle", x: "=((live.iss_lon ?? 0) + 180) / 360 * w", y: "=(90 - (live.iss_lat ?? 0)) / 180 * h", radius: "=max(3, min(w, h) * 0.045) * 1", fill: "='accent'", opacity: "=1", if: "=(live.status ?? 'idle') == 'ok'"}
+              style: {background: "transparent"}
+              a11y: {label: "Simplified world map with the position of the International Space Station"}
+              visible_when: "(live.status ?? \"idle\") == \"ok\""
+              enabled_when: "false"
+            -
+              kind: "text"
+              id: "iss_map_caption"
+              text: "Simplified map, not to scale. Data: open-notify.org"
+              layout: {height: "auto", min_height: 26, shrink: 0}
+              style: {background: "transparent", foreground: "muted", text_role: "body"}
+              bindings: {text: "(live.source ?? \"\") == \"preview-mock\" ? \"PREVIEW MOCK data. Simplified map, not to scale.\" : \"Simplified map, not to scale. Data: open-notify.org\""}
+              visible_when: "(live.status ?? \"idle\") == \"ok\""
+          layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+          style: {background: "surface", radius: 14}
+          id: "n4"
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "wide-25"}
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "settings.yaml", mode: "replace"}]}, id: "wide-26"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "wide-27"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "wide-24"
+      layout: {direction: "column", grow: 1, gap: 18, padding: 24}
+      style: {background: "background"}
+      id: "wide-20"
+  layout: {direction: "row", width: {percent: 100}, height: {percent: 100}}
+  style: {background: "background"}
+  id: "n1"

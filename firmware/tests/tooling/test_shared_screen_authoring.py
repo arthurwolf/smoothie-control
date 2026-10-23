@@ -12,13 +12,17 @@ class SharedScreenAuthoring(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('shared_author', ROOT / 'examples/shared-screens/author.py')
         author = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(author)
-        for path, data in author.build_library(ROOT).items():
-            if not path.endswith(('wifi.yaml', 'wifi-networks.yaml')):
-                continue
-            screen = yaml.safe_load(data)
-            tiny = next(variant for variant in screen['variants'] if variant.get('max_height') == 200)
+        files, screens = author.build_library(ROOT)
+        prefix = 'shared/device-v1/responsive/'
+        for name in ('wifi', 'wifi-networks'):
+            path = prefix + name + '.rect-320x200.yaml'
+            tiny = yaml.safe_load(files[path])
+            self.assertNotIn('variants', tiny, path)
             self.assertEqual(tiny['root']['children'][0]['layout']['height'], 28, path)
             self.assertEqual(tiny['root']['children'][-1]['layout']['height'], 28, path)
+            entry = next(item for item in screens if item['logical'] == prefix + name + '.yaml')
+            self.assertIn({'path': path, 'shape': 'rect', 'size': [320, 200]}, entry['files'])
+            self.assertIn({'path': prefix + name + '.yaml', 'fallback': True}, entry['files'])
 
     def test_all_eleven_machine_packages_reference_common_device_flows(self):
         import json
@@ -49,9 +53,13 @@ class SharedScreenAuthoring(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('shared_author', ROOT / 'examples/shared-screens/author.py')
         author = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(author)
-        files = author.build_library(ROOT)
+        files, shared_screens = author.build_library(ROOT)
         prefix = 'shared/device-v1/responsive/'
         screens = {path: yaml.safe_load(data) for path, data in files.items() if path.endswith('.yaml')}
+        self.assertEqual({item['logical'] for item in shared_screens}, {prefix + 'wifi.yaml', prefix + 'wifi-networks.yaml', prefix + 'interfaces.yaml'})
+        for item in shared_screens:
+            for member in item['files']:
+                self.assertIn(member['path'], files)
         self.assertIn(prefix + 'wifi.yaml', screens)
         self.assertIn(prefix + 'wifi-networks.yaml', screens)
         self.assertIn(prefix + 'interfaces.yaml', screens)
@@ -101,5 +109,4 @@ class InterfaceInstallationContract(unittest.TestCase):
                     for child in value.values():yield from targets(child)
                 elif isinstance(value,list):
                     for child in value:yield from targets(child)
-            for variant in [settings]+settings.get('variants',[]):
-                self.assertIn('shared/device-v1/responsive/interfaces.yaml',set(targets(variant['root'])),identifier)
+            self.assertIn('shared/device-v1/responsive/interfaces.yaml',set(targets(settings['root'])),identifier)

@@ -79,7 +79,8 @@ Result<JsonValue> run_case(const Object& fixture,const std::string& root) {
 int run_runtime_cases(const std::string& root);
 int run_package_cases(const std::string& root);
 int run_limits_cases();
-int run_adaptive_variant_cases(const std::string& root);
+int run_adaptive_screen_cases(const std::string& root);
+int run_screen_selection_cases(const std::string& root);
 int run_trace(const std::string& root);
 int run_trigger_trace(const std::string& root);
 int run_trigger_lifecycle_trace(const std::string& root);
@@ -104,6 +105,6 @@ int main(int argc,char** argv) {
    if(!error.empty()&&string(field(fixture,"op"))=="yaml")valid=valid&&result.error.source_line&&*result.error.source_line>=1;
    if(valid)++passed;else{++failed;std::cerr<<"FAIL "<<string(field(fixture,"id"))<<": "<<(result.ok?"unexpected value/success":result.error.code+": "+result.error.message)<<"\n";}
   }
-  std::cout<<"Native shared conformance: "<<passed<<" passed, "<<failed<<" failed\n";failed+=std::size_t(run_runtime_cases(argv[1]));failed+=std::size_t(run_package_cases(argv[1]));failed+=std::size_t(run_limits_cases());failed+=std::size_t(run_adaptive_variant_cases(argv[1]));failed+=std::size_t(run_change_trigger_cases(argv[1]));failed+=std::size_t(run_component_cases(argv[1]));failed+=std::size_t(run_prefetch_cases(argv[1]));failed+=std::size_t(run_scene_cache_cases(argv[1]));return failed?1:0;
+  std::cout<<"Native shared conformance: "<<passed<<" passed, "<<failed<<" failed\n";failed+=std::size_t(run_runtime_cases(argv[1]));failed+=std::size_t(run_package_cases(argv[1]));failed+=std::size_t(run_limits_cases());failed+=std::size_t(run_screen_selection_cases(argv[1]));failed+=std::size_t(run_adaptive_screen_cases(argv[1]));failed+=std::size_t(run_change_trigger_cases(argv[1]));failed+=std::size_t(run_component_cases(argv[1]));failed+=std::size_t(run_prefetch_cases(argv[1]));failed+=std::size_t(run_scene_cache_cases(argv[1]));return failed?1:0;
  }catch(const std::exception& error){std::cerr<<error.what()<<"\n";return 2;}
 }

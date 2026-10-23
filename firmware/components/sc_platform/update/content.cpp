@@ -28,7 +28,7 @@ Status ContentImport::chunk(RequestKey key,const ContentPath& path,uint64_t offs
 Result<PackageBegin> ContentImport::finish(RequestKey key,std::optional<std::string> previous){
     if(!key_||!(key==*key_)||sealed_||written_!=expected_)return Result<PackageBegin>::failure(sc_error("content_transaction_incomplete","Import byte count/key"));
     for(const auto& file:completed_)if(!file.second)return Result<PackageBegin>::failure(sc_error("content_transaction_incomplete","Open file: "+file.first));
-    Bytes manifest;auto s=store_.read(revision_,"package.yaml",limits_.max_document_bytes,manifest);if(!s.ok())return Result<PackageBegin>::failure(sc_error(s.code,s.message));
+    Bytes manifest;auto s=store_.read(revision_,"package.yaml",std::max(limits_.max_document_bytes,limits_.max_package_bytes),manifest);if(!s.ok())return Result<PackageBegin>::failure(sc_error(s.code,s.message));
     auto decoded=decode_manifest(manifest,limits_);if(!decoded.ok)return Result<PackageBegin>::failure(decoded.error);
     // Reject unlisted payload files, including executable content; package.yaml
     // is deliberately not in its own digest inventory.

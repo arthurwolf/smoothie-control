@@ -1,0 +1,58 @@
+{
+  "schema_version": "0.1",
+  "description": "Shared conformance cases for the per-size screen file selection rule (contracts/spec/per-size-screens-v0.1.md). Both packages/core and native/core must produce exactly `expect` for every case. `expect` is a candidate path, or {\"error\": code} when no file qualifies.",
+  "candidate_sets": {
+    "full": [
+      {"path": "wifi.rect-320x200.yaml", "shape": "rect", "size": [320, 200]},
+      {"path": "wifi.rect-480x320.yaml", "shape": "rect", "size": [480, 320]},
+      {"path": "wifi.rect-800x480.yaml", "shape": "rect", "size": [800, 480]},
+      {"path": "wifi.rect-1100x420.yaml", "shape": "rect", "size": [1100, 420]},
+      {"path": "wifi.round-240.yaml", "shape": "round", "size": [240]},
+      {"path": "wifi.round-320.yaml", "shape": "round", "size": [320]},
+      {"path": "wifi.round-466.yaml", "shape": "round", "size": [466]},
+      {"path": "wifi.yaml", "fallback": true}
+    ],
+    "aspect": [
+      {"path": "s.rect-400x300.yaml", "shape": "rect", "size": [400, 300]},
+      {"path": "s.rect-300x400.yaml", "shape": "rect", "size": [300, 400]},
+      {"path": "s.yaml", "fallback": true}
+    ],
+    "aspect_reversed": [
+      {"path": "s.yaml", "fallback": true},
+      {"path": "s.rect-300x400.yaml", "shape": "rect", "size": [300, 400]},
+      {"path": "s.rect-400x300.yaml", "shape": "rect", "size": [400, 300]}
+    ],
+    "round_only_with_fallback": [
+      {"path": "r.round-320.yaml", "shape": "round", "size": [320]},
+      {"path": "r.yaml", "fallback": true}
+    ],
+    "round_only": [
+      {"path": "r.round-320.yaml", "shape": "round", "size": [320]}
+    ],
+    "fallback_only": [
+      {"path": "f.yaml", "fallback": true}
+    ]
+  },
+  "cases": [
+    {"name": "rect_exact_match", "set": "full", "viewport": {"shape": "rect", "width": 800, "height": 480}, "expect": "wifi.rect-800x480.yaml"},
+    {"name": "rect_between_sizes_takes_largest_that_fits", "set": "full", "viewport": {"shape": "rect", "width": 1024, "height": 600}, "expect": "wifi.rect-800x480.yaml"},
+    {"name": "rect_larger_than_all", "set": "full", "viewport": {"shape": "rect", "width": 1920, "height": 1080}, "expect": "wifi.rect-1100x420.yaml"},
+    {"name": "rect_height_limits_choice", "set": "full", "viewport": {"shape": "rect", "width": 1200, "height": 300}, "expect": "wifi.rect-320x200.yaml"},
+    {"name": "rect_smaller_than_all_takes_smallest_exceeding", "set": "full", "viewport": {"shape": "rect", "width": 200, "height": 100}, "expect": "wifi.rect-320x200.yaml"},
+    {"name": "rect_one_axis_too_small_takes_smallest_exceeding", "set": "full", "viewport": {"shape": "rect", "width": 128, "height": 600}, "expect": "wifi.rect-320x200.yaml"},
+    {"name": "round_exact_match", "set": "full", "viewport": {"shape": "round", "width": 320, "height": 320}, "expect": "wifi.round-320.yaml"},
+    {"name": "round_between_sizes", "set": "full", "viewport": {"shape": "round", "width": 400, "height": 400}, "expect": "wifi.round-320.yaml"},
+    {"name": "round_larger_than_all", "set": "full", "viewport": {"shape": "round", "width": 600, "height": 600}, "expect": "wifi.round-466.yaml"},
+    {"name": "round_smaller_than_all", "set": "full", "viewport": {"shape": "round", "width": 200, "height": 200}, "expect": "wifi.round-240.yaml"},
+    {"name": "round_uses_smaller_axis_as_diameter", "set": "full", "viewport": {"shape": "round", "width": 360, "height": 320}, "expect": "wifi.round-320.yaml"},
+    {"name": "aspect_tie_prefers_closer_aspect_square", "set": "aspect", "viewport": {"shape": "rect", "width": 500, "height": 500}, "expect": "s.rect-300x400.yaml"},
+    {"name": "aspect_tie_prefers_closer_aspect_landscape", "set": "aspect", "viewport": {"shape": "rect", "width": 600, "height": 400}, "expect": "s.rect-400x300.yaml"},
+    {"name": "aspect_tie_independent_of_manifest_order", "set": "aspect_reversed", "viewport": {"shape": "rect", "width": 600, "height": 400}, "expect": "s.rect-400x300.yaml"},
+    {"name": "aspect_tie_independent_of_manifest_order_square", "set": "aspect_reversed", "viewport": {"shape": "rect", "width": 500, "height": 500}, "expect": "s.rect-300x400.yaml"},
+    {"name": "wrong_shape_uses_fallback", "set": "round_only_with_fallback", "viewport": {"shape": "rect", "width": 800, "height": 480}, "expect": "r.yaml"},
+    {"name": "same_shape_beats_fallback", "set": "round_only_with_fallback", "viewport": {"shape": "round", "width": 466, "height": 466}, "expect": "r.round-320.yaml"},
+    {"name": "only_fallback", "set": "fallback_only", "viewport": {"shape": "round", "width": 240, "height": 240}, "expect": "f.yaml"},
+    {"name": "wrong_shape_without_fallback_fails", "set": "round_only", "viewport": {"shape": "rect", "width": 800, "height": 480}, "expect": {"error": "missing_file"}},
+    {"name": "empty_candidate_list_fails", "set": null, "candidates": [], "viewport": {"shape": "rect", "width": 800, "height": 480}, "expect": {"error": "missing_file"}}
+  ]
+}

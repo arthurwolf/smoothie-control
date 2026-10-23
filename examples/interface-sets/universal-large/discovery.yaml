@@ -15,8 +15,8 @@ root:
           kind: "icon"
           asset: "icons/plug-connected.png"
           layout:
-            width: 24
-            height: 24
+            width: 20
+            height: 20
             shrink: 0
           style:
             foreground: "accent"
@@ -29,12 +29,12 @@ root:
           text: "Machine and peripherals"
           wrap: "word"
           layout:
-            height: 34
+            height: 20
             shrink: 0
             grow: 1
             basis: 0
           style:
-            text_role: "section"
+            text_role: "tiny_title"
             foreground: "foreground"
           max_lines: 1
           overflow: "ellipsis"
@@ -43,7 +43,7 @@ root:
         direction: "row"
         align: "center"
         gap: 6
-        height: 34
+        height: 20
         shrink: 0
       style:
         background: "transparent"
@@ -52,755 +52,510 @@ root:
       kind: "container"
       children:
         -
-          kind: "container"
-          children:
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "State"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n8"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.machine_state ?? \"—\")"
-                  id: "n9"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n7"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Connection"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n11"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.connection_state ?? \"—\")"
-                  id: "n12"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n10"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Job"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n14"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.job.path ?? \"—\")"
-                  id: "n15"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n13"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Progress"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n17"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.job.percent.value ?? \"—\")"
-                  id: "n18"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n16"
-            -
-              kind: "button"
-              text: "Job"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Job"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "job.yaml"
-                    mode: "push"
-              id: "n19"
-            -
-              kind: "button"
-              text: "Coordinates"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Coordinates"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "axis-info.yaml"
-                    mode: "push"
-              id: "n20"
-            -
-              kind: "button"
-              text: "Motion"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Motion"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "motion.yaml"
-                    mode: "push"
-              id: "n21"
-            -
-              kind: "button"
-              text: "Settings"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Settings"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "settings.yaml"
-                    mode: "push"
-              id: "n22"
+          kind: "text"
+          text: "Read the connected Smoothie configuration. Detection describes modules enabled in the SD configuration; command authority still belongs to the host profile."
+          wrap: "word"
           layout:
-            direction: "column"
-            width: 260
+            height: "auto"
             shrink: 0
-            gap: 6
-            overflow: "scroll"
           style:
-            background: "surface"
-            radius: 8
+            text_role: "caption"
+            foreground: "foreground"
           id: "n6"
+        -
+          kind: "button"
+          text: "Read machine configuration"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            text_role: "tiny_button"
+            background: "raised"
+            foreground: "foreground"
+            radius: 8
+          a11y:
+            label: "Read machine configuration"
+            disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
+          events:
+            activate:
+              -
+                kind: "machine_request"
+                intent:
+                  kind: "query"
+                  query_kind: "machine_config"
+          enabled_when: "machine.connection_state == \"connected\""
+          id: "n7"
         -
           kind: "container"
           children:
             -
               kind: "text"
-              text: "Read the connected Smoothie configuration. Detection describes modules enabled in the SD configuration; command authority still belongs to the host profile."
+              text: "Configuration status"
               wrap: "word"
               layout:
                 height: "auto"
                 shrink: 0
               style:
-                text_role: "body"
-                foreground: "foreground"
-              id: "n24"
-            -
-              kind: "button"
-              text: "Read machine configuration"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Read machine configuration"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "query"
-                      query_kind: "machine_config"
-              enabled_when: "machine.connection_state == \"connected\""
-              id: "n25"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Configuration status"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n27"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.status ?? \"—\")"
-                  id: "n28"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n26"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Configuration source"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n30"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.source ?? \"—\")"
-                  id: "n31"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n29"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Printer"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n33"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.printer ?? \"—\")"
-                  id: "n34"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n32"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Cnc"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n36"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.cnc ?? \"—\")"
-                  id: "n37"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n35"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Laser"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n39"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.laser ?? \"—\")"
-                  id: "n40"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n38"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Plotter"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n42"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.plotter ?? \"—\")"
-                  id: "n43"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n41"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Lathe"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n45"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.lathe ?? \"—\")"
-                  id: "n46"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n44"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Extruder"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n48"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.extruder ?? \"—\")"
-                  id: "n49"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n47"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Heated Bed"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n51"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.heated_bed ?? \"—\")"
-                  id: "n52"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n50"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Spindle"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n54"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.spindle ?? \"—\")"
-                  id: "n55"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n53"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Probe"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n57"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.probe ?? \"—\")"
-                  id: "n58"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n56"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Fan"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n60"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.fan ?? \"—\")"
-                  id: "n61"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n59"
+                text_role: "caption"
+                foreground: "muted"
+              id: "n9"
             -
               kind: "text"
-              text: "Multiple machine kinds can be present together. Unknown configuration keeps machine-specific shortcuts hidden."
+              text: "—"
               wrap: "word"
               layout:
                 height: "auto"
                 shrink: 0
               style:
-                text_role: "body"
+                text_role: "caption"
                 foreground: "foreground"
-              id: "n62"
-            -
-              kind: "button"
-              text: "Connection"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Connection"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "connection.yaml"
-                    mode: "push"
-              id: "n63"
+              bindings:
+                text: "text(machine.interface_profile.status ?? \"—\")"
+              id: "n10"
           layout:
             direction: "column"
-            gap: 8
-            grow: 1
-            basis: 0
-            overflow: "scroll"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n8"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Configuration source"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n12"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.source ?? \"—\")"
+              id: "n13"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n11"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Printer"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n15"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.printer ?? \"—\")"
+              id: "n16"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n14"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Cnc"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n18"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.cnc ?? \"—\")"
+              id: "n19"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n17"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Laser"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n21"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.laser ?? \"—\")"
+              id: "n22"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n20"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Plotter"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n24"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.plotter ?? \"—\")"
+              id: "n25"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
           id: "n23"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Lathe"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n27"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.lathe ?? \"—\")"
+              id: "n28"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n26"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Extruder"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n30"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.extruder ?? \"—\")"
+              id: "n31"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n29"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Heated Bed"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n33"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.heated_bed ?? \"—\")"
+              id: "n34"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n32"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Spindle"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n36"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.spindle ?? \"—\")"
+              id: "n37"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n35"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Probe"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n39"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.probe ?? \"—\")"
+              id: "n40"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n38"
+        -
+          kind: "container"
+          children:
+            -
+              kind: "text"
+              text: "Fan"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "muted"
+              id: "n42"
+            -
+              kind: "text"
+              text: "—"
+              wrap: "word"
+              layout:
+                height: "auto"
+                shrink: 0
+              style:
+                text_role: "caption"
+                foreground: "foreground"
+              bindings:
+                text: "text(machine.interface_profile.fan ?? \"—\")"
+              id: "n43"
+          layout:
+            direction: "column"
+            gap: 3
+            padding: 10
+            shrink: 0
+          style:
+            background: "surface"
+            radius: 10
+          id: "n41"
+        -
+          kind: "text"
+          text: "Multiple machine kinds can be present together. Unknown configuration keeps machine-specific shortcuts hidden."
+          wrap: "word"
+          layout:
+            height: "auto"
+            shrink: 0
+          style:
+            text_role: "caption"
+            foreground: "foreground"
+          id: "n44"
+        -
+          kind: "button"
+          text: "Connection"
+          layout:
+            height: 28
+            shrink: 0
+          style:
+            text_role: "tiny_button"
+            background: "transparent"
+            foreground: "accent"
+            radius: 8
+          a11y:
+            label: "Connection"
+          events:
+            activate:
+              -
+                kind: "navigate"
+                target: "connection.yaml"
+                mode: "push"
+          id: "n45"
       layout:
-        direction: "row"
-        gap: 14
+        direction: "column"
+        gap: 4
         grow: 1
         basis: 0
-        overflow: "clip"
+        overflow: "scroll"
+      style:
+        background: "transparent"
       id: "n5"
     -
       kind: "container"
@@ -809,12 +564,12 @@ root:
           kind: "button"
           text: "Back"
           layout:
-            height: 40
+            height: 28
             shrink: 0
             grow: 1
             basis: 0
           style:
-            text_role: "button"
+            text_role: "tiny_button"
             background: "raised"
             foreground: "foreground"
             radius: 8
@@ -824,17 +579,17 @@ root:
             activate:
               -
                 kind: "back"
-          id: "n65"
+          id: "n47"
         -
           kind: "button"
           text: "Stop"
           layout:
-            height: 40
+            height: 28
             shrink: 0
             grow: 1
             basis: 0
           style:
-            text_role: "button"
+            text_role: "tiny_button"
             background: "danger_surface"
             foreground: "error"
             radius: 8
@@ -846,1878 +601,24 @@ root:
                 kind: "navigate"
                 target: "stop.yaml"
                 mode: "push"
-          id: "n66"
+          id: "n48"
       layout:
         direction: "row"
         wrap: false
         gap: 6
         shrink: 0
-        height: 40
+        height: 28
       style:
         background: "transparent"
-      id: "n64"
+      id: "n46"
   layout:
     direction: "column"
     width:
       percent: 100
     height:
       percent: 100
-    gap: 8
-    padding: 8
+    gap: 3
+    padding: 3
   style:
     background: "background"
   id: "n1"
-variants:
-  -
-    max_width: 319
-    priority: 10
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/plug-connected.png"
-              layout:
-                width: 20
-                height: 20
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Machine and peripherals"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Machine and peripherals"
-              wrap: "word"
-              layout:
-                height: 20
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_title"
-                foreground: "foreground"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            gap: 6
-            height: 20
-            shrink: 0
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Read the connected Smoothie configuration. Detection describes modules enabled in the SD configuration; command authority still belongs to the host profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-              id: "n6"
-            -
-              kind: "button"
-              text: "Read machine configuration"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Read machine configuration"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "query"
-                      query_kind: "machine_config"
-              enabled_when: "machine.connection_state == \"connected\""
-              id: "n7"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Configuration status"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n9"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.status ?? \"—\")"
-                  id: "n10"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n8"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Configuration source"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n12"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.source ?? \"—\")"
-                  id: "n13"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n11"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Printer"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n15"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.printer ?? \"—\")"
-                  id: "n16"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n14"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Cnc"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n18"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.cnc ?? \"—\")"
-                  id: "n19"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n17"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Laser"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n21"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.laser ?? \"—\")"
-                  id: "n22"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n20"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Plotter"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n24"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.plotter ?? \"—\")"
-                  id: "n25"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n23"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Lathe"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n27"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.lathe ?? \"—\")"
-                  id: "n28"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n26"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Extruder"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n30"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.extruder ?? \"—\")"
-                  id: "n31"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n29"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Heated Bed"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n33"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.heated_bed ?? \"—\")"
-                  id: "n34"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n32"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Spindle"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n36"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.spindle ?? \"—\")"
-                  id: "n37"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n35"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Probe"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n39"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.probe ?? \"—\")"
-                  id: "n40"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n38"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Fan"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n42"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.fan ?? \"—\")"
-                  id: "n43"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n41"
-            -
-              kind: "text"
-              text: "Multiple machine kinds can be present together. Unknown configuration keeps machine-specific shortcuts hidden."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "caption"
-                foreground: "foreground"
-              id: "n44"
-            -
-              kind: "button"
-              text: "Connection"
-              layout:
-                height: 28
-                shrink: 0
-              style:
-                text_role: "tiny_button"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Connection"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "connection.yaml"
-                    mode: "push"
-              id: "n45"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n47"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 28
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "tiny_button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n48"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 28
-          style:
-            background: "transparent"
-          id: "n46"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 3
-        padding: 3
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_height: 159
-    priority: 20
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Machine and peripherals"
-              wrap: "word"
-              layout:
-                height: 12
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n3"
-          layout:
-            direction: "row"
-            align: "center"
-            gap: 6
-            height: 12
-            shrink: 0
-            padding:
-              top: 0
-              right: 3
-              bottom: 0
-              left: 3
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Read the connected Smoothie configuration. Detection describes modules enabled in the SD configuration; command authority still belongs to the host profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              id: "n5"
-            -
-              kind: "button"
-              text: "Read machine configuration"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Read machine configuration"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "query"
-                      query_kind: "machine_config"
-              enabled_when: "machine.connection_state == \"connected\""
-              id: "n6"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Configuration status"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n8"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.status ?? \"—\")"
-                  id: "n9"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n7"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Configuration source"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n11"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.source ?? \"—\")"
-                  id: "n12"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n10"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Printer"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n14"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.printer ?? \"—\")"
-                  id: "n15"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n13"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Cnc"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n17"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.cnc ?? \"—\")"
-                  id: "n18"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n16"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Laser"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n20"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.laser ?? \"—\")"
-                  id: "n21"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n19"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Plotter"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n23"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.plotter ?? \"—\")"
-                  id: "n24"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n22"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Lathe"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n26"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.lathe ?? \"—\")"
-                  id: "n27"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n25"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Extruder"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n29"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.extruder ?? \"—\")"
-                  id: "n30"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n28"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Heated Bed"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n32"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.heated_bed ?? \"—\")"
-                  id: "n33"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n31"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Spindle"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n35"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.spindle ?? \"—\")"
-                  id: "n36"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n34"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Probe"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n38"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.probe ?? \"—\")"
-                  id: "n39"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n37"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Fan"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "muted"
-                  id: "n41"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "micro"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.fan ?? \"—\")"
-                  id: "n42"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n40"
-            -
-              kind: "text"
-              text: "Multiple machine kinds can be present together. Unknown configuration keeps machine-specific shortcuts hidden."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "micro"
-                foreground: "foreground"
-              id: "n43"
-            -
-              kind: "button"
-              text: "Connection"
-              layout:
-                height: 18
-                shrink: 0
-              style:
-                text_role: "micro"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Connection"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "connection.yaml"
-                    mode: "push"
-              id: "n44"
-          layout:
-            direction: "column"
-            gap: 4
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n4"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n46"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 18
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "micro"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n47"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 18
-          style:
-            background: "transparent"
-          id: "n45"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 1
-        padding: 1
-      style:
-        background: "background"
-      id: "n1"
-  -
-    max_width: 699
-    min_width: 320
-    priority: 5
-    root:
-      kind: "container"
-      children:
-        -
-          kind: "container"
-          children:
-            -
-              kind: "icon"
-              asset: "icons/plug-connected.png"
-              layout:
-                width: 24
-                height: 24
-                shrink: 0
-              style:
-                foreground: "accent"
-                background: "transparent"
-              a11y:
-                label: "Machine and peripherals"
-              id: "n3"
-            -
-              kind: "text"
-              text: "Machine and peripherals"
-              wrap: "word"
-              layout:
-                height: 34
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "section"
-                foreground: "foreground"
-              max_lines: 1
-              overflow: "ellipsis"
-              id: "n4"
-          layout:
-            direction: "row"
-            align: "center"
-            gap: 6
-            height: 34
-            shrink: 0
-          style:
-            background: "transparent"
-          id: "n2"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "text"
-              text: "Read the connected Smoothie configuration. Detection describes modules enabled in the SD configuration; command authority still belongs to the host profile."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "body"
-                foreground: "foreground"
-              id: "n6"
-            -
-              kind: "button"
-              text: "Read machine configuration"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Read machine configuration"
-                disabled_reason: "Requires the appropriate observed state, connection, capability and host authorization."
-              events:
-                activate:
-                  -
-                    kind: "machine_request"
-                    intent:
-                      kind: "query"
-                      query_kind: "machine_config"
-              enabled_when: "machine.connection_state == \"connected\""
-              id: "n7"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Configuration status"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n9"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.status ?? \"—\")"
-                  id: "n10"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n8"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Configuration source"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n12"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.source ?? \"—\")"
-                  id: "n13"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n11"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Printer"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n15"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.printer ?? \"—\")"
-                  id: "n16"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n14"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Cnc"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n18"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.cnc ?? \"—\")"
-                  id: "n19"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n17"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Laser"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n21"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.laser ?? \"—\")"
-                  id: "n22"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n20"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Plotter"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n24"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.plotter ?? \"—\")"
-                  id: "n25"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n23"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Lathe"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n27"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.lathe ?? \"—\")"
-                  id: "n28"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n26"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Extruder"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n30"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.extruder ?? \"—\")"
-                  id: "n31"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n29"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Heated Bed"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n33"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.heated_bed ?? \"—\")"
-                  id: "n34"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n32"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Spindle"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n36"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.spindle ?? \"—\")"
-                  id: "n37"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n35"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Probe"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n39"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.probe ?? \"—\")"
-                  id: "n40"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n38"
-            -
-              kind: "container"
-              children:
-                -
-                  kind: "text"
-                  text: "Fan"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "caption"
-                    foreground: "muted"
-                  id: "n42"
-                -
-                  kind: "text"
-                  text: "—"
-                  wrap: "word"
-                  layout:
-                    height: "auto"
-                    shrink: 0
-                  style:
-                    text_role: "section"
-                    foreground: "foreground"
-                  bindings:
-                    text: "text(machine.interface_profile.fan ?? \"—\")"
-                  id: "n43"
-              layout:
-                direction: "column"
-                gap: 3
-                padding: 10
-                shrink: 0
-              style:
-                background: "surface"
-                radius: 10
-              id: "n41"
-            -
-              kind: "text"
-              text: "Multiple machine kinds can be present together. Unknown configuration keeps machine-specific shortcuts hidden."
-              wrap: "word"
-              layout:
-                height: "auto"
-                shrink: 0
-              style:
-                text_role: "body"
-                foreground: "foreground"
-              id: "n44"
-            -
-              kind: "button"
-              text: "Connection"
-              layout:
-                height: 48
-                shrink: 0
-              style:
-                text_role: "button"
-                background: "transparent"
-                foreground: "accent"
-                radius: 8
-              a11y:
-                label: "Connection"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "connection.yaml"
-                    mode: "push"
-              id: "n45"
-          layout:
-            direction: "column"
-            gap: 12
-            grow: 1
-            basis: 0
-            overflow: "scroll"
-          style:
-            background: "transparent"
-          id: "n5"
-        -
-          kind: "container"
-          children:
-            -
-              kind: "button"
-              text: "Back"
-              layout:
-                height: 40
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "button"
-                background: "raised"
-                foreground: "foreground"
-                radius: 8
-              a11y:
-                label: "Back"
-              events:
-                activate:
-                  -
-                    kind: "back"
-              id: "n47"
-            -
-              kind: "button"
-              text: "Stop"
-              layout:
-                height: 40
-                shrink: 0
-                grow: 1
-                basis: 0
-              style:
-                text_role: "button"
-                background: "danger_surface"
-                foreground: "error"
-                radius: 8
-              a11y:
-                label: "Stop"
-              events:
-                activate:
-                  -
-                    kind: "navigate"
-                    target: "stop.yaml"
-                    mode: "push"
-              id: "n48"
-          layout:
-            direction: "row"
-            wrap: false
-            gap: 6
-            shrink: 0
-            height: 40
-          style:
-            background: "transparent"
-          id: "n46"
-      layout:
-        direction: "column"
-        width:
-          percent: 100
-        height:
-          percent: 100
-        gap: 8
-        padding: 8
-      style:
-        background: "background"
-      id: "n1"

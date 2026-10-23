@@ -1,0 +1,63 @@
+schema_version: "0.1"
+id: "move-x"
+title: "Move X"
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children: [{kind: "icon", asset: "icons/axis-x.png", layout: {width: 26, height: 26, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "axis x"}, id: "standard-13"}, {kind: "text", text: "Move X", layout: {height: 38, shrink: 0, grow: 1, basis: 0}, style: {text_role: "title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+          layout: {direction: "row", align: "center", gap: 8, height: 38, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-12"
+        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 18, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+      layout: {direction: "column", gap: 3, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-11"
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children:
+            - {kind: "text", text: "Local position (mm)", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-15"}
+            - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "metric", border_color: "border", border_width: 1, radius: 8}, value: 0, min: 0, max: 220, step: 0.1, layout: {height: 58, shrink: 0}, a11y: {label: "X position mm"}, id: "input-8ede66072e542a73"}
+          layout: {direction: "column", gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-14"
+        - {kind: "text", text: "Enter commits; arrows adjust.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-16"}
+        - {kind: "text", text: "No motor motion or command is issued.", layout: {height: "auto", min_height: 26, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "body"}, id: "standard-17"}
+        -
+          kind: "container"
+          children:
+            -
+              kind: "button"
+              style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}
+              text: "Simulate home X"
+              layout: {height: 60, shrink: 0, basis: {percent: 48}}
+              events: {activate: [{kind: "set_state", scope: "session", key: "x", value: 0}, {kind: "set_state", scope: "session", key: "status", value: "Simulated X homed"}]}
+              a11y: {label: "Simulate home X"}
+              asset: "icons/adjustments-horizontal.png"
+              id: "standard-19"
+            - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "button", radius: 10}, text: "Other axes", layout: {height: 60, shrink: 0, basis: {percent: 48}}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, a11y: {label: "Other axes"}, asset: "icons/arrows-move.png", id: "standard-20"}
+          layout: {direction: "row", wrap: true, gap: 12, height: 60, shrink: 0}
+          style: {background: "transparent"}
+          id: "standard-18"
+      layout: {direction: "column", grow: 1, gap: 16, overflow: "scroll", padding: 20}
+      style: {background: "surface", radius: 14}
+      id: "n4"
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Printer controls", layout: {height: 36, shrink: 0, grow: 3, basis: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "standard-22"}
+        - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "move.yaml", mode: "replace"}]}, id: "standard-23"}
+        - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0, max_width: 140}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "standard-24"}
+      layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+      style: {background: "transparent"}
+      id: "standard-21"
+  layout: {direction: "column", grow: 1, gap: 18, padding: 24, width: {percent: 100}, height: {percent: 100}}
+  style: {background: "background"}
+  id: "n1"

@@ -1,0 +1,58 @@
+schema_version: "0.1"
+id: "temperature"
+title: "Temperature"
+root:
+  kind: "container"
+  children:
+    -
+      kind: "container"
+      children:
+        -
+          kind: "container"
+          children: [{kind: "icon", asset: "icons/thermometer.png", layout: {width: 18, height: 18, shrink: 0}, style: {foreground: "accent", background: "transparent"}, a11y: {label: "thermometer"}, id: "compact-13"}, {kind: "text", text: "Temperature", layout: {height: 26, shrink: 0, grow: 1, basis: 0}, style: {text_role: "compact_title", foreground: "foreground", background: "transparent"}, id: "n2"}]
+          layout: {direction: "row", align: "center", gap: 8, height: 26, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-12"
+        - {kind: "text", text: "DEMO · No machine commands", layout: {height: 16, shrink: 0}, style: {text_role: "caption", foreground: "muted", background: "transparent"}, id: "n3"}
+      layout: {direction: "column", gap: 0, shrink: 0}
+      style: {background: "transparent"}
+      id: "compact-11"
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Local editors · Enter commits", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-14"}
+        - {kind: "text", text: "Nozzle target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-15"}
+        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 200, min: 0, max: 280, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Nozzle target °C"}, id: "input-cfe63d95b580ee4b"}
+        - {kind: "text", text: "Bed target (°C)", layout: {height: "auto", min_height: 16, shrink: 0}, style: {background: "transparent", foreground: "muted", text_role: "caption"}, id: "compact-16"}
+        - {kind: "number_input", style: {background: "raised", foreground: "foreground", text_role: "compact_title", border_color: "border", border_width: 1, radius: 8}, value: 60, min: 0, max: 110, step: 1, layout: {height: 36, shrink: 0}, a11y: {label: "Bed target °C"}, id: "input-454075c9d6111b19"}
+        -
+          kind: "button"
+          style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}
+          text: "Disable simulated heaters"
+          layout: {height: 44, shrink: 0}
+          events: {activate: [{kind: "set_state", scope: "session", key: "nozzle", value: 0}, {kind: "set_state", scope: "session", key: "bed", value: 0}]}
+          a11y: {label: "Disable simulated heaters"}
+          asset: "icons/thermometer.png"
+          id: "compact-17"
+        - {kind: "button", style: {background: "raised", foreground: "foreground", text_role: "label", radius: 6}, text: "Material presets", layout: {height: 44, shrink: 0}, events: {activate: [{kind: "navigate", target: "preheat.yaml", mode: "replace"}]}, a11y: {label: "Material presets"}, asset: "icons/flame.png", id: "compact-18"}
+      layout: {direction: "column", grow: 1, gap: 6, overflow: "scroll"}
+      style: {background: "transparent"}
+      id: "n4"
+    -
+      kind: "container"
+      children:
+        - {kind: "text", text: "Swipe / scroll for more", layout: {height: 12, shrink: 0}, style: {text_role: "micro", foreground: "muted", background: "transparent"}, id: "compact-20"}
+        -
+          kind: "container"
+          children:
+            - {kind: "button", asset: "icons/arrow-left.png", text: "Back", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Back"}, events: {activate: [{kind: "navigate", target: "prepare.yaml", mode: "replace"}]}, id: "compact-22"}
+            - {kind: "button", asset: "icons/home.png", text: "Home", layout: {height: 44, shrink: 0, grow: 1, basis: 0}, style: {background: "raised", foreground: "foreground", radius: 10, text_role: "label"}, a11y: {label: "Home"}, events: {activate: [{kind: "navigate", target: "home.yaml", mode: "replace"}]}, id: "compact-23"}
+          layout: {direction: "row", height: 44, gap: 8, shrink: 0}
+          style: {background: "transparent"}
+          id: "compact-21"
+      layout: {direction: "column", height: 58, gap: 2, shrink: 0, align: "stretch"}
+      style: {background: "transparent"}
+      id: "compact-19"
+  layout: {direction: "column", grow: 1, gap: 6, padding: 6, width: {percent: 100}, height: {percent: 100}}
+  style: {background: "background"}
+  id: "n1"

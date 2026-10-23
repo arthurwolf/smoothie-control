@@ -26,7 +26,7 @@ export async function discover_sd_interfaces(root:DirectoryHandle,crypto:Crypto)
   if(folders.length>64)return failure('interface_catalogue_limit','Install at most 64 interface folders.',false);
   for(const [id,folder] of folders.sort(([a],[b])=>a<b?-1:a>b?1:0)){
    if(folded_counts.get(id)!==1){rejected.push({id,message:'Case-colliding installation folder'});continue;}
-   const manifest_bytes=await read_file(root,`interfaces/${id}/package.yaml`,262144,signal);
+   const manifest_bytes=await read_file(root,`interfaces/${id}/package.yaml`,DEFAULT_LIMITS.max_package_bytes,signal);
    const metadata_bytes=await read_file(root,`interfaces/${id}/interface.yaml`,4096,signal);
    const manifest=manifest_bytes.ok?decode_manifest(manifest_bytes.value,DEFAULT_LIMITS):manifest_bytes;
    const metadata=metadata_bytes.ok?decode_interface_metadata(metadata_bytes.value,id,DEFAULT_LIMITS):metadata_bytes;
@@ -35,13 +35,17 @@ export async function discover_sd_interfaces(root:DirectoryHandle,crypto:Crypto)
    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',Uint8Array.from(metadata_bytes.ok?metadata_bytes.value:new Uint8Array())))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
    if(!pinned||!metadata_bytes.ok||pinned.byte_length!==metadata_bytes.value.length||pinned.sha256!==digest){rejected.push({id,message:'interface.yaml is not hash-pinned by package.yaml'});continue;}
    let settings_ok=true;
-   for(const path of ['settings.yaml',INTERFACE_SELECTOR_PATH,manifest.value.entry_screen]){
-    const record=manifest.value.files.find(file=>file.path===path);
-    const bytes=record?await read_file(root,path.startsWith('shared/')?path:`interfaces/${id}/${path}`,record.byte_length,signal):undefined;
-    if(!record||!bytes?.ok||bytes.value.length!==record.byte_length){settings_ok=false;break;}
-    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',Uint8Array.from(bytes.value)))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
-    const screen=decode_screen(bytes.value,DEFAULT_LIMITS,path);
-    if(hash!==record.sha256||!screen.ok||(path==='settings.yaml'&&!valid_interface_settings(screen.value))||(path===manifest.value.entry_screen&&!valid_interface_settings(screen.value,'settings.yaml'))){settings_ok=false;break;}
+   // Every per-size candidate of the three contract screens must be inventoried, intact and decoded (per-size-screens-v0.1 section 2).
+   contract_screens: for(const logical of ['settings.yaml',INTERFACE_SELECTOR_PATH,manifest.value.entry_screen]){
+    const set=manifest.value.screens?.find(entry=>entry.logical===logical);
+    for(const path of set?set.files.map(file=>file.path):[logical]){
+     const record=manifest.value.files.find(file=>file.path===path);
+     const bytes=record?await read_file(root,path.startsWith('shared/')?path:`interfaces/${id}/${path}`,record.byte_length,signal):undefined;
+     if(!record||!bytes?.ok||bytes.value.length!==record.byte_length){settings_ok=false;break contract_screens;}
+     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',Uint8Array.from(bytes.value)))).map(byte=>byte.toString(16).padStart(2,'0')).join('');
+     const screen=decode_screen(bytes.value,DEFAULT_LIMITS,path);
+     if(hash!==record.sha256||!screen.ok||(logical==='settings.yaml'&&!valid_interface_settings(screen.value))||(logical===manifest.value.entry_screen&&!valid_interface_settings(screen.value,'settings.yaml'))){settings_ok=false;break contract_screens;}
+    }
    }
    if(!settings_ok){rejected.push({id,message:'Missing, invalid or unreachable Settings selector contract'});continue;}
    const paths=['package.yaml',...manifest.value.files.map(file=>file.path)];

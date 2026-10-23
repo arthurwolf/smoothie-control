@@ -4,13 +4,14 @@ import type {DirectoryHandle,FileHandle} from '../content/directory_source';
 /** In-memory directory grants exercise discovery without filesystem or real SD writes. */
 function directory(name:string,children:Record<string,DirectoryHandle|FileHandle>):DirectoryHandle{if(name==='sd')children.shared=directory('shared',{'device-v1':directory('device-v1',{responsive:directory('responsive',{'interfaces.yaml':file(JSON.stringify({schema_version:'0.1',id:'home',root:{kind:'button',id:'title',text:'Home',events:{activate:[{kind:'navigate',target:'settings.yaml',mode:'push'}]}}}))})})});return {kind:'directory',name,async *entries(){for(const entry of Object.entries(children))yield entry;},async getDirectoryHandle(key){const child=children[key];if(!child||child.kind!=='directory')throw new Error('Missing directory');return child;},async getFileHandle(key){const child=children[key];if(!child||child.kind!=='file')throw new Error('Missing file');return child;}};}
 const file=(text:string):FileHandle=>({kind:'file',getFile:async()=>new File([text],'fixture')});
-function installation(id:string,change:(value:Record<string,unknown>)=>void=()=>undefined):DirectoryHandle{
+/** `wide` adds a 480x320 candidate of settings.yaml (its JSON text), declared in the manifest `screens`. */
+function installation(id:string,change:(value:Record<string,unknown>)=>void=()=>undefined,wide?:string):DirectoryHandle{
  const metadata:Record<string,unknown>={schema_version:'0.1',id,title:'Custom workshop',description:'Installed independently of built-in families.'};change(metadata);
  const text=JSON.stringify(metadata);const home=JSON.stringify({schema_version:'0.1',id:'home',root:{kind:'button',id:'title',text:'Home',events:{activate:[{kind:'navigate',target:'settings.yaml',mode:'push'}]}}});
  const member=(path:string,data:string)=>({path,byte_length:new TextEncoder().encode(data).length,sha256:new Bun.CryptoHasher('sha256').update(data).digest('hex'),media_type:'application/yaml'});
  const settings=JSON.stringify({schema_version:'0.1',id:'settings',root:{kind:'button',id:'switch',events:{activate:[{kind:'navigate',target:'shared/device-v1/responsive/interfaces.yaml',mode:'push'}]}}});
- const manifest={schema_version:'0.1',package_id:'custom.vendor.package',package_version:'1',entry_screen:'home.yaml',files:[member('interface.yaml',text),member('home.yaml',home),member('settings.yaml',settings),member('shared/device-v1/responsive/interfaces.yaml',home)]};
- return directory(id,{'interface.yaml':file(text),'package.yaml':file(JSON.stringify(manifest)),'home.yaml':file(home),'settings.yaml':file(settings)});
+ const manifest={schema_version:'0.1',package_id:'custom.vendor.package',package_version:'1',entry_screen:'home.yaml',files:[member('interface.yaml',text),member('home.yaml',home),member('settings.yaml',settings),member('shared/device-v1/responsive/interfaces.yaml',home),...(wide===undefined?[]:[member('settings.rect-480x320.yaml',wide)])],...(wide===undefined?{}:{screens:[{logical:'settings.yaml',files:[{path:'settings.rect-480x320.yaml',shape:'rect',size:[480,320]},{path:'settings.yaml',fallback:true}]}]})};
+ return directory(id,{'interface.yaml':file(text),'package.yaml':file(JSON.stringify(manifest)),'home.yaml':file(home),'settings.yaml':file(settings),...(wide===undefined?{}:{'settings.rect-480x320.yaml':file(wide)})});
 }
 it('should discover an arbitrary installation and resolve only its declared members',async()=>{
  const result=await discover_sd_interfaces(directory('sd',{interfaces:directory('interfaces',{'workshop':installation('workshop')})}),crypto);
@@ -35,4 +36,12 @@ it('should reject a missing interface root and bound the installation count',asy
  expect((await discover_sd_interfaces(directory('sd',{}),crypto)).ok).toBe(false);
  const folders=Object.fromEntries(Array.from({length:65},(_,index)=>[`panel${index}`,installation(`panel${index}`)]));
  expect((await discover_sd_interfaces(directory('sd',{interfaces:directory('interfaces',folders)}),crypto)).ok).toBe(false);
+});
+it('should require the selector button in every per-size candidate of Settings, not only the fallback',async()=>{
+ const with_selector=JSON.stringify({schema_version:'0.1',id:'settings-wide',root:{kind:'button',id:'switch',events:{activate:[{kind:'navigate',target:'shared/device-v1/responsive/interfaces.yaml',mode:'push'}]}}});
+ const without_selector=JSON.stringify({schema_version:'0.1',id:'settings-wide',root:{kind:'text',id:'plain',text:'No selector'}});
+ const result=await discover_sd_interfaces(directory('sd',{interfaces:directory('interfaces',{good:installation('good',undefined,with_selector),bad:installation('bad',undefined,without_selector)})}),crypto);
+ expect(result.ok).toBe(true);if(!result.ok)return;
+ expect(result.value.interfaces.map(item=>item.metadata.id)).toEqual(['good']);
+ expect(result.value.rejected.map(item=>item.id)).toEqual(['bad']);
 });

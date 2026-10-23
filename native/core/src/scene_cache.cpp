@@ -46,10 +46,6 @@ bool node_names_time(const NodeDefinition& node) {
 
 bool definition_names_time(const ScreenDefinition& definition) {
     if (node_names_time(definition.root)) return true;
-    for (const auto& variant : definition.variants) {
-        if (variant.when && names_time_root(*variant.when)) return true;
-        if (node_names_time(variant.root)) return true;
-    }
     return false;
 }
 
