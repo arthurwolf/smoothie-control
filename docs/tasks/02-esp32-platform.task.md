@@ -504,3 +504,11 @@ Exact implementation files, hardware assumptions and qualification results are m
 - [ ] Confirm physical touch and BOOT/PWR navigation plus final text appearance. User confirms icons. Physical recording proves BOOT focus-next and PWR select to screen2, but with multi-second delay. Scheduler admission alone did not solve the user-reported failure. Device diagnostics measured154ms polling gaps; an80ms between-poll tap fails the regression. Timestamped GPIO edge capture with SDK queues now passes167 sanitizer checks and13 SDK cases, is flashed and independently digest-verified; post-fix physical response remains unverified. Touch0x15 does not acknowledge communication after documented reset and bounded100kHz retry; controller presence/revision remains unresolved. Back/chord and final physical text appearance remain unverified.
 
 The firmware is source written, compiled, tested and flashed for this authorized follow-up; physical usability is still incomplete. Authored demo/browser/theme/research files remain preserved. Exact file inventory and remaining observation dependencies are in docs/implementation/02-esp32-platform.md.
+
+## SD-independent S3 follow-up (2026-10-23)
+
+- [x] Write compressed immutable S3 demo members and bounded, digest-verified reads; preserve authored package and C6 compact profile.
+- [x] Write compiled S3 font-size fallback and unavailable-SD recovery selection without media writes.
+- [x] Add deliberate-no-SD full-app emulator route using the real package coordinator and existing navigation/SDK suite.
+- [ ] Qualify combined S3 application fit in the recovery layout and deliberate-no-SD rendering/navigation; initial snapshots hit a concurrently repaired gesture encoder compile error, replacement qualifications are running.
+- [ ] Hand qualified combined image to recovery owner, then verify exact installed startup, screenshots and navigation after custody release.

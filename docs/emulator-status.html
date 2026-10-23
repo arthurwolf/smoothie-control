@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smoothie Control emulator status</title>
+<style>
+:root{--bg:#10141a;--card:#1a212b;--fg:#e6ebf2;--mut:#9aa7b8;--ok:#5cd18a;--part:#f0c560;--no:#ef7b7b;--acc:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}h1{margin:0 0 4px}h2{margin-top:40px;border-bottom:1px solid #2b3644;padding-bottom:6px}
+p,li{color:var(--fg)}.mut{color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #2b3644;vertical-align:top;font-size:14px}th{color:var(--mut)}
+.t{font-weight:600;white-space:nowrap}.ok{color:var(--ok)}.part{color:var(--part)}.no{color:var(--no)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+figure{margin:0;background:var(--card);border-radius:10px;padding:12px}
+figure img{width:100%;height:auto;border-radius:50%;display:block;cursor:zoom-in;background:#000}
+figcaption{margin-top:10px;font-size:14px;color:var(--mut)}figcaption b{color:var(--fg)}
+dialog{border:0;background:transparent;padding:0;max-width:96vw}dialog::backdrop{background:#000c}dialog img{width:min(90vw,720px);border-radius:50%;cursor:zoom-out}
+code{background:#222c38;padding:1px 5px;border-radius:4px;font-size:13px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flow span{background:var(--card);padding:6px 10px;border-radius:6px}
+</style></head><body><main>
+<h1>Smoothie Control emulator status</h1>
+<p class="mut">Written 2026-10-23. Everything on this page is <b>emulation only</b>: it is the real panel app running in QEMU (ESP32-S3, 360x360 round display), not the hardware. It is not hardware qualification and the emulated image must never be flashed to a board.</p>
+
+<h2>Summary</h2>
+<p>The full app boots in Espressif's QEMU on the build server and renders the real demo interface. A test script presses buttons and injects taps, and takes screenshots of the screen. Home, Print from media, Printer settings and the Wi-Fi screen were reached and captured. A run takes about 12 to 15 minutes. The goal of "total emulation" is <b>not</b> met: several peripherals have no model (below).</p>
+
+<h2>What works and what doesn't</h2>
+<table><tr><th>Piece</th><th>State</th><th>Detail</th></tr>
+<tr><td>Display and screenshots</td><td class="t ok">Works</td><td>Framebuffer backend; the debug protocol returns BMP frames of the live screen.</td></tr>
+<tr><td>Full app boot</td><td class="t ok">Works</td><td>Boot to Home takes about 5 emulated minutes (software SHA plus content loading).</td></tr>
+<tr><td>Navigation by buttons</td><td class="t ok">Works</td><td>BOOT/PWR button presses move focus and open screens; Back returned Home (byte-identical to the first Home frame).</td></tr>
+<tr><td>Demo content</td><td class="t part">Partial</td><td>Only the demo, universal-small, shared and data content is served (from a flash overlay). Other interfaces are unavailable; serial SD runs at about 5 KB/s.</td></tr>
+<tr><td>Touch</td><td class="t part">Injection only</td><td>No CST816/CST9217 model. Pointer events go through the same input path.</td></tr>
+<tr><td>Joystick</td><td class="t part">Injection only</td><td>No ADC model. <code>input joystick X Y</code> is accepted; no effect on the UI was observed.</td></tr>
+<tr><td>Wi-Fi</td><td class="t part">Virtual, no IP</td><td>Station starts and shows <code>QEMU-Virtual-AP</code>. It never gets an IP: a connected state aborted the firmware (no lwIP in QEMU). The screenshot shows "Connecting..." and an empty IP.</td></tr>
+<tr><td>Audio</td><td class="t part">Virtual sink</td><td>A boot self-test plays a 440 Hz tone into a software sink and logs it. No I2S, nothing audible.</td></tr>
+<tr><td>Backlight, settings store</td><td class="t part">Virtual</td><td>Backlight calls succeed; settings are an in-RAM shim and do not survive a reboot.</td></tr>
+<tr><td>IO expander, battery, RTC</td><td class="t no">Not emulated</td><td>Absent from the emulated profile.</td></tr>
+<tr><td>USB composite</td><td class="t no">Not emulated</td><td>QEMU has no USB-OTG device model.</td></tr>
+<tr><td>OTA slots</td><td class="t no">Not emulated</td><td>A real otadata partition crashed QEMU; the emulated build has no OTA.</td></tr>
+<tr><td>Timing, panel, radio, flash wear</td><td class="t no">Says nothing</td><td>Emulated results give no information on latency or real hardware behaviour.</td></tr></table>
+
+<h2>Interface tour (screenshots)</h2>
+<p class="mut">Route taken: <i>click an image to enlarge it.</i></p>
+<div class="flow"><span>Home</span>→<span>Print from media</span>→<span>Home</span>→<span>Printer settings</span>→<span>scroll focus</span>→<span>Wi-Fi</span></div>
+<br>
+<div class="grid">
+<figure><img src="emulator-status/01-home.png" alt="Home screen"><figcaption><b>1. Home.</b> "Printer status", DEMO - No machine, nozzle 22°, bed 22°, "Ready to print". Four buttons: Print (focused), Prepare, Tune, Settings. Footer "Local demo".</figcaption></figure>
+<figure><img src="emulator-status/02-print-from-media.png" alt="Home after BOOT press"><figcaption><b>2. Home after one BOOT press.</b> Pixel-identical to the first frame, so the focus move is not visible here. Captured as it was; not a separate screen.</figcaption></figure>
+<figure><img src="emulator-status/03-after-pwr-click.png" alt="Print from media"><figcaption><b>3. Print from media.</b> After PWR on Print. Demo files, no SD card required: Calibration cube (20 min), Benchy (1 h 25 min), Bracket (45 min). "Swipe / scroll for more", Back and Home.</figcaption></figure>
+<figure><img src="emulator-status/05-home-return.png" alt="Home restored"><figcaption><b>4. Back to Home.</b> Byte-identical to frame 1 (verified with a file comparison).</figcaption></figure>
+<figure><img src="emulator-status/04-printer-settings.png" alt="Printer settings"><figcaption><b>5. Printer settings.</b> Choose interface, Bed leveling, Motion settings, Extrusion settings, with a scroll arrow for more. Back and Home below.</figcaption></figure>
+<figure><img src="emulator-status/06-settings-wifi-focus.png" alt="Settings scrolled to Wi-Fi"><figcaption><b>6. Settings scrolled.</b> Five BOOT taps moved focus down to the Wi-Fi row (outlined).</figcaption></figure>
+<figure><img src="emulator-status/07-wifi-screen.png" alt="Wi-Fi screen"><figcaption><b>7. Wi-Fi.</b> "Connecting...", Network name and Password fields, Wi-Fi: on, Scan. Network: QEMU-Virtual-AP, IP address empty, Signal -50 dBm. These values come from the virtual station, not a radio.</figcaption></figure>
+</div>
+
+<h2>What was not explored</h2>
+<p>Only about five distinct screens were captured. Not reached in any run: Prepare, Tune, Choose interface, Bed leveling, Motion settings, Extrusion settings, the individual file pages, and every other interface (only the demo content is available). Frames 1 to 5 come from run 119 of this session; frames 6 and 7 come from a separate Wi-Fi qualification run by another agent (its exact source revision was not checked). More screens need a longer scripted run (about 15 minutes each for a new navigation path).</p>
+
+<h2>How to reproduce</h2>
+<p>See <code>docs/emulator-guide.md</code>. Screenshots are copies of the run outputs, stored in <code>docs/emulator-status/</code>.</p>
+<dialog id="d"><img id="di" alt=""></dialog>
+<script>
+const d=document.getElementById('d'),di=document.getElementById('di');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{di.src=i.src;di.alt=i.alt;d.showModal()}));
+d.addEventListener('click',()=>d.close());
+</script></main></body></html>

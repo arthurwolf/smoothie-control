@@ -412,3 +412,150 @@ Completed panel taxonomy, task-use and qualification entries moved verbatim from
 - [x] Audited780 unresolved score rows:35 identities/15 reasons,375 outside declared compatibility and405 within. Compiler explicitly prioritizes documentary holds over eligibility; no automatic conversion to not-applicable or zero. Current audit retained in panel-task-research/current-score-gap-audit.json.
 - [x] Reviewed24 assumed-state participation gaps:14 WAZER states have existing canonical links eligible for explicit analyst-assumption review;3 WAZER source-only and7 Brother composite-only states remain qualified exceptions. Missing participation is not zero.
 
+
+## Archived 2026-10-22 — Qualified waterjet phase research
+
+- [x] Refresh the current acceptance audit from generated output without rewriting historical chapters:642 unresolved rows,50 effective functional holds; three prevalence-denominator regressions pass. Retain the source commonness search as attempted with no defensible profile ranking; empirical calibration remains a separate limitation.
+Completed ownership/type/score audits are retained in TODO.archive.md. Current findings appear in chapters56–58 and panel-task-research/current-score-gap-audit.json.
+
+- [x] Implement and independently review33 bounded phase assumptions for14 WAZER states. Full312-test research suite and regenerated-model verifiers pass;1,575 unrelated scopes, task budgets and historical HTML conserved. Current unresolved rows642;99 phase zeros and39 recurring estimates added. Six coolant/lubrication scenarios independently checked and published separately from screen scores.
+- [x] Verify chapter58 and updated analytical viewer: independent57-body preservation review, desktop/measured390px fit,14rule-table rows/18coolant profile rows, full-size dialog/Escape/focus and actual conditional zero/recurring/unknown displays pass; no console warnings/errors.
+- [x] Qualify and publish the three WAZER source-task-only crosswalks:316 Python tests and independent reviews pass;18 phase zeros and nine recurring estimates reduce642→615 unresolved rows. Preserve1,575 unrelated scopes, owner receipts and58 historical chapter bodies; focused measured390CSSpx and live conditional viewer checks pass.
+
+## Archived 2026-10-22
+- [x] Two existing ICT purpose pairs source-qualified and independently integrated:43 entries/42 identities/50 holds;1507 baseline paths reviewed, all1590 scopes/540 groups/13380 proxy rows/1123 models unchanged. Chapter55 preserves54 older bodies; desktop/measured390CSSpx, source disclosure, both images, pointer/Enter/Space dialog, dismissal and focus return pass. Reproduced static-chapter dialog defect fixed;34 Bun tests/319 assertions and offline verifier pass. Native entity/runtime/usage acceptance remains unverified.
+
+## Archived 2026-10-22
+- [x] QIDI Calibration selector: one exact source-bound classification,50 types/49 effective holds.23 focused tests and offline verification pass; all hypothetical fields except fingerprints unchanged,600 gaps retained.19 generic proxy rows change only within QIDI. Chapter62 preserves61 historical bodies; desktop/measured390CSSpx, disclosure and image dialog/focus pass. Independent integration review passes540 conserved allocation groups.
+
+## Archived 2026-10-22
+
+- [x] Published separate waterjet nozzle-route sensitivity:90 endpoints, five regressions, five input hashes, inherited budgets and all60 historical chapters verified; desktop/measured390CSSpx, source dialog and independent publication review pass. Six nozzle scores and600 total unresolved rows remain unknown; see panel-task-research/nozzle-route-publication-qualification.json.
+- [x] MakerBot settings purpose source-qualified:48 functional holds/44 resolved identities, two stale-binding regressions and offline checks pass. Seven protected catalogue/model inputs and outputs remain byte-identical;600 score gaps retained. Chapter63 preserves62 bodies; desktop/measured390CSSpx, image dialog and source disclosure pass. Independent publication review and335Python research tests pass; baseline fixtures isolated without changing the published overlay.
+
+## Archived 2026-10-22
+
+- [x] Multifunction review published as proposal-only chapter66: all48 frozen identities and two complete JSON proposals verified; independent content/link/protected-hash review passes. Current46holds/600score gaps unchanged; browser visual acceptance unverified because Chrome extension panel blocked automation.
+- [x] LulzBot Configuration purpose source-qualified under its existing type:47 holds/45 resolved identities; four focused tests, exact single-review delta, seven protected byte hashes and offline checks pass. Chapter64 preserves63 bodies; independent publication, desktop/measured390CSSpx, source disclosure and image-dialog checks pass. Firmware/entity/reconstruction limits retained.
+
+## Archived 2026-10-22
+- [x] PanelDue Setup purpose source-qualified:46 holds/46 resolved identities; six focused tests, exact single-review delta, seven protected hashes and offline checks pass. Chapter65 preserves64 bodies; desktop/measured390CSSpx, source disclosure and image opening pass. Independent preservation/publication checks pass; physical/native/entity and empirical limits retained.
+- [x] Siemens manual-operation corrections qualified: canonical outputs match audited330-row proxy forecast; eight purpose/seven citation tests, offline, independent chapter67/source/history and complete348-test suite pass. Current44purpose holds/600hypothetical gaps remain; browser visual acceptance unverified (Chrome extension update required).
+
+## Archived 2026-10-22
+- [x] BTT print-summary purpose/chapter68: exact single-review change, seven protected hashes, independent67-body preservation, offline and354 full regressions pass;43holds/600score gaps remain, browser/native unverified.
+- [x] Review and publish the retained 2023 CNC stopwatch source: all 35 published rows preserved against 50 reported, pace/allowance and decimal-minute arithmetic independently checked, all task IDs valid, eight protected model files unchanged. Chapter43 desktop/measured390CSSpx and native disclosure pass; build/offline verifiers pass after replacing the citation anchor with the retained local PDF. No panel-attention calibration.
+
+## Archived 2026-10-22 — panel score coverage verification
+- [x] Exhaustive score-coverage audit and chapter69:14 wholly unscored identities/255null rows,21 partly scored/345null rows;366tests pass,68historical bodies preserved; focused chapters66–69 desktop/390CSSpx browser checks pass.
+- [x] Six partial models for4of14canonically unscored identities requalified against30input hashes; outputs unchanged,24budgets conserved/81full scores null. Chapter70 preserves69bodies,18rows verified; offline+10tests and desktop/390CSSpx checks pass.
+
+## Archived 2026-10-22 — panel partial-demand publication
+- [x] Siemens conditional participation published in chapter71; PDF83 field attention separated from cutting,18cases independently checked.
+- [x] Published chapter72 partial-demand overlay:11source fingerprints,17focused/371full tests, independent history/numerical review, offline and desktop/390CSSpx checks pass;600complete-score gaps preserved.
+
+## Archived 2026-10-22 — circular-panel asset investigation history
+
+- [ ] In progress: resolve remaining asset failure: recovered Wi-Fi title renders an image fallback, and Print emits repeated asset_failed events. Added path/error fingerprints in composition.cpp and asset_* navigation filtering in debug_protocol.hpp; original-S3 target receipt `c77070defe314aab83b571882f8ee388` passes compilation/16 SDK tests but physically cannot open the legacy card (no valid selection/interface metadata). Verified rollback to receipt `2be759eed527412e845b082a1c597759` restores exact Home pixels and closed serial. SD-selection owner has the compatibility finding. Controlled baseline receipt `3d0164b3422840fb92ddef0d499fadd0` passes15 SDK tests, was flashed/device-verified and renders Print icons correctly; Wi-Fi fallback is reproduced. Repeated cached failure reports hid initial codes; repetition was removed and read-only retained asset-status added. Controlled receipt `0463da75234340989d77599d551feaa7` passes compilation/15 SDK tests with cleanup verified but is not flashed. Combined Wi-Fi/asset session encountered console hello timeouts before flashing. Explicit lease release obtained; bounded hello plus DTR session reassertion both time out, with serial closed afterward. Newly authorized S3 hub-port reset helper exited0 and re-enumerated USB, but bounded hello still timed out; serial closed and custody released. No flash/input/media command was sent; physical restart was later reported to restore replies only briefly, so reset alone is not a repair. Full-app overlay emulator receipt `25e361f690584c2580dfcc7f53e7a450` exits0/cleanupverified but actual captures remain recovery-only; guest rejects overlay header00 00 53 43, then later aborts on a1528838771-byte allocation. Findings handed to emulator owner; updated flash-read workaround qualification receipt `ddf0a309a9e640e7ac1892af56d13536` then fails before a frame, decoded to SDK cache-disable assertion from esp_flash_read on the128KiB PSRAM storage stack. Internal-stack flash-read boundary is an emulator-owner dependency; no safety assertion disabled or speculative stack relocation applied. New internal-stack helper qualification receipt `cb692fccd13347e6b3153a88cab01c2e` compiles but fails before a frame with LoadProhibited in recursive screen decoding on the main task; its configured stack is already96KiB, so exhaustion is not proven. Runner transcript UTF-8 decoding also fails on byte0xca; both findings handed to emulator owner. Demo/icon/font coverage is not passed. Independent source review found the 64-image cache entry limit failed to evict unused LRU entries; corrected admission while preserving pinned images; existing remote SDK/QEMU16tests pass, receipt `0fcaff8ee32c4398ad39b3acc9c660ab`, terminal exit0. Direct64-entry saturation and actual icon pixels remain unchecked. This is not yet the proven Wi-Fi fallback cause. Identify the failed asset/cause on a qualified image before changing cache/storage behavior, then verify actual Wi-Fi/Print pixels. Maintained capture tool trace extension is source-reviewed but not itself executed; the bounded serial diagnostic exercised the underlying protocol.
+
+## Archived 2026-10-23
+
+## Siemens optional final-thread field research
+- [x] Published18conditional Siemens cells;6source budget bindings/4corruption probes, offline and desktop/390CSSpx checks pass;70historical bodies and7model hashes preserved.
+- [x] All893composite models scanned:5Siemens host slices reserve37.5%routine/10%debugging;6additional-field budget checks pass.
+- [x] Bound conditional Siemens participation into separate coverage overlay; complete demand and source navigation remain unresolved.
+
+
+## Archived 2026-10-23 - completed panel coverage publications
+
+- [x] Reconciled all600unresolved rows/35identities/9interfaces independently by exact scope/key/reason;7offline tests and desktop/measured390CSSpx pass;77historical bodies and7protected hashes preserved. WAZER255documentary holds separated from6conditional gaps; see unresolved-census-publication-qualification.json.
+- [x] Published separate hypothetical WAZER clearance-reselection world:17states/255rows/12timelines,20explicit owner dispositions,171conserved budget audits;398full regressions/12focused/7offline tests, independent reference-score review and desktop/measured390CSSpx pass; full255row display independently reconciled, mobile disclosure/keyboard scrolling verified. Original600unknowns,255WAZERholds,78historical bodies and7protected hashes preserved; see wazer-clearance-alternative-publication-qualification.json.
+- [x] Coverage now retains6partial identities/30contexts/72cells including18FluidDial cells:21focused/7offline tests, independent projection review and desktop/measured390CSSpx pass;76historical bodies and7protected hashes preserved. Complete600gaps unchanged; see fluiddial-coverage-publication-qualification.json.
+- [x] Published Prusa ALTFAN source/template distinction:18source checks,6fingerprints,3exact unallocated rows,7offline tests and desktop/measured390CSSpx pass;75historical bodies/7protected hashes preserved. No demand allocated; see prusa-altfan-publication-qualification.json.
+- [x] Qualified FluidDial Idle Tools conditional research example:18cases,11focused corruption tests and386full regressions pass; desktop/measured390CSSpx,74historical bodies and7protected hashes preserved. Cross-owner reconciliation and complete scores remain held; see fluiddial-tools-publication-qualification.json.
+- [x] Chapter73 attaches six partial models for four more identities:18newcases/36endpoints;18focused and372full tests, independent data/history review, offline and desktop/390CSSpx checks pass.
+- [x] FANUC historical candidate replay rejected physical MDI reference; candidate unregistered/no promotion. All893registered models/1139configs pass source/entity compatibility; nine identities still lack supplemental cases.
+- [x] Chapter74 exposes69Brother partial contexts (51numeric/18unknown);375regressions and independent history/hash review pass; desktop/390CSSpx checked,600complete-score gaps preserved.
+
+## Archived 2026-10-23
+
+## Fanuc software operator-panel purpose review (2026-10-21)
+- [x] Integrate two independently source-reviewed direct manual-operation purposes with exact first-page and option boundaries; verify stable identifiers, stale-evidence rejection and affected consumers before publication.
+- [x] Publish source decisions and qualification in chapter46; desktop/measured390CSSpx disclosures and offline verifier pass, all45 historical chapters preserved. Independent review/four focused tests pass;12 generic proxy rows become unscored, all1590 conditional numerical scopes unchanged. Broader research goal remains incomplete.
+
+## Bambu X1 Controls source boundary review (2026-10-21)
+- [x] Reconcile exact retained Controls and Nozzle/Extruder records against guide versions, source images and child-state boundaries; preserve unsupported functions and variants as unknown.
+- [x] Reused exact independent assignment review; accepted child only, parent hold retained. Independent4focused tests and full baseline comparison pass;64purpose Python/33Bun and sixverifiers pass. All1590conditional scopes unchanged; sixgeneric rows change, three numeric proxies become unscored.
+- [x] Published chapter47 preserving46historical chapters; desktop/measured390CSSpx disclosure checks pass with no console warnings/errors. Qualification:bambu-x1-controls-purpose-qualification.json.
+
+## Fanuc PMC and CUSTOM source-boundary consolidation (2026-10-21)
+- [x] Published chapter48 from retained manual diagrams and scoped document inventory:48 chapters/18 archived/30 recent, all47 historical bodies preserved, source PDF SHA verified, anchors and offline verifier pass. Both holds and numerical consumers unchanged. Independent primary-page review and 21 hashes pass; desktop and measured 390 CSS px chapter fit, source disclosure open/close and browser diagnostics pass. Full-corpus visual/runtime acceptance remains unverified.
+
+## Siemens manual tool/spindle/function purpose comparison (2026-10-21)
+- [x] Reconciled two retained Siemens T/S/M forms with exact manual pages and adopted direct-operation rule;26 source/input hashes verified. Haas five-record source refresh remains verified and held.
+- [x] Independent review retains both Siemens purpose holds and rejects manual_operation; command-entry remains unaccepted (strong808D candidate, less-settled2015 activation). No accepted resolutions, graph or numerical consumer changes.
+- [x] Published chapter49:48 historical bodies preserved,19 archived/30 recent, precise local manual links and offline/anchor checks pass;11 protected consumer hashes unchanged,59 effective purpose holds retained.
+- [x] Parent verified chapter49 desktop and measured390 CSS px fit, wrapped table and source disclosure open/close;11 protected consumer hashes remain unchanged. Bounded DOM checks passed after full-page snapshot timed out. Documentary support is not runtime or usage acceptance.
+
+
+## Archived 2026-10-23 — descriptive pilot checks
+- [x] Write corruption/preservation tests before implementation; retain initial failing import evidence.
+- [x] Implement the pure strict contract and author the one-record TNC640 registry from retained manual530–531 and native image.
+- [x] Qualified source-alias and duplicate-inventory rejection with 15 focused tests; 417 full regressions, 7 offline publication tests, 80 historical chapter bodies, 35 claim-table cells and desktop/mobile image/dialog/keyboard checks passed. The one-record pilot is qualified; this is not corpus completion.
+
+## Archived 2026-10-23 — Completed descriptive registry publication
+
+Design: add a pure fail-closed descriptive registry, separate from purpose/entity resolutions and numerical demand. Bind retained identities, full current catalogue records, optional full type definitions and exact source bytes. Preserve two-level placement, source graph, current decisions and every demand model. TNC640 touch-panel is one source-qualified pilot; future descriptive coverage of all 42 current purpose holds remains required, with explicit unknowns rather than inferred functions. Parent owns rendering and wider integration.
+- [x] All42 purpose-held identities now have source-scoped descriptive records:103claims, including explicit empty CrealityTune evidence. Chapter83 adds35records/68claims/33figures;82historicalbodies and1491JSONfiles preserved. Independent source/publication review,26focused/offline tests and desktop/measured390px image/Escape/keyboard checks pass. All42purposeholds/600scoreunknowns remain.
+
+## Archived 2026-10-23 — Superseded reconciliation progress detail
+
+- [ ] In progress: reconcile the full research objective and finish source-image fidelity acceptance. Chapter84 corrects six canonical missing owners versus54 separate fluid estimates; WAZERalternative overlaps0/14 wholly-unscored identities.14focused/offline tests, audit freshness and desktop/mobile text fit pass; independent conservation review pending. All600 original unresolved rows remain.
+
+## Archived 2026-10-23 — Completed CNC-fluid task integration
+
+- [x] Inspect exact task-definition coverage for five retained CNC coolant/oil operations: all 167 task records searched recursively, no literal coolant/oil/reservoir coverage found; candidate pointers retained in cnc-fluid-task-candidates.json. Parent verified input hashes and corrected the investigator’s mistaken source-path base; no mappings accepted.
+- [x] Extract and independently verify manufacturer fluid-service boundaries from retained 2020/2023 Haas manuals: PDF/extraction hashes, maintenance passages, 2023 subsystem/monitoring pages and ten negative search instances checked; chapter44 preserves43 prior chapters and passes desktop/measured390CSSpx disclosure checks.
+- [x] Integrated six independently reviewed CNC fluid tasks with explicit unknown usage:173 registry tasks,167 numerical owners. Full281 Python/33 Bun tests, publication verifiers, independent38focused tests and desktop/measured390CSSpx search/disclosure checks pass.1590 conditional scopes/timelines/accounting and ten protected JSON hashes unchanged; generic pilot oil subsystem remains unmapped. Qualification:cnc-fluid-task-qualification.json.
+
+## Archived 2026-10-23 — Qualified descriptive annotation summary
+
+- [x] All42 descriptive records/103claims published and qualified in chapters81–83; completed design and evidence moved verbatim to TODO.archive.md. Purpose holds and numerical uncertainty remain.
+
+## Archived 2026-10-23 — Qualified Siemens channel selection
+
+- [x] Published and visually qualified the Siemens HMI Embedded 2004 configured channel/NC selection correction in chapter 80. Narrow overview/operating-channel-selection type, empty demand mapping and integrity-bound resolution implemented; 402 research regressions passed. Desktop and measured 390 CSS-pixel mobile layout, figure/dialog/Escape and keyboard table scrolling passed; 79 historical chapter bodies, 600 unresolved score rows and conditional numerical values preserved.
+
+## Archived 2026-10-23 — Qualified Brother partial overlay
+
+- [x] Qualify the selected Brother partial overlay: 326 Python /37 Bun tests, independent source/output/59-body publication reviews, conservation and desktop/measured390CSSpx checks pass. Twelve conditional phase rules add36 zero rows; three running allocations retain69 partial rows and reduce615→600 unresolved results. Source budgets, daily raw contributions and1,575 unrelated scopes preserved; see panel-task-research/brother-partial-publication-qualification.json.
+
+## Archived 2026-10-23
+
+- [x] Reconcile current purpose holds without new taxonomy judgments: current-purpose-hold-inventory.json retains 62 uncertain screens, eight accepted exclusions and one physical-reference exclusion; independently verified all 71 historical blockers, 13 input hashes and 237 retained path hashes (166 historical matches, 71 without prior digests).
+- [x] Complete24-page retained manual, graph bindings and exact figure pixel identity independently checked; pictured version corrected to V0.9.4.0, t20 destination inference retained.
+
+## Archived 2026-10-23
+
+## Adaptive input documentation prototype (2026-10-22)
+- [x] Create offline interactive chapters for G-code, numeric presets, text, constrained settings, jogging and configuration in docs/adaptive-input.html. Retained website YAML and generated catalogue match; size/control selectors retain drafts. Touch, two buttons, arrows and encoder are available; encoder custom numeric entry supports direct turning and resolution changes.
+- [x] Verify guided constraints, recovery/edit/cancel/confirmation and selector retention: independent offline execution passes 14 flows, 0 failures. Browser exercises all six scenarios, four control methods, exact simulated dimensions and desktop/measured 390px layout; no warnings/errors. Eleven local links, two source hashes and complete catalogue/YAML equality pass. Separate browser design consultation produced no recoverable response after conversation redirection; it supplies no acceptance evidence.
+- [x] Deliver the reviewable docs/adaptive-input.html path for user feedback. Documentation prototype only; no product implementation or hardware actions. Full firmware-conditional grammar and machine safety remain explicitly outside demonstrated acceptance.
+
+## Adaptive input feedback revision (2026-10-23)
+- [x] Research weighted text entry, fit-to-area typography, Wi-Fi styles and v2 config groups/entities; document nine-item design and acceptance.
+- [x] Append a new offline chapter with opt-in button typography, weighted/grouped text and full keyboard, dense presets/numeric pad, Wi-Fi styles, G0/G1 branch and typed v2 configuration/entity editing. Preserve published chapters.
+- [x] Independently verified 18 interaction assertions, source provenance and history; browser verified 96 layout cases across four sizes/four methods, desktop and measured390px. (CRITICAL: Don't use main dev server on port18474. Set PORT=18643, run separate server.)
+- [x] Hand off the improved HTML for review, with no product or hardware changes. Results: docs/adaptive-input/revision-verification.json.
+
+## Advanced adaptive input experience (2026-10-23)
+- [x] Ground the twelve feedback requirements in a concrete design, ISP examples and board/firmware sources. BOARD_PRIME reservation correspondence to the pictured Prime2660 revision remains explicitly unverified.
+- [x] Implement measured smart-fill overflow, dictionary predictions, orthogonal keyboards, icon controls, example-first Wi-Fi styles, descriptive typed settings, direct movement entry and separate source-based pin-picker chapter.
+- [x] Verify 250 automated assertions, 96 browser size/control combinations and 16 post-measurement numeric cases; preserve seven historical bodies and 13 original assets. Narrow-page fit checked in a 390px frame; dedicated board screenshot close-up and device/hardware qualification remain unverified. (CRITICAL: Don't use main dev server on port18474. Set PORT=18643, run separate server.)
+- [x] Open completed HTML with xdg-open; stop owned preview and clear monitors. Browser tooling could not close two older parked task tabs because an extension UI blocked closure. Verification: docs/adaptive-input/advanced-verification.json.
+
+## English dictionary upgrade
+- [x] Build licensed English vocabulary and conservative per-word affix expansion: 61,934 base + 50,835 generated English forms, all accepted by Hunspell.
+- [x] Append chapter 10 and integrate 112,880 total entries; browser completion of driving verified.
+- [x] Verify counts, generated forms, all 42 owned asset references, 16 panel/control layouts and editor interactions; 3 tests pass and 8 generated outputs reproduce exactly. Nine historical chapter bodies and 26 assets unchanged.
+
