@@ -43,7 +43,7 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-o
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/background-content-work
 
 # Existing canonical conformance and activation/rollback/cancellation cases.
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Wpedantic -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Icontracts/native/include -Inative/core/include -Inative/core/src native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/package_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp -o host-output/core-conformance
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Wpedantic -Wno-misleading-indentation -fsanitize=address,undefined -fno-omit-frame-pointer -Icontracts/native/include -Inative/core/include -Inative/core/src native/core/src/*.cpp native/core/qualification/conformance.cpp native/core/qualification/runtime_cases.cpp native/core/qualification/package_cases.cpp native/core/qualification/limits_cases.cpp native/core/qualification/component_cases.cpp native/core/qualification/trace.cpp native/core/qualification/change_trigger_cases.cpp native/core/qualification/adaptive_variant_cases.cpp native/core/qualification/prefetch_cases.cpp native/core/qualification/scene_cache_cases.cpp native/core/qualification/gesture_cases.cpp -o host-output/core-conformance
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/core-conformance "$PWD"
 
 # OTA state transitions against an explicit SDK flash double, real SHA256.
@@ -58,9 +58,6 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-o
 
 /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/authorization.test.cpp -o host-output/authorization
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/authorization
-
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/settings.test.cpp firmware/components/sc_platform/storage/settings.cpp -lcrypto -o host-output/settings
-ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/settings
 
 # Header-only screen-change latency units: theme read ledger, content bytes
 # cache, idle content prefetcher, the screen-change trace and the console input origin list.
@@ -101,6 +98,8 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-o
 fi
 # Wi-Fi settings, network and online services (independent of the native core link set).
 if [[ "${1:-all}" == all || "${1:-all}" == settings ]]; then
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include -Inative/core/src -ffunction-sections -fdata-sections -Wl,--gc-sections firmware/tests/host/settings.test.cpp firmware/components/sc_platform/storage/settings.cpp firmware/components/sc_platform/storage/gesture_preferences.cpp native/core/src/content.cpp native/core/src/gesture_configuration.cpp -lcrypto -o host-output/settings
+ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/settings
 /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/network.test.cpp firmware/components/sc_platform/transport/network.cpp -o host-output/network
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/network
 # Wi-Fi settings store, bounded HTTP GET, internet probe and live-data poller.
@@ -120,7 +119,7 @@ ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-o
 fi
 
 if [[ "${1:-all}" == all || "${1:-all}" == inputs ]]; then
-/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/inputs.test.cpp firmware/components/sc_platform/input/inputs.cpp firmware/components/sc_platform/input/button_edges.cpp -o host-output/inputs
+/usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include -Inative/core/include firmware/tests/host/inputs.test.cpp firmware/components/sc_platform/input/inputs.cpp firmware/components/sc_platform/input/button_edges.cpp -o host-output/inputs
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/inputs
 /usr/bin/g++ -std=c++17 -g -O1 -Wall -Wextra -Werror -Wno-misleading-indentation -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Ifirmware/tests/host/include -Ifirmware/components/sc_platform/include -Icontracts/native/include firmware/tests/host/button_gesture.test.cpp firmware/components/sc_platform/input/button_edges.cpp -o host-output/button_gesture
 ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 host-output/button_gesture

@@ -1,0 +1,38 @@
+# USB-only ESP32-S3 recovery implementation plan
+
+Goal: unattended recovery from faulty application firmware with the existing S3 and USB cable. Never claim recovery from arbitrary flash/eFuse writes or electrical failures.
+
+Architecture: custom second-stage bootloader boots an independent factory rescue image on every reset. Only rescue can issue a checked, single-use RTC launch ticket; the bootloader consumes it on a software reset and delegates OTA selection/rollback to ESP-IDF. Rescue exposes hardware USB Serial/JTAG, waits ten seconds, accepts an indefinite hold, and writes verified images only to an inactive OTA slot. The normal app has a scheduler watchdog and reports sustained health. Crash attempts latch rescue. Rescue requires no display, SD, content or network.
+
+Flash budget: retain ota_0 at 0x20000 (6 MiB), shrink ota_1 at 0x620000 to 5 MiB, add factory rescue at 0xb20000 (1 MiB). Preserve interface at 0xc20000 and all existing data offsets. Migration must check installed app sizes and preserve content; routine updater cannot modify this layout.
+
+## Acceptance / execution order
+- [ ] Pure policy and restricted updater tests fail first, then pass: invalid tickets, reset causes, bounded inactive-slot writes, interrupted upload, invalid image/hash, crash latch, explicit hold, reconnect identity.
+- [ ] Implement bootloader selector, RTC contract and independent rescue; build with pinned ESP-IDF 5.5.2 via ni-build. No local compilation.
+- [ ] Integrate application watchdog and meaningful health acknowledgement; retain existing OTA confirmation conditions.
+- [ ] Implement host recovery/update commands with fixed ranges, target identity, no raw arbitrary flash/erase/eFuse route.
+- [ ] Verify actual bootloader routing and reset/rollback behavior in emulator where supported; USB enumeration requires physical evidence.
+- [ ] Obtain explicit shared S3 release, preserve installed data, install validated boot/rescue/app bundle, verify hashes.
+- [ ] Hardware: ten-second window, persistent hold/reconnect, normal boot, early crash, hang/watchdog, reboot loop latch, broken application USB, inactive update interruption/hash failure, restore normal image and inspect normal behavior. Do not corrupt the sole rescue/bootloader.
+- [ ] Independent code review and acceptance audit; describe exact commands, invariants, tested limits and installed status in CLAUDE.md and changelog.
+
+Assumption: application mistakes are recoverable, arbitrary native code is trusted not to erase rescue, alter eFuses or disable reset safeguards. Updating bootloader/rescue/layout is a separate provisioning operation, never the routine updater. Preserve SD, interface FAT and unrelated NVS keys.
+
+## Qualification checkpoints
+
+- Remote C launch/hold/lease policy passes (receipt `81085f3d1559435ea03d0341f6571ce3`); fourteen Python updater/identity/framed-heartbeat tests pass. These do not establish hardware behavior.
+- Initial integrated compile validated the custom bootloader fits (0x5560 bytes), but failed application compilation on an obsolete watchdog API and a concurrently introduced gesture enum case. Both source causes are repaired; fresh qualification remains required.
+- The minimal rescue project now includes the canonical custom bootloader component, so its successful bundle can qualify provisioning independently of the larger application. Never provision the stock bootloader from a snapshot predating that wrapper.
+- Failed startup, shutdown and allocation failure stop watchdog feeds. A responsive missing-SD recovery/demo screen remains usable; full health is required to clear launch attempts, not to keep the display alive.
+- Supervised development writes persistent hold plus lease before launch. Explicit ordinary boot disables the lease. A missing or corrupt lease record defaults to supervision. Physical acceptance must kill the host supervisor process as well as test its normal cleanup path.
+- Provision only bootloader, partition table and factory rescue after a complete flash readback. Preserve existing app slots, OTA selection, application NVS, interface FAT and SD. The deliberately faulty image is an OTA application only and never exports a provisioning bundle.
+
+Independent review confirmed selector-wrapper and gesture encoder consistency by inspection. It identified a guarantee boundary: a standalone fault after thirty seconds of full health can auto-launch again because health cleared the count. This is documented explicitly; supervised development retains hold across health acknowledgement and therefore always remains held after a later reset. The counter is a failed-start latch, not a lifetime crash counter. Physical tests remain required.
+
+Physical checkpoint: complete 16 MiB flash readback matched the installed application. Custom bootloader, table and factory rescue were written and digest-verified; original application, NVS, interface FAT and OTA data also verified unchanged. Raw logs establish factory rescue selection. Rescue then reset during watchdog handoff because its HAL context lacked the register pointer; both paths now use the SDK RWDT_HAL_CONTEXT_DEFAULT macro. Corrected rescue compilation passes (receipt 597ab30cbe194346ac6d28fbc9b99131), the image is installed and real USB status confirms persistent hold. Host tests reproduce and fix unsolicited startup status being mistaken for a command acknowledgement. USB-only ROM entry recovered the resetting S3 without a physical action. No final hardware acceptance yet.
+
+Physical fault qualification: corrected deliberately faulty OTA image (receipt c4f2eeb8dcc1403398e578a31934c826, SHA256 fc5c38ebf4dcdc618784dce3fb9279715420f8e5e91453980415d2bd2edd2682) was selected through restricted rescue upload. Keeping the capture port open ruled out a host-induced reset: the first application returned after approximately two seconds, then watchdog resets after blocked scheduling and a fifteen-second feed cutoff produced attempts 1, 2, 3 and held rescue in 98.65 seconds. The fixture has no application USB command handler. This is not the real host-lease expiry test, which remains pending with normal firmware. Held rescue also survived an explicit USB-only hardware reset and reconnection beyond the ten-second window.
+
+Updater hardware qualification: interrupted upload, deliberately wrong SHA256 and a correctly hashed truncated application all left the prior boot selection unchanged and rescue held. A valid application-only fixture then selected the inactive slot and remained held. Normal build receipt 4f6dd7bb4d2248c3ab2928d2371ef05c failed on a concurrent private cancel_gestures method; current source already declares the intended host operation public. Fresh normal qualification is running; no failed-build image was installed. Linux host close behavior now clears only HUPCL to avoid an incidental RTS reset; fourteen host tests and independent review pass, with normal-application USB handoff still requiring physical acceptance.
+
+Normal-image build receipt 3d52a42eda6c484eb0d42fb7f77b3e30 passes compilation and all16 SDK cases, with verified 5,070,032-byte application SHA256 882c56da415548a5eb80751f88e81316af0e6c91cc346fbcb3be77114849bb0d. Initial normal-image upload exceeded the five-second begin acknowledgement while erasing; host begin now allows sixty seconds, with a red/green regression. Exact-identity native USB connection may make one BOOT-released reset attempt if hold times out, then still requires protocol/hold acknowledgement. Closing deasserts DTR and preserves HUPCL clearing. ROM-to-held-rescue recovery is physically verified without flash writes or a physical action. Full normal upload/lease trials remain in progress.

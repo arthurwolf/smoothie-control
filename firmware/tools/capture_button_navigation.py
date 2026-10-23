@@ -136,7 +136,8 @@ def main():
                 raise RuntimeError('unsupported protocol version')
             trace_available = 'trace_available=1' in hello.split()
             initial_uptime = runtime_info('before gestures')
-            client.request('trace 0')
+            if trace_available:
+                client.request('trace 0')
             client.request('enable 0')
             freeze_trace('before batch')
             screenshot('baseline')
@@ -172,7 +173,8 @@ def main():
             record('error', message=failure)
         finally:
             if client is not None:
-                for command in ('trace 0', 'enable 0'):
+                commands = ('trace 0', 'enable 0') if trace_available else ('enable 0',)
+                for command in commands:
                     try:
                         response = client.request(command)
                         record('result', operation='cleanup', command=command, response=response)

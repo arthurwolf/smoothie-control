@@ -91,4 +91,5 @@ Second board of the same firmware (`SC_TARGET=esp32c6`, profile `waveshare-c6-to
 ### C6 measured state (2026-10-21)
 - Runs from a flash-embedded built-in package (4 small screens, compact theme without per-component overrides); the 3D-printer demo does not fit in about 350 KiB of RAM.
 - Main task stack 48 KiB (38,032 B free minimum); free internal heap 99,172 B at adoption_ready; asset cache 48 KiB, prefetch cache 32 KiB; Wasm engine off; no debug screenshots; SD, composite USB and maintenance mode unavailable.
-- Unverified: visual Home render, touch (CST9217 read returns an invalid response), LCD CS/touch INT pin conflict between vendor sources.
+- Verified on hardware (2026-10-23): Home screen renders; CST9217 touch reports coordinates and press/release events (read register 0xD000, 10 bytes, valid when byte 6 is 0xAB; the chip reports zeros while idle). LCD CS 15 / touch INT 5 is correct (matches the vendor DisplayPort defaults). `power_configuration_invalid` at boot is expected (no backlight pin).
+- Touch was dead for a while after earlier register-level experiments and recovered only after a USB unplug/replug (cold power cycle); the touch reset wait is now 150 ms. Unverified: touch after a plain software reset, BOOT button navigation, finger navigation across the 4 screens.

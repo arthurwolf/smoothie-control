@@ -126,7 +126,7 @@ def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=Fals
     if emulated:
         # Emulation only: virtual board, debug protocol on UART1, no USB stack. Never flash this image.
         with configured.open("a") as defaults:
-            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_MBEDTLS_HARDWARE_SHA=n\nCONFIG_ESP_MAIN_TASK_STACK_SIZE=98304\nCONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=n\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n\nCONFIG_SPIRAM_MEMTEST=n\nCONFIG_SPIRAM_SPEED_80M=n\nCONFIG_SPIRAM_SPEED_40M=y\nCONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/qemu-16mb.csv\"\n")
+            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_MBEDTLS_HARDWARE_SHA=n\nCONFIG_ESP_MAIN_TASK_STACK_SIZE=98304\nCONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\nCONFIG_SC_DEBUG_TRACE=y\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=n\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n\nCONFIG_SPIRAM_MEMTEST=n\nCONFIG_SPIRAM_SPEED_80M=n\nCONFIG_SPIRAM_SPEED_40M=y\nCONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/qemu-16mb.csv\"\n")
     if size_optimized:
         with configured.open("a") as defaults:
             defaults.write("\nCONFIG_COMPILER_OPTIMIZATION_PERF=n\nCONFIG_COMPILER_OPTIMIZATION_SIZE=y\n")
@@ -303,7 +303,7 @@ def emulate_display(python, sdk, build, env, out, source, sd_root):
                 client.close()
                 # Activating a button reloads content over the slow emulated serial link: wait, then use a fresh connection.
                 time.sleep(25)
-                client = debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", 20)
+                client = debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", 120)  # the guest reloads content after a click and answers slowly
                 shots.append(debug_client.capture_bmp(client))
                 # Drive the actual demo through the public input route,
                 # rather than replacing content or drawing a fixture.
@@ -324,11 +324,35 @@ def emulate_display(python, sdk, build, env, out, source, sd_root):
                 time.sleep(60)
                 shots.append(debug_client.capture_bmp(client))
                 event("emulated_asset_status", response=client.request("asset-status"))
-                for command in ("enable 1", "input back", "enable 0"):
+                # Exercise the same debounced two-button route as the panel:
+                # Settings starts without focus, then Choose interface, Bed,
+                # Motion, Extrusion and Wi-Fi are its first five focus targets.
+                for step in range(5):
+                    client.press_button("boot")
+                    event("emulated_wifi_focus", focus_step=step + 1)
+                shots.append(debug_client.capture_bmp(client))
+                client.press_button("pwr")
+                time.sleep(60)
+                shots.append(debug_client.capture_bmp(client))
+                event("emulated_wifi_asset_status", response=client.request("asset-status"))
+                tracing = "trace_available=1" in hello.split()
+                if tracing:
+                    client.request("trace navigation")
+                for command in ("enable 1", "input down 225 310", "input up-pointer 225 310", "enable 0"):
                     client.request(command)
-                if "trace_available=1" in hello.split():
-                    client.request("trace 0")
                 time.sleep(25)
+                if tracing:
+                    client.request("trace 0")
+                    cursor = 0
+                    for _ in range(258):
+                        response = client.request(f"log {cursor}")
+                        event("emulated_title_trace", response=response)
+                        fields = response.split()
+                        if fields[0] == "end":
+                            break
+                        cursor = int(fields[1]) if fields[0] == "lost" else int(fields[0]) + 1
+                    else:
+                        raise RuntimeError("Frozen title trace exceeded bounded drain")
                 shots.append(debug_client.capture_bmp(client))
             except (OSError, RuntimeError, ValueError) as error:
                 # Never replay a gesture after an unknown input outcome. Partial
@@ -389,10 +413,12 @@ def emulate_display(python, sdk, build, env, out, source, sd_root):
         raise RuntimeError(failure)
     (out / "emulated-screenshot.bmp").write_bytes(shots[0])
     bmp_to_png(shots[0], out / "emulated-screenshot.png")
-    for index, name in enumerate(("after-boot-next", "after-pwr-click", "home-return", "settings-candidate", "home-restored"), start=1):
+    for index, name in enumerate(("after-boot-next", "after-pwr-click", "home-return", "settings-candidate", "wifi-focused-candidate", "wifi-candidate", "home-restored"), start=1):
         if index < len(shots):
             (out / f"emulated-{name}.bmp").write_bytes(shots[index])
             bmp_to_png(shots[index], out / f"emulated-{name}.png")
+    if "failed background validation:" in "".join(transcript):
+        raise RuntimeError("Emulated package validation failed; retained captures do not qualify navigation")
     event("emulate_display_complete", screenshots=len(shots), hardware=False)
 
 
@@ -452,12 +478,19 @@ def main():
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--sdk-tests-only", action="store_true")
+    parser.add_argument("--rescue-only", action="store_true", help="Build the independent S3 USB rescue image")
+    parser.add_argument("--recovery-fixture", action="store_true", help="Deliberately faulty OTA acceptance image; requires rescue-only")
     parser.add_argument("--target", choices=("esp32s3", "esp32c6"), default="esp32s3", help="chip target; esp32c6 builds the image only (QEMU and SDK tests are S3-only)")
     parser.add_argument("--debug-usb", action="store_true")
     parser.add_argument("--size-optimized", action="store_true")
     parser.add_argument("--emulate-display", action="store_true")
+    parser.add_argument("--emulate-internal-content", action="store_true", help="Virtual board with SD unavailable; qualify the linked demo")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","waveshare-c6-touch-amoled-216"))
     args = parser.parse_args()
+    if args.recovery_fixture and not args.rescue_only:
+        parser.error("Fault fixture requires rescue-only")
+    if args.rescue_only and (args.target != "esp32s3" or args.sdk_tests_only or args.emulate_display):
+        parser.error("Rescue is an independent physical-S3 image")
     identity = os.environ.get("NI_BUILD_REMOTE_JOB")
     if not identity or Path("/etc/hostname").read_text().strip() != "ubuntu-vm":
         raise SystemExit("Target compilation requires a ni-build remote job on ni-vm")
@@ -526,12 +559,19 @@ def main():
         build = job / "idf-build"
         # The overlay image must exist before CMake configures the build (it is flashed into the "content" partition).
         emulated_sd_root = stage_sd_content(python, work, build, out, env) if args.emulate_display else None
-        run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized, args.emulate_display)), "build"], env)
-        for name in ("smoothie_control_panel.elf", "smoothie_control_panel.bin", "smoothie_control_panel.map", "project_description.json", "size.json"):
+        if args.rescue_only:
+            run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware/recovery"), "-B", str(build), "-D", "SC_RECOVERY_FIXTURE=" + ("ON" if args.recovery_fixture else "OFF"), "build"], env)
+        else:
+            if args.emulate_internal_content and not args.emulate_display:
+                raise ValueError("Internal-content qualification requires the virtual display")
+            run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized, args.emulate_display)), "-D", "SC_EMULATED_NO_SD=" + ("ON" if args.emulate_internal_content else "OFF"), "build"], env)
+        image_name = "smoothie_control_rescue" if args.rescue_only else "smoothie_control_panel"
+        for name in (image_name+".elf", image_name+".bin", image_name+".map", "project_description.json", "size.json"):
             artifact = build / name
             if artifact.exists():
-                shutil.copy2(artifact, out / name)
-        if not args.emulate_display:  # the emulated image (with its overlay partition) is never a flashable bundle
+                exported_name = name.replace("smoothie_control_rescue", "deliberately_faulty_ota_fixture") if args.recovery_fixture else name
+                shutil.copy2(artifact, out / exported_name)
+        if not args.emulate_display and not args.recovery_fixture:  # test fixtures never export a provisioning bundle
             export_flash_bundle(build, out)
         stack_usage = []
         for stack_file in (build / "esp-idf/main").rglob("*.su"):
@@ -542,6 +582,8 @@ def main():
             platform_stack_usage.extend(stack_file.read_text().splitlines())
         (out / "platform-stack-usage.txt").write_text("\n".join(platform_stack_usage) + "\n")
         event("target_build_complete", target=args.target, flashed=False)
+        if args.rescue_only:
+            return
         if args.target != "esp32s3":
             return
     # Ubuntu's shared libslirp dependency is absent on the build host. Keep its
@@ -561,7 +603,7 @@ def main():
             env[name] = value.replace("$PATH", env["PATH"]).replace("${PATH}", env["PATH"])
     if args.emulate_display:
         emulate_display(python, sdk, build, env, out, work, emulated_sd_root)
-        return
+        # Qualify the renderer and platform cases against this same snapshot.
     event("build_sdk_tests", target="esp32s3")
     test_build = job / "idf-test-build"
     test_project = work / "firmware/tests/idf"

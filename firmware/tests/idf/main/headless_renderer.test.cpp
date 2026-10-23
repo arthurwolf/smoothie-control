@@ -153,7 +153,7 @@ TEST_CASE("headless LVGL preserves icon size and centers antialiased button text
     // Font measurement and drawing select the same finite face set.
     ThemeTokens tokens;tokens.id="test-font";tokens.text["body"].size=18;renderer.theme_tokens(tokens);
     auto metrics=renderer.measure_text({"Center","body",200,"test-font",1});TEST_ASSERT_TRUE(metrics.ok);
-    TEST_ASSERT_EQUAL(lv_font_montserrat_14.line_height,metrics.value.height); // SD faces absent in this test: compiled fallback
+    TEST_ASSERT_EQUAL(lv_font_montserrat_18.line_height,metrics.value.height); // No SD: use the compiled face matching the authored role.
     ESP_LOGI("sc_render_test","Decode authored home PNG; stack minimum %u",unsigned(uxTaskGetStackHighWaterMark(nullptr)));
     raster_fixture=std::make_shared<AssetCache::Entry>();
     auto& source=raster_fixture->source;source.header.magic=LV_IMAGE_HEADER_MAGIC;

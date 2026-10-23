@@ -24,11 +24,20 @@ def main():
     parser.add_argument("--task-dir", required=True, type=Path)
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--debug-usb", action="store_true")
+    parser.add_argument("--rescue-only", action="store_true")
+    parser.add_argument("--recovery-fixture", action="store_true")
     parser.add_argument("--target", choices=("esp32s3", "esp32c6"), default="esp32s3")
     parser.add_argument("--size-optimized", action="store_true")
+    parser.add_argument("--internal-demo", action="store_true")
     parser.add_argument("--suite", choices=("all", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "latency", "interfaces", "debug", "themeprobe"), default="all")
     parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185",))
     args = parser.parse_args()
+    if args.recovery_fixture and not args.rescue_only:
+        parser.error("Fault fixture requires rescue-only")
+    if args.internal_demo and args.mode != "emulate":
+        parser.error("Internal-demo qualification applies only to emulation")
+    if args.rescue_only and (args.mode != "target" or args.target != "esp32s3"):
+        parser.error("Rescue applies only to S3 target builds")
     if args.debug_usb and args.mode != "target":
         parser.error("Debug USB option applies only to target builds")
     if args.target != "esp32s3" and args.mode != "target":
@@ -99,7 +108,7 @@ def main():
     source = Path(__file__).resolve().parents[2]
     output = task / "outputs"
     output.mkdir()
-    includes = ["firmware/tests/host", "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/system/allocation.cpp", "firmware/components/sc_platform/system/executor.cpp", "contracts/native/include", "firmware/components/sc_platform/include", "firmware/components/sc_platform/update/content.cpp", "firmware/components/sc_platform/update/firmware.cpp", "firmware/components/sc_platform/update/trust.cpp", "firmware/components/sc_platform/storage/revisions.cpp", "firmware/components/sc_platform/storage/settings.cpp", "firmware/components/sc_platform/board/profiles.cpp", "firmware/components/sc_platform/input/inputs.cpp", "firmware/components/sc_platform/input/button_edges.cpp", "firmware/components/sc_platform/display/editor.cpp", "firmware/components/sc_platform/display/dialog.cpp", "firmware/components/sc_platform/display/entry_model.cpp", "firmware/components/sc_platform/transport/endpoint.cpp", "firmware/components/sc_platform/transport/network.cpp", "firmware/components/sc_platform/transport/online.cpp", "firmware/components/sc_platform/transport/http_get.cpp", "firmware/components/sc_platform/system/settings_store.cpp", "native/core/include", "native/core/src/content.cpp", "native/core/src/content_decode.cpp", "native/core/src/internal.hpp"] if args.mode == "host" else ["firmware", "contracts/native", "native/core/CMakeLists.txt", "native/core/include", "native/core/src", "native/machine", "native/plugins"]
+    includes = ["firmware/tests/host", "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/system/allocation.cpp", "firmware/components/sc_platform/system/executor.cpp", "contracts/native/include", "firmware/components/sc_platform/include", "firmware/components/sc_platform/update/content.cpp", "firmware/components/sc_platform/update/firmware.cpp", "firmware/components/sc_platform/update/trust.cpp", "firmware/components/sc_platform/storage/revisions.cpp", "firmware/components/sc_platform/storage/settings.cpp", "firmware/components/sc_platform/storage/gesture_preferences.cpp", "firmware/components/sc_platform/board/profiles.cpp", "firmware/components/sc_platform/input/inputs.cpp", "firmware/components/sc_platform/input/button_edges.cpp", "firmware/components/sc_platform/display/editor.cpp", "firmware/components/sc_platform/display/dialog.cpp", "firmware/components/sc_platform/display/entry_model.cpp", "firmware/components/sc_platform/transport/endpoint.cpp", "firmware/components/sc_platform/transport/network.cpp", "firmware/components/sc_platform/transport/online.cpp", "firmware/components/sc_platform/transport/http_get.cpp", "firmware/components/sc_platform/system/settings_store.cpp", "native/core/include", "native/core/src/content.cpp", "native/core/src/content_decode.cpp", "native/core/src/internal.hpp"] if args.mode == "host" else ["firmware", "contracts/native", "native/core/CMakeLists.txt", "native/core/include", "native/core/src", "native/machine", "native/plugins"]
     includes.append("demos/3d-printer")
     includes.append("demos/c6-compact")
     includes.append("themes")
@@ -126,7 +135,11 @@ def main():
     command = ["ni-build", "arm", "--root", str(source), "--out", str(output)]
     for include in includes:
         command += ["--include", include]
-    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --debug-usb" if args.debug_usb else "") + (" --target " + args.target if args.target != "esp32s3" else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "")]
+    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --emulate-internal-content" if args.internal_demo else "") + (" --debug-usb" if args.debug_usb else "") + (" --target " + args.target if args.target != "esp32s3" else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "")]
+    if args.rescue_only:
+        command[-1] += " --rescue-only"
+    if args.recovery_fixture:
+        command[-1] += " --recovery-fixture"
     with (task / "dispatcher.jsonl").open("wb") as log:
         result = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
     write(task / "result.json", {"exit_code": result.returncode, "mode": args.mode})

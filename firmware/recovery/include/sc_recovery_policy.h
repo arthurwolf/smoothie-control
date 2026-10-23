@@ -1,0 +1,36 @@
+#pragma once
+#include <stdbool.h>
+#include <stdint.h>
+
+/* Shared wire-independent contract: bootloader, rescue and app use the same
+ * fixed RTC reservation. This is a reliability ticket, not an access boundary. */
+typedef struct {
+    uint32_t magic;
+    uint32_t command;
+    uint32_t inverse;
+    uint32_t reserved;
+} sc_recovery_ticket;
+
+static inline void sc_recovery_arm(sc_recovery_ticket *ticket) {
+    ticket->command = 1;
+    ticket->inverse = ~UINT32_C(1);
+    ticket->reserved = 0;
+    ticket->magic = UINT32_C(0x53435231);
+}
+static inline bool sc_recovery_take_launch(sc_recovery_ticket *ticket, bool software_reset) {
+    const bool valid = software_reset && ticket->magic == UINT32_C(0x53435231) &&
+                       ticket->command == 1 && ticket->inverse == ~UINT32_C(1) &&
+                       ticket->reserved == 0;
+    /* Consume before loading anything: an app reset can never replay it. */
+    ticket->magic = 0;
+    ticket->command = 0;
+    ticket->inverse = 0;
+    ticket->reserved = 0;
+    return valid;
+}
+static inline bool sc_recovery_may_launch(uint32_t attempts, bool held, bool has_app) {
+    return !held && has_app && attempts < 3;
+}
+static inline bool sc_recovery_lease_alive(bool supervised, uint64_t now_ms, uint64_t heartbeat_ms) {
+    return !supervised || (now_ms >= heartbeat_ms && now_ms-heartbeat_ms < 15000);
+}
