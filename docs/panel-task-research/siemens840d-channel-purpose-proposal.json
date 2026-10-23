@@ -1,0 +1,85 @@
+{
+  "artifact_type": "proposed_screen_purpose_research",
+  "schema_version": 1,
+  "status": "recommendation_only_not_accepted",
+  "identity": {
+    "interface_id": "cnc-siemens-840d-hmi-embedded-2004",
+    "screen_id": "channel_switch",
+    "recorded_entity_kind": "screen-state",
+    "entity_review_status": "legacy-unverified"
+  },
+  "current_research_state": {
+    "category_id": "configuration",
+    "type_id": "network",
+    "effective_purpose_review_status": "uncertain",
+    "historical_uncertainty": "The original review did not resolve operating-channel selection versus NCU connection; the cited manual now relates both, but no replacement has been accepted."
+  },
+  "recommended_screen_purpose": "Select an already configured NC operating channel from the channel menu; vertical selection may also change the HMI's active NC communication link when the channel is on another NC. Horizontal group selection only changes the displayed choices.",
+  "recommended_type": {
+    "category_id": "overview",
+    "type_id": "operating-channel-selection",
+    "title": "Configured NC operating-channel selection",
+    "type_status": "proposed_new_type",
+    "definition": "Select an already configured NC operating channel as the organizing function of an operator-panel channel menu. A chosen channel may also switch the HMI's active NC communication link when that channel is on another NC; group controls may only change which configured channel choices are shown. This type includes a channel-choice menu presented over an otherwise unchanged operating-area display. It excludes editing network, serial or controller-link parameters; changing persistent machine configuration; navigating among major operating areas or utilities without changing the active NC channel; merely showing channel or connection status; issuing jog, program or other machining commands; and assuming installed channel groups, a physical link medium or a successful switch from a manual example. Require primary evidence of the channel-selection action and a bounded identified screen state; a title or route alone is insufficient.",
+    "include": [
+      "A documented operator channel menu whose vertical choice selects one of several already configured NC channels.",
+      "A channel choice that can also switch the HMI's active NC link when the selected channel is hosted by another NC.",
+      "A group chooser that only changes the set of channel keys shown, when it is part of that channel-selection state."
+    ],
+    "exclude": [
+      "Network, serial, address, credential, controller-link or persistent machine-parameter editing.",
+      "Operating-area, utility, display-mode or generic device menus without documented NC-channel selection.",
+      "Status-only channel displays and substantive machine-operation commands.",
+      "An unresolved union of different states, source variants or caller contexts."
+    ],
+    "qualification": "The primary source must bind a specific state to a channel-choice action. Optional NC-link switching is a consequence, not a prerequisite. The category placement is proposed for parent review; no existing type is broadened."
+  },
+  "primary_source": {
+    "source_id": "S1",
+    "title": "SINUMERIK 840D/810D Operator's Guide HMI Embedded (BEM), 03.04 Edition",
+    "retained_pdf": "docs/research/panel-research/sources/cnc-siemens-840d-hmi-embedded-2004/hmiemb.pdf",
+    "sha256": "14d5f7e66dfacae2ab771c84bcf5c6047a93972684753b4fa2c5d8c56476e1ed",
+    "mirror_url": "https://cncedu.hu/wp-content/uploads/2020/04/6852_BEM.pdf",
+    "provenance_limit": "A Siemens-authored manual is retained from a third-party mirror; vendor-hosted original provenance is unverified."
+  },
+  "primary_pdf_page_facts": [
+    {
+      "pdf_page": 60,
+      "printed_page": "2-60",
+      "facts": "One NC communicates with an HMI at a time; the channel menu can be opened in all operating areas and changes only softkeys; horizontal keys choose configured channel groups, whose channel links may span NCUs."
+    },
+    {
+      "pdf_page": 61,
+      "printed_page": "2-61",
+      "facts": "Highlighted softkeys indicate the existing link. Horizontal choice displays another group; vertical choice changes channel and switches NC only if the chosen channel is on another NC."
+    },
+    {
+      "pdf_page": 62,
+      "printed_page": "2-62",
+      "facts": "Vertical selection chooses a channel and potentially an NC; configured channels defined as gaps are not displayed."
+    }
+  ],
+  "source_image_observation": {
+    "retained_image": "docs/panel-task-research/images/dc9db922797542aa9b9ffad4774a7819d7b58765955552f6839e2e9ac6f45305.png",
+    "source_pdf_page": 61,
+    "visible": "Channel 11-15 vertical choices, MILL1/MILL2 horizontal groups, and underlying Machine/JOG positions, spindle, feed and tool information.",
+    "limit": "The figure depicts a manual example, not a verified installed controller state or an executed selection."
+  },
+  "graph_scope": {
+    "entry_t4": "Channel-switchover key entry is cited to PDF p.61.",
+    "return_t5": "The return target remains explicitly inferred and is not established by this purpose recommendation.",
+    "new_screen_or_route_inference": false
+  },
+  "remaining_uncertainty": [
+    "Machine-builder configuration, available groups, actual active channel and NC, and installed software behavior are unverified.",
+    "The source's use of the phrase set up a link does not identify the physical medium or a parameter-edit workflow.",
+    "The retained screen-state entity boundary and native visual acceptance have not been independently qualified.",
+    "Other chapters and screen routes remain incompletely mapped; this recommendation does not establish source completeness.",
+    "The proposed type and purpose resolution have not been accepted into the canonical taxonomy or validator."
+  ],
+  "no_demand_inference": {
+    "policy": "Do not infer visits, frequency, dwell time, attention, task importance, workload demand, screen scores or physical action from the manual, figure, type assignment or graph.",
+    "proxy_demand": "If accepted, recompute and inspect generic type-proxy allocation effects separately; none is asserted by this proposal.",
+    "conditional_demand": "Keep conditional workload inputs and results frozen and compare them during qualification."
+  }
+}

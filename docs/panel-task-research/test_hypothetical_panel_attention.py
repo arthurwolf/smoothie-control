@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from hypothetical_model import CASES, _frequency, generate_hypothetical_model
 from hypothetical_owners import resolve_hypothetical_owners
@@ -15,6 +16,17 @@ from hypothetical_waterjet import compile_waterjet_source
 FOLDER=Path(__file__).parent
 W_CFG='waterjet-wazer-v7:v7-conditional-attention'
 B_CFG='embroidery-brother-pr1000e:manual-xe9989-built-in-one-category'
+SOURCE_PHASES={
+    'waterjet-wazer-v7:maintenance':('day-to-day',),
+    'waterjet-wazer-v7:output-check':('setup','day-to-day'),
+    'waterjet-wazer-v7:total-cut-time':('setup','day-to-day','debugging'),
+}
+
+def legacy_spec_loader(authored_spec):
+    """Independent opt-out fixtures must not follow publication selection."""
+    baseline=copy.deepcopy(authored_spec)
+    baseline['brother_phase_extension']['enabled']=False
+    return lambda *args, **kwargs: copy.deepcopy(baseline)
 
 
 class ConditionalAttentionTests(unittest.TestCase):
@@ -23,9 +35,16 @@ class ConditionalAttentionTests(unittest.TestCase):
         cls.before={name:hashlib.sha256((FOLDER/name).read_bytes()).hexdigest()
                     for name in ('hypothetical-state-assumptions.json',
                                  'hypothetical-configurations.json',
-                                 'hypothetical-waterjet.json','usage-model.json')}
-        cls.spec=load_attention_spec(FOLDER)
-        cls.result=generate_hypothetical_model(FOLDER)
+                                 'hypothetical-waterjet.json','usage-model.json',
+                                 'hypothetical-panel-attention.json')}
+        cls.published_spec=load_attention_spec(FOLDER)
+        loader=legacy_spec_loader(cls.published_spec)
+        cls.spec=loader(FOLDER)
+        # Both the model's imported alias and overlay loader must see opt-out.
+        # Each call gets an independent value; the disk spec is never altered.
+        with patch('hypothetical_model.load_attention_spec',side_effect=loader), \
+             patch('hypothetical_panel_attention.load_attention_spec',side_effect=loader):
+            cls.result=generate_hypothetical_model(FOLDER)
         cls.owners=resolve_hypothetical_owners(FOLDER)
         cls.brother=load_brother_provider(FOLDER,CASES)
         cls.after={name:hashlib.sha256((FOLDER/name).read_bytes()).hexdigest()
@@ -51,6 +70,48 @@ class ConditionalAttentionTests(unittest.TestCase):
         records=[r for r in self.result['records'] if r['interface_id']==cfg['interface_id']]
         return compile_conditional_context(cfg,profile,phase,records,self.owners,
             self.result['source_model'],self.brother,spec,CASES)[0]
+
+    def test_brother_phase_extension_is_opt_in_and_preserves_partial_running_attention(self):
+        extension=self.spec.get('brother_phase_extension')
+        self.assertIsNotNone(extension, 'Reviewed Brother extension is missing')
+        self.assertFalse(extension['enabled'])
+        spec=copy.deepcopy(self.spec)
+        spec['brother_phase_extension']['enabled']=True
+        _index_spec(spec)
+        cfg=next(c for c in self.result['configurations'] if c['configuration_id']==B_CFG)
+        records=[r for r in self.result['records'] if r['interface_id']==cfg['interface_id']]
+        context,audits=compile_conditional_context(cfg,'occasional','setup',records,self.owners,
+            self.result['source_model'],self.brother,spec,CASES)
+        reference=next(c for c in context['cases'] if c['case_id']=='reference')['demand']
+        self.assertAlmostEqual(reference['embroidery-brother-pr1000e/embroidering']['attention_minutes'],1.89)
+        self.assertEqual(reference['embroidery-brother-pr1000e/pattern-type'],
+                         {'state_use_episodes':0,'attention_minutes':0})
+        running=next(r for r in context['compiled'] if r['record_key'].endswith('/embroidering'))
+        self.assertFalse(running['owner_coverage_complete'])
+
+    def test_legacy_fixture_stays_off_when_authored_extension_is_enabled(self):
+        authored=copy.deepcopy(self.published_spec)
+        authored['brother_phase_extension']['enabled']=True
+        loader=legacy_spec_loader(authored)
+        import hypothetical_model
+        import hypothetical_panel_attention
+        original_alias=hypothetical_model.load_attention_spec
+        original_overlay=hypothetical_panel_attention.load_attention_spec
+        with patch('hypothetical_model.load_attention_spec',side_effect=loader), \
+             patch('hypothetical_panel_attention.load_attention_spec',side_effect=loader):
+            first=hypothetical_model.load_attention_spec(FOLDER)
+            second=hypothetical_panel_attention.load_attention_spec(FOLDER)
+            self.assertIs(first['brother_phase_extension']['enabled'],False)
+            self.assertIs(second['brother_phase_extension']['enabled'],False)
+            first['brother_phase_extension']['enabled']=True
+            self.assertIs(second['brother_phase_extension']['enabled'],False)
+            self.assertIs(hypothetical_model.load_attention_spec(FOLDER)['brother_phase_extension']['enabled'],False)
+        self.assertIs(hypothetical_model.load_attention_spec,original_alias)
+        self.assertIs(hypothetical_panel_attention.load_attention_spec,original_overlay)
+        self.assertIs(authored['brother_phase_extension']['enabled'],True)
+        self.assertIs(self.spec['brother_phase_extension']['enabled'],False)
+        self.assertEqual(self.before['hypothetical-panel-attention.json'],
+            hashlib.sha256((FOLDER/'hypothetical-panel-attention.json').read_bytes()).hexdigest())
 
     def test_authored_phase_nonparticipation_is_explicit_zero_without_owner_allocation(self):
         spec=copy.deepcopy(self.spec)
@@ -116,6 +177,90 @@ class ConditionalAttentionTests(unittest.TestCase):
                     for key in new_case['demand'].keys()-old_case['demand'].keys():
                         self.assertEqual(new_case['demand'][key],
                                          {'state_use_episodes':0,'attention_minutes':0})
+
+    def test_source_phase_rules_are_opt_in_and_zero_in_every_profile_and_case(self):
+        spec=copy.deepcopy(self.spec)
+        rules=[dict(state_id=sid,phase=phase,basis='analyst_assumption',
+                    reason='Analyst assumes declared source owners exhaust this selected workload purpose.')
+               for sid,phases in SOURCE_PHASES.items() for phase in phases]
+        spec['source_phase_nonparticipation']=rules
+        _index_spec(spec)
+        no_rules={key:value for key,value in spec.items() if key!='source_phase_nonparticipation'}
+        for profile in ('occasional','prototype','repeat-production'):
+            for sid,phases in SOURCE_PHASES.items():
+                for phase in phases:
+                    baseline=self.wazer_context(phase,no_rules,profile)
+                    changed=self.wazer_context(phase,spec,profile)
+                    key=sid.replace(':','/')
+                    self.assertEqual(next(r for r in baseline['compiled']
+                        if r['record_key']==key)['disposition'],'unresolved')
+                    declared=next(r for r in changed['compiled'] if r['record_key']==key)
+                    self.assertEqual(declared['disposition'],'modelled')
+                    self.assertEqual(declared['explicit_nonuse_reason'],next(r['reason'] for r in rules
+                        if r['state_id']==sid and r['phase']==phase))
+                    for case in changed['cases']:
+                        self.assertNotIn(key,next(c for c in baseline['cases']
+                            if c['case_id']==case['case_id'])['demand'])
+                        self.assertEqual(case['demand'][key],
+                                         {'state_use_episodes':0,'attention_minutes':0})
+
+    def test_source_phase_rules_reject_invalid_inventory_and_positive_owner(self):
+        valid=dict(state_id='waterjet-wazer-v7:maintenance',phase='day-to-day',
+                   basis='analyst_assumption',reason='Finite selected maintenance-menu purpose.')
+        invalid=[
+            [valid,valid],
+            [{**valid,'state_id':'waterjet-wazer-v7:unknown'}],
+            [{**valid,'state_id':'waterjet-wazer-v7:close-door'}],
+            [{**valid,'state_id':'embroidery-brother-pr1000e:pattern-type'}],
+            [{**valid,'phase':'maintenance'}],
+            [{**valid,'phase':'steady-state'}],
+            [{**valid,'basis':'observed'}],
+            [{**valid,'reason':'  '}],
+        ]
+        for rules in invalid:
+            with self.subTest(rules=rules):
+                with self.assertRaises(ValueError):
+                    _index_spec({**self.spec,'source_phase_nonparticipation':rules})
+        # Bypass static validation to exercise the selected-case owner guard itself.
+        bound={**self.spec,'source_phase_nonparticipation':[{**valid,'phase':'setup'}]}
+        with self.assertRaisesRegex(ValueError,'positive'):
+            self.wazer_context('setup',bound)
+
+    def test_source_phase_rules_preserve_receipts_and_positive_contributions(self):
+        cfg=next(c for c in self.result['configurations'] if c['configuration_id']==W_CFG)
+        records=[r for r in self.result['records'] if r['interface_id']==cfg['interface_id']]
+        no_rules={key:value for key,value in self.spec.items()
+                  if key!='source_phase_nonparticipation'}
+        for profile in ('occasional','prototype','repeat-production'):
+            for phase in ('setup','day-to-day','debugging','maintenance'):
+                baseline,old_audits=compile_conditional_context(cfg,profile,phase,records,
+                    self.owners,self.result['source_model'],self.brother,no_rules,CASES)
+                changed,new_audits=compile_conditional_context(cfg,profile,phase,records,
+                    self.owners,self.result['source_model'],self.brother,self.spec,CASES)
+                self.assertEqual(new_audits,old_audits)
+                for old_case,new_case in zip(baseline['cases'],changed['cases'],strict=True):
+                    self.assertEqual(old_case['case_id'],new_case['case_id'])
+                    for key,demand in old_case['demand'].items():
+                        self.assertEqual(new_case['demand'][key],demand)
+                    for key in new_case['demand'].keys()-old_case['demand'].keys():
+                        self.assertEqual(new_case['demand'][key],
+                                         {'state_use_episodes':0,'attention_minutes':0})
+
+    def test_authored_source_phase_inventory_exports_six_explained_zero_cells(self):
+        rules=self.spec['source_phase_nonparticipation']
+        expected={(sid,phase) for sid,phases in SOURCE_PHASES.items() for phase in phases}
+        self.assertEqual({(r['state_id'],r['phase']) for r in rules},expected)
+        self.assertEqual(len(rules),6)
+        states={s['state_id']:s for s in self.spec['states']}
+        for rule in rules:
+            self.assertEqual(states[rule['state_id']]['task_ids'],[])
+            screen=rule['state_id'].split(':',1)[1]
+            for profile in ('occasional','prototype','repeat-production'):
+                row=self.row(W_CFG,screen,rule['phase'],profile)
+                self.assertEqual(row['status'],'explicit_zero')
+                self.assertEqual(row['state_use_episodes'],0)
+                self.assertEqual(row['attention_minutes'],0)
+                self.assertEqual(row['explicit_nonuse_reason'],rule['reason'])
 
     def test_exact_24_targets_and_original_configs_preserved(self):
         original=json.loads((FOLDER/'hypothetical-configurations.json').read_text())['configurations']

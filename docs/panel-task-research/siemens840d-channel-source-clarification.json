@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "status": "source_clarification_not_taxonomy_acceptance",
+  "identity": {
+    "interface_id": "cnc-siemens-840d-hmi-embedded-2004",
+    "screen_id": "channel_switch"
+  },
+  "primary_source": {
+    "path": "docs/research/panel-research/sources/cnc-siemens-840d-hmi-embedded-2004/hmiemb.pdf",
+    "sha256": "14d5f7e66dfacae2ab771c84bcf5c6047a93972684753b4fa2c5d8c56476e1ed",
+    "version": "HMI Embedded03.04Edition,2004",
+    "provenance": "Retained Siemens manual from cncedu.hu mirror; original vendor-hosted URL not verified"
+  },
+  "graph_sha256": "0b43f98af65e214b4771516d9a9cb6682df6533e36a2c266a9f73fc32aa39185",
+  "source_findings": [
+    {
+      "pdf_page": 60,
+      "printed_page": "2-60",
+      "section": "2.5.9 m:n communication links",
+      "claim": "The interface is connected to only one NC at a time. Channel-menu horizontal keys choose a configured group; up to eight channel links per group may target different NCUs. All operating areas may expose this menu; only horizontal/vertical softkeys change."
+    },
+    {
+      "pdf_page": 61,
+      "printed_page": "2-61",
+      "claim": "Vertical softkeys select another channel. Horizontal softkeys select another group without by themselves switching channel/NC. A vertical selection can additionally switch NC if the selected channel is not on the current NC. Highlighted softkeys identify the current connection."
+    },
+    {
+      "pdf_page": 62,
+      "printed_page": "2-62",
+      "claim": "Selecting a vertical softkey selects a channel and potentially an NC as well. Configured channel gaps are not displayed."
+    }
+  ],
+  "parent_pixel_check": {
+    "page": 61,
+    "observed": "Channel11\u201315 vertical choices; MILL1/MILL2 horizontal groups; machine/JOG/status content remains behind changed softkeys. No address, baud, credential or transport-edit field shown."
+  },
+  "superseded_binary_uncertainty": "Source does not resolve operating channel versus NCU connection is no longer an accurate source limit: the manual explicitly relates both. This is not acceptance of a replacement whole-screen type.",
+  "preserved_uncertainty": [
+    "Installed m:n configuration and actual active NC/channel are unverified.",
+    "The historical configuration/network type may not fit selection of an already configured operating context; exact taxonomy fit requires separate review.",
+    "No task frequency, attention, importance, physical behavior or extra screen identity is inferred."
+  ],
+  "scope": "Source facts only. Original graphs, classifications, model inputs/results and screen identity unchanged."
+}

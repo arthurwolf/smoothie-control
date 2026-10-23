@@ -1,0 +1,135 @@
+{
+  "verdict": "SOURCE_FUNCTIONS_CONFIRMED_QUANTITIES_AND_APPLICABILITY_HELD",
+  "identity": "cnc-fluidnc-or-grbl-pendant/tools",
+  "source_version": "repo main HEAD cc57bafa06 (commit 2026-08-31T14:33:19Z)",
+  "catalog_json_path": "$.screens[213]",
+  "catalog_entity": {
+    "entity_kind": "screen-state",
+    "entity_kind_review_status": "legacy-unverified",
+    "type_id": "tool-management"
+  },
+  "menu_binding": {
+    "source": "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/MenuScene.cpp",
+    "lines": [
+      "46",
+      "65",
+      "82-110",
+      "120-137",
+      "142-150"
+    ],
+    "fact": "Tools icon binds toolchangeScene and is added to main menu. On entry disconnected disables tool icon; otherwise enables. Tool binding itself is not under USE_WIFI or USE_WMB_FSS; those flags affect other entries. AUTO_JOG_SCENE/AUTO_HOMING_SCENE can change post-connection landing; already-at-main context avoids assumed startup route."
+  },
+  "transition_checks": [
+    {
+      "id": "t020",
+      "source_json_path": "$.transitions[19]",
+      "transition": {
+        "id": "t020",
+        "from": "main",
+        "to": "tools",
+        "action": "Touch the Tools wedge",
+        "input": "touch",
+        "type": "deeper",
+        "conditions": "",
+        "evidence": [
+          {
+            "source": "S3",
+            "locator": "MenuScene.cpp IB buttons / menuScene.addItem",
+            "quote": "Touch icon for scene"
+          }
+        ]
+      },
+      "acceptance": "documented menu binding for entry"
+    },
+    {
+      "id": "t021",
+      "source_json_path": "$.transitions[20]",
+      "transition": {
+        "id": "t021",
+        "from": "tools",
+        "to": "main",
+        "action": "Flick left to go back",
+        "input": "touch",
+        "type": "return",
+        "conditions": "Help text is from main menu; assumed global gesture",
+        "evidence": [
+          {
+            "source": "S3",
+            "locator": "menu_help_text",
+            "quote": "Flick left to go back"
+          }
+        ]
+      },
+      "acceptance": "EXCLUDE: return gesture expressly inferred"
+    }
+  ],
+  "idle_operations": [
+    {
+      "intent": "select requested tool number",
+      "lines": "32-35;74-78;100-107",
+      "event": "encoder chooses _new_tool0..255; red button emits T<n> only while Idle",
+      "limit": "Not M6 invocation; not proof current/physical tool changed."
+    },
+    {
+      "intent": "invoke tool-change command",
+      "lines": "47-51;100-104",
+      "event": "green button emits literal M6 while Idle",
+      "limit": "No physical exchange, successful macro, completion or verification established."
+    },
+    {
+      "intent": "set current-tool command candidate",
+      "lines": "68-71;124-126",
+      "event": "touch emits literal M61Q<n> while Idle and renders M61Q stripe",
+      "limit": "Distinct from T<n> selection and M6 request. Retained sender proves command bytes and state predicate only; controller-side current-tool semantics, acceptance and physical correspondence are not independently traced here."
+    }
+  ],
+  "other_conditions": {
+    "lines": "37-40;53-59;110-118",
+    "fact": "Cycle/Hold red handler sends realtime Reset; Cycle green FeedHold; Hold green CycleStart. Hold display has Resume green but blank red label, despite reset handler. Do not merge these into Idle tool case."
+  },
+  "return": {
+    "lines": "25;129",
+    "fact": "Dial-button handler directly pop_scene and legend Back are source-supported. This is a separate input fact, not validation of t021 flick gesture; prior scene depends on actual entry stack."
+  },
+  "rendering": {
+    "lines": "83-96;124-131",
+    "fact": "Current T Value uses mySelectedTool; selected _new_tool is separate. Status/error drawing is conditional source content, not fresh telemetry acceptance.",
+    "source_figure": "docs/research/panel-research/assets/cnc-fluidnc-or-grbl-pendant/recon-tools.svg",
+    "catalog_figure": "docs/panel-task-research/images/3e5e7196e3cae5db3a608ac45b1de5587156d84d08ea436790116d7779294be1.svg",
+    "kind": "evidence-based reconstruction, not native screenshot",
+    "limits": "Evidenced: title \"Tools\", line \"Current T Value: %d\" centered y=80 LIGHTGREY, stripe button x=50 y=110 height 50 labelled \"M61Q\" + tool number, legends Idle: red \"T<n>\", green \"M6\", yellow \"Back\". Not evidenced: stripe colours/fonts, status area. No official screenshot exists."
+  },
+  "limits": [
+    "No workload, budget, duration, encounter probability or owner selected.",
+    "FluidNC sender source is not evidence for generic GRBL compatibility, installed version/flags or successful machine behavior.",
+    "No code execution, source edits, network, hardware, consultation or process changes.",
+    "Exact named retained files inspected directly; no broader caller/controller cross-file trace or duplicate advisor consultation.",
+    "Existing applicability assessment and quantitative hold remain intact."
+  ],
+  "input_sha256": {
+    "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/ToolChangeScene.cpp": "269fa9424afa5534f04fc52a516feb1020e123d2a5ae46dc19a230fcf2638575",
+    "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/MenuScene.cpp": "0b5f57560d67b2dfc1c4bdfdb8e0a7397063cd51b68f2f6fc82579ca3343f59c",
+    "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/README.md": "1663620228f768814f466c55fc4529af74d501ae1905998eca438653c7a70634",
+    "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/commit.json": "1605b871974634e64540205353d5dd5dd9f92b1e33dea820af05acf4c500c9a2",
+    "docs/research/panel-research/data/cnc-fluidnc-or-grbl-pendant.json": "e1e237275063c4f83e00542b145e8163f5db3ce5e0c9eb13eaea214513805de0",
+    "docs/panel-task-research/catalog.json": "8f003df9096d872e94a741a34a62ffaf3a5b1e30d101397092579501b5227483",
+    "docs/panel-task-research/source-catalog.json": "72f534caeefbc46ea07fc003b7be43d2e11e65fd5cc515116eae42eccbd9041c",
+    "docs/research/panel-research/assets/cnc-fluidnc-or-grbl-pendant/recon-tools.svg": "3e5e7196e3cae5db3a608ac45b1de5587156d84d08ea436790116d7779294be1",
+    "docs/panel-task-research/images/3e5e7196e3cae5db3a608ac45b1de5587156d84d08ea436790116d7779294be1.svg": "3e5e7196e3cae5db3a608ac45b1de5587156d84d08ea436790116d7779294be1"
+  },
+  "owner_candidate": {
+    "task_id": "inspect-requested-tool-and-attempt-selection",
+    "host_usage_task_id": "cnc-router.process",
+    "host_label": "Select cutter/spindle and verify toolpath bounds",
+    "status": "Separate analytical child proposed; not a canonical binding or completed tool change",
+    "phase": "day-to-day",
+    "boundary": "Already at Main and connected/Idle; open Tools via t020, inspect current/requested number, optionally attempt T<n>. End before M6, M61Q<n>, acknowledgement, exchange, verification and return."
+  },
+  "reservation_scan": {
+    "models_scanned": 893,
+    "matching_literal_host_owners": 0,
+    "scope": "Exact literal occurrence of cnc-router.process in every registered allocation model; not a numerical replay or proof of all baseline task ownership.",
+    "interpretation": "No literal host reservation found in registered route models. This does not prove remaining canonical attention is available or that different projections are additive."
+  },
+  "next_gate": "Independent judgement of hypothetical conditional model and explicit budget reconciliation; all numerical demand and complete importance remain unpromoted."
+}

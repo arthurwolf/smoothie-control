@@ -1,0 +1,124 @@
+{
+  "schema": "smoothie.panel.purpose-source-evidence.v1",
+  "interface_id": "fdm-marlin-btt-tft35-touch",
+  "material_kind": "Pinned retained manufacturer firmware and English labels; source organizing purpose only.",
+  "source_identity": {
+    "commit": "3c46b699ca7c265e3ce5c6bf5964f956a6bdb36a",
+    "declared_version": "Vx.x.28 (retained metadata; no deployment acceptance)",
+    "dataset": "docs/research/panel-research/data/fdm-marlin-btt-tft35-touch.json",
+    "dataset_sha256": "fed261dfc731844acf27749a382135c5fb4b7dc70edeb08601911fab391a2ec1",
+    "source_urls": [
+      "https://raw.githubusercontent.com/bigtreetech/BIGTREETECH-TouchScreenFirmware/3c46b699ca7c265e3ce5c6bf5964f956a6bdb36a/TFT/src/User/Menu/PrintingMenu.c",
+      "https://raw.githubusercontent.com/bigtreetech/BIGTREETECH-TouchScreenFirmware/3c46b699ca7c265e3ce5c6bf5964f956a6bdb36a/Copy%20to%20SD%20Card%20root%20directory%20to%20update/Language%20Packs/language_en.ini",
+      "https://raw.githubusercontent.com/bigtreetech/BIGTREETECH-TouchScreenFirmware/3c46b699ca7c265e3ce5c6bf5964f956a6bdb36a/TFT/src/User/API/UI/GUI.c",
+      "https://raw.githubusercontent.com/bigtreetech/BIGTREETECH-TouchScreenFirmware/3c46b699ca7c265e3ce5c6bf5964f956a6bdb36a/TFT/src/User/Menu/Popup.h",
+      "https://raw.githubusercontent.com/bigtreetech/BIGTREETECH-TouchScreenFirmware/3c46b699ca7c265e3ce5c6bf5964f956a6bdb36a/TFT/src/User/Menu/Popup.c",
+      "https://raw.githubusercontent.com/bigtreetech/BIGTREETECH-TouchScreenFirmware/3c46b699ca7c265e3ce5c6bf5964f956a6bdb36a/TFT/src/User/Menu/Print.c"
+    ]
+  },
+  "records": [
+    {
+      "screen_id": "print_summary",
+      "evidence": [
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/PrintingMenu.c",
+          "sha256": "725c685b6afd156319f2fb4bcc9913c8f741eeeb9daf22e551b9f5f9db35656a",
+          "line_ranges": [
+            [
+              423,
+              480
+            ],
+            [
+              519,
+              545
+            ],
+            [
+              650,
+              660
+            ],
+            [
+              735,
+              752
+            ]
+          ]
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/Print.c",
+          "sha256": "e1de9ad2663777ce9e0d14b26af0b46ed7faa23c30eebb5a868e97a81e1fd1c6",
+          "line_ranges": [
+            [
+              399,
+              399
+            ],
+            [
+              488,
+              491
+            ]
+          ]
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/Popup.h",
+          "sha256": "ba901da51b3e19c1bf66897565694aee216418c86543d3556f006a7c481a7465",
+          "line_ranges": [
+            [
+              76,
+              88
+            ]
+          ]
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/Popup.c",
+          "sha256": "1e9e01c520ceb17014b3cde1272ecc6223cda3912f86f0ae469b25cd80c1328a",
+          "line_ranges": [
+            [
+              146,
+              178
+            ],
+            [
+              182,
+              236
+            ]
+          ]
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/language_en.ini",
+          "sha256": "83706351f68a700f2ee905c358518adc615fdec725a39a06998f0c62a8f87f47",
+          "line_ranges": [
+            [
+              133,
+              133
+            ],
+            [
+              152,
+              152
+            ],
+            [
+              327,
+              334
+            ]
+          ]
+        }
+      ],
+      "organizing_purpose": "The retained printSummaryPopup reports stored elapsed time and conditional aborted-outcome or filament data, titled by the stored file name. Terminal-print and previous-print-data callers use that same INFO reminder; its only button dismisses it. The full existing support/statistics definition includes production reports and failure records, so these contexts share a reporting organizing purpose without selecting an empirically dominant outcome. Aborted text is not recovery control: the separate stop confirmation owns abortPrint.",
+      "source_facts": [
+        "One constructor always reports stored elapsed time; aborted outcome adds Process aborted; otherwise unavailable filament or positive length/weight/cost fields. Filename is title. INFO reminder.",
+        "Done-or-aborted printing presentation; portrait auto-summary on printing transition to false; infobox invokes same constructor. No portrait-independent automatic popup claim.",
+        "Previous-print-data action invokes same constructor only if stored name nonempty; retained English label is Brief (language_en.ini329).",
+        "Reminder supplies only Confirm, no Cancel, and NULL ok/cancel/loop callbacks.",
+        "Confirmation closes menu; no callback for this reminder. Single-button layout; previous menu restored; Marlin/blocked-Marlin modes suppress showDialog.",
+        "Stop/abort confirmation with abortPrint callback is a separate dialog, not print_summary."
+      ],
+      "limits": [
+        "Legacy-unverified frozen entity preserved.",
+        "Reconstruction, variable data, no captured outcome/native-pixel/runtime acceptance.",
+        "Retained subset does not establish infoPrintSummary population/persistence or accurate measures; no guaranteed durable history.",
+        "Mode/orientation and data-availability conditions preserved; infobox call has no local completed-only guard.",
+        "No task participation, ownership, usage frequencies, durations, allocations or new memberships inferred.",
+        "Portrait mode auto-requests the summary on transition to not-printing; landscape draws a clickable completion/abort infobox. Its caller has no local completed-only guard.",
+        "showDialog is suppressed in MODE_MARLIN and MODE_BLOCKED_MARLIN. Previous-print Brief entry requires a nonempty stored name.",
+        "Source fields do not establish measured accuracy, population/lifetime or persistent history.",
+        "Purpose only: existing mapping/type, source entities, graph/task data and all numerical demand/attention/score data preserved."
+      ]
+    }
+  ]
+}

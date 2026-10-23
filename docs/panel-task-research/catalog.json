@@ -131,6 +131,23 @@
           "id": "service-geometry",
           "title": "Mechanical geometry, force and service adjustment",
           "definition": "Specialist alignment, force, encoder and geometry adjustment or verification."
+        },
+        {
+          "id": "calibration-procedure-selection",
+          "title": "Calibration procedure selection",
+          "definition": "Select or request one of two or more distinct named calibration or alignment routines from a dedicated calibration/setup surface, optionally with shared prerequisites or guidance. The screen need not display the procedures' execution, results, or destinations.",
+          "include": [
+            "A dedicated calibration tab offering separate bed leveling, motion tuning, and platform alignment choices.",
+            "A dedicated documented selector for multiple calibration routines, even if a choice directly requests execution rather than opening another page."
+          ],
+          "exclude": [
+            "A page dominated by unrelated settings, diagnostics, maintenance, or area navigation that merely links one calibration action.",
+            "A single procedure's input, measurement, progress, result, confirmation, or recovery screen.",
+            "Numeric offset editing, tool/work offset tables, or persistent parameter settings as the page's primary task.",
+            "Generic utility hubs without a common documented calibration purpose.",
+            "Unresolved documentary unions of different screens, variants, or callers."
+          ],
+          "qualification": "Require a sourced, bounded screen state, two or more distinct named calibration tasks rather than modes of one task, and evidence that choosing among them is the surface's primary function. A title alone is insufficient."
         }
       ]
     },
@@ -292,6 +309,23 @@
           "id": "startup_presentation",
           "title": "Controller startup and initialization presentation",
           "definition": "Present a transient controller startup or initialization stage on the path to the ordinary operational interface, using welcome, build/version, waiting or progress information. The source must establish the startup context and the display's exit or transition relationship; a logo or version string alone is insufficient. Excludes operational-status surveys, persistent About or identity utilities, boot-time mode or destination selectors, first-run configuration wizards, firmware-update progress, production-job loading or progress, and specifically identified diagnostic self-test, alarm or recovery workflows. A waiting indication does not itself establish measured initialization progress or machine readiness, and configured transition timing does not establish observed duration or human attention."
+        },
+        {
+          "id": "operating-channel-selection",
+          "title": "Configured NC operating-channel selection",
+          "definition": "Select an already configured NC operating channel as the organizing function of an operator-panel channel menu. A chosen channel may also switch the HMI's active NC communication link when that channel is on another NC; group controls may only change which configured channel choices are shown. This type includes a channel-choice menu presented over an otherwise unchanged operating-area display. It excludes editing network, serial or controller-link parameters; changing persistent machine configuration; navigating among major operating areas or utilities without changing the active NC channel; merely showing channel or connection status; issuing jog, program or other machining commands; and assuming installed channel groups, a physical link medium or a successful switch from a manual example. Require primary evidence of the channel-selection action and a bounded identified screen state; a title or route alone is insufficient.",
+          "include": [
+            "A documented operator channel menu whose vertical choice selects one of several already configured NC channels.",
+            "A channel choice that can also switch the HMI's active NC link when the selected channel is hosted by another NC.",
+            "A group chooser that only changes the set of channel keys shown, when it is part of that channel-selection state."
+          ],
+          "exclude": [
+            "Network, serial, address, credential, controller-link or persistent machine-parameter editing.",
+            "Operating-area, utility, display-mode or generic device menus without documented NC-channel selection.",
+            "Status-only channel displays and substantive machine-operation commands.",
+            "An unresolved union of different states, source variants or caller contexts."
+          ],
+          "qualification": "The primary source must bind a specific state to a channel-choice action. Optional NC-link switching is a consequence, not a prerequisite. The category placement is proposed for parent review; no existing type is broadened."
         }
       ]
     },
@@ -33329,8 +33363,8 @@
     {
       "interface_id": "cnc-siemens-808d-milling-ppu",
       "screen_id": "tsm-window",
-      "category_id": "overview",
-      "type_id": "status",
+      "category_id": "process",
+      "type_id": "manual_operation",
       "title": "T, S, M window",
       "image": {
         "src": "panel-task-research/images/ef6fa6f8a9c6f22d22840964dabbd0d1aaaaba3a487355cdd93be19642264f18.png",
@@ -33381,7 +33415,7 @@
         }
       ],
       "confidence": "high",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: T, S, M window.",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: T, S, M window. Independent semantic correction: One documented JOG T,S,M form integrates tool selection/activation, spindle speed/direction and other operating fields; the manual22–23 describes activation using separate MCP Cycle Start and spindle stopping using Reset. This is substantive manual operation with related value entry, not status-only or navigation.",
       "source_file": "docs/research/panel-research/data/cnc-siemens-808d-milling-ppu.json",
       "machine_type": "mill",
       "source_kind": "dialog",
@@ -40156,8 +40190,8 @@
     {
       "interface_id": "cnc-siemens-840d-hmi-embedded-2004",
       "screen_id": "channel_switch",
-      "category_id": "configuration",
-      "type_id": "network",
+      "category_id": "overview",
+      "type_id": "operating-channel-selection",
       "title": "Channel switchover (connection to NCU/PLC units)",
       "image": {
         "src": "panel-task-research/images/dc9db922797542aa9b9ffad4774a7819d7b58765955552f6839e2e9ac6f45305.png",
@@ -40195,7 +40229,7 @@
         }
       ],
       "confidence": "medium",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: Channel switchover (connection to NCU/PLC units).",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: Channel switchover (connection to NCU/PLC units). Independent semantic correction: Siemens HMI Embedded03.04 manual PDF60–62: horizontal group keys change displayed channel choices; vertical selection chooses a configured NC operating channel and may switch the active NC link. No link-parameter editing or installed behavior is established. Source title and historical uncertainty retained.",
       "source_file": "docs/research/panel-research/data/cnc-siemens-840d-hmi-embedded-2004.json",
       "machine_type": "mill",
       "source_kind": "dialog",
@@ -47917,8 +47951,8 @@
     {
       "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
       "screen_id": "tsm",
-      "category_id": "motion",
-      "type_id": "jog",
+      "category_id": "process",
+      "type_id": "manual_operation",
       "title": "T,S,M form (manual mode)",
       "image": {
         "src": "panel-task-research/images/af7c968ef86345e157f88bda70c12948436388d136c11c2c6e9f68c47f0f4d5d.png",
@@ -47956,7 +47990,7 @@
         }
       ],
       "confidence": "high",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: T,S,M form (manual mode).",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: T,S,M form (manual mode). Independent semantic correction: One documented2015 Operate T,S,M form supports tool change, spindle speed/direction, M functions, zero offsets, machining plane and gear stage. These integrated manual operating functions and field selection are distinct from axis jogging or a navigation-only selector; exact execution trigger remains undocumented on this page.",
       "source_file": "docs/research/panel-research/data/cnc-siemens-sinumerik-one-or-840d-sl.json",
       "machine_type": "mill",
       "source_kind": "dialog",
@@ -113545,7 +113579,7 @@
       "interface_id": "fdm-qidi-q1-pro-touch",
       "screen_id": "calibration",
       "category_id": "calibration",
-      "type_id": "thermal-motion-calibration",
+      "type_id": "calibration-procedure-selection",
       "title": "Printer Settings - Calibration tab",
       "image": {
         "src": "panel-task-research/images/a54bc3df63dfba90575cbc105df71e120274c0052d4adb91dbddc267d98884ce.jpg",
@@ -113611,7 +113645,7 @@
         }
       ],
       "confidence": "high",
-      "rationale": "Primary purpose assigned from screen identifier and title; source title: Printer Settings - Calibration tab. Independent semantic correction: Offers bed leveling, input shaping and platform calibration; composite calibration task.",
+      "rationale": "Primary purpose assigned from screen identifier and title; source title: Printer Settings - Calibration tab. Independent semantic correction: The source-visible selected Calibration tab offers Auto Bed Leveling, Input shaping and Platform calibration as distinct named choices with a shared nozzle-cleanliness prerequisite. Its organizing function is selecting or requesting calibration routines; no execution, destination, firmware identity or measured use is established. Thermal/motion tuning alone omits the bed/platform choices. This exact tab only; the sibling Settings tab and all other records remain unchanged.",
       "source_file": "docs/research/panel-research/data/fdm-qidi-q1-pro-touch.json",
       "machine_type": "fdm",
       "source_kind": "menu",

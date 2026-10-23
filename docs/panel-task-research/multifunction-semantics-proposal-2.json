@@ -1,0 +1,393 @@
+{
+  "contract_id": "panel_function_semantics_proposal_v1",
+  "status": "proposal_not_applied",
+  "evidence_basis": "Supplied catalogue records, current reviews and appended investigator reports; no fresh primary-source or image inspection.",
+  "evidence_registry": [
+    {
+      "evidence_id": "lulzbot_manual_review",
+      "packet_section": "Independent retained-source review, LulzBot and Marlin; companion review JSON",
+      "source": "LulzBot TAZ 5 User Manual 5.0-20160225",
+      "source_locator": "PDF/printed p.58 section 3.5; pp.58-61 advanced settings; p.62 Figure 3.4",
+      "reported_sha256": "58a4c0d9cbfc086e8b68ef91334d1c346eb0be9aa4f560e6677e1f792ec88993",
+      "hash_verification_here": "not_performed"
+    },
+    {
+      "evidence_id": "marlin_configuration_review",
+      "packet_section": "Independent retained-source review, LulzBot and Marlin; companion review JSON",
+      "source": "Marlin 2.1.2.5, retained provenance commit e5a167aaa0a6, menu_configuration.cpp",
+      "source_locator": "Lines 471-591; preheat child lines 324-349",
+      "reported_sha256": "1be74cad41aaa1751e67690eee5acf16ab2cd343963a5d095c2e8ccb59cd8491",
+      "hash_verification_here": "not_performed"
+    },
+    {
+      "evidence_id": "marlin_configuration_header_review",
+      "packet_section": "Independent retained-source review JSON",
+      "source": "Retained Marlin Configuration.h",
+      "source_locator": "Lines 2203-2212",
+      "reported_sha256": "b302ae72693071e480b09248ccb3f602a3fe592d41e1fac3397f6ee43f19ffec",
+      "hash_verification_here": "not_performed"
+    },
+    {
+      "evidence_id": "qidi_selected_tab_review",
+      "packet_section": "Complete QIDI classification advisory response; current packet statement of narrow acceptance",
+      "source": "QIDI Q1 Pro UI introduction, S1 Printer Settings, retained img06.jpg",
+      "source_locator": "Earlier investigator's description of the selected Calibration tab; retained HTML image reference at lines 12-13",
+      "reported_sha256": null,
+      "hash_verification_here": "not_performed",
+      "image_inspection_here": "not_performed"
+    }
+  ],
+  "records": [
+    {
+      "interface_id": "fdm-lulzbot-taz5-glcd-2016",
+      "screen_id": "configuration",
+      "frozen_baseline": {
+        "category_id": "configuration",
+        "type_id": "machine-settings",
+        "purpose_status": "uncertain",
+        "entity_kind": "screen-state",
+        "entity_review_status": "legacy-unverified",
+        "visual_acceptance": "unverified"
+      },
+      "proposed_disposition": "propose_source_qualified_organizing_purpose_resolution_retaining_current_pair",
+      "resolution_scope": "documented_configuration_menu_purpose_only",
+      "canonical_changes_applied": false,
+      "coverage": "The reported four-entry Configuration grouping and its organizing purpose; not a complete Advanced Settings inventory.",
+      "claims": [
+        {
+          "claim_id": "lulzbot_configuration_organization",
+          "kind": "organizing_purpose",
+          "scope": "documented_menu",
+          "related_type": {
+            "category_id": "configuration",
+            "type_id": "machine-settings"
+          },
+          "statement": "The documented menu manages operating configuration through persistence actions and access to Advanced Settings.",
+          "conditions": "Manual 5.0-20160225 scope; installed firmware identity remains unknown.",
+          "evidence_refs": [
+            "lulzbot_manual_review"
+          ],
+          "source_locator": "p.58 section 3.5 and p.62 Figure 3.4"
+        },
+        {
+          "claim_id": "lulzbot_configuration_persistence_actions",
+          "kind": "direct_action",
+          "scope": "documented_menu",
+          "related_type": {
+            "category_id": "configuration",
+            "type_id": "backup"
+          },
+          "statement": "Save Settings, Load Settings and Restore to Factory are documented Configuration actions. This is a secondary functional association, not an additional accepted whole-surface type.",
+          "conditions": "Preserve differences between prose and map terminology; successful execution on an installed unit is unknown.",
+          "evidence_refs": [
+            "lulzbot_manual_review"
+          ],
+          "source_locator": "p.58 section 3.5 and p.62 Figure 3.4"
+        },
+        {
+          "claim_id": "lulzbot_advanced_settings_child",
+          "kind": "child_route",
+          "scope": "documented_menu",
+          "related_type": {
+            "category_id": "configuration",
+            "type_id": "machine-settings"
+          },
+          "statement": "Advanced Settings is a child. Z offset, velocity, acceleration, jerk and steps/mm are described there, not established as inline editors on Configuration.",
+          "conditions": "The documented parent-child grouping does not accept every runtime route or return.",
+          "evidence_refs": [
+            "lulzbot_manual_review"
+          ],
+          "source_locator": "pp.58-61 and p.62 Figure 3.4"
+        }
+      ],
+      "coexistence": {
+        "documented_menu_grouping": "supported_by_supplied_review",
+        "native_simultaneous_visibility": "unknown",
+        "deployed_row_set": "unknown"
+      },
+      "additional_whole_surface_memberships": [],
+      "retained_uncertainties": [
+        "TAZ 5 identification versus TAZ 6 mentions in advanced-setting prose.",
+        "Store/Load Memory and Control to Restore Failsafe versus map terminology.",
+        "Firmware identity, native row order, header, scrolling and return behavior.",
+        "Figure 3.4 is a conceptual map, not an on-device screenshot.",
+        "Entity granularity, rendering, runtime and hardware acceptance remain separate."
+      ]
+    },
+    {
+      "interface_id": "fdm-marlin-reprapdiscount-fgsc-menu",
+      "screen_id": "configuration",
+      "frozen_baseline": {
+        "category_id": "configuration",
+        "type_id": "machine-settings",
+        "purpose_status": "uncertain",
+        "entity_kind": "screen-state",
+        "entity_review_status": "legacy-unverified",
+        "visual_acceptance": "unverified"
+      },
+      "proposed_disposition": "retain_effective_screen_hold_and_record_source_function_organizing_interpretation",
+      "resolution_scope": "no_unconditional_screen_level_resolution",
+      "canonical_changes_applied": false,
+      "coverage": "Reported source-function action families and decisive conditions; not a reconstructed deployed row set.",
+      "claims": [
+        {
+          "claim_id": "marlin_configuration_organization",
+          "kind": "organizing_purpose",
+          "scope": "source_function",
+          "related_type": {
+            "category_id": "configuration",
+            "type_id": "machine-settings"
+          },
+          "statement": "Machine and controller configuration is the strongest organizing interpretation of the retained function, which contains direct editors, actions and child menus.",
+          "conditions": "Applies to the retained source function, not every possible custom configuration or one identified printer build.",
+          "evidence_refs": [
+            "marlin_configuration_review"
+          ],
+          "source_locator": "menu_configuration.cpp:471-591"
+        },
+        {
+          "claim_id": "marlin_advanced_child",
+          "kind": "child_route",
+          "scope": "source_function",
+          "related_type": {
+            "category_id": "configuration",
+            "type_id": "machine-settings"
+          },
+          "statement": "Advanced Settings is emitted as a child within the function.",
+          "conditions": "Unconditional within the reviewed function; this does not establish deployment or all child behavior.",
+          "evidence_refs": [
+            "marlin_configuration_review"
+          ],
+          "source_locator": "menu_configuration.cpp:494"
+        },
+        {
+          "claim_id": "marlin_debug_and_custom_children",
+          "kind": "child_route",
+          "scope": "conditional_source_branch",
+          "related_type": null,
+          "statement": "Optional debug and custom-command children exist; custom command purposes are not classified from their container name.",
+          "conditions": "HAS_DEBUG_MENU, CUSTOM_MENU_CONFIG and the reported optional idle restriction; custom titles and actions are configuration-dependent.",
+          "evidence_refs": [
+            "marlin_configuration_review"
+          ],
+          "source_locator": "menu_configuration.cpp:479-491"
+        },
+        {
+          "claim_id": "marlin_probe_offset_child",
+          "kind": "child_route",
+          "scope": "conditional_source_branch",
+          "related_type": {
+            "category_id": "calibration",
+            "type_id": "leveling"
+          },
+          "statement": "Probe Z Offset is represented by a babystep child under the reported branch.",
+          "conditions": "BABYSTEP_ZPROBE_OFFSET branch; deployed selection unknown.",
+          "evidence_refs": [
+            "marlin_configuration_review"
+          ],
+          "source_locator": "menu_configuration.cpp:494-500"
+        },
+        {
+          "claim_id": "marlin_probe_offset_direct_editor",
+          "kind": "direct_editor",
+          "scope": "conditional_source_branch",
+          "related_type": {
+            "category_id": "calibration",
+            "type_id": "leveling"
+          },
+          "statement": "The alternative reported branch provides a direct probe.offset.z editor.",
+          "conditions": "Otherwise HAS_BED_PROBE, as reported; do not assert coexistence with the alternative child branch.",
+          "evidence_refs": [
+            "marlin_configuration_review"
+          ],
+          "source_locator": "menu_configuration.cpp:494-500"
+        },
+        {
+          "claim_id": "marlin_other_feature_children",
+          "kind": "child_route",
+          "scope": "conditional_source_branch",
+          "related_type": null,
+          "statement": "Reported children include controller fan, delta calibration, tool offsets, IDEX, BLTouch, TouchMI, tool change and migration. This grouped claim assigns no single operational type to all children.",
+          "conditions": "Respective feature gates; delta calibration, tool offsets, IDEX, BLTouch and TouchMI are reported as idle-only. Tool change and migration retain their reported multi-extruder feature conditions.",
+          "evidence_refs": [
+            "marlin_configuration_review"
+          ],
+          "source_locator": "menu_configuration.cpp:505-539"
+        },
+        {
+          "claim_id": "marlin_display_editors",
+          "kind": "direct_editor",
+          "scope": "conditional_source_branch",
+          "related_type": {
+            "category_id": "configuration",
+            "type_id": "display"
+          },
+          "statement": "Brightness, contrast and backlight or sleep timeout have reported direct editors.",
+          "conditions": "Respective display-capability and timeout gates; deployment and reboot persistence unknown.",
+          "evidence_refs": [
+            "marlin_configuration_review"
+          ],
+          "source_locator": "menu_configuration.cpp:541-555"
+        },
+        {
+          "claim_id": "marlin_option_editors",
+          "kind": "direct_editor",
+          "scope": "conditional_source_branch",
+          "related_type": {
+            "category_id": "configuration",
+            "type_id": "machine-settings"
+          },
+          "statement": "Runout, fan-check, recovery and sound options have reported direct editors. A recovery option does not establish a job-recovery operation on this surface.",
+          "conditions": "Respective feature gates; mutability does not establish automatic persistence.",
+          "evidence_refs": [
+            "marlin_configuration_review"
+          ],
+          "source_locator": "menu_configuration.cpp:557-580"
+        },
+        {
+          "claim_id": "marlin_retract_and_preheat_children",
+          "kind": "child_route",
+          "scope": "conditional_source_branch",
+          "related_type": {
+            "category_id": "configuration",
+            "type_id": "machine-settings"
+          },
+          "statement": "Retract and preheat configuration are child menus. The reviewed preheat child edits fan, nozzle and bed preset variables; it is not an inline parent editor or a live-heating operation.",
+          "conditions": "Respective feature gates; preheat requires HAS_PREHEAT and not SLIM_LCD_MENUS. Child storage is optional.",
+          "evidence_refs": [
+            "marlin_configuration_review"
+          ],
+          "source_locator": "menu_configuration.cpp:557-580 and 324-349"
+        },
+        {
+          "claim_id": "marlin_store_load_reset_actions",
+          "kind": "direct_action",
+          "scope": "conditional_source_branch",
+          "related_type": {
+            "category_id": "configuration",
+            "type_id": "backup"
+          },
+          "statement": "The source reports Store Settings, Load Settings and Restore Defaults actions with different availability conditions.",
+          "conditions": "Store requires EEPROM_SETTINGS. Load requires EEPROM_SETTINGS and idle. Restore Defaults requires idle; no EEPROM_SETTINGS requirement is asserted for it. EEPROM_SETTINGS is commented out in the retained Configuration.h baseline.",
+          "evidence_refs": [
+            "marlin_configuration_review",
+            "marlin_configuration_header_review"
+          ],
+          "source_locator": "menu_configuration.cpp:583-588; Configuration.h:2203-2212"
+        }
+      ],
+      "coexistence": {
+        "source_function_inventory": "conditional_union",
+        "native_simultaneous_visibility": "unknown",
+        "deployed_row_set": "unknown",
+        "all_listed_functions_available_together": "not_established"
+      },
+      "additional_whole_surface_memberships": [],
+      "retained_uncertainties": [
+        "No identified printer build or complete active feature configuration.",
+        "Arbitrary custom-command bodies may have different operational purposes.",
+        "Conditional editors and child menus do not establish a homogeneous deployed surface.",
+        "Persistence is action-specific and is not inferred for every editable variable.",
+        "Native rendering, runtime, hardware, entity and graph acceptance remain unverified."
+      ]
+    },
+    {
+      "interface_id": "fdm-qidi-q1-pro-touch",
+      "screen_id": "calibration",
+      "baseline": {
+        "category_id": "calibration",
+        "type_id": "calibration-procedure-selection",
+        "purpose_status": "narrow_acceptance_reported_by_current_packet",
+        "baseline_origin": "Current packet acceptance statement and earlier QIDI advisory; this identity is outside the current 48 holds.",
+        "entity_review_status": "legacy-unverified_as_reported_in_earlier_advisory",
+        "visual_acceptance": "not_granted_by_this_proposal"
+      },
+      "proposed_disposition": "preserve_reported_narrow_acceptance",
+      "resolution_scope": "selection_or_request_function_of_the_documented_selected_calibration_tab",
+      "canonical_changes_applied": false,
+      "coverage": "The three named choices and common prerequisite guidance reported for the selected tab; downstream procedures are unknown.",
+      "claims": [
+        {
+          "claim_id": "qidi_calibration_selector_organization",
+          "kind": "organizing_purpose",
+          "scope": "documented_selected_state",
+          "related_type": {
+            "category_id": "calibration",
+            "type_id": "calibration-procedure-selection"
+          },
+          "statement": "The selected Calibration tab offers three distinct named calibration choices with shared nozzle-cleanliness guidance.",
+          "conditions": "Applies to the reported vendor figure; firmware version and installed-unit identity are unknown.",
+          "evidence_refs": [
+            "qidi_selected_tab_review"
+          ],
+          "source_locator": "S1 Printer Settings, img06.jpg, as described by the supplied investigator"
+        },
+        {
+          "claim_id": "qidi_auto_bed_leveling_request",
+          "kind": "select_or_request",
+          "scope": "documented_selected_state",
+          "related_type": {
+            "category_id": "calibration",
+            "type_id": "leveling"
+          },
+          "statement": "Auto Bed Leveling is a named choice. The type reference describes the named task domain, not a verified execution screen.",
+          "conditions": "Post-selection behavior, destination and execution effects are unknown.",
+          "evidence_refs": [
+            "qidi_selected_tab_review"
+          ],
+          "source_locator": "Reported Auto Bed Leveling control in img06.jpg"
+        },
+        {
+          "claim_id": "qidi_input_shaping_request",
+          "kind": "select_or_request",
+          "scope": "documented_selected_state",
+          "related_type": {
+            "category_id": "calibration",
+            "type_id": "thermal-motion-calibration"
+          },
+          "statement": "Input shaping is a named choice. This does not establish measurements, progress, results or saved settings on this tab.",
+          "conditions": "Post-selection behavior, destination and execution effects are unknown.",
+          "evidence_refs": [
+            "qidi_selected_tab_review"
+          ],
+          "source_locator": "Reported Input shaping control in img06.jpg"
+        },
+        {
+          "claim_id": "qidi_platform_calibration_request",
+          "kind": "select_or_request",
+          "scope": "documented_selected_state",
+          "related_type": null,
+          "statement": "Platform calibration is a named choice. No narrower procedure-screen type is assigned from the label and supplied guidance alone.",
+          "conditions": "Exact procedure, destination, execution and persistence are unknown.",
+          "evidence_refs": [
+            "qidi_selected_tab_review"
+          ],
+          "source_locator": "Reported Platform calibration control in img06.jpg"
+        }
+      ],
+      "coexistence": {
+        "three_choices_on_selected_tab": "supported_by_supplied_investigator_report",
+        "procedure_execution_on_tab": "unknown",
+        "installed_unit_behavior": "unknown"
+      },
+      "additional_whole_surface_memberships": [],
+      "retained_uncertainties": [
+        "Whether selection executes immediately, opens a wizard or requests confirmation.",
+        "Procedure destinations, progress, results, cancellation and return behavior.",
+        "Firmware version for this figure; a filename date is not a version.",
+        "Firmware V1.1.1 shown in another image does not transfer to this figure.",
+        "Default entry tab, installed deployment, entity and visual acceptance remain separate."
+      ]
+    }
+  ],
+  "common_effects": {
+    "change_existing_identities": false,
+    "change_existing_graphs": false,
+    "create_task_ownership": false,
+    "change_numerical_models": false,
+    "clear_other_holds": false,
+    "rewrite_historical_chapters": false,
+    "implementation_acceptance": "not_assessed",
+    "application_requirement": "Any later accepted decision must be bound to the parent's actual current sources and review records."
+  }
+}

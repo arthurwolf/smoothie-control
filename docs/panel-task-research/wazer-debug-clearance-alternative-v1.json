@@ -1,0 +1,842 @@
+{
+  "schema_version": 1,
+  "proposal_id": "wazer_debug_clearance_reselection_v1",
+  "artifact_kind": "additive_conditional_world_prerequisite",
+  "status": "authored_analytical_specification_pending_execution",
+  "basis": "analyst_assumption",
+  "measured_behavior": false,
+  "empirical_profile_prevalence": null,
+  "complete_source_importance": null,
+  "empirical_importance": null,
+  "scope": {
+    "interface_id": "waterjet-wazer-v7",
+    "machine_id": "waterjet",
+    "source_model_id": "wazer_v7_ownership_v1",
+    "record_key": "waterjet-wazer-v7/lift-nozzle",
+    "state_id": "waterjet-wazer-v7:lift-nozzle",
+    "screen_id": "lift-nozzle",
+    "profiles": [
+      "occasional",
+      "prototype",
+      "repeat-production"
+    ],
+    "phases": [
+      "setup",
+      "day-to-day",
+      "debugging",
+      "maintenance",
+      "steady-state"
+    ],
+    "horizons": {
+      "setup": {
+        "unit": "commissioning_episode",
+        "length": 1
+      },
+      "day-to-day": {
+        "unit": "day",
+        "length": 30
+      },
+      "debugging": {
+        "unit": "day",
+        "length": 30
+      },
+      "maintenance": {
+        "unit": "day",
+        "length": 30
+      },
+      "steady-state": {
+        "unit": "day",
+        "length": 30
+      }
+    }
+  },
+  "original_inputs": {
+    "attention_spec": {
+      "path": "docs/panel-task-research/hypothetical-panel-attention.json",
+      "sha256": "27eb79d009c5312499f4fd6aeb13afa36864f04be17c79202b312ae6a5026f67"
+    },
+    "results": {
+      "path": "docs/panel-task-research/hypothetical-results.json",
+      "sha256": "d70a55d4ec2523f7a2c77034b6f99b0f536a3b37c88a9926762d9e57be25bb6a"
+    },
+    "sensitivity": {
+      "path": "docs/panel-task-research/nozzle-route-sensitivity.json",
+      "sha256": "05cb1f05fca5f83fadc49be8af141c78a527bed4004f5307d5516cc1d9cc362c"
+    },
+    "source_manual": {
+      "path": "docs/panel-task-research/sources/wazer-user-manual-v7.pdf",
+      "sha256": "be0b847329a457712b27cf9ef83135c5b9623343153d1daad58c5d7729bb49e2",
+      "pdf_page": 67,
+      "printed_page": 61
+    },
+    "source_graph": "docs/research/panel-research/data/waterjet-wazer-v7.json",
+    "compiler": "docs/panel-task-research/hypothetical_panel_attention.py",
+    "source_ownership_audit": "wazer-debug-home-reservation-audit.json"
+  },
+  "historical_preservation": {
+    "original_configuration_id": "waterjet-wazer-v7:v7-conditional-attention",
+    "original_conditional_world_id": "wazer_v7_conditional_attention_v1",
+    "original_workload_kind": "source_replacement",
+    "preserve_original_world": true,
+    "preserve_original_six_unresolved_rows": true,
+    "preserve_documentary_hold": true,
+    "preserve_all_brother_results": true,
+    "preserve_original_sensitivity": true,
+    "preserve_original_input_hashes": true,
+    "preserve_original_record_keys": true,
+    "preserve_original_source_graph": true,
+    "preserve_original_source_registry": true,
+    "preserve_all_historical_configuration_ids": true,
+    "original_documentary_hold_configurations": [
+      "waterjet-wazer-v7:documentary-hold",
+      "embroidery-brother-pr1000e:documentary-hold"
+    ],
+    "original_six_rows": [
+      {
+        "profile_id": "occasional",
+        "phase": "debugging",
+        "status": "unresolved",
+        "score": null
+      },
+      {
+        "profile_id": "occasional",
+        "phase": "steady-state",
+        "status": "unresolved",
+        "score": null
+      },
+      {
+        "profile_id": "prototype",
+        "phase": "debugging",
+        "status": "unresolved",
+        "score": null
+      },
+      {
+        "profile_id": "prototype",
+        "phase": "steady-state",
+        "status": "unresolved",
+        "score": null
+      },
+      {
+        "profile_id": "repeat-production",
+        "phase": "debugging",
+        "status": "unresolved",
+        "score": null
+      },
+      {
+        "profile_id": "repeat-production",
+        "phase": "steady-state",
+        "status": "unresolved",
+        "score": null
+      }
+    ]
+  },
+  "alternative_world": {
+    "configuration_id": "waterjet-wazer-v7:v7-reselection-clearance-v1",
+    "conditional_world_id": "wazer_v7_reselection_clearance_v1",
+    "label": "WAZER V7 hypothetical recovery through cut-file reselection",
+    "interface_id": "waterjet-wazer-v7",
+    "machine_id": "waterjet",
+    "source_model_id": "wazer_v7_ownership_v1",
+    "workload_kind": "source_replacement",
+    "inherits_configuration_id": "waterjet-wazer-v7:v7-conditional-attention",
+    "base_world_immutable": true,
+    "selection": "opt_in",
+    "selected_sensitivity_q": 1.0,
+    "eligible_state_policy": "reuse_all_17_existing_WAZER_state_identities_in_a_separate_configuration_scope",
+    "inherited_wazer_binding_count": 17,
+    "additional_wazer_binding_count": 1,
+    "expected_wazer_binding_count": 18,
+    "inherited_phase_nonparticipation_rules": 33,
+    "inherited_source_phase_nonparticipation_rules": 6,
+    "new_phase_nonparticipation_rules": 0,
+    "world_conditions": [
+      "selected_V7_workload",
+      "door_open_before_start",
+      "one_selected_homing_episode_per_inherited_debugging_home_event",
+      "every_debugging_home_episode_reenters_cut_file_selection",
+      "one_clearance_prompt_per_selected_homing_episode",
+      "debugging_lift_nozzle_owner_set_is_closed_for_this_world",
+      "all_other_debugging_owners_excluded_from_lift_nozzle_only",
+      "no_extra_independent_debugging_file_selection_root",
+      "setup_and_maintenance_lift_nozzle_rules_inherited",
+      "day_to_day_lift_nozzle_binding_inherited",
+      "source_and_empirical_completeness_not_claimed"
+    ],
+    "assumptions": [
+      "This is a separate deliberately strong analytical recovery route, not the observed or manufacturer-prescribed universal recovery process.",
+      "Each inherited debugging home event in this world includes cut-file reselection sufficient to arrive at the documented clearance prompt.",
+      "The selected clearance confirmation is attributed to canonical:home, baseline part, without creating or moving owner events.",
+      "The existing analyst-authored 0.2 clearance share is transferred to the debugging baseline home part.",
+      "Exactly one prompt episode is attributed per selected home event.",
+      "Other debugging owners are explicitly excluded from this screen within this finite selected workload.",
+      "Other owners retain their original event, active, UI and unrelated screen-attribution budgets.",
+      "Unassigned home UI is not assigned to the clearance screen and remains unresolved UI.",
+      "No additional controller-screen route or independent file-selection event is inferred.",
+      "Original documentary gaps, source compatibility, profile prevalence and empirical behavior remain unknown."
+    ],
+    "excluded_claims": [
+      "all_real_recoveries_use_this_route",
+      "all_homing_is_cut_file_reselection",
+      "pause_always_rehomes",
+      "restart_cut_always_rehomes",
+      "emergency_reset_always_rehomes",
+      "collision_always_rehomes",
+      "all_file_selection_navigation_is_scored",
+      "all_unallocated_UI_is_nonuse",
+      "complete_controller_route",
+      "verified_installed_firmware_behavior",
+      "empirical_task_frequency",
+      "empirical_profile_prevalence",
+      "successful_homing_or_recovery",
+      "complete_source_importance"
+    ]
+  },
+  "debugging_owner_exhaustiveness": {
+    "scope_kind": "finite_analyst_selected_workload",
+    "basis": "analyst_assumption",
+    "screen_scope": "waterjet-wazer-v7:lift-nozzle",
+    "phase": "debugging",
+    "exhaustive_for_selected_screen": true,
+    "exhaustive_for_real_device": false,
+    "closed_owner_count": 20,
+    "selected_owner_count": 1,
+    "excluded_owner_count": 19,
+    "new_owners_allowed_without_review": false,
+    "unlisted_owner_policy": "reject_alternative_world",
+    "unlisted_part_policy": "reject_until_reconciled",
+    "unmodeled_screen_routes_policy": "excluded_only_by_explicit_world_assumption",
+    "owner_part_policy": "exclusions_apply_to_all_selected_debugging_parts_for_the_named_screen_only",
+    "owner_dispositions": [
+      {
+        "owner_id": "canonical:alarm-history",
+        "lift_participation": "excluded",
+        "reason": "Alarm-history inspection contributes no separate clearance prompt in this selected route."
+      },
+      {
+        "owner_id": "canonical:cancel",
+        "lift_participation": "excluded",
+        "reason": "Cancellation itself does not own clearance; any modeled later homing is attributed to home."
+      },
+      {
+        "owner_id": "canonical:connection-fault",
+        "lift_participation": "excluded",
+        "reason": "Connection diagnosis does not independently reach the selected prompt."
+      },
+      {
+        "owner_id": "canonical:emergency",
+        "lift_participation": "excluded",
+        "reason": "Emergency handling does not independently own the prompt; a subsequent selected home event is separate."
+      },
+      {
+        "owner_id": "canonical:home",
+        "lift_participation": "included",
+        "part_id": "baseline",
+        "reason": "Owns the one hypothetical clearance confirmation during each selected debugging home episode."
+      },
+      {
+        "owner_id": "canonical:logs",
+        "lift_participation": "excluded",
+        "reason": "Log inspection remains outside the selected clearance step."
+      },
+      {
+        "owner_id": "canonical:mdi",
+        "lift_participation": "excluded",
+        "reason": "MDI activity has no independently modeled prompt arrival."
+      },
+      {
+        "owner_id": "canonical:motion-fault",
+        "lift_participation": "excluded",
+        "reason": "Fault localization is not separately charged for the later home-owned prompt."
+      },
+      {
+        "owner_id": "canonical:network-address",
+        "lift_participation": "excluded",
+        "reason": "Network-address work does not own this clearance step."
+      },
+      {
+        "owner_id": "canonical:panel-input",
+        "lift_participation": "excluded",
+        "reason": "Panel-input diagnosis does not independently own the prompt."
+      },
+      {
+        "owner_id": "canonical:pause",
+        "lift_participation": "excluded",
+        "reason": "Pause remains its own task; ordinary pause is not treated as documented rehoming."
+      },
+      {
+        "owner_id": "canonical:read-alarm",
+        "lift_participation": "excluded",
+        "reason": "Reading an alarm is not separately counted as clearance."
+      },
+      {
+        "owner_id": "canonical:recover-interruption",
+        "lift_participation": "excluded",
+        "reason": "Interruption recovery excludes a second clearance allocation; the selected home event owns that prompt."
+      },
+      {
+        "owner_id": "canonical:restore-config",
+        "lift_participation": "excluded",
+        "reason": "Configuration restoration contributes no separate clearance prompt."
+      },
+      {
+        "owner_id": "canonical:resume",
+        "lift_participation": "excluded",
+        "reason": "Resumption is not a second attribution of the selected home-owned clearance prompt."
+      },
+      {
+        "owner_id": "canonical:sensor-fault",
+        "lift_participation": "excluded",
+        "reason": "Sensor fault investigation keeps its existing input-check ownership."
+      },
+      {
+        "owner_id": "canonical:service-escalate",
+        "lift_participation": "excluded",
+        "reason": "Service escalation does not independently contribute a clearance prompt."
+      },
+      {
+        "owner_id": "source:waterjet-abrasive-flow",
+        "lift_participation": "excluded",
+        "reason": "Abrasive-flow utility attention remains attached to its existing selected utility purposes."
+      },
+      {
+        "owner_id": "source:waterjet-level-setup",
+        "lift_participation": "excluded",
+        "reason": "Water-level utility attention remains attached to its existing selected utility purposes."
+      },
+      {
+        "owner_id": "source:wazer-output-check",
+        "lift_participation": "excluded",
+        "reason": "Output-test attention remains within the existing selected-test boundary."
+      }
+    ],
+    "closure_validation": {
+      "require_exact_debugging_owner_census": true,
+      "require_all_20_dispositions": true,
+      "require_exactly_one_included_owner": true,
+      "require_home_debugging_baseline_part": true,
+      "reject_duplicate_owner_dispositions": true,
+      "reject_missing_or_added_owners": true,
+      "reject_conflicting_prompt_memberships": true,
+      "reject_unreviewed_new_owner_parts": true,
+      "exclusions_change_other_owner_budgets": false
+    }
+  },
+  "participation": {
+    "setup": {
+      "state_id": "waterjet-wazer-v7:lift-nozzle",
+      "decision": "inherit_explicit_zero",
+      "basis": "analyst_assumption",
+      "inherited_rule": "phase_nonparticipation",
+      "new_binding": null
+    },
+    "day-to-day": {
+      "state_id": "waterjet-wazer-v7:lift-nozzle",
+      "decision": "inherit_existing_positive_binding",
+      "owner_id": "canonical:home",
+      "part_id": "baseline",
+      "component_id": "clearance_confirmation",
+      "ui_share": 0.2,
+      "participation": "required",
+      "role": "glance",
+      "new_binding": null
+    },
+    "debugging": {
+      "state_id": "waterjet-wazer-v7:lift-nozzle",
+      "decision": "new_conditional_positive_binding",
+      "basis": "analyst_assumption",
+      "conditional_boundary_override": "One inherited home episode enters cut-file reselection, sees the clearance prompt once, and confirms homing. The prompt belongs to home baseline, not to cancel, resume, interruption recovery or another new root.",
+      "source_equivalence_proven": false,
+      "selected_q": 1.0,
+      "new_binding": {
+        "conditional_world_id": "wazer_v7_reselection_clearance_v1",
+        "owner_id": "canonical:home",
+        "part_id": "baseline",
+        "phases": [
+          "debugging"
+        ],
+        "components": [
+          {
+            "component_id": "reselection_clearance_confirmation",
+            "ui_share": 0.2,
+            "participation": "required",
+            "members": [
+              {
+                "state_id": "waterjet-wazer-v7:lift-nozzle",
+                "role": "glance"
+              }
+            ]
+          }
+        ]
+      },
+      "additional_canonical_roots": [],
+      "additional_local_roots": [],
+      "source_owner_count_changes": false,
+      "other_owner_bindings_changed": false,
+      "other_screen_bindings_changed": false
+    },
+    "maintenance": {
+      "state_id": "waterjet-wazer-v7:lift-nozzle",
+      "decision": "inherit_explicit_zero",
+      "basis": "analyst_assumption",
+      "inherited_rule": "phase_nonparticipation",
+      "new_binding": null
+    },
+    "steady-state": {
+      "decision": "derive_from_recurring_phases",
+      "direct_owner_binding": null,
+      "includes": [
+        "day-to-day",
+        "debugging",
+        "maintenance"
+      ],
+      "excludes": [
+        "setup"
+      ],
+      "require_each_recurring_phase_resolved": true,
+      "require_equal_30_day_horizons": true,
+      "combine_raw_demand_before_normalized_scoring": true
+    }
+  },
+  "numerical_sensitivity": {
+    "basis": "analyst_assumption",
+    "parameter": "q",
+    "meaning": "Fraction of inherited debugging home episodes selected for the hypothetical cut-file-reselection clearance route",
+    "range": [
+      0.0,
+      1.0
+    ],
+    "selected_world_value": 1.0,
+    "independent_comparison_values": [
+      0.0,
+      0.5,
+      1.0
+    ],
+    "owner_id": "canonical:home",
+    "part_id": "baseline",
+    "ui_share": 0.2,
+    "episode_multiplicity": 1,
+    "ui_burden_assumption": "equal_expected_UI_per_inherited_home_event",
+    "source_of_N_A_U": "existing_named_case_home_debugging_baseline_receipts",
+    "formula_definitions": {
+      "N": "inherited home baseline event count",
+      "A": "inherited home baseline active minutes",
+      "U": "inherited home baseline UI minutes",
+      "other_active": "A - U",
+      "debugging_prompt_episodes": "q * N",
+      "debugging_prompt_UI_minutes": "q * 0.2 * U",
+      "remaining_home_UI_minutes": "U - q * 0.2 * U",
+      "remaining_other_active_minutes": "A - U",
+      "steady_state_episodes": "day_to_day_episodes + debugging_prompt_episodes + maintenance_episodes",
+      "steady_state_UI_minutes": "day_to_day_UI_minutes + debugging_prompt_UI_minutes + maintenance_UI_minutes"
+    },
+    "numeric_policy": {
+      "preserve_all_inherited_owner_counts": true,
+      "preserve_all_inherited_active_budgets": true,
+      "preserve_all_inherited_UI_budgets": true,
+      "preserve_unallocated_UI": true,
+      "no_independent_event_generation": true,
+      "no_extra_physical_task_minutes": true,
+      "do_not_assume_q_is_empirical": true,
+      "do_not_combine_marginal_case_endpoints": true,
+      "q_comparisons_do_not_change_other_optional_cohorts": true,
+      "q_comparisons_are_not_alternative_normalized_scores_until_compiled": true
+    },
+    "case_values_schema": [
+      "inherited_home_events_N",
+      "inherited_home_UI_minutes_U"
+    ],
+    "case_values": {
+      "occasional": {
+        "reference": [
+          4.25,
+          3.63375
+        ],
+        "joint-low": [
+          0.5,
+          0.04
+        ],
+        "joint-high": [
+          8.0,
+          14.4
+        ],
+        "frequency-low": [
+          0.5,
+          0.4275
+        ],
+        "frequency-high": [
+          8.0,
+          6.84
+        ],
+        "duration-low": [
+          4.25,
+          0.3825
+        ],
+        "duration-high": [
+          4.25,
+          6.885
+        ],
+        "fraction-low": [
+          4.25,
+          3.23
+        ],
+        "fraction-high": [
+          4.25,
+          4.0375
+        ],
+        "flat-role": [
+          4.25,
+          3.63375
+        ],
+        "phase-vertex:day-to-day": [
+          0.0,
+          0.0
+        ],
+        "phase-vertex:debugging": [
+          8.5,
+          7.2675
+        ],
+        "phase-vertex:maintenance": [
+          4.25,
+          3.63375
+        ],
+        "optional-off": [
+          4.25,
+          3.63375
+        ],
+        "optional-on": [
+          4.25,
+          3.63375
+        ]
+      },
+      "prototype": {
+        "reference": [
+          20.75,
+          12.88575
+        ],
+        "joint-low": [
+          1.5,
+          0.096
+        ],
+        "joint-high": [
+          40.0,
+          52.0
+        ],
+        "frequency-low": [
+          1.5,
+          0.9315
+        ],
+        "frequency-high": [
+          40.0,
+          24.84
+        ],
+        "duration-low": [
+          20.75,
+          1.494
+        ],
+        "duration-high": [
+          20.75,
+          24.2775
+        ],
+        "fraction-low": [
+          20.75,
+          11.454
+        ],
+        "fraction-high": [
+          20.75,
+          14.3175
+        ],
+        "flat-role": [
+          20.75,
+          12.88575
+        ],
+        "phase-vertex:day-to-day": [
+          0.0,
+          0.0
+        ],
+        "phase-vertex:debugging": [
+          41.5,
+          25.7715
+        ],
+        "phase-vertex:maintenance": [
+          20.75,
+          12.88575
+        ],
+        "optional-off": [
+          20.75,
+          12.88575
+        ],
+        "optional-on": [
+          20.75,
+          12.88575
+        ]
+      },
+      "repeat-production": {
+        "reference": [
+          82.0,
+          39.114
+        ],
+        "joint-low": [
+          4.0,
+          0.192
+        ],
+        "joint-high": [
+          160.0,
+          160.0
+        ],
+        "frequency-low": [
+          4.0,
+          1.908
+        ],
+        "frequency-high": [
+          160.0,
+          76.32
+        ],
+        "duration-low": [
+          82.0,
+          4.428
+        ],
+        "duration-high": [
+          82.0,
+          73.8
+        ],
+        "fraction-low": [
+          82.0,
+          34.768
+        ],
+        "fraction-high": [
+          82.0,
+          43.46
+        ],
+        "flat-role": [
+          82.0,
+          39.114
+        ],
+        "phase-vertex:day-to-day": [
+          0.0,
+          0.0
+        ],
+        "phase-vertex:debugging": [
+          164.0,
+          78.228
+        ],
+        "phase-vertex:maintenance": [
+          82.0,
+          39.114
+        ],
+        "optional-off": [
+          82.0,
+          39.114
+        ],
+        "optional-on": [
+          82.0,
+          39.114
+        ]
+      }
+    },
+    "reference_profiles": [
+      {
+        "profile_id": "occasional",
+        "debug_home": {
+          "events": 4.25,
+          "active_minutes": 4.0375,
+          "UI_minutes": 3.63375,
+          "other_active_minutes": 0.40375
+        },
+        "sensitivity": [
+          {
+            "q": 0.0,
+            "prompt_episodes": 0.0,
+            "prompt_UI_minutes": 0.0,
+            "remaining_home_UI_minutes": 3.63375
+          },
+          {
+            "q": 0.5,
+            "prompt_episodes": 2.125,
+            "prompt_UI_minutes": 0.363375,
+            "remaining_home_UI_minutes": 3.270375
+          },
+          {
+            "q": 1.0,
+            "prompt_episodes": 4.25,
+            "prompt_UI_minutes": 0.72675,
+            "remaining_home_UI_minutes": 2.907
+          }
+        ],
+        "day_to_day": {
+          "episodes": 4.25,
+          "attention_minutes": 0.72675
+        },
+        "steady_state_selected_q1": {
+          "episodes": 8.5,
+          "attention_minutes": 1.4535
+        }
+      },
+      {
+        "profile_id": "prototype",
+        "debug_home": {
+          "events": 20.75,
+          "active_minutes": 14.3175,
+          "UI_minutes": 12.88575,
+          "other_active_minutes": 1.43175
+        },
+        "sensitivity": [
+          {
+            "q": 0.0,
+            "prompt_episodes": 0.0,
+            "prompt_UI_minutes": 0.0,
+            "remaining_home_UI_minutes": 12.88575
+          },
+          {
+            "q": 0.5,
+            "prompt_episodes": 10.375,
+            "prompt_UI_minutes": 1.288575,
+            "remaining_home_UI_minutes": 11.597175
+          },
+          {
+            "q": 1.0,
+            "prompt_episodes": 20.75,
+            "prompt_UI_minutes": 2.57715,
+            "remaining_home_UI_minutes": 10.3086
+          }
+        ],
+        "day_to_day": {
+          "episodes": 20.75,
+          "attention_minutes": 2.57715
+        },
+        "steady_state_selected_q1": {
+          "episodes": 41.5,
+          "attention_minutes": 5.1543
+        }
+      },
+      {
+        "profile_id": "repeat-production",
+        "debug_home": {
+          "events": 82.0,
+          "active_minutes": 43.46,
+          "UI_minutes": 39.114,
+          "other_active_minutes": 4.346
+        },
+        "sensitivity": [
+          {
+            "q": 0.0,
+            "prompt_episodes": 0.0,
+            "prompt_UI_minutes": 0.0,
+            "remaining_home_UI_minutes": 39.114
+          },
+          {
+            "q": 0.5,
+            "prompt_episodes": 41.0,
+            "prompt_UI_minutes": 3.9114,
+            "remaining_home_UI_minutes": 35.2026
+          },
+          {
+            "q": 1.0,
+            "prompt_episodes": 82.0,
+            "prompt_UI_minutes": 7.8228,
+            "remaining_home_UI_minutes": 31.2912
+          }
+        ],
+        "day_to_day": {
+          "episodes": 82.0,
+          "attention_minutes": 7.8228
+        },
+        "steady_state_selected_q1": {
+          "episodes": 164.0,
+          "attention_minutes": 15.6456
+        }
+      }
+    ]
+  },
+  "proposed_v2_result_rows": [
+    {
+      "profile_id": "occasional",
+      "phase": "debugging",
+      "expected_reference_episodes": 4.25,
+      "expected_reference_attention_minutes": 0.72675,
+      "score": null,
+      "status_before_compilation": "blocked",
+      "status_after_successful_validation": "estimated"
+    },
+    {
+      "profile_id": "occasional",
+      "phase": "steady-state",
+      "expected_reference_episodes": 8.5,
+      "expected_reference_attention_minutes": 1.4535,
+      "score": null,
+      "status_before_compilation": "blocked",
+      "status_after_successful_validation": "estimated"
+    },
+    {
+      "profile_id": "prototype",
+      "phase": "debugging",
+      "expected_reference_episodes": 20.75,
+      "expected_reference_attention_minutes": 2.57715,
+      "score": null,
+      "status_before_compilation": "blocked",
+      "status_after_successful_validation": "estimated"
+    },
+    {
+      "profile_id": "prototype",
+      "phase": "steady-state",
+      "expected_reference_episodes": 41.5,
+      "expected_reference_attention_minutes": 5.1543,
+      "score": null,
+      "status_before_compilation": "blocked",
+      "status_after_successful_validation": "estimated"
+    },
+    {
+      "profile_id": "repeat-production",
+      "phase": "debugging",
+      "expected_reference_episodes": 82.0,
+      "expected_reference_attention_minutes": 7.8228,
+      "score": null,
+      "status_before_compilation": "blocked",
+      "status_after_successful_validation": "estimated"
+    },
+    {
+      "profile_id": "repeat-production",
+      "phase": "steady-state",
+      "expected_reference_episodes": 164.0,
+      "expected_reference_attention_minutes": 15.6456,
+      "score": null,
+      "status_before_compilation": "blocked",
+      "status_after_successful_validation": "estimated"
+    }
+  ],
+  "output_contract": {
+    "selected_configuration_id": "waterjet-wazer-v7:v7-reselection-clearance-v1",
+    "selected_conditional_world_id": "wazer_v7_reselection_clearance_v1",
+    "record_key": "waterjet-wazer-v7/lift-nozzle",
+    "importance_scope": "authored_task_contributions_only",
+    "complete_source_importance": null,
+    "empirical_importance": null,
+    "normalized_scores_computed_in_proposal": false,
+    "normalized_score_generation": "required_from_full_scoped_comparator",
+    "expected_new_scopes": 15,
+    "expected_new_scope_state_rows": 255,
+    "expected_new_lift_nozzle_rows": 15,
+    "expected_target_new_rows": 6,
+    "existing_unresolved_rows_removed": 0,
+    "existing_documentary_hold_rows_removed": 0,
+    "original_results_changed": false,
+    "new_results_sidecar": "docs/panel-task-research/wazer-debug-clearance-alternative-v1-results.json",
+    "new_configuration_sidecar": "docs/panel-task-research/wazer-debug-clearance-alternative-v1-configurations.json",
+    "results_accepted": false
+  },
+  "parent_acceptance": {
+    "accepted_as": "Explicit finite hypothetical scenario, not a best estimate of real recovery",
+    "reason": "User requested analyst-imagined usage scenarios; separate identity preserves historical uncertainty. Independent arithmetic audit passes220checks.",
+    "executed": false,
+    "source_equivalence_proven": false,
+    "empirical_profile_prevalence": null
+  },
+  "provenance_revisions": [
+    {
+      "reason": "Siemens purpose correction changes catalogue input provenance only; full hypothetical structure and numerical results compared equal excluding input_sha256.",
+      "previous_results_sha256": "3e96e631421b8c017e74a94e23cb7d0621c96b69cfda1d9e9d1dd27918091bab",
+      "current_results_sha256": "d70a55d4ec2523f7a2c77034b6f99b0f536a3b37c88a9926762d9e57be25bb6a",
+      "previous_proposal_sha256": "b1ed76f61ed5daa9a34bdf2fcc225722e7848cc99eb37b5d684f4d290da89b67",
+      "numerical_change": false
+    }
+  ]
+}

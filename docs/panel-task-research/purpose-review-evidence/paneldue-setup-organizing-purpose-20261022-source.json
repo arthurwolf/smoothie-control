@@ -1,0 +1,116 @@
+{
+  "schema": "smoothie.panel.purpose-source-evidence.v1",
+  "interface_id": "fdm-duet-paneldue",
+  "material_kind": "Retained manufacturer firmware implementation and English strings; source-level organizing purpose only.",
+  "source_identity": {
+    "commit": "a041921f474aa1defa306fa704c198565730de12",
+    "declared_version": "3.7.0",
+    "dataset": "docs/research/panel-research/data/fdm-duet-paneldue.json",
+    "dataset_sha256": "4f347f4711ff4758170915dcbd6a934d2edfb8928f6c7b5b253a1deca9714017",
+    "source_urls": [
+      "https://raw.githubusercontent.com/Duet3D/PanelDueFirmware/a041921f474aa1defa306fa704c198565730de12/src/UI/UserInterface.cpp",
+      "https://raw.githubusercontent.com/Duet3D/PanelDueFirmware/a041921f474aa1defa306fa704c198565730de12/src/UI/Strings.hpp",
+      "https://raw.githubusercontent.com/Duet3D/PanelDueFirmware/a041921f474aa1defa306fa704c198565730de12/src/PanelDue.cpp",
+      "https://raw.githubusercontent.com/Duet3D/PanelDueFirmware/a041921f474aa1defa306fa704c198565730de12/src/Version.hpp"
+    ]
+  },
+  "records": [
+    {
+      "screen_id": "setup",
+      "evidence": [
+        {
+          "path": "docs/research/panel-research/sources/fdm-duet-paneldue/UserInterface.cpp",
+          "line_ranges": [
+            [
+              1093,
+              1133
+            ],
+            [
+              1650,
+              1669
+            ],
+            [
+              2660,
+              2666
+            ],
+            [
+              2850,
+              3011
+            ],
+            [
+              3014,
+              3021
+            ],
+            [
+              405,
+              426
+            ],
+            [
+              2591,
+              2597
+            ],
+            [
+              2635,
+              2638
+            ]
+          ],
+          "sha256": "f6a4a035c767e85aa8ddfc752b35b5c7e2036dd62e5f0b4524d972974f83a683"
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-duet-paneldue/PanelDue.cpp",
+          "line_ranges": [
+            [
+              784,
+              825
+            ],
+            [
+              852,
+              864
+            ],
+            [
+              903,
+              922
+            ]
+          ],
+          "sha256": "24c681e219624ff3198d125383042c9d8ca22e658ba19f69a782ea44f865e013"
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-duet-paneldue/Strings.hpp",
+          "line_ranges": [
+            [
+              181,
+              201
+            ]
+          ],
+          "sha256": "b4690c6607565f07c12ed2dc58d0c272f7929796ea605ec19746b89c008fbcec"
+        },
+        {
+          "path": "docs/research/panel-research/sources/fdm-duet-paneldue/Version.hpp",
+          "line_ranges": [
+            [
+              11,
+              16
+            ]
+          ],
+          "sha256": "a63148abca889f5dd042c41a7a2592a702e4884c1bbc0c977980057912c8080e"
+        }
+      ],
+      "organizing_purpose": "The retained CreateSetupTabFields and event handlers configure the PanelDue controller and its operating defaults: display/audio/locale/touch preferences, serial baud, interaction timeouts, jog feedrate and babystep increment, heater grouping and logging. Existing configuration/machine-settings fits this coherent organizing purpose. Some values use popups and others cycle or change immediately; this is not merely area navigation, nor a homogeneous inline editor. Secondary firmware/debug, free-memory, IP and colour-test information, touch calibration and confirmed reset remain part of the same frozen tab.",
+      "source_facts": [
+        "CreateSetupTabFields constructs preference/control defaults and secondary information, not only navigation links.",
+        "ChangePage checks evTabSetup and IsSaveNeeded before SaveSettings; adjacent Control comment is stale.",
+        "Handlers update nvData, display/local serial behavior or choice popups; theme/language save and reset.",
+        "SaveSettings calls nvData.Save and savedNvData.Load; calls do not prove hardware success."
+      ],
+      "limits": [
+        "Retained PanelDueFirmware source commit a041921f474aa1defa306fa704c198565730de12 declares3.7.0; no installed firmware, release-tag byte identity or successful device behavior accepted.",
+        "Leaving Setup conditionally calls SaveSettings when nvData.IsSaveNeeded; theme/language changes save and reset directly. Do not claim every tap persists immediately.",
+        "Touch calibration temporarily swaps and restores the display root; mirror/invert invoke calibration; clear settings requires confirmation and resets the panel.",
+        "Baud changes the local serial interface; feedrate and babystep adjustments set defaults consumed by separate motion handlers, not a motion command on the Setup tap. Heater grouping changes panel grouping.",
+        "Retain secondary firmware/debug/free-memory/IP/colour-test fields and all reset/calibration effects; do not infer measured dominant usage.",
+        "Preserve single frozen setup entity, screen-state / legacy-unverified status, graph uncertainties and reconstructed image; native3.7.0 pixels/fonts/gradient/layout variants/runtime values unverified.",
+        "Purpose only: existing category/type/mapping, raw source row, tasks, budgets, frequencies, durations, allocations, attention and scores unchanged. No empirical demand or hardware persistence proof."
+      ]
+    }
+  ]
+}

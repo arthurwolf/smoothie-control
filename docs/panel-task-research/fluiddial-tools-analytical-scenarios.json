@@ -1,0 +1,633 @@
+{
+  "schema": "fluiddial-tools-analytical-scenario.v1",
+  "id": "fluiddial-idle-T-selection-within-cnc-router-process",
+  "status": "Supplemental analyst sensitivity scenario only; no canonical task assignment, source graph change, complete screen score or installed behavior claim.",
+  "frozen_packet_sha256": "e17055b77a031d83ec2f9aadfeb76265cdded2ec16d85c2d08ab852e978bdc59",
+  "scope": "One selected FluidDial/FluidNC pendant world and cnc-router.process day-to-day host episode, initially at Main while connected and Idle; conditional entry to Tools, read current/requested tool numbers, optionally invoke one red-button T<n> dispatch. Three analytical CNC-router profiles over 30 days.",
+  "source_supported": {
+    "retained_version": "bdring/FluidDial main at cc57bafa06, 2026-08-31; local retained source hashes identify this reviewed snapshot, not a live installation.",
+    "locators": [
+      {
+        "path": "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/MenuScene.cpp",
+        "sha256": "0b5f57560d67b2dfc1c4bdfdb8e0a7397063cd51b68f2f6fc82579ca3343f59c",
+        "lines": "65, 85-111, 142-150",
+        "claim": "Tools binds toolchangeScene and is enabled when connected; t020 main-to-Tools menu entry is source supported."
+      },
+      {
+        "path": "docs/research/panel-research/sources/cnc-fluidnc-or-grbl-pendant/ToolChangeScene.cpp",
+        "sha256": "269fa9424afa5534f04fc52a516feb1020e123d2a5ae46dc19a230fcf2638575",
+        "lines": "25, 32-35, 47-51, 68-78, 83-112, 124-129",
+        "claim": "Idle encoder selects _new_tool 0..255; red invokes T<n>; green M6 and touch M61Q<n> are separate; Current T Value reads mySelectedTool; dial-button pop_scene is separately supported."
+      },
+      {
+        "path": "docs/research/panel-research/data/cnc-fluidnc-or-grbl-pendant.json",
+        "sha256": "e1e237275063c4f83e00542b145e8163f5db3ce5e0c9eb13eaea214513805de0",
+        "locator": "screens[id=tools], transitions[id=t020,t021]",
+        "claim": "Tools figure is a labelled reconstruction; t020 entry is supported, t021 flick return is inferred and excluded."
+      },
+      {
+        "path": "docs/research/panel-research/assets/cnc-fluidnc-or-grbl-pendant/recon-tools.svg",
+        "sha256": "3e5e7196e3cae5db3a608ac45b1de5587156d84d08ea436790116d7779294be1",
+        "claim": "Evidence-based illustration, not a native pendant screenshot."
+      }
+    ],
+    "unsupported_outcomes": [
+      "controller acknowledgement or acceptance",
+      "M6 execution, M61Q<n> interpretation or physical exchange",
+      "toolpath bounds verification",
+      "return via t021 flick gesture",
+      "installed build flags, deployed hardware or measured use"
+    ]
+  },
+  "semantic_owner": {
+    "selected_host_usage_action_id": "cnc-router.process",
+    "host_label": "Select cutter/spindle and verify toolpath bounds",
+    "host_phase": "day-to-day",
+    "host_event_granularity": "one program/process changeover per new setup, not each repeated job or each stock-loading event",
+    "selection_reason": "A bounded on-pendant requested-tool-number selection can be an optional component of selecting the cutter/spindle in this analyst usage action. The host label does not imply Tools performs toolpath verification.",
+    "preconditions": [
+      "hypothetical compatible FluidDial reference world",
+      "already at Main, connected, Idle",
+      "host episode includes a requested-tool-number selection",
+      "at most one Tools entry and one red-button T<n> attempt per host episode"
+    ],
+    "budget_policy": "Treat Main entry and Tools attention as candidate partitions of existing host panel envelope. Do not add to host active minutes or allocate this same component to another screen/task. A remaining envelope is arithmetic only and may have other reservations.",
+    "canonical_tool_change_task": "not selected: canonical tool-change machine_types are mill, lathe, pnp; cnc-router/other-cnc are absent. This supplemental host choice neither broadens that applicability nor proves prompted tool change completion.",
+    "screen_attribution": "One Tools entry and one Main-to-Tools path traversal per qualifying episode. Main time is a candidate navigation share, not an automatically additional canonical Main visit; existing Main ownership must be reconciled before integration.",
+    "excluded_components": [
+      "M6 and M61Q<n> commands",
+      "physical/manual/automatic tool exchange",
+      "controller response and current-tool verification",
+      "tool geometry offset measurement or entry",
+      "job/material/toolpath review outcome",
+      "Cycle/Hold pause/resume/reset",
+      "Files selection",
+      "dial-button or flick return time"
+    ],
+    "hypothetical_configuration_id": "cnc-fluidnc-or-grbl-pendant:reference"
+  },
+  "alternatives_considered": [
+    {
+      "name": "canonical tool-change owner",
+      "decision": "hold",
+      "reason": "Task registry excludes cnc-router/other-cnc; command emission does not meet availability and verified-state outcome."
+    },
+    {
+      "name": "job-review owner",
+      "decision": "reject for this component",
+      "reason": "Current T Value and requested T selection do not establish selected job identity, material or setup review."
+    },
+    {
+      "name": "process selection without pendant",
+      "decision": "complement of conditional entry branch",
+      "reason": "CAD/CAM, host control, or another controller may own selection; p is analyst branch weight, not prevalence."
+    },
+    {
+      "name": "Status or Tools Cycle/Hold actions",
+      "decision": "separate unmodeled alternatives",
+      "reason": "Different state predicates and possible Status route; combining both would duplicate pause/resume attention."
+    }
+  ],
+  "analyst_sensitivity_model": {
+    "provenance": "Every probability and minute below is an analyst-selected sensitivity value, not an observation, population estimate, manufacturer cadence, confidence interval or safety procedure.",
+    "horizon_days": 30,
+    "level_convention": "Primary joint levels pair low host endpoints with low child assumptions, reference arithmetic midpoints with reference child assumptions, and high host endpoints with high child assumptions, matching the existing workload envelope convention. Companion fixed-reference-host levels hold every host input at its midpoint while varying only child assumptions; these reproduce the initial arithmetic reviewer convention. Joint levels are stress combinations, not jointly attainable probabilities or statistical bounds.",
+    "levels": [
+      "low",
+      "reference",
+      "high"
+    ],
+    "analyst_parameters": {
+      "tools_entry_probability_per_eligible_host_episode_low_reference_high": [
+        0.1,
+        0.35,
+        0.7
+      ],
+      "tools_attention_minutes_per_entry_low_reference_high": [
+        0.1,
+        0.25,
+        0.6
+      ],
+      "main_entry_attention_minutes_per_entry_low_reference_high": [
+        0.05,
+        0.1,
+        0.15
+      ],
+      "T_attempt_probability_given_tools_entry_low_reference_high": [
+        0.25,
+        0.5,
+        1.0
+      ]
+    },
+    "event_semantics": {
+      "eligible_host_episode": "one selected cnc-router.process changeover in the chosen reference world, conditioned on Main/connected/Idle; unknown real-world eligibility is not assigned a numeric prevalence",
+      "tools_entry": "one modeled Main-to-Tools traversal conditional on eligible host episode, at most one per episode",
+      "T_attempt": "one possible invocation of red-button send_linef T<n> after Tools entry; attempt count is not accepted command count",
+      "expected_counts": "fractional counts are mathematical expectations over repeated 30-day scenarios, not fractional observed actions",
+      "attention": "active human interaction minutes only, excluding unattended machining, physical change and controller response time",
+      "time_semantics": "Tools entry minutes include inspection/selection and possible red press, independent of whether the press occurs; do not add a second T-attempt time",
+      "reference_world_eligibility_assumption": "For this conditional illustration only, all counted host episodes are assumed to start at Main with a connected, Idle FluidDial pendant available; the unknown real-world share satisfying those predicates is not estimated. If that assumption does not hold, multiply by an explicitly researched eligibility factor or keep counts null."
+    },
+    "formulas": {
+      "reference_host_input": "midpoint of each host interval independently",
+      "joint_host_input": "low = all lower host endpoints; high = all upper host endpoints",
+      "host_active_minutes_per_30_days": "H = host_episodes * active_minutes_per_episode",
+      "host_panel_envelope_minutes_per_30_days": "E = H * panel_fraction",
+      "expected_tools_entries_per_30_days": "V = host_episodes * p",
+      "expected_T_attempts_per_30_days": "C = V * q",
+      "expected_tools_attention_minutes_per_30_days": "T = V * tools_minutes_per_entry",
+      "expected_main_entry_attention_minutes_per_30_days": "M = V * main_minutes_per_entry",
+      "total_conditional_attention_debit_minutes_per_30_days": "D = T + M",
+      "residual_after_named_conditional_debit_minutes_per_30_days": "R = E - D",
+      "per_host_local_budget": "p * (tools_minutes_per_entry + main_minutes_per_entry) <= active_minutes_per_episode * panel_fraction",
+      "conservative_cross_endpoint_gate": "high p * (high tools minutes + high Main minutes) <= low host active minutes * low host panel fraction",
+      "no_additive_claim": "H and E remain the original host estimates; T and M partition E, and R is not proven free for other owners.",
+      "realized_entry_budget": "tools_minutes_per_entry + main_minutes_per_entry <= active_minutes_per_episode * panel_fraction for a host episode with Tools entry",
+      "conservative_realized_entry_gate": "high tools minutes + high Main minutes <= low host active minutes * low host panel fraction"
+    },
+    "profile_results": [
+      {
+        "profile_id": "occasional",
+        "scenario_id": "cnc-router--occasional",
+        "host_action_instance_id": "cnc-router--occasional/day-to-day/4/cnc-router.process",
+        "host_input_intervals": {
+          "episodes_per_30_days": [
+            0.5,
+            24.0
+          ],
+          "active_minutes_per_episode": [
+            2.0,
+            18.0
+          ],
+          "panel_fraction": [
+            0.75,
+            1.0
+          ]
+        },
+        "joint_workload_and_child_levels": {
+          "low": {
+            "host_episodes_per_30_days": 0.5,
+            "host_active_minutes_per_episode": 2.0,
+            "host_panel_fraction": 0.75,
+            "host_active_minutes_per_30_days": 1.0,
+            "host_panel_envelope_minutes_per_30_days": 0.75,
+            "tools_entry_probability_per_eligible_host_episode": 0.1,
+            "expected_tools_entries_per_30_days": 0.05,
+            "T_attempt_probability_given_tools_entry": 0.25,
+            "expected_T_attempts_per_30_days": 0.0125,
+            "tools_attention_minutes_per_entry": 0.1,
+            "main_entry_attention_minutes_per_entry": 0.05,
+            "expected_tools_attention_minutes_per_30_days": 0.005,
+            "expected_main_entry_attention_minutes_per_30_days": 0.0025,
+            "total_conditional_attention_debit_minutes_per_30_days": 0.0075,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 0.7425,
+            "expected_conditional_debit_minutes_per_host_episode": 0.015,
+            "host_panel_envelope_minutes_per_episode": 1.5,
+            "named_local_budget_pass": true
+          },
+          "reference": {
+            "host_episodes_per_30_days": 12.25,
+            "host_active_minutes_per_episode": 10.0,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 122.5,
+            "host_panel_envelope_minutes_per_30_days": 107.1875,
+            "tools_entry_probability_per_eligible_host_episode": 0.35,
+            "expected_tools_entries_per_30_days": 4.2875,
+            "T_attempt_probability_given_tools_entry": 0.5,
+            "expected_T_attempts_per_30_days": 2.14375,
+            "tools_attention_minutes_per_entry": 0.25,
+            "main_entry_attention_minutes_per_entry": 0.1,
+            "expected_tools_attention_minutes_per_30_days": 1.071875,
+            "expected_main_entry_attention_minutes_per_30_days": 0.42875,
+            "total_conditional_attention_debit_minutes_per_30_days": 1.500625,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 105.686875,
+            "expected_conditional_debit_minutes_per_host_episode": 0.1225,
+            "host_panel_envelope_minutes_per_episode": 8.75,
+            "named_local_budget_pass": true
+          },
+          "high": {
+            "host_episodes_per_30_days": 24.0,
+            "host_active_minutes_per_episode": 18.0,
+            "host_panel_fraction": 1.0,
+            "host_active_minutes_per_30_days": 432.0,
+            "host_panel_envelope_minutes_per_30_days": 432.0,
+            "tools_entry_probability_per_eligible_host_episode": 0.7,
+            "expected_tools_entries_per_30_days": 16.8,
+            "T_attempt_probability_given_tools_entry": 1.0,
+            "expected_T_attempts_per_30_days": 16.8,
+            "tools_attention_minutes_per_entry": 0.6,
+            "main_entry_attention_minutes_per_entry": 0.15,
+            "expected_tools_attention_minutes_per_30_days": 10.08,
+            "expected_main_entry_attention_minutes_per_30_days": 2.52,
+            "total_conditional_attention_debit_minutes_per_30_days": 12.6,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 419.4,
+            "expected_conditional_debit_minutes_per_host_episode": 0.525,
+            "host_panel_envelope_minutes_per_episode": 18.0,
+            "named_local_budget_pass": true
+          }
+        },
+        "fixed_reference_host_child_levels": {
+          "low": {
+            "host_episodes_per_30_days": 12.25,
+            "host_active_minutes_per_episode": 10.0,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 122.5,
+            "host_panel_envelope_minutes_per_30_days": 107.1875,
+            "tools_entry_probability_per_eligible_host_episode": 0.1,
+            "expected_tools_entries_per_30_days": 1.225,
+            "T_attempt_probability_given_tools_entry": 0.25,
+            "expected_T_attempts_per_30_days": 0.30625,
+            "tools_attention_minutes_per_entry": 0.1,
+            "main_entry_attention_minutes_per_entry": 0.05,
+            "expected_tools_attention_minutes_per_30_days": 0.1225,
+            "expected_main_entry_attention_minutes_per_30_days": 0.06125,
+            "total_conditional_attention_debit_minutes_per_30_days": 0.18375,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 107.00375,
+            "expected_conditional_debit_minutes_per_host_episode": 0.015,
+            "host_panel_envelope_minutes_per_episode": 8.75,
+            "named_local_budget_pass": true
+          },
+          "reference": {
+            "host_episodes_per_30_days": 12.25,
+            "host_active_minutes_per_episode": 10.0,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 122.5,
+            "host_panel_envelope_minutes_per_30_days": 107.1875,
+            "tools_entry_probability_per_eligible_host_episode": 0.35,
+            "expected_tools_entries_per_30_days": 4.2875,
+            "T_attempt_probability_given_tools_entry": 0.5,
+            "expected_T_attempts_per_30_days": 2.14375,
+            "tools_attention_minutes_per_entry": 0.25,
+            "main_entry_attention_minutes_per_entry": 0.1,
+            "expected_tools_attention_minutes_per_30_days": 1.071875,
+            "expected_main_entry_attention_minutes_per_30_days": 0.42875,
+            "total_conditional_attention_debit_minutes_per_30_days": 1.500625,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 105.686875,
+            "expected_conditional_debit_minutes_per_host_episode": 0.1225,
+            "host_panel_envelope_minutes_per_episode": 8.75,
+            "named_local_budget_pass": true
+          },
+          "high": {
+            "host_episodes_per_30_days": 12.25,
+            "host_active_minutes_per_episode": 10.0,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 122.5,
+            "host_panel_envelope_minutes_per_30_days": 107.1875,
+            "tools_entry_probability_per_eligible_host_episode": 0.7,
+            "expected_tools_entries_per_30_days": 8.575,
+            "T_attempt_probability_given_tools_entry": 1.0,
+            "expected_T_attempts_per_30_days": 8.575,
+            "tools_attention_minutes_per_entry": 0.6,
+            "main_entry_attention_minutes_per_entry": 0.15,
+            "expected_tools_attention_minutes_per_30_days": 5.145,
+            "expected_main_entry_attention_minutes_per_30_days": 1.28625,
+            "total_conditional_attention_debit_minutes_per_30_days": 6.43125,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 100.75625,
+            "expected_conditional_debit_minutes_per_host_episode": 0.525,
+            "host_panel_envelope_minutes_per_episode": 8.75,
+            "named_local_budget_pass": true
+          }
+        },
+        "conservative_named_budget_gate_per_episode": {
+          "minimum_host_panel_envelope_minutes": 1.5,
+          "maximum_conditional_child_debit_minutes": 0.525,
+          "residual_after_named_child_at_minimum_minutes": 0.975,
+          "passes_named_local_gate": true,
+          "other_reservations_reconciled": false,
+          "maximum_realized_entry_debit_minutes": 0.75,
+          "passes_realized_entry_gate": true
+        }
+      },
+      {
+        "profile_id": "prototype",
+        "scenario_id": "cnc-router--prototype",
+        "host_action_instance_id": "cnc-router--prototype/day-to-day/4/cnc-router.process",
+        "host_input_intervals": {
+          "episodes_per_30_days": [
+            3.2,
+            110.0
+          ],
+          "active_minutes_per_episode": [
+            1.6,
+            13.0
+          ],
+          "panel_fraction": [
+            0.75,
+            1.0
+          ]
+        },
+        "joint_workload_and_child_levels": {
+          "low": {
+            "host_episodes_per_30_days": 3.2,
+            "host_active_minutes_per_episode": 1.6,
+            "host_panel_fraction": 0.75,
+            "host_active_minutes_per_30_days": 5.12,
+            "host_panel_envelope_minutes_per_30_days": 3.84,
+            "tools_entry_probability_per_eligible_host_episode": 0.1,
+            "expected_tools_entries_per_30_days": 0.32,
+            "T_attempt_probability_given_tools_entry": 0.25,
+            "expected_T_attempts_per_30_days": 0.08,
+            "tools_attention_minutes_per_entry": 0.1,
+            "main_entry_attention_minutes_per_entry": 0.05,
+            "expected_tools_attention_minutes_per_30_days": 0.032,
+            "expected_main_entry_attention_minutes_per_30_days": 0.016,
+            "total_conditional_attention_debit_minutes_per_30_days": 0.048,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 3.792,
+            "expected_conditional_debit_minutes_per_host_episode": 0.015,
+            "host_panel_envelope_minutes_per_episode": 1.2,
+            "named_local_budget_pass": true
+          },
+          "reference": {
+            "host_episodes_per_30_days": 56.6,
+            "host_active_minutes_per_episode": 7.3,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 413.18,
+            "host_panel_envelope_minutes_per_30_days": 361.5325,
+            "tools_entry_probability_per_eligible_host_episode": 0.35,
+            "expected_tools_entries_per_30_days": 19.81,
+            "T_attempt_probability_given_tools_entry": 0.5,
+            "expected_T_attempts_per_30_days": 9.905,
+            "tools_attention_minutes_per_entry": 0.25,
+            "main_entry_attention_minutes_per_entry": 0.1,
+            "expected_tools_attention_minutes_per_30_days": 4.9525,
+            "expected_main_entry_attention_minutes_per_30_days": 1.981,
+            "total_conditional_attention_debit_minutes_per_30_days": 6.9335,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 354.599,
+            "expected_conditional_debit_minutes_per_host_episode": 0.1225,
+            "host_panel_envelope_minutes_per_episode": 6.3875,
+            "named_local_budget_pass": true
+          },
+          "high": {
+            "host_episodes_per_30_days": 110.0,
+            "host_active_minutes_per_episode": 13.0,
+            "host_panel_fraction": 1.0,
+            "host_active_minutes_per_30_days": 1430.0,
+            "host_panel_envelope_minutes_per_30_days": 1430.0,
+            "tools_entry_probability_per_eligible_host_episode": 0.7,
+            "expected_tools_entries_per_30_days": 77.0,
+            "T_attempt_probability_given_tools_entry": 1.0,
+            "expected_T_attempts_per_30_days": 77.0,
+            "tools_attention_minutes_per_entry": 0.6,
+            "main_entry_attention_minutes_per_entry": 0.15,
+            "expected_tools_attention_minutes_per_30_days": 46.2,
+            "expected_main_entry_attention_minutes_per_30_days": 11.55,
+            "total_conditional_attention_debit_minutes_per_30_days": 57.75,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 1372.25,
+            "expected_conditional_debit_minutes_per_host_episode": 0.525,
+            "host_panel_envelope_minutes_per_episode": 13.0,
+            "named_local_budget_pass": true
+          }
+        },
+        "fixed_reference_host_child_levels": {
+          "low": {
+            "host_episodes_per_30_days": 56.6,
+            "host_active_minutes_per_episode": 7.3,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 413.18,
+            "host_panel_envelope_minutes_per_30_days": 361.5325,
+            "tools_entry_probability_per_eligible_host_episode": 0.1,
+            "expected_tools_entries_per_30_days": 5.66,
+            "T_attempt_probability_given_tools_entry": 0.25,
+            "expected_T_attempts_per_30_days": 1.415,
+            "tools_attention_minutes_per_entry": 0.1,
+            "main_entry_attention_minutes_per_entry": 0.05,
+            "expected_tools_attention_minutes_per_30_days": 0.566,
+            "expected_main_entry_attention_minutes_per_30_days": 0.283,
+            "total_conditional_attention_debit_minutes_per_30_days": 0.849,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 360.6835,
+            "expected_conditional_debit_minutes_per_host_episode": 0.015,
+            "host_panel_envelope_minutes_per_episode": 6.3875,
+            "named_local_budget_pass": true
+          },
+          "reference": {
+            "host_episodes_per_30_days": 56.6,
+            "host_active_minutes_per_episode": 7.3,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 413.18,
+            "host_panel_envelope_minutes_per_30_days": 361.5325,
+            "tools_entry_probability_per_eligible_host_episode": 0.35,
+            "expected_tools_entries_per_30_days": 19.81,
+            "T_attempt_probability_given_tools_entry": 0.5,
+            "expected_T_attempts_per_30_days": 9.905,
+            "tools_attention_minutes_per_entry": 0.25,
+            "main_entry_attention_minutes_per_entry": 0.1,
+            "expected_tools_attention_minutes_per_30_days": 4.9525,
+            "expected_main_entry_attention_minutes_per_30_days": 1.981,
+            "total_conditional_attention_debit_minutes_per_30_days": 6.9335,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 354.599,
+            "expected_conditional_debit_minutes_per_host_episode": 0.1225,
+            "host_panel_envelope_minutes_per_episode": 6.3875,
+            "named_local_budget_pass": true
+          },
+          "high": {
+            "host_episodes_per_30_days": 56.6,
+            "host_active_minutes_per_episode": 7.3,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 413.18,
+            "host_panel_envelope_minutes_per_30_days": 361.5325,
+            "tools_entry_probability_per_eligible_host_episode": 0.7,
+            "expected_tools_entries_per_30_days": 39.62,
+            "T_attempt_probability_given_tools_entry": 1.0,
+            "expected_T_attempts_per_30_days": 39.62,
+            "tools_attention_minutes_per_entry": 0.6,
+            "main_entry_attention_minutes_per_entry": 0.15,
+            "expected_tools_attention_minutes_per_30_days": 23.772,
+            "expected_main_entry_attention_minutes_per_30_days": 5.943,
+            "total_conditional_attention_debit_minutes_per_30_days": 29.715,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 331.8175,
+            "expected_conditional_debit_minutes_per_host_episode": 0.525,
+            "host_panel_envelope_minutes_per_episode": 6.3875,
+            "named_local_budget_pass": true
+          }
+        },
+        "conservative_named_budget_gate_per_episode": {
+          "minimum_host_panel_envelope_minutes": 1.2,
+          "maximum_conditional_child_debit_minutes": 0.525,
+          "residual_after_named_child_at_minimum_minutes": 0.675,
+          "passes_named_local_gate": true,
+          "other_reservations_reconciled": false,
+          "maximum_realized_entry_debit_minutes": 0.75,
+          "passes_realized_entry_gate": true
+        }
+      },
+      {
+        "profile_id": "repeat-production",
+        "scenario_id": "cnc-router--repeat-production",
+        "host_action_instance_id": "cnc-router--repeat-production/day-to-day/4/cnc-router.process",
+        "host_input_intervals": {
+          "episodes_per_30_days": [
+            1.08,
+            104.0
+          ],
+          "active_minutes_per_episode": [
+            1.2,
+            10.0
+          ],
+          "panel_fraction": [
+            0.75,
+            1.0
+          ]
+        },
+        "joint_workload_and_child_levels": {
+          "low": {
+            "host_episodes_per_30_days": 1.08,
+            "host_active_minutes_per_episode": 1.2,
+            "host_panel_fraction": 0.75,
+            "host_active_minutes_per_30_days": 1.296,
+            "host_panel_envelope_minutes_per_30_days": 0.972,
+            "tools_entry_probability_per_eligible_host_episode": 0.1,
+            "expected_tools_entries_per_30_days": 0.108,
+            "T_attempt_probability_given_tools_entry": 0.25,
+            "expected_T_attempts_per_30_days": 0.027,
+            "tools_attention_minutes_per_entry": 0.1,
+            "main_entry_attention_minutes_per_entry": 0.05,
+            "expected_tools_attention_minutes_per_30_days": 0.0108,
+            "expected_main_entry_attention_minutes_per_30_days": 0.0054,
+            "total_conditional_attention_debit_minutes_per_30_days": 0.0162,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 0.9558,
+            "expected_conditional_debit_minutes_per_host_episode": 0.015,
+            "host_panel_envelope_minutes_per_episode": 0.9,
+            "named_local_budget_pass": true
+          },
+          "reference": {
+            "host_episodes_per_30_days": 52.54,
+            "host_active_minutes_per_episode": 5.6,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 294.224,
+            "host_panel_envelope_minutes_per_30_days": 257.446,
+            "tools_entry_probability_per_eligible_host_episode": 0.35,
+            "expected_tools_entries_per_30_days": 18.389,
+            "T_attempt_probability_given_tools_entry": 0.5,
+            "expected_T_attempts_per_30_days": 9.1945,
+            "tools_attention_minutes_per_entry": 0.25,
+            "main_entry_attention_minutes_per_entry": 0.1,
+            "expected_tools_attention_minutes_per_30_days": 4.59725,
+            "expected_main_entry_attention_minutes_per_30_days": 1.8389,
+            "total_conditional_attention_debit_minutes_per_30_days": 6.43615,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 251.00985,
+            "expected_conditional_debit_minutes_per_host_episode": 0.1225,
+            "host_panel_envelope_minutes_per_episode": 4.9,
+            "named_local_budget_pass": true
+          },
+          "high": {
+            "host_episodes_per_30_days": 104.0,
+            "host_active_minutes_per_episode": 10.0,
+            "host_panel_fraction": 1.0,
+            "host_active_minutes_per_30_days": 1040.0,
+            "host_panel_envelope_minutes_per_30_days": 1040.0,
+            "tools_entry_probability_per_eligible_host_episode": 0.7,
+            "expected_tools_entries_per_30_days": 72.8,
+            "T_attempt_probability_given_tools_entry": 1.0,
+            "expected_T_attempts_per_30_days": 72.8,
+            "tools_attention_minutes_per_entry": 0.6,
+            "main_entry_attention_minutes_per_entry": 0.15,
+            "expected_tools_attention_minutes_per_30_days": 43.68,
+            "expected_main_entry_attention_minutes_per_30_days": 10.92,
+            "total_conditional_attention_debit_minutes_per_30_days": 54.6,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 985.4,
+            "expected_conditional_debit_minutes_per_host_episode": 0.525,
+            "host_panel_envelope_minutes_per_episode": 10.0,
+            "named_local_budget_pass": true
+          }
+        },
+        "fixed_reference_host_child_levels": {
+          "low": {
+            "host_episodes_per_30_days": 52.54,
+            "host_active_minutes_per_episode": 5.6,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 294.224,
+            "host_panel_envelope_minutes_per_30_days": 257.446,
+            "tools_entry_probability_per_eligible_host_episode": 0.1,
+            "expected_tools_entries_per_30_days": 5.254,
+            "T_attempt_probability_given_tools_entry": 0.25,
+            "expected_T_attempts_per_30_days": 1.3135,
+            "tools_attention_minutes_per_entry": 0.1,
+            "main_entry_attention_minutes_per_entry": 0.05,
+            "expected_tools_attention_minutes_per_30_days": 0.5254,
+            "expected_main_entry_attention_minutes_per_30_days": 0.2627,
+            "total_conditional_attention_debit_minutes_per_30_days": 0.7881,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 256.6579,
+            "expected_conditional_debit_minutes_per_host_episode": 0.015,
+            "host_panel_envelope_minutes_per_episode": 4.9,
+            "named_local_budget_pass": true
+          },
+          "reference": {
+            "host_episodes_per_30_days": 52.54,
+            "host_active_minutes_per_episode": 5.6,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 294.224,
+            "host_panel_envelope_minutes_per_30_days": 257.446,
+            "tools_entry_probability_per_eligible_host_episode": 0.35,
+            "expected_tools_entries_per_30_days": 18.389,
+            "T_attempt_probability_given_tools_entry": 0.5,
+            "expected_T_attempts_per_30_days": 9.1945,
+            "tools_attention_minutes_per_entry": 0.25,
+            "main_entry_attention_minutes_per_entry": 0.1,
+            "expected_tools_attention_minutes_per_30_days": 4.59725,
+            "expected_main_entry_attention_minutes_per_30_days": 1.8389,
+            "total_conditional_attention_debit_minutes_per_30_days": 6.43615,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 251.00985,
+            "expected_conditional_debit_minutes_per_host_episode": 0.1225,
+            "host_panel_envelope_minutes_per_episode": 4.9,
+            "named_local_budget_pass": true
+          },
+          "high": {
+            "host_episodes_per_30_days": 52.54,
+            "host_active_minutes_per_episode": 5.6,
+            "host_panel_fraction": 0.875,
+            "host_active_minutes_per_30_days": 294.224,
+            "host_panel_envelope_minutes_per_30_days": 257.446,
+            "tools_entry_probability_per_eligible_host_episode": 0.7,
+            "expected_tools_entries_per_30_days": 36.778,
+            "T_attempt_probability_given_tools_entry": 1.0,
+            "expected_T_attempts_per_30_days": 36.778,
+            "tools_attention_minutes_per_entry": 0.6,
+            "main_entry_attention_minutes_per_entry": 0.15,
+            "expected_tools_attention_minutes_per_30_days": 22.0668,
+            "expected_main_entry_attention_minutes_per_30_days": 5.5167,
+            "total_conditional_attention_debit_minutes_per_30_days": 27.5835,
+            "residual_after_named_conditional_debit_minutes_per_30_days": 229.8625,
+            "expected_conditional_debit_minutes_per_host_episode": 0.525,
+            "host_panel_envelope_minutes_per_episode": 4.9,
+            "named_local_budget_pass": true
+          }
+        },
+        "conservative_named_budget_gate_per_episode": {
+          "minimum_host_panel_envelope_minutes": 0.9,
+          "maximum_conditional_child_debit_minutes": 0.525,
+          "residual_after_named_child_at_minimum_minutes": 0.375,
+          "passes_named_local_gate": true,
+          "other_reservations_reconciled": false,
+          "maximum_realized_entry_debit_minutes": 0.75,
+          "passes_realized_entry_gate": true
+        }
+      }
+    ],
+    "canonical_score": null,
+    "score_boundary": "Only conditional screen/path visits and attention are computed. Full screen importance requires complete owner reconciliation, all other screen demand and a fixed denominator; no rank, complete score or population mixture is inferred."
+  },
+  "integration_boundary": {
+    "canonical_files_unchanged": [
+      "docs/panel-task-research/tasks.json",
+      "docs/panel-task-research/usage-model.json",
+      "docs/panel-task-research/hypothetical-state-assumptions.json",
+      "docs/panel-task-research/hypothetical-configurations.json",
+      "docs/research/panel-research/data/cnc-fluidnc-or-grbl-pendant.json"
+    ],
+    "registered_allocation_scan": "893 registered allocation model JSON files had no literal cnc-router.process owner; this is a search observation, not proof the baseline host budget is unreserved or available.",
+    "unresolved_reconciliation": [
+      "whether existing host active-time envelope already includes this exact Main/Tools interaction",
+      "all baseline canonical and supplemental reservations against the same host episode",
+      "whether Main navigation is already allocated for this path",
+      "real device/build/controller applicability and installed state",
+      "real use probabilities, durations and command outcomes"
+    ],
+    "publication_rule": "May be shown as a separate, visibly hypothetical conditional example with canonical complete screen scores still null. Do not merge into the canonical resolver or claim a total importance rank until exact ownership and budget reconciliation pass."
+  },
+  "input_sha256": {
+    "usage-model.json": "330b6568863a14b8ef4482116797216d6f403a33bba7407753799d389b58a85c",
+    "tasks.json": "8ad01f70e055569356ab71e5a848089717b89518c6d58494e355b692c741efa0",
+    "frozen_packet": "e17055b77a031d83ec2f9aadfeb76265cdded2ec16d85c2d08ab852e978bdc59"
+  },
+  "complete_screen_score": null
+}

@@ -131,6 +131,23 @@
           "id": "service-geometry",
           "title": "Mechanical geometry, force and service adjustment",
           "definition": "Specialist alignment, force, encoder and geometry adjustment or verification."
+        },
+        {
+          "id": "calibration-procedure-selection",
+          "title": "Calibration procedure selection",
+          "definition": "Select or request one of two or more distinct named calibration or alignment routines from a dedicated calibration/setup surface, optionally with shared prerequisites or guidance. The screen need not display the procedures' execution, results, or destinations.",
+          "include": [
+            "A dedicated calibration tab offering separate bed leveling, motion tuning, and platform alignment choices.",
+            "A dedicated documented selector for multiple calibration routines, even if a choice directly requests execution rather than opening another page."
+          ],
+          "exclude": [
+            "A page dominated by unrelated settings, diagnostics, maintenance, or area navigation that merely links one calibration action.",
+            "A single procedure's input, measurement, progress, result, confirmation, or recovery screen.",
+            "Numeric offset editing, tool/work offset tables, or persistent parameter settings as the page's primary task.",
+            "Generic utility hubs without a common documented calibration purpose.",
+            "Unresolved documentary unions of different screens, variants, or callers."
+          ],
+          "qualification": "Require a sourced, bounded screen state, two or more distinct named calibration tasks rather than modes of one task, and evidence that choosing among them is the surface's primary function. A title alone is insufficient."
         }
       ]
     },
@@ -292,6 +309,23 @@
           "id": "startup_presentation",
           "title": "Controller startup and initialization presentation",
           "definition": "Present a transient controller startup or initialization stage on the path to the ordinary operational interface, using welcome, build/version, waiting or progress information. The source must establish the startup context and the display's exit or transition relationship; a logo or version string alone is insufficient. Excludes operational-status surveys, persistent About or identity utilities, boot-time mode or destination selectors, first-run configuration wizards, firmware-update progress, production-job loading or progress, and specifically identified diagnostic self-test, alarm or recovery workflows. A waiting indication does not itself establish measured initialization progress or machine readiness, and configured transition timing does not establish observed duration or human attention."
+        },
+        {
+          "id": "operating-channel-selection",
+          "title": "Configured NC operating-channel selection",
+          "definition": "Select an already configured NC operating channel as the organizing function of an operator-panel channel menu. A chosen channel may also switch the HMI's active NC communication link when that channel is on another NC; group controls may only change which configured channel choices are shown. This type includes a channel-choice menu presented over an otherwise unchanged operating-area display. It excludes editing network, serial or controller-link parameters; changing persistent machine configuration; navigating among major operating areas or utilities without changing the active NC channel; merely showing channel or connection status; issuing jog, program or other machining commands; and assuming installed channel groups, a physical link medium or a successful switch from a manual example. Require primary evidence of the channel-selection action and a bounded identified screen state; a title or route alone is insufficient.",
+          "include": [
+            "A documented operator channel menu whose vertical choice selects one of several already configured NC channels.",
+            "A channel choice that can also switch the HMI's active NC link when the selected channel is hosted by another NC.",
+            "A group chooser that only changes the set of channel keys shown, when it is part of that channel-selection state."
+          ],
+          "exclude": [
+            "Network, serial, address, credential, controller-link or persistent machine-parameter editing.",
+            "Operating-area, utility, display-mode or generic device menus without documented NC-channel selection.",
+            "Status-only channel displays and substantive machine-operation commands.",
+            "An unresolved union of different states, source variants or caller contexts."
+          ],
+          "qualification": "The primary source must bind a specific state to a channel-choice action. Optional NC-link switching is a consequence, not a prerequisite. The category placement is proposed for parent review; no existing type is broadened."
         }
       ]
     },

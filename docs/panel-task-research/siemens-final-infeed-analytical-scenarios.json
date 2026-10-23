@@ -1,0 +1,529 @@
+{
+  "schema": "siemens-final-thread-infeed-analytical-scenario.v1",
+  "id": "siemens-802dsl-optional-final-thread-infeed-entry",
+  "status": "Supplemental analyst sensitivity scenario; independently reviewed before publication; not activated in canonical tasks, graph or complete importance scores.",
+  "frozen_packet_sha256": "d494563ab6cd8e1f27b42109d7dbdec367724940ec45a6508e380e49ec89c678",
+  "scope": "One Siemens Manual Machine Plus Turning 06/2009, software 1.4 SP5, eligible installed lathe in Siemens mode. Separate optional field engagement from physical cutting. Hypothetical sensitivity values describe one qualifying machine/profile, not measured demand, population rates, prevalence, or a machining recommendation.",
+  "source_supported": {
+    "source": "Siemens SINUMERIK 802D sl Manual Machine Plus Turning, 06/2009, 6FC5398-6CP10-1BA0, valid for 802D sl T/M software 1.4 SP5; provided packet source review of retained bpmmp.pdf, PDF/printed p.83 §5.4.6.3, Fig.5-43; primary URL https://cache.industry.siemens.com/dl/files/102/28436102/att_41533/v1/802Dsl_BPMMP_0609_en_en-US.pdf",
+    "screen_identity": "lathe-siemens-802dsl-manual-machine-plus-2009/thread_final_infeed; distinct Fig.5-43 partial field crop, not Fig.5-42 thread_infeed Execute screen",
+    "interaction": "At thread end the additional-cut query can be declined with Cancel or accepted with OK. The With/Without Feed choice follows; Val. f. Feed displays the final-cut infeed field and INPUT accepts a value. A later With/Without Feed action and NC Start are distinct from this field engagement.",
+    "route_limit": "The frozen graph has no edge into or out of thread_final_infeed. Any arrival condition in this proposal is analytical context, never a documented executable graph edge.",
+    "verification_provenance": "Manual and 490x245 crop facts are inherited from the independently checked source review supplied in the frozen packet; this response did not independently reopen the manual or image.",
+    "illustrative_screen_value": "The displayed 0.015 is a source illustration only and is not used in any numeric assumption or machining instruction."
+  },
+  "selected_semantic_owner": {
+    "proposed_new_task_id": "adjust-optional-thread-final-infeed",
+    "title": "Inspect or enter optional post-cycle final-thread infeed",
+    "proposed_category": "operation",
+    "proposed_type": "post-cycle parameter adjustment",
+    "phases": [
+      "day-to-day",
+      "debugging"
+    ],
+    "event_unit": "One deliberate display of the documented final-infeed field in a completed-thread context; count one field encounter. The task ends on INPUT acceptance or departure from the field by an unmodeled path. The packet does not document a Cancel control on the field itself. Acceptance is a separate modeled outcome, not the screen-visit condition.",
+    "excluded": "Initial thread-cycle definition, thread-repair angle preparation, fault diagnosis, quality measurement, With/Without Feed execution selection after entry, NC Start, spindle/axis movement, cutting/shaving duration, workpiece quality outcome, saved-value proof, and unobserved repeated visits.",
+    "host_contexts": {
+      "day-to-day": "Use lathe.process only for first-part prove-out of a qualifying thread cycle. This is a conditional child of an existing new-setup episode, not an extra job, setup, or independent time owner. Later production cuts are outside this envelope and remain unknown.",
+      "debugging": "Use lathe.faultfix only for an actual dimensional/finish fault that leads to separate thread-rework preparation and subsequently reaches the documented post-cut field. The existing Siemens Fig.5-42 preparation reservation remains separate; reaching Fig.5-43 is an added explicit assumption."
+    },
+    "phase_exclusivity": "Classify an episode by initiating reason: a planned first-part refinement is day-to-day; correction of an identified fault is debugging. One field display in one episode has exactly one host. Do not add the two hosts for the same episode."
+  },
+  "alternatives_considered": [
+    {
+      "approach": "extend conversational",
+      "decision": "not selected",
+      "reason": "The current canonical task ends when initial cycle parameters define intended machining, before a cut. Post-cut adjustment would silently broaden it; the supplied usage timeline also has no lathe.conversational action denominator."
+    },
+    {
+      "approach": "use lathe.faultfix alone",
+      "decision": "not selected as sole owner",
+      "reason": "It covers defect episodes only and the existing Siemens rework route stops at Fig.5-42 before machining; routine first-part refinement would be lost."
+    },
+    {
+      "approach": "new narrowly bounded task with conditional host contexts",
+      "decision": "selected",
+      "reason": "One task names the actual field interaction while explicit phase hosts provide existing event and attention envelopes without charging automatic cutting or duplicating preparation."
+    }
+  ],
+  "analyst_sensitivity_model": {
+    "provenance": "Every probability, attention minute and midpoint below is a declared analyst assumption; none is measured or manufacturer-prescribed. The fixed 0.5 debugging preparation-branch probability is reused from the existing analyst rework model, not inferred from Siemens.",
+    "levels": {
+      "low": "Low-use sensitivity setting, not a statistical lower confidence bound.",
+      "reference": "Midpoint of the existing host-action interval with central conditional assumptions, not a measured mean.",
+      "high": "High-use sensitivity setting, not a statistical upper confidence bound."
+    },
+    "denominator": "Expected host usage-action occurrences per 30 calendar days for one qualifying machine/profile, inherited from the three lathe usage scenarios. A field display is a conditional child of one host episode; it creates no extra host action or job.",
+    "probability_factors_by_phase_low_reference_high": {
+      "day-to-day": {
+        "completed_documented_thread_cycle_during_first_part_proveout": [
+          0.05,
+          0.2,
+          0.4
+        ],
+        "optional_additional_cut_accepted_given_thread_end": [
+          0.1,
+          0.3,
+          0.6
+        ],
+        "with_feed_selected_given_additional_cut": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "value_field_displayed_given_with_feed": [
+          0.5,
+          0.75,
+          1.0
+        ]
+      },
+      "debugging": {
+        "thread_rework_preparation_branch_given_fault_episode": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "documented_thread_end_reached_after_rework_preparation": [
+          0.2,
+          0.5,
+          0.8
+        ],
+        "optional_additional_cut_accepted_given_thread_end": [
+          0.1,
+          0.3,
+          0.6
+        ],
+        "with_feed_selected_given_additional_cut": [
+          0.25,
+          0.5,
+          0.75
+        ],
+        "value_field_displayed_given_with_feed": [
+          0.5,
+          0.75,
+          1.0
+        ]
+      }
+    },
+    "field_display_probability_per_parent_action_low_reference_high": {
+      "day-to-day": [
+        0.000625,
+        0.0225,
+        0.18
+      ],
+      "debugging": [
+        0.00125,
+        0.028125,
+        0.18
+      ]
+    },
+    "assumed_attention_minutes_per_field_display_low_reference_high": [
+      0.2,
+      0.5,
+      1.0
+    ],
+    "assumed_input_acceptance_probability_given_display_low_reference_high": [
+      0.5,
+      0.8,
+      1.0
+    ],
+    "visits_per_qualifying_host_episode": 1,
+    "calculation_rules": {
+      "host_occurrences": "low/high are the inherited endpoints; reference is their arithmetic midpoint. Keep profile scenarios separate and do not prevalence-weight them.",
+      "field_display_probability": "Multiply all conditional factors in that phase at the same low/reference/high level. These factors include an assumed arrival at the documented field, not a graph path.",
+      "expected_field_displays": "host occurrences × field-display probability × one display per qualifying host episode. Fractional counts are expectations, not fractional human actions.",
+      "field_attention": "expected field displays × field-specific active human minutes. This is panel attention to the displayed field only; no automatic cutting, waiting, machine elapsed time, or physical process duration.",
+      "input_acceptances": "expected field displays × assumed conditional INPUT-acceptance probability. This is a separate, non-additive outcome count; no accepted value, save, or resulting cut is evidenced.",
+      "budget_debit": "Assume the existing host-action active-time estimates include this optional field attention. Charge expected field attention against the existing host action panel envelope, occurrences × active human minutes × panel fraction. Do not add these minutes to host totals. The field receives the debit; the host residual decreases by the same amount. Existing Fig.5-42 debugging preparation uses 0.5 × 0.2 = 0.1 of its own faultfix panel envelope and remains a distinct reservation. If the host estimate actually excluded field entry, a later integrated model must explicitly revise that envelope instead of adding both unchanged.",
+      "budget_gate": "For each phase/profile/level, require field-display probability × field minutes plus all other named reservations per host episode ≤ host active minutes × host panel fraction. The row check conservatively compares the high field debit with the minimum host envelope; it is only a local feasibility check, not a complete audit of all other allocation models."
+    },
+    "profile_phase_results": [
+      {
+        "profile_id": "occasional",
+        "phase": "day-to-day",
+        "host_usage_action_id": "lathe.process",
+        "host_action_instance_id": "lathe--occasional/day-to-day/4/lathe.process",
+        "host_occurrences_per_30_days_low_high": [
+          0.5,
+          24
+        ],
+        "host_active_minutes_per_occurrence_low_high": [
+          3,
+          36.0
+        ],
+        "host_panel_fraction_low_high": [
+          0.7,
+          1
+        ],
+        "levels": {
+          "low": {
+            "parent_action_occurrences_per_30_days": 0.5,
+            "field_display_probability_per_parent_action": 0.000625,
+            "expected_field_displays_per_30_days": 0.0003125,
+            "assumed_field_attention_minutes_per_display": 0.2,
+            "expected_field_attention_minutes_per_30_days": 6.25e-05,
+            "assumed_input_acceptance_probability_given_display": 0.5,
+            "expected_accepted_input_events_per_30_days": 0.00015625
+          },
+          "reference": {
+            "parent_action_occurrences_per_30_days": 12.25,
+            "field_display_probability_per_parent_action": 0.0225,
+            "expected_field_displays_per_30_days": 0.275625,
+            "assumed_field_attention_minutes_per_display": 0.5,
+            "expected_field_attention_minutes_per_30_days": 0.1378125,
+            "assumed_input_acceptance_probability_given_display": 0.8,
+            "expected_accepted_input_events_per_30_days": 0.2205
+          },
+          "high": {
+            "parent_action_occurrences_per_30_days": 24,
+            "field_display_probability_per_parent_action": 0.18,
+            "expected_field_displays_per_30_days": 4.32,
+            "assumed_field_attention_minutes_per_display": 1.0,
+            "expected_field_attention_minutes_per_30_days": 4.32,
+            "assumed_input_acceptance_probability_given_display": 1.0,
+            "expected_accepted_input_events_per_30_days": 4.32
+          }
+        },
+        "conservative_budget_check_minutes_per_parent_action": {
+          "minimum_existing_panel_envelope": 2.1,
+          "previously_reserved_rework_preparation_at_that_minimum": 0.0,
+          "high_scenario_expected_field_debit": 0.18,
+          "unreserved_after_these_two_at_minimum": 1.92,
+          "passes_for_named_reservations_only": true
+        }
+      },
+      {
+        "profile_id": "occasional",
+        "phase": "debugging",
+        "host_usage_action_id": "lathe.faultfix",
+        "host_action_instance_id": "lathe--occasional/debugging/2/lathe.faultfix",
+        "host_occurrences_per_30_days_low_high": [
+          0.03,
+          4.800000000000001
+        ],
+        "host_active_minutes_per_occurrence_low_high": [
+          10,
+          162.0
+        ],
+        "host_panel_fraction_low_high": [
+          0.35,
+          0.65
+        ],
+        "levels": {
+          "low": {
+            "parent_action_occurrences_per_30_days": 0.03,
+            "field_display_probability_per_parent_action": 0.00125,
+            "expected_field_displays_per_30_days": 3.75e-05,
+            "assumed_field_attention_minutes_per_display": 0.2,
+            "expected_field_attention_minutes_per_30_days": 7.5e-06,
+            "assumed_input_acceptance_probability_given_display": 0.5,
+            "expected_accepted_input_events_per_30_days": 1.875e-05
+          },
+          "reference": {
+            "parent_action_occurrences_per_30_days": 2.415,
+            "field_display_probability_per_parent_action": 0.028125,
+            "expected_field_displays_per_30_days": 0.067921875,
+            "assumed_field_attention_minutes_per_display": 0.5,
+            "expected_field_attention_minutes_per_30_days": 0.033960938,
+            "assumed_input_acceptance_probability_given_display": 0.8,
+            "expected_accepted_input_events_per_30_days": 0.0543375
+          },
+          "high": {
+            "parent_action_occurrences_per_30_days": 4.8,
+            "field_display_probability_per_parent_action": 0.18,
+            "expected_field_displays_per_30_days": 0.864,
+            "assumed_field_attention_minutes_per_display": 1.0,
+            "expected_field_attention_minutes_per_30_days": 0.864,
+            "assumed_input_acceptance_probability_given_display": 1.0,
+            "expected_accepted_input_events_per_30_days": 0.864
+          }
+        },
+        "conservative_budget_check_minutes_per_parent_action": {
+          "minimum_existing_panel_envelope": 3.5,
+          "previously_reserved_rework_preparation_at_that_minimum": 0.35,
+          "high_scenario_expected_field_debit": 0.18,
+          "unreserved_after_these_two_at_minimum": 2.97,
+          "passes_for_named_reservations_only": true
+        }
+      },
+      {
+        "profile_id": "prototype",
+        "phase": "day-to-day",
+        "host_usage_action_id": "lathe.process",
+        "host_action_instance_id": "lathe--prototype/day-to-day/4/lathe.process",
+        "host_occurrences_per_30_days_low_high": [
+          3.2,
+          110
+        ],
+        "host_active_minutes_per_occurrence_low_high": [
+          2.4,
+          26.0
+        ],
+        "host_panel_fraction_low_high": [
+          0.7,
+          1
+        ],
+        "levels": {
+          "low": {
+            "parent_action_occurrences_per_30_days": 3.2,
+            "field_display_probability_per_parent_action": 0.000625,
+            "expected_field_displays_per_30_days": 0.002,
+            "assumed_field_attention_minutes_per_display": 0.2,
+            "expected_field_attention_minutes_per_30_days": 0.0004,
+            "assumed_input_acceptance_probability_given_display": 0.5,
+            "expected_accepted_input_events_per_30_days": 0.001
+          },
+          "reference": {
+            "parent_action_occurrences_per_30_days": 56.6,
+            "field_display_probability_per_parent_action": 0.0225,
+            "expected_field_displays_per_30_days": 1.2735,
+            "assumed_field_attention_minutes_per_display": 0.5,
+            "expected_field_attention_minutes_per_30_days": 0.63675,
+            "assumed_input_acceptance_probability_given_display": 0.8,
+            "expected_accepted_input_events_per_30_days": 1.0188
+          },
+          "high": {
+            "parent_action_occurrences_per_30_days": 110,
+            "field_display_probability_per_parent_action": 0.18,
+            "expected_field_displays_per_30_days": 19.8,
+            "assumed_field_attention_minutes_per_display": 1.0,
+            "expected_field_attention_minutes_per_30_days": 19.8,
+            "assumed_input_acceptance_probability_given_display": 1.0,
+            "expected_accepted_input_events_per_30_days": 19.8
+          }
+        },
+        "conservative_budget_check_minutes_per_parent_action": {
+          "minimum_existing_panel_envelope": 1.68,
+          "previously_reserved_rework_preparation_at_that_minimum": 0.0,
+          "high_scenario_expected_field_debit": 0.18,
+          "unreserved_after_these_two_at_minimum": 1.5,
+          "passes_for_named_reservations_only": true
+        }
+      },
+      {
+        "profile_id": "prototype",
+        "phase": "debugging",
+        "host_usage_action_id": "lathe.faultfix",
+        "host_action_instance_id": "lathe--prototype/debugging/2/lathe.faultfix",
+        "host_occurrences_per_30_days_low_high": [
+          0.16,
+          16.5
+        ],
+        "host_active_minutes_per_occurrence_low_high": [
+          8.0,
+          117.0
+        ],
+        "host_panel_fraction_low_high": [
+          0.35,
+          0.65
+        ],
+        "levels": {
+          "low": {
+            "parent_action_occurrences_per_30_days": 0.16,
+            "field_display_probability_per_parent_action": 0.00125,
+            "expected_field_displays_per_30_days": 0.0002,
+            "assumed_field_attention_minutes_per_display": 0.2,
+            "expected_field_attention_minutes_per_30_days": 4e-05,
+            "assumed_input_acceptance_probability_given_display": 0.5,
+            "expected_accepted_input_events_per_30_days": 0.0001
+          },
+          "reference": {
+            "parent_action_occurrences_per_30_days": 8.33,
+            "field_display_probability_per_parent_action": 0.028125,
+            "expected_field_displays_per_30_days": 0.23428125,
+            "assumed_field_attention_minutes_per_display": 0.5,
+            "expected_field_attention_minutes_per_30_days": 0.117140625,
+            "assumed_input_acceptance_probability_given_display": 0.8,
+            "expected_accepted_input_events_per_30_days": 0.187425
+          },
+          "high": {
+            "parent_action_occurrences_per_30_days": 16.5,
+            "field_display_probability_per_parent_action": 0.18,
+            "expected_field_displays_per_30_days": 2.97,
+            "assumed_field_attention_minutes_per_display": 1.0,
+            "expected_field_attention_minutes_per_30_days": 2.97,
+            "assumed_input_acceptance_probability_given_display": 1.0,
+            "expected_accepted_input_events_per_30_days": 2.97
+          }
+        },
+        "conservative_budget_check_minutes_per_parent_action": {
+          "minimum_existing_panel_envelope": 2.8,
+          "previously_reserved_rework_preparation_at_that_minimum": 0.28,
+          "high_scenario_expected_field_debit": 0.18,
+          "unreserved_after_these_two_at_minimum": 2.34,
+          "passes_for_named_reservations_only": true
+        }
+      },
+      {
+        "profile_id": "repeat-production",
+        "phase": "day-to-day",
+        "host_usage_action_id": "lathe.process",
+        "host_action_instance_id": "lathe--repeat-production/day-to-day/4/lathe.process",
+        "host_occurrences_per_30_days_low_high": [
+          1.08,
+          104.0
+        ],
+        "host_active_minutes_per_occurrence_low_high": [
+          1.8,
+          20
+        ],
+        "host_panel_fraction_low_high": [
+          0.7,
+          1
+        ],
+        "levels": {
+          "low": {
+            "parent_action_occurrences_per_30_days": 1.08,
+            "field_display_probability_per_parent_action": 0.000625,
+            "expected_field_displays_per_30_days": 0.000675,
+            "assumed_field_attention_minutes_per_display": 0.2,
+            "expected_field_attention_minutes_per_30_days": 0.000135,
+            "assumed_input_acceptance_probability_given_display": 0.5,
+            "expected_accepted_input_events_per_30_days": 0.0003375
+          },
+          "reference": {
+            "parent_action_occurrences_per_30_days": 52.54,
+            "field_display_probability_per_parent_action": 0.0225,
+            "expected_field_displays_per_30_days": 1.18215,
+            "assumed_field_attention_minutes_per_display": 0.5,
+            "expected_field_attention_minutes_per_30_days": 0.591075,
+            "assumed_input_acceptance_probability_given_display": 0.8,
+            "expected_accepted_input_events_per_30_days": 0.94572
+          },
+          "high": {
+            "parent_action_occurrences_per_30_days": 104.0,
+            "field_display_probability_per_parent_action": 0.18,
+            "expected_field_displays_per_30_days": 18.72,
+            "assumed_field_attention_minutes_per_display": 1.0,
+            "expected_field_attention_minutes_per_30_days": 18.72,
+            "assumed_input_acceptance_probability_given_display": 1.0,
+            "expected_accepted_input_events_per_30_days": 18.72
+          }
+        },
+        "conservative_budget_check_minutes_per_parent_action": {
+          "minimum_existing_panel_envelope": 1.26,
+          "previously_reserved_rework_preparation_at_that_minimum": 0.0,
+          "high_scenario_expected_field_debit": 0.18,
+          "unreserved_after_these_two_at_minimum": 1.08,
+          "passes_for_named_reservations_only": true
+        }
+      },
+      {
+        "profile_id": "repeat-production",
+        "phase": "debugging",
+        "host_usage_action_id": "lathe.faultfix",
+        "host_action_instance_id": "lathe--repeat-production/debugging/2/lathe.faultfix",
+        "host_occurrences_per_30_days_low_high": [
+          0.27,
+          41.6
+        ],
+        "host_active_minutes_per_occurrence_low_high": [
+          6.0,
+          90
+        ],
+        "host_panel_fraction_low_high": [
+          0.35,
+          0.65
+        ],
+        "levels": {
+          "low": {
+            "parent_action_occurrences_per_30_days": 0.27,
+            "field_display_probability_per_parent_action": 0.00125,
+            "expected_field_displays_per_30_days": 0.0003375,
+            "assumed_field_attention_minutes_per_display": 0.2,
+            "expected_field_attention_minutes_per_30_days": 6.75e-05,
+            "assumed_input_acceptance_probability_given_display": 0.5,
+            "expected_accepted_input_events_per_30_days": 0.00016875
+          },
+          "reference": {
+            "parent_action_occurrences_per_30_days": 20.935,
+            "field_display_probability_per_parent_action": 0.028125,
+            "expected_field_displays_per_30_days": 0.588796875,
+            "assumed_field_attention_minutes_per_display": 0.5,
+            "expected_field_attention_minutes_per_30_days": 0.294398438,
+            "assumed_input_acceptance_probability_given_display": 0.8,
+            "expected_accepted_input_events_per_30_days": 0.4710375
+          },
+          "high": {
+            "parent_action_occurrences_per_30_days": 41.6,
+            "field_display_probability_per_parent_action": 0.18,
+            "expected_field_displays_per_30_days": 7.488,
+            "assumed_field_attention_minutes_per_display": 1.0,
+            "expected_field_attention_minutes_per_30_days": 7.488,
+            "assumed_input_acceptance_probability_given_display": 1.0,
+            "expected_accepted_input_events_per_30_days": 7.488
+          }
+        },
+        "conservative_budget_check_minutes_per_parent_action": {
+          "minimum_existing_panel_envelope": 2.1,
+          "previously_reserved_rework_preparation_at_that_minimum": 0.21,
+          "high_scenario_expected_field_debit": 0.18,
+          "unreserved_after_these_two_at_minimum": 1.71,
+          "passes_for_named_reservations_only": true
+        }
+      }
+    ],
+    "nonoverlap_ledger": [
+      {
+        "boundary": "Fig.5-42 versus Fig.5-43",
+        "rule": "The existing Siemens rework allocation ends at Fig.5-42 Execute preparation. Do not relabel that screen as this field, reuse its endpoint weight, or treat its attention as final-infeed attention."
+      },
+      {
+        "boundary": "day-to-day first-part prove-out",
+        "rule": "One conditional field display consumes a bounded slice of lathe.process panel minutes only when a completed documented thread cycle occurs in that host episode. No extra lathe.process occurrence or total human minutes."
+      },
+      {
+        "boundary": "debugging rework",
+        "rule": "One conditional field display consumes its own lathe.faultfix panel-minute slice after an assumed post-preparation cut. Keep the existing 10% preparation reservation and subtract both from one parent envelope; they may be sequential in one fault episode but are not the same screen or attention."
+      },
+      {
+        "boundary": "phase classification",
+        "rule": "An identified defect/rework event belongs to debugging even if near first-part prove-out; planned refinement belongs to day-to-day. Do not score the same field encounter in both."
+      },
+      {
+        "boundary": "physical process",
+        "rule": "NC Start, spindle/axis motion, additional shaving and resulting workpiece inspection are excluded; the scenario estimates only active human engagement with the field."
+      },
+      {
+        "boundary": "alternatives and repeats",
+        "rule": "Low/reference/high and occasional/prototype/repeat-production are alternative sensitivity/profile views, not additive populations. A second visit to the field within one host episode is unmodeled, not assumed impossible or zero."
+      }
+    ]
+  },
+  "unresolved": [
+    "Actual installation, options, Siemens mode, machine safe state, and model applicability are unverified.",
+    "Real frequency of thread jobs, completed cycles, optional recut choices, With Feed choices, field displays, cancellations and accepted values is unknown.",
+    "Later-production use outside first-part prove-out, multi-thread jobs and repeated field visits are not modeled; do not infer zero demand.",
+    "The frozen graph has no Fig.5-43 entry/return edges or caller state. No navigation route or downstream cutting result is established.",
+    "Other allocations to lathe.process or lathe.faultfix may exist and require a full envelope audit before score integration.",
+    "Profile population prevalence is unknown. No population-weighted demand can be calculated.",
+    "The crop is partial and does not prove a complete screen layout, control labels outside the crop, or visual coverage.",
+    "Setup, maintenance and steady-state rows remain held/unknown; day-to-day and debugging values are partial task-local contributions, not complete phase or interface demand.",
+    "Normalized operational-importance score, relative rank, criticality and discoverability remain unsupported without full screen-task binding and all owner contributions.",
+    "The scenario assumes the existing host active-minute envelopes include optional field entry; that partition has not been validated with observed timing or a full same-action allocation census."
+  ],
+  "integration_acceptance_checks": [
+    "Add the proposed task only after explicitly approving its narrow boundary and category; preserve existing conversational and faultfix task meanings. Bind by exact interface/state ID, not a screen-type keyword.",
+    "Keep the documented frozen graph unchanged until a primary source supports exact entry, return, conditions and labels. Scenario may bind a hypothetical arrival to Fig.5-43 without creating a route edge.",
+    "Verify Manual Machine Plus eligibility and source/crop identity. Never use the illustrated 0.015 as a recommended value or assumed input.",
+    "For each of three profiles and two selected phases, recompute the 18 low/reference/high cells from the inherited action-instance occurrences and conditional factors; verify one visit per field display and no acceptance count added to visits.",
+    "Audit all allocations on lathe.process and lathe.faultfix, including existing Siemens Fig.5-42 rework reservation. Every screen debit must reduce the host residual once; no child minutes or visits may be added as an independent host episode.",
+    "Inspect at least one planned first-part and one defect-rework synthetic example to verify mutually exclusive phase ownership; check a declined end-of-thread query, an unaccepted departure from the displayed field by an unspecified path, an accepted INPUT, one visit versus repeated visit, no NC Start, and no automatic cutting minutes.",
+    "Preserve null/held values for unsupported contexts and unknown screen demand. Do not publish a complete individual-screen score, normalized rank or profile-weighted importance from these partial contributions.",
+    "If integrated into the local explorer, inspect the Siemens state and its citations in desktop and 390px views; verify that the partial crop is labelled and source evidence remains distinguishable from analyst scenario numbers."
+  ],
+  "publication_boundary": {
+    "canonical_integration": false,
+    "full_screen_score": null,
+    "population_weight": null,
+    "attention_budget_check": "Named Siemens preparation reservation only; all-allocation audit remains required before canonical integration.",
+    "source_url_verification": "Primary URL inherited from advisor; retained local manual and page are the authoritative checked evidence."
+  },
+  "input_sha256": {
+    "docs/panel-task-research/usage-model.json": "330b6568863a14b8ef4482116797216d6f403a33bba7407753799d389b58a85c",
+    "docs/panel-task-research/tasks.json": "8ad01f70e055569356ab71e5a848089717b89518c6d58494e355b692c741efa0",
+    "docs/panel-task-research/siemens-802dsl-lathe-thread-rework-allocation-model.json": "ab83f0fce9df512652eca6ffa3cbc251530392dde11c80f35244033999317582",
+    "docs/panel-task-research/siemens-final-infeed-participation-source-review.json": "d044d4a84b3cdc5fe8da5acd8a9e20ae1dac66a059436093bf908a1a3d42d76d",
+    "docs/research/panel-research/sources/lathe-siemens-802dsl-manual-machine-plus-2009/bpmmp.pdf": "7d9d3a16bad0ef35e120b99d6543d9380dde6006613f566a223bfce621b2d1b5"
+  }
+}

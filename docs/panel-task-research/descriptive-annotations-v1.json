@@ -1,0 +1,2847 @@
+{
+  "version": 1,
+  "scope": "descriptive_only_not_classification_or_demand",
+  "records": [
+    {
+      "interface_id": "cnc-heidenhain-tnc640",
+      "screen_id": "touch-panel",
+      "catalog_record_sha256": "2ea467f4eddc4a0b86ad060fa352f8d2b70960fd655e5b3f189cb49fa91ac119",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "display"
+      },
+      "representation": {
+        "kind": "mode_dependent_surface",
+        "co_presence": "conditional",
+        "conditions": [
+          "Touchscreen variant must be enabled and adapted by the machine-tool builder; consult the machine manual (PDF530).",
+          "Panel content and rapid-access functions vary by mode (PDF531).",
+          "The graph transition t027 represents a hardware variant, explicitly not a runtime navigation edge; no new route is claimed."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-heidenhain-tnc640/tnc640-892903-27.pdf",
+          "sha256": "5cca304f3debe41659b05d49a9db269a729e94c985651d26e1ffa9c04fb6d47f",
+          "version": "HEIDENHAIN TNC 640 Conversational Programming, 10/2018, ID 892903-27; NC 340590-09/340591-09/340595-09",
+          "locator": "PDF/printed pages 530\u2013531, section15.1 Display unit and operation"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-heidenhain-tnc640/touch-panel.png",
+          "sha256": "8e15ff974f1b4b9445f4ef8ccd291672369fb23f661b763d4e8dd97f19a01529",
+          "version": "Native raster extracted without cropping from the retained 10/2018 manual",
+          "locator": "PDF/printed531, integrated operating panel; composite Test Run screenshot"
+        }
+      ],
+      "claims": [
+        {
+          "id": "integrated-surface",
+          "text": "The operating panel is integrated in the screen, and its content changes with the operating mode.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "Manual PDF/printed531; virtual operating surface, not a physical-panel-only diagram.",
+          "type_hint": null
+        },
+        {
+          "id": "mode-switch",
+          "text": "The manual describes tapping a mode in the header to switch operating modes.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF/printed531 gesture table; no installed machine or OEM adaptation is established.",
+          "type_hint": null
+        },
+        {
+          "id": "utility-destinations",
+          "text": "The integrated panel lists file management, calculator, MOD, HELP and error-message access.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF/printed531 area4; destination labels do not import every destination function onto the parent.",
+          "type_hint": null
+        },
+        {
+          "id": "mode-conditional-controls",
+          "text": "Area1 can show an alphabetic keyboard, HeROS menu, or simulation-speed potentiometer; the potentiometer is Test Run only.",
+          "relation": "conditional_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF/printed531 area1; alternatives are not simultaneous universal controls.",
+          "type_hint": null
+        },
+        {
+          "id": "programming-dialogs",
+          "text": "Programming dialogs can be opened only in Programming and Positioning with Manual Data Input modes.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF/printed531 area6; only the documented mode condition is claimed.",
+          "type_hint": null
+        },
+        {
+          "id": "native-composite-image",
+          "text": "The retained native image shows Test Run with a program listing, rendered workpiece, virtual operating controls and a simulation-speed wheel.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "Native image from PDF/printed531; this composite example does not show every control in every mode.",
+          "type_hint": null
+        },
+        {
+          "id": "external-panel-distinct",
+          "text": "The manual separately refers external machine-panel keys such as NC START and NC STOP to the machine manual.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF/printed531 external-panel paragraph; not evidence of installed keys or their behavior.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Exact installed machine, enabled option and OEM adaptation remain unknown.",
+        "The composite record does not establish one dominant whole-record purpose; current classification and review decisions remain untouched.",
+        "No task demand, numerical importance, frequency or simultaneous availability across modes is inferred."
+      ]
+    },
+    {
+      "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+      "screen_id": "sys-pmc",
+      "catalog_record_sha256": "46b321b0349b1308054391a0066d502c3b1756136d243351bc852ff46a180eb1",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "The frozen record aggregates the PMC branches in the manual transition diagrams; no installed landing CRT or simultaneous visibility of all labels is established.",
+          "Inherited source-record condition PMC option remains unverified; the general optional-function caveat at PDF15 / General printed3 does not establish that PMC itself is optional or installed.",
+          "The return-menu rule at PDF247 / printed235 is generic, not a PMC-specific observed return. With parameter3101 bit0(FSK)=0 it can redisplay function-selection soft keys; actual procedures may vary by screen.",
+          "System configuration is a separately labelled adjacent branch on PDF261 / printed249 and is not included as a PMC function."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-fanuc-20ta-crt-mdi-1994/fanuc-20ta-operators-manual.pdf",
+          "sha256": "d02df176f3c8b8b123149affa85d55818484e671f60f3f7009b701c2ba7252e4",
+          "version": "GE Fanuc Series20-TA Operator Manual GFZ-62204E/02 (B-62204E/02), December1994, retained532-page scan",
+          "locator": "PDF260\u2013261 / Operation printed248\u2013249, SYSTEM SCREEN diagrams1/3\u20132/3; PDF247 / printed235 section2.2.1 generic screen procedure; PDF15 / General printed3 About this manual"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-fanuc-20ta-crt-mdi-1994/sys-pmc.png",
+          "sha256": "cef56bc10ee83d3346557ba1d80e2d90fefa1413f94542e66ed5edb3acdb18cb",
+          "version": "Retained crop from the same GFZ-62204E/02 manual; not an installed CRT capture",
+          "locator": "PDF260 / Operation printed248, PMC soft-key transition-diagram crop; continuation is PDF261 / printed249"
+        }
+      ],
+      "claims": [
+        {
+          "id": "documentary-figure",
+          "text": "The retained PMC image is a crop of a soft-key transition diagram with continuation onto the next page, not an installed landing CRT capture.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF260 / printed248, PMC figure and (1)/(2) continuation; the continuation is PDF261 / printed249.",
+          "type_hint": null
+        },
+        {
+          "id": "named-pmc-branches",
+          "text": "The documented PMC branch names PMCLAD, PMCDGN and PMCPRM.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF260\u2013261 / printed248\u2013249, SYSTEM SCREEN diagrams1/3\u20132/3; names span documented branches, not one established simultaneous rendered state.",
+          "type_hint": null
+        },
+        {
+          "id": "ladder-branch-labels",
+          "text": "The PMCLAD branch lists TOP, BOTTOM, SRCH, W-SRCH, N-SRCH, F-SRCH and ADRESS/SYMBOL.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF260 / printed248, PMCLAD continuation soft keys; spelling ADRESS follows the source. No search result or ladder runtime state is shown.",
+          "type_hint": null
+        },
+        {
+          "id": "diagnostic-branch-labels",
+          "text": "PMCDGN lists TITLE, STATUS, ALARM and TRACE; STATUS has SEARCH, and TRACE has T.DISP/TRCPRM and EXEC.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF261 / printed249, upper PMC continuation. These inspection-related labels do not independently establish behavior of every command.",
+          "type_hint": null
+        },
+        {
+          "id": "parameter-branch-labels",
+          "text": "PMCPRM lists TIMER, COUNTR, KEEPRL and DATA.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF261 / printed249, PMCPRM branch. TIMER and COUNTR belong to this branch, not PMCDGN.",
+          "type_hint": null
+        },
+        {
+          "id": "data-branch-labels",
+          "text": "The DATA continuation lists G.DATA, G.CONT, NO.SRH and INIT, with C.DATA, G-SRCH, SEARCH, EXEC and CANCEL shown at its subsidiary branches.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF261 / printed249, PMCPRM/DATA subtree; labels only, without asserted data mutation or execution semantics.",
+          "type_hint": null
+        },
+        {
+          "id": "stop-run-io-labels",
+          "text": "The PMC continuation also shows STOP/RUN and I/O; I/O shows EXEC, CANCEL, a number entry and a further SPEED branch with INPUT and INIT.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF261 / printed249, lower PMC continuation. SPEED is under I/O. Labels are not evidence of installed machine actuation or a verified stop/run procedure.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Which exact installed PMC landing state, builder implementation and enabled functions does this historical aggregate represent?",
+        "The multi-branch union does not establish one dominant whole-record purpose; support/diagnostics remains the uncertain historical baseline.",
+        "No entity acceptance, route-strength upgrade, source graph split, command-execution behavior, task participation, usage frequency or numerical demand is inferred."
+      ]
+    },
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "edit-mdi",
+      "catalog_record_sha256": "2cdf13c514d2920d5048e656cecbe0e480a87636823dcb76a446a2249ee30a4c",
+      "baseline_pair": {
+        "category_id": "programs",
+        "type_id": "command-entry"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Named children are separate mode/tab facets; simultaneous availability is not established.",
+          "December 2020 and March 2023 editions do not prove installed revision or cross-version equivalence.",
+          "Graph routes and confidence are retained without upgrade; pictured children do not establish whole-record dominance."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+          "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+          "version": "Haas Mill Operator\u2019s Manual, NGC, 96-8210 Revision N, Dec 2020 (540 PDF pages)",
+          "locator": "S1 PDF p.63 / printed p.41 T2.6 note: [EDIT]/[LIST PROGRAM] can show editors without changing running mode; S1 PDF p.73 / printed p.51 T2.17: [MDI] yields EDIT: MDI; [EDIT] and [LIST PROGRAM] are separate; S2 PDF p.201 / printed p.179 \u00a75.2.1: block selection available in MDI and Program Editor; S2 PDF p.202 / printed p.180 \u00a75.2.2, F5.2: MDI command entry and execution"
+        },
+        {
+          "id": "S2",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "sha256": "390223dc5558096a1c1af924bcf96a1228985814e0ab4ff98ae2156fa7ca9e6c",
+          "version": "Haas Mill Operator\u2019s Manual, NGC, 96-8210 Revision T, Mar 2023 (544 PDF pages)",
+          "locator": "S1 PDF p.63 / printed p.41 T2.6 note: [EDIT]/[LIST PROGRAM] can show editors without changing running mode; S1 PDF p.73 / printed p.51 T2.17: [MDI] yields EDIT: MDI; [EDIT] and [LIST PROGRAM] are separate; S2 PDF p.201 / printed p.179 \u00a75.2.1: block selection available in MDI and Program Editor; S2 PDF p.202 / printed p.180 \u00a75.2.2, F5.2: MDI command entry and execution"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-haas-next-gen-control/fig-edit-mdi.png",
+          "sha256": "3e66fb6cecd302486695352757ca328495e3e7cb1cffb9a0964a9d4055c3eb1f",
+          "version": "Retained graph image; S2 F5.2 is a partial native EDIT: MDI input-pane image with a torn lower edge; it does not show the full EDIT editor, VPS, or background editor.",
+          "locator": "S2 PDF p.202 / printed p.180 F5.2 MDI Input Page Example"
+        }
+      ],
+      "claims": [
+        {
+          "id": "distinct-modes",
+          "text": "MDI, EDIT and LIST PROGRAM are distinct keys; EDIT and LIST PROGRAM can expose background editors or device management without changing a running machine mode.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF63/printed41 T2.6 note; PDF73/printed51 T2.17; separate mode/display destinations, not one simultaneous scene.",
+          "type_hint": null
+        },
+        {
+          "id": "mdi-entry",
+          "text": "MDI accepts program commands and CYCLE START executes them without a formal program; input may be saved as a numbered program.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S2"
+          ],
+          "scope": "PDF202/printed180 \u00a75.2.2; MDI child only, conditional on entering MDI; not an instruction to operate hardware.",
+          "type_hint": null
+        },
+        {
+          "id": "block-editing",
+          "text": "Selected program blocks can be copied, moved or deleted in MDI and the Program Editor; UNDO cannot reverse these selection actions.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S2"
+          ],
+          "scope": "PDF201\u2013202/printed179\u2013180 \u00a75.2.1; a block selection must first be made.",
+          "type_hint": null
+        },
+        {
+          "id": "image-boundary",
+          "text": "S2 F5.2 is a partial native EDIT: MDI input-pane image with a torn lower edge; it does not show the full EDIT editor, VPS, or background editor.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "I1"
+          ],
+          "scope": "Retained image evidence only; no installed controller or full parent layout acceptance.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Exact installed software, enabled options and native parent/default tab remain unverified.",
+        "Current purpose uncertainty and legacy entity acceptance remain unchanged; no dominant task, split, membership or usage inferred."
+      ]
+    },
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "offsets",
+      "catalog_record_sha256": "218fab5abeb73927110b2b0bbf40b14f6dc5309b2031e5191662576691c78c63",
+      "baseline_pair": {
+        "category_id": "calibration",
+        "type_id": "work-coordinate"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Named children are separate mode/tab facets; simultaneous availability is not established.",
+          "December 2020 and March 2023 editions do not prove installed revision or cross-version equivalence.",
+          "Graph routes and confidence are retained without upgrade; pictured children do not establish whole-record dominance."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+          "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+          "version": "Haas Mill Operator\u2019s Manual, NGC, 96-8210 Revision N, Dec 2020 (540 PDF pages)",
+          "locator": "S1 PDF p.63 / printed p.41 T2.6: [OFFSET] opens Tool/Work tabbed menu; S1 PDF p.75 / printed p.53 T2.19: distinct TOOL and WORK functions; S2 PDF p.187 / printed p.165 F4.40: native TOOL offset display; S2 PDF p.192 / printed p.170 F4.44: native WORK offset display"
+        },
+        {
+          "id": "S2",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2023.pdf",
+          "sha256": "390223dc5558096a1c1af924bcf96a1228985814e0ab4ff98ae2156fa7ca9e6c",
+          "version": "Haas Mill Operator\u2019s Manual, NGC, 96-8210 Revision T, Mar 2023 (544 PDF pages)",
+          "locator": "S1 PDF p.63 / printed p.41 T2.6: [OFFSET] opens Tool/Work tabbed menu; S1 PDF p.75 / printed p.53 T2.19: distinct TOOL and WORK functions; S2 PDF p.187 / printed p.165 F4.40: native TOOL offset display; S2 PDF p.192 / printed p.170 F4.44: native WORK offset display"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-haas-next-gen-control/fig-offsets.png",
+          "sha256": "14c87bb1b96eaf913f49a3ed572d44b5f747c06c0aa31d04195e37dfd8b48b30",
+          "version": "Retained graph image; S2 F4.40 and F4.44 visibly show different active tables; retained catalog crop shows only TOOL, not a dominant parent task.",
+          "locator": "S2 PDF p.187 / printed p.165 F4.40 Tool Offset Display"
+        }
+      ],
+      "claims": [
+        {
+          "id": "tab-destinations",
+          "text": "OFFSET opens distinct TOOL and WORK tables.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF63/printed41 T2.6 and PDF75/printed53 T2.19; selection between child tables.",
+          "type_hint": null
+        },
+        {
+          "id": "tool-values",
+          "text": "The TOOL table displays and supports working with tool numbers and length geometry; the retained TOOL figure also shows length/diameter geometry and wear columns.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S2"
+          ],
+          "scope": "PDF187/printed165 F4.40 and native TOOL crop; TOOL only, not evidence of aggregate dominance.",
+          "type_hint": null
+        },
+        {
+          "id": "work-values",
+          "text": "Work offset values can be entered manually or automatically with a probe.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S2"
+          ],
+          "scope": "PDF192/printed170 F4.44; WORK child; automatic entry requires the probe route/equipment, not verified installed.",
+          "type_hint": null
+        },
+        {
+          "id": "image-boundary",
+          "text": "S2 F4.40 and F4.44 visibly show different active tables; retained catalog crop shows only TOOL, not a dominant parent task.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "I1"
+          ],
+          "scope": "Retained image evidence only; no installed controller or full parent layout acceptance.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Exact installed software, enabled options and native parent/default tab remain unverified.",
+        "Current purpose uncertainty and legacy entity acceptance remain unchanged; no dominant task, split, membership or usage inferred."
+      ]
+    },
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "alarms",
+      "catalog_record_sha256": "591eb434a5c25dd41558a1ef83ef6dd64b7f75a548fd43e5d64939490b88cdca",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "alarms"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Named children are separate mode/tab facets; simultaneous availability is not established.",
+          "December 2020 and March 2023 editions do not prove installed revision or cross-version equivalence.",
+          "Graph routes and confidence are retained without upgrade; pictured children do not establish whole-record dominance."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+          "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+          "version": "Haas Mill Operator\u2019s Manual, NGC, 96-8210 Revision N, Dec 2020 (540 PDF pages)",
+          "locator": "S1 PDF p.63 / printed p.41 T2.6: [ALARMS] opens alarm viewer and message screens; S1 PDF p.89 / printed p.67 \u00a7Alarms and Messages Display: stated purpose; ACTIVE ALARM, MESSAGES, ALARM HISTORY; S1 PDF p.90 / printed p.68: ALARM VIEWER, KEY HISTORY, persistent message procedure"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-haas-next-gen-control/recon-alarms.svg",
+          "sha256": "502bc25bbf2af4fbd1917d87e599f17d827073d54d05764f9cae0cf66a495774",
+          "version": "Retained graph image; S1 cited pages have text but no native screen figure. Retained recon-alarms.svg is a reconstruction of documented labels, not layout proof.",
+          "locator": "PDF p.89 / printed p.67 \u00a7Alarms and Messages Display"
+        }
+      ],
+      "claims": [
+        {
+          "id": "alarm-tabs",
+          "text": "ALARMS offers ACTIVE ALARM, MESSAGES, ALARM HISTORY, ALARM VIEWER and KEY HISTORY tabs.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF89\u201390/printed67\u201368 Alarms and Messages Display; alternative tab destinations.",
+          "type_hint": null
+        },
+        {
+          "id": "alarm-information",
+          "text": "ACTIVE ALARM shows current operation-affecting alarms; history lists recent alarms; viewer provides alarm descriptions; key history shows up to the last 2000 keystrokes.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF89\u201390/printed67\u201368; each statement applies to its named tab, not simultaneous panes.",
+          "type_hint": null
+        },
+        {
+          "id": "search-and-messages",
+          "text": "Alarm history and viewer support number/text search with F1; MESSAGES supports entering and deleting text retained across power-off.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF89\u201390/printed67\u201368; search only in named alarm tabs, text operation only in MESSAGES.",
+          "type_hint": null
+        },
+        {
+          "id": "image-boundary",
+          "text": "S1 cited pages have text but no native screen figure. Retained recon-alarms.svg is a reconstruction of documented labels, not layout proof.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "I1"
+          ],
+          "scope": "Retained image evidence only; no installed controller or full parent layout acceptance.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Exact installed software, enabled options and native parent/default tab remain unverified.",
+        "Current purpose uncertainty and legacy entity acceptance remain unchanged; no dominant task, split, membership or usage inferred."
+      ]
+    },
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "diagnostics",
+      "catalog_record_sha256": "ae152bb353dc2f6b977b3c44daf4e47927599f12dd4cc757afd2211eba4c3a4b",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Named children are separate mode/tab facets; simultaneous availability is not established.",
+          "December 2020 and March 2023 editions do not prove installed revision or cross-version equivalence.",
+          "Graph routes and confidence are retained without upgrade; pictured children do not establish whole-record dominance.",
+          "Sub-tab nesting for I/O/GAUGES is inferred from text mentions, not shown in a figure."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+          "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+          "version": "Haas Mill Operator\u2019s Manual, NGC, 96-8210 Revision N, Dec 2020 (540 PDF pages)",
+          "locator": "S1 PDF p.63 / printed p.41 T2.6: four [DIAGNOSTIC] top-level tabs; S1 PDF p.88 / printed p.66: coolant gauge also under DIAGNOSTICS > GAUGES; S1 PDF p.104 / printed p.82 \u00a72.5.5 and F2.43: Maintenance > Touchscreen procedure/native figure; S1 PDF p.254 / printed p.232: Diagnostics > I/O route for probe values"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-haas-next-gen-control/p104.png",
+          "sha256": "8c69bdf06cf4449271ce3b91bb167fa4e3509c90b14854d53badd222ba2b9b52",
+          "version": "Retained graph image; S1 F2.43 visibly depicts the Maintenance > Touchscreen child, not a root Diagnostics screen or I/O screen; it cannot establish a diagnostic primary task for the aggregate.",
+          "locator": "F2.43, PDF p.104 / printed p.82"
+        }
+      ],
+      "claims": [
+        {
+          "id": "diagnostic-tabs",
+          "text": "DIAGNOSTIC exposes Features, Compensation, Diagnostics and Maintenance tabs.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF63/printed41 T2.6; aggregate tab destinations.",
+          "type_hint": null
+        },
+        {
+          "id": "probe-values",
+          "text": "Diagnostics > I/O can show probe input/output values and supports a PROBE search with F1.",
+          "relation": "conditional_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF254/printed232 \u00a76.9.6; probe troubleshooting procedure; does not attribute prior MDI machine commands to this display.",
+          "type_hint": null
+        },
+        {
+          "id": "coolant-gauge",
+          "text": "The coolant level gauge is also available under DIAGNOSTICS > GAUGES.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF88/printed66 Coolant Display; gauge child only.",
+          "type_hint": null
+        },
+        {
+          "id": "touchscreen-maintenance",
+          "text": "Maintenance > Touchscreen supports calibration, testing and restoration of default touch settings.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF104/printed82 \u00a72.5.5 F2.43; pictured touchscreen child, not root Diagnostics.",
+          "type_hint": null
+        },
+        {
+          "id": "image-boundary",
+          "text": "S1 F2.43 visibly depicts the Maintenance > Touchscreen child, not a root Diagnostics screen or I/O screen; it cannot establish a diagnostic primary task for the aggregate.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "I1"
+          ],
+          "scope": "Retained image evidence only; no installed controller or full parent layout acceptance.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Exact installed software, enabled options and native parent/default tab remain unverified.",
+        "Current purpose uncertainty and legacy entity acceptance remain unchanged; no dominant task, split, membership or usage inferred."
+      ]
+    },
+    {
+      "interface_id": "cnc-haas-next-gen-control",
+      "screen_id": "settings",
+      "catalog_record_sha256": "5a90112f3ff6a1e7ead8eaec9cfcb2f2e62dba3ab431c114fda964180300f6b8",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Named children are separate mode/tab facets; simultaneous availability is not established.",
+          "December 2020 and March 2023 editions do not prove installed revision or cross-version equivalence.",
+          "Graph routes and confidence are retained without upgrade; pictured children do not establish whole-record dominance.",
+          "Tab list is the union of tab names mentioned in S1 text; complete tab bar not shown in a figure.",
+          "The 2020 Revision N manual names Rotary, Alias Codes, User Positions and Network as tabs in separate passages. The generic settings-group instructions do not establish that these four names are groups. The reconstruction remains unverified for simultaneous visibility, ordering and native layout."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-haas-next-gen-control/haas-mill-ngc-2020.pdf",
+          "sha256": "bc312ec297fc6b787a964a18edf7dd878b8e5b92d2686089a39073a2fc3b0f99",
+          "version": "Haas Mill Operator\u2019s Manual, NGC, 96-8210 Revision N, Dec 2020 (540 PDF pages)",
+          "locator": "S1 PDF p.63 / printed p.41 T2.6: [SETTING] displays/allows changing user settings; S1 PDF p.86 / printed p.64 \u00a7Settings/Graphics: SETTINGS changes machine behavior; GRAPHICS simulates; S1 PDF p.90 / printed p.68 \u00a7Alarm Notifications: separate NOTIFICATIONS tab; S1 PDF p.457 / printed p.435 \u00a79.1.1 List of Settings: group navigation, setting-number jump and value changes; S1 PDF p.255 / printed p.233: Rotary tab; PDF p.315 / printed p.293: Alias Codes tab; PDF p.495 / printed p.473: User Positions tab under Settings; PDF p.513 / printed p.491: Network tab in the tabbed menu"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-haas-next-gen-control/recon-settings.svg",
+          "sha256": "7a436f4c2455388020027fa46ee20d2f700b90432580b3297046dacc73bbf880",
+          "version": "Retained graph image; No native SETTINGS root figure in cited pages. Retained recon-settings.svg is a label reconstruction; S1 p.86 F2.26 is Active Codes, not Settings.",
+          "locator": "PDF p.86 / printed p.64 \u00a7Settings/Graphics"
+        }
+      ],
+      "claims": [
+        {
+          "id": "settings-edit",
+          "text": "SETTINGS changes machine-behavior settings: groups can be browsed, numbers searched with F1, numeric values entered and listed choices selected.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF63/printed41 T2.6; PDF86/printed64 Settings/Graphics; PDF457/printed435 \u00a79.1.1; SETTINGS child only.",
+          "type_hint": null
+        },
+        {
+          "id": "graphics",
+          "text": "GRAPHICS displays a representation of the part program without moving axes.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF86/printed64 Settings/Graphics; distinct GRAPHICS child, not settings editing.",
+          "type_hint": null
+        },
+        {
+          "id": "notifications",
+          "text": "SETTING > NOTIFICATIONS is the documented destination for configuring alarm alerts to email or cellular telephone.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF90/printed68 Alarm Notifications; requires network configuration; no real notification or installed network verified.",
+          "type_hint": null
+        },
+        {
+          "id": "image-boundary",
+          "text": "The reconstruction uses names documented as tabs in separate passages of the 2020 Revision N manual. Their simultaneous visibility and visual arrangement remain unverified. The earlier review incorrectly inferred that these four names were settings groups from a generic group-navigation passage.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "S1 PDF255/printed233, PDF315/printed293, PDF495/printed473 and PDF513/printed491 name tabs; PDF457/printed435 describes generic settings-group navigation. No installed controller, native tab bar, ordering or complete parent layout acceptance.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Exact installed software, enabled options and native parent/default tab remain unverified.",
+        "Current purpose uncertainty and legacy entity acceptance remain unchanged; no dominant task, split, membership or usage inferred."
+      ]
+    },
+    {
+      "interface_id": "cnc-fanuc-20ta-crt-mdi-1994",
+      "screen_id": "custom",
+      "catalog_record_sha256": "eaa2a26ff46bc6c3b1ef89a3d17cbbbc7f519cbdef97cacf3778672313daa0ac",
+      "baseline_pair": {
+        "category_id": "programs",
+        "type_id": "program-editing"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Current source graph and route confidence are preserved; no additional runtime route or entity acceptance is inferred.",
+          "Installed machine, options, native layout, simultaneous availability and dominant purpose remain unverified.",
+          "The inherited graph condition names a machining-guidance option and refers to B-62204E-1; enabled options and alternative builder-provided content remain unverified."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-fanuc-20ta-crt-mdi-1994/fanuc-20ta-operators-manual.pdf",
+          "sha256": "d02df176f3c8b8b123149affa85d55818484e671f60f3f7009b701c2ba7252e4",
+          "version": "GFZ-62204E/02 (B-62204E/02), December1994, 532 PDF pages",
+          "locator": "PDF248/printed236 and PDF264/printed252"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-fanuc-20ta-crt-mdi-1994/custom.png",
+          "sha256": "671bf80752ce05217e098f310bd98d9801b80729b83cf57157e004a56730164e",
+          "version": "Retained descriptive transition-documentation box from GFZ-62204E/02; not a CRT screenshot",
+          "locator": "PDF p.264 / printed p.252"
+        }
+      ],
+      "claims": [
+        {
+          "id": "alternative-providers",
+          "text": "CUSTOM may display or operate machining guidance, or display an original machine-tool-builder screen; detailed content is delegated to B-62204E-1 or the builder manual.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF248/printed236; PDF264/printed252. Alternative providers, not simultaneous branches or a verified installed destination.",
+          "type_hint": null
+        },
+        {
+          "id": "documented-exits",
+          "text": "The manual describes leaving CUSTOM through another function key, or pressing the leftmost and rightmost softkeys together to reach position display.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF264/printed252; documented exit procedure only; not observed execution or evidence of a primary navigation purpose.",
+          "type_hint": null
+        },
+        {
+          "id": "diagram-not-screen",
+          "text": "The retained CUSTOM image is a descriptive transition-documentation box, not a CRT capture of actual custom contents.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF264/printed252 retained text-box crop; no original custom screen depicted.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact native contents, provider/default state and installed revision apply?",
+        "No primary purpose, native entity acceptance, demand or frequency is established; current uncertainty remains."
+      ]
+    },
+    {
+      "interface_id": "cnc-mazak-mazatrol-t32b-qt15n-1991",
+      "screen_id": "setup",
+      "catalog_record_sha256": "42b0da0ddef5e7ab619071184466cf2b87fd9eea2840061e40c141802834ca7b",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "identity"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "Current source graph and route confidence are preserved; no additional runtime route or entity acceptance is inferred.",
+          "Installed machine, options, native layout, simultaneous availability and dominant purpose remain unverified.",
+          "Only the selector label is known; the retained SVG is a reconstruction with unknown contents.",
+          "Return to selector is explicitly inferred from the key name, not upgraded to documented execution."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-mazak-mazatrol-t32b-qt15n-1991/mazatrol-t32b-programming.pdf",
+          "sha256": "4acdef53ac6fba411c07703f2a2a5d52725b681e54bf887de40d58817a1bc30e",
+          "version": "Mazatrol T32B Programming QT-15N/18N, H734PAC041E; retained71-page scan; installed revision unknown",
+          "locator": "PDF4/printed3-1, PROGRAM CREATION main-display selection menu"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-mazak-mazatrol-t32b-qt15n-1991/recon-setup.svg",
+          "sha256": "8d118963b559343adb6c52a27cb4560440a37dba866a4c152f788de9e13e4032",
+          "version": "Retained reconstruction; Reconstruction: setup display (contents unknown)",
+          "locator": "PDF p.4 / printed p.3-1"
+        }
+      ],
+      "claims": [
+        {
+          "id": "named-selector",
+          "text": "The main-display selection menu includes SET UP INFO.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF4/printed3-1 main-display selection menu only; no selected-display contents or operation established.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact native contents, provider/default state and installed revision apply?",
+        "No primary purpose, native entity acceptance, demand or frequency is established; current uncertainty remains."
+      ]
+    },
+    {
+      "interface_id": "cnc-mazak-mazatrol-t32b-qt15n-1991",
+      "screen_id": "diag",
+      "catalog_record_sha256": "63e703b89e99fdb7771a1da66bafe16396062f05782b1553d305c1df1ea99ff0",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "Current source graph and route confidence are preserved; no additional runtime route or entity acceptance is inferred.",
+          "Installed machine, options, native layout, simultaneous availability and dominant purpose remain unverified.",
+          "Only the selector label is known; the retained SVG is a reconstruction with unknown contents.",
+          "Return to selector is explicitly inferred from the key name, not upgraded to documented execution."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-mazak-mazatrol-t32b-qt15n-1991/mazatrol-t32b-programming.pdf",
+          "sha256": "4acdef53ac6fba411c07703f2a2a5d52725b681e54bf887de40d58817a1bc30e",
+          "version": "Mazatrol T32B Programming QT-15N/18N, H734PAC041E; retained71-page scan; installed revision unknown",
+          "locator": "PDF4/printed3-1, PROGRAM CREATION main-display selection menu"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-mazak-mazatrol-t32b-qt15n-1991/recon-diag.svg",
+          "sha256": "8ae46a87acda6fca0a1ed27fe96dfe9317d57e33678e6c7a8d576e1adbd191ca",
+          "version": "Retained reconstruction; Reconstruction: diag display (contents unknown)",
+          "locator": "PDF p.4 / printed p.3-1"
+        }
+      ],
+      "claims": [
+        {
+          "id": "named-selector",
+          "text": "The main-display selection menu names DIAGNOS.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF4/printed3-1 main-display selection menu only; no selected-display contents or operation established.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact native contents, provider/default state and installed revision apply?",
+        "No primary purpose, native entity acceptance, demand or frequency is established; current uncertainty remains."
+      ]
+    },
+    {
+      "interface_id": "cnc-mazak-mazatrol-t32b-qt15n-1991",
+      "screen_id": "map",
+      "catalog_record_sha256": "5c307bd2162f2d0e402732a178d02d7334ad058af8bf8cd5629571f719f4c75e",
+      "baseline_pair": {
+        "category_id": "programs",
+        "type_id": "preview"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "Current source graph and route confidence are preserved; no additional runtime route or entity acceptance is inferred.",
+          "Installed machine, options, native layout, simultaneous availability and dominant purpose remain unverified.",
+          "Only the selector label is known; the retained SVG is a reconstruction with unknown contents.",
+          "Return to selector is explicitly inferred from the key name, not upgraded to documented execution."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-mazak-mazatrol-t32b-qt15n-1991/mazatrol-t32b-programming.pdf",
+          "sha256": "4acdef53ac6fba411c07703f2a2a5d52725b681e54bf887de40d58817a1bc30e",
+          "version": "Mazatrol T32B Programming QT-15N/18N, H734PAC041E; retained71-page scan; installed revision unknown",
+          "locator": "PDF4/printed3-1, PROGRAM CREATION main-display selection menu"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-mazak-mazatrol-t32b-qt15n-1991/recon-map.svg",
+          "sha256": "935b80e98618f37d8f0926b7e856a943c393ee10f172192c6de267f257d0ffa0",
+          "version": "Retained reconstruction; Reconstruction: map display (contents unknown)",
+          "locator": "PDF p.4 / printed p.3-1"
+        }
+      ],
+      "claims": [
+        {
+          "id": "named-selector",
+          "text": "The main-display selection menu names DISPLAY MAP.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF4/printed3-1 main-display selection menu only; no selected-display contents or operation established.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact native contents, provider/default state and installed revision apply?",
+        "No primary purpose, native entity acceptance, demand or frequency is established; current uncertainty remains."
+      ]
+    },
+    {
+      "interface_id": "cnc-hurco-winmax-mill",
+      "screen_id": "system-config",
+      "catalog_record_sha256": "d613cac1f01e50f586c4bd6cd5d9a0140d20c42bf836f2472b149abc539c4984",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Current source graph and route confidence are preserved; no additional runtime route or entity acceptance is inferred.",
+          "Installed machine, options, native layout, simultaneous availability and dominant purpose remain unverified.",
+          "French manual headings/translated domain names are not automatically confirmed English on-screen captions.",
+          "Retained SVG is a label reconstruction, not native layout or tab-level hierarchy evidence."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-hurco-winmax-mill/hurco-winmax-fr.pdf",
+          "sha256": "b464c669242bc0f58be9d5106b86e4406e9778b3261e17e3621063edca8b2a89",
+          "version": "WinMax Mill Programming Manual, French v480; retained866-page PDF",
+          "locator": "PDF56\u201358/printed1-48\u20131-50, Configuration syst\u00e8me and Pr\u00e9f\u00e9rences de l\u2019utilisateur"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-hurco-winmax-mill/recon-system-config.svg",
+          "sha256": "bf2727d8af65f1a357d9fdc76e07eb13633d75244dfbbfebbc9492fe18449fd8",
+          "version": "Retained reconstruction; RECONSTRUCTION of System configuration: documented labels only, layout unknown",
+          "locator": "PDF p.56 (printed 1-48) Configuration syst\u00e8me"
+        }
+      ],
+      "claims": [
+        {
+          "id": "submenu-destinations",
+          "text": "SYSTEM CONFIGURATION provides WinMax Configuration, Machine Specifications, configuration/machine-file backup and restore submenu functions.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF56/printed1-48; named functions, not one simultaneous scene.",
+          "type_hint": null
+        },
+        {
+          "id": "configuration-information",
+          "text": "WinMax Configuration displays software version/options, motion configuration, ladder-file version/count/incompatibilities, language files and controller IP address; Machine Specifications shows installation-entered machine information.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF56/printed1-48 and continuationPDF57/printed1-49; separate information facets, no live values or dominant task established.",
+          "type_hint": null
+        },
+        {
+          "id": "software-option-control",
+          "text": "Software Options includes Enable Selected Option and Disable Selected Option controls, with Installed or Disabled status.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF56/printed1-48; software-option child capability described by manual; installed entitlements/availability unverified.",
+          "type_hint": null
+        },
+        {
+          "id": "backup-restore",
+          "text": "Backup copies configuration and machine files to a chosen directory or USB/floppy medium; restore overwrites existing configuration and machine files with saved files.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF56\u201357/printed1-48\u20131-49; distinct backup/restore functions; no files copied or restored in this research.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact native contents, provider/default state and installed revision apply?",
+        "No primary purpose, native entity acceptance, demand or frequency is established; current uncertainty remains."
+      ]
+    },
+    {
+      "interface_id": "cnc-hurco-winmax-mill",
+      "screen_id": "user-prefs",
+      "catalog_record_sha256": "d2ff47cf4ecde905b69ce65c25dfb6a7b0f7eba6e722a542ebdf87bc24e146db",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "display"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Current source graph and route confidence are preserved; no additional runtime route or entity acceptance is inferred.",
+          "Installed machine, options, native layout, simultaneous availability and dominant purpose remain unverified.",
+          "French manual headings/translated domain names are not automatically confirmed English on-screen captions.",
+          "Retained SVG is a label reconstruction, not native layout or tab-level hierarchy evidence."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-hurco-winmax-mill/hurco-winmax-fr.pdf",
+          "sha256": "b464c669242bc0f58be9d5106b86e4406e9778b3261e17e3621063edca8b2a89",
+          "version": "WinMax Mill Programming Manual, French v480; retained866-page PDF",
+          "locator": "PDF56\u201358/printed1-48\u20131-50, Configuration syst\u00e8me and Pr\u00e9f\u00e9rences de l\u2019utilisateur"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-hurco-winmax-mill/recon-user-prefs.svg",
+          "sha256": "82f5ac9f0e76955421c00f68a9aeae4c67e2521e46c8f3416214a7ebff914ac6",
+          "version": "Retained reconstruction; RECONSTRUCTION of User preferences: documented labels only, layout unknown",
+          "locator": "PDF p.58 (printed 1-50) Pr\u00e9f\u00e9rences de l'utilisateur"
+        }
+      ],
+      "claims": [
+        {
+          "id": "preference-domains",
+          "text": "User Preferences gives access to interface, conversational, NC, automatic-backup, tooling, machine, serial-port, FTP-server and rotary-axis settings, WinMax runtime, language choice, recording filters and tool-path support.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF57\u201358/printed1-49\u20131-50; manual list of preference domains, not verified tab names, layout or simultaneous availability.",
+          "type_hint": null
+        },
+        {
+          "id": "export-import",
+          "text": "Export User Preferences opens a file manager to choose a location and export a .setx file; Import User Preferences restores saved preferences.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF58/printed1-50; documented workflow; neither actual persistence nor unrestricted whole-record coverage verified.",
+          "type_hint": null
+        },
+        {
+          "id": "reset-exclusions",
+          "text": "Reset User Preferences restores factory defaults; Integrator Parameters, Machine Parameters, Rotary Axes Parameters and FTP Host cannot be backed up or restored.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF58/printed1-50; reset is distinct from import/export; exclusion explicitly applies to backup/restore, not a claim that reset covers every group.",
+          "type_hint": null
+        },
+        {
+          "id": "interface-settings",
+          "text": "Interface parameters include font/list-icon sizes, screen configuration, screensaver timeout, softkey-menu position and screen swapping.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF58/printed1-50 interface parameter glossary list; available values and native arrangement not shown.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact native contents, provider/default state and installed revision apply?",
+        "No primary purpose, native entity acceptance, demand or frequency is established; current uncertainty remains."
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-808d-milling-ppu",
+      "screen_id": "offset-area",
+      "catalog_record_sha256": "0c98bf51dbcf261d1601bb4f93a1482a57a2bbd1a2401fa531d7acab1f35e219",
+      "baseline_pair": {
+        "category_id": "calibration",
+        "type_id": "work-coordinate"
+      },
+      "representation": {
+        "kind": "single_scene",
+        "co_presence": "established",
+        "conditions": [
+          "Manual edition/software V4.7.4 is the cited publication; installed machine variant is unverified.",
+          "Screenshot is the manual figure and includes numbered callouts not present on the HMI; do not treat callout numerals as controls."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-siemens-808d-milling-ppu/808D_808D_ADV_milling_op_man_0117_en-US.pdf",
+          "sha256": "c9b7e8afd2cc3e1779958def4a3e1a8e4ed2fd5a4dde7b33f4fa72449ddfeffd",
+          "version": "SINUMERIK 808D / 808D ADVANCED Programming and Operating Manual (Milling), 01/2017; software V4.7.4",
+          "locator": "PDF/printed p.282, Appendix A.1.3, Offset operating area and figure; PDF p.20 entry; PDF p.45 tool-wear reference"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-siemens-808d-milling-ppu/offset-area.png",
+          "sha256": "2c134567f48eb14c59297152222efe2462cea64cf6d47eab57e15a83a57df0f7",
+          "version": "Retained manual screenshot or menu-tree diagram crop; not inferred beyond cited source.",
+          "locator": "PDF/printed p.282, Appendix A.1.3, Offset operating area and figure; PDF p.20 entry; PDF p.45 tool-wear reference"
+        }
+      ],
+      "claims": [
+        {
+          "id": "operating-area-purpose",
+          "text": "The manual describes the OFFSET operating area as part of machine/tool setup, including creating tools and cutting edges, entering or modifying tool and work offsets, and entering setting data.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF/printed p.282, Appendix A.1.3; printed p.282 prose, stated manual scope.",
+          "type_hint": null
+        },
+        {
+          "id": "offset-softkeys",
+          "text": "The illustrated menu lists separate softkey destinations for tool offsets, tool-wear data, workpiece offsets, R variables, setting data, and user data.",
+          "relation": "destination",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF/printed p.282, Appendix A.1.3 figure and softkey table; labels/destinations only, not inferred co-task priority.",
+          "type_hint": null
+        },
+        {
+          "id": "pictured-tool-list-controls",
+          "text": "The manual figure has Tool list selected and labels Measure tool, New tool, Edges, Delete tool and Search alongside its tool-list pane. These are pictured tool-management control labels, not proof that every control is enabled or that an action succeeds.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "01/2017 manual, software V4.7.4, PDF/printed p.282 Appendix A.1.3 figure only. Selected Tool list scene, not every destination or installed variant of the OFFSET operating area.",
+          "type_hint": {
+            "category_id": "materials",
+            "type_id": "tool-management"
+          },
+          "type_definition_sha256": "7294b47c9dc273ed1b1f30e6bb9e0a750245a794d7c2d796d17d9b58f3eb8f18"
+        }
+      ],
+      "remaining_questions": [
+        "Which options/software variants alter this screen or its softkeys?",
+        "The page screenshot contains explanatory numbered callouts; exact uncluttered HMI rendering is not supplied.",
+        "Which tool-management controls are enabled in each selected-tool and installed-configuration state? The pictured labels do not establish successful operations."
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-sinumerik-802sc",
+      "screen_id": "diagnostics",
+      "catalog_record_sha256": "08b16371da92aed2ee7e6de97250ef32b7a67607f1849ba945a5b662c608a694",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "representation": {
+        "kind": "single_scene",
+        "co_presence": "established",
+        "conditions": [
+          "The source is the 08/2003 manual, software version 4; actual installed controller/options are unknown.",
+          "Figure 7-4 is a manual screenshot of a Diagnostics main screen; labels are visible in this one scene, without inference about use frequency or task priority."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-802sc/802SC_BPF_0803_en.pdf",
+          "sha256": "96f49b140637bc14b6971e0ca64fed429239b0a53a1fef5698ba366bab840e3f",
+          "version": "SINUMERIK 802S base line / 802C base line Operation and Programming Milling, 08/2003; software version 4",
+          "locator": "PDF p.89 / printed \u00a77-7, \u00a77.2, Fig.7-4; PDF p.15 / printed \u00a71-5, Diagnosis chart"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-siemens-sinumerik-802sc/p089.png",
+          "sha256": "f4f8cb2b0ed6b1f446191f477775775a225bdb0a4247c4641ff0db16dfcf357d",
+          "version": "Retained manual screenshot or menu-tree diagram crop; not inferred beyond cited source.",
+          "locator": "PDF p.89 / printed \u00a77-7, \u00a77.2, Fig.7-4; PDF p.15 / printed \u00a71-5, Diagnosis chart"
+        }
+      ],
+      "claims": [
+        {
+          "id": "diagnostics-labels",
+          "text": "Figure 7-4 labels the Diagnostics main-screen choices Alarms, Service display, Start-up, Machine data, Display bright., Display darker, and Change lang.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF p.89 / printed \u00a77-7, \u00a77.2 Fig.7-4; direct labels visible in the retained figure.",
+          "type_hint": null
+        },
+        {
+          "id": "diagnostics-entry",
+          "text": "The manual states that selecting the Diagnostics softkey opens the Diagnostics main screen.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF p.89 / printed \u00a77-7, \u00a77.2; statement accompanying Fig.7-4.",
+          "type_hint": null
+        },
+        {
+          "id": "alarms-destination-content",
+          "text": "The manual describes the Alarms destination as displaying pending alarms with alarm number, cancel criterion and error text; the error text corresponds to the alarm selected by the cursor. The introductory paragraph says highest-priority first, while the Number explanation also says chronological sequence; their relationship is not established here.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "S1 PDF p.89 / printed 7-7, section7.2, Softkeys > Alarms. The described destination only; not default selection, current alarms, installed behavior or the aggregate Diagnostics screen primary purpose. The two ordering statements are retained without choosing a runtime rule.",
+          "type_hint": {
+            "category_id": "support",
+            "type_id": "alarms"
+          },
+          "type_definition_sha256": "bca435fcdef6fd060e0509a08ae0bf4ca17dbfc2fb0a8eb64b5364b8537028ec"
+        }
+      ],
+      "remaining_questions": [
+        "What options or machine configuration alter the displayed choices?",
+        "Detailed destination behavior is only established where individually cited; other destinations remain open.",
+        "How do the manual statements highest-priority first and chronological sequence combine in the installed alarm list?"
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-sinumerik-810t-1993",
+      "screen_id": "auto-setting",
+      "catalog_record_sha256": "eedb6a6de4dd115773170366e22cf274a8355f6427f88d2f46c24b4b0a8b1a94",
+      "baseline_pair": {
+        "category_id": "calibration",
+        "type_id": "work-coordinate"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "The retained manual illustration is a soft-key menu-tree diagram, not evidence of one rendered screen or simultaneous availability.",
+          "Labels/arrows are transcribed only; abbreviations, stored-value semantics, execution effects and task behavior are not inferred.",
+          "The 1990 manual scan does not prove installed controller version.",
+          "Reviewed menu-tree pages carry 01.93 headers and copyright 1990; copyright is not the publication edition."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-810t-1993/404085.pdf",
+          "sha256": "f1f12df2b985f257d91b4842d3af5ad8537375d0baf5001f0cdfe225ec6357d3",
+          "version": "SINUMERIK 810T Operating and Programming User's Guide, 01/1993 page headers; copyright 1990 scan; 312-page retained PDF",
+          "locator": "PDF p.68 / printed 2-48, \u00a72.4.1 AUTOMATIC mode, setting-data menu-tree diagram"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-siemens-sinumerik-810t-1993/auto-setting.png",
+          "sha256": "3a032430b220e4ca68fd6d7d71b4844b853aa687930bb215fba7e3c45b040b6e",
+          "version": "Retained manual screenshot or menu-tree diagram crop; not inferred beyond cited source.",
+          "locator": "PDF p.68 / printed 2-48, \u00a72.4.1 AUTOMATIC mode, setting-data menu-tree diagram"
+        }
+      ],
+      "claims": [
+        {
+          "id": "tree-labels",
+          "text": "The AUTOMATIC-mode setting-data menu tree labels branches ZERO-OFFSET, PROGR. ZO, EXT. ZO, R PARAMETERS, AXIAL, SPINDLE, SETTING BITS, ROTAT. ANGLE and SCALE MODIF.; its diagram connects ZERO-OFFSET to G54\u2013G57 and continues to a separate spindle/settings bar.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF p.68 / printed 2-48, \u00a72.4.1; diagram labels and arrows only, not a claim that these are co-present screen controls.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What do PROGR. ZO and EXT. ZO mean?",
+        "What are the semantics, persistence and effects of R/axial/spindle/setting-bit/angle/scale entries?",
+        "Does the menu-tree page correspond to one rendered page or multiple destinations?"
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-sinumerik-810t-1993",
+      "screen_id": "auto-actual",
+      "catalog_record_sha256": "6b56318b53c88dcd2c25b1154c1011b50173b5fb8dd3921bfb19559b60008414",
+      "baseline_pair": {
+        "category_id": "programs",
+        "type_id": "preview"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "The retained manual illustration is a soft-key menu-tree diagram, not evidence of one rendered screen or simultaneous availability.",
+          "Labels/arrows are transcribed only; abbreviations, stored-value semantics, execution effects and task behavior are not inferred.",
+          "The 1990 manual scan does not prove installed controller version.",
+          "Reviewed menu-tree pages carry 01.93 headers and copyright 1990; copyright is not the publication edition."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-810t-1993/404085.pdf",
+          "sha256": "f1f12df2b985f257d91b4842d3af5ad8537375d0baf5001f0cdfe225ec6357d3",
+          "version": "SINUMERIK 810T Operating and Programming User's Guide, 01/1993 page headers; copyright 1990 scan; 312-page retained PDF",
+          "locator": "PDF p.68 / printed 2-48, \u00a72.4.1 AUTOMATIC mode, actual-block menu-tree diagram"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-siemens-sinumerik-810t-1993/auto-actual.png",
+          "sha256": "c10eb50ec53de0d0dc32cac8a08beb6fa8a1ec685bedf6396d9c65f96a787544",
+          "version": "Retained manual screenshot or menu-tree diagram crop; not inferred beyond cited source.",
+          "locator": "PDF p.68 / printed 2-48, \u00a72.4.1 AUTOMATIC mode, actual-block menu-tree diagram"
+        }
+      ],
+      "claims": [
+        {
+          "id": "tree-labels",
+          "text": "The AUTOMATIC-mode actual-block menu tree labels SELECT PROGRAM, GUIDING, SIMULATION, PLANE and INPUT DISPLAY; the PLANE branch names G17, G18, G19, G16 and STORE PLANE.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF p.68 / printed 2-48, \u00a72.4.1; diagram labels and arrows only, not a claim that these are co-present screen controls.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What is the behavior and destination of INPUT DISPLAY?",
+        "What does STORE PLANE store and how does it persist?",
+        "What is GUIDING and in what operating context is it available?",
+        "Does the menu-tree page correspond to one rendered page or multiple destinations?"
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-sinumerik-810t-1993",
+      "screen_id": "auto-diag",
+      "catalog_record_sha256": "583e42299bed68681540de5bd32c69deb98c20fd18ea5045c87889c2a03116ef",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "The retained manual illustration is a soft-key menu-tree diagram, not evidence of one rendered screen or simultaneous availability.",
+          "Labels/arrows are transcribed only; abbreviations, stored-value semantics, execution effects and task behavior are not inferred.",
+          "The 1990 manual scan does not prove installed controller version.",
+          "Reviewed menu-tree pages carry 01.93 headers and copyright 1990; copyright is not the publication edition."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-810t-1993/404085.pdf",
+          "sha256": "f1f12df2b985f257d91b4842d3af5ad8537375d0baf5001f0cdfe225ec6357d3",
+          "version": "SINUMERIK 810T Operating and Programming User's Guide, 01/1993 page headers; copyright 1990 scan; 312-page retained PDF",
+          "locator": "PDF p.69 / printed 2-49, \u00a72.4.1 AUTOMATIC mode, second-level menu-tree diagram"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-siemens-sinumerik-810t-1993/auto-p69.png",
+          "sha256": "2a6bded35cabdf275373d0386a5e5f552abf3c972e1bc6d65ae6e99e8e17b995",
+          "version": "Retained manual screenshot or menu-tree diagram crop; not inferred beyond cited source.",
+          "locator": "PDF p.69 / printed 2-49, \u00a72.4.1 AUTOMATIC mode, second-level menu-tree diagram"
+        }
+      ],
+      "claims": [
+        {
+          "id": "menu-tree-labels",
+          "text": "The second-level AUTOMATIC-mode tree includes BLOCK SEARCH, PROGRAM CONTROL, DIAGNOSIS, OVER-STORE and OPS branches; under DIAGNOSIS it labels NC-ALARM, PLC-ALARM, PLC-MESSAGE, PLC-STATUS, SW VERSION, NC MD, PLC MD, SERVICE AXIS, SERVICE SPINDLE, SERVICE DRIVE, SYSTEM DATA, USER DATA, GENERAL DATA, AXIAL DATA, SPINDLE DATA, MACH. BITS and CHANNEL DATA.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF p.69 / printed 2-49, \u00a72.4.1; menu-tree labels only; the whole diagram is not asserted to be one screen or one diagnostic purpose.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What are the exact destinations/semantics of OVER-STORE, OPS and abbreviated branches?",
+        "Which destinations have separate rendered screens and what are their transitions?",
+        "Does the menu-tree diagram represent key hierarchy, navigation, or both?"
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-sinumerik-810t-1993",
+      "screen_id": "jog-store",
+      "catalog_record_sha256": "90d318f9d2180fb7f3bc786e5e424a952133a8b70fe424e8832b256fa4ec21b5",
+      "baseline_pair": {
+        "category_id": "motion",
+        "type_id": "jog"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "The retained manual illustration is a soft-key menu-tree diagram, not evidence of one rendered screen or simultaneous availability.",
+          "Labels/arrows are transcribed only; abbreviations, stored-value semantics, execution effects and task behavior are not inferred.",
+          "The 1990 manual scan does not prove installed controller version.",
+          "Reviewed menu-tree pages carry 01.93 headers and copyright 1990; copyright is not the publication edition."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-810t-1993/404085.pdf",
+          "sha256": "f1f12df2b985f257d91b4842d3af5ad8537375d0baf5001f0cdfe225ec6357d3",
+          "version": "SINUMERIK 810T Operating and Programming User's Guide, 01/1993 page headers; copyright 1990 scan; 312-page retained PDF",
+          "locator": "PDF p.72 / printed 2-51, \u00a72.4.2 JOG mode, menu-tree diagram"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-siemens-sinumerik-810t-1993/jog-store.png",
+          "sha256": "10700e1bd9f9f316b0c3b55ede9c475999580cdf882f2753b7c4d7496f08458c",
+          "version": "Retained manual screenshot or menu-tree diagram crop; not inferred beyond cited source.",
+          "locator": "PDF p.72 / printed 2-51, \u00a72.4.2 JOG mode, menu-tree diagram"
+        }
+      ],
+      "claims": [
+        {
+          "id": "menu-tree-labels",
+          "text": "The JOG-mode diagram labels TO AUTOM., ZO AUTOM., OVER-STORE, STORE X-AXIS and STORE Z-AXIS and draws branches from the first two labels to the axis-store labels.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF p.72 / printed 2-51, \u00a72.4.2; diagram labels/arrows only, not a claim about their operational effect or inferred classification.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What do TO AUTOM. and ZO AUTOM. mean?",
+        "Does STORE X-AXIS/STORE Z-AXIS store a jogged position, a work zero, or another value?",
+        "What does OVER-STORE do?",
+        "Is this tree one screen or a sequence of menu destinations?"
+      ]
+    },
+    {
+      "interface_id": "fdm-bambu-x1c-touch",
+      "screen_id": "controls",
+      "catalog_record_sha256": "1815918bc70370b3d2725177908c3744efc8ae4f5607f7d84091de3477b57a44",
+      "baseline_pair": {
+        "category_id": "materials",
+        "type_id": "material-handling"
+      },
+      "representation": {
+        "kind": "single_scene",
+        "co_presence": "established",
+        "conditions": [
+          "Installed firmware/configuration and observed operation are not verified; source graph confidence and current purpose/entity uncertainty are preserved.",
+          "Chamber: display of chamber temperature; X1E can set it actively (S1); Light: icon toggles the LED light",
+          "Official Bambu Lab wiki screenshot of the X1 series touch screen"
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/fdm-bambu-x1c-touch/screen-operation.html",
+          "sha256": "a38ccf4652defd0b3b673697d807f7be9dee975e51e7759e60d1a169f09098b7",
+          "version": "retrieved 2026-10-13",
+          "locator": "\u00a7Controls subsections1\u20137 describe separate controls/children; no new graph edges or parent-level execution claimed.; \u00a7Controls >5 Chamber; not attributed to X1C."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/fdm-bambu-x1c-touch/ctl-ed17b8.jpg",
+          "sha256": "dadd2bffeb34eccc1bca7cfbb5fd7928ed0767ae3cd4433f7133eba8687c0c9c",
+          "version": "Retained screenshot; Controls page with numbered callouts",
+          "locator": "\u00a7Controls, figure ctl-ed17b8.jpg"
+        }
+      ],
+      "claims": [
+        {
+          "id": "control-facets",
+          "text": "The Controls figure shows Fans, Speed, Motion, Nozzle & Extruder, Chamber, Heatbed and Light regions.",
+          "relation": "control_labels",
+          "source_ids": [
+            "I1"
+          ],
+          "scope": "S1 \u00a7Controls figure ctl-ed17b8.jpg; labels/regions, not proof all operations occur in the parent.",
+          "type_hint": null
+        },
+        {
+          "id": "child-operations",
+          "text": "Controls documentation describes fan switching/speed, print-speed modes, motion buttons, extruder feeding/ejection, nozzle and bed targets, and a light toggle.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "\u00a7Controls subsections1\u20137 describe separate controls/children; no new graph edges or parent-level execution claimed.",
+          "type_hint": null
+        },
+        {
+          "id": "chamber-limit",
+          "text": "Chamber displays temperature; active chamber-temperature setting is specifically attributed to X1E.",
+          "relation": "conditional_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "\u00a7Controls >5 Chamber; not attributed to X1C.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact installed firmware/configuration, enabled options and complete native contents apply?",
+        "Current purpose hold/entity uncertainty remain; no usage, numerical demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "fdm-bambu-x1c-touch",
+      "screen_id": "filament.spool.edit",
+      "catalog_record_sha256": "601e16db8b26d3429ece1fb0742d6c31def3fd2ba44882173bbf62a982699bbc",
+      "baseline_pair": {
+        "category_id": "materials",
+        "type_id": "material-handling"
+      },
+      "representation": {
+        "kind": "single_scene",
+        "co_presence": "established",
+        "conditions": [
+          "Installed firmware/configuration and observed operation are not verified; source graph confidence and current purpose/entity uncertainty are preserved.",
+          "Official Bambu Lab wiki screenshot of the X1 series touch screen Labels transcribed from the visible text of this image (list items below the fold are only those visible; example values such as IP/access code/serial are not recorded). S1 (the X1 page) embeds this figure from the H2 manual path /h2/manual/screen-operation/ (file h2_manual_screen-operation_editen2.png); that it shows X1 firmware is not established."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/fdm-bambu-x1c-touch/screen-operation.html",
+          "sha256": "a38ccf4652defd0b3b673697d807f7be9dee975e51e7759e60d1a169f09098b7",
+          "version": "retrieved 2026-10-13",
+          "locator": "\u00a7Filament >1 Spool >Edit; RFID-dependent branch; not all spool functions belong to Edit."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/fdm-bambu-x1c-touch/h2_manual_screen-operation_editen2.png",
+          "sha256": "f21210cca87e106219c5bcedebddf3e63aa182bebfc084b431287b798a0a1009",
+          "version": "Retained screenshot; Edit Filament page",
+          "locator": "\u00a7Filament > 1. Spool, figure h2_manual_screen-operation_editen2.png"
+        }
+      ],
+      "claims": [
+        {
+          "id": "rfid-condition",
+          "text": "Edit permits viewing but not modification of filament parameters when AMS has identified RFID; when RFID is not read, filament information can be modified.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "\u00a7Filament >1 Spool >Edit; RFID-dependent branch; not all spool functions belong to Edit.",
+          "type_hint": null
+        },
+        {
+          "id": "visible-editor",
+          "text": "The embedded Edit Filament image shows filament selections, Color, Nozzle Temperature, Dynamic Pressure Control, Reset and Confirm.",
+          "relation": "control_labels",
+          "source_ids": [
+            "I1"
+          ],
+          "scope": "Figure h2_manual_screen-operation_editen2.png under RFID not read; H2 image embedded in X1 guide, X1 firmware identity unestablished.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact installed firmware/configuration, enabled options and complete native contents apply?",
+        "Current purpose hold/entity uncertainty remain; no usage, numerical demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "fdm-creality-ender3-v2-knob",
+      "screen_id": "main.print.printing-display.tune",
+      "catalog_record_sha256": "466b21b6b3ba45547be4e53127fb260f8232d4f661136c682f0a780426a39baa",
+      "baseline_pair": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed firmware/configuration and observed operation are not verified; source graph confidence and current purpose/entity uncertainty are preserved.",
+          "modifies print speed, nozzle and bed temperature, fan speed; Z offset control (exact item labels not given)",
+          "Item labels evidenced by the source tree; item order follows the source list; on-screen layout, icons, cursor and scrolling are NOT evidenced.",
+          "The cited PDF20 does not describe Tune. No positive functional claim is accepted from the graph conditions or reconstruction alone."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/fdm-creality-ender3-v2-knob/Ender-3_V2_Manual_US_V1.1_Oct.2020.pdf",
+          "sha256": "181fc9a1d137d587c0dc811fe437937f9d72b3a83b2383fdd53ba982f7ec2047",
+          "version": "V1.1 Oct. 2020",
+          "locator": "PDF20/printed19 \u00a7VI.1; cited page does not substantiate Tune functions"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/fdm-creality-ender3-v2-knob/recon-main.print.printing-display.tune.svg",
+          "sha256": "121b35adf07c64e337cd055a1479a5e86b3ecf04103a9554bb8250f18b9c43f3",
+          "version": "Retained reconstruction; Reconstruction of Tune item list",
+          "locator": "PDF p.20 (printed p.19) \u00a71 Display and Controls"
+        }
+      ],
+      "claims": [],
+      "remaining_questions": [
+        "What exact installed firmware/configuration, enabled options and complete native contents apply?",
+        "Current purpose hold/entity uncertainty remain; no usage, numerical demand or score inferred.",
+        "Find an exact primary source for Tune contents and controls; empty claims mean unknown, never zero."
+      ]
+    },
+    {
+      "interface_id": "fdm-creality-ender3-v2-knob",
+      "screen_id": "main.info",
+      "catalog_record_sha256": "563ae42a9e90aebc4b879d78b6d83cb41f726b85a20d00fd9a3a66ca3bbbb6c6",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "identity"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed firmware/configuration and observed operation are not verified; source graph confidence and current purpose/entity uncertainty are preserved.",
+          "shows information such as the current firmware version",
+          "Item labels evidenced by the source tree; item order follows the source list; on-screen layout, icons, cursor and scrolling are NOT evidenced."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/fdm-creality-ender3-v2-knob/Ender-3_V2_Manual_US_V1.1_Oct.2020.pdf",
+          "sha256": "181fc9a1d137d587c0dc811fe437937f9d72b3a83b2383fdd53ba982f7ec2047",
+          "version": "V1.1 Oct. 2020",
+          "locator": "PDF20/printed19 \u00a7VI.1 Display and Controls; no exhaustive field list or native layout established."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/fdm-creality-ender3-v2-knob/recon-main.info.svg",
+          "sha256": "0780a59cd7f31755b3f5ccafacd201532ca2368fd0ed149cd5bd38c5239d75ae",
+          "version": "Retained reconstruction; Reconstruction of Info item list",
+          "locator": "PDF p.20 (printed p.19) \u00a71 Display and Controls"
+        }
+      ],
+      "claims": [
+        {
+          "id": "firmware-information",
+          "text": "Info shows information such as the current firmware version.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF20/printed19 \u00a7VI.1 Display and Controls; no exhaustive field list or native layout established.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact installed firmware/configuration, enabled options and complete native contents apply?",
+        "Current purpose hold/entity uncertainty remain; no usage, numerical demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "fdm-klipper-lcd-menu-cfg",
+      "screen_id": "edit-main.tune",
+      "catalog_record_sha256": "4176adfcd74aa18e8565351576a73a032aa7903e4f9f791e583b53b690f33153",
+      "baseline_pair": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed firmware/configuration and observed operation are not verified; source graph confidence and current purpose/entity uncertainty are preserved.",
+          "Reached only from an enabled input item of the parent list",
+          "Frames show the list with the \"*\" edit prefix and re-rendered name; values are SAMPLE inputs; glyph bitmaps from font8x14.py."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+          "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+          "version": "commit c7d572441f7d",
+          "locator": "menu.cfg98\u2013135; input definitions emit M220, M221 and SET_GCODE_OFFSET respectively; source configuration, not observed motion."
+        },
+        {
+          "id": "S2",
+          "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+          "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+          "version": "commit c7d572441f7d",
+          "locator": "menu.py542\u2013578 and623\u2013632; generic input mechanism applied to these configured rows, not simultaneous edit controls."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/fdm-klipper-lcd-menu-cfg/recon-edit-main.tune.svg",
+          "sha256": "792404323c33dd6ba9f5eabb3fe1d50522afddfa9f94b34563d13065219a6de0",
+          "version": "Retained reconstruction; Reconstruction of edit mode for the inputs of Tune",
+          "locator": "menu.py:626-632, 542-571"
+        }
+      ],
+      "claims": [
+        {
+          "id": "configured-inputs",
+          "text": "Tune defines Speed and Flow factor inputs and Offset Z, all realtime; the parent Tune list is enabled only while printer idle_timeout state is Printing.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "menu.cfg98\u2013135; input definitions emit M220, M221 and SET_GCODE_OFFSET respectively; source configuration, not observed motion.",
+          "type_hint": null
+        },
+        {
+          "id": "editing-state",
+          "text": "Clicking an enabled input enters editing; the selected editing row uses an asterisk prefix and values change by configured steps within limits.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S2"
+          ],
+          "scope": "menu.py542\u2013578 and623\u2013632; generic input mechanism applied to these configured rows, not simultaneous edit controls.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact installed firmware/configuration, enabled options and complete native contents apply?",
+        "Current purpose hold/entity uncertainty remain; no usage, numerical demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "fdm-klipper-lcd-menu-cfg",
+      "screen_id": "edit-main.filament",
+      "catalog_record_sha256": "436098aa730e87985aebbfbc80aaa988d21a13173f05eee003cf55684ad5e985",
+      "baseline_pair": {
+        "category_id": "materials",
+        "type_id": "material-handling"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed firmware/configuration and observed operation are not verified; source graph confidence and current purpose/entity uncertainty are preserved.",
+          "Reached only from an enabled input item of the parent list",
+          "Frames show the list with the \"*\" edit prefix and re-rendered name; values are SAMPLE inputs; glyph bitmaps from font8x14.py."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.cfg",
+          "sha256": "1ac5714384349a22279ed5119c9cc2fbe9685d634a670c4394f78e7fc429284f",
+          "version": "commit c7d572441f7d",
+          "locator": "menu.cfg601\u2013609,647\u2013657; target emits M104; feed emits G1 E at F60; these are templates, no physical execution established."
+        },
+        {
+          "id": "S2",
+          "path": "docs/research/panel-research/sources/fdm-klipper-lcd-menu-cfg/menu.py",
+          "sha256": "f176700b88f543cba577bc2174060f7f01496be69f0e5cbc6fae0fc9c95ec800",
+          "version": "commit c7d572441f7d",
+          "locator": "menu.py542\u2013578 and623\u2013632; edit-mode aggregate of separate target/feed rows; no load/unload parent commands added."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/fdm-klipper-lcd-menu-cfg/recon-edit-main.filament.svg",
+          "sha256": "c1d470287327244a1f605e19e7a7a32bff531ce685c8aa440606b6e7332f986f",
+          "version": "Retained reconstruction; Reconstruction of edit mode for the inputs of Filament",
+          "locator": "menu.py:626-632, 542-571"
+        }
+      ],
+      "claims": [
+        {
+          "id": "filament-inputs",
+          "text": "The filament configuration defines an extruder target input when extruder exists and a Feed input that emits relative extrusion commands wrapped in saved/restored G-code state.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "menu.cfg601\u2013609,647\u2013657; target emits M104; feed emits G1 E at F60; these are templates, no physical execution established.",
+          "type_hint": null
+        },
+        {
+          "id": "editing-state",
+          "text": "Clicking an enabled input enters editing; the selected editing row uses an asterisk prefix and configured input steps.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S2"
+          ],
+          "scope": "menu.py542\u2013578 and623\u2013632; edit-mode aggregate of separate target/feed rows; no load/unload parent commands added.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact installed firmware/configuration, enabled options and complete native contents apply?",
+        "Current purpose hold/entity uncertainty remain; no usage, numerical demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "screen_id": "marlin_mode",
+      "catalog_record_sha256": "be2c460058e805e16f66893be212debb659882089c4d61c692c84b9a86d0dada",
+      "baseline_pair": {
+        "category_id": "overview",
+        "type_id": "navigation"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed firmware/configuration and observed operation are not verified; source graph confidence and current purpose/entity uncertainty are preserved.",
+          "Entered through Mode_Switch when the mode is Marlin (REPLACE_MENU(menuMarlinMode)); only if HAS_EMULATOR is defined (ST7920_EMULATOR is defined for the TFT35 V3.0)",
+          "Drawn from the pinned firmware source (geometry from TFT_480X320.h/ui_draw.h, colours from LCD_Colors.h, labels from language_en.ini, icons = the repo Unified Material 95x95 BMPs converted to PNG). Only the emulator frame is evidenced: the displayed content is produced by the connected printer and is not reconstructed."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S32",
+          "path": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/pin_TFT35_V3_0.h",
+          "sha256": "51b865bb4713eff24ad6f21dd8d8011a0d0729c56040a290a210bae8c154a859",
+          "version": "BIGTREETECH-TouchScreenFirmware Vx.x.28 (commit 3c46b699ca7c, 2025-07-17)",
+          "locator": "ModeSwitching.c51 and pin_TFT35_V3_0.h144; definition-level entry, not installed firmware acceptance."
+        },
+        {
+          "id": "S63",
+          "path": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/ModeSwitching.c",
+          "sha256": "0b4950126500023ab6d7ce54026f0b48d92f75fa7181bac5c1c263e660450344",
+          "version": "BIGTREETECH-TouchScreenFirmware Vx.x.28 (commit 3c46b699ca7c, 2025-07-17)",
+          "locator": "ModeSwitching.c51 and pin_TFT35_V3_0.h144; definition-level entry, not installed firmware acceptance."
+        },
+        {
+          "id": "S64",
+          "path": "docs/research/panel-research/sources/fdm-marlin-btt-tft35-touch/MarlinMode.c",
+          "sha256": "8fe6df2e04b750e43f2d2a3606787108eaa1cc00c78a29ffddc5f936090f2520",
+          "version": "BIGTREETECH-TouchScreenFirmware Vx.x.28 (commit 3c46b699ca7c, 2025-07-17)",
+          "locator": "MarlinMode.c13\u201364; conditional emulator type/compiler definitions; connected printer content is not a fixed TFT menu.; MarlinMode.c67\u201375; hardware/compiler conditional, no connected printer behavior verified."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/fdm-marlin-btt-tft35-touch/recon-marlin-mode.svg",
+          "sha256": "48d9b06a29aa334d6f26ba6f964dc409259d7e56502bd5900feb736cdb18831c",
+          "version": "Retained reconstruction; Reconstruction of the \"Marlin mode (emulated LCD)\" screen (480x320)",
+          "locator": "MarlinMode.c menuMarlinMode"
+        }
+      ],
+      "claims": [
+        {
+          "id": "emulator-input",
+          "text": "Marlin mode configures display colors and parses incoming data through the selected compiled ST7920 or LCD2004 emulator.",
+          "relation": "conditional_information",
+          "source_ids": [
+            "S64"
+          ],
+          "scope": "MarlinMode.c13\u201364; conditional emulator type/compiler definitions; connected printer content is not a fixed TFT menu.",
+          "type_hint": null
+        },
+        {
+          "id": "touch-encoder",
+          "text": "When LCD_ENCODER_SUPPORT is enabled, touch button/position reads emit LCD encoder pulses.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S64"
+          ],
+          "scope": "MarlinMode.c67\u201375; hardware/compiler conditional, no connected printer behavior verified.",
+          "type_hint": null
+        },
+        {
+          "id": "mode-destination",
+          "text": "Mode switching replaces the active menu with menuMarlinMode on the Marlin branch; the retained TFT35V3.0 header enables ST7920_EMULATOR.",
+          "relation": "destination",
+          "source_ids": [
+            "S63",
+            "S32"
+          ],
+          "scope": "ModeSwitching.c51 and pin_TFT35_V3_0.h144; definition-level entry, not installed firmware acceptance.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What exact installed firmware/configuration, enabled options and complete native contents apply?",
+        "Current purpose hold/entity uncertainty remain; no usage, numerical demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+      "screen_id": "collision",
+      "catalog_record_sha256": "4fbdb1372258f384abb71daae34058a629a3a2ca35da45886c657d32246c262b",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "representation": {
+        "kind": "single_scene",
+        "co_presence": "established",
+        "conditions": [
+          "S1 is the 10/2015 SINUMERIK Operate guide; current installed controller/version is unknown.",
+          "The Collision Avoidance option and relevant machine data/visualization are prerequisites; the figure does not show runtime monitoring state."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-one-or-840d-sl/sinumerik-operate-2015-10.pdf",
+          "sha256": "7401bfd290bd71c133004ae01ae4b1905df0b366a747fda5abe44a42f223b206",
+          "version": "SINUMERIK Operate User Guide, 10/2015, 180 PDF pages",
+          "locator": "PDF p.54 = printed p.54 \u00a72.16 Collision Avoidance; feature description and prerequisites"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-siemens-sinumerik-one-or-840d-sl/collision.png",
+          "sha256": "3be3797f4b3abef1098345bf1df540d180ed338fbe1da5e66974707506af43df",
+          "version": "Screenshot embedded in S1, PDF p.54; extracted raster, grayscale print edition",
+          "locator": "PDF p.54 screenshot; image labels only"
+        }
+      ],
+      "claims": [
+        {
+          "id": "option-scope",
+          "text": "The manual says the Collision Avoidance option provides protection against unwanted collisions between moving and static machine components; monitoring is possible for complex machining including simultaneous 5-axis milling and B-axis turning.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF p.54 / printed p.54 \u00a72.16; source-defined capability, conditional on option and machine data/visualization.",
+          "type_hint": null
+        },
+        {
+          "id": "mode-availability",
+          "text": "The manual says collision monitoring can be activated in the Machine operating area for JOG, MDA and Automatic modes.",
+          "relation": "conditional_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF p.54 / printed p.54 \u00a72.16; describes availability, not proof it was enabled or active on a machine.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Which SINUMERIK Operate/controller releases and machine configurations support this option?",
+        "What state or active/inactive indication was present in the pictured machine?"
+      ]
+    },
+    {
+      "interface_id": "cnc-siemens-sinumerik-system3-1988",
+      "screen_id": "mda_teachin",
+      "catalog_record_sha256": "bb4a15119da0ca4f723af6e0064dae27199a03605d487632b27f80c7078fecd0",
+      "baseline_pair": {
+        "category_id": "programs",
+        "type_id": "command-entry"
+      },
+      "representation": {
+        "kind": "single_scene",
+        "co_presence": "established",
+        "conditions": [
+          "Edition 08.88 scan; behavior and key numbers are described for the manual\u2019s System 3 4C context only.",
+          "The figure is a low-contrast crop of a photographed CRT; the manual\u2019s callouts and nearby prose are separate evidence from the display pixels."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-siemens-sinumerik-system3-1988/MS125A-SINUMERIK-3M-SIEMENS.pdf",
+          "sha256": "99dc38ffcc5e9d26a3ec91c69e16bc627ad72b4548e3815d7148c0d1dd3a3230",
+          "version": "SINUMERIK System 3 Basic Version 4C Operator\u2019s Guide, Edition 08.88, 252-page scan",
+          "locator": "PDF p.32 / printed 4-4 figure; nearby teach-in description"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-siemens-sinumerik-system3-1988/mda_teachin.png",
+          "sha256": "79309e7c0fc492705b9e8ad9e59be41a154e55db033b9339c29fd55d0c924a29",
+          "version": "Crop of the CRT photograph/figure in S1, PDF p.32",
+          "locator": "PDF p.32 / printed 4-4; crop showing MDA teach-in display"
+        }
+      ],
+      "claims": [
+        {
+          "id": "screen-labels",
+          "text": "The photographed MDA teach-in display contains the labels PROGRAM, AUX.-FCT., SET-VALUE, ACT.-VALUE, ACTUAL POSITION and DIFFERENCE VALUE.",
+          "relation": "control_labels",
+          "source_ids": [
+            "I1"
+          ],
+          "scope": "S1 PDF p.32 / printed 4-4 figure crop; transcribed from the photographed display, with low-contrast areas.",
+          "type_hint": null
+        },
+        {
+          "id": "start-description",
+          "text": "The manual says the program is started by pressing the Start key (No. 28); it separately labels Input (No. 16) and Cycle Start (No. 44) in its figure/callouts.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "S1 PDF p.32 / printed 4-4 figure and adjacent explanation; exact manual key descriptions, not independent runtime verification.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "The screenshot does not establish the full sequence or effect of every teach-in key.",
+        "How do software/machine variants affect the fields and key assignments?"
+      ]
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "offsets",
+      "catalog_record_sha256": "37261ae003f7f7139bf99ad379330ba728fc0a43e19bba5eb0eb1c589db2f8a1",
+      "baseline_pair": {
+        "category_id": "calibration",
+        "type_id": "work-coordinate"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "S1 text describes a PathPilot overview and S2 supplies a real but annotated/partly blurred tool-offset screenshot; exact software version of that screenshot is not established.",
+          "The text-supported functions are not assumed to be visible together in one screenshot."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-tormach-pathpilot-touch/pathpilot-interface-overview-770m.html",
+          "sha256": "d457fd46819271ac69035ae31113f32b6e122c0c13728150884be682d89cd341",
+          "version": "PathPilot Interface Overview \u2013 770M KB page; retained 2025-03-17 image attachments",
+          "locator": "HTML \u00a7Offsets Tab and nearby activity list, local lines 1590\u20131680"
+        },
+        {
+          "id": "S2",
+          "path": "docs/research/panel-research/sources/cnc-tormach-pathpilot-touch/pathpilot-tools-and-features-770m.html",
+          "sha256": "0b71c991024ffa2e54b7c6b4da5da2c997dde8b6a4631341f5adad2ee08715ac",
+          "version": "PathPilot Tools and Features \u2013 770M KB page, fetched 2026-10-13; includes feature-version qualifications",
+          "locator": "HTML section Set Tool Length Offsets; figure kb-069"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-tormach-pathpilot-touch/kb-069.png",
+          "sha256": "5ea730e1b3cd287d88f882507f8de2554519ccdb44c9389d630563de5c838f1e",
+          "version": "Real PathPilot screen from KB, annotated and partly blurred",
+          "locator": "Figure kb-069, Set Tool Length Offsets, step 1"
+        }
+      ],
+      "claims": [
+        {
+          "id": "tab-functions",
+          "text": "The overview describes the Offsets tab as a table of tool descriptions and tool offsets, with tool-table CSV import/export, tool-length offset setting, and work-offset viewing.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "S1 HTML \u00a7Offsets Tab, local lines 1590\u20131680; documented tab functions, not proof every function shares one screen.",
+          "type_hint": null
+        },
+        {
+          "id": "tool-table-figure",
+          "text": "The retained kb-069 figure is identified by the article as step 1 of Set Tool Length Offsets and shows a tool-table screen.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S2",
+            "I1"
+          ],
+          "scope": "S2 HTML \u00a7Set Tool Length Offsets, figure kb-069; the image is annotated/partly blurred.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Exact version/build represented by kb-069 is not identified.",
+        "Which optional tool/probe configurations alter the offset tab?"
+      ]
+    },
+    {
+      "interface_id": "cnc-tormach-pathpilot-touch",
+      "screen_id": "status",
+      "catalog_record_sha256": "30ad77bb14e8fe0e6fe0e46450c0243b765388c84b2e77654a7ae498ef47463b",
+      "baseline_pair": {
+        "category_id": "overview",
+        "type_id": "status"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "The S1 article describes the Status tab; the retained inline screenshot is identified as older software and does not establish the same version as the article text.",
+          "The figure shows one captured UI state; it does not establish that all status functions are concurrently visible."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/cnc-tormach-pathpilot-touch/pathpilot-interface-overview-770m.html",
+          "sha256": "d457fd46819271ac69035ae31113f32b6e122c0c13728150884be682d89cd341",
+          "version": "PathPilot Interface Overview \u2013 770M KB page; retained 2025-03-17 image attachments",
+          "locator": "HTML \u00a7Status Tab, local lines 1720\u20131780"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/cnc-tormach-pathpilot-touch/pp-14.png",
+          "sha256": "4be7394f71b6446f977b1c022561daa767fb33f42e4906e934a0ea32fb336ef6",
+          "version": "Retained older-software inline attachment screenshot #14",
+          "locator": "S1 HTML \u00a7Status Tab, inline attachment image #14; labels visible"
+        }
+      ],
+      "claims": [
+        {
+          "id": "status-documentation",
+          "text": "The overview says the Status tab can show diagnostic machine information and read error messages; it also documents internet connection configuration and update/install functions.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "S1 HTML \u00a7Status Tab, local lines 1720\u20131780; article text, not observed machine state.",
+          "type_hint": null
+        },
+        {
+          "id": "status-image-labels",
+          "text": "The retained screenshot visibly labels LIMITS, MACHINE ON, ACCESSORY INPUT, INTERNET and UPDATE.",
+          "relation": "control_labels",
+          "source_ids": [
+            "I1"
+          ],
+          "scope": "S1 HTML \u00a7Status Tab, inline attachment image #14; older software image, label evidence only.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Exact software build/version in the Status screenshot is not given.",
+        "Whether each item is available depends on machine/accessory/network configuration."
+      ]
+    },
+    {
+      "interface_id": "desktop-mach3",
+      "screen_id": "settings",
+      "catalog_record_sha256": "959b00f07ae97646d81a0688061fd5778d878b459db2fa213521b426d3dbbed1",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "representation": {
+        "kind": "single_scene",
+        "co_presence": "established",
+        "conditions": [
+          "Mach3Mill manual Release 1.84 / Rev 1.84-B1 is the cited source; installed Mach3 version and customized screens are unknown.",
+          "The figure is a manual screenshot pullout; its printed page heading says \u201cMach2 screenshot pullout\u201d while the caption identifies a Mach3 screenshot.",
+          "Caption is Mill Settings screen; Mach3 text is inside the image. Preserve page footer Rev 1.84-A2 versus whole-document Rev 1.84B1 discrepancy."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/desktop-mach3/Mach3Mill_1.84.pdf",
+          "sha256": "d0c4fe75cf5c07137a14037528fa70e25cd4b1253c8bf29f84710c8b30b45824",
+          "version": "Using Mach3Mill, Release 1.84, Rev 1.84-B1, 14 Apr 2006; reviewed PDF p.142 footer Rev 1.84-A2",
+          "locator": "PDF p.142 / printed 11-2, Mill Settings screenshot pullout"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/desktop-mach3/settings.png",
+          "sha256": "70f1be0e6741826e71d715a03d74063616fba7d8fd34860d0c52bf1e7249ef24",
+          "version": "Retained crop from S1 Appendix 1 screenshot pullout; reviewed PDF p.142 footer Rev 1.84-A2",
+          "locator": "PDF p.142 / printed 11-2; source page header/caption discrepancy retained"
+        }
+      ],
+      "claims": [
+        {
+          "id": "settings-label-groups",
+          "text": "The screenshot pullout shows Mill Settings controls labeled for rapid override, software limits, units, axis calibration, encoder/MPG values, and tool-change/reference positions.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "S1 PDF p.142 / printed 11-2; screenshot labels only, with source caption/header discrepancy noted.",
+          "type_hint": null
+        },
+        {
+          "id": "screenshot-caption",
+          "text": "The page header reads \u201cMach2 screenshot pullout,\u201d its caption reads \u201cMill Settings screen,\u201d and Mach3 text appears inside the image; the page footer is Rev 1.84-A2 although the whole document is identified as Rev 1.84B1.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "S1 PDF p.142 / printed 11-2; documentary provenance caveat, not a claim that the interface is Mach2.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Does the screenshot come from the exact Mach3Mill 1.84 build named in the manual?",
+        "Which settings are profile/customization dependent?"
+      ]
+    },
+    {
+      "interface_id": "fdm-marlin-reprapdiscount-fgsc-menu",
+      "screen_id": "configuration",
+      "catalog_record_sha256": "df342e70133d428a5750a8a5cc609c965995279b186dd6a859d95b78632789f8",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "representation": {
+        "kind": "mode_dependent_surface",
+        "co_presence": "unknown",
+        "conditions": [
+          "Source is Marlin tag 2.1.2.5; menu composition is conditional on build-time features and printer busy state.",
+          "This is source-defined menu construction, not proof of the compiled firmware, LCD, active configuration or a runtime menu instance."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S4",
+          "path": "docs/research/panel-research/sources/fdm-marlin-reprapdiscount-fgsc-menu/menu_configuration.cpp",
+          "sha256": "1be74cad41aaa1751e67690eee5acf16ab2cd343963a5d095c2e8ccb59cd8491",
+          "version": "Marlin 2.1.2.5, commit e5a167aaa0a6, release 2024-11-19",
+          "locator": "menu_configuration.cpp lines 471\u2013588; configuration menu construction and compile-time branches"
+        },
+        {
+          "id": "S10",
+          "path": "docs/research/panel-research/sources/fdm-marlin-reprapdiscount-fgsc-menu/language_en.h",
+          "sha256": "c91919280456e62423035f4a18479a1759445da46f6241d11322405bd0cf60a5",
+          "version": "Marlin 2.1.2.5, commit e5a167aaa0a6, English display strings",
+          "locator": "language_en.h; MSG_* labels referenced in menu_configuration.cpp"
+        }
+      ],
+      "claims": [
+        {
+          "id": "menu-source-structure",
+          "text": "In Marlin 2.1.2.5 source, menu_configuration() adds a Back item and Advanced Settings submenu, with further entries controlled by compile-time feature checks and some actions gated while the printer is not busy.",
+          "relation": "conditional_information",
+          "source_ids": [
+            "S4",
+            "S10"
+          ],
+          "scope": "menu_configuration.cpp lines 471\u2013588; labels resolve through language_en.h; source structure only, not an observed compiled menu.",
+          "type_hint": null
+        },
+        {
+          "id": "persistence-and-restore-actions",
+          "text": "The source adds Store/Load Settings actions only when EEPROM_SETTINGS is enabled; Load is also guarded by not-busy state, while Restore Defaults is added when not busy.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S4",
+            "S10"
+          ],
+          "scope": "menu_configuration.cpp lines 581\u2013588; conditional actions in source, not proof that EEPROM or these options are enabled in a device.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Which specific RepRapDiscount/FGSC configuration and LCD variant is built?",
+        "Which conditional entries are present in any installed firmware?"
+      ]
+    },
+    {
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "screen_id": "support",
+      "catalog_record_sha256": "e7a42cbcd11f20ef694c676c3b0521601756927bcf43d6886f9700b81200d0d3",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "help"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "The official Support screenshot is firmware 3.10.0-4481 (May 2021); the menu article covers firmware 3.13.0. These editions are not treated as equivalent.",
+          "Support_menu_EXPORT is a full-length/scroll export; it does not establish that every listed row appears in one viewport.",
+          "Some support entries vary between Einsy and MiniRambo variants."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/lcd-menu-original-prusa-i3_142322.html",
+          "sha256": "0b38863fd5f47aa537cab4f9883de51895854d2142faa60966d45ef94f567b0f",
+          "version": "Prusa Knowledge Base LCD menu article; menu introduced with firmware 3.13.0",
+          "locator": "HTML section Support; page retrieved 2026-10-13"
+        },
+        {
+          "id": "S2",
+          "path": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/support-menu-mk3-s-_235548.html",
+          "sha256": "705464ae4a3c6f0f094d639dddcf18660d3780cb84cc06fd174b6115a1e3f301",
+          "version": "Prusa Knowledge Base Support menu article; screenshot firmware 3.10.0-4481, May 6 2021",
+          "locator": "HTML Support menu section and embedded Support_menu_EXPORT.jpg"
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/fdm-prusa-mk3s-lcd-fw3-x/support-menu.jpg",
+          "sha256": "d7b9186a908ee329708d0900970ba268814d884541e0e5840ee8c2cef3379f99",
+          "version": "Full-length export of S2 Support menu screenshot, firmware 3.10.0-4481",
+          "locator": "Support_menu_EXPORT.jpg; scrolled menu export, not one viewport"
+        }
+      ],
+      "claims": [
+        {
+          "id": "support-captured-labels",
+          "text": "The retained Support menu export shows Firmware, Prusa help links, EINSY, Fil. sensor, MMU2, XYZ cal. details, Extruder info, Sensor info, Belt status, Temperatures and Voltages labels.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S2",
+            "I1"
+          ],
+          "scope": "S2 HTML Support menu article, embedded Support_menu_EXPORT.jpg; firmware 3.10.0-4481 screenshot, not 3.13.0.",
+          "type_hint": null
+        },
+        {
+          "id": "support-menu-documentation",
+          "text": "The 3.13.0 menu article documents Support entries for firmware version, filament-sensor version, and XYZ calibration details.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "S1 HTML section Support; version 3.13.0 documentation, not asserted identical to the 3.10 screenshot.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Which Support rows changed between firmware 3.10.0 and 3.13.0?",
+        "Which entries are absent on MiniRambo variants?",
+        "Which rows are visible together in a single LCD viewport?"
+      ]
+    },
+    {
+      "interface_id": "fdm-smoothieware-glcd-panel",
+      "screen_id": "configure_screen",
+      "catalog_record_sha256": "e0f675e18dbd5ca0bc43d50f103fd478624aac3a1709a2a83bf7666cd5916999",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "representation": {
+        "kind": "mode_dependent_surface",
+        "co_presence": "unknown",
+        "conditions": [
+          "The cited source is Smoothieware commit 38e2cc083db0e4f768535a9bf2d32cdf104ea980; local source is read as code and was not built or run for this audit.",
+          "The Configure screen is populated by the source function; actual entry, device configuration and runtime values are unverified.",
+          "Menu labels are truncated to ten characters by ModifyValuesScreen; source text and rendered label can differ."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S5",
+          "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/screens_3dprinter_MainMenuScreen.cpp",
+          "sha256": "e6762f69fc578ea540859255daadfd65cfcabd2613f6bbc838b999099935d3dd",
+          "version": "Smoothieware/Smoothieware commit 38e2cc083db0e4f768535a9bf2d32cdf104ea980",
+          "locator": "screens_3dprinter_MainMenuScreen.cpp lines 46\u201393; setupConfigureScreen item labels/getters/setters"
+        },
+        {
+          "id": "S14",
+          "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/screens_ModifyValuesScreen.cpp",
+          "sha256": "0202b8be09e5d10ddc7412ec7345a51fe4a58557cfff7fd259dd4b5c8aeb7d97",
+          "version": "Smoothieware/Smoothieware commit 38e2cc083db0e4f768535a9bf2d32cdf104ea980",
+          "locator": "screens_ModifyValuesScreen.cpp lines 165\u2013171; 10-character item-label truncation"
+        },
+        {
+          "id": "S3",
+          "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/PanelScreen.cpp",
+          "sha256": "157398967a3ee5d821919156522d60bb824a6d59d06eef89f7fccb9d05058258",
+          "version": "Smoothieware/Smoothieware commit 38e2cc083db0e4f768535a9bf2d32cdf104ea980",
+          "locator": "PanelScreen.cpp; retained render implementation source, not independently executed"
+        }
+      ],
+      "claims": [
+        {
+          "id": "configure-menu-source",
+          "text": "The retained source constructs a Configure value list with def Acceleration, X/Y/Z steps/mm, Z Home Ofs and Contrast entries; the generic renderer truncates labels longer than ten characters.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S5",
+            "S14"
+          ],
+          "scope": "Source code lines 46\u201393 and 165\u2013171; source-defined entry names and truncation, not runtime screenshot evidence.",
+          "type_hint": null
+        },
+        {
+          "id": "configure-callbacks",
+          "text": "The source callbacks read and update acceleration, axis steps/mm, Z home offset and LCD contrast; acceleration/Z offset callbacks send M204/M206 respectively.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S5"
+          ],
+          "scope": "Source code lines 52\u201393; code-defined callbacks, not proof of firmware/device response or persisted value.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "Which board/display/firmware configuration actually enables this screen?",
+        "What runtime values and layout are shown on a particular panel?",
+        "Are all callbacks accepted by the connected controller in the built configuration?"
+      ]
+    },
+    {
+      "interface_id": "laser-epilog-zing-keypad",
+      "screen_id": "twokey",
+      "catalog_record_sha256": "f03c94427e0a83f38690ad49b5c23acda892256914422bef36d46efa9347c841",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed version/options, actual operation and dominant purpose remain unverified; source graph confidence, entity uncertainty and numerical models are preserved.",
+          "LCD layout not shown",
+          "Key combos: Reset+Up, Reset+Down, Reset+Job, Reset+Machine Settings, Go+Pointer, XY Off+Reset"
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/laser-epilog-zing-keypad/zing-keypad.pdf",
+          "sha256": "17763753f47c3c9ee6fd9ae1488c157acb16c2ac84fa05d3f2b4f845d44206b8",
+          "version": "undated; PDF metadata 2016-12-19",
+          "locator": "PDF5/manual57 Two-Key Configuration Menu Items; separate combination-selected items, no single LCD layout established.; PDF5/manual57 item6 and preceding reset-home procedure; distinct reset operation, not an editable value.; PDF5/manual57 item4; retained documentary restriction, no machine actuation."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/laser-epilog-zing-keypad/recon-twokey.svg",
+          "sha256": "3533a2134b67984c5a1f77c204481b3e767cd031fd4336f5df4efd4225509c01",
+          "version": "Retained reconstruction; Text reconstruction: Two-key configuration",
+          "locator": "PDF p.5"
+        }
+      ],
+      "claims": [
+        {
+          "id": "configuration-combinations",
+          "text": "Two-key combinations expose Laser TM, Laser TI, Auto Delete, Bed Size and IP Address settings; Up/Down changes settings and Go saves.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF5/manual57 Two-Key Configuration Menu Items; separate combination-selected items, no single LCD layout established.",
+          "type_hint": null
+        },
+        {
+          "id": "home-reset",
+          "text": "XY Off plus Reset resets the home position to the factory default.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF5/manual57 item6 and preceding reset-home procedure; distinct reset operation, not an editable value.",
+          "type_hint": null
+        },
+        {
+          "id": "bed-boundary",
+          "text": "The manual explicitly states that Bed Size should never be changed.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF5/manual57 item4; retained documentary restriction, no machine actuation.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What complete native state, installed version/options and caller-specific availability apply?",
+        "No purpose resolution, entity acceptance, route-confidence upgrade, demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "multi-snapmaker-2-touch-laser-flow",
+      "screen_id": "select-mode",
+      "catalog_record_sha256": "ad233ede00082a78bbb2284de445e32f91e0f730cac24f722da88eb81cfa18f9",
+      "baseline_pair": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "representation": {
+        "kind": "single_scene",
+        "co_presence": "established",
+        "conditions": [
+          "Installed version/options, actual operation and dominant purpose remain unverified; source graph confidence, entity uncertainty and numerical models are preserved.",
+          "Official wiki screenshot"
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/multi-snapmaker-2-touch-laser-flow/auto_mode_and_manual_mode.html",
+          "sha256": "0621fddb6285f265faac2deb3e6eef4955183fea4511f3383e4bd81431aa7087",
+          "version": "wiki page, undated; screenshots show touchscreen firmware 'Snapmaker C1' header, 2021.07.10 file date",
+          "locator": "Official Select Mode figure; describes height-setting method, not a new whole-machine runtime mode.; Retained wiki Manual Mode touchscreen sequence step4; subsequent laser focusing operations are not attributed to the selector."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/multi-snapmaker-2-touch-laser-flow/select-mode.png",
+          "sha256": "2fdfa266c03dca3d47527f168e547d75ed6a021cb9ab41f9b8457a85fe998f42",
+          "version": "Retained screenshot; Select Mode screen",
+          "locator": "figure in step list"
+        }
+      ],
+      "claims": [
+        {
+          "id": "mode-options",
+          "text": "Select Mode shows Auto Mode and Manual Mode choices: automatic height calculation versus observing and adjusting the laser spot.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "Official Select Mode figure; describes height-setting method, not a new whole-machine runtime mode.",
+          "type_hint": null
+        },
+        {
+          "id": "manual-selection",
+          "text": "The manual-mode touchscreen procedure instructs selecting Manual Mode at Select Mode step4.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "Retained wiki Manual Mode touchscreen sequence step4; subsequent laser focusing operations are not attributed to the selector.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What complete native state, installed version/options and caller-specific availability apply?",
+        "No purpose resolution, entity acceptance, route-confidence upgrade, demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "plasma-hypertherm-edge-connect-phoenix",
+      "screen_id": "soc-station",
+      "catalog_record_sha256": "198988e08be0a93c0d7e4a83cab5966beedb1dd38e16c772786aa4783e8c19b7",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed version/options, actual operation and dominant purpose remain unverified; source graph confidence, entity uncertainty and numerical models are preserved.",
+          "Crop of figure rendered from vendor PDF page. ",
+          "Stations 1-8 from Station Configuration screen, 9-20 from Digital I/O screen; speed slider needs speed pots enabled on Analog I/O screen",
+          "The retained station crop does not show the separate Program control strip; do not infer co-presence from same-page documentation."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/plasma-hypertherm-edge-connect-phoenix/EDGE-Connect-Installation-and-Setup-809340.pdf",
+          "sha256": "c5b57ae6840a85bf870760aaac36cf522b4f3ef3e11b2f86d9c36dbb9a758d39",
+          "version": "809340 (344 pp)",
+          "locator": "PDF/manual66 Station control tab; documented numbering/configuration limits.; PDF/manual66 Station control tab items3\u20135; documented station controls, not observed execution.; PDF/manual66 separate Program control section; not inferred as controls inside the station-tab crop or proof of universal simultaneity."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/plasma-hypertherm-edge-connect-phoenix/s66.png",
+          "sha256": "8b303b0215db66154afbcfbe7d5f2defb15c3a89b8aa8fd89d60f0b21225297e",
+          "version": "Retained screenshot; Station control tab",
+          "locator": "PDF p.66"
+        }
+      ],
+      "claims": [
+        {
+          "id": "station-information",
+          "text": "Station control shows station number and enabled/disabled status. Numbers derive from Station Configuration for1\u20138 or Digital I/O for9\u201320.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF/manual66 Station control tab; documented numbering/configuration limits.",
+          "type_hint": null
+        },
+        {
+          "id": "station-controls",
+          "text": "Station controls disable a station or select manual or program automatic operation.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF/manual66 Station control tab items3\u20135; documented station controls, not observed execution.",
+          "type_hint": null
+        },
+        {
+          "id": "separate-program-strip",
+          "text": "The same manual page separately describes program-speed sliding and Start/Stop cutting controls; speed requires speed pots enabled on Analog I/O.",
+          "relation": "conditional_direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF/manual66 separate Program control section; not inferred as controls inside the station-tab crop or proof of universal simultaneity.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What complete native state, installed version/options and caller-specific availability apply?",
+        "No purpose resolution, entity acceptance, route-confidence upgrade, demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "pnp-neoden-neoden7",
+      "screen_id": "vision-align",
+      "catalog_record_sha256": "6ade098c326029b2334f45892b7fcfbfd136ecb707d375516aae1beb6fcef17a",
+      "baseline_pair": {
+        "category_id": "calibration",
+        "type_id": "work-coordinate"
+      },
+      "representation": {
+        "kind": "documentary_aggregate",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed version/options, actual operation and dominant purpose remain unverified; source graph confidence, entity uncertainty and numerical models are preserved.",
+          "Official manual figure (embedded image extracted from the PDF, resized); fiducial align view",
+          "Extra buttons vary by caller (Mark align for fiducials, Feed for feeder pick position)",
+          "Caller-specific buttons differ; Mark align in the figure versus fiducial align in text; no universal combined state asserted."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/pnp-neoden-neoden7/User-Manual.pdf",
+          "sha256": "b1b3eabd63b2662ca3a63c8e81dbb85fe276200b209220b5dace86019c28df82",
+          "version": "V1.01",
+          "locator": "PDF10/printed6 \u00a72.1.2.1 and PDF16/printed12 \u00a72.1.3.3; caller-dependent alignment views, no new graph edges.; PDF16/printed12 figure2.1.3.3; some controls may be inactive; labels do not establish unverified action semantics."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/pnp-neoden-neoden7/align-mark.png",
+          "sha256": "17d3d6ab9b3f5705d96bd28a351ce8dbf9d8d1555b5d517e93b1c75ee39fa346",
+          "version": "Retained screenshot; Vision align screen with Mark align",
+          "locator": "PDF p.16 (printed p.12) Figure (2.1.3.3)"
+        }
+      ],
+      "claims": [
+        {
+          "id": "align-destinations",
+          "text": "SMD1 Align opens vision alignment; manual fiducial alignment enters an image-capture page and uses movement to find the fiducial center.",
+          "relation": "destination",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF10/printed6 \u00a72.1.2.1 and PDF16/printed12 \u00a72.1.3.3; caller-dependent alignment views, no new graph edges.",
+          "type_hint": null
+        },
+        {
+          "id": "pictured-controls",
+          "text": "The fiducial figure shows a crosshair camera view, Mark camera and Nozzle1\u20136 move-mode choices, Mark align, Point1/Middle/Point2, Nozzle test, Ok and Cancel labels.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF16/printed12 figure2.1.3.3; some controls may be inactive; labels do not establish unverified action semantics.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What complete native state, installed version/options and caller-specific availability apply?",
+        "No purpose resolution, entity acceptance, route-confidence upgrade, demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "pnp-neoden-neoden7",
+      "screen_id": "mount-config",
+      "catalog_record_sha256": "b5333c92b57445c5c98e1c9411771b00ef1302238a240ee41597f75c7ebc0b46",
+      "baseline_pair": {
+        "category_id": "configuration",
+        "type_id": "machine-settings"
+      },
+      "representation": {
+        "kind": "single_scene",
+        "co_presence": "established",
+        "conditions": [
+          "Installed version/options, actual operation and dominant purpose remain unverified; source graph confidence, entity uncertainty and numerical models are preserved.",
+          "Official manual figure (embedded image extracted from the PDF, resized); Fig (2.2-1)"
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/pnp-neoden-neoden7/User-Manual.pdf",
+          "sha256": "b1b3eabd63b2662ca3a63c8e81dbb85fe276200b209220b5dace86019c28df82",
+          "version": "V1.01",
+          "locator": "PDF25\u201326/printed21\u201322 figure2.2-1 and \u00a72.2 list; conditional configuration capabilities, not an executed placement program.; PDF26/printed22 items4\u20135; physical capability documented only, never actuated.; PDF25/printed21 figure2.2-1; pictured values are not installed configuration."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/pnp-neoden-neoden7/cfg.png",
+          "sha256": "8d316aa7be88ccd8697f8ff65b1bfec7d8a52b9d35e4cbe121fb483fa8b1786b",
+          "version": "Retained screenshot; Parameter dialog",
+          "locator": "PDF p.25 (printed p.21) Figure (2.2-1)"
+        }
+      ],
+      "claims": [
+        {
+          "id": "placement-options",
+          "text": "Configuration includes automatic pickup-position optimization, simultaneous pickup at equal pickup heights, subdivided nozzle steps and continuous rail feeding.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF25\u201326/printed21\u201322 figure2.2-1 and \u00a72.2 list; conditional configuration capabilities, not an executed placement program.",
+          "type_hint": null
+        },
+        {
+          "id": "log-and-rail",
+          "text": "Higher log level collects more information; Rail raise PCB is documented to jack up or drop down the rail roof cylinder after mounting.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF26/printed22 items4\u20135; physical capability documented only, never actuated.",
+          "type_hint": null
+        },
+        {
+          "id": "dialog-labels",
+          "text": "The parameter figure shows OK/Cancel and a Log level list with values1\u20135.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1",
+            "I1"
+          ],
+          "scope": "PDF25/printed21 figure2.2-1; pictured values are not installed configuration.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What complete native state, installed version/options and caller-specific availability apply?",
+        "No purpose resolution, entity acceptance, route-confidence upgrade, demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "pnp-neoden-neoden7",
+      "screen_id": "manual-test",
+      "catalog_record_sha256": "42a7147450ccb07b7ade2f8ab589ac15729acc9e1ab3f6108cc228eac98bed57",
+      "baseline_pair": {
+        "category_id": "support",
+        "type_id": "diagnostics"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed version/options, actual operation and dominant purpose remain unverified; source graph confidence, entity uncertainty and numerical models are preserved.",
+          "Same official header crop; body undocumented (hatched)."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/pnp-neoden-neoden7/User-Manual.pdf",
+          "sha256": "b1b3eabd63b2662ca3a63c8e81dbb85fe276200b209220b5dace86019c28df82",
+          "version": "V1.01",
+          "locator": "PDF28/printed24 \u00a72.3.2.1; one narrow calibration procedure, not a complete manual-test inventory or observed execution."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/pnp-neoden-neoden7/recon-manual-test.svg",
+          "sha256": "135ce03d7cf5f3a8f1ec7b5731211c35cc9e1b965b674cae4b21bddd98bd2948",
+          "version": "Retained reconstruction; Reconstruction of Manual test tab",
+          "locator": "PDF p.26 (printed p.22) Fig (2.4) header/tab strip; PDF p.28 text"
+        }
+      ],
+      "claims": [
+        {
+          "id": "limited-procedure",
+          "text": "The camera-position procedure directs entering Manual Test, moving the head over a cooling pad, and clicking Nozzle #1 and Back.",
+          "relation": "direct_operation",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "PDF28/printed24 \u00a72.3.2.1; one narrow calibration procedure, not a complete manual-test inventory or observed execution.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What complete native state, installed version/options and caller-specific availability apply?",
+        "No purpose resolution, entity acceptance, route-confidence upgrade, demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "area-fill",
+      "catalog_record_sha256": "690f014e4191834cc1864e6e54bd8a462bd588d2f3f137deaafc560aee1ae717",
+      "baseline_pair": {
+        "category_id": "process",
+        "type_id": "process-settings"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed version/options, actual operation and dominant purpose remain unverified; source graph confidence, entity uncertainty and numerical models are preserved.",
+          "S1 hierarchy lines157\u2013165 lists threshold and Above/Below settings as siblings under conditional Print settings. A separate threshold destination page, its controls and return path are not established; this retained identity and its edges remain provisional.",
+          "Only when starting the print",
+          "Threshold identity is provisional: the hierarchy establishes a named sibling item, not a separate screen or children under it."
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "version": "current KB page retrieved 2026-10-13; no firmware version stated in the article text",
+          "locator": "S1 Menu hierarchy HTML lines157\u2013165; no separate threshold destination, widgets or return route established."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/resin-prusa-sl1-touch/recon-area-fill.svg",
+          "sha256": "1a514fe351bee026b50f869930667ebfc81a60d6030425e99f82c98310ac0db7",
+          "version": "Retained reconstruction; Evidence placeholder: threshold destination content unknown",
+          "locator": "\u00a7Menu hierarchy"
+        }
+      ],
+      "claims": [
+        {
+          "id": "hierarchy-name",
+          "text": "The menu hierarchy lists Area Fill Threshold, Above Area Fill Threshold Settings and Below Area Fill Threshold Settings as siblings under Print settings available only when starting a print.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "S1 Menu hierarchy HTML lines157\u2013165; no separate threshold destination, widgets or return route established.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What complete native state, installed version/options and caller-specific availability apply?",
+        "No purpose resolution, entity acceptance, route-confidence upgrade, demand or score inferred."
+      ]
+    },
+    {
+      "interface_id": "resin-prusa-sl1-touch",
+      "screen_id": "platform-tank",
+      "catalog_record_sha256": "aa073eb4d55466d97cda1cdb8cd43aaa9975ddd0ae779ce1cdca6e1c49a5ac17",
+      "baseline_pair": {
+        "category_id": "materials",
+        "type_id": "material-handling"
+      },
+      "representation": {
+        "kind": "unknown",
+        "co_presence": "unknown",
+        "conditions": [
+          "Installed version/options, actual operation and dominant purpose remain unverified; source graph confidence, entity uncertainty and numerical models are preserved.",
+          "Item names from S1; list style (Back arrow top-left, chevrons) borrowed from photo S3 as styling hint only; icons, row order on device, value widgets (toggles, sliders) not evidenced"
+        ]
+      },
+      "sources": [
+        {
+          "id": "S1",
+          "path": "docs/research/panel-research/sources/resin-prusa-sl1-touch/sl1-menu-structure_221200.html",
+          "sha256": "fa47c55453fe0c110309b5c5e4bc91fdf292960035bbdbd6d3ba2b8fe3f30b96",
+          "version": "current KB page retrieved 2026-10-13; no firmware version stated in the article text",
+          "locator": "S1 Menu hierarchy Platform & Resin tank subtree; names only, no invented widgets or confirmed action execution.; S1 Menu hierarchy Platform & Resin tank subtree; documentary defaults/ranges, not live values or inferred attention time."
+        },
+        {
+          "id": "I1",
+          "path": "docs/research/panel-research/assets/resin-prusa-sl1-touch/recon-platform-tank.svg",
+          "sha256": "866194a71407b03e3b0981afdad0a2006947a06fa7bd8845ddc0d85409e92275",
+          "version": "Retained reconstruction; Reconstruction of Platform & Resin tank item list",
+          "locator": "\u00a7Menu hierarchy"
+        }
+      ],
+      "claims": [
+        {
+          "id": "listed-functions",
+          "text": "Platform & Resin tank lists Move Platform, Move Resin Tank, Disable Steppers, platform/tank sensitivity, fast-tilt limit, platform offset and tank-cleaning exposure.",
+          "relation": "control_labels",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "S1 Menu hierarchy Platform & Resin tank subtree; names only, no invented widgets or confirmed action execution.",
+          "type_hint": null
+        },
+        {
+          "id": "listed-ranges",
+          "text": "The hierarchy records sensitivity0/+1/+2, fast-tilt default45% with0\u2013100% range, platform-offset default50 micrometres and tank-cleaning exposure default30 seconds.",
+          "relation": "displayed_information",
+          "source_ids": [
+            "S1"
+          ],
+          "scope": "S1 Menu hierarchy Platform & Resin tank subtree; documentary defaults/ranges, not live values or inferred attention time.",
+          "type_hint": null
+        }
+      ],
+      "remaining_questions": [
+        "What complete native state, installed version/options and caller-specific availability apply?",
+        "No purpose resolution, entity acceptance, route-confidence upgrade, demand or score inferred."
+      ]
+    }
+  ]
+}

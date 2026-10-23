@@ -85,6 +85,7 @@ def proxy_members(screens, machine_id, eligibility):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verify-only', action='store_true', help='Validate inputs and owned images without regenerating outputs')
+    parser.add_argument('--data-only', action='store_true', help='Regenerate derived data without reading or changing the historical HTML publication')
     args = parser.parse_args()
     catalog, tasks, usage, mapping = [read(n) for n in ('source-catalog.json','tasks.json','usage-model.json','mapping.json')]
     supplemental = read('supplemental-model.json')
@@ -192,6 +193,9 @@ def main():
                 audit.append({'interface_id':interface,'scenario_id':scenario['id'],'phase':phase,'total_model_panel_minutes':total_panel,'allocated_panel_minutes':allocated_panel,'unresolved_panel_minutes':[total_panel[i]-allocated_panel[i] for i in (0,1)],'allocation_entity':'functional_type; not individual screen variants','unmapped_usage_tasks':unmapped,'scored_types':len(variants),'available_types':len(available),'normalizers_log1p_high':denominators})
     summary={'screens':len(screens),'entity_kind_counts':{kind:sum(s['entity_kind']==kind for s in screens) for kind in sorted({s['entity_kind'] for s in screens})},'entity_kind_unverified_records':sum(s['entity_kind_review_status']=='legacy-unverified' for s in screens),'external_attention_surface_records':sum(s.get('attention_surface',{}).get('kind')=='external' for s in screens),'interfaces':len(interface_screens),'screen_types':len(types),'tasks':len(tasks['tasks']),'scenarios':len(usage['scenarios']),'timelines':sum(len(s['timelines']) for s in usage['scenarios']),'score_records':len(scores),'unscored_records':sum(s['score'] is None for s in scores),'classification_corrections':len(corrected),'prevalence':'unknown','score_scope':'Within-interface functional-type scenario proxy; not a population estimate or navigation prescription','visit_allocation':'One analytical panel interaction budget per task, equally shared over matched distinct types; actual visits per task are unknown.','bounds':'Sensitivity envelope over frequency/time endpoints and frequency weights0.3/0.65/0.9; not statistical confidence.','rank_scope':'Ranks compare functional types, not duplicated variant nodes.','setup':'Commissioning episode kept separate from30-day steady state.','asset_manifest':'image-manifest.json','task_model_integration':'Composite timeline rows plus supplemental canonical tasks not already represented in that phase; physical-only tasks contribute no panel attention.'}
     data={'catalog':catalog,'tasks':tasks,'usage':usage,'mapping':mapping,'scores':scores,'summary':summary,'allocation_audit':audit,'supplemental':supplemental}
+    # Display task-only assumptions without promoting unknown panel fractions into owners.
+    if (ROOT/'cnc-fluid-analytical-scenarios.json').is_file():
+        data['fluid_task_scenarios'] = read('cnc-fluid-analytical-scenarios.json')
     data['classification_review'] = read('classification-review-coverage.json')
     hypothetical_path = ROOT/'hypothetical-results.json'
     if hypothetical_path.exists():
@@ -219,12 +223,13 @@ def main():
     for name,value in [('scores.json',scores),('allocation-audit.json',audit),('summary.json',summary)]:
         (ROOT/name).write_text(json.dumps(value,ensure_ascii=False,separators=(',',':')))
     (ROOT/'data.js').write_text('window.PANEL_RESEARCH = '+json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n')
-    document=ROOT.parent/'panel-task-research.html'
-    text=document.read_text()
-    count_text=f"{len(scores)-summary['unscored_records']:,} of {len(scores):,} records currently have numeric proxies and {summary['unscored_records']:,} remain explicitly unscored"
-    text, replacements=re.subn(r'[\d,]+ of [\d,]+ records currently have numeric proxies and [\d,]+ remain explicitly unscored', count_text, text)
-    assert replacements==1, 'Missing unique score-coverage paragraph'
-    document.write_text(text)
+    if not args.data_only:
+        document=ROOT.parent/'panel-task-research.html'
+        text=document.read_text()
+        count_text=f"{len(scores)-summary['unscored_records']:,} of {len(scores):,} records currently have numeric proxies and {summary['unscored_records']:,} remain explicitly unscored"
+        text, replacements=re.subn(r'[\d,]+ of [\d,]+ records currently have numeric proxies and [\d,]+ remain explicitly unscored', count_text, text)
+        assert replacements==1, 'Missing unique score-coverage paragraph'
+        document.write_text(text)
     print(json.dumps({'type':'result',**summary}))
 
 if __name__=='__main__':main()

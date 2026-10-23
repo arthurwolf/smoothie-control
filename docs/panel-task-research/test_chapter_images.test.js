@@ -7,7 +7,7 @@ test('chapter figures use the full-size dialog with native keys, dismissal and f
   const scratch=process.env.PANEL_IMAGE_TEST_SCRATCH || '/media/arthur/tmp/smoothie-chapter-image-test';
   await mkdir(scratch,{recursive:true});await writeFile(join(scratch,'.scratch-reaper'),'');
   const profile=await mkdtemp(join(scratch,'chrome-'));
-  const chrome=spawn('chromium',['--headless=new','--no-sandbox','--disable-gpu','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank']);
+  const chrome=spawn('chromium',['--headless=new','--no-sandbox','--disable-gpu','--remote-debugging-port=0',`--user-data-dir=${profile}`,'about:blank'],{detached:true});
   let socket;
   try {
     const browser_url=await new Promise((resolve,reject)=>{
@@ -53,7 +53,14 @@ test('chapter figures use the full-size dialog with native keys, dismissal and f
     expect(await evaluate(`!document.querySelector('dialog').open && document.activeElement.matches('.image-open')`)).toBe(true);
   } finally {
     socket?.close();
-    if(chrome.exitCode===null){const stopped=new Promise(resolve=>chrome.once('exit',resolve));chrome.kill();await stopped;}
+    // A failed spawn emits error/close without an exit event; preserve that error.
+    if(chrome.pid!==undefined&&chrome.exitCode===null&&chrome.signalCode===null){
+      const stopped=new Promise(resolve=>chrome.once('exit',resolve));
+      // Only the disposable process group created above belongs to this test.
+      // Browser shutdown must not consume the assertion timeout after all checks pass.
+      try{process.kill(-chrome.pid,'SIGKILL');}catch(error){if(error.code!=='ESRCH')throw error;}
+      await stopped;
+    }
     await rm(profile,{recursive:true,force:true});
   }
 },30000);

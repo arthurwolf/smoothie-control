@@ -49,6 +49,14 @@
   const profile_labels = new Map((usage.user_profiles || []).map(p => [p.id,p.label]));
   const format_number = value => typeof value === 'number' && Number.isFinite(value) ? new Intl.NumberFormat('en', {maximumFractionDigits:2}).format(value) : value == null ? 'Not estimated' : String(value);
   const range = value => Array.isArray(value) ? value.map(format_number).join('–') : format_number(value);
+  /** Keep allocated contributions distinct from complete demand when owners remain unknown. */
+  function hypothetical_metric_text(result,field){
+    const complete=range(result[field]);
+    const allocated=result[`allocated_${field}`];
+    return result.owner_coverage_complete===false && allocated!=null
+      ? `${complete}; allocated contribution only: ${range(allocated)} (owner coverage incomplete)`
+      : complete;
+  }
   /** Normalize each complete phase dimension independently; unknown data is never zero. */
   function relative_task_shares(rows){
     const result=rows.map(()=>({}));
@@ -178,12 +186,56 @@
     return (task.phases||[]).join(', ') || 'Unspecified — evidence status missing';
   }
 
+  /** Read existing task-only assumptions without inventing an interactive-attention share. */
+  function fluid_task_scenario_rows(document,task_id){
+    if(!document)return [];
+    const entries=(document.task_entries||[]).filter(entry=>entry.id===task_id);
+    if(!entries.length)return [];
+    if(entries.length!==1)throw new Error('Ambiguous separate task estimate');
+    const entry=entries[0],rows=[];
+    const valid=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0;
+    for(const profile_id of Object.keys(document.profiles||{})){
+      const frequencies=entry.frequency_by_profile?.[profile_id]?.low_reference_high_per_30_calendar_days;
+      const durations=entry.active_minutes_by_profile?.[profile_id]?.low_reference_high_ranges;
+      if(!Array.isArray(frequencies)||frequencies.length!==3||!Array.isArray(durations)||durations.length!==3)
+        throw new Error('Incomplete separate task estimate');
+      for(const [index,workload_case] of ['low','reference','high'].entries()){
+        const frequency=frequencies[index],active_minutes=durations[index];
+        if(!valid(frequency)||!Array.isArray(active_minutes)||active_minutes.length!==2||
+           !active_minutes.every(valid)||active_minutes[0]>active_minutes[1])
+          throw new Error('Invalid separate task estimate');
+        rows.push({profile_id,workload_case,frequency,active_minutes:[...active_minutes],
+          panel_fraction:null,screen_importance:null});
+      }
+    }
+    if(rows.length!==9)throw new Error('Separate task estimate requires three declared profiles');
+    return rows;
+  }
+
   function render_tasks(){
     let query='', machine='';const body=el('div');const tasks=task_data.tasks || [];
     const canonical_models=new Map((data.supplemental?.canonical_task_models||[]).map(model=>[model.task_id,model]));
+    function separate_fluid_model(task){
+      const document=data.fluid_task_scenarios;
+      let rows;
+      try{rows=fluid_task_scenario_rows(document,task.id);}
+      catch{return el('p',{role:'alert'},'Separate analytical estimates are unavailable because their data failed validation. Frequency, duration and panel attention are not inferred.');}
+      if(!rows.length)return null;
+      const entry=document.task_entries.find(entry=>entry.id===task.id);
+      return el('section',{class:'separate-fluid-task-model'},el('h4',{},'Separate CNC-fluid analytical estimates'),
+        note('Existing analyst assumptions, not measured behavior or manufacturer intervals. These estimates are separate from canonical task owners and composite timelines; do not add their budgets together. Panel attention and screen importance remain unknown, not zero.'),
+        el('p',{},`Applies only to: ${entry.proposed_applicability}`),
+        el('p',{},`Frequency rule: ${entry.frequency_formula}`),
+        table(['User profile','Workload case','Task occurrences / 30 calendar days','Active human minutes / task episode','Panel fraction'],
+          rows.map(row=>[profile_labels.get(row.profile_id)||row.profile_id,row.workload_case,
+            String(row.frequency),range(row.active_minutes),'Unknown — not estimated'])),
+        note(document.integration_constraints?.episode_interpretation||'Task occurrences are not service visits.'),
+        note(document.time_method),disclosure('Task-specific evidence, conditions and estimate provenance',entry),
+        disclosure('Shared service opportunities and non-additive ownership',document.overlap_ledger));
+    }
     function canonical_model(task){
       const model=canonical_models.get(task.id);
-      if(!model)return note('No supplemental task-unit frequency model is available for this task. No duration or frequency has been invented.');
+      if(!model)return separate_fluid_model(task)||note('No supplemental task-unit frequency model or separate analytical estimate is available for this task. Frequency and duration remain unknown.');
       return el('section',{class:'canonical-task-model'},el('h4',{},'Task-unit frequency and time model'),note('Alternative decomposition: do not add this task-unit ledger to a composite timeline that already covers the same work. Replace/decompose that composite, or use this ledger exclusively. All ranges below are analyst assumptions, not observed behavior or recommended maintenance intervals.'),el('p',{},`Trigger: ${model.trigger || 'Unspecified'}. Phase: ${model.phase || 'Unspecified'}.`),el('p',{class:'model-machines'},`Applicable machine IDs: ${(model.machine_ids||[]).join(', ')}`),table(['User profile','Occurrences / 30 days','Active minutes / event','Panel fraction','Count / commissioning episode'],Object.entries(model.profiles||{}).map(([profile,values])=>[profile_labels.get(profile)||profile,range(values.frequency),range(values.minutes),range(values.panel_fraction),values.commissioning_episode_count==null?'Not a commissioning episode':range(values.commissioning_episode_count)])),el('p',{},model.rationale || ''),el('p',{class:'model-basis'},model.basis || 'Basis unspecified'),model.machine_profile_overrides?disclosure('Per-machine and profile overrides — replace baseline values',model.machine_profile_overrides):note('No machine-specific override is recorded; baseline estimates remain conditional on supported features.'),disclosure('Normalization and aggregation assumptions',{normalization:model.normalization,aggregation_rule:model.aggregation_rule}));
     }
     content.append(title('What operators need to do','A task is a user goal with a completion outcome. Physical handling and work away from the panel remain visible, even when no screen represents them.'),note('Modelled tasks include an alternative task-unit ledger for three user profiles. Tasks without a model retain unknown frequency and duration. These estimates must not be summed with the composite timelines on the Profiles & timelines tab; they are a different decomposition of the same work.'),el('div',{class:'filters'},search('Search tasks and outcomes',v=>{query=v;draw();}),select('Task machine family',[['','All machine families'],...Array.from(new Set(tasks.flatMap(t=>t.machine_types||[]))).sort().map(x=>[x,x])],v=>{machine=v;draw();})),body);
@@ -301,16 +353,16 @@
       const selected=candidates.filter(s=>s.scope.comparator_id===comparator);
       const selected_configuration=configurations.find(c=>c.configuration_id===configuration);
       const timelines=select_hypothetical_timelines(model.timelines||[],selected_configuration,phase,profile);
-      timeline_body.replaceChildren(...(selected_configuration?.conditional_world_id?[note('This is one selected hypothetical workload world. Missing phase bindings remain unknown unless an explicit analyst assumption assigns zero use for that phase and all declared owners have zero events. These zeros describe this finite workload, not observed nonuse. A recurring-total score requires known positive or explicitly assumed zero participation in every recurring phase; select Day-to-day, Debugging or Maintenance to inspect the contributions and reasons.'),disclosure('Selected world conditions and assumptions',selected_configuration)]:[]),title(selected_configuration?.conditional_world_id?'Selected conditional-world task timelines':'Canonical task timelines','Exclusive task budgets used by this hypothetical model. Inventory order is an analytical task list, not a validated operating procedure. Ranges show low / reference / high assumptions; percentage shares use the coherent reference case only.'),note('Each percentage compares task owners within this phase and horizon. Occurrence share is not the proportion of jobs, sessions or people; several tasks can occur during one job. Active-work and interactive-attention shares have separate minute denominators. Setup is never mixed with monthly use. Missing or zero-total dimensions are not estimated.'),...timelines.map(t=>{
+      timeline_body.replaceChildren(...(selected_configuration?.conditional_world_id?[note('This is one selected hypothetical workload world. Missing owner participation remains unknown. An explicit phase-zero assumption must exclude every relevant owner from that state, even when an owner uses another state. These zeros describe only the declared route, not observed nonuse. Allocated contributions can be partial: complete demand and importance stay unknown until every relevant owner is accounted for. A recurring-total score also requires known participation in every recurring phase; select Day-to-day, Debugging or Maintenance to inspect the contributions and reasons.'),disclosure('Selected world conditions and assumptions',selected_configuration)]:[]),title(selected_configuration?.conditional_world_id?'Selected conditional-world task timelines':'Canonical task timelines','Exclusive task budgets used by this hypothetical model. Inventory order is an analytical task list, not a validated operating procedure. Ranges show low / reference / high assumptions; percentage shares use the coherent reference case only.'),note('Each percentage compares task owners within this phase and horizon. Occurrence share is not the proportion of jobs, sessions or people; several tasks can occur during one job. Active-work and interactive-attention shares have separate minute denominators. Setup is never mixed with monthly use. Missing or zero-total dimensions are not estimated.'),...timelines.map(t=>{
         const shares=relative_task_shares(t.actions.map(reference_task_metrics));
-        return el('details',{},el('summary',{},`${profile_labels.get(t.profile_id)||t.profile_id} · ${t.phase} · ${t.horizon_length} ${t.horizon_unit}`),table(['Task / boundary','Occurrences / horizon','Active minutes / occurrence','Interactive attention fraction','Reference occurrence share','Reference active-work share','Reference interactive-attention share'],t.actions.map((a,index)=>[el('div',{},(task_data.tasks||[]).find(task=>task.id===a.task_id)?.title||a.task_label||a.task_id||a.owner_id,el('small',{},a.semantic_boundary||''),a.owner_part_receipts?disclosure('Owner-part allocation and unresolved attention',a.owner_part_receipts):null),range(a.frequency),range(a.active_minutes),range(a.panel_fraction),share_label(shares[index].occurrences),share_label(shares[index].active_minutes),share_label(shares[index].ui_minutes)])));
+        return el('details',{},el('summary',{},`${profile_labels.get(t.profile_id)||t.profile_id} · ${t.phase} · ${t.horizon_length} ${t.horizon_unit}`),table(['Task / boundary','Occurrences / horizon','Active minutes / occurrence','Interactive attention fraction','Reference occurrence share','Reference active-work share','Reference interactive-attention share'],t.actions.map((a,index)=>[el('div',{},(task_data.tasks||[]).find(task=>task.id===a.task_id)?.title||a.task_label||a.task_id||a.owner_id,el('small',{},a.conditional_boundary_override?`Selected route boundary: ${a.conditional_boundary_override}`:a.semantic_boundary||''),a.conditional_boundary_override?disclosure('Original source task boundary',a.semantic_boundary||'Not supplied'):null,a.owner_part_receipts?disclosure('Owner-part allocation and unresolved attention',a.owner_part_receipts):null),range(a.frequency),range(a.active_minutes),range(a.panel_fraction),share_label(shares[index].occurrences),share_label(shares[index].active_minutes),share_label(shares[index].ui_minutes)])));
       }));
       const rows=selected.flatMap(s=>s.results.map(result=>({result,scope:s.scope})) ).filter(({result:r})=>!query||`${r.interface_id} ${r.screen_id} ${screen_by_key.get(r.record_key)?.title||''}`.toLowerCase().includes(query));
       rows.sort((a,b)=>(b.result.score??-1)-(a.result.score??-1)||a.result.record_key.localeCompare(b.result.record_key));
       const last=Math.max(0,Math.ceil(rows.length/size)-1);page=Math.min(page,last);
       body.replaceChildren(note(`${rows.length.toLocaleString()} state/profile/surface results. Scores from different comparator groups are separate estimates. Rendering acceptance remains unverified.`),table(['State / source image','Profile / attention owner','Hypothetical index / sensitivity','State-use episodes','Attention minutes','Disposition / assumptions'],rows.slice(page*size,(page+1)*size).map(({result:r,scope})=>{
         const screen=screen_by_key.get(r.record_key);
-        return [el('div',{},el('strong',{},screen?.title||r.screen_id),el('small',{},r.interface_id),screen?el('button',{type:'button',onclick:()=>open_image(screen)},'Open retained image'):null),el('div',{},profile_labels.get(scope.user_profile_id)||scope.user_profile_id,el('small',{},scope.attention_owner_id),el('small',{},scope.comparator_id)),r.score==null?pretty(r.status):el('div',{},el('strong',{class:'score-value'},range(r.score)),el('small',{},`Named-case score range ${range(r.tested_score_range)}`),el('small',{},`Named-case rank range ${range(r.tested_rank_range)}`)),range(r.state_use_episodes),range(r.attention_minutes),el('div',{},r.status, r.alias_of?el('small',{},`Canonical identity: ${r.alias_of}`):null, r.explicit_nonuse_reason?note(r.explicit_nonuse_reason):null,disclosure('State assumptions and scope',{result:r,scope,record:(model.records||[]).find(record=>record.interface_id===r.interface_id&&record.screen_id===r.screen_id)}))];
+        return [el('div',{},el('strong',{},screen?.title||r.screen_id),el('small',{},r.interface_id),screen?el('button',{type:'button',onclick:()=>open_image(screen)},'Open retained image'):null),el('div',{},profile_labels.get(scope.user_profile_id)||scope.user_profile_id,el('small',{},scope.attention_owner_id),el('small',{},scope.comparator_id)),r.score==null?pretty(r.status):el('div',{},el('strong',{class:'score-value'},range(r.score)),el('small',{},`Named-case score range ${range(r.tested_score_range)}`),el('small',{},`Named-case rank range ${range(r.tested_rank_range)}`)),hypothetical_metric_text(r,'state_use_episodes'),hypothetical_metric_text(r,'attention_minutes'),el('div',{},r.status, r.alias_of?el('small',{},`Canonical identity: ${r.alias_of}`):null, r.explicit_nonuse_reason?note(r.explicit_nonuse_reason):null,disclosure('State assumptions and scope',{result:r,scope,record:(model.records||[]).find(record=>record.interface_id===r.interface_id&&record.screen_id===r.screen_id)}))];
       })),el('div',{class:'pagination'},el('button',{type:'button',disabled:page===0?'disabled':null,onclick:()=>{page--;draw();}},'Previous states'),el('span',{},`Page ${page+1} of ${last+1}`),el('button',{type:'button',disabled:page===last?'disabled':null,onclick:()=>{page++;draw();}},'Next states')));
     }
     content.append(timeline_body);

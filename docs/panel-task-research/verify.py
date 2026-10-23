@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 import hashlib,json,math,re
 from collections import defaultdict
 from task_evidence import validate_task_evidence
+from offline_citations import local_primary_citations, is_local_primary_citation
 ROOT=Path(__file__).resolve().parent
 DOC=ROOT.parent/'panel-task-research.html'
 def read(n):return json.loads((ROOT/n).read_text())
@@ -19,9 +20,12 @@ source_urls={source['url'] for ledger in ['screen-allocation-pilot.json', 'canon
              if (source.get('url') or '').startswith(('https://','http://'))}
 source_urls.update(source['url'] for source in read('profile-prevalence-evidence.json')['sources']
                    if source['url'].startswith('https://'))
+local_sources=local_primary_citations(read('source-catalog.json'),ROOT.parent)
 for tag,key,ref in r.refs:
     if tag=='a' and key=='href' and ref in source_urls:
         continue # Optional primary citations do not make offline runtime assets remote.
+    if is_local_primary_citation(tag,key,ref,local_sources,ROOT.parent):
+        continue # Declared local primary citations are optional links, not runtime assets.
     assert not re.match(r'^[a-z]+:',ref) and not ref.startswith('//'),ref
     assert ref.startswith('panel-task-research/'),ref
     # Query and fragment identify a resource version or location, not a disk filename.

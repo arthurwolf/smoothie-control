@@ -121,6 +121,38 @@ def _index_spec(spec):
                for binding in spec['bindings'] if binding['conditional_world_id']==WAZER_ID
                and phase in binding['phases']):
             raise ValueError('Phase nonparticipation conflicts with a state binding')
+    source_rules=spec.get('source_phase_nonparticipation',[])
+    if not isinstance(source_rules,list):
+        raise ValueError('Source phase nonparticipation must be a list')
+    source_only={sid for sid,row in states.items()
+                 if row['conditional_world_id']==WAZER_ID and not row['task_ids']
+                 and row['source_task_ids']}
+    if source_only!={'waterjet-wazer-v7:maintenance','waterjet-wazer-v7:output-check',
+                     'waterjet-wazer-v7:total-cut-time'}:
+        raise ValueError('Unexpected WAZER source-only state inventory')
+    for sid in source_only:
+        row=states[sid]
+        if (not row['owner_ids'] or not all(owner.startswith('source:') for owner in row['owner_ids'])
+                or set(row['owner_ids'])!=actual_owners[sid]):
+            raise ValueError('Source-only state owners must match source bindings')
+    seen_source_rules=set()
+    for rule in source_rules:
+        if not isinstance(rule,dict):
+            raise ValueError('Invalid source phase nonparticipation rule')
+        sid,phase=rule.get('state_id'),rule.get('phase')
+        if sid not in source_only or phase not in ('setup','day-to-day','debugging','maintenance'):
+            raise ValueError('Source phase nonparticipation outside WAZER source-only states/phases')
+        if rule.get('basis')!='analyst_assumption' or not isinstance(rule.get('reason'),str) or not rule['reason'].strip():
+            raise ValueError('Source phase nonparticipation needs an analyst assumption and reason')
+        if (sid,phase) in seen_source_rules:
+            raise ValueError('Duplicate source phase nonparticipation rule')
+        seen_source_rules.add((sid,phase))
+        if any(sid in (m['state_id'] for c in binding['components'] for m in c['members'])
+               for binding in spec['bindings'] if binding['conditional_world_id']==WAZER_ID
+               and phase in binding['phases']):
+            raise ValueError('Source phase nonparticipation conflicts with a state binding')
+    from brother_phase_extension import validate_extension
+    validate_extension(spec)
     return worlds,states,bindings
 
 
@@ -173,6 +205,14 @@ def apply_conditional_overlay(folder, model):
                    parameters={},source_machine_id=hold['source_machine_id'],
                    workload_kind=world['workload_kind'],
                    world_conditions=list(world['world_conditions']))
+        if world['conditional_world_id']==BROTHER_WORLD_ID:
+            from brother_phase_extension import validate_extension
+            extension=validate_extension(spec)
+            if extension:
+                cfg['brother_phase_extension_enabled']=True
+                cfg['selected_route']=deepcopy(extension['selected_route'])
+                cfg['assumptions'] += [extension['selected_route']['non_daily_condition'],
+                                       extension['selected_route']['recovery_boundary']]
         result['configurations'].append(cfg)
     validate_conditional_registry(folder,result,spec)
     return result
@@ -292,16 +332,21 @@ def compile_conditional_context(config,profile,phase,records,owners,
     """Build raw cases and owner receipts for one selected conditional world."""
     from hypothetical_model import _key  # Local import avoids a model/adapter cycle.
     world=config['conditional_world_id']
+    from brother_phase_extension import validate_extension, phase_overlay
+    extension=validate_extension(spec,brother_provider) if world==BROTHER_WORLD_ID else None
+    extra_bindings,brother_zeros,coverage=phase_overlay(extension,phase) if extension else ([],{}, {})
     world_bindings={(b['conditional_world_id'],p,b['owner_id'],b['part_id']):b
-                    for b in spec['bindings'] for p in b['phases']}
+                    for b in spec['bindings']+extra_bindings for p in b['phases']}
     phase_bindings={(owner,part):b for (wid,p,owner,part),b in world_bindings.items()
                     if wid==world and p==phase}
     eligible={r['state_id']:r for r in records if r['state_id'] in config['eligible_state_ids']
               and r['entity_status']=='assumed_state'}
     active_ids={m['state_id'] for b in phase_bindings.values() for c in b['components']
                 for m in c['members']}
-    phase_rules={r['state_id']:r for r in spec.get('phase_nonparticipation',[])
+    phase_rules={r['state_id']:r for r in (spec.get('phase_nonparticipation',[])
+                                        +spec.get('source_phase_nonparticipation',[]))
                  if world==WAZER_ID and r['phase']==phase}
+    phase_rules.update({sid:{**r,'reason':r['reason']} for sid,r in brother_zeros.items()})
     if not active_ids<=set(eligible):
         raise ValueError('Conditional phase binding names ineligible state')
     compiled=[]
@@ -317,6 +362,8 @@ def compile_conditional_context(config,profile,phase,records,owners,
                    hold_reason=('No task/owner participation was authored for this state in this phase; demand is unknown.'
                                 if row['state_id'] in eligible and row['state_id'] not in active_ids else
                                 row.get('hold_reason') or row.get('rationale') or 'Not eligible in this world.'))
+        if row['state_id'] in coverage:
+            entry.update(coverage[row['state_id']])
         if row['entity_status']=='alias':
             entry['alias_of']=_key(canonical[row['state_id']])
         compiled.append(entry)
@@ -331,12 +378,20 @@ def compile_conditional_context(config,profile,phase,records,owners,
             groups=_wazer_groups(spec,source_model,owners,profile,phase,selected_case_id,f,d,a,target)
         elif world==BROTHER_WORLD_ID:
             groups=_brother_groups(brother_provider,profile,phase,case_id)
+            if extension and phase=='debugging':
+                for group in groups:
+                    group['conditional_boundary_override']=(
+                        'Physical repair and reverse-position correction; ends before final resume.'
+                        if group['task_id']=='embroidery.faultfix' else
+                        'Owns the single final resume and immediate running-screen readback.'
+                        if group['task_id']=='embroidery.verify' else
+                        'Fault context only; no additional affected-job event.')
         else:
             raise ValueError('Unknown conditional world')
         group_index={g['owner_id']:g for g in groups}
         if len(group_index)!=len(groups):
             raise ValueError('Duplicate selected conditional owner')
-        if phase_rules:
+        if phase_rules and world==WAZER_ID:
             states={s['state_id']:s for s in spec['states']}
             for sid in phase_rules:
                 for owner in states[sid]['owner_ids']:
@@ -360,7 +415,9 @@ def compile_conditional_context(config,profile,phase,records,owners,
             episodes.append(episode)
             receipts.append({**receipt,'task_id':group['task_id'],
                              'source_action_instance_id':group.get('source_action_instance_id'),
-                             'local_root':group.get('local_root',False)})
+                             'local_root':group.get('local_root',False),
+                             **({'conditional_boundary_override':group['conditional_boundary_override']}
+                                if 'conditional_boundary_override' in group else {})})
         horizon_unit='commissioning_episode' if phase=='setup' else 'day'
         ledger=dict(scope=dict(horizon_unit=horizon_unit,horizon_length=1 if phase=='setup' else 30),
                     policy=dict(frequency_metric='state_use_episodes',episode_phase_policy='one_phase_per_episode',selected_case_id=case_id),
@@ -410,6 +467,8 @@ def conditional_timelines(config,profile,contexts_audits,source_model,brother_pr
                                              active_minutes=receipt['active_budget_minutes'],
                                              ui_minutes=receipt['ui_budget_minutes'])
             action['owner_part_receipts']=deepcopy(receipt['parts'])
+            if 'conditional_boundary_override' in receipt:
+                action['conditional_boundary_override']=receipt['conditional_boundary_override']
             action['source_model_id']=timeline['source_model_id']
         if world==WAZER_ID:
             for receipt in audit['owner_receipts']:

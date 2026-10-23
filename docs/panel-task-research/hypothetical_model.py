@@ -28,6 +28,7 @@ INPUT_FILES = ('catalog.json', 'tasks.json', 'supplemental-model.json',
                'hypothetical-waterjet.json', 'hypothetical_waterjet.py',
                'hypothetical-panel-attention.json', 'hypothetical_panel_attention.py',
                'hypothetical_panel_ledger.py', 'hypothetical_brother.py',
+               'brother_phase_extension.py',
                'usage-model.json')
 RECURRING = ('day-to-day', 'debugging', 'maintenance')
 PHASES = ('setup',) + RECURRING
@@ -247,20 +248,30 @@ def _steady_context(contexts):
     conditional = bool(first['configuration'].get('conditional_world_id'))
     case_ids = [case['case_id'] for case in first['cases']] if conditional else [case[0] for case in CASES]
     compiled = first['compiled']
+    partial_coverage=any('owner_coverage_complete' in row for row in compiled)
     complete_keys = None
     if conditional:
         complete_keys = set.intersection(*(
-            {row['record_key'] for row in context['compiled'] if row['disposition']=='modelled'}
+            {row['record_key'] for row in context['compiled'] if row['disposition']=='modelled' and row.get('owner_coverage_complete',True)}
             for context in contexts))
-        compiled = [({**row, 'disposition':'unresolved',
+        compiled = [({**row, **({'owner_coverage_complete':False} if partial_coverage else {}), 'disposition':'unresolved',
                      'hold_reason':'No authored participation in every recurring phase; complete steady-state importance is unknown.'}
                     if row['disposition']=='modelled' and row['record_key'] not in complete_keys else row)
                     for row in first['compiled']]
+    if partial_coverage:
+        for row in compiled:
+            key=row['record_key']
+            gaps=sorted({context['phase']+'|'+owner for context in contexts
+                         for entry in context['compiled'] if entry['record_key']==key
+                         for owner in entry.get('unresolved_owner_ids',[])})
+            if 'owner_coverage_complete' in row:
+                row['unresolved_owner_phase_keys']=gaps
+                row['unresolved_owner_ids']=sorted({gap.split('|',1)[1] for gap in gaps})
     cases = []
     for case_id in case_ids:
         demands = [next(c for c in context['cases'] if c['case_id']==case_id)['demand'] for context in contexts]
         keys = set().union(*(d.keys() for d in demands))
-        if conditional:
+        if conditional and not partial_coverage:
             keys &= complete_keys
         cases.append(dict(case_id=case_id, demand={key: {
             field: _finite_sum((d.get(key, {}).get(field, 0) for d in demands), 'steady raw demand')
@@ -305,7 +316,8 @@ def _normalize(scopes):
     outputs = []
     for comparator in sorted(groups):
         group = groups[comparator]
-        values = [v for scope in group for case in scope['case_results'] for v in case['demand'].values()]
+        values = [v for scope in group for case in scope['case_results'] for k,v in case['demand'].items()
+                  if scope['compiled'][k].get('owner_coverage_complete',True)]
         lu = max((_log(v['state_use_episodes']) for v in values), default=0)
         lt = max((_log(v['attention_minutes']) for v in values), default=0)
         for item in group:
@@ -315,7 +327,8 @@ def _normalize(scopes):
                 for weight in WEIGHTS:
                     scored = {key: 100 * (weight * (_log(value['state_use_episodes'])/lu if lu else 0)
                                          + (1-weight) * (_log(value['attention_minutes'])/lt if lt else 0))
-                              for key, value in case['demand'].items()}
+                              for key, value in case['demand'].items()
+                              if item['compiled'][key].get('owner_coverage_complete',True)}
                     order = sorted(scored, key=lambda key: (-scored[key], key))
                     previous, rank = None, 0
                     for position, key in enumerate(order):
@@ -339,8 +352,18 @@ def _normalize(scopes):
                     row.update(conditional_world_id=item['scope']['conditional_world_id'],
                                importance_scope='authored_task_contributions_only',
                                complete_source_importance=None, empirical_importance=None)
+                if 'owner_coverage_complete' in authored:
+                    row.update(owner_coverage_complete=authored['owner_coverage_complete'],
+                               unresolved_owner_ids=authored.get('unresolved_owner_ids',[]),
+                               **({'unresolved_owner_phase_keys':authored['unresolved_owner_phase_keys']}
+                                  if 'unresolved_owner_phase_keys' in authored else {}))
                 if 'alias_of' in authored:
                     row.update(status='alias', alias_of=authored['alias_of'])
+                elif not authored.get('owner_coverage_complete',True):
+                    allocated=reference.get(key)
+                    row.update(status='unresolved',reason='Owner participation is incomplete; only allocated task contributions are known.',
+                               allocated_state_use_episodes=allocated['state_use_episodes'] if allocated else None,
+                               allocated_attention_minutes=allocated['attention_minutes'] if allocated else None)
                 elif key not in reference:
                     row.update(status=authored['disposition'], reason=authored['hold_reason'])
                 else:

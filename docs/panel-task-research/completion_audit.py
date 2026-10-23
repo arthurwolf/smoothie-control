@@ -146,11 +146,11 @@ def generate():
          'files': ['catalog.json', 'image-manifest.json', 'classification-review-coverage.json', 'viewer.js', 'build.py', 'test_classification_caveats.test.js']},
         {'id': 'task-taxonomy', 'request': 'Categorize machine setup, operation, debugging and maintenance tasks',
          'status': 'analytical inventory authored; exhaustive real-world coverage unproven',
-         'evidence': f"{len(tasks['tasks'])} canonical tasks in {len(tasks['categories'])} categories; documentary support and inferred workflows are distinguished. {len(task_evidence['unknown_usage_task_ids'])} tasks explicitly lack numerical usage models; {len(task_evidence['unknown_phase_task_ids'])} have unknown workflow phases.",
+         'evidence': f"{len(tasks['tasks'])} canonical tasks in {len(tasks['categories'])} categories; documentary support and inferred workflows are distinguished. {len(task_evidence['unknown_usage_task_ids'])} tasks lack canonical numerical demand owners; this does not mean that separately labelled analytical task estimates are absent. {len(task_evidence['unknown_phase_task_ids'])} have unknown workflow phases.",
          'remaining': 'Reconcile model-specific applicability and missing tasks against the remaining source interfaces; an inferred inventory is not an observation of every operator activity.',
          'files': ['tasks.json', 'task-evidence.md', 'mapping.json']},
         {'id': 'frequency-duration', 'request': 'Estimate absolute/relative task frequency and active duration for different users',
-         'status': 'scenario estimates authored; empirical calibration unresolved',
+         'status': 'analytical frequency and duration estimates authored; empirical calibration separate',
          'evidence': f"{len(usage['scenarios'])} machine/profile scenarios retain analytical occurrence and active-attention ranges, dependency rules and relative phase shares. Canonical timelines expose reference-case shares of task occurrences, active work and interactive attention within each phase; source-specific timelines use the selected complete case and exclusive parent owners.",
          'remaining': 'Validate empirical parameters where evidence is available. Preserve unknown elapsed duration, overlap and adherence; do not reinterpret analytical ranges as measured behavior.',
          'files': ['usage-model.json', 'supplemental-model.json', 'viewer.js', 'test_relative_task_shares.test.js']},
@@ -176,6 +176,8 @@ def generate():
          'files': ['../panel-task-research.html', 'verify.py', 'browser-acceptance.json']},
     ]
     if hypothetical:
+        from score_coverage import generate as generate_score_coverage
+        score_coverage = generate_score_coverage(hypothetical)['summary']
         results = [row for scope in hypothetical['scopes'] for row in scope['results']]
         covered = {(row['interface_id'], row['screen_id']) for row in results}
         numeric = sum(row.get('score') is not None for row in results)
@@ -183,10 +185,11 @@ def generate():
         importance.update(
             status='Hypothetical individual-state estimates authored; empirical validation separate',
             evidence=(f"Separate canonical-only hypothetical model: {len(covered)} retained identities represented in "
-                      f"{len(hypothetical['scopes'])} configuration/profile/phase/surface scopes; {numeric} numeric results. "
+                      f"{len(hypothetical['scopes'])} configuration/profile/phase/surface scopes; {numeric} numeric results; {hypothetical['summary']['status_counts'].get('unresolved', 0)} unresolved results. "
+                      f"Across all authored scopes, {score_coverage['wholly_unscored_unresolved_keys']} identities have no numerical estimate or explicit zero anywhere ({score_coverage['wholly_unscored_unresolved_rows']} unresolved rows); {score_coverage['partly_scored_unresolved_keys']} other identities have estimates in some scopes and unresolved results in others ({score_coverage['partly_scored_unresolved_rows']} rows). Estimates in one scope do not resolve another. "
                       'Alias and physical-reference dispositions do not add screen demand. Legacy source-supported full scores remain unchanged.'),
-            remaining='Inspect conditional participation assumptions and residual attention. Named-case ranges are analytical sensitivity, not confidence intervals. Empirical usage and rendered acceptance remain unverified.',
-            files=importance['files']+['hypothetical-results.json','hypothetical-method.md'])
+            remaining='Reconcile applicable unresolved state participation and residual attention; preserve explicit documentary and source-purpose holds. Named-case ranges are analytical sensitivity, not confidence intervals. Focused rendering receipts apply only to their recorded surfaces; empirical usage remains unverified and is separate from the requested analytical estimates.',
+            files=importance['files']+['hypothetical-results.json','hypothetical-method.md','all-screen-score-coverage.json','score_coverage.py'])
         gap_review=json.loads((folder/'phase-gap-review.json').read_text())
         names.append('phase-gap-review.json')
         canonical_timelines=[row for row in hypothetical['timelines'] if not row.get('source_model_id')]
@@ -209,7 +212,7 @@ def generate():
                       f"{sum(len(row['actions']) for row in canonical_timelines)} canonical action rows; {len(source_timelines)} source-specific replacement timelines. "
                       f"{represented} of {len(phase_reconciliation)} historical task/phase gaps now have analytical treatment, including explicit routine emergency nonuse. "
                       'The older composite timelines and partial source-route ledger remain separate alternatives.'),
-            remaining='Validate model-specific controller procedures and conditional branches against primary sources. Inventory order is not a prescribed operating sequence; authored phase shares and active-time estimates do not establish observed sessions or hazard-response frequencies.',
+            remaining='Retain the original ordered four-phase scenario lists alongside the separate canonical-only allocation inventory. Inventory order is not a prescribed operating sequence; authored phase shares and active-time estimates do not establish observed sessions, hazard-response frequencies or full controller procedures. Further procedure validation is separate from the analytical timeline deliverable.',
             files=timeline_requirement['files']+['hypothetical-results.json','hypothetical-phase-policy.json','phase-gap-review.json'])
         titles={(row['interface_id'],row['screen_id']):row['title'] for row in catalog['screens']}
         for output in hypothetical['scopes']:
@@ -248,9 +251,9 @@ def generate():
                              'basis':'First retained compatible native configuration per family; analytical example, not representative sampling or cross-comparator ranking.'})
     if prevalence:
         requirement=next(row for row in requirements if row['id']=='prevalence')
-        requirement['status']='Primary-source screening retained; numerical profile prevalence unresolved'
+        requirement['status']='Commonness research attempted; available evidence cannot rank workload profiles'
         requirement['evidence']=f"{len(prevalence['sources'])} primary-source pages screened with explicit population and usability decisions. None establishes the requested operator workload shares."
-        requirement['remaining']='Extend the evidence search to operator time-use and community studies. Keep respondent, establishment, shipment, job and machine-hour denominators distinct; do not infer global user percentages.'
+        requirement['remaining']='No numerical or ordinal profile prevalence is supported by the retained evidence. Keep respondent, establishment, shipment, job and machine-hour denominators distinct. Alternative hypothetical mixtures are sensitivity cases, not a population ranking; representative calibration is further research rather than a prerequisite for analytical estimates.'
         requirement['files'].extend(['profile-prevalence-evidence.json', 'completion_audit.py', 'test_prevalence_percentages.py'])
     if diary:
         requirement=next(row for row in requirements if row['id']=='frequency-duration')
@@ -272,6 +275,21 @@ def generate():
         requirement['evidence']+=f" The retained waterjet catalogue has {documentary_states} documentary states; {len(conditional_worlds)} separate conditional attention world is authored. Documentary routes do not establish observed visits or attention."
         requirement['remaining']='Reconcile remaining model-specific source coverage and generic applicability. Independent replacement-world checks cover exclusive owners, component arithmetic, conserved active/panel/physical budgets, sensitivity cases and exported timelines; they do not validate the assumed numerical inputs. Eight reviewed functions and the retained documentary routes do not establish every possible operator activity or complete controller coverage.'
         requirement['files'].extend(['waterjet-task-review.json', 'verify_hypothetical.py', 'test_hypothetical_waterjet.py'])
+    fluid_path = folder / 'cnc-fluid-analytical-scenarios.json'
+    if fluid_path.exists():
+        fluid = json.loads(fluid_path.read_text())
+        entries = fluid['task_entries']
+        frequency_rows = sum(len(profile['low_reference_high_per_30_calendar_days'])
+                             for entry in entries for profile in entry['frequency_by_profile'].values())
+        duration_rows = sum(len(profile['low_reference_high_ranges'])
+                            for entry in entries for profile in entry['active_minutes_by_profile'].values())
+        requirement = next(row for row in requirements if row['id'] == 'task-taxonomy')
+        requirement['evidence'] += (f" Separate CNC-fluid analytical scenarios cover {len(entries)} tasks, "
+                                    f"{frequency_rows} frequency values and {duration_rows} active-duration ranges. "
+                                    'These are conditional analyst assumptions, not canonical demand owners, '
+                                    'measured rates, panel-attention estimates or screen allocations.')
+        requirement['files'].append(fluid_path.name)
+        names.append(fluid_path.name)
     return {'scope': 'Original panel usage research objective; no narrowed completion definition.',
             'complete': False, 'requirements': requirements,
             'task_evidence_gaps': task_evidence,

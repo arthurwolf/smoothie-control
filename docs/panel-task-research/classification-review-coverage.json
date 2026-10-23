@@ -1,6 +1,6 @@
 {
   "scope": "Every current catalogue state; review trace is not image or runtime acceptance. Repeated group membership is deduplicated by interface and screen identity.",
-  "catalog_sha256": "12069ed904af15e2c0fe9d947b729fc35b67aa835095c11ff8ceb19b60d7f42d",
+  "catalog_sha256": "009094eddd206bfbea7840f36ab8e13282893f5a08676052caeaba9e2fd805ce",
   "total_states": 2102,
   "states_with_retained_individual_decisions": 2102,
   "states_with_batch_only_trace": 0,
@@ -15484,7 +15484,7 @@
     {
       "interface_id": "cnc-siemens-808d-milling-ppu",
       "screen_id": "tsm-window",
-      "current_type_id": "status",
+      "current_type_id": "manual_operation",
       "functional_classification_applicability": "operational candidate; entity verification remains separate",
       "entity_kind": "screen-state",
       "entity_review_status": "legacy-unverified",
@@ -15497,17 +15497,24 @@
         }
       ],
       "effective_purpose_review": {
-        "status": "uncertain",
-        "active_uncertainty_reasons": [
-          "Manual tool, spindle and M-function command entry is composite; neither status nor a single specialized task captures the recorded purpose."
-        ],
+        "status": "resolved",
+        "active_uncertainty_reasons": [],
         "historical_uncertainty_reasons": [
           "Manual tool, spindle and M-function command entry is composite; neither status nor a single specialized task captures the recorded purpose."
         ],
-        "validated_resolutions": [],
+        "validated_resolutions": [
+          "siemens-808d-tsm-manual-operation-purpose-20261022"
+        ],
         "errors": []
       },
-      "semantic_correction": null,
+      "semantic_correction": {
+        "interface_id": "cnc-siemens-808d-milling-ppu",
+        "screen_id": "tsm-window",
+        "category_id": "process",
+        "type_id": "manual_operation",
+        "reason": "One documented JOG T,S,M form integrates tool selection/activation, spindle speed/direction and other operating fields; the manual22–23 describes activation using separate MCP Cycle Start and spindle stopping using Reset. This is substantive manual operation with related value entry, not status-only or navigation.",
+        "basis": "Retained Siemens manual and original same-form figure reviewed; bounded documentary purpose only; entity/variant/native/numerical acceptance separate."
+      },
       "review_trace": "individual decision retained",
       "visual_acceptance": "unverified"
     },
@@ -18732,7 +18739,7 @@
     {
       "interface_id": "cnc-siemens-840d-hmi-embedded-2004",
       "screen_id": "channel_switch",
-      "current_type_id": "network",
+      "current_type_id": "operating-channel-selection",
       "functional_classification_applicability": "operational candidate; entity verification remains separate",
       "entity_kind": "screen-state",
       "entity_review_status": "legacy-unverified",
@@ -18745,17 +18752,23 @@
         }
       ],
       "effective_purpose_review": {
-        "status": "uncertain",
-        "active_uncertainty_reasons": [
-          "The source does not resolve whether channel switching selects an operating channel or an NCU connection."
-        ],
+        "status": "resolved",
+        "active_uncertainty_reasons": [],
         "historical_uncertainty_reasons": [
           "The source does not resolve whether channel switching selects an operating channel or an NCU connection."
         ],
-        "validated_resolutions": [],
+        "validated_resolutions": [
+          "siemens840d-channel-selection-purpose-20261023"
+        ],
         "errors": []
       },
-      "semantic_correction": null,
+      "semantic_correction": {
+        "interface_id": "cnc-siemens-840d-hmi-embedded-2004",
+        "screen_id": "channel_switch",
+        "category_id": "overview",
+        "type_id": "operating-channel-selection",
+        "reason": "Siemens HMI Embedded03.04 manual PDF60–62: horizontal group keys change displayed channel choices; vertical selection chooses a configured NC operating channel and may switch the active NC link. No link-parameter editing or installed behavior is established. Source title and historical uncertainty retained."
+      },
       "review_trace": "individual decision retained",
       "visual_acceptance": "unverified"
     },
@@ -22632,7 +22645,7 @@
     {
       "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
       "screen_id": "tsm",
-      "current_type_id": "jog",
+      "current_type_id": "manual_operation",
       "functional_classification_applicability": "operational candidate; entity verification remains separate",
       "entity_kind": "screen-state",
       "entity_review_status": "legacy-unverified",
@@ -22645,17 +22658,24 @@
         }
       ],
       "effective_purpose_review": {
-        "status": "uncertain",
-        "active_uncertainty_reasons": [
-          "Manual tool/spindle/M-function form spans multiple operations without one dominant purpose."
-        ],
+        "status": "resolved",
+        "active_uncertainty_reasons": [],
         "historical_uncertainty_reasons": [
           "Manual tool/spindle/M-function form spans multiple operations without one dominant purpose."
         ],
-        "validated_resolutions": [],
+        "validated_resolutions": [
+          "siemens-operate2015-tsm-manual-operation-purpose-20261022"
+        ],
         "errors": []
       },
-      "semantic_correction": null,
+      "semantic_correction": {
+        "interface_id": "cnc-siemens-sinumerik-one-or-840d-sl",
+        "screen_id": "tsm",
+        "category_id": "process",
+        "type_id": "manual_operation",
+        "reason": "One documented2015 Operate T,S,M form supports tool change, spindle speed/direction, M functions, zero offsets, machining plane and gear stage. These integrated manual operating functions and field selection are distinct from axis jogging or a navigation-only selector; exact execution trigger remains undocumented on this page.",
+        "basis": "Retained Siemens manual and original same-form figure reviewed; bounded documentary purpose only; entity/variant/native/numerical acceptance separate."
+      },
       "review_trace": "individual decision retained",
       "visual_acceptance": "unverified"
     },
@@ -31021,14 +31041,14 @@
         }
       ],
       "effective_purpose_review": {
-        "status": "uncertain",
-        "active_uncertainty_reasons": [
-          "The supplied record combines distinct settings, status, diagnostic, navigation or domain tasks, or gives insufficient detail to establish one dominant task; retain as uncertain rather than force a single purpose."
-        ],
+        "status": "resolved",
+        "active_uncertainty_reasons": [],
         "historical_uncertainty_reasons": [
           "The supplied record combines distinct settings, status, diagnostic, navigation or domain tasks, or gives insufficient detail to establish one dominant task; retain as uncertain rather than force a single purpose."
         ],
-        "validated_resolutions": [],
+        "validated_resolutions": [
+          "paneldue-setup-organizing-purpose-20261022"
+        ],
         "errors": []
       },
       "semantic_correction": null,
@@ -35278,14 +35298,14 @@
         }
       ],
       "effective_purpose_review": {
-        "status": "uncertain",
-        "active_uncertainty_reasons": [
-          "The supplied record combines distinct settings, status, diagnostic, navigation or domain tasks, or gives insufficient detail to establish one dominant task; retain as uncertain rather than force a single purpose."
-        ],
+        "status": "resolved",
+        "active_uncertainty_reasons": [],
         "historical_uncertainty_reasons": [
           "The supplied record combines distinct settings, status, diagnostic, navigation or domain tasks, or gives insufficient detail to establish one dominant task; retain as uncertain rather than force a single purpose."
         ],
-        "validated_resolutions": [],
+        "validated_resolutions": [
+          "lulzbot-taz5-configuration-organizing-purpose-20261022"
+        ],
         "errors": []
       },
       "semantic_correction": null,
@@ -35566,14 +35586,14 @@
         }
       ],
       "effective_purpose_review": {
-        "status": "uncertain",
-        "active_uncertainty_reasons": [
-          "The supplied record combines distinct settings, status, diagnostic, navigation or domain tasks, or gives insufficient detail to establish one dominant task; retain as uncertain rather than force a single purpose."
-        ],
+        "status": "resolved",
+        "active_uncertainty_reasons": [],
         "historical_uncertainty_reasons": [
           "The supplied record combines distinct settings, status, diagnostic, navigation or domain tasks, or gives insufficient detail to establish one dominant task; retain as uncertain rather than force a single purpose."
         ],
-        "validated_resolutions": [],
+        "validated_resolutions": [
+          "makerbot-replicator2-settings-organizing-purpose-20261022"
+        ],
         "errors": []
       },
       "semantic_correction": null,
@@ -36576,14 +36596,14 @@
         }
       ],
       "effective_purpose_review": {
-        "status": "uncertain",
-        "active_uncertainty_reasons": [
-          "This single INFO dialog is used for both successful print completion and aborted print outcomes, and may also be opened to inspect previous print data. Successful completion aligns with completion reporting; an aborted result aligns with recovery status; prior-print metrics align with a report. The retained record does not establish one exclusive primary purpose, and the screen offers acknowledgement rather than recovery controls. Limits: The same screen and record merge completion, abort, and prior-print-summary contexts. The reconstruction uses variable runtime data and is not a captured print outcome. No recovery action is shown; do not infer that an aborted print is being recovered here."
-        ],
+        "status": "resolved",
+        "active_uncertainty_reasons": [],
         "historical_uncertainty_reasons": [
           "This single INFO dialog is used for both successful print completion and aborted print outcomes, and may also be opened to inspect previous print data. Successful completion aligns with completion reporting; an aborted result aligns with recovery status; prior-print metrics align with a report. The retained record does not establish one exclusive primary purpose, and the screen offers acknowledgement rather than recovery controls. Limits: The same screen and record merge completion, abort, and prior-print-summary contexts. The reconstruction uses variable runtime data and is not a captured print outcome. No recovery action is shown; do not infer that an aborted print is being recovered here."
         ],
-        "validated_resolutions": [],
+        "validated_resolutions": [
+          "btt-print-summary-organizing-purpose-20261022"
+        ],
         "errors": []
       },
       "semantic_correction": {
@@ -42228,7 +42248,7 @@
     {
       "interface_id": "fdm-qidi-q1-pro-touch",
       "screen_id": "calibration",
-      "current_type_id": "thermal-motion-calibration",
+      "current_type_id": "calibration-procedure-selection",
       "functional_classification_applicability": "operational candidate; entity verification remains separate",
       "entity_kind": "screen-state",
       "entity_review_status": "legacy-unverified",
@@ -42247,24 +42267,24 @@
         }
       ],
       "effective_purpose_review": {
-        "status": "uncertain",
-        "active_uncertainty_reasons": [
-          "Composite bed/platform leveling and input-shaping page lacks a unique existing subtype."
-        ],
+        "status": "resolved",
+        "active_uncertainty_reasons": [],
         "historical_uncertainty_reasons": [
           "Composite bed/platform leveling and input-shaping page lacks a unique existing subtype."
         ],
-        "validated_resolutions": [],
+        "validated_resolutions": [
+          "qidi-q1-calibration-procedure-selection-20261022"
+        ],
         "errors": []
       },
       "semantic_correction": {
         "interface_id": "fdm-qidi-q1-pro-touch",
         "screen_id": "calibration",
         "category_id": "calibration",
-        "type_id": "thermal-motion-calibration",
-        "reason": "Offers bed leveling, input shaping and platform calibration; composite calibration task.",
+        "type_id": "calibration-procedure-selection",
+        "reason": "The source-visible selected Calibration tab offers Auto Bed Leveling, Input shaping and Platform calibration as distinct named choices with a shared nozzle-cleanliness prerequisite. Its organizing function is selecting or requesting calibration routines; no execution, destination, firmware identity or measured use is established. Thermal/motion tuning alone omits the bed/platform choices. This exact tab only; the sibling Settings tab and all other records remain unchanged.",
         "previous_type_id": "job-control",
-        "basis": "Independent classification proposal reconciled against recorded catalogue title, features and evidence; not fresh pixel or manufacturer-manual acceptance."
+        "basis": "Retained official S1 HTML and original img06.jpg, state-bound web-document evidence and exact historical purpose resolution; not firmware/route/entity/runtime acceptance or empirical demand."
       },
       "review_trace": "individual decision retained",
       "visual_acceptance": "unverified"

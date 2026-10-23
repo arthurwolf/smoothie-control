@@ -1,0 +1,2821 @@
+{
+  "verdict": "SOURCE_BOUND_OWNER_ALTERNATIVES_NOT_APPROVED",
+  "record_key": "fdm-prusa-mk3s-lcd-fw3-x/hw-experimental",
+  "source": {
+    "file": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html",
+    "locator": "Article body introduction, activation paragraph, Altfan detection section before E-cool mode",
+    "retrieval": "2026-10-18 retained task metadata; article revision unstated",
+    "firmware": "Experimental menu introduced3.9.1; original frozen hierarchy context3.13.0. Neither establishes installed firmware. Fake serial3.11.0 is not ALTFAN introduction.",
+    "facts": [
+      "Advanced-user menu; Settings\u2192HW Setup, select any item and hold knob2\u20133seconds; Experimental then exposes Altfan det.On/Off.",
+      "Alternative to Noctua hotend fan; automatic fan detection after first assembled run or full factory reset.",
+      "PWM stored in EEPROM across firmware updates; full reset removes it (documentary claim, not local persistence test).",
+      "For modified printers, intervention after reset may be needed if firmware cannot select proper PWM; Off requests100% fan power.",
+      "No arbitrary custom PWM value available. Turning On is not proved immediate redetection.",
+      "Stock-parts no-user-interaction statement is not a quantified all-scenario zero."
+    ]
+  },
+  "source_bound_task_boundary": {
+    "json_path": "$.tasks[163]",
+    "task": {
+      "id": "configure-alternative-hotend-fan-detection",
+      "category_id": "configuration",
+      "title": "Configure alternative hotend fan detection",
+      "description": "Own only reviewing or selecting the documented ALTFAN detection On/Off policy for an applicable alternative hotend fan. Exclude fan installation, arbitrary PWM tuning, sensor diagnostics, factory reset, automatic detection execution and cooling-performance verification. Task unit ends when: The intended documented ALTFAN detection policy has been reviewed or selected.",
+      "machine_types": [
+        "fdm"
+      ],
+      "phases": [
+        "setup",
+        "maintenance"
+      ],
+      "interaction_mode": "screen",
+      "prerequisites": [
+        "The documented feature and firmware are applicable to the machine.",
+        "Alternative-fan applicability and the documented configuration circumstances are established before changing the setting.",
+        "The Experimental menu is documented for advanced users; retain all feature-specific vendor warnings and do not treat this research scenario as a recommendation to enable it."
+      ],
+      "outcomes": [
+        "The intended documented ALTFAN detection policy has been reviewed or selected"
+      ],
+      "screen_type_hints": [
+        "machine-settings"
+      ],
+      "basis": "documented",
+      "safety_critical": true,
+      "frequency_basis": "No observed frequency or duration claim; numerical envelopes are separate analyst scenarios, not source measurements.",
+      "evidence_scope": "Bounded to the documented feature within the scoped MK3S/MK3S+ record, conditional on applicable firmware and hardware. The article describes automatic detection after assembly or full factory reset and intervention for modified printers after reset if correct PWM may not be determined. Off is documented as 100% fan power; arbitrary custom PWM is unavailable. Selecting On is not proof of immediate re-detection. EEPROM persistence is a source claim, not locally verified behavior. Stock-part guidance does not establish zero demand. Native identity remains legacy-unverified; workload and numerical bounds remain analytical.",
+      "related_screen_leads": [],
+      "evidence": [
+        {
+          "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+          "screen_id": "hw-experimental",
+          "source_id": "supplemental-prusa-experimental-menu",
+          "title": "Experimental menu (MK3/S/+)",
+          "url": "https://help.prusa3d.com/article/experimental-menu-mk3-s-_161213?product=mk3s",
+          "locator": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html > article body > introduction and Altfan detection",
+          "relation": "Documents the literal On/Off policy and its conditional purpose; does not establish an executed detection, successful write, physical result or observed usage.",
+          "source_version": "Retrieved 2026-10-18; article revision unstated; menu introduction stated as firmware 3.9.1; installed applicability unconfirmed.",
+          "local": "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html"
+        }
+      ]
+    }
+  },
+  "retained_route": {
+    "dataset": "docs/research/panel-research/data/fdm-prusa-mk3s-lcd-fw3-x.json",
+    "transition": "t015 settings-hw-setup\u2192hw-experimental; explicit unlock condition",
+    "scenario_alternative": "Start already at applicable Experimental control to isolate warning/policy review/selection; do not invent exit, factory reset, fan installation or completed detection."
+  },
+  "canonical_templates": [
+    {
+      "json_path": "$.canonical_task_models[108]",
+      "budget": {
+        "task_id": "fdm-thermal",
+        "machine_ids": [
+          "fdm"
+        ],
+        "phase": "debugging",
+        "trigger": "conditional fault event",
+        "profiles": {
+          "occasional": {
+            "frequency": [
+              0.005,
+              0.5
+            ],
+            "minutes": [
+              5,
+              108.0
+            ],
+            "panel_fraction": [
+              0.15,
+              0.6
+            ]
+          },
+          "prototype": {
+            "frequency": [
+              0.015,
+              2.5
+            ],
+            "minutes": [
+              4.0,
+              78.0
+            ],
+            "panel_fraction": [
+              0.15,
+              0.6
+            ]
+          },
+          "repeat-production": {
+            "frequency": [
+              0.04,
+              10.0
+            ],
+            "minutes": [
+              3.0,
+              60
+            ],
+            "panel_fraction": [
+              0.15,
+              0.6
+            ]
+          }
+        },
+        "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+        "rationale": "Investigate temperature or cooling fault: independently bounded task-unit estimate; applicable only when model supports the feature. Mixed procedure includes physical work; panel fraction prevents full-duration attribution. Frequency is a design envelope conditional on workload, not a recommended schedule.",
+        "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+        "aggregation_rule": "Do not sum with an existing composite timeline covering this task; replace/decompose that composite or use this supplemental ledger exclusively for this task."
+      }
+    },
+    {
+      "json_path": "$.canonical_task_models[163]",
+      "budget": {
+        "task_id": "configure-alternative-hotend-fan-detection",
+        "machine_ids": [],
+        "phase": "setup",
+        "trigger": "Optional documented feature review/selection when applicable; no successful write or machine result assumed",
+        "profiles": {
+          "occasional": {
+            "frequency": [
+              0,
+              1
+            ],
+            "minutes": [
+              0.5,
+              10
+            ],
+            "panel_fraction": [
+              1,
+              1
+            ],
+            "commissioning_episode_count": [
+              0,
+              1
+            ]
+          },
+          "prototype": {
+            "frequency": [
+              0,
+              2
+            ],
+            "minutes": [
+              0.5,
+              10
+            ],
+            "panel_fraction": [
+              1,
+              1
+            ],
+            "commissioning_episode_count": [
+              0,
+              1
+            ]
+          },
+          "repeat-production": {
+            "frequency": [
+              0,
+              1
+            ],
+            "minutes": [
+              0.5,
+              10
+            ],
+            "panel_fraction": [
+              1,
+              1
+            ],
+            "commissioning_episode_count": [
+              0,
+              1
+            ]
+          }
+        },
+        "basis": "analyst-assumption; no observed frequency, duration, prevalence or incidence claim",
+        "rationale": "Source-specific analytical template held unallocated: generic family compiler cannot enforce interface, installed firmware/hardware and control-goal qualifications. Empty machine_ids deliberately declares no compatible generic scenario, not empirical inapplicability, observed zero demand or explicit nonuse. Numerical template values are retained solely for future interface-qualified scenarios; actual demand remains unknown. Separate optional analytical scenario, not observed demand: zero-inclusive rare configuration opportunities and active warning review/edit time. Bounds are selected stress assumptions, not empirical upper limits or recommended cadence. Identical active-time bounds across profiles do not assert measured skill differences. Setup opportunity is independent of monthly frequency; setup-only E-cool has no allocated recurring phase. Only the official Experimental-menu MK3/S/+ feature in fdm-prusa-mk3s-lcd-fw3-x, conditional on compatible installed firmware/hardware, operator purpose and advanced-user warnings. No other FDM controller or menu inherits this task association. Installed applicability and legacy-unverified native identity remain unresolved. Own only reviewing or selecting the documented ALTFAN detection On/Off policy for an applicable alternative hotend fan. Exclude fan installation, arbitrary PWM tuning, sensor diagnostics, factory reset, automatic detection execution and cooling-performance verification. Task unit ends when: The intended documented ALTFAN detection policy has been reviewed or selected.",
+        "normalization": "frequency expected occurrences /30 calendar days; active human minutes/occurrence; panel fraction dimensionless",
+        "aggregation_rule": "Exclusive named control review/selection only. Never duplicate fan installation, driver calibration, automatic detection, cooling verification or another task budget. Source qualification is a condition, not unconditional machine-family applicability.",
+        "commissioning_episode_assumption": "Optional zero or one whole-task opportunity per commissioning episode; reference 0.5 is analytical, not observed.",
+        "documented_interface_ids": [
+          "fdm-prusa-mk3s-lcd-fw3-x"
+        ],
+        "source_qualification": "Only the official Experimental-menu MK3/S/+ feature in fdm-prusa-mk3s-lcd-fw3-x, conditional on compatible installed firmware/hardware, operator purpose and advanced-user warnings. No other FDM controller or menu inherits this task association. Installed applicability and legacy-unverified native identity remain unresolved.",
+        "intentionally_unmodeled": true,
+        "model_status": "held-source-specific-template-unallocated",
+        "generic_compilation_applicability": "none; unresolved interface-qualified scenario support",
+        "empirical_demand": null
+      }
+    }
+  ],
+  "existing_composite_budgets": [
+    {
+      "json_path": "$.scenarios[0].timelines.setup[3]",
+      "scenario": "fdm--occasional",
+      "phase": "setup",
+      "existing_budget": {
+        "sequence": 4,
+        "task_id": "fdm.preferences",
+        "task_label": "Set units, language, access permissions and local preferences",
+        "screen_type_tags": [
+          "units",
+          "language",
+          "user-access"
+        ],
+        "trigger": "once per commissioning/user handoff; unsupported settings skipped",
+        "occurrences_per_30_days": [
+          0,
+          1
+        ],
+        "active_minutes_per_occurrence": [
+          2,
+          18.0
+        ],
+        "panel_fraction_range": [
+          0.85,
+          1
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0,
+          18.0
+        ],
+        "occurrences_per_commissioning_episode": [
+          1,
+          1
+        ],
+        "steady_state_occurrences_per_30_days": [
+          0,
+          0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.125,
+        "event_granularity": "Commissioning episode, not recurring production.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--occasional/setup/4/fdm.preferences",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[0].timelines.setup[5]",
+      "scenario": "fdm--occasional",
+      "phase": "setup",
+      "existing_budget": {
+        "sequence": 6,
+        "task_id": "fdm.calibrate",
+        "task_label": "Run mesh/first-layer verification",
+        "screen_type_tags": [
+          "bed-level",
+          "first-layer"
+        ],
+        "trigger": "one commissioning; repeat when geometry/process changes",
+        "occurrences_per_30_days": [
+          0,
+          1
+        ],
+        "active_minutes_per_occurrence": [
+          3,
+          27.0
+        ],
+        "panel_fraction_range": [
+          0.55,
+          0.85
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0,
+          27.0
+        ],
+        "occurrences_per_commissioning_episode": [
+          1,
+          1
+        ],
+        "steady_state_occurrences_per_30_days": [
+          0,
+          0
+        ],
+        "commissioning_note": "occurrences_per_30_days range includes a month with or without one commissioning; use episode column for setup timeline",
+        "relative_occurrence_share_within_phase_midpoint": 0.125,
+        "event_granularity": "Commissioning episode, not recurring production.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--occasional/setup/6/fdm.calibrate",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[0].timelines.setup[7]",
+      "scenario": "fdm--occasional",
+      "phase": "setup",
+      "existing_budget": {
+        "sequence": 8,
+        "task_id": "fdm.backup",
+        "task_label": "Record verified baseline configuration and recovery procedure",
+        "screen_type_tags": [
+          "configuration-backup",
+          "support-info"
+        ],
+        "trigger": "once after successful commissioning",
+        "occurrences_per_30_days": [
+          0,
+          1
+        ],
+        "active_minutes_per_occurrence": [
+          3,
+          27.0
+        ],
+        "panel_fraction_range": [
+          0.75,
+          1
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0,
+          27.0
+        ],
+        "occurrences_per_commissioning_episode": [
+          1,
+          1
+        ],
+        "steady_state_occurrences_per_30_days": [
+          0,
+          0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.125,
+        "event_granularity": "Commissioning episode, not recurring production.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--occasional/setup/8/fdm.backup",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[0].timelines.debugging[1]",
+      "scenario": "fdm--occasional",
+      "phase": "debugging",
+      "existing_budget": {
+        "sequence": 2,
+        "task_id": "fdm.faultfix",
+        "task_label": "Clear jam or adhesion fault; test",
+        "screen_type_tags": [
+          "extruder-jog",
+          "temperature",
+          "bed-level"
+        ],
+        "trigger": "per fault event",
+        "occurrences_per_30_days": [
+          0.03,
+          4.800000000000001
+        ],
+        "active_minutes_per_occurrence": [
+          10,
+          108.0
+        ],
+        "panel_fraction_range": [
+          0.1,
+          0.4
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.3,
+          518.4
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.333333,
+        "event_granularity": "Conditional fault episode; jobs \u00d7 fault probability, independent of program changeover.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--occasional/debugging/2/fdm.faultfix",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[0].timelines.maintenance[0]",
+      "scenario": "fdm--occasional",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 1,
+        "task_id": "fdm.service",
+        "task_label": "Inspect belts, rods, pulleys; lubricate as specified",
+        "screen_type_tags": [
+          "maintenance",
+          "statistics"
+        ],
+        "trigger": "per service session; schedule depends on actual model",
+        "occurrences_per_30_days": [
+          0.25,
+          8
+        ],
+        "active_minutes_per_occurrence": [
+          15,
+          81.0
+        ],
+        "panel_fraction_range": [
+          0,
+          0.25
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          3.75,
+          648.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.331992,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--occasional/maintenance/1/fdm.service",
+        "time_boundary": "Inspection and physical servicing only; excludes the separate calibration and post-service verification rows.",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[0].timelines.maintenance[1]",
+      "scenario": "fdm--occasional",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 2,
+        "task_id": "fdm.calibrate",
+        "task_label": "Run mesh/first-layer verification",
+        "screen_type_tags": [
+          "bed-level",
+          "first-layer"
+        ],
+        "trigger": "conditional after service affecting alignment/tooling",
+        "occurrences_per_30_days": [
+          0.0,
+          2.0
+        ],
+        "active_minutes_per_occurrence": [
+          3,
+          27.0
+        ],
+        "panel_fraction_range": [
+          0.55,
+          0.85
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          54.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.080483,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--occasional/maintenance/2/fdm.calibrate",
+        "parent_action_instance_id": "fdm--occasional/maintenance/1/fdm.service",
+        "occurrences_per_parent_event": [
+          0,
+          0.25
+        ],
+        "dependency_basis": "Analyst conditional scenario, not measured adherence: frequency = parent service events \u00d7 conditional occurrences per service; no independent service visit.",
+        "previous_independent_frequency_range": [
+          0,
+          2
+        ],
+        "time_boundary": "Separate post-service activity; excluded from parent service duration. Calibration and verification here do not include each other.",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "derived from parent service assumption and analyst conditional range; not independent or observed",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[0].timelines.maintenance[2]",
+      "scenario": "fdm--occasional",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 3,
+        "task_id": "fdm.consumables",
+        "task_label": "Inspect machine-specific consumables and replenish only when indicated",
+        "screen_type_tags": [
+          "consumables",
+          "material-status"
+        ],
+        "trigger": "operating-hours/jobs/inspection trigger; exact consumable and interval model-specific",
+        "occurrences_per_30_days": [
+          0.5,
+          8
+        ],
+        "active_minutes_per_occurrence": [
+          2,
+          27.0
+        ],
+        "panel_fraction_range": [
+          0,
+          0.25
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          1.0,
+          216.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.342052,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--occasional/maintenance/3/fdm.consumables",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[0].timelines.maintenance[3]",
+      "scenario": "fdm--occasional",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 4,
+        "task_id": "fdm.backup",
+        "task_label": "Review configuration backup, service counters and error history",
+        "screen_type_tags": [
+          "configuration-backup",
+          "statistics",
+          "alarm-history"
+        ],
+        "trigger": "after configuration changes or scheduled review; optional on unsupported machines",
+        "occurrences_per_30_days": [
+          0.1,
+          2
+        ],
+        "active_minutes_per_occurrence": [
+          2,
+          18.0
+        ],
+        "panel_fraction_range": [
+          0.8,
+          1
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.2,
+          36.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.084507,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--occasional/maintenance/4/fdm.backup",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[0].timelines.maintenance[4]",
+      "scenario": "fdm--occasional",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 5,
+        "task_id": "fdm.serviceproof",
+        "task_label": "Verify safe operation/test quality after maintenance and record service",
+        "screen_type_tags": [
+          "test-pattern",
+          "maintenance-log"
+        ],
+        "trigger": "after relevant maintenance; not an independent additive service visit",
+        "occurrences_per_30_days": [
+          0.0,
+          4.0
+        ],
+        "active_minutes_per_occurrence": [
+          3,
+          27.0
+        ],
+        "panel_fraction_range": [
+          0.45,
+          0.75
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          108.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.160966,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--occasional/maintenance/5/fdm.serviceproof",
+        "parent_action_instance_id": "fdm--occasional/maintenance/1/fdm.service",
+        "occurrences_per_parent_event": [
+          0,
+          0.5
+        ],
+        "dependency_basis": "Analyst conditional scenario, not measured adherence: frequency = parent service events \u00d7 conditional occurrences per service; no independent service visit.",
+        "previous_independent_frequency_range": [
+          0.25,
+          4
+        ],
+        "time_boundary": "Separate post-service activity; excluded from parent service duration. Calibration and verification here do not include each other.",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "derived from parent service assumption and analyst conditional range; not independent or observed",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[1].timelines.setup[3]",
+      "scenario": "fdm--prototype",
+      "phase": "setup",
+      "existing_budget": {
+        "sequence": 4,
+        "task_id": "fdm.preferences",
+        "task_label": "Set units, language, access permissions and local preferences",
+        "screen_type_tags": [
+          "units",
+          "language",
+          "user-access"
+        ],
+        "trigger": "once per commissioning/user handoff; unsupported settings skipped",
+        "occurrences_per_30_days": [
+          0,
+          1
+        ],
+        "active_minutes_per_occurrence": [
+          1.6,
+          13.0
+        ],
+        "panel_fraction_range": [
+          0.85,
+          1
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          13.0
+        ],
+        "occurrences_per_commissioning_episode": [
+          1,
+          1
+        ],
+        "steady_state_occurrences_per_30_days": [
+          0,
+          0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.125,
+        "event_granularity": "Commissioning episode, not recurring production.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--prototype/setup/4/fdm.preferences",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[1].timelines.setup[5]",
+      "scenario": "fdm--prototype",
+      "phase": "setup",
+      "existing_budget": {
+        "sequence": 6,
+        "task_id": "fdm.calibrate",
+        "task_label": "Run mesh/first-layer verification",
+        "screen_type_tags": [
+          "bed-level",
+          "first-layer"
+        ],
+        "trigger": "one commissioning; repeat when geometry/process changes",
+        "occurrences_per_30_days": [
+          0,
+          1
+        ],
+        "active_minutes_per_occurrence": [
+          2.4,
+          19.5
+        ],
+        "panel_fraction_range": [
+          0.55,
+          0.85
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          19.5
+        ],
+        "occurrences_per_commissioning_episode": [
+          1,
+          1
+        ],
+        "steady_state_occurrences_per_30_days": [
+          0,
+          0
+        ],
+        "commissioning_note": "occurrences_per_30_days range includes a month with or without one commissioning; use episode column for setup timeline",
+        "relative_occurrence_share_within_phase_midpoint": 0.125,
+        "event_granularity": "Commissioning episode, not recurring production.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--prototype/setup/6/fdm.calibrate",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[1].timelines.setup[7]",
+      "scenario": "fdm--prototype",
+      "phase": "setup",
+      "existing_budget": {
+        "sequence": 8,
+        "task_id": "fdm.backup",
+        "task_label": "Record verified baseline configuration and recovery procedure",
+        "screen_type_tags": [
+          "configuration-backup",
+          "support-info"
+        ],
+        "trigger": "once after successful commissioning",
+        "occurrences_per_30_days": [
+          0,
+          1
+        ],
+        "active_minutes_per_occurrence": [
+          2.4,
+          19.5
+        ],
+        "panel_fraction_range": [
+          0.75,
+          1
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          19.5
+        ],
+        "occurrences_per_commissioning_episode": [
+          1,
+          1
+        ],
+        "steady_state_occurrences_per_30_days": [
+          0,
+          0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.125,
+        "event_granularity": "Commissioning episode, not recurring production.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--prototype/setup/8/fdm.backup",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[1].timelines.debugging[1]",
+      "scenario": "fdm--prototype",
+      "phase": "debugging",
+      "existing_budget": {
+        "sequence": 2,
+        "task_id": "fdm.faultfix",
+        "task_label": "Clear jam or adhesion fault; test",
+        "screen_type_tags": [
+          "extruder-jog",
+          "temperature",
+          "bed-level"
+        ],
+        "trigger": "per fault event",
+        "occurrences_per_30_days": [
+          0.16,
+          16.5
+        ],
+        "active_minutes_per_occurrence": [
+          8.0,
+          78.0
+        ],
+        "panel_fraction_range": [
+          0.1,
+          0.4
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          1.28,
+          1287.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.333333,
+        "event_granularity": "Conditional fault episode; jobs \u00d7 fault probability, independent of program changeover.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--prototype/debugging/2/fdm.faultfix",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[1].timelines.maintenance[0]",
+      "scenario": "fdm--prototype",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 1,
+        "task_id": "fdm.service",
+        "task_label": "Inspect belts, rods, pulleys; lubricate as specified",
+        "screen_type_tags": [
+          "maintenance",
+          "statistics"
+        ],
+        "trigger": "per service session; schedule depends on actual model",
+        "occurrences_per_30_days": [
+          0.25,
+          22
+        ],
+        "active_minutes_per_occurrence": [
+          12.0,
+          58.5
+        ],
+        "panel_fraction_range": [
+          0,
+          0.25
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          3.0,
+          1287.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.450861,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--prototype/maintenance/1/fdm.service",
+        "time_boundary": "Inspection and physical servicing only; excludes the separate calibration and post-service verification rows.",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[1].timelines.maintenance[1]",
+      "scenario": "fdm--prototype",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 2,
+        "task_id": "fdm.calibrate",
+        "task_label": "Run mesh/first-layer verification",
+        "screen_type_tags": [
+          "bed-level",
+          "first-layer"
+        ],
+        "trigger": "conditional after service affecting alignment/tooling",
+        "occurrences_per_30_days": [
+          0.0,
+          5.5
+        ],
+        "active_minutes_per_occurrence": [
+          2.4,
+          19.5
+        ],
+        "panel_fraction_range": [
+          0.55,
+          0.85
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          107.25
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.111449,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--prototype/maintenance/2/fdm.calibrate",
+        "parent_action_instance_id": "fdm--prototype/maintenance/1/fdm.service",
+        "occurrences_per_parent_event": [
+          0,
+          0.25
+        ],
+        "dependency_basis": "Analyst conditional scenario, not measured adherence: frequency = parent service events \u00d7 conditional occurrences per service; no independent service visit.",
+        "previous_independent_frequency_range": [
+          0,
+          2
+        ],
+        "time_boundary": "Separate post-service activity; excluded from parent service duration. Calibration and verification here do not include each other.",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "derived from parent service assumption and analyst conditional range; not independent or observed",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[1].timelines.maintenance[2]",
+      "scenario": "fdm--prototype",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 3,
+        "task_id": "fdm.consumables",
+        "task_label": "Inspect machine-specific consumables and replenish only when indicated",
+        "screen_type_tags": [
+          "consumables",
+          "material-status"
+        ],
+        "trigger": "operating-hours/jobs/inspection trigger; exact consumable and interval model-specific",
+        "occurrences_per_30_days": [
+          0.5,
+          8
+        ],
+        "active_minutes_per_occurrence": [
+          1.6,
+          19.5
+        ],
+        "panel_fraction_range": [
+          0,
+          0.25
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.8,
+          156.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.172239,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--prototype/maintenance/3/fdm.consumables",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[1].timelines.maintenance[3]",
+      "scenario": "fdm--prototype",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 4,
+        "task_id": "fdm.backup",
+        "task_label": "Review configuration backup, service counters and error history",
+        "screen_type_tags": [
+          "configuration-backup",
+          "statistics",
+          "alarm-history"
+        ],
+        "trigger": "after configuration changes or scheduled review; optional on unsupported machines",
+        "occurrences_per_30_days": [
+          0.1,
+          2
+        ],
+        "active_minutes_per_occurrence": [
+          1.6,
+          13.0
+        ],
+        "panel_fraction_range": [
+          0.8,
+          1
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.16,
+          26.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.042553,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--prototype/maintenance/4/fdm.backup",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[1].timelines.maintenance[4]",
+      "scenario": "fdm--prototype",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 5,
+        "task_id": "fdm.serviceproof",
+        "task_label": "Verify safe operation/test quality after maintenance and record service",
+        "screen_type_tags": [
+          "test-pattern",
+          "maintenance-log"
+        ],
+        "trigger": "after relevant maintenance; not an independent additive service visit",
+        "occurrences_per_30_days": [
+          0.0,
+          11.0
+        ],
+        "active_minutes_per_occurrence": [
+          2.4,
+          19.5
+        ],
+        "panel_fraction_range": [
+          0.45,
+          0.75
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          214.5
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.222898,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--prototype/maintenance/5/fdm.serviceproof",
+        "parent_action_instance_id": "fdm--prototype/maintenance/1/fdm.service",
+        "occurrences_per_parent_event": [
+          0,
+          0.5
+        ],
+        "dependency_basis": "Analyst conditional scenario, not measured adherence: frequency = parent service events \u00d7 conditional occurrences per service; no independent service visit.",
+        "previous_independent_frequency_range": [
+          0.25,
+          4
+        ],
+        "time_boundary": "Separate post-service activity; excluded from parent service duration. Calibration and verification here do not include each other.",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "derived from parent service assumption and analyst conditional range; not independent or observed",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[2].timelines.setup[3]",
+      "scenario": "fdm--repeat-production",
+      "phase": "setup",
+      "existing_budget": {
+        "sequence": 4,
+        "task_id": "fdm.preferences",
+        "task_label": "Set units, language, access permissions and local preferences",
+        "screen_type_tags": [
+          "units",
+          "language",
+          "user-access"
+        ],
+        "trigger": "once per commissioning/user handoff; unsupported settings skipped",
+        "occurrences_per_30_days": [
+          0,
+          1
+        ],
+        "active_minutes_per_occurrence": [
+          1.2,
+          10
+        ],
+        "panel_fraction_range": [
+          0.85,
+          1
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          10
+        ],
+        "occurrences_per_commissioning_episode": [
+          1,
+          1
+        ],
+        "steady_state_occurrences_per_30_days": [
+          0,
+          0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.125,
+        "event_granularity": "Commissioning episode, not recurring production.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--repeat-production/setup/4/fdm.preferences",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[2].timelines.setup[5]",
+      "scenario": "fdm--repeat-production",
+      "phase": "setup",
+      "existing_budget": {
+        "sequence": 6,
+        "task_id": "fdm.calibrate",
+        "task_label": "Run mesh/first-layer verification",
+        "screen_type_tags": [
+          "bed-level",
+          "first-layer"
+        ],
+        "trigger": "one commissioning; repeat when geometry/process changes",
+        "occurrences_per_30_days": [
+          0,
+          1
+        ],
+        "active_minutes_per_occurrence": [
+          1.8,
+          15
+        ],
+        "panel_fraction_range": [
+          0.55,
+          0.85
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          15
+        ],
+        "occurrences_per_commissioning_episode": [
+          1,
+          1
+        ],
+        "steady_state_occurrences_per_30_days": [
+          0,
+          0
+        ],
+        "commissioning_note": "occurrences_per_30_days range includes a month with or without one commissioning; use episode column for setup timeline",
+        "relative_occurrence_share_within_phase_midpoint": 0.125,
+        "event_granularity": "Commissioning episode, not recurring production.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--repeat-production/setup/6/fdm.calibrate",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[2].timelines.setup[7]",
+      "scenario": "fdm--repeat-production",
+      "phase": "setup",
+      "existing_budget": {
+        "sequence": 8,
+        "task_id": "fdm.backup",
+        "task_label": "Record verified baseline configuration and recovery procedure",
+        "screen_type_tags": [
+          "configuration-backup",
+          "support-info"
+        ],
+        "trigger": "once after successful commissioning",
+        "occurrences_per_30_days": [
+          0,
+          1
+        ],
+        "active_minutes_per_occurrence": [
+          1.8,
+          15
+        ],
+        "panel_fraction_range": [
+          0.75,
+          1
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          15
+        ],
+        "occurrences_per_commissioning_episode": [
+          1,
+          1
+        ],
+        "steady_state_occurrences_per_30_days": [
+          0,
+          0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.125,
+        "event_granularity": "Commissioning episode, not recurring production.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--repeat-production/setup/8/fdm.backup",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[2].timelines.debugging[1]",
+      "scenario": "fdm--repeat-production",
+      "phase": "debugging",
+      "existing_budget": {
+        "sequence": 2,
+        "task_id": "fdm.faultfix",
+        "task_label": "Clear jam or adhesion fault; test",
+        "screen_type_tags": [
+          "extruder-jog",
+          "temperature",
+          "bed-level"
+        ],
+        "trigger": "per fault event",
+        "occurrences_per_30_days": [
+          0.27,
+          41.6
+        ],
+        "active_minutes_per_occurrence": [
+          6.0,
+          60
+        ],
+        "panel_fraction_range": [
+          0.1,
+          0.4
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          1.62,
+          2496.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.333333,
+        "event_granularity": "Conditional fault episode; jobs \u00d7 fault probability, independent of program changeover.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--repeat-production/debugging/2/fdm.faultfix",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        }
+      }
+    },
+    {
+      "json_path": "$.scenarios[2].timelines.maintenance[0]",
+      "scenario": "fdm--repeat-production",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 1,
+        "task_id": "fdm.service",
+        "task_label": "Inspect belts, rods, pulleys; lubricate as specified",
+        "screen_type_tags": [
+          "maintenance",
+          "statistics"
+        ],
+        "trigger": "per service session; schedule depends on actual model",
+        "occurrences_per_30_days": [
+          0.25,
+          26
+        ],
+        "active_minutes_per_occurrence": [
+          9.0,
+          45
+        ],
+        "panel_fraction_range": [
+          0,
+          0.25
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          2.25,
+          1170
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.465839,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--repeat-production/maintenance/1/fdm.service",
+        "time_boundary": "Inspection and physical servicing only; excludes the separate calibration and post-service verification rows.",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[2].timelines.maintenance[1]",
+      "scenario": "fdm--repeat-production",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 2,
+        "task_id": "fdm.calibrate",
+        "task_label": "Run mesh/first-layer verification",
+        "screen_type_tags": [
+          "bed-level",
+          "first-layer"
+        ],
+        "trigger": "conditional after service affecting alignment/tooling",
+        "occurrences_per_30_days": [
+          0.0,
+          6.5
+        ],
+        "active_minutes_per_occurrence": [
+          1.8,
+          15
+        ],
+        "panel_fraction_range": [
+          0.55,
+          0.85
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst scenario range and workflow hypothesis; listed family-context sources do not establish this specific task or its frequency/time.",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          97.5
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.11535,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--repeat-production/maintenance/2/fdm.calibrate",
+        "parent_action_instance_id": "fdm--repeat-production/maintenance/1/fdm.service",
+        "occurrences_per_parent_event": [
+          0,
+          0.25
+        ],
+        "dependency_basis": "Analyst conditional scenario, not measured adherence: frequency = parent service events \u00d7 conditional occurrences per service; no independent service visit.",
+        "previous_independent_frequency_range": [
+          0,
+          2
+        ],
+        "time_boundary": "Separate post-service activity; excluded from parent service duration. Calibration and verification here do not include each other.",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "derived from parent service assumption and analyst conditional range; not independent or observed",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[2].timelines.maintenance[2]",
+      "scenario": "fdm--repeat-production",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 3,
+        "task_id": "fdm.consumables",
+        "task_label": "Inspect machine-specific consumables and replenish only when indicated",
+        "screen_type_tags": [
+          "consumables",
+          "material-status"
+        ],
+        "trigger": "operating-hours/jobs/inspection trigger; exact consumable and interval model-specific",
+        "occurrences_per_30_days": [
+          0.5,
+          8
+        ],
+        "active_minutes_per_occurrence": [
+          1.2,
+          15
+        ],
+        "panel_fraction_range": [
+          0,
+          0.25
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.6,
+          120
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.150843,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--repeat-production/maintenance/3/fdm.consumables",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[2].timelines.maintenance[3]",
+      "scenario": "fdm--repeat-production",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 4,
+        "task_id": "fdm.backup",
+        "task_label": "Review configuration backup, service counters and error history",
+        "screen_type_tags": [
+          "configuration-backup",
+          "statistics",
+          "alarm-history"
+        ],
+        "trigger": "after configuration changes or scheduled review; optional on unsupported machines",
+        "occurrences_per_30_days": [
+          0.1,
+          2
+        ],
+        "active_minutes_per_occurrence": [
+          1.2,
+          10
+        ],
+        "panel_fraction_range": [
+          0.8,
+          1
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.12,
+          20
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.037267,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--repeat-production/maintenance/4/fdm.backup",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "analyst scenario assumption; not observed use or manufacturer cadence",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    },
+    {
+      "json_path": "$.scenarios[2].timelines.maintenance[4]",
+      "scenario": "fdm--repeat-production",
+      "phase": "maintenance",
+      "existing_budget": {
+        "sequence": 5,
+        "task_id": "fdm.serviceproof",
+        "task_label": "Verify safe operation/test quality after maintenance and record service",
+        "screen_type_tags": [
+          "test-pattern",
+          "maintenance-log"
+        ],
+        "trigger": "after relevant maintenance; not an independent additive service visit",
+        "occurrences_per_30_days": [
+          0.0,
+          13.0
+        ],
+        "active_minutes_per_occurrence": [
+          1.8,
+          15
+        ],
+        "panel_fraction_range": [
+          0.45,
+          0.75
+        ],
+        "elapsed_minutes_per_occurrence": null,
+        "unattended_process_minutes_included": false,
+        "evidence_basis": "Analyst workflow decomposition and numeric range; apply only features supported by actual model",
+        "source_ids": [
+          "prusa-maint"
+        ],
+        "active_minutes_per_30_days": [
+          0.0,
+          195.0
+        ],
+        "relative_occurrence_share_within_phase_midpoint": 0.230701,
+        "event_granularity": "Service/inspection episode governed by model-specific condition, hours or calendar trigger; not each new program.",
+        "elapsed_minutes_basis": "Unknown: no claim-specific elapsed duration established. Active human attention is not elapsed wall-clock duration; waiting and overlap are not quantified.",
+        "source_ids_scope": "Machine-family context only unless evidence_basis identifies a specific supported claim; these identifiers do not substantiate every task, parameter or duration in this row.",
+        "attention_partition_basis": "Active minutes and panel fraction are analyst assumptions. Their product is a panel-attention proxy; the remainder is other or unclassified active attention, not measured physical-only work. Waiting, overlap and simultaneous attention are unknown.",
+        "action_instance_id": "fdm--repeat-production/maintenance/5/fdm.serviceproof",
+        "parent_action_instance_id": "fdm--repeat-production/maintenance/1/fdm.service",
+        "occurrences_per_parent_event": [
+          0,
+          0.5
+        ],
+        "dependency_basis": "Analyst conditional scenario, not measured adherence: frequency = parent service events \u00d7 conditional occurrences per service; no independent service visit.",
+        "previous_independent_frequency_range": [
+          0.25,
+          4
+        ],
+        "time_boundary": "Separate post-service activity; excluded from parent service duration. Calibration and verification here do not include each other.",
+        "claim_evidence": {
+          "workflow": "analyst hypothesis; validate against the exact machine, configuration and source procedure",
+          "frequency": "derived from parent service assumption and analyst conditional range; not independent or observed",
+          "active_duration": "analyst scenario assumption; not measured operator attention",
+          "panel_fraction": "analyst scenario assumption; not measured screen attention",
+          "elapsed_duration": "unknown",
+          "population_prevalence": "unknown"
+        },
+        "cadence_applicability": "No model-specific schedule is applied numerically to this row. Documented cadence anchors remain separate; operating hours, exact model and inspection outcome are required before substitution."
+      }
+    }
+  ],
+  "registered_models_same_interface_candidates": [
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-preferences-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Prusa MK3S: access display brightness preferences.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-commission-mesh-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "Prusa MK3S: access mesh-bed verification settings.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-service-mesh-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "Prusa MK3S: access mesh-bed verification settings.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-fault-sensors-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.faultfix",
+      "phase": "debugging",
+      "scope": "Prusa MK3S: inspect sensors for identified fault.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-service-belts-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.service",
+      "phase": "maintenance",
+      "scope": "Prusa MK3S: inspect belt-status records.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-service-counters-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Prusa MK3S: review service counters/error history.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-baseline-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Prusa MK3S: inspect support identity.",
+      "route_probability": 0.5,
+      "share": 0.04
+    }
+  ],
+  "registered_same_owner_slices_across_interfaces": [
+    {
+      "file": "docs/panel-task-research/glcd-contrast-preference-allocation-model.json",
+      "interface_id": "fdm-smoothieware-glcd-panel",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "One illustrative isolated supported subtask; other parent activities and complete screen importance remain unresolved.",
+      "route_probability": 0.5,
+      "share": 0.2
+    },
+    {
+      "file": "docs/panel-task-research/btt-preferences-language-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Access only language-menu access from already-open Screen settings; no setting edit is inferred.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-preferences-ui-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Access only UI-preference menu access from already-open Screen settings; no setting edit is inferred.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-preferences-sound-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Access only sound-preference menu access from already-open Screen settings; no setting edit is inferred.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-preferences-brightness-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Access only brightness-preference menu access from already-open Screen settings; no setting edit is inferred.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-preferences-emulator-colors-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Access one emulator color list, not both in one event.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-preferences-mode-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Choose Marlin emulation via long-touch Select Mode; printer-firmware-drawn emulator content is not mapped as product screens.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-preferences-feature-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Access the Feature list without changing settings or invoking its reset action.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-preferences-led-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Access custom LED color editor; no unsupported color value or OK/Cancel choice is invented.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-manual-level-access-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "Open manual leveling controls only; no nozzle point moves or adjustments are inferred.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-mesh-procedure-access-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "Access one installed mesh/probe procedure, with mutually exclusive mode configurations.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-offset-access-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "Open Probe Offset controls without changing or saving Z offsets.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-mesh-validation-access-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "Access validation-pattern material preset menu after relevant service; no G26 execution or validated print is inferred.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-mesh-edit-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "Inspect one mesh point and return its unchanged value. G42 nozzle positioning is a documented effect; no new mesh value or acceptance of physical calibration is claimed.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-corner-inspection-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "Access Level Corner controls only; no probing/edge-distance validation is executed.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-baseline-save-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Represent source EEPROM-save confirmation callback as a hypothetical task route; recovery documentation and verified persistent readback are outside this model.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-jam-test-access-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.faultfix",
+      "phase": "debugging",
+      "scope": "Access Extrude then its temperature exhibit to prepare a jam test; no invented extrusion amount or physical repair result.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-adhesion-repair-mesh-error-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.faultfix",
+      "phase": "debugging",
+      "scope": "Represent the recorded mesh-read error and return, not intentional fault injection or a successful repair.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-parameter-review-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Inspect one parameter group as configuration review; no value editing, reset or persistent mutation is inferred.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-history-review-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Inspect Notifications as the error-history portion of scheduled configuration/service review; separate from debugging event ownership.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-save-dialog-review-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Review the save affordance without changing controller persistence; this is not a backup or verified readback.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-baseline-identity-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Read firmware identity then exit Info. Recording external recovery instructions is outside this route.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-baseline-ubl-save-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Save one verified mesh slot and persistent settings through documented callbacks; successful readback is not inferred. This mesh-specific data slice excludes the generic controller-baseline snapshot slice.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-calibration-offset-save-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "Save the selected offset via confirmation after independent calibration; no measurement or physical validation is claimed.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/btt-parameter-value-inspect-allocation-model.json",
+      "interface_id": "fdm-marlin-btt-tft35-touch",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Inspect numeric parameter value using its input pad and exit unchanged; no configuration mutation or backup export is inferred.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-preferences-display-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Access footer preferences during commissioning or handoff.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-preferences-language-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Access language/time preferences during commissioning or handoff.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-baseline-version-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Inspect version identity for baseline documentation; no backup export.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-baseline-hardware-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Inspect one baseline hardware configuration branch without edits.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-baseline-shaper-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Inspect input-shaper configuration for baseline documentation; no calibration or tuning.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-baseline-metrics-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Inspect one telemetry configuration branch as part of baseline recording.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-jam-loading-test-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.faultfix",
+      "phase": "debugging",
+      "scope": "Access MMU loading-test choices for the test portion of clearing a filament jam; no clearance or test success.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-consumables-printhead-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.consumables",
+      "phase": "maintenance",
+      "scope": "Inspect configured nozzle characteristics during indicated consumable inspection; no replacement/calibration.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-service-counters-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Review one service-counter/error-history branch.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-service-version-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Review version identity as a configuration-backup check; no backup export.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-service-system-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Access System labels to review log/recovery options; no export/load/reset operation.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/prusa-mk4-service-tests-allocation-model.json",
+      "interface_id": "fdm-prusa-mk4-lcd",
+      "owner": "fdm.serviceproof",
+      "phase": "maintenance",
+      "scope": "Access calibration/test choices relevant to post-maintenance safe-operation/test verification; no completed proof.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-bambu-a1-touch-commission-bed-option-allocation-model.json",
+      "interface_id": "fdm-bambu-a1-touch",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "Bambu A1: inspect bed-leveling option on a known verification job.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-bambu-a1-touch-service-bed-option-allocation-model.json",
+      "interface_id": "fdm-bambu-a1-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "Bambu A1: inspect bed-leveling option on a known verification job.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-creality-ender3-v2-knob-commission-version-allocation-model.json",
+      "interface_id": "fdm-creality-ender3-v2-knob",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Ender3 V2: inspect firmware identity.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-creality-ender3-v2-knob-service-version-allocation-model.json",
+      "interface_id": "fdm-creality-ender3-v2-knob",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Ender3 V2: inspect firmware identity.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-creality-ender3-v2-knob-service-proof-allocation-model.json",
+      "interface_id": "fdm-creality-ender3-v2-knob",
+      "owner": "fdm.serviceproof",
+      "phase": "maintenance",
+      "scope": "Ender3 V2: access known service-test print context.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-duet-paneldue-preferences-allocation-model.json",
+      "interface_id": "fdm-duet-paneldue",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "PanelDue: access one local display/audio preference.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-duet-paneldue-touch-preference-allocation-model.json",
+      "interface_id": "fdm-duet-paneldue",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "PanelDue: access touchscreen alignment procedure.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-duet-paneldue-commission-version-allocation-model.json",
+      "interface_id": "fdm-duet-paneldue",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "PanelDue: inspect firmware/connection baseline.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-duet-paneldue-service-version-allocation-model.json",
+      "interface_id": "fdm-duet-paneldue",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "PanelDue: inspect firmware/connection baseline.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-duet-paneldue-service-error-allocation-model.json",
+      "interface_id": "fdm-duet-paneldue",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "PanelDue: review message context for service records.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-duet-paneldue-service-proof-allocation-model.json",
+      "interface_id": "fdm-duet-paneldue",
+      "owner": "fdm.serviceproof",
+      "phase": "maintenance",
+      "scope": "PanelDue: select simulation branch for known post-service file.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-elegoo-neptune4-pro-touch-preferences-allocation-model.json",
+      "interface_id": "fdm-elegoo-neptune4-pro-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Neptune4 Pro: access language preference choices.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-elegoo-neptune4-pro-touch-commission-mesh-allocation-model.json",
+      "interface_id": "fdm-elegoo-neptune4-pro-touch",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "Neptune4 Pro: access selected bed/first-layer verification controls.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-elegoo-neptune4-pro-touch-service-mesh-allocation-model.json",
+      "interface_id": "fdm-elegoo-neptune4-pro-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "Neptune4 Pro: access selected bed/first-layer verification controls.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-elegoo-neptune4-pro-touch-baseline-allocation-model.json",
+      "interface_id": "fdm-elegoo-neptune4-pro-touch",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Neptune4 Pro: access machine-information baseline.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-elegoo-neptune4-pro-touch-service-baseline-allocation-model.json",
+      "interface_id": "fdm-elegoo-neptune4-pro-touch",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Neptune4 Pro: review machine-information access for service baseline.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-flashforge-ad5x-wiki-commission-identity-allocation-model.json",
+      "interface_id": "fdm-flashforge-ad5x-wiki",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Flashforge AD5X: inspect device/firmware identity.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-flashforge-ad5x-wiki-service-identity-allocation-model.json",
+      "interface_id": "fdm-flashforge-ad5x-wiki",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Flashforge AD5X: inspect device/firmware identity.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-flashforge-ad5x-wiki-preferences-allocation-model.json",
+      "interface_id": "fdm-flashforge-ad5x-wiki",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Flashforge AD5X: access local-language/device preference choices.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-flashforge-adventurer-5m-pro-wiki-commission-identity-allocation-model.json",
+      "interface_id": "fdm-flashforge-adventurer-5m-pro-wiki",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Flashforge Adventurer5M Pro: inspect machine firmware identity.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-flashforge-adventurer-5m-pro-wiki-service-identity-allocation-model.json",
+      "interface_id": "fdm-flashforge-adventurer-5m-pro-wiki",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Flashforge Adventurer5M Pro: inspect machine firmware identity.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-flashforge-adventurer-5m-pro-wiki-language-allocation-model.json",
+      "interface_id": "fdm-flashforge-adventurer-5m-pro-wiki",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Flashforge Adventurer5M Pro: access language selection.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-flashforge-adventurer-5m-pro-wiki-name-allocation-model.json",
+      "interface_id": "fdm-flashforge-adventurer-5m-pro-wiki",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Flashforge Adventurer5M Pro: access printer-name preference.",
+      "route_probability": 0.5,
+      "share": 0.1
+    },
+    {
+      "file": "docs/panel-task-research/fdm-klipper-lcd-menu-cfg-baseline-allocation-model.json",
+      "interface_id": "fdm-klipper-lcd-menu-cfg",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Klipper LCD: access configuration baseline choices.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-klipper-lcd-menu-cfg-service-baseline-allocation-model.json",
+      "interface_id": "fdm-klipper-lcd-menu-cfg",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Klipper LCD: review configuration choices for service records.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-klipperscreen-touch-preferences-allocation-model.json",
+      "interface_id": "fdm-klipperscreen-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "KlipperScreen: access language choices.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-klipperscreen-touch-commission-bed-allocation-model.json",
+      "interface_id": "fdm-klipperscreen-touch",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "KlipperScreen: access selected bed verification panel.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-klipperscreen-touch-service-bed-allocation-model.json",
+      "interface_id": "fdm-klipperscreen-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "KlipperScreen: access selected bed verification panel.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-klipperscreen-touch-fault-console-allocation-model.json",
+      "interface_id": "fdm-klipperscreen-touch",
+      "owner": "fdm.faultfix",
+      "phase": "debugging",
+      "scope": "KlipperScreen: inspect console for identified fault.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-klipperscreen-touch-service-error-allocation-model.json",
+      "interface_id": "fdm-klipperscreen-touch",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "KlipperScreen: review notification context for service records.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-klipperscreen-touch-service-proof-allocation-model.json",
+      "interface_id": "fdm-klipperscreen-touch",
+      "owner": "fdm.serviceproof",
+      "phase": "maintenance",
+      "scope": "KlipperScreen: inspect known post-service test-file confirmation.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-lulzbot-taz5-glcd-2016-commission-baseline-allocation-model.json",
+      "interface_id": "fdm-lulzbot-taz5-glcd-2016",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "LulzBot TAZ5: access EEPROM configuration review.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-lulzbot-taz5-glcd-2016-commission-firstlayer-allocation-model.json",
+      "interface_id": "fdm-lulzbot-taz5-glcd-2016",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "LulzBot TAZ5: inspect Z-offset first-layer setting.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-lulzbot-taz5-glcd-2016-service-baseline-allocation-model.json",
+      "interface_id": "fdm-lulzbot-taz5-glcd-2016",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "LulzBot TAZ5: access EEPROM configuration review.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-lulzbot-taz5-glcd-2016-service-firstlayer-allocation-model.json",
+      "interface_id": "fdm-lulzbot-taz5-glcd-2016",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "LulzBot TAZ5: inspect Z-offset first-layer setting.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-makerbot-replicator2-lcd-preferences-allocation-model.json",
+      "interface_id": "fdm-makerbot-replicator2-lcd",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "MakerBot Replicator2: access general local preferences.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-makerbot-replicator2-lcd-commission-version-allocation-model.json",
+      "interface_id": "fdm-makerbot-replicator2-lcd",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "MakerBot Replicator2: inspect firmware version.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-makerbot-replicator2-lcd-service-version-allocation-model.json",
+      "interface_id": "fdm-makerbot-replicator2-lcd",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "MakerBot Replicator2: inspect firmware version.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-makerbot-replicator2-lcd-service-counters-allocation-model.json",
+      "interface_id": "fdm-makerbot-replicator2-lcd",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "MakerBot Replicator2: inspect bot statistics.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-marlin-reprapdiscount-fgsc-menu-commission-identity-allocation-model.json",
+      "interface_id": "fdm-marlin-reprapdiscount-fgsc-menu",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Marlin FGSC: inspect printer information.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-marlin-reprapdiscount-fgsc-menu-service-identity-allocation-model.json",
+      "interface_id": "fdm-marlin-reprapdiscount-fgsc-menu",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Marlin FGSC: inspect printer information.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-preferences-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Prusa MK3S: access display brightness preferences.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-commission-mesh-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "Prusa MK3S: access mesh-bed verification settings.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-service-mesh-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "Prusa MK3S: access mesh-bed verification settings.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-fault-sensors-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.faultfix",
+      "phase": "debugging",
+      "scope": "Prusa MK3S: inspect sensors for identified fault.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-service-belts-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.service",
+      "phase": "maintenance",
+      "scope": "Prusa MK3S: inspect belt-status records.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-service-counters-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Prusa MK3S: review service counters/error history.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-prusa-mk3s-lcd-fw3-x-baseline-allocation-model.json",
+      "interface_id": "fdm-prusa-mk3s-lcd-fw3-x",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Prusa MK3S: inspect support identity.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-qidi-q1-pro-touch-commission-bed-allocation-model.json",
+      "interface_id": "fdm-qidi-q1-pro-touch",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "QIDI Q1 Pro: access bed/platform calibration choices.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-qidi-q1-pro-touch-service-bed-allocation-model.json",
+      "interface_id": "fdm-qidi-q1-pro-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "QIDI Q1 Pro: access bed/platform calibration choices.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-qidi-q1-pro-touch-preferences-allocation-model.json",
+      "interface_id": "fdm-qidi-q1-pro-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "QIDI Q1 Pro: access language/screen preferences.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-qidi-q1-pro-touch-service-context-allocation-model.json",
+      "interface_id": "fdm-qidi-q1-pro-touch",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "QIDI Q1 Pro: access system-message/service information choices.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-qidi-q2-touch-commission-bed-allocation-model.json",
+      "interface_id": "fdm-qidi-q2-touch",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "QIDI Q2: access bed/platform verification tools.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-qidi-q2-touch-service-bed-allocation-model.json",
+      "interface_id": "fdm-qidi-q2-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "QIDI Q2: access bed/platform verification tools.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-qidi-q2-touch-preferences-allocation-model.json",
+      "interface_id": "fdm-qidi-q2-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "QIDI Q2: access account preferences.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-qidi-q2-touch-commission-identity-allocation-model.json",
+      "interface_id": "fdm-qidi-q2-touch",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "QIDI Q2: inspect system identity context.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-qidi-q2-touch-service-identity-allocation-model.json",
+      "interface_id": "fdm-qidi-q2-touch",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "QIDI Q2: inspect system identity context.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-stratasys-dimension-bst-sst-1200-2006-preferences-allocation-model.json",
+      "interface_id": "fdm-stratasys-dimension-bst-sst-1200-2006",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Dimension1200: access lighting preference.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-stratasys-dimension-bst-sst-1200-2006-commission-identity-allocation-model.json",
+      "interface_id": "fdm-stratasys-dimension-bst-sst-1200-2006",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Dimension1200: inspect controller software identity.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-stratasys-dimension-bst-sst-1200-2006-service-identity-allocation-model.json",
+      "interface_id": "fdm-stratasys-dimension-bst-sst-1200-2006",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Dimension1200: inspect controller software identity.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-stratasys-dimension-bst-sst-1200-2006-service-proof-allocation-model.json",
+      "interface_id": "fdm-stratasys-dimension-bst-sst-1200-2006",
+      "owner": "fdm.serviceproof",
+      "phase": "maintenance",
+      "scope": "Dimension1200: access built-in service-test part choices.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-ultimaker-s5-touch-preferences-allocation-model.json",
+      "interface_id": "fdm-ultimaker-s5-touch",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Ultimaker S5: access local settings.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-ultimaker-s5-touch-commission-bed-allocation-model.json",
+      "interface_id": "fdm-ultimaker-s5-touch",
+      "owner": "fdm.calibrate",
+      "phase": "setup",
+      "scope": "Ultimaker S5: access manual build-plate leveling.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-ultimaker-s5-touch-service-bed-allocation-model.json",
+      "interface_id": "fdm-ultimaker-s5-touch",
+      "owner": "fdm.calibrate",
+      "phase": "maintenance",
+      "scope": "Ultimaker S5: access manual build-plate leveling.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-ultimaker-s5-touch-consumables-allocation-model.json",
+      "interface_id": "fdm-ultimaker-s5-touch",
+      "owner": "fdm.consumables",
+      "phase": "maintenance",
+      "scope": "Ultimaker S5: inspect print-core/material configuration.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-ultimaker-s5-touch-fault-cleaning-allocation-model.json",
+      "interface_id": "fdm-ultimaker-s5-touch",
+      "owner": "fdm.faultfix",
+      "phase": "debugging",
+      "scope": "Ultimaker S5: access print-core cleaning choices for jam fault.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-ultimaker2-oled-knob-preferences-allocation-model.json",
+      "interface_id": "fdm-ultimaker2-oled-knob",
+      "owner": "fdm.preferences",
+      "phase": "setup",
+      "scope": "Ultimaker2: access LED preferences.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-ultimaker2-oled-knob-commission-baseline-allocation-model.json",
+      "interface_id": "fdm-ultimaker2-oled-knob",
+      "owner": "fdm.backup",
+      "phase": "setup",
+      "scope": "Ultimaker2: access version/runtime baseline choices.",
+      "route_probability": 0.5,
+      "share": 0.04
+    },
+    {
+      "file": "docs/panel-task-research/fdm-ultimaker2-oled-knob-service-baseline-allocation-model.json",
+      "interface_id": "fdm-ultimaker2-oled-knob",
+      "owner": "fdm.backup",
+      "phase": "maintenance",
+      "scope": "Ultimaker2: access version/runtime baseline choices.",
+      "route_probability": 0.5,
+      "share": 0.04
+    }
+  ],
+  "registry_scope": {
+    "models": 893,
+    "interpretation": "Mechanically selected from current audit model list and parsed authored model JSON; no generator or full replay executed."
+  },
+  "conditional_hosts": [
+    {
+      "host": "Dedicated configure-alternative-hotend-fan-detection setup template",
+      "assessment": "Best semantic match. Existing template is deliberately held with empty machine_ids; may only be considered in separately interface/firmware/hardware-qualified scenario. Existing figures copied for evidence, not approved or newly allocated."
+    },
+    {
+      "host": "fdm-thermal debugging",
+      "assessment": "Possible policy review only if explicitly responding to an alternative-hotend-fan cooling fault following reset. Existing owner ends problem identification; ALTFAN policy editing is not automatically included. Preserve diagnostic/action boundary and audit named reservations; no whole physical repair duration."
+    },
+    {
+      "host": "fdm.service or fdm.consumables maintenance",
+      "assessment": "Conditional fan-service context alone does not match belt/rod lubrication or replenish-consumable task boundary. Do not allocate without explicit approved decomposition; source does not establish recurring cadence."
+    },
+    {
+      "host": "fdm.preferences setup",
+      "assessment": "Reject automatic borrowing: existing task specifies units/language/access; Prusa registered slice is display brightness. ALTFAN hardware policy is distinct."
+    },
+    {
+      "host": "fdm.backup setup/maintenance",
+      "assessment": "Review baseline/counters is not policy edit; only documentation might fit, not ALTFAN command participation."
+    },
+    {
+      "host": "fdm.faultfix / fdm.calibrate / fdm.serviceproof",
+      "assessment": "Jam/adhesion repair, mesh/first-layer and repair-quality proof are distinct. No automatic host acceptance."
+    }
+  ],
+  "disjointness_limits": [
+    "Dedicated template and composite owners are alternative ledger hypotheses, never additive by default.",
+    "Existing same-owner registered slices are listed for reservation audit; no complete all-interface concurrency/owner budget conservation established.",
+    "Physical reset/fan installation and automatic detection time excluded. Source does not quantify policy visits or accepted inputs.",
+    "One frozen aggregate state remains; E-cool/Fake serial demand excluded, not zeroed."
+  ],
+  "input_sha256": {
+    "docs/research/panel-research/sources/fdm-prusa-mk3s-lcd-fw3-x/experimental-menu-mk3-s-_161213.html": "069e127a8c5fd2eabb57364806dff09ba9529411214bb3d0be1741b2df4a8f48",
+    "docs/panel-task-research/usage-model.json": "330b6568863a14b8ef4482116797216d6f403a33bba7407753799d389b58a85c",
+    "docs/panel-task-research/tasks.json": "8ad01f70e055569356ab71e5a848089717b89518c6d58494e355b692c741efa0",
+    "docs/panel-task-research/supplemental-model.json": "3e9a6f9da46cbf862d164d02cadb87f7b615f6e54376d0b368e2f1ba518275fa",
+    "docs/panel-task-research/allocation-entity-compatibility-audit.json": "8d92ad427e6db18da2ad1c8c7eb2d11fb68e0f7ae6218e86c09945b617fd27f9",
+    "docs/panel-task-research/catalog.json": "8f003df9096d872e94a741a34a62ffaf3a5b1e30d101397092579501b5227483"
+  },
+  "scope": "Read-only retained primary HTML body and authored JSON data review; no new numbers, owner approval, model edits, code execution, network, hardware or consultation."
+}

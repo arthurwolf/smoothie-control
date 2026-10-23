@@ -160,11 +160,11 @@ def verify_source_model(model, folder):
         expected_exported.extend(scenario['timelines'])
     assert exported == expected_exported
     assert model['summary']['source_scenario_count'] == 3
-    assert len(model['input_sha256']) == 21
+    assert len(model['input_sha256']) == 22
     assert {'hypothetical-waterjet.json', 'hypothetical_waterjet.py',
             'hypothetical-panel-attention.json', 'hypothetical_panel_attention.py',
             'hypothetical_panel_ledger.py', 'hypothetical_brother.py',
-            'usage-model.json', 'task_evidence.py'} <= set(model['input_sha256'])
+            'brother_phase_extension.py', 'usage-model.json', 'task_evidence.py'} <= set(model['input_sha256'])
     return len(exported)
 
 
@@ -237,6 +237,18 @@ def verify(folder):
             key = (row['interface_id'], row['screen_id'])
             assert key in records and key not in keys
             keys.add(key); coverage.add(key)
+            if row.get('owner_coverage_complete') is False:
+                assert row['status']=='unresolved'
+                assert all(row[field] is None for field in ('score','state_use_episodes','attention_minutes'))
+                allocated=next(case['demand'] for case in output['case_results']
+                               if case['case_id']=='reference').get(row['record_key'])
+                for field in ('state_use_episodes','attention_minutes'):
+                    value=row['allocated_'+field]
+                    if allocated is None:
+                        assert value is None
+                    else:
+                        _equal(value,allocated[field])
+                assert not any(field in row for field in ('tested_score_range','tested_rank_range'))
             if row['score'] is None:
                 assert row['status'] not in ('estimated', 'explicit_zero')
                 continue
