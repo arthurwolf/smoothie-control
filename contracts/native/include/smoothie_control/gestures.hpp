@@ -14,8 +14,9 @@ struct RecognizedPress {PressButton button=PressButton::enter;PressGesture gestu
 struct PressTiming {double long_ms=650,gap_ms=300;};
 /** Parameters are interpreted only by the selected kind and validated before dispatch. */
 struct GestureAction {
- enum class Kind {none,home,history_back,previous_screen,favorites,context_menu,item_help,gesture_help,fine_coarse,reset_default,revert_edit,first,last,machine_controls,brightness,parent,open_screen,run_macro,increment,brightness_presets};
- Kind kind=Kind::none;unsigned levels=1;std::string path,macro_id;double value=1;std::vector<double> values;
+ enum class Kind {none,home,history_back,previous_screen,favorites,context_menu,item_help,gesture_help,fine_coarse,reset_default,revert_edit,first,last,machine_controls,brightness,parent,open_screen,run_macro,increment,brightness_presets,reorder};
+ enum class ReorderOperation {open,select,move_up,move_down,save,cancel};
+ Kind kind=Kind::none;unsigned levels=1;std::string path,macro_id,reorder_id;ReorderOperation reorder_operation=ReorderOperation::open;double value=1;std::vector<double> values;
 };
 using GestureBindings=std::map<PressButton,std::map<PressGesture,GestureAction>>;
 struct GestureConfiguration {unsigned version=1;PressTiming timing;GestureBindings bindings;};
@@ -23,11 +24,12 @@ struct FavoriteEntry {std::string id,label;GestureAction action;};
 struct FavoriteConfiguration {unsigned version=1;std::vector<FavoriteEntry> entries;};
 inline bool validate_gesture_action(const GestureAction& action){
  using K=GestureAction::Kind;
- if(std::size_t(action.kind)>std::size_t(K::brightness_presets))return false;
+ if(std::size_t(action.kind)>std::size_t(K::reorder))return false;
  if(action.kind==K::parent)return action.levels>=1&&action.levels<=32;
  if(action.kind==K::increment)return std::isfinite(action.value)&&action.value>0&&action.value<=1e9;
  if(action.kind==K::brightness_presets)return !action.values.empty()&&action.values.size()<=16&&std::all_of(action.values.begin(),action.values.end(),[](double value){return std::isfinite(value)&&value>=0&&value<=100;});
  if(action.kind==K::run_macro)return !action.macro_id.empty()&&action.macro_id.size()<=96&&std::all_of(action.macro_id.begin(),action.macro_id.end(),[](unsigned char c){return(c>='A'&&c<='Z')||(c>='a'&&c<='z')||(c>='0'&&c<='9')||c=='_'||c=='-';});
+ if(action.kind==K::reorder){using O=GestureAction::ReorderOperation;if(action.reorder_operation==O::select)return !action.reorder_id.empty()&&action.reorder_id.size()<=128&&std::all_of(action.reorder_id.begin(),action.reorder_id.end(),[](unsigned char c){return c>=32&&c!=127;});return action.reorder_id.empty()&&std::size_t(action.reorder_operation)<=std::size_t(O::cancel);}
  if(action.kind!=K::open_screen)return true;
  if(action.path.empty()||action.path.size()>256)return false;
  for(unsigned char c:action.path)if(c<=32||c==127||c=='\\'||c==':'||c=='?'||c=='#'||c=='%')return false;

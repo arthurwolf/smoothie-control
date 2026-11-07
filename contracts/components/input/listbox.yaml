@@ -5,7 +5,7 @@ summary: A scrolling list of options that are always visible, with one chosen op
 description: >-
   A listbox shows its options in a bordered scrolling column right on the screen and lets the operator tap one to
   choose it. Use it when the choice is the main job of the screen, such as picking a profile, a tool or a preset from a
-  list of five to twelve entries, and a select would hide too much. The chosen option is highlighted and marked with a
+  list of five to sixteen entries, and a select would hide too much. The chosen option is highlighted and marked with a
   dot, and its key is stored in a state key; bind value instead when the truth lives elsewhere. The encoder walks the
   focus through the options and a click chooses the focused one. The list height is capped by list_height, so it never
   pushes other content off a small panel. Use a select to save room and a radio_group for two to four options.
@@ -195,7 +195,7 @@ expand:
                   part: hit
                   text: ""
                   a11y: {label: "{{opt.text}}", role: button}
-                  enabled_when: "(({{opt.enabled}}) ?? true)"
+                  enabled_when: "(({{opt.enabled}}) ?? true) && !({{readonly}}) && !({{disabled}})"
                   layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
                   events:
                     activate:

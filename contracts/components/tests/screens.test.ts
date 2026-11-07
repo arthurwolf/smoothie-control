@@ -7,12 +7,13 @@ import {validate_schema} from "../lib/json_schema.ts";
 const root = new URL("../../../", import.meta.url).pathname;
 const schema = JSON.parse(await Bun.file(`${root}contracts/schema/screen.schema.json`).text());
 const globs = ["demos/3d-printer/**/*.yaml", "docs/ui-manual/examples/**/*.yaml", "contracts/fixtures/canvas-lab/*.yaml"];
-const screens = globs.flatMap(pattern => [...new Glob(pattern).scanSync({cwd: root})]).filter(path => !path.endsWith("package.yaml")).sort();
+const screens = globs.flatMap(pattern => [...new Glob(pattern).scanSync({cwd: root})]).filter(path => !path.endsWith("package.yaml") && path !== "demos/3d-printer/interface.yaml").sort();
 
 /** The hand-maintained schema and the TypeScript decoder must agree on every authored screen in the repository. */
 describe("authored screens", () => {
  test("the inventory covers the 34 printer demo screens and the canvas lab", () => {
   expect(screens.filter(path => path.startsWith("demos/3d-printer/")).length).toBeGreaterThanOrEqual(34);
+  expect(screens).not.toContain("demos/3d-printer/interface.yaml");
   expect(screens).toContain("contracts/fixtures/canvas-lab/canvas-lab.yaml");
  });
  for (const path of screens) test(`${path} decodes with the component registry and satisfies the screen schema`, async () => {

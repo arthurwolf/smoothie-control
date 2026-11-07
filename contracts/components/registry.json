@@ -7,7 +7,7 @@
         "role": "group"
       },
       "category": "navigation",
-      "description": "An accordion stacks a few sections under tappable headers and shows the content of the open ones only, which keeps a long settings or help screen short on a small panel. Each header shows a triangle that points down while its section is open and right while it is closed, and an accent bar marks the open headers. Put the content of each section into the slots panel_1, panel_2 and so on, in the order of items. By default opening a section closes the others; set multiple to let several stay open. The open sections are stored as one number in a state key (section 1 is worth 1, section 2 is worth 2, section 3 is worth 4 and so on, added together), so other nodes can read or set them, for example 3 means the first two sections are open. Use tabs when exactly one view must always be visible, and a section when a part should simply be shown with a title.",
+      "description": "An accordion stacks a few sections under tappable headers and shows the content of the open ones only, which keeps a long settings or help screen short on a small panel. Each header shows a triangle that points down while its section is open and right while it is closed, and an accent bar marks the open headers. Put the content of each section into the slots panel_1, panel_2 and so on, in the order of items. By default opening a section closes the others; set multiple to let several stay open. The open sections are stored as one number in a state key (section 1 is worth 1, section 2 is worth 2, section 3 is worth 4 and so on, added together), so other nodes can read or set them, for example 3 means the first two sections are open. Use tabs when exactly one view must always be visible, and a section when a part should simply be shown with a title. A disabled section cannot be tapped, so a disabled section that is open stays open; choose initial and the item enabled flags together. An open section with an empty panel shows only its padding, so put an explicit label such as No settings yet inside it.",
       "events": {
         "toggle": {
           "doc": "Raised after a header was tapped and the open sections stored. Read the new state from select_key; use it for work that must happen when a section opens, such as asking the machine for fresh values."
@@ -1653,13 +1653,13 @@
             "events": {
               "activate": [
                 {
-                  "emit": "close"
-                },
-                {
                   "key": "{{state.dismissed.key}}",
                   "kind": "set_state",
                   "scope": "{{state.dismissed.scope}}",
                   "value": true
+                },
+                {
+                  "emit": "close"
                 }
               ]
             },
@@ -2330,6 +2330,9 @@
                 "text": "{{placeholder}}"
               },
               {
+                "bindings": {
+                  "visible": "{{readonly}} == false"
+                },
                 "kind": "text",
                 "layout": {
                   "shrink": 0
@@ -6226,7 +6229,7 @@
         },
         "text": {
           "bindable": true,
-          "doc": "The one-line message. Bind it to show a live status such as the connection state.",
+          "doc": "The message; it wraps over up to three lines and is cut with an ellipsis after that. Bind it to show a live status such as the connection state.",
           "max_length": 100,
           "required": true,
           "type": "text"
@@ -6693,7 +6696,7 @@
         },
         "show_values": {
           "default": false,
-          "doc": "Whether each bar carries its number on top. Use it with at most 8 bars on a small panel.",
+          "doc": "Whether each bar carries its number on top. Use it with at most 6 bars on a small panel.",
           "type": "boolean"
         },
         "tone": {
@@ -9246,7 +9249,7 @@
         },
         "initial": {
           "default": 0,
-          "doc": "Zero-based number of the slide shown before any arrow is pressed. It also covers a named select_key that has no value yet.",
+          "doc": "Zero-based number of the slide shown before any arrow is pressed. It also covers a named select_key that has no value yet. It must be less than count; otherwise no slide is shown.",
           "max": 5,
           "min": 0,
           "type": "integer"
@@ -10788,7 +10791,7 @@
         },
         "hue": {
           "bindable": true,
-          "doc": "Controlled hue in degrees. When it is set or bound the picker shows this hue instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key. Use it without a bind key.",
+          "doc": "Controlled hue in degrees. When it is set or bound the picker shows this hue instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key.",
           "max": 360,
           "min": 0,
           "type": "number"
@@ -11692,7 +11695,7 @@
         "kind": "list",
         "layout": {
           "height": "{{height}}",
-          "shrink": 1,
+          "shrink": 0,
           "width": {
             "percent": 100
           }
@@ -13654,15 +13657,15 @@
               "height": 4096
             },
             "large": {
-              "doc": "About 240 px: seven rows at medium size.",
+              "doc": "About 240 px: about six medium (36 px) rows.",
               "height": 240
             },
             "medium": {
-              "doc": "About 160 px: five rows at medium size.",
+              "doc": "About 160 px: about four medium (36 px) rows.",
               "height": 160
             },
             "small": {
-              "doc": "About 96 px: three rows at medium size.",
+              "doc": "About 96 px: three small (28 px) rows.",
               "height": 96
             }
           }
@@ -14682,7 +14685,7 @@
         "role": "separator"
       },
       "category": "layout",
-      "description": "A divider separates groups without adding a container. Horizontal dividers span the width of a column; vertical dividers span the height of a row. With a label it reads as a section break (\"or\", \"Advanced\"). The line thickness comes from the size (1, 2 or 4 px) and its color from the theme border color. A divider is decoration only: it is skipped by keyboard and controller focus.",
+      "description": "A divider separates groups without adding a container. Horizontal dividers span the width of a column; vertical dividers span the height of a row. With a label it reads as a section break (\"or\", \"Advanced\"). The line thickness comes from the size (1, 2 or 4 px) and its color from the theme border color. A divider has no disabled, error, loading or empty state and is decoration only: it is skipped by keyboard and controller focus.",
       "example": {
         "caption": "A plain rule and a labelled one between two groups of controls.",
         "complete": {
@@ -15512,7 +15515,7 @@
             "row": 15
           },
           "small": {
-            "doc": "96 px high chart with a thick ring, 14 px legend rows and the micro total (up to six slices fit the height).",
+            "doc": "96 px high chart with a thick ring, 14 px legend rows and the micro total (up to four slices fit comfortably; use legend none beyond that).",
             "px": 96,
             "ratio": 0.32,
             "role": "label",
@@ -25012,7 +25015,7 @@
           "bindings": {
             "file": "session.job_file ?? 'gcode/benchy.gcode'",
             "job_state": "session.job_state ?? 'running'",
-            "percent": "session.job_percent ?? 42"
+            "percent": "session.job_percent"
           },
           "id": "print_job",
           "kind": "job_progress",
@@ -27320,7 +27323,7 @@
       "category": "display",
       "description": "A key cap illustrates a physical or on-screen key in help text: the Enter key, the encoder click, the Back button on the panel. It draws a small bordered cap with the label in the monospace text role, with a heavier bottom edge in the filled variant so it looks pressable. It is only an illustration and does nothing when touched. Several caps can sit next to each other in a stack to describe a combination. For text that quotes a command or a value use code.",
       "example": {
-        "caption": "An outlined Enter key and a filled key cap that follows a configured button name.",
+        "caption": "A small filled key cap that follows a configured button name.",
         "complete": {
           "bindings": {
             "text": "session.back_button ?? \"Back\""
@@ -32717,7 +32720,7 @@
         "role": "listbox"
       },
       "category": "input",
-      "description": "A listbox shows its options in a bordered scrolling column right on the screen and lets the operator tap one to choose it. Use it when the choice is the main job of the screen, such as picking a profile, a tool or a preset from a list of five to twelve entries, and a select would hide too much. The chosen option is highlighted and marked with a dot, and its key is stored in a state key; bind value instead when the truth lives elsewhere. The encoder walks the focus through the options and a click chooses the focused one. The list height is capped by list_height, so it never pushes other content off a small panel. Use a select to save room and a radio_group for two to four options.",
+      "description": "A listbox shows its options in a bordered scrolling column right on the screen and lets the operator tap one to choose it. Use it when the choice is the main job of the screen, such as picking a profile, a tool or a preset from a list of five to sixteen entries, and a select would hide too much. The chosen option is highlighted and marked with a dot, and its key is stored in a state key; bind value instead when the truth lives elsewhere. The encoder walks the focus through the options and a click chooses the focused one. The list height is capped by list_height, so it never pushes other content off a small panel. Use a select to save room and a radio_group for two to four options.",
       "events": {
         "change": {
           "doc": "Raised after the operator tapped an option. Read the new key from the bind key."
@@ -32842,7 +32845,7 @@
                           "label": "{{opt.text}}",
                           "role": "button"
                         },
-                        "enabled_when": "(({{opt.enabled}}) ?? true)",
+                        "enabled_when": "(({{opt.enabled}}) ?? true) && !({{readonly}}) && !({{disabled}})",
                         "events": {
                           "activate": [
                             {
@@ -33158,7 +33161,7 @@
         "caption": "A badge that reads the machine state, and a small badge showing a state word from a session value.",
         "complete": {
           "bindings": {
-            "machine_state": "session.machine_word ?? 'Hold:0'"
+            "machine_state": "session.machine_word ?? 'Unknown'"
           },
           "id": "run_state",
           "kind": "machine_state_badge",
@@ -36709,7 +36712,7 @@
         "complete": {
           "address": "192.168.1.20",
           "bindings": {
-            "link": "session.link ?? 'connected'"
+            "link": "session.link ?? 'unknown'"
           },
           "id": "link",
           "kind": "network_status",
@@ -40223,7 +40226,7 @@
             "row": 15
           },
           "small": {
-            "doc": "96 px high chart with 14 px legend rows (up to six slices fit the height).",
+            "doc": "96 px high chart with 14 px legend rows (up to four slices fit comfortably; use legend none beyond that).",
             "px": 96,
             "row": 14
           }
@@ -40581,7 +40584,7 @@
               "label": "{{ok_label}}",
               "role": "button"
             },
-            "enabled_when": "len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) == {{length}}",
+            "enabled_when": "(!({{disabled}})) && len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) == {{length}}",
             "events": {
               "activate": [
                 {
@@ -47161,6 +47164,7 @@
               "text": "Unsaved edits will be lost."
             }
           ],
+          "closable": false,
           "dismiss_on_scrim": false,
           "events": {
             "close": [
@@ -49201,7 +49205,7 @@
         "role": "none"
       },
       "category": "layout",
-      "description": "A spacer pushes things apart. With only grow it takes whatever room is left in its row or column, which sends the following sibling to the far end, the usual way to put a button at the right of a toolbar. With a length it reserves exactly that much room, which is how you add one-off space between two blocks. A spacer draws nothing and cannot be focused or tapped, so it never gets in the way of a touch.",
+      "description": "A spacer pushes things apart. With only grow it takes whatever room is left in its row or column, which sends the following sibling to the far end, the usual way to put a button at the right of a toolbar. With a length it reserves that much room unless the line is too full (min_length sets the floor), which is how you add one-off space between two blocks. A spacer draws nothing and cannot be focused or tapped, so it never gets in the way of a touch.",
       "example": {
         "caption": "A growing spacer that pushes a button right, and a fixed 24 px gap.",
         "complete": {
@@ -52832,7 +52836,7 @@
       ],
       "kind": "status_bar",
       "panels": {
-        "round": "Avoid a status bar at the top of a round panel; if one is needed, place it inside the safe square and keep only the middle text.",
+        "round": "Avoid a status bar at the top of a round panel; if one is needed, place it inside the safe square and keep only the middle text; start and end indicators must fit the safe square.",
         "small": "Use the small size and at most two indicators per group."
       },
       "parts": {
@@ -53844,7 +53848,7 @@
       "kind": "stepper",
       "panels": {
         "round": "Use the horizontal orientation across the middle band with at most four steps, or vertical with three or four short names inside the safe square.",
-        "small": "Use size small with at most four steps and names of about six characters, or turn show_labels off for a compact numbered line."
+        "small": "For the vertical orientation the height is fixed, so use at most six steps at size large and seven at medium. Use size small with at most four steps and names of about six characters, or turn show_labels off for a compact numbered line."
       },
       "parts": {
         "active": {
@@ -55183,7 +55187,7 @@
           "doc": "The name of a column in the header."
         },
         "root": {
-          "doc": "The column that holds the caption, header, loading text and row window.",
+          "doc": "The column that holds the caption, header and row window.",
           "variants": {
             "filled": {
               "border_color": "border",
@@ -55264,15 +55268,15 @@
               "height": 4096
             },
             "large": {
-              "doc": "About 240 px: seven rows at medium size.",
+              "doc": "About 240 px: about six medium (36 px) rows.",
               "height": 240
             },
             "medium": {
-              "doc": "About 160 px: five rows at medium size.",
+              "doc": "About 160 px: about four medium (36 px) rows.",
               "height": 160
             },
             "small": {
-              "doc": "About 96 px: three rows at medium size.",
+              "doc": "About 96 px: three small (28 px) rows.",
               "height": 96
             }
           }
@@ -58553,7 +58557,6 @@
         "multiline",
         "notes",
         "comment",
-        "v-textarea",
         "textarea",
         "long text",
         "description"
@@ -61024,7 +61027,7 @@
         "caption": "A two-tool selector with nothing loaded, and a small four-tool selector with a loaded tool and a named hook.",
         "complete": {
           "bindings": {
-            "active": "session.active_tool ?? 't0'"
+            "active": "session.active_tool ?? ''"
           },
           "events": {
             "tool_change_sent": [
@@ -62471,7 +62474,7 @@
       "kind": "tooltip",
       "panels": {
         "round": "Wrap a region near the middle of the circle and use placement top or bottom with a short text; the bubble is clipped to the wrapper, which is clipped to the safe circle.",
-        "small": "Use size small and a text under 30 characters; reserve about 30 px of clearance so the bubble is not cut off."
+        "small": "Use size small and a text under 30 characters; reserve about 36 px of clearance so the bubble is not cut off."
       },
       "parts": {
         "arrow": {
@@ -66571,5 +66574,5 @@
     "z_offset_control"
   ],
   "schema_version": "0.1",
-  "sha256": "c48ae0908b6d61cf6af88e19298c4b26f45ce9abe275268ecf03ee74cb969658"
+  "sha256": "375f701de6fec136083721d6543c3fe0c5911bb5a761383a10f4a9b4ccab6595"
 }

@@ -196,6 +196,35 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "operation"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "reorder"
+            },
+            "operation": {
+              "enum": ["open", "select", "move_up", "move_down", "save", "cancel"]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+            }
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"operation": {"const": "select"}}},
+              "then": {"required": ["id"]},
+              "else": {"not": {"required": ["id"]}}
+            }
+          ]
         }
       ]
     }
