@@ -14,5 +14,5 @@ it('help includes extra bindings and parameters but has no executable preview',(
  const help=gesture_help_entries({version:1,long_ms:650,gap_ms:300,bindings:{up:{double:{kind:'run_macro',macro_id:'warmup'}}}},true);
  expect(help).toHaveLength(7);expect(help.find(entry=>entry.id==='up-double')?.action_label).toBe('Run chosen macro: warmup');
  expect(help.every(entry=>Object.values(entry).every(value=>typeof value!=='function'))).toBe(true);
- expect(new Set(GESTURE_ACTION_CATALOGUE.map(action=>action.id)).size).toBe(20);
+ expect(new Set(GESTURE_ACTION_CATALOGUE.map(action=>action.id)).size).toBe(21);
 });

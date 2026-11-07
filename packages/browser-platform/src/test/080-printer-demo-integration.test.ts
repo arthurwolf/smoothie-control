@@ -1,30 +1,33 @@
 import { it, expect } from 'bun:test';
 import { decode_manifest, decode_screen } from '@smoothie-control/core';
-import { DEFAULT_LIMITS, type NodeDefinition } from '@smoothie-control/contracts';
+import { COMPONENT_REGISTRY, DEFAULT_LIMITS, type NodeDefinition } from '@smoothie-control/contracts';
 const root = new URL('../../../../demos/3d-printer/', import.meta.url);
 it('should validate all thirty-four printer screens, digests and reachable routes without machine actions', async () => {
  const manifest = decode_manifest(new Uint8Array(await Bun.file(new URL('package.yaml', root)).arrayBuffer()), DEFAULT_LIMITS);
  if (!manifest.ok) throw new Error(JSON.stringify(manifest.error));
- expect(manifest.value.files.filter(file=>file.path.endsWith('.yaml')).length).toBe(34);
+ const authored_screens=manifest.value.files.filter(file=>file.path.endsWith('.yaml')&&file.path!=='interface.yaml'&&!file.path.startsWith('shared/'));
+ expect(authored_screens.length).toBe(34);
  const graph = new Map<string, string[]>();
  for (const record of manifest.value.files) {
   const bytes = new Uint8Array(await Bun.file(new URL(record.path, root)).arrayBuffer());
   expect(bytes.length).toBe(record.byte_length);
   expect(new Bun.CryptoHasher('sha256').update(bytes).digest('hex')).toBe(record.sha256);
-  if(!record.path.endsWith('.yaml'))continue;
-  const screen = decode_screen(bytes, DEFAULT_LIMITS, record.path);
+  if(!record.path.endsWith('.yaml')||record.path==='interface.yaml')continue;
+  if(record.path.startsWith('shared/gestures-v1/'))continue;
+  const screen = decode_screen(bytes, DEFAULT_LIMITS, record.path, {registry:COMPONENT_REGISTRY});
   if (!screen.ok) throw new Error(JSON.stringify(screen.error));
+  const demo_screen=!record.path.startsWith('shared/');
   const targets: string[] = []; let warning = false; let buttons = 0;
   function visit(node: NodeDefinition): void {
-   if (node.text === 'DEMO · No machine commands') warning = true;
-   if (node.kind === 'button') buttons++;
+   if (demo_screen&&node.text === 'DEMO · No machine commands') warning = true;
+   if (demo_screen&&node.kind === 'button') buttons++;
    for (const actions of Object.values(node.events ?? {})) for (const action of actions) {
     expect(['navigate', 'back', 'set_state', 'set_setting']).toContain(action.kind);
-    if (action.kind === 'navigate') { expect(action.mode).toBe('replace'); targets.push(action.target); }
+    if (action.kind === 'navigate') { expect(['replace','push']).toContain(action.mode); targets.push(action.target); }
    }
    for (const child of node.children ?? []) visit(child);
   }
-  visit(screen.value.root); expect(warning).toBe(true); expect(buttons).toBeGreaterThanOrEqual(2);
+  visit(screen.value.root); if(demo_screen){expect(warning).toBe(true);expect(buttons).toBeGreaterThanOrEqual(2);}
   graph.set(record.path, targets);
  }
  const reached = new Set<string>(); const queue = [manifest.value.entry_screen];
@@ -32,15 +35,15 @@ it('should validate all thirty-four printer screens, digests and reachable route
   const path = queue.shift()!; if (reached.has(path)) continue;
   expect(graph.has(path)).toBe(true); reached.add(path); queue.push(...graph.get(path)!);
  }
- expect(reached.size).toBe(34);
+ for(const screen of authored_screens)expect(reached.has(screen.path)).toBe(true);
 });
 
 it('should define adaptive roots for every demo page and preserve each action in portable content', async () => {
  const manifest=decode_manifest(new Uint8Array(await Bun.file(new URL('package.yaml',root)).arrayBuffer()),DEFAULT_LIMITS);
  if(!manifest.ok)throw new Error(manifest.error.message);
  const files=manifest.value.files;
- for(const file of files.filter(file=>file.path.endsWith('.yaml'))){
-  const result=decode_screen(new Uint8Array(await Bun.file(new URL(file.path,root)).arrayBuffer()),DEFAULT_LIMITS,file.path);
+ for(const file of files.filter(file=>file.path.endsWith('.yaml')&&file.path!=='interface.yaml'&&!file.path.startsWith('shared/'))){
+  const result=decode_screen(new Uint8Array(await Bun.file(new URL(file.path,root)).arrayBuffer()),DEFAULT_LIMITS,file.path,{registry:COMPONENT_REGISTRY});
   if(!result.ok)throw new Error(JSON.stringify(result.error));
   const variants=result.value.variants??[];
   expect(variants.some(variant=>variant.shape==='round')).toBe(true);
@@ -51,7 +54,7 @@ it('should define adaptive roots for every demo page and preserve each action in
    const actions:string[]=[];const ids=new Set<string>();let icons=0;
    function visit(node:NodeDefinition):void{
     expect(ids.has(node.id)).toBe(false);ids.add(node.id);if(node.kind==='icon')icons++;if(node.asset)expect(files.some(file=>file.path===node.asset&&file.media_type==='image/png')).toBe(true);if(node.kind==='button'){expect(node.asset).toBeDefined();expect(node.a11y?.label).toBeDefined();}
-    for(const list of Object.values(node.events??{}))for(const action of list){expect(['navigate','set_state','set_setting']).toContain(action.kind);if(action.kind==='navigate'){expect(action.mode).toBe('replace');actions.push(action.target);}}
+    for(const list of Object.values(node.events??{}))for(const action of list){expect(['navigate','set_state','set_setting']).toContain(action.kind);if(action.kind==='navigate'){expect(['replace','push']).toContain(action.mode);actions.push(action.target);}}
     for(const child of node.children??[])visit(child);
    }
    visit(variant.root);expect(icons).toBeGreaterThanOrEqual(1);expect(ids.has('n2')).toBe(true);expect(ids.has('n3')).toBe(true);expect(ids.has('n4')).toBe(true);if(file.path!=='home.yaml')expect(actions).toContain('home.yaml');

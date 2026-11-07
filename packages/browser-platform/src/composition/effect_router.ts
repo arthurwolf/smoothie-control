@@ -10,11 +10,12 @@ import type { TransportRegistry } from '../transport/transport_registry';
 import type { AudioService } from '../platform/audio_service';
 import type { DialogService } from '../platform/dialog_service';
 import type { ActivationStore } from '../content/activation_store';
+import type { ScreenEditService } from '../content/screen_edit_service';
 import type { ActivationRecord } from '../storage/browser_database';
 import type { PackageSource } from '../content/source';
 interface Candidate {key:RequestKey;revision:string;generation:number;source?:PackageSource;controller:AbortController;resolve:(result:Result<void>)=>void;manifest?:PackageManifest;recovering:boolean;previous?:ActivationRecord;previous_snapshot:RuntimeSnapshot;}
 export interface EffectRouterPorts {
- readonly config:BrowserApplicationConfig;readonly registry:SessionRegistry;readonly authorization:BrowserAuthorizationPolicy;readonly transport:TransportRegistry;readonly audio:AudioService;readonly dialogs:DialogService;readonly activations:ActivationStore;
+ readonly config:BrowserApplicationConfig;readonly registry:SessionRegistry;readonly authorization:BrowserAuthorizationPolicy;readonly transport:TransportRegistry;readonly audio:AudioService;readonly dialogs:DialogService;readonly activations:ActivationStore;readonly screen_edits:ScreenEditService;
  readonly enqueue:(value:ServiceEvent,replace_key?:string)=>Result<void>;readonly snapshot:()=>RuntimeSnapshot;readonly report:(service:string,operation:string,error:ScError,key?:RequestKey)=>void;
  readonly render:(effect:Extract<CoreEffect,{kind:'render'}>)=>void;readonly machine_changed:(effect:Extract<MachineEffect,{kind:'snapshot_changed'}>)=>void;readonly activated:(revision:string,manifest:PackageManifest,signal:AbortSignal)=>Promise<void>;
  readonly prepare_assets?:(revision:string,manifest:PackageManifest)=>Promise<Result<void>>;
@@ -48,6 +49,7 @@ export class EffectRouter {
    else if(effect.kind==='plugin_request'){this.cancel('core',effect.key);this.enqueue({service:'core',event:{kind:'plugin_finished',key:effect.key,result:{ok:false,error:translated},now_ms:this.now()}});}
    else if(effect.kind==='sound_request')this.enqueue({service:'core',event:{kind:'sound_completed',key:effect.key,result:{ok:false,error:translated},now_ms:this.now()}});
    else if(effect.kind==='platform_dialog')this.enqueue({service:'core',event:{kind:'dialog_failed',key:effect.key,dialog_id:effect.dialog.id,error:translated,now_ms:this.now()}});
+   else if(effect.kind==='screen_edit')this.enqueue({service:'core',event:{kind:'screen_edit_completed',key:effect.key,result:{ok:false,error:translated},now_ms:this.now()}});
   }
  }
  private core_effect(effect:CoreEffect):void{
@@ -56,6 +58,7 @@ export class EffectRouter {
    case 'diagnostic':{p.report('core','dispatch',effect.error);const waiting=this.home_wait;if(waiting&&p.snapshot().package_revision===waiting.revision)waiting.resolve({ok:false,error:effect.error});return;}
    case 'render':{const snapshot=p.snapshot();const revision=snapshot.package_revision;if(revision&&revision!==this.active_revision)this.adopt_revision(revision);p.render(effect);const waiting=this.home_wait;if(waiting&&waiting.revision===revision&&waiting.path===snapshot.screen_path)waiting.resolve(success(undefined));return;}
    case 'read_content':{const controller=this.controller('core',effect.key);const release=p.config.repository.pin(effect.package_revision);this.task('read_content',effect.key,async()=>{try{const result=await p.config.repository.read(effect.package_revision,effect.path,effect.max_bytes,controller.signal);if(controller.signal.aborted||this.closed)return;if(!result.ok&&this.home_wait?.revision===effect.package_revision)this.home_wait.resolve(result);this.enqueue({service:'core',event:result.ok?{kind:'content_loaded',key:effect.key,path:effect.path,bytes:result.value,now_ms:this.now()}:{kind:'content_failed',key:effect.key,error:result.error,now_ms:this.now()}});}finally{release();this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'content_failed',key:effect.key,error,now_ms:this.now()}}));return;}
+   case 'screen_edit':{const controller=this.controller('core',effect.key);this.task('screen_edit',effect.key,async()=>{try{const result=await p.screen_edits.apply({base_revision:effect.base_revision,path:effect.path,customization:effect.customization});if(controller.signal.aborted||this.closed)return;this.enqueue({service:'core',event:{kind:'screen_edit_completed',key:effect.key,result,now_ms:this.now()}});}finally{this.release_controller('core',effect.key);}},error=>this.enqueue({service:'core',event:{kind:'screen_edit_completed',key:effect.key,result:{ok:false,error},now_ms:this.now()}}));return;}
    case 'machine_request':this.machine_request('core',effect.key,effect.intent);return;
    case 'plugin_request':{
     const request=effect.request;

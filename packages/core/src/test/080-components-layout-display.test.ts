@@ -122,7 +122,7 @@ describe("layout and display batch: state and events", () => {
  });
  for (const [kind, id] of [["drawer", "quick"], ["sheet", "confirm"], ["bottom_sheet", "more"]] as const) {
   it(`should hide the ${kind} when its close control is activated and raise close`, () => {
-   const node = { ...example_node(kind, "complete"), events: { close: [flag(`${kind}_closed`)] } } as Node;
+   const node = { ...example_node(kind, "complete"), ...(kind === "sheet" ? { closable: true } : {}), events: { close: [flag(`${kind}_closed`)] } } as Node;
    const rendered = render_nodes([node, seen(`${kind}_closed`)], { initial_focus: `${id}.close` });
    expect(has(rendered.frame, `${id}.panel`)).toBe(true);
    const after = activate(rendered.driver);

@@ -22,7 +22,7 @@ export function file_list_source(files: readonly File[], limits: PackageReadLimi
    if (disposed || signal.aborted) return failure('cancelled', 'Package source closed.');
    const normalized = normalize_content_path(path); if (!normalized.ok) return normalized;
    const file = entries.get(normalized.value); if (!file) return failure('missing_file', 'Selected package does not contain this path.', false);
-   if (file.size > max_bytes) return failure('byte_limit', 'Package file exceeds requested limit.', false);
+   if (file.size > max_bytes) return failure('byte_limit', `Package file ${normalized.value} (${file.size} bytes) exceeds the requested limit (${max_bytes} bytes).`, false);
    return bounded_stream(file.stream(), max_bytes, signal);
   }, dispose() { disposed = true; entries.clear(); }
  });

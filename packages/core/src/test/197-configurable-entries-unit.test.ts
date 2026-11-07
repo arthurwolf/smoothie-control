@@ -25,6 +25,13 @@ it('invokes only the selected validated configurable entry through the gesture d
  const effects=driver.send({kind:'input',event:{kind:'activate',timestamp:driver.now+1,source:'button',repeat:false}});
  expect(effects.some(effect=>effect.kind==='read_content'&&effect.path==='interface/start.yaml')).toBe(true);
 });
+it('runs a configurable entry change action when its row is selected',()=>{
+ const driver=new Driver();driver.load(screen('home'),'interface/start.yaml');
+ const menu=screen('favorites',[{id:'entries',kind:'list',layout:{width:200,height:100},bindings:{items:'session.entries'},events:{activate:[{kind:'invoke_entry'}],change:[{kind:'invoke_entry'}]}}],{initial_focus:'entries',session_defaults:{entries}});
+ driver.load(menu);
+ const effects=driver.send({kind:'input',event:{kind:'select_item',node_id:'entries',item_key:'help',timestamp:driver.now,source:'button',repeat:false}});
+ expect(effects.some(effect=>effect.kind==='read_content'&&effect.path==='shared/gestures-v1/gesture-help.yaml')).toBe(true);
+});
 it('renders the reusable configurable entry component through the ordinary registry',async()=>{
  const {COMPONENT_REGISTRY}=await import('@smoothie-control/contracts');const driver=new Driver({registry:COMPONENT_REGISTRY});
  const request=driver.send({kind:'start',package_revision:'fixture',entry_screen:'favorites.yaml'}).find(effect=>effect.kind==='read_content');if(!request||request.kind!=='read_content')throw Error('No content request');

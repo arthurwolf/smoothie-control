@@ -1,4 +1,4 @@
-import {GESTURE_SCREEN_PREFIX,context_entries,entry_values,is_gesture_utility} from "./gesture_context";
+import {GESTURE_SCREEN_PREFIX,context_entries,entry_values,is_gesture_utility,reorder_collection} from "./gesture_context";
 import {gesture_help_entries} from "../input/gesture_catalogue";
 import type {GestureAction,GestureConfiguration,FavoriteConfiguration} from "@smoothie-control/contracts";
 import {failure,same_key,success,type Action,type ComponentRegistry,type CoreEffect,type CoreEvent,type DialogDefinition,type JsonValue,type RequestKey,type Result,type Runtime,type RuntimeConfig,type RuntimeSnapshot,type ScError} from "@smoothie-control/contracts";
@@ -30,7 +30,7 @@ import {GestureNavigation} from "./gesture_navigation.ts";
 import {validate_favorite_configuration} from "../input/favorites.ts";
 import {validate_gesture_configuration,validate_gesture_action} from "../input/press_recognizer.ts";
 import {animation_fps,frame_interval} from "./animation.ts";
-interface Pending {key:RequestKey;kind:"machine"|"plugin"|"sound"|"dialog";owner:number;node_id?:string;started_at:number;draft_value?:JsonValue;edit_value?:string}
+interface Pending {key:RequestKey;kind:"machine"|"plugin"|"sound"|"dialog"|"screen_edit";owner:number;node_id?:string;started_at:number;draft_value?:JsonValue;edit_value?:string;base_revision?:string;edit_path?:string}
 interface Modal {key:RequestKey;owner:number;dialog:DialogDefinition;plugin_session_id?:number}
 interface Model {favorites?:FavoriteConfiguration;gesture_configuration?:GestureConfiguration;gesture_navigation?:GestureNavigation;session_id:number;next_request:number;next_instance:number;revision:number;last_time:number;generation:number;stack:ScreenSession[];candidate?:LoadCandidate;session:StateStore;plugin_state:Map<number,StateStore>;pending:Map<number,Pending>;modals:Modal[];retired:Set<number>;retired_plugins:Set<number>;machine:JsonValue;settings:JsonValue;network:JsonValue;live:JsonValue;shutdown:boolean;last_error?:ScError;package_revision?:string}
 /** Transactional serial runtime: only commit model after all local work/effect admission succeeds. */
@@ -51,7 +51,7 @@ class PortableRuntime implements Runtime {
    const remember_navigation=(s:ScreenSession):void=>{
     const meta=s.definition.extensions?.["smoothie:navigation"];
     const fields:Readonly<Record<string,JsonValue>>|undefined=meta&&typeof meta==="object"&&!Array.isArray(meta)?meta as Readonly<Record<string,JsonValue>>:undefined;
-    m.gesture_navigation?.commit(s.path,{utility:fields?.utility===true||["shared/gestures-v1/context.yaml","shared/gestures-v1/favorites.yaml","shared/gestures-v1/gesture-help.yaml","shared/gestures-v1/item-help.yaml"].includes(s.path),...(typeof fields?.parent==="string"?{parent:fields.parent}:{})});
+    m.gesture_navigation?.commit(s.path,{utility:fields?.utility===true||["shared/gestures-v1/context.yaml","shared/gestures-v1/favorites.yaml","shared/gestures-v1/gesture-help.yaml","shared/gestures-v1/item-help.yaml","shared/gestures-v1/reorder.yaml"].includes(s.path),...(typeof fields?.parent==="string"?{parent:fields.parent}:{})});
    };
    const plugin_scope=(id:number):Result<StateStore>=>{if(!Number.isInteger(id)||id<1||id>4294967295||m.retired_plugins.has(id))return failure("permission_denied","Plugin scope is invalid or retired");let store=m.plugin_state.get(id);if(!store){if(m.plugin_state.size+m.retired_plugins.size>=config.limits.max_pending_effects)return failure("limit_exceeded","Plugin scope capacity exhausted until package replacement");store=new StateStore();m.plugin_state.set(id,store);}return success(store);};
    const diag=(error:ScError):void=>{m.last_error=error;effects.push({kind:"diagnostic",error});};
@@ -81,7 +81,8 @@ class PortableRuntime implements Runtime {
      if(m.modals.length){unavailable("Close the current dialog before using a special press");break;}
      // Menu commands operate on a retained origin, never on a utility list's draft.
      const origin_context=m.session.get("gesture_origin");
-     if(is_gesture_utility(s.path)&&!["history_back","context_menu","favorites","gesture_help","item_help","machine_controls","brightness"].includes(action.kind)){
+     const reorder_internal=action.kind==="reorder"&&action.operation!=="open";
+     if(is_gesture_utility(s.path)&&!reorder_internal&&!["history_back","context_menu","favorites","gesture_help","item_help","machine_controls","brightness"].includes(action.kind)){
       const instance=is_record(origin_context)?origin_context.instance_id:undefined;
       const index=m.stack.findIndex(screen=>screen.id===instance);
       if(index<0||index>=m.stack.length-1){unavailable("The originating screen is no longer available");break;}
@@ -89,6 +90,49 @@ class PortableRuntime implements Runtime {
       if(!result.ok)break;s=current();if(!s)break;
      }
      if(action.kind==="history_back"){if(m.stack.length<2&&!m.candidate)unavailable("There is no previous screen in history");else result=back();break;}
+     if(action.kind==="reorder"){
+      const reorder_path=`${GESTURE_SCREEN_PREFIX}reorder.yaml`;
+      const current_reorder=m.session.get("gesture_reorder");
+      const read_reorder=():{origin_id:number;node_id:string;ids:string[];labels:Record<string,JsonValue>;selected:string}|undefined=>{
+       if(!is_record(current_reorder)||typeof current_reorder.origin_id!=="number"||typeof current_reorder.node_id!=="string"||!Array.isArray(current_reorder.ids)||!is_record(current_reorder.labels)||typeof current_reorder.selected!=="string")return undefined;
+       const ids=current_reorder.ids.filter((id):id is string=>typeof id==="string");if(ids.length!==current_reorder.ids.length||new Set(ids).size!==ids.length)return undefined;
+       return {origin_id:current_reorder.origin_id,node_id:current_reorder.node_id,ids,labels:current_reorder.labels,selected:current_reorder.selected};
+      };
+       const write_rows=(ids:readonly string[],labels:Record<string,JsonValue>,selected:string):Result<void>=>state_write("session","gesture_reorder_entries",ids.map((id,index)=>({key:id,text:`${index+1}. ${selected===id?"● ":""}${typeof labels[id]==="string"?labels[id]:id}`,value:{kind:"reorder",operation:"select",id}})));
+      if(action.operation==="open"){
+       const id=s.input.focus_id,collection=reorder_collection(id?s.definitions.get(id):undefined,s.definitions);
+       if(!collection){unavailable("Reordering requires a list or a sibling group of buttons with unique stable identifiers");break;}
+       const {node,items}=collection,ids=items.map(item=>item.key);
+       const labels:Record<string,JsonValue>={};for(const [index,item] of items.entries())labels[item.key]=`${item.text} (from ${index+1})`;
+       result=state_write("session","gesture_reorder",{origin_id:s.id,node_id:node.id,ids,labels,selected:ids[0]!});if(!result.ok)break;
+       result=write_rows(ids,labels,ids[0]!);if(!result.ok)break;
+       result=navigate(reorder_path,"push");break;
+      }
+      const reorder=read_reorder();if(s.path!==reorder_path||!reorder){unavailable("There is no active reorder session");break;}
+      if(action.operation==="select"){
+       const selected=action.id??"";if(!reorder.ids.includes(selected)){unavailable("The selected entry is no longer in this list");break;}
+       result=state_write("session","gesture_reorder",{origin_id:reorder.origin_id,node_id:reorder.node_id,ids:reorder.ids,labels:reorder.labels,selected});if(!result.ok)break;
+       result=write_rows(reorder.ids,reorder.labels,selected);break;
+      }
+      if(action.operation==="move_up"||action.operation==="move_down"){
+       const index=reorder.ids.indexOf(reorder.selected),next=index+(action.operation==="move_up"?-1:1);
+       if(index<0||next<0||next>=reorder.ids.length){unavailable("The selected entry cannot move farther in that direction");break;}
+       const ids=[...reorder.ids];[ids[index],ids[next]]=[ids[next]!,ids[index]!];
+       result=state_write("session","gesture_reorder",{origin_id:reorder.origin_id,node_id:reorder.node_id,ids,labels:reorder.labels,selected:reorder.selected});if(!result.ok)break;
+       result=write_rows(ids,reorder.labels,reorder.selected);break;
+      }
+      const origin_index=m.stack.findIndex(screen=>screen.id===reorder.origin_id);
+      if(origin_index<0||origin_index>=m.stack.length-1){unavailable("The originating screen is no longer available");break;}
+      while(m.stack.length-1>origin_index){result=back();if(!result.ok)break;}
+      if(!result.ok)break;s=current();if(!s||s.id!==reorder.origin_id){unavailable("The originating screen could not be restored");break;}
+      if(action.operation==="cancel"){
+       result=state_write("session","gesture_reorder",null);if(!result.ok)break;result=state_write("session","gesture_reorder_entries",[]);if(!result.ok)break;changed=true;break;
+      }
+      const key=next_key("screen_edit");if(!key.ok){result=key;break;}
+      m.pending.get(key.value.request_id)!.base_revision=s.package_revision;m.pending.get(key.value.request_id)!.edit_path=s.path;
+      result=state_write("session","gesture_reorder",null);if(!result.ok)break;result=state_write("session","gesture_reorder_entries",[]);if(!result.ok)break;
+      effects.push({kind:"screen_edit",key:key.value,base_revision:s.package_revision,path:s.path,customization:{screen_id:s.definition.id,node_id:reorder.node_id,change:{kind:"reorder",ids:reorder.ids}}});break;
+     }
      if(action.kind==="run_macro"){
       const extension=s.definition.extensions?.["smoothie:gestures"],macros=is_record(extension)?extension.macros:undefined;
       const authored=is_record(macros)&&Object.hasOwn(macros,action.macro_id)?macros[action.macro_id]:undefined;
@@ -111,7 +155,7 @@ class PortableRuntime implements Runtime {
       if(!is_gesture_utility(s.path)){
        const node=s.input.focus_id?s.definitions.get(s.input.focus_id):undefined;
        const origin=state_write("session","gesture_origin",{path:s.path,instance_id:s.id,focus_id:s.input.focus_id??null,label:node?.a11y?.label??node?.text??s.definition.title??s.definition.id,help:node?.a11y?.description??"No help is available for this item."});if(!origin.ok){result=origin;break;}
-       const entries=state_write("session","context_entries",entry_values(context_entries(s.definition,node,config.limits)));if(!entries.ok){result=entries;break;}
+       const entries=state_write("session","context_entries",entry_values(context_entries(s.definition,node,config.limits,s.definitions)));if(!entries.ok){result=entries;break;}
       }
       if(action.kind==="favorites"){
        const rows=(m.favorites?.entries??[]).map(entry=>({key:entry.id,text:entry.label,value:{...entry.action}}));
@@ -119,9 +163,9 @@ class PortableRuntime implements Runtime {
        result=state_write("session","favorite_count",rows.length);if(!result.ok)break;
       }
       if(action.kind==="gesture_help"){
-       const has_back=config.controls==="encoder"||config.controls==="cross";
+       const has_back=config.capabilities?.input_back??(config.controls==="encoder"||config.controls==="cross");
        const configuration=m.gesture_configuration??{version:1,long_ms:650,gap_ms:300,bindings:{}};
-       const rows=gesture_help_entries(configuration,has_back).map(entry=>({key:entry.id,text:`${entry.label} — ${entry.action_label}`,value:{button:entry.button,gesture:entry.gesture,action_label:entry.action_label,caption:`${entry.label}: ${entry.action_label}`,long_ms:configuration.long_ms,gap_ms:configuration.gap_ms}}));
+       const rows=gesture_help_entries(configuration,has_back).map(entry=>({key:entry.id,text:`${entry.label} — ${entry.action_label}`,value:{button:entry.button,gesture:entry.gesture,action_kind:entry.action.kind,action_label:entry.action_label,caption:`${entry.label}: ${entry.action_label}`,long_ms:configuration.long_ms,gap_ms:configuration.gap_ms}}));
        result=state_write("session","gesture_help_entries",rows);if(!result.ok)break;
        result=state_write("session","gesture_help_preview",rows[0]?.value??null);if(!result.ok)break;
       }
@@ -134,6 +178,13 @@ class PortableRuntime implements Runtime {
       if(id){s.input={focus_id:id};s.reveal_id=id;changed=true;}else unavailable("There are no focusable entries");break;
      }
      const id=s.input.focus_id,node=id?s.definitions.get(id):undefined;
+     if(action.kind==="increment"){
+      if(!node||node.kind!=="number_input"){unavailable("Remembered increments are available only for a focused numeric input");break;}
+      const key=next_key("screen_edit",node.id);if(!key.ok){result=key;break;}
+      m.pending.get(key.value.request_id)!.base_revision=s.package_revision;
+      m.pending.get(key.value.request_id)!.edit_path=s.path;
+      effects.push({kind:"screen_edit",key:key.value,base_revision:s.package_revision,path:s.path,customization:{screen_id:s.definition.id,node_id:node.id,change:{kind:"increment",step:action.value}}});break;
+     }
      if(action.kind==="revert_edit"&&id&&node){s.drafts.delete(id);s.text_edits.delete(id);changed=true;break;}
      if(action.kind==="reset_default"&&id&&node&&["number_input","text_input","toggle","list"].includes(node.kind)&&(typeof node.value==="string"||typeof node.value==="number"||typeof node.value==="boolean")){s.drafts.set(id,node.value);s.text_edits.delete(id);changed=true;break;}
      unavailable("This action is not available for the focused item");break;
@@ -154,6 +205,7 @@ switch(event.kind){
     case "machine_snapshot":{const j=validate_json({...event.snapshot,machine_axes:event.snapshot.machine_axes??{},work_axes:event.snapshot.work_axes??{},homed:event.snapshot.homed??{},endstops:event.snapshot.endstops??{}},config.limits);if(!j.ok){result=j;break;}m.machine=j.value;for(const s of m.stack)s.cache.invalidate(["machine"]);changed=true;break;}
     case "measurements_changed":if(!Number.isSafeInteger(event.generation)||event.generation<m.generation)result=failure("invalid_content","Measurement generation regressed");else{m.generation=event.generation;changed=true;}break;
     case "machine_completed":result=settle(event.key,event.result,"machine");break;case "plugin_finished":result=settle(event.key,event.result,"plugin");break;case "sound_completed":result=settle(event.key,event.result,"sound");break;
+    case "screen_edit_completed":{const pending=m.pending.get(event.key.request_id);if(!pending||pending.kind!=="screen_edit"||!same_key(pending.key,event.key)){stale(event.key);break;}m.pending.delete(event.key.request_id);if(!event.result.ok){diag(event.result.error);changed=true;break;}const commit=event.result.value;if(!commit.revision||commit.base_revision!==pending.base_revision||!commit.previous_revision||commit.path!==pending.edit_path||typeof commit.changed!=="boolean"||!(commit.bytes instanceof Uint8Array)||(!commit.changed&&commit.revision!==commit.previous_revision)||(commit.changed&&commit.revision===commit.previous_revision)){result=failure("stale_completion","Screen edit commit metadata does not match its request");break;}const active=current();if(!active||active.id!==pending.owner||active.path!==pending.edit_path||(commit.changed&&m.package_revision!==commit.previous_revision)){result=failure("stale_completion","The edited screen changed before its committed revision was activated");break;}if(!commit.changed&&commit.revision===m.package_revision){changed=true;break;}m.package_revision=commit.revision;result=navigate(active.path,"replace");changed=true;break;}
     case "plugin_scene":{const reject=(error:ScError):void=>{diag(error);if(event.key)effects.push({kind:"request_completed",key:event.key,result:{ok:false,error}});};if(!Number.isInteger(event.session_id)||event.session_id<=0||event.session_id>4294967295){reject({code:"permission_denied",message:"Invalid plugin scope",retryable:false});break;}if(m.candidate){reject({code:"navigation_busy",message:"A content/theme load is pending",retryable:false});break;}const scope=plugin_scope(event.session_id);if(!scope.ok){reject(scope.error);break;}const {source_locations:ignored_locations,...plugin_screen}=event.screen;const j=validate_json(plugin_screen,config.limits);const d=j.ok?validate_screen(j.value,config.limits,"",config.registry?{registry:config.registry}:{}):j;if(!d.ok){reject(d.error);break;}const existing=m.stack.find(instance=>instance.plugin_session_id===event.session_id);const scene_revision=event.scene_revision??((existing?.scene_revision??0)+1);if(!Number.isSafeInteger(scene_revision)||scene_revision<=0||existing&&scene_revision<=(existing.scene_revision??0)){reject({code:"stale_completion",message:"Plugin scene revision did not advance",retryable:false});break;}
      if(d.value.theme){if(m.candidate){reject({code:"navigation_busy",message:"A content/theme load is pending",retryable:false});break;}const key=allocate();if(!key.ok){result=key;break;}m.candidate={key:key.value,path:d.value.theme,mode:"push",package_revision:m.package_revision??"",started_at:event.now_ms,definition:d.value,themes:new Map(),plugin_session_id:event.session_id,scene_revision,...(event.key?{completion_key:event.key}:{})};effects.push({kind:"read_content",key:key.value,path:d.value.theme,max_bytes:config.limits.max_document_bytes,package_revision:m.candidate.package_revision});break;}
      result=adopt_plugin(d.value,event.session_id,scene_revision);
@@ -167,7 +219,8 @@ switch(event.kind){
     case "input":{event_env=undefined;const s=current();if(!s?.frame)break;if(m.modals.length){if(event.event.kind==="back"||event.event.kind==="key"&&event.event.key==="Escape"&&event.event.pressed&&!event.event.repeat)result=back();break;}if(event.event.kind==="pointer_cancel")for(const edit of s.text_edits.values()){edit.composition="";edit.is_composing=false;}if(s.plugin_session_id!==undefined){effects.push({kind:"plugin_input",plugin_session_id:s.plugin_session_id,scene_revision:s.scene_revision??s.frame.revision,event:event.event});}
      const previous_focus=s.input.focus_id;const routed=route_input({event:event.event,state:s.input,frame:s.frame,definitions:s.definitions,instance_id:s.id});s.input=routed.state;changed=true;if(routed.state.focus_id!==undefined&&routed.state.focus_id!==previous_focus&&!event.event.kind.startsWith("pointer"))s.reveal_id=routed.state.focus_id;if(routed.scroll)s.follow_scroll=true;if(routed.back){const id=s.input.focus_id,edit=id?s.text_edits.get(id):undefined;if(id&&edit&&(edit.draft!==edit.committed||edit.is_composing||edit.rejected!==undefined)){const canceled=edit_text({state:edit,text:"",kind:"cancel",max_length:config.limits.max_string_bytes,max_bytes:config.limits.max_string_bytes});if(canceled.ok){delete canceled.value.rejected;s.text_edits.set(id,canceled.value);s.drafts.delete(id);result=run_actions(s.definitions.get(id)?.events?.cancel??[],id);}else result=canceled;}else result=back();break;}if(routed.pointer){const p=routed.pointer,n=s.definitions.get(p.node_id);event_env={pointer:{x:p.x,y:p.y,u:p.u,v:p.v,dx:p.dx,dy:p.dy,pressed:p.pressed},locals:{w:p.width,h:p.height}};if(n){result=run_actions(n.events?.[p.phase]??[],n.id);event_env=undefined;if(!result.ok)break;}}
      if(routed.surface_adjust){const a=routed.surface_adjust,n=s.definitions.get(a.node_id),rendered=s.frame.nodes.find(item=>item.id===a.node_id);event_env={locals:{delta:a.delta,w:rendered?.bounds.width??0,h:rendered?.bounds.height??0}};if(n){result=run_actions(n.events?.adjust??[],n.id);event_env=undefined;if(!result.ok)break;}}
-     if(routed.select)s.drafts.set(routed.select.node_id,routed.select.item_key);if(routed.scroll){const old=s.scroll.get(routed.scroll.node_id)??{x:0,y:0};s.scroll.set(routed.scroll.node_id,{x:old.x+routed.scroll.dx,y:old.y+routed.scroll.dy});}if(routed.adjust){const n=s.definitions.get(routed.adjust.node_id);if(n){const previous=s.drafts.get(n.id)??(n.kind==="list"?(s.frame.nodes.find(item=>item.id===n.id)?.selected_key??n.selected_key):(s.frame.nodes.find(item=>item.id===n.id)?.value??n.value));const r=adjust_value(n,previous,routed.adjust.delta);if(!r.ok){result=r;break;}if(typeof r.value==="string"||typeof r.value==="number"||typeof r.value==="boolean")s.drafts.set(n.id,r.value);}}
+     // Change handlers read the newly selected value through the same draft root as activation handlers.
+     if(routed.select){s.drafts.set(routed.select.node_id,routed.select.item_key);const selected_draft=state_write("screen",`draft_${routed.select.node_id}`,routed.select.item_key);if(!selected_draft.ok){result=selected_draft;break;}const selected=s.definitions.get(routed.select.node_id);if(selected?.kind==="list"&&selected.events?.change?.length){result=run_actions(selected.events.change,routed.select.node_id);if(!result.ok)break;}}if(routed.scroll){const old=s.scroll.get(routed.scroll.node_id)??{x:0,y:0};s.scroll.set(routed.scroll.node_id,{x:old.x+routed.scroll.dx,y:old.y+routed.scroll.dy});}if(routed.adjust){const n=s.definitions.get(routed.adjust.node_id);if(n){const previous=s.drafts.get(n.id)??(n.kind==="list"?(s.frame.nodes.find(item=>item.id===n.id)?.selected_key??n.selected_key):(s.frame.nodes.find(item=>item.id===n.id)?.value??n.value));const r=adjust_value(n,previous,routed.adjust.delta);if(!r.ok){result=r;break;}if(typeof r.value==="string"||typeof r.value==="number"||typeof r.value==="boolean")s.drafts.set(n.id,r.value);}}
      // Help rows carry inert illustration metadata. Selection updates the preview without dispatching their action.
      if(s.path===`${GESTURE_SCREEN_PREFIX}gesture-help.yaml`&&(routed.select||routed.adjust)){
       const definition=s.definitions.get("gesture_help_entries"),key=s.drafts.get("gesture_help_entries");

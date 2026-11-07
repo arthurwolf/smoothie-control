@@ -8,6 +8,7 @@ export type GestureAction =
  | {readonly kind:'open_screen';readonly path:string}
  | {readonly kind:'run_macro';readonly macro_id:string}
  | {readonly kind:'increment';readonly value:number}
+ | {readonly kind:'reorder';readonly operation:'open'|'select'|'move_up'|'move_down'|'save'|'cancel';readonly id?:string}
  | {readonly kind:'brightness_presets';readonly values:readonly number[]};
 export type GestureBindings = Partial<Record<PressButton,Partial<Record<Exclude<PressGesture,'single'>,GestureAction>>>>;
 export interface GestureConfiguration {readonly version:1;readonly long_ms:number;readonly gap_ms:number;readonly bindings:GestureBindings}

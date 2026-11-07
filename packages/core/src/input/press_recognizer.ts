@@ -75,6 +75,7 @@ export function validate_gesture_action(value:unknown):value is GestureAction {
  if(value.kind==='open_screen')return Object.keys(value).length===2&&typeof value.path==='string'&&value.path.length>0&&new TextEncoder().encode(value.path).length<=256&&!/[\\\x00-\x20\x7f:?#%]/.test(value.path)&&!value.path.startsWith('/')&&value.path.split('/').every(part=>part!==''&&part!=='.'&&part!=='..');
  if(value.kind==='run_macro')return Object.keys(value).length===2&&typeof value.macro_id==='string'&&/^[a-zA-Z0-9_-]{1,96}$/.test(value.macro_id);
  if(value.kind==='increment')return Object.keys(value).length===2&&typeof value.value==='number'&&Number.isFinite(value.value)&&value.value>0&&value.value<=1e9;
+ if(value.kind==='reorder')return (value.operation==='select'?Object.keys(value).length===3&&typeof value.id==='string'&&new TextEncoder().encode(value.id).length>0&&new TextEncoder().encode(value.id).length<=128&&!/[\x00-\x1f\x7f]/.test(value.id):Object.keys(value).length===2&&['open','move_up','move_down','save','cancel'].includes(String(value.operation)));
  if(value.kind==='brightness_presets')return Object.keys(value).length===2&&Array.isArray(value.values)&&value.values.length>0&&value.values.length<=16&&value.values.every(item=>typeof item==='number'&&Number.isFinite(item)&&item>=0&&item<=100);
  return false;
 }

@@ -5,7 +5,7 @@ import type {PackageRepository} from './package_repository';
 import type {ActivationStore} from './activation_store';
 
 interface EditConfiguration {limits:Limits;registry?:ComponentRegistry;available_capabilities:readonly string[];new_revision:()=>string}
-export interface SavedScreenEdit {readonly revision:string;readonly previous_revision:string;readonly path:string;readonly bytes:Uint8Array;readonly changed:boolean}
+export interface SavedScreenEdit {readonly revision:string;readonly base_revision:string;readonly previous_revision:string;readonly path:string;readonly bytes:Uint8Array;readonly changed:boolean}
 /** Browser authority is IndexedDB content bytes. Originals stay immutable; only complete validated working revisions publish. */
 export class ScreenEditService {
  constructor(private readonly repository:PackageRepository,private readonly activations:Pick<ActivationStore,'current'|'publish'>,private readonly configuration:EditConfiguration){}
@@ -28,8 +28,8 @@ export class ScreenEditService {
    const current_bytes=await this.repository.read(current_revision,path.value,this.configuration.limits.max_asset_bytes);if(!current_bytes.ok)return current_bytes;
    const transformed=customize_screen_yaml({base:original_bytes.value,current:current_bytes.value,customization:request.customization,limits:this.configuration.limits,...(this.configuration.registry?{registry:this.configuration.registry}:{})});
    if(!transformed.ok)return transformed;
-   const saved=(revision:string,changed:boolean):SavedScreenEdit=>({revision,previous_revision:current_revision,path:path.value,bytes:transformed.value.bytes.slice(),changed});
-   if(!transformed.value.changed)return success(saved(current_revision,false));
+   const saved=(revision:string,previous_revision:string,changed:boolean):SavedScreenEdit=>({revision,base_revision:request.base_revision,previous_revision,path:path.value,bytes:transformed.value.bytes.slice(),changed});
+   if(!transformed.value.changed)return success(saved(current_revision,current_revision,false));
    const digest=await this.repository.digest(transformed.value.bytes);
    const files=manifest.value.files.map(item=>item.path===path.value?{...item,sha256:digest,byte_length:transformed.value.bytes.length}:item);
    // Manifest metadata is derived. Authored screen bytes, including unrelated comments and formatting, are not reserialized.
@@ -56,11 +56,13 @@ export class ScreenEditService {
      else if(effect.kind==='activation_completed'&&!effect.result.ok)return effect.result;
     }
     if(!plan)return failure('edit_invalid','The working revision did not pass package validation.',false);
-    const published=await this.activations.publish(plan,pointer.value.generation);if(!published.ok)return published;
-    const completed=coordinator.dispatch({kind:'publication_result',key,result:published,now_ms:now_ms++});if(!completed.ok)return completed;
+    // All candidate checks precede the atomic pointer update: a failed read must not
+    // report an unsuccessful edit after it has already changed the active revision.
     const readback=await this.repository.read(revision,path.value,transformed.value.bytes.length);if(!readback.ok)return readback;
     if(await this.repository.digest(readback.value)!==digest)return failure('edit_readback','Saved screen failed its authoritative readback.',false);
-    return success(saved(revision,true));
+    const published=await this.activations.publish(plan,pointer.value.generation);if(!published.ok)return published;
+    const completed=coordinator.dispatch({kind:'publication_result',key,result:published,now_ms:now_ms++});if(!completed.ok)return completed;
+    return success(saved(revision,current_revision,true));
    }finally{coordinator.dispose();}
   }catch(error){return {ok:false,error:boundary_error(error,'Customize authoritative screen content')};}
  }

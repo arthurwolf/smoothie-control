@@ -76,6 +76,28 @@ describe('canvas pointer capture', () => {
   pointer(window, 'pointermove', plain, { clientX: 10, clientY: 60, pointerType: 'touch' });
   expect(kinds(events)).toEqual(['pointer_down', 'pointer_cancel', 'scroll']);
  });
+ it('should open touch context after a stationary long press and suppress the release activation', async () => {
+  const { window, surface, events, emit, now_ms } = environment(board);
+  const opened: string[] = [];
+  cleanups.push(bind_pointer({ surface, frame: board, now_ms, emit, long_press_ms: () => 1, on_long_press: node_id => opened.push(node_id ?? 'screen') }));
+  const plain = surface.querySelector('[data-node-id="plain"]');
+  pointer(window, 'pointerdown', plain, { clientX: 10, clientY: 10, pointerType: 'touch' });
+  await new Promise<void>(resolve => window.setTimeout(resolve, 5));
+  pointer(window, 'pointerup', plain, { clientX: 10, clientY: 10, pointerType: 'touch' });
+  expect(opened).toEqual(['plain']);
+  expect(kinds(events)).toEqual(['pointer_down', 'pointer_cancel']);
+ });
+ it('should cancel touch context when movement starts scrolling before the deadline', async () => {
+  const { window, surface, events, emit, now_ms } = environment(board);
+  const opened: string[] = [];
+  cleanups.push(bind_pointer({ surface, frame: board, now_ms, emit, long_press_ms: () => 1, on_long_press: node_id => opened.push(node_id ?? 'screen') }));
+  const plain = surface.querySelector('[data-node-id="plain"]');
+  pointer(window, 'pointerdown', plain, { clientX: 10, clientY: 10, pointerType: 'touch' });
+  pointer(window, 'pointermove', plain, { clientX: 10, clientY: 30, pointerType: 'touch' });
+  await new Promise<void>(resolve => window.setTimeout(resolve, 5));
+  expect(opened).toEqual([]);
+  expect(kinds(events)).toEqual(['pointer_down', 'pointer_cancel', 'scroll']);
+ });
  it('should ignore secondary mouse buttons', () => {
   const { window, surface, events, emit, now_ms } = environment(board);
   cleanups.push(bind_pointer({ surface, frame: board, now_ms, emit }));

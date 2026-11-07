@@ -15,6 +15,7 @@ export const GESTURE_ACTION_CATALOGUE:readonly {id:GestureAction['kind'];label:s
  {id:'gesture_help',label:'Special-press help',description:'Show the active bindings and illustrated press sequences.'},
  {id:'fine_coarse',label:'Toggle fine/coarse adjustment',description:'Remember an adjustment increment in this screen’s YAML.'},
  {id:'increment',label:'Choose adjustment increment',description:'Remember a positive increment for the focused input.'},
+ {id:'reorder',label:'Reorder entries',description:'Open a focused reorder screen for this ordered list.'},
  {id:'reset_default',label:'Reset to authored default',description:'Reset the edit draft to the value declared by the screen author.'},
  {id:'revert_edit',label:'Revert current edit',description:'Discard the edit draft and show the current underlying value.'},
  {id:'first',label:'Jump to first',description:'Select the first list entry or focusable control.'},
@@ -37,6 +38,7 @@ export function gesture_action_label(action:GestureAction):string {
  if(action.kind==='open_screen')return `${label}: ${action.path}`;
  if(action.kind==='run_macro')return `${label}: ${action.macro_id}`;
  if(action.kind==='increment')return `${label}: ${action.value}`;
+ if(action.kind==='reorder'&&action.operation!=='open')return action.operation==='select'?`Select ${action.id}`:`Reorder ${action.operation.replace('_',' ')}`;
  return label;
 }
 /** A bounded presentation projection. No callback or executable preview is included. */

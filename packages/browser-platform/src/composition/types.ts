@@ -48,6 +48,8 @@ export interface BrowserApplication {
  /** Select the simulated control scheme (key hints). Remembered and re-sent after each viewport mount and package activation. */
  set_controls(scheme:ControlScheme):Result<void>;
  get_interface_graph():Promise<Result<InterfaceGraph>>;
+ /** Read exact admitted YAML bytes for an authored screen in the active package revision. */
+ read_interface_screen_yaml(path:string,expected_revision:string):Promise<Result<Uint8Array>>;
  navigate_interface_screen(path:string,expected_revision:string):Result<void>;
  get_host_snapshot():HostSnapshot;subscribe(listener:(snapshot:HostSnapshot)=>void):()=>void;
  update_settings(settings:BrowserSettings,theme?:ThemeTokens):Promise<Result<void>>;unlock_audio():Promise<Result<void>>;recover_storage():Promise<Result<void>>;use_ephemeral_storage():Result<void>;dispose():Promise<Result<void>>;

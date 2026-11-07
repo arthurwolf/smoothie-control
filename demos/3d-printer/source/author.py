@@ -266,6 +266,7 @@ def body(name,compact=False,tiny=False):
  if name in HOST_SCREENS:return host_body(name,compact,tiny)
  nodes=[configure(n,compact,tiny) for n in CONTENT[name]['nodes']]
  if name=='settings':nodes.insert(0,configure(button('Choose interface','shared/device-v1/responsive/interfaces',mode='push'),compact,tiny))
+ if name=='settings':nodes.insert(1,configure(button('Special presses','shared/gestures-v1/settings',mode='push'),compact,tiny))
  if name=='printing':
   progress_label=next(n for n in nodes if n.get('bindings',{}).get('text')=='session.progress ?? 0')
   progress_label['bindings']['text']='unit(session.progress ?? 0,"% complete",0)'

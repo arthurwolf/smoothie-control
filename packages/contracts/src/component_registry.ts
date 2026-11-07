@@ -4,7 +4,7 @@
 import type {ComponentRegistry} from "./components.ts";
 
 /** sha256 of the canonical full registry (contracts/components/registry.json). Identical in the C++ bundle. */
-export const COMPONENT_REGISTRY_SHA256 = "c48ae0908b6d61cf6af88e19298c4b26f45ce9abe275268ecf03ee74cb969658";
+export const COMPONENT_REGISTRY_SHA256 = "375f701de6fec136083721d6543c3fe0c5911bb5a761383a10f4a9b4ccab6595";
 /** The registry injected into the core: schema version, sorted kinds, hash and the runtime projection of every kind. */
 export const COMPONENT_REGISTRY: ComponentRegistry = {
  "schema_version": "0.1",
@@ -161,7 +161,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
   "z_control",
   "z_offset_control"
  ],
- "sha256": "c48ae0908b6d61cf6af88e19298c4b26f45ce9abe275268ecf03ee74cb969658",
+ "sha256": "375f701de6fec136083721d6543c3fe0c5911bb5a761383a10f4a9b4ccab6595",
  "components": {
   "accordion": {
    "a11y": {
@@ -1496,13 +1496,13 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
       "events": {
        "activate": [
         {
-         "emit": "close"
-        },
-        {
          "key": "{{state.dismissed.key}}",
          "kind": "set_state",
          "scope": "{{state.dismissed.scope}}",
          "value": true
+        },
+        {
+         "emit": "close"
         }
        ]
       },
@@ -1984,6 +1984,9 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
         "text": "{{placeholder}}"
        },
        {
+        "bindings": {
+         "visible": "{{readonly}} == false"
+        },
         "kind": "text",
         "layout": {
          "shrink": 0
@@ -9260,7 +9263,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
     "kind": "list",
     "layout": {
      "height": "{{height}}",
-     "shrink": 1,
+     "shrink": 0,
      "width": {
       "percent": 100
      }
@@ -26093,7 +26096,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
              "label": "{{opt.text}}",
              "role": "button"
             },
-            "enabled_when": "(({{opt.enabled}}) ?? true)",
+            "enabled_when": "(({{opt.enabled}}) ?? true) && !({{readonly}}) && !({{disabled}})",
             "events": {
              "activate": [
               {
@@ -32438,7 +32441,7 @@ export const COMPONENT_REGISTRY: ComponentRegistry = {
        "label": "{{ok_label}}",
        "role": "button"
       },
-      "enabled_when": "len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) == {{length}}",
+      "enabled_when": "(!({{disabled}})) && len((({{value}}) ?? ({{state.pin}}) ?? {{initial}})) == {{length}}",
       "events": {
        "activate": [
         {

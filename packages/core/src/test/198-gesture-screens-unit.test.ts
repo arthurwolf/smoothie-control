@@ -19,7 +19,7 @@ it('pins the actual utility YAML bytes in every first-party package inventory',a
  expect(manifests.length).toBe(12);
  for(const path of manifests){
   const decoded=decode_manifest(new Uint8Array(await Bun.file(new URL(path,project)).arrayBuffer()),DEFAULT_LIMITS);if(!decoded.ok)throw Error(path+': '+decoded.error.message);
-  const utilities=decoded.value.files.filter(file=>file.path.startsWith('shared/gestures-v1/'));expect(utilities.length).toBe(6);
+  const utilities=decoded.value.files.filter(file=>file.path.startsWith('shared/gestures-v1/'));expect(utilities.length).toBe(7);
   for(const file of utilities){const bytes=new Uint8Array(await Bun.file(new URL('examples/shared-screens/'+file.path.slice('shared/'.length),project)).arrayBuffer());expect(bytes.length).toBe(file.byte_length);expect(new Bun.CryptoHasher('sha256').update(bytes).digest('hex')).toBe(file.sha256);}
  }
 });
