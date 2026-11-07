@@ -188,10 +188,9 @@ Status FirmwareUpdate::boot_state() {
 Status FirmwareUpdate::confirm(const BootHealth &health) {
     if (state_ != FirmwareState::pending_boot_confirmation)
         return {};
-    if (!health.configuration || !health.scheduler || !health.storage || !health.display || !health.services ||
-        !health.recovery_records)
+    if (!boot_health_ready(health))
         return Status::failure("boot_confirmation_pending",
-                               "Local configuration/scheduler/storage/display/services/recovery not yet established");
+                               "Selected boot-health mode has not met its local prerequisites");
     auto s = idf_status(esp_ota_mark_app_valid_cancel_rollback(), "OTA local-health confirmation");
     if (s.ok())
         state_ = FirmwareState::confirmed;

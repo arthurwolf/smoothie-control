@@ -34,3 +34,14 @@ static inline bool sc_recovery_may_launch(uint32_t attempts, bool held, bool has
 static inline bool sc_recovery_lease_alive(bool supervised, uint64_t now_ms, uint64_t heartbeat_ms) {
     return !supervised || (now_ms >= heartbeat_ms && now_ms-heartbeat_ms < 15000);
 }
+
+/* Rescue writes these independently. A partial write is not healthy metadata. */
+typedef struct {
+    bool has_attempts, has_lease, has_hold;
+    uint32_t attempts, lease, hold;
+} sc_recovery_metadata;
+static inline bool sc_recovery_metadata_valid(const sc_recovery_metadata *state) {
+    return state && state->has_attempts && state->has_lease && state->has_hold &&
+           state->attempts <= 3 && state->lease <= 1 && state->hold <= 1 &&
+           state->lease == state->hold;
+}

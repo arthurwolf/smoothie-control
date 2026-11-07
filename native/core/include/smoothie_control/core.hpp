@@ -4,13 +4,27 @@ namespace smoothie_control {
 Result<std::unique_ptr<Runtime>> create_runtime(const RuntimeConfig& config);
 Result<std::unique_ptr<PackageCoordinator>> create_package_coordinator(const PackageConfig& config);
 Result<ContentPath> normalize_content_path(const std::string& path);
+/** Pure optimistic source edit; storage adapters must reread and atomically publish the returned bytes. */
+Result<ScreenCustomizationResult> customize_screen_yaml(const Bytes& base,const Bytes& current,const ScreenCustomization& customization,const Limits& limits,const ComponentRegistry* registry=nullptr);
 Result<JsonValue> read_restricted_yaml(const Bytes& bytes,const Limits& limits,const std::string& path="");
 Result<GestureAction> decode_gesture_action(const JsonValue& value);
 JsonValue encode_gesture_action(const GestureAction& action);
 Result<GestureConfiguration> decode_gesture_configuration(const JsonValue& value);
 Result<FavoriteConfiguration> decode_favorite_configuration(const JsonValue& value);
+/** Validate typed settings drafts and encode bounded, inert JSON (also valid YAML). */
+Result<Bytes> encode_gesture_configuration(const GestureConfiguration& value);
+Result<Bytes> encode_favorite_configuration(const FavoriteConfiguration& value);
 GestureBindings default_gesture_bindings(bool has_back);
+/** Inert rows shared by authored help and host settings; never execute their values. */
+Result<JsonValue::Array> describe_gesture_bindings(const GestureConfiguration&,bool has_back);
+std::string gesture_binding_key(PressButton,PressGesture);
+/** Stable action identifiers and shared display titles, without executable descriptors. */
+JsonValue::Array gesture_action_catalogue();
+/** Inert identifiers of macros accepted by the same decoder used at execution. */
+JsonValue::Array describe_gesture_macros(const ScreenDefinition&,const Limits&);
 Result<PackageManifest> decode_manifest(const Bytes& bytes,const Limits& limits);
+/** Encode a complete validated manifest as inert block YAML after derived file metadata changes. */
+Result<Bytes> encode_manifest(const PackageManifest& manifest,const Limits& limits);
 /** `registry` (optional) enables library component kinds; without it only primitive kinds decode. */
 Result<ScreenDefinition> decode_screen(const Bytes& bytes,const Limits& limits,const ContentPath& path="",const ComponentRegistry* registry=nullptr);
 Result<ScreenDefinition> decode_screen_value(const JsonValue& value,const Limits& limits,const ComponentRegistry* registry=nullptr);

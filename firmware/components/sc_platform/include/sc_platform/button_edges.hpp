@@ -1,5 +1,7 @@
 #pragma once
 #include "base.hpp"
+#include "button_edge_statistics.hpp"
+#include "button_log.hpp"
 #include <array>
 #include <atomic>
 #include <driver/gpio.h>
@@ -12,6 +14,8 @@ struct ButtonEdge {
     uint64_t at = 0;
     int pin = -1;
     bool level = false;
+    /** 'i' captured by the GPIO interrupt, 'p' injected by the level poller (see ButtonEdgeCapture::start_level_poller). */
+    char source = 'i';
 };
 
 /**
@@ -51,6 +55,24 @@ public:
     uint32_t activity_edges() const { return activity_edges_.load(std::memory_order_relaxed); }
     /** Task notified from every captured edge; set it before attaching, null stops notifying. */
     void wake_on(TaskHandle_t task) { wake_task_.store(task); }
+    /** Interrupt counters of one captured pin (all zero for a pin that was never attached). */
+    EdgeStatistics::Snapshot statistics(int pin) const {
+        return pin >= 0 && pin <= highest_pin ? contexts_[pin].statistics.snapshot() : EdgeStatistics::Snapshot{};
+    }
+    /** Edges the interrupt could not queue because the queue was full, since attach; never reset. */
+    uint32_t dropped_edges() const { return dropped_edges_.load(std::memory_order_relaxed); }
+    /**
+     * Starts the redundant level poller: a dedicated high-priority task that samples every attached button pin each
+     * 5 ms, debounces the LEVEL for 15 ms and, when that settled level differs from the last level the interrupt
+     * queued for the pin, queues a corrective edge (source 'p'). Levels win over the interrupt: an interrupt that read
+     * a bounced level, or never ran, can no longer leave a button stuck or silent. Call after attach(); detach() stops it.
+     */
+    Status start_level_poller();
+    /** Corrective edges the poller had to inject since attach (zero on a healthy line). */
+    uint32_t poller_corrections() const { return poller_corrections_.load(std::memory_order_relaxed); }
+    /** Recent physical events and UI actions with timestamps; also fed by the consumer (Inputs). */
+    ButtonEventLog& log() { return log_; }
+    const ButtonEventLog& log() const { return log_; }
     /** Edges waiting to be consumed. */
     unsigned pending() const;
     /** Removes the oldest edge; false when none is waiting. */
@@ -71,16 +93,25 @@ private:
         int pin = -1;
         bool attached = false;
         bool activity = false;
+        EdgeStatistics statistics;
+        /** Level (0/1, -1 unknown) and time of the last edge ANY producer queued for this pin; the poller compares against it. */
+        std::atomic<int32_t> queued_level{-1};
+        std::atomic<uint32_t> queued_at_ms{0};
     };
     static void on_edge(void* context);
+    static void poller_task(void* context);
+    void poller_loop();
     Status attach_pin(int pin, bool activity);
 
     QueueHandle_t edges_ = nullptr;
     QueueHandle_t overflow_ = nullptr;
     std::array<PinContext, highest_pin + 1> contexts_{};
-    std::atomic<uint32_t> activity_edges_{0};
+    std::atomic<uint32_t> activity_edges_{0}, dropped_edges_{0};
     std::atomic<TaskHandle_t> wake_task_{nullptr};
     bool service_owned_ = false;
+    ButtonEventLog log_;
+    std::atomic<uint32_t> poller_corrections_{0};
+    std::atomic<bool> poller_stop_{false}, poller_running_{false};
 };
 
 }  // namespace smoothie_control::platform

@@ -7,9 +7,19 @@ using namespace smoothie_control::platform;
 static unsigned checks=0;
 #define CHECK(condition) do {++checks;if(!(condition)){std::cerr<<"FAIL "<<__func__<<":"<<__LINE__<<" " #condition "\n";std::exit(1);}}while(false)
 namespace smoothie_control::platform {Status Board::set_pin(Pin,bool){return {};}Status Board::initialize(bool){ready_=true;touch_bus_=reinterpret_cast<void*>(1);return {};}Status Board::shutdown(){ready_=false;touch_bus_=nullptr;return {};}}
+namespace smoothie_control::platform {Status Board::pmic_read(uint8_t,uint8_t& value){value=0;return {};}Status Board::pmic_write(uint8_t,uint8_t){return {};}Status Board::pmic_set_bits(uint8_t,uint8_t,bool){return {};}}
 static BoardProfile fixture(){BoardProfile p;p.id="test-only-attachment";p.external_control_pins={6,7,12,13};p.touch=Presence::present;p.touch_sda=1;p.touch_scl=3;p.touch_irq=4;p.touch_address=0x15;return p;}
 static void poll(Inputs& input,uint64_t at){host_time_us=at*1000;input.poll(at);}
 static void touch(unsigned fingers,unsigned x,unsigned y){input_double::touch={uint8_t(fingers),uint8_t(x>>8),uint8_t(x),uint8_t(y>>8),uint8_t(y)};}
+void axs_idle_filler_arms_and_releases_touch(){
+    auto profile=fixture();profile.touch_kind=TouchKind::axs15231b;profile.touch_irq=-1;profile.width=172;profile.height=640;profile.round_panel=false;
+    Board board(profile);CHECK(board.initialize(true).ok());std::vector<InputEvent> events;Inputs input(board,[&](auto e){events.push_back(e);return true;});
+    input_double::axs_report.fill(0xdb);CHECK(input.initialize_touch().ok());input.set_session(1);poll(input,10);CHECK(events.empty());
+    input_double::axs_report.fill(0);input_double::axs_report[1]=1;input_double::axs_report[3]=80;input_double::axs_report[5]=100;
+    poll(input,20);CHECK(events.size()==1);CHECK(events.back().kind==InputEvent::Kind::pointer_down);CHECK(events.back().x==100);CHECK(events.back().y==559);
+    input_double::axs_report.fill(0xdb);poll(input,30);CHECK(events.size()==2);CHECK(events.back().kind==InputEvent::Kind::pointer_up);
+    input_double::axs_report.fill(0);input_double::axs_report[1]=1;input_double::axs_report[3]=80;input_double::axs_report[5]=100;poll(input,40);CHECK(events.size()==3);CHECK(events.back().kind==InputEvent::Kind::pointer_down);CHECK(input.shutdown().ok());
+}
 void touch_release_session_cancel_and_backpressure(){
     Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;bool accepting=true;Inputs input(board,[&](auto e){events.push_back(e);return accepting;});CHECK(input.initialize_touch().ok());input.set_session(1);
     touch(1,180,180);poll(input,10);CHECK(events.empty());touch(0,0,0);poll(input,20);touch(1,180,180);poll(input,30);CHECK(events.size()==1);CHECK(events.back().kind==InputEvent::Kind::pointer_down);CHECK(events.back().timestamp==30);
@@ -312,6 +322,21 @@ void console_buttons_use_real_gestures_without_gpio_changes(){
     CHECK(input_double::levels[0]==1&&input_double::levels[6]==1);
     CHECK(input.shutdown().ok());
 }
+void injected_navigation_edges_remain_valid_during_scheduler_debounce_polls(){
+    auto profile=fixture();profile.navigation_button=0;profile.select_button=6;profile.controls=ControlScheme::two_button;
+    Board board(profile);CHECK(board.initialize(true).ok());std::vector<InputEvent> events;
+    Inputs input(board,[&](auto event){events.push_back(event);return true;});input.controls(ControlScheme::two_button);
+    GestureConfiguration configuration;
+    CHECK(input.configure_gestures(configuration,[](auto){return true;}).ok());
+    auto edge=[&](const char* name,bool down,uint64_t at){host_time_us=at*1000;CHECK(input.inject_button(name,down,at));};
+    poll(input,0);edge("boot",true,100);
+    for(uint64_t at=100;at<=130;at+=2)poll(input,at);
+    edge("boot",false,200);poll(input,200);
+    for(uint64_t at=202;at<=500;at+=2)poll(input,at);
+    CHECK(std::count_if(events.begin(),events.end(),[](const auto& event){return event.kind==InputEvent::Kind::focus_next;})==1);
+    CHECK(events.back().timestamp==500);
+    CHECK(input.shutdown().ok());
+}
 void release_is_dispatched_at_the_edge_and_the_bounce_after_it_is_absorbed(){
     Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;Inputs input(board,[&](auto e){events.push_back(e);return true;});
     ButtonConfig config;config.gpio=12;input_double::levels[12]=1;CHECK(input.add_button(config).ok());input.set_session(1);poll(input,0);
@@ -347,6 +372,88 @@ void touch_interrupt_gates_idle_reads_only_after_it_proves_itself(){
     input_double::touch_error=ESP_FAIL;poll(input,455);input_double::touch_error=ESP_OK;reads=input_double::touch_reads;poll(input,465);CHECK(input_double::touch_reads==reads+1); // the retry is not held back by the idle gate
     CHECK(input.shutdown().ok());CHECK(input_double::handlers[4]==nullptr);
 }
+void gesture_button_capabilities_follow_attached_controls_and_repeat_ownership(){
+ Board board(fixture());CHECK(board.initialize(true).ok());Inputs input(board,[](auto){return true;});
+ ButtonConfig button;button.gpio=6;CHECK(input.add_button(button).ok());
+ button.gpio=7;button.action=InputEvent::Kind::focus_next;button.repeat_ms=100;CHECK(input.add_button(button).ok());
+ button.gpio=12;button.action=InputEvent::Kind::focus_move;button.direction=InputEvent::Direction::up;button.repeat_ms=0;CHECK(input.add_button(button).ok());
+ const auto buttons=input.gesture_buttons();CHECK(buttons.at(PressButton::enter).empty());CHECK(buttons.at(PressButton::up).empty());
+ CHECK(buttons.at(PressButton::next).find("repeat")!=std::string::npos);CHECK(!buttons.count(PressButton::back));CHECK(!buttons.count(PressButton::down));
+ CHECK(input.shutdown().ok());
+}
+void configured_directional_special_presses_preserve_their_single_action(){
+ struct Case {PressButton role;InputEvent::Kind kind;InputEvent::Direction direction;};
+ const Case cases[]={{PressButton::previous,InputEvent::Kind::focus_previous,InputEvent::Direction::up},
+  {PressButton::up,InputEvent::Kind::focus_move,InputEvent::Direction::up},
+  {PressButton::down,InputEvent::Kind::focus_move,InputEvent::Direction::down},
+  {PressButton::left,InputEvent::Kind::focus_move,InputEvent::Direction::left},
+  {PressButton::right,InputEvent::Kind::focus_move,InputEvent::Direction::right}};
+ for(const auto& item:cases){
+  Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;std::vector<GestureAction> actions;
+  Inputs input(board,[&](auto event){events.push_back(event);return true;});ButtonConfig button;button.gpio=7;button.action=item.kind;button.direction=item.direction;
+  CHECK(input.add_button(button).ok());input.controls(ControlScheme::cross);input.set_session(1);
+  GestureConfiguration configuration;GestureAction home;home.kind=GestureAction::Kind::home;
+  configuration.bindings[item.role][PressGesture::long_press]=home;
+  CHECK(input.configure_gestures(configuration,[&](auto action){actions.push_back(action);return true;}).ok());
+  input_double::levels[7]=1;poll(input,0);input_double::levels[7]=0;poll(input,100);poll(input,125);poll(input,800);
+  CHECK(actions.size()==1&&actions.back().kind==GestureAction::Kind::home);
+  CHECK(std::none_of(events.begin(),events.end(),[](const auto& event){return event.kind!=InputEvent::Kind::key;}));
+  input_double::levels[7]=1;poll(input,850);poll(input,1200);events.clear();
+  input_double::levels[7]=0;poll(input,1300);poll(input,1325);input_double::levels[7]=1;poll(input,1350);poll(input,1700);
+  const auto single=std::find_if(events.begin(),events.end(),[](const auto& event){return event.kind!=InputEvent::Kind::key;});
+  CHECK(single!=events.end()&&single->kind==item.kind);if(item.kind==InputEvent::Kind::focus_move)CHECK(single->direction==item.direction);
+  CHECK(actions.size()==1);CHECK(input.shutdown().ok());
+ }
+}
+void wheel_forward_repeat_keeps_precedence_over_special_presses(){
+ Board board(fixture());CHECK(board.initialize(true).ok());std::vector<InputEvent> events;std::vector<GestureAction> actions;
+ Inputs input(board,[&](auto event){events.push_back(event);return true;});ButtonConfig next;next.gpio=7;next.action=InputEvent::Kind::focus_next;next.repeat_ms=100;
+ CHECK(input.add_button(next).ok());input.controls(ControlScheme::encoder);
+ CHECK(input.configure_gestures(GestureConfiguration{},[&](auto action){actions.push_back(action);return true;}).ok());
+ input_double::levels[7]=1;poll(input,0);input_double::levels[7]=0;poll(input,100);poll(input,125);poll(input,225);poll(input,325);
+ // Ordinary repeats begin 350 ms after debounce settles, then follow repeat_ms.
+ CHECK(std::none_of(events.begin(),events.end(),[](const auto& event){return event.repeat;}));
+ poll(input,475);poll(input,575);poll(input,750);
+ const auto forward=std::count_if(events.begin(),events.end(),[](const auto& event){return event.kind==InputEvent::Kind::focus_next;});
+ CHECK(forward>=3);CHECK(events.back().kind==InputEvent::Kind::focus_next);CHECK(events.back().repeat);CHECK(actions.empty());
+ input_double::levels[7]=1;poll(input,800);CHECK(input.shutdown().ok());
+}
+void wheel_defaults_follow_attached_back_button_not_the_scheme_name(){
+ for(bool has_back:{false,true}){
+  Board board(fixture());CHECK(board.initialize(true).ok());std::vector<GestureAction> actions;
+  Inputs input(board,[](auto){return true;});ButtonConfig enter;enter.gpio=6;enter.action=InputEvent::Kind::activate;CHECK(input.add_button(enter).ok());
+  ButtonConfig secondary;secondary.gpio=7;secondary.action=has_back?InputEvent::Kind::back:InputEvent::Kind::focus_next;CHECK(input.add_button(secondary).ok());
+  input.controls(ControlScheme::encoder);input.set_session(1);GestureConfiguration configuration;
+  CHECK(input.configure_gestures(configuration,[&](auto action){actions.push_back(action);return true;}).ok());
+  input_double::levels[6]=input_double::levels[7]=1;poll(input,0);
+  for(unsigned i=0;i<2;++i){input_double::levels[6]=0;poll(input,100+i*100);poll(input,125+i*100);input_double::levels[6]=1;poll(input,140+i*100);}poll(input,540);
+  CHECK(actions.size()==1);CHECK(actions[0].kind==(has_back?GestureAction::Kind::previous_screen:GestureAction::Kind::history_back));
+  input_double::levels[7]=0;poll(input,1000);poll(input,1025);poll(input,1650);
+  CHECK(actions.size()==2&&actions.back().kind==GestureAction::Kind::home);
+  input_double::levels[7]=1;poll(input,1700);CHECK(input.shutdown().ok());
+ }
+}
+void gesture_tester_observes_without_dispatching_and_cancels_on_exit(){
+ auto profile=fixture();profile.navigation_button=0;profile.select_button=6;profile.controls=ControlScheme::two_button;
+ profile.pins.push_back({{0},"boot_strap_button","board","",false});profile.pins.push_back({{6},"battery_key","board","",false});
+ Board board(profile);CHECK(board.initialize(true).ok());std::vector<InputEvent> events;std::vector<GestureAction> actions;std::vector<RecognizedPress> observed;
+ Inputs input(board,[&](auto event){events.push_back(event);return true;});CHECK(input.initialize_onboard_navigation().ok());input.controls(ControlScheme::two_button);input.set_session(1);
+ GestureConfiguration configuration;CHECK(input.configure_gestures(configuration,[&](auto action){actions.push_back(action);return true;}).ok());
+ input_double::levels[0]=input_double::levels[6]=1;poll(input,0);
+ input.test_gestures([&](auto press){observed.push_back(press);});
+ for(unsigned i=0;i<3;++i){input_double::levels[6]=0;poll(input,100+i*100);poll(input,125+i*100);input_double::levels[6]=1;poll(input,140+i*100);}
+ CHECK(observed.size()==1&&observed[0].gesture==PressGesture::triple);CHECK(actions.empty());CHECK(events.empty());
+ input_double::levels[0]=0;poll(input,1000);poll(input,1025);poll(input,1650);
+ CHECK(observed.size()==2&&observed.back().button==PressButton::next&&observed.back().gesture==PressGesture::long_press);
+ input_double::levels[0]=1;poll(input,1700);poll(input,2000);CHECK(actions.empty());CHECK(events.empty());
+ input_double::levels[6]=0;poll(input,2100);poll(input,2125);input_double::levels[6]=1;poll(input,2140);poll(input,2440);
+ CHECK(observed.size()==3&&observed.back().gesture==PressGesture::single);CHECK(events.empty());
+ input_double::levels[6]=0;poll(input,2500);poll(input,2525);input_double::levels[6]=1;poll(input,2540);
+ input.test_gestures({});poll(input,3000);CHECK(actions.empty());CHECK(events.empty());
+ input_double::levels[6]=0;poll(input,3100);poll(input,3125);input_double::levels[6]=1;poll(input,3140);poll(input,3440);
+ CHECK(std::any_of(events.begin(),events.end(),[](const auto& event){return event.kind==InputEvent::Kind::activate;}));
+ CHECK(observed.size()==3);CHECK(input.shutdown().ok());
+}
 void configurable_special_presses_use_debounced_edges_and_exclusive_actions(){
  auto profile=fixture();profile.navigation_button=0;profile.select_button=6;profile.controls=ControlScheme::two_button;
  profile.pins.push_back({{0},"boot_strap_button","board","",false});profile.pins.push_back({{6},"battery_key","board","",false});
@@ -363,4 +470,4 @@ void configurable_special_presses_use_debounced_edges_and_exclusive_actions(){
  input_double::levels[6]=0;poll(input,2500);poll(input,2525);input_double::levels[6]=1;poll(input,2540);input.focus_changed();poll(input,3000);CHECK(actions().size()==1);
  CHECK(input.shutdown().ok());
 }
-int main(){configurable_special_presses_use_debounced_edges_and_exclusive_actions();console_buttons_use_real_gestures_without_gpio_changes();short_click_survives_slow_ui_poll();gesture_classification_is_independent_of_poll_cadence();short_tap_inside_one_stalled_poll_is_not_lost();button_held_at_boot_needs_a_release_before_it_navigates();poll_reports_how_many_events_the_sink_accepted();touch_read_failures_back_off_instead_of_blocking_every_turn();release_is_dispatched_at_the_edge_and_the_bounce_after_it_is_absorbed();touch_interrupt_gates_idle_reads_only_after_it_proves_itself();touch_initialization_protocol_and_failures();onboard_power_key_navigation();onboard_navigation_tap_hold_and_session_fences();touch_release_session_cancel_and_backpressure();buttons_debounce_repeat_and_owner_fences();encoder_full_detents_and_impossible_transition();joystick_neutral_rearm_deadzone_and_adc2_gate();two_button_chord_is_back_and_single_taps_stay_next_and_click();derived_control_scheme_follows_attached_hardware();encoder_rotation_and_push_are_focus_and_activate_in_the_encoder_scheme();directional_buttons_and_stick_are_focus_move_in_the_cross_scheme();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_inputs\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+int main(){axs_idle_filler_arms_and_releases_touch();gesture_button_capabilities_follow_attached_controls_and_repeat_ownership();configured_directional_special_presses_preserve_their_single_action();wheel_forward_repeat_keeps_precedence_over_special_presses();wheel_defaults_follow_attached_back_button_not_the_scheme_name();gesture_tester_observes_without_dispatching_and_cancels_on_exit();configurable_special_presses_use_debounced_edges_and_exclusive_actions();console_buttons_use_real_gestures_without_gpio_changes();injected_navigation_edges_remain_valid_during_scheduler_debounce_polls();short_click_survives_slow_ui_poll();gesture_classification_is_independent_of_poll_cadence();short_tap_inside_one_stalled_poll_is_not_lost();button_held_at_boot_needs_a_release_before_it_navigates();poll_reports_how_many_events_the_sink_accepted();touch_read_failures_back_off_instead_of_blocking_every_turn();release_is_dispatched_at_the_edge_and_the_bounce_after_it_is_absorbed();touch_interrupt_gates_idle_reads_only_after_it_proves_itself();touch_initialization_protocol_and_failures();onboard_power_key_navigation();onboard_navigation_tap_hold_and_session_fences();touch_release_session_cancel_and_backpressure();buttons_debounce_repeat_and_owner_fences();encoder_full_detents_and_impossible_transition();joystick_neutral_rearm_deadzone_and_adc2_gate();two_button_chord_is_back_and_single_taps_stay_next_and_click();derived_control_scheme_follows_attached_hardware();encoder_rotation_and_push_are_focus_and_activate_in_the_encoder_scheme();directional_buttons_and_stick_are_focus_move_in_the_cross_scheme();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_inputs\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

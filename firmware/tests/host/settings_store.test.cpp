@@ -14,6 +14,15 @@ static const JsonValue& member(const JsonValue& value,const char* key){
 static unsigned count_lines_with(const std::string& text,const std::string& needle){
     unsigned n=0;size_t at=0;while((at=text.find(needle,at))!=std::string::npos){++n;at+=needle.size();}return n;
 }
+// Reduced-motion changes must survive authoritative reload without erasing display preferences.
+void reduced_motion_round_trips_without_resetting_brightness(){
+ SettingsStore store;bool changed=false;
+ CHECK(store.set("display.brightness",num(45),changed).ok());
+ CHECK(store.set("display.reduced_motion",JsonValue(true),changed).ok());CHECK(changed);
+ SettingsStore reopened;CHECK(reopened.load(store.serialize())==0);
+ CHECK(reopened.get("display.reduced_motion")==JsonValue(true));CHECK(reopened.get("display.brightness")==num(45));
+ CHECK(!store.set("display.reduced_motion",JsonValue("true"),changed).ok());
+}
 void defaults_are_not_written(){
     SettingsStore store;
     CHECK(store.get("display.brightness")==num(100));CHECK(store.get("display.timeout_s")==num(0));CHECK(store.get("sound.enabled")==JsonValue(false));
@@ -61,6 +70,7 @@ void round_trip_keeps_values_and_awkward_text(){
     CHECK(store.set("sound.enabled",JsonValue(true),changed).ok());CHECK(store.set("wifi.enabled",JsonValue(false),changed).ok());
     CHECK(store.set("wifi.ssid",JsonValue(ssid),changed).ok());CHECK(store.set("wifi.password",JsonValue(password),changed).ok());
     CHECK(store.set("network.hostname",JsonValue("panel-7"),changed).ok());CHECK(store.set("live.enabled",JsonValue(false),changed).ok());
+    CHECK(store.set("display.reduced_motion",JsonValue(true),changed).ok());
     const auto text=store.serialize();
     SettingsStore loaded;CHECK(loaded.load(text)==0);
     for(const auto& spec:SettingsStore::registry()){CHECK(loaded.get(spec.key)==store.get(spec.key));CHECK(loaded.is_explicit(spec.key));}
@@ -158,7 +168,7 @@ void concurrent_access_is_serialized(){
     writer.join();reader.join();
     SettingsStore final_copy;CHECK(final_copy.load(store.serialize())==0);CHECK(final_copy.get("wifi.ssid")==store.get("wifi.ssid"));
 }
-int main(){
+int main(){reduced_motion_round_trips_without_resetting_brightness();
     defaults_are_not_written();validation_enforces_type_range_and_length();set_reports_changes_and_marks_explicit();round_trip_keeps_values_and_awkward_text();
     hand_written_files_parse_leniently_and_report_bad_lines();unknown_keys_survive_a_rewrite_within_a_bound();seeds_fill_defaults_only();
     snapshot_is_the_nested_state_root();debug_dump_redacts_the_password();concurrent_access_is_serialized();

@@ -1,0 +1,36 @@
+# Overlay for the Elecrow CrowPanel Advance 5.0 HMI (ESP32-S3 N16R8, CH340 serial only). Appended after the shared and
+# S3 defaults by tools/target_job.py when --confirmed-board-profile elecrow-crowpanel-advance-50 is given.
+CONFIG_SC_BOARD_UNCONFIGURED=n
+CONFIG_SC_BOARD_CROWPANEL_ADVANCE_50=y
+CONFIG_SC_PROFILE_CONFIRMED=y
+# The only host link is the CH340 on UART0: no native USB, so no composite USB, debug USB or rescue application.
+CONFIG_SC_USB_COMPOSITE=n
+CONFIG_SC_DEBUG_USB=n
+CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC=n
+# Two OTA slots plus the interface FAT; no rescue partition (same layout family as the C6 board).
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/crowpanel-16mb-ota.csv"
+# No rescue application hands the bootloader's hardware watchdog over (recovery_watchdog_start() is compiled out without the RTC reserve), so IDF must disable it itself.
+CONFIG_BOOTLOADER_WDT_DISABLE_IN_USER_CODE=n
+# Tried and removed (the screen glitch is not caused by flash writes, no periodic ones exist):
+# CONFIG_LCD_RGB_ISR_IRAM_SAFE (cache error panic: the interrupt reads PSRAM with the cache off),
+# CONFIG_LCD_RGB_RESTART_IN_VSYNC (screen stayed black), a 64 KB data cache (takes the internal RAM the bounce buffers need),
+# CONFIG_SPIRAM_XIP_FROM_PSRAM (moves 5 MB of code and constants into the 8 MB PSRAM; the app then runs out of PSRAM at about 4.7 s).
+# Screen-switch memory bound. The core's defaults (six decoded screens, 1 MiB of source) retained about 1 MiB of PSRAM
+# per visited screen and exhausted the 8 MB PSRAM after ten switches ("Allocation failed", services retired).
+# A decoded screen is ~10x its source; keep the current screen and one more, and do not decode neighbours ahead
+# (each costs ~1 MiB of PSRAM and evicts the screen the user is about to return to).
+CONFIG_SC_DEFINITION_CACHE_ENTRIES=2
+CONFIG_SC_DEFINITION_CACHE_SOURCE_BYTES=163840
+CONFIG_SC_DEFINITION_CACHE_COMPILED_BYTES=131072
+CONFIG_SC_PREFETCH_DECODE_AHEAD=n
+CONFIG_SC_PREFETCH_CACHE_BYTES=262144
+# Screen-switch flicker defences (each can be switched off to bisect; see Kconfig "CrowPanel Advance 5.0 RGB scan-out").
+# Not retried: CONFIG_LCD_RGB_ISR_IRAM_SAFE (panics, see above), CONFIG_LCD_RGB_RESTART_IN_VSYNC (black screen),
+# a 64 KB data cache and XIP from PSRAM.
+CONFIG_SC_CROW_DOUBLE_BUFFER=y
+CONFIG_SC_CROW_ALIGN_DIRTY_AREAS=y
+CONFIG_SC_CROW_LCD_ISR_CORE0=y
+CONFIG_SC_CROW_PCLK_HZ=12000000
+CONFIG_SC_CROW_STANDARD_BLANKING=n
+CONFIG_SC_CROW_BOUNCE_ROWS=0
+CONFIG_SC_CROW_SCAN_STATS=y

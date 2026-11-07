@@ -55,6 +55,10 @@ JsonValue network_root(const NetworkStatus &status) {
         root["rssi"] = double(status.rssi);
     if (!status.error.empty())
         root["error"] = status.error;
+#if CONFIG_SC_BOARD_EMULATED
+    root["backend"] = "qemu_openeth";
+    root["wifi_simulated"] = true;
+#endif
     JsonValue::Array networks;
     for (const auto &entry : status.networks)
         networks.push_back(JsonValue::Object{{"ssid", entry.ssid}, {"rssi", double(entry.rssi)}, {"secure", entry.secure}});
@@ -149,15 +153,7 @@ Status Network::start(const std::string &ssid, const std::string &password) {
         dirty_.store(true);
     }
 #if CONFIG_SC_BOARD_EMULATED
-    // Virtual station (emulation only): QEMU has no radio, so any non-empty SSID "connects" at once to QEMU's user-mode
-    // network address 10.0.2.15.
-    started_.store(true);
-    ESP_LOGW("sc_network", "virtual station started, ssid %s", ssid.empty() ? "(none)" : ssid.c_str());
-    if (!ssid.empty()) {
-        // No IP is reported: lwIP is not initialised in QEMU, and a "connected" state makes the HTTP transport call getaddrinfo, which aborts.
-        mark([](NetworkStatus &status) { status.rssi = -50; status.has_rssi = true; });
-    }
-    return {};
+    return start_emulated(ssid);
 #endif
     auto s = idf_status(esp_netif_init(), "network interface library");
     if (!s.ok())
@@ -215,29 +211,19 @@ Status Network::start(const std::string &ssid, const std::string &password) {
     return s;
 }
 Status Network::reconfigure(const std::string &ssid, const std::string &password) {
+#if !CONFIG_SC_BOARD_EMULATED
     if (!started_)
         return start(ssid, password);
+#endif
     if (ssid.size() > 32 || password.size() > 64)
         return Status::failure("network_config_invalid", "SSID/password bounds");
 #if CONFIG_SC_BOARD_EMULATED
-    connected_.store(false);
-    mark([&](NetworkStatus &status) {
-        status.ssid = ssid;
-        status.state = ssid.empty() ? NetworkStatus::State::no_credentials : NetworkStatus::State::connecting;
-        status.error.clear();
-        status.ip.clear();
-        status.has_rssi = false;
-        status.internet = NetworkStatus::Internet::unknown;
-    });
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        wanted_ = !ssid.empty();
-    }
-    if (!ssid.empty()) {
-        // No IP is reported: lwIP is not initialised in QEMU, and a "connected" state makes the HTTP transport call getaddrinfo, which aborts.
-        mark([](NetworkStatus &status) { status.rssi = -50; status.has_rssi = true; });
-    }
-    return {};
+    // Also clean partial initialization after a failed start, when started_
+    // remains false but the interface or event loop may already be owned.
+    // Detach the old event owner before creating the next interface.
+    auto stopped = shutdown();
+    if (!stopped.ok()) return stopped;
+    return start(ssid, password);
 #endif
     wifi_config_t config{};
     memcpy(config.sta.ssid, ssid.data(), ssid.size());
@@ -268,8 +254,10 @@ Status Network::reconfigure(const std::string &ssid, const std::string &password
 Status Network::shutdown() {
     connected_.store(false);
 #if CONFIG_SC_BOARD_EMULATED
-    started_.store(false); // Virtual station: nothing to stop in the driver.
+    auto stopped = shutdown_emulated();
+    if (!stopped.ok()) return stopped;
 #endif
+
     {
         std::lock_guard<std::mutex> lock(mutex_);
         wanted_ = false;
@@ -344,7 +332,7 @@ Status Network::scan() {
     }
 #if CONFIG_SC_BOARD_EMULATED
     mark([](NetworkStatus &status) {
-        status.networks = {{"QEMU-Virtual-AP", -45, true}, {"QEMU-Open", -70, false}};
+        status.networks = {{"QEMU-Virtual-AP (simulated)", -45, true}, {"QEMU-Open (simulated)", -70, false}};
         status.scanning = false;
     });
     return {};

@@ -3,6 +3,15 @@
 #include <algorithm>
 #include <iterator>
 namespace smoothie_control::platform {
+// An empty, readable SD installation has no publication or interface folder
+// from which recovery can proceed. Only that exact state may fall back to the
+// immutable built-in demo; discovery errors and any SD content remain visible.
+inline bool empty_sd_may_use_embedded_demo(const Status& selection_status,
+    const std::vector<Selection>& selections,const Status& discovery_status,
+    const std::vector<InterfaceInfo>& discovered) {
+    return selection_status.code=="content_selection_missing" && selections.empty() &&
+        discovery_status.ok() && discovered.empty();
+}
 // Screen identity is authored independently of its SD path (home vs home.yaml).
 // The expected ID is decoded from the hash-pinned declared entry document.
 inline bool matches_interface_home(const RuntimeSnapshot& snapshot,const std::string& revision,const std::string& entry_screen_id){

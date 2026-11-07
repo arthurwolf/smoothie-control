@@ -1,5 +1,6 @@
 #include "sc_platform/usb_storage.hpp"
 #include "sc_platform/builtin_demo.hpp"
+#include "sc_platform/usb_storage_mount_policy.hpp"
 #include "sc_platform/usb_storage_blocks.hpp"
 #include <cerrno>
 #include <dirent.h>
@@ -30,11 +31,15 @@ bool remember(Volume& v,BYTE drive,uint32_t blocks) {
     v.blocks=blocks;v.available=true;return true;
 }
 bool erased(const esp_partition_t* p) {
+    return usb_storage_mount_policy::partition_is_erased(
+        p->size, [p](size_t offset, uint8_t* bytes, size_t count) {
+            return esp_partition_read(p, offset, bytes, count) == ESP_OK;
+        });
+}
+bool erased_prefix(const esp_partition_t* p) {
     uint8_t bytes[512];
-    for(size_t at=0;at<p->size;at+=sizeof(bytes)) {
-        if(esp_partition_read(p,at,bytes,sizeof(bytes))!=ESP_OK)return false;
-        for(auto b:bytes)if(b!=0xff)return false;
-    }
+    if(p->size<sizeof(bytes) || esp_partition_read(p,0,bytes,sizeof(bytes))!=ESP_OK)return false;
+    for(auto b:bytes)if(b!=0xff)return false;
     return true;
 }
 bool seed_file(const std::string& name,const uint8_t* bytes,size_t count) {
@@ -56,14 +61,17 @@ Status usb_storage_initialize(RevisionStore& revision_store) {
         remember(volumes[0],ff_diskio_get_pdrv_card(card),uint32_t(card->csd.capacity));
     const auto* partition=esp_partition_find_first(ESP_PARTITION_TYPE_DATA,ESP_PARTITION_SUBTYPE_DATA_FAT,"interface");
     if(!partition)return failure("Interface FAT partition missing; SD remains independently available");
-    // Only a completely erased partition is eligible for first-use formatting.
-    const bool pristine=erased(partition);
     esp_vfs_fat_mount_config_t config{};config.max_files=12;config.allocation_unit_size=4096;
-    config.format_if_mount_failed=pristine;
-    auto result=esp_vfs_fat_spiflash_mount_rw_wl("/flash","interface",&config,&flash);
-    if(result!=ESP_OK)return idf_status(result,"Interface FAT mount (existing data never autoformatted)");
+    const auto mounted = usb_storage_mount_policy::mount_existing_or_format_pristine(
+        ESP_OK, [&] { return erased_prefix(partition); }, [&] { return erased(partition); },
+        [&](bool format_if_mount_failed) {
+            config.format_if_mount_failed = format_if_mount_failed;
+            return esp_vfs_fat_spiflash_mount_rw_wl("/flash", "interface", &config, &flash);
+        });
+    if(mounted.result!=ESP_OK)
+        return idf_status(mounted.result,"Interface FAT mount (existing data never autoformatted)");
     // The image embeds no content any more (builtin_files() is empty on target): the flash volume is formatted blank and filled by the host.
-    if(pristine) {
+    if(mounted.freshly_formatted) {
         size_t count=0;const auto* files=builtin_files(count);
         for(size_t i=0;i<count;++i)if(!seed_file(files[i].path,files[i].data,files[i].bytes))return failure("Default interface seeding failed");
         if(const auto* theme=builtin_default_theme())if(!seed_file("themes/material-dark.yaml",theme->data,theme->bytes))return failure("Default theme seeding failed");

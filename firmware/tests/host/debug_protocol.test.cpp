@@ -7,6 +7,11 @@ int main(){
  assert(d.command("1 hello").find("SCDBG1 1 OK") == 0);
  assert(d.command("2 input activate").find("disabled") != std::string::npos);
  assert(d.command("3 enable 1").find("OK") != std::string::npos);
+ // `buttons` reports live GPIO diagnostics only when a provider is installed, and never needs input enabled.
+ assert(d.command("90 buttons") == "SCDBG1 90 ERR unsupported\n");
+ d.buttons=[]{return std::string("g0 raw=1 edges=0");};
+ assert(d.command("91 buttons") == "SCDBG1 91 OK g0 raw=1 edges=0\n");
+ assert(d.command("92 buttons extra").find("ERR") != std::string::npos);
  assert(d.command("4 input activate").find("OK") != std::string::npos && calls==1);
  // The sink can read the console request id of the input it is admitting, and only then.
  uint64_t seen_id=0; d.input=[&](const DebugInput&){seen_id=d.admitting_request_id();return true;};
@@ -27,6 +32,13 @@ int main(){
  assert(d.command("23 bmp 1 0 3")=="SCDBG1 23 OK Qk1G\n");
  assert(d.command("24 bmp 1 54 6")=="SCDBG1 24 OK AAD/AP8A\n");
  assert(d.command("25 bmp 1 69 2").find("ERR")!=std::string::npos);
+ DebugProtocol bulk;uint16_t large_live[800]{},large_snapshot[800]{};uint8_t large_seen[800]{};
+ bulk.attach(40,20,large_live,large_snapshot,large_seen);
+ bulk.flush(0,0,39,19,reinterpret_cast<uint8_t*>(large_live));bulk.complete(true);
+ assert(bulk.command("1 snapshot").find("OK 1 40 20")!=std::string::npos);
+ const auto large_bmp=bulk.command("2 bmp 1 0 1152");
+ assert(large_bmp.size()==std::string("SCDBG1 2 OK ").size()+1536+1);
+ assert(bulk.command("3 bmp 1 0 1153").find("ERR range")!=std::string::npos);
  assert(d.command("26 input down 0 0").find("OK")!=std::string::npos);
  const auto before_cancel=calls;
  assert(d.command("27 enable 0").find("OK")!=std::string::npos&&calls==before_cancel+1);
@@ -86,6 +98,15 @@ int main(){
  assert(nav.command("3 log 4").find("4 1004 frame_complete 20 5")!=std::string::npos);
  nav.record(1005,"nav_activate",30,12);
  assert(nav.command("6 log 5").find("nav_activate 30 12")!=std::string::npos);
+ DebugProtocol startup_trace;
+ startup_trace.trace_available(true);
+ startup_trace.start_navigation_trace();
+ startup_trace.record(1007,"frame_scene",7,11);
+ startup_trace.record(1008,"frame_assets",0,11);
+ startup_trace.record(1009,"frame_submit",6,11);
+ startup_trace.record(1010,"frame_complete",21,6);
+ assert(startup_trace.command("1 log 1").find("frame_scene 7 11")!=std::string::npos);
+ assert(startup_trace.command("2 trace navigation").find("OK")!=std::string::npos);
  assert(nav.command("4 trace 1").find("OK")!=std::string::npos);
  nav.record(1006,"scheduler",1);
  assert(nav.command("5 log 6").find("scheduler")!=std::string::npos);

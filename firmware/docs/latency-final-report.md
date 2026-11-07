@@ -43,3 +43,14 @@ Insert a FAT-formatted SD card into the S3 panel's slot before it boots (storage
 - Demo content (`data`, `shared`, `interfaces/demo`) was merged into the card; it already held the other interfaces and `selection.1`.
 - After `maintenance 0` the S3 enumerated for 3 s and then left USB (later a reboot/USB-remount loop, now handled by the controls lane). Cause not yet isolated: boot crash with the card content, or the diagnostic build.
 - Speed measurement still pending; S3 custody released to the controls lane.
+
+## Update 2026-10-24: emulator comparison (emulation only, not hardware)
+
+Full-app QEMU runs with the same navigation (two taps on the Home title button), last commit f4d602fc versus the current working tree (includes other agents' uncommitted work). Receipts de29127fd36c415dbd8774ab804ecee3 (last commit) and c0d8077c4b3146c083860b778aa3a2ea (current). Trace times are microseconds of emulated time; one sample per build, QEMU is not deterministic.
+
+| Tap | input_admitted to frame_complete, last commit | current tree |
+|---|---|---|
+| 1 | 118.2 ms | 147.2 ms |
+| 2 | 124.0 ms | 140.9 ms |
+
+Result: the current tree is not faster in the emulator; it is about 15 to 25 percent slower. The emulator has no QSPI panel, DMA or real flash cache, so it cannot show the hardware gains; it does show the software path did not get cheaper. Cause not isolated (the current tree also carries other agents' changes). Real-panel timing remains unmeasured.

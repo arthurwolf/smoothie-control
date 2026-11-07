@@ -294,9 +294,14 @@ Status RevisionStore::resolve(const std::string &revision, const std::string &pa
         return s;
     if (bundled_revision(revision) && shared_member(path)) {
         static const std::string prefix="shared/device-v1/";
+        static const std::string gestures="shared/gestures-v1/";
         // Reserve the namespace: no fallback to a package-local shadow or another library version.
-        if(path.compare(0,prefix.size(),prefix)!=0 || path.find('/',prefix.size())==std::string::npos)
-            return {"content_path_invalid","Expected shared/device-v1/<geometry>/<member>"};
+        const bool device_member = path.compare(0,prefix.size(),prefix)==0 &&
+                                   path.find('/',prefix.size())!=std::string::npos;
+        const bool gesture_member = path.compare(0,gestures.size(),gestures)==0 &&
+                                    path.size()>gestures.size();
+        if(!device_member && !gesture_member)
+            return {"content_path_invalid","Expected shared/device-v1/<geometry>/<member> or shared/gestures-v1/<member>"};
         out=mount_path_+"/"+path;
     } else out = revision_base(mount_path_, revision) + "/" + path;
     for (size_t i = mount_path_.size() + 1; i <= out.size(); ++i) {

@@ -149,6 +149,23 @@ class DeferredPackageValidator {
         return found == verdicts_.end() ? std::nullopt : found->second;
     }
 
+    /** Immutable scheduler-side view while the coordinator is owned by a worker. */
+    std::map<std::string, std::optional<ScError>> verdict_snapshot() const { return verdicts_; }
+
+    /** Discard a worker result for an abandoned job, retaining any prior verdict. */
+    void abandon_after_worker(const std::string &revision,
+                              const std::map<std::string, std::optional<ScError>> &before) {
+        abandon(revision);
+        if (conclusion_ && conclusion_->revision == revision) {
+            conclusion_.reset();
+            const auto prior = before.find(revision);
+            if (prior == before.end())
+                verdicts_.erase(revision);
+            else
+                verdicts_[revision] = prior->second;
+        }
+    }
+
     /** The newest job end, once; the caller logs it and records the demo validation receipt. */
     std::optional<ValidationConclusion> take_conclusion() {
         auto conclusion = std::move(conclusion_);

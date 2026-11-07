@@ -79,6 +79,26 @@ class ValidationBoundaries(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.board_defaults(work, "unsupported-test-only-board")
 
+    def test_square_target_rejects_unsupported_framed_usb_debug(self):
+        for tool, args in (("remote_validate.py", ["target", "--task-dir", str(self.task / "missing")]),
+                           ("target_job.py", [])):
+            result = subprocess.run([sys.executable, str(TOOLS / tool), *args,
+                                     "--target", "esp32c6", "--debug-usb"],
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("C6 does not support framed USB debug", result.stderr)
+
+    def test_debug_variant_does_not_override_board_partition_selection(self):
+        spec = importlib.util.spec_from_file_location("target_job", TOOLS / "target_job.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        work = self.task / "private-build"
+        (work / "firmware").mkdir(parents=True)
+        (work / "firmware/sdkconfig.defaults").write_text('CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/16mb-ota.csv"\n')
+        variant = module.board_defaults(work, None, debug_usb=True)
+        self.assertNotIn("CONFIG_PARTITION_TABLE_CUSTOM_FILENAME", variant.read_text())
+        self.assertIn("CONFIG_SC_DEBUG_USB=y", variant.read_text())
+
     def test_flash_bundle_preserves_sdk_offsets_and_rejects_escaped_image(self):
         spec = importlib.util.spec_from_file_location("target_job", TOOLS / "target_job.py")
         module = importlib.util.module_from_spec(spec)
@@ -111,7 +131,7 @@ class ValidationBoundaries(unittest.TestCase):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         lines = ["test.cpp:1:" + name + ":PASS" for name in module.SDK_TEST_NAMES]
-        trailer = "\n8 Tests 0 Failures 0 Ignored\nSC_PLATFORM_UNITY_FINISHED\n"
+        trailer = f"\n{len(lines)} Tests 0 Failures 0 Ignored\nSC_PLATFORM_UNITY_FINISHED\n"
         module.validate_sdk_transcript("\n".join(lines) + trailer)
         for transcript in ("\n".join(lines[:-1]) + trailer,
                            "\n".join(lines + [lines[0]]) + trailer,

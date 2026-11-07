@@ -12,14 +12,15 @@
 //     never delays a screen the user asked for.
 //   * Input cancels the running background read. The prefetcher forgets it (it
 //     is read again once the device is quiet); the validator requeues the member.
-//   * The storage worker only reads and compares digests. It never touches the
-//     runtime, the caches or the validator: it posts a report to a mailbox that
-//     the scheduler drains, so all policy state stays on one task.
+//   * On platforms with a sufficiently large validation-worker stack, validator
+//     ownership transfers to the worker for one member; the scheduler uses a
+//     snapshot until the worker reports completion. Other platforms retain the
+//     scheduler-side validation path.
 //   * Reports carry the sequence number of the read that produced them. A report
 //     from a cancelled read is dropped, so a slow worker can never complete the
 //     wrong read.
-//   * At most one heavy step (a screen decode or a package-member validation)
-//     runs per scheduler turn; both block the scheduler for their duration.
+//   * A speculative screen decode still runs on the scheduler. Package-member
+//     validation can run on a lower-priority worker so input can be sampled.
 //
 // Thread contract: every method except the worker lambdas runs on the scheduler.
 #include "base.hpp"
@@ -27,6 +28,7 @@
 #include "deferred_package_validation.hpp"
 #include "storage.hpp"
 #include <functional>
+#include <atomic>
 #include <mutex>
 #include <vector>
 
@@ -41,6 +43,10 @@ struct BackgroundContentEnvironment {
     std::function<const PackageManifest *(const std::string &revision)> manifest;
     /** Queues work on the storage worker. False when the queue refuses it. */
     std::function<bool(std::shared_ptr<Operation>, std::function<void()>)> submit_storage;
+    /** Optional worker with a stack large enough for recursive package validation. */
+    std::function<bool(std::shared_ptr<Operation>, std::function<void()>)> submit_validation;
+    /** Optional admission fence for revisions whose stack use has been qualified. */
+    std::function<bool(const std::string &revision)> validation_worker_eligible;
     /** One bounded member read of a stored revision; runs on the storage worker. */
     std::function<Status(const std::string &revision, const ContentPath &path, size_t max_bytes,
                          bool include_document, FileInfo &info, const Operation *operation)>
@@ -98,18 +104,40 @@ class BackgroundContentWork final : private PrefetchPorts {
     /** See `DeferredPackageValidator::begin`; a failure means the caller must validate at once. */
     Result<void> defer_validation(RequestKey key, const std::string &revision, Bytes manifest_bytes) {
         make_room_for_user_read();
+        if (validation_processing_)
+            return Result<void>::failure(sc_error("busy", "Background validation is completing"));
         return validator_.begin(key, revision, std::move(manifest_bytes), environment_.now_ms());
     }
     void abandon_validation(const std::string &revision) {
         make_room_for_user_read();
+        if (validation_processing_) {
+            if (revision == validation_revision_)
+                abandoned_revision_ = revision;
+            return;
+        }
         validator_.abandon(revision);
     }
     /** The error that rejected `revision` in the background; empty while it is valid or unfinished. */
     std::optional<ScError> validation_failure(const std::string &revision) const {
+        if (validation_processing_) {
+            auto found = verdict_snapshot_.find(revision);
+            return found == verdict_snapshot_.end() ? std::nullopt : found->second;
+        }
         return validator_.failure(revision);
     }
-    RevisionValidation validation_state(const std::string &revision) const { return validator_.state(revision); }
-    std::optional<ValidationConclusion> take_validation_conclusion() { return validator_.take_conclusion(); }
+    RevisionValidation validation_state(const std::string &revision) const {
+        if (validation_processing_) {
+            if (revision == validation_revision_ && revision != abandoned_revision_)
+                return RevisionValidation::validating;
+            auto found = verdict_snapshot_.find(revision);
+            return found == verdict_snapshot_.end() ? RevisionValidation::unknown
+                 : found->second ? RevisionValidation::failed : RevisionValidation::valid;
+        }
+        return validator_.state(revision);
+    }
+    std::optional<ValidationConclusion> take_validation_conclusion() {
+        return validation_processing_ ? std::nullopt : validator_.take_conclusion();
+    }
 
     // ---- The idle hook ----
 
@@ -117,8 +145,22 @@ class BackgroundContentWork final : private PrefetchPorts {
         const bool screen_changed = view.screen != last_screen_ || view.revision != last_revision_;
         last_screen_ = view.screen;
         last_revision_ = view.revision;
+        validation_activity_ = validation_activity_ || view.input_active || screen_changed;
+        if (validation_processing_) {
+            if (!validation_done_.load(std::memory_order_acquire))
+                return;
+            validation_processing_ = false;
+            if (!abandoned_revision_.empty()) {
+                validator_.abandon_after_worker(abandoned_revision_, verdict_snapshot_);
+                abandoned_revision_.clear();
+            }
+        }
         if (view.input_active)
             cancel_read();
+        if (pending_validation_) {
+            queue_validation();
+            return;
+        }
         if (drain_report(view.now_ms))
             return;
         if (read_)
@@ -135,7 +177,8 @@ class BackgroundContentWork final : private PrefetchPorts {
             return;
         ValidationView validation_view;
         validation_view.now_ms = view.now_ms;
-        validation_view.activity = view.input_active || screen_changed;
+        validation_view.activity = validation_activity_;
+        validation_activity_ = false;
         validation_view.scheduler_idle = view.scheduler_idle;
         validation_view.storage_idle = view.storage_idle;
         if (auto request = validator_.poll(validation_view))
@@ -162,6 +205,12 @@ class BackgroundContentWork final : private PrefetchPorts {
         uint64_t sequence = 0;
         Status status;
         FileInfo info;
+    };
+
+    struct ValidationWork {
+        Read read;
+        Report report;
+        uint64_t now_ms;
     };
 
     // ---- PrefetchPorts, answered from the runtime and the manifests ----
@@ -206,6 +255,10 @@ class BackgroundContentWork final : private PrefetchPorts {
         return queued;
     }
     void cancel_read() override {
+        if (pending_validation_) {
+            pending_validation_.reset();
+            validator_.inspection_cancelled();
+        }
         if (!read_)
             return;
         read_->operation->cancel();
@@ -290,7 +343,18 @@ class BackgroundContentWork final : private PrefetchPorts {
             finish_prefetch(finished, std::move(*report));
             return false;
         }
-        return finish_validation(finished, std::move(*report), now_ms);
+        if (report->status.code == "cancelled") {
+            validator_.inspection_cancelled();
+            return false;
+        }
+        if (!environment_.submit_validation ||
+            (environment_.validation_worker_eligible && !environment_.validation_worker_eligible(finished.revision))) {
+            finish_validation(finished, std::move(*report), now_ms);
+            return true;
+        }
+        pending_validation_ = std::make_shared<ValidationWork>(ValidationWork{finished, std::move(*report), now_ms});
+        queue_validation();
+        return true;
     }
 
     void finish_prefetch(const Read &finished, Report report) {
@@ -301,21 +365,34 @@ class BackgroundContentWork final : private PrefetchPorts {
         prefetcher_.read_finished(finished.revision, finished.path, std::move(read));
     }
 
-    bool finish_validation(const Read &finished, Report report, uint64_t now_ms) {
-        if (report.status.code == "cancelled") {
-            validator_.inspection_cancelled();
-            return false;
-        }
+    void queue_validation() {
+        auto work = pending_validation_;
+        verdict_snapshot_ = validator_.verdict_snapshot();
+        validation_revision_ = validator_.active_revision();
+        validation_done_.store(false, std::memory_order_relaxed);
+        validation_processing_ = true;
+        auto operation = std::make_shared<Operation>(OperationId{background_session, static_cast<uint32_t>(++next_sequence_)},
+                                                     environment_.now_ms() + read_deadline_ms);
+        const bool queued = environment_.submit_validation(operation, [this, work] {
+            finish_validation(work->read, std::move(work->report), work->now_ms);
+            validation_done_.store(true, std::memory_order_release);
+        });
+        if (queued)
+            pending_validation_.reset();
+        else
+            validation_processing_ = false;
+    }
+
+    void finish_validation(const Read &finished, Report report, uint64_t now_ms) {
         if (!report.status.ok()) {
             validator_.inspection_failed(now_ms, sc_error(report.status.code, report.status.message));
-            return false;
+            return;
         }
         std::optional<Bytes> document;
         if (!report.info.document.empty())
             document = std::move(report.info.document);
         validator_.inspection_finished(now_ms, finished.path, report.info.bytes, std::move(report.info.sha256),
                                        std::move(document));
-        return true;
     }
 
     static constexpr size_t mailbox_capacity = 4;
@@ -323,6 +400,11 @@ class BackgroundContentWork final : private PrefetchPorts {
     BackgroundContentEnvironment environment_;
     ContentPrefetcher prefetcher_;
     DeferredPackageValidator validator_;
+    std::shared_ptr<ValidationWork> pending_validation_;
+    std::map<std::string, std::optional<ScError>> verdict_snapshot_;
+    std::string validation_revision_, abandoned_revision_;
+    std::atomic<bool> validation_done_{false};
+    bool validation_processing_ = false, validation_activity_ = false;
     std::optional<Read> read_;
     uint64_t next_sequence_ = 0;
     std::string last_screen_, last_revision_;

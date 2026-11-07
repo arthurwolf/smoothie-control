@@ -1,5 +1,6 @@
 #pragma once
 #include <sc_platform/renderer.hpp>
+#include <sc_platform/validation_worker_budget.hpp>
 #include <sc_platform/input.hpp>
 #include <sc_platform/audio.hpp>
 #include <sc_platform/transport.hpp>
@@ -11,6 +12,8 @@
 #include <sc_platform/download.hpp>
 #include <sc_platform/online.hpp>
 #include <sc_platform/settings_store.hpp>
+#include <sc_platform/gesture_preferences.hpp>
+#include <sc_platform/preference_targets.hpp>
 #include <sc_platform/background_content_work.hpp>
 #include <sc_platform/console_input_origins.hpp>
 #include <sc_platform/debug.hpp>
@@ -35,7 +38,8 @@ class Application {
     struct RecoveryListReady {Status status;std::vector<Selection> records;std::vector<InterfaceInfo> interfaces{};};
     struct RecoveryReady {RequestKey key;Selection record;Result<PackageManifest> manifest;Bytes bytes;bool cached=false;};
     struct ActivationReady {ActivationCompleted completed;Status status;ThemeTokens theme;std::string entry_screen_id{};};
-    using Event=std::variant<EditorInput,CoreEvent,MachineEvent,PluginEvent,PackageEvent,PluginAssetReady,AssetReady,ImportFinished,AdminFinished,RecoveryListReady,RecoveryReady,ActivationReady>;
+    struct ScreenEditReady {CoreScreenEditCompleted completed;std::optional<PackageManifest> manifest;};
+    using Event=std::variant<EditorInput,CoreEvent,MachineEvent,PluginEvent,PackageEvent,PluginAssetReady,AssetReady,ImportFinished,AdminFinished,RecoveryListReady,RecoveryReady,ActivationReady,ScreenEditReady>;
     using Effect=std::variant<CoreEffect,MachineEffect,PluginEffect,PackageEffect>;
     enum class Service {core,machine,plugin,package};
     struct Link {Service parent;RequestKey parent_key,child_key;Origin origin;HostGrantRef grant;bool retired=false;};
@@ -46,6 +50,7 @@ class Application {
     Network network_;AssetCache assets_;Renderer renderer_;Power power_;Inputs inputs_;Audio audio_;FirmwareUpdate firmware_;
     std::unique_ptr<SignedFirmwareTrust> firmware_trust_;
     Authorization authorization_;HostConfiguration configuration_;bool configuration_valid_=false;
+    HostConfigurationSource configuration_source_=HostConfigurationSource::unavailable;
     // config.yaml settings, Wi-Fi/network worker and the internet/live-data services (host_services.cpp).
     SettingsStore host_settings_;Executor network_worker_;std::unique_ptr<OnlineServices> online_;
     bool settings_available_=false,settings_dirty_=false,settings_publish_pending_=false,network_publish_pending_=true,live_publish_pending_=true;
@@ -97,6 +102,7 @@ class Application {
     uint32_t next_request_=1;static constexpr uint32_t host_session_=0x7ffffffe;
     bool machine_permitted_=false;
     bool stopping_=false,disposed_=false,hardware_ready_=false,services_ready_=false,recovery_readable_=false;
+    bool sdk_image_valid_at_boot_=false;
     uint32_t input_generation_=0;
     size_t frozen_remaining_=0;
     uint64_t turns_=0,measure_generation_=0,last_tick_=0,last_core_tick_=0,cleanup_retry_at_=0;
@@ -106,7 +112,22 @@ class Application {
     uint64_t max_event_us_=0,max_effect_us_=0,max_lifetime_us_=0,max_input_us_=0,max_render_us_=0;
     ControlScheme control_scheme_=ControlScheme::none;
     std::optional<GestureConfiguration> gesture_configuration_;
+    std::unique_ptr<GesturePreferenceEditor> gesture_editor_;
+    std::unique_ptr<GesturePreferenceSave> gesture_save_;
+    std::string gesture_settings_status_="Gesture preferences unavailable";
+    bool gesture_testing_=false;
+    std::optional<RecognizedPress> gesture_test_result_;
+    std::optional<U32> gesture_test_screen_;
     FavoriteConfiguration favorite_configuration_;
+    std::unique_ptr<FavoritePreferenceEditor> favorite_editor_;
+    std::unique_ptr<FavoritePreferenceSave> favorite_save_;
+    std::string favorite_settings_status_="Favorite preferences unavailable";
+    // Scheduler-owned catalogue; workers build private copies and publish only
+    // into the matching immutable revision. Four files bound each read batch.
+    PreferenceTargetCatalogue preference_targets_;
+    std::string preference_targets_revision_,preference_targets_status_="Open an editor to load destinations";
+    size_t preference_targets_index_=0;
+    bool preference_targets_busy_=false,preference_targets_complete_=false;
     RuntimeSnapshot last_snapshot_;ThemeTokens base_theme_;std::string active_theme_id_;Viewport active_viewport_;
     std::optional<RenderFrame> pending_frame_;
     size_t pending_asset_count_=0;
@@ -118,6 +139,7 @@ class Application {
     bool enqueue(Event,bool terminal=true);
     RequestKey key();
     void diagnostic(const ScError&,const char*);
+    BootHealth boot_health() const;
     template<class E> void add_effects(Result<std::vector<E>> result,const char* operation){
         if(!result.ok){diagnostic(result.error,operation);return;}
         for(auto& effect:result.value){
@@ -141,6 +163,16 @@ class Application {
     void dispatch(Event);
     void settings_boot(const std::string& nvs_ssid,const std::string& nvs_password);
     void settings_write(const SettingWrite&);
+    JsonValue gesture_settings_view() const;
+    Status gesture_settings_write(const SettingWrite&);
+    void gesture_settings_turn(uint64_t now);
+    JsonValue favorite_settings_view() const;
+    Status favorite_settings_write(const SettingWrite&);
+    void favorite_settings_turn(uint64_t now);
+    void preference_targets_turn(uint64_t now);
+    void preference_targets_view(JsonValue::Object&) const;
+    Status validate_preference_target(const GestureAction&) const;
+    Status apply_gesture_preferences(const GestureConfiguration&);
     void settings_apply(const std::string& key,bool boot=false);
     bool publish_root(const char* root,JsonValue value,std::vector<SettingRejection> rejected={});
     void host_services_turn(uint64_t now);
@@ -159,7 +191,7 @@ class Application {
     void frame(RenderFrame);
     void inspect_asset(AssetReference,uint64_t);
     void recover_next();
-    void begin_recovery();
+    void begin_recovery(bool retry_storage_mount=false);
     void recovery_shell(const std::string&);
     void interface_chooser(size_t index=0,const std::string& message="");
     Status select_interface_owned(RequestKey,const std::string&,bool authorized,AdminSink,bool internal);
@@ -186,6 +218,7 @@ class Application {
     ScreenChangeTrace screen_trace_{[](const char* stage,uint64_t duration_us,uint64_t request_id){debug_record(stage,duration_us,request_id);}};
     std::unique_ptr<BackgroundContentWork> background_;
     bool input_admitted_this_turn_=false;
+    ValidationWorkerGuard validation_worker_guard_;
     std::string deferred_builtin_digest_;
     Status start_background_content(const PackageConfig&);
     void note_input_activity(bool admitted);

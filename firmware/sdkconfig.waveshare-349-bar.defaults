@@ -1,0 +1,35 @@
+# Overlay for the Waveshare ESP32-S3-Touch-LCD-3.49 (172x640 native AXS15231B QSPI, ESP32-S3R8, 16 MB flash). Appended after
+# the shared and S3 defaults by tools/target_job.py when --confirmed-board-profile waveshare-349-bar is given.
+CONFIG_SC_BOARD_UNCONFIGURED=n
+CONFIG_SC_BOARD_WS_349_BAR=y
+CONFIG_SC_PROFILE_CONFIRMED=y
+# Bring-up over USB-serial only: no rescue application, composite USB or debug USB until the USB wiring is confirmed.
+CONFIG_SC_USB_COMPOSITE=n
+CONFIG_SC_DEBUG_USB=n
+CONFIG_BOOTLOADER_CUSTOM_RESERVE_RTC=n
+# Two OTA slots plus the interface FAT; no rescue partition (same family as the CrowPanel layout).
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions/waveshare-349-16mb-ota.csv"
+# No rescue application hands the bootloader's hardware watchdog over, so IDF must disable it itself.
+CONFIG_BOOTLOADER_WDT_DISABLE_IN_USER_CODE=n
+# The board exposes only its native USB port (303a:1001 USB-Serial/JTAG) and UART0 has no bridge. The console is the
+# native USB port from the first byte, so bootloader and start-up logs reach the host (bring-up diagnostics).
+CONFIG_ESP_CONSOLE_UART=n
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# Bring-up diagnostics: INFO logs from start-up, and a panic that prints its backtrace and halts instead of looping.
+CONFIG_LOG_DEFAULT_LEVEL_WARN=n
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_LOG_DEFAULT_LEVEL=3
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=n
+CONFIG_ESP_SYSTEM_PANIC_PRINT_HALT=y
+CONFIG_ESP_PANIC_HANDLER_IRAM=y
+# Screen-navigation memory bound. Measured on this board with tools/bar_navigation_depth.py: free PSRAM fell from 3.4 MB
+# at boot to 2.2 MB after the second newly visited screen and to 1.07 MB by the fifth, after which the debug channel
+# stopped answering. The core's defaults (six decoded screens, 1 MiB of source) retain about 1 MiB of PSRAM per screen.
+# Keep the visible screen and one more, and do not decode neighbours ahead (same bound as the CrowPanel overlay).
+CONFIG_SC_DEFINITION_CACHE_ENTRIES=2
+CONFIG_SC_DEFINITION_CACHE_SOURCE_BYTES=163840
+CONFIG_SC_DEFINITION_CACHE_COMPILED_BYTES=131072
+CONFIG_SC_PREFETCH_DECODE_AHEAD=n
+CONFIG_SC_PREFETCH_CACHE_BYTES=262144
+# Button edge interrupts must keep running while flash writes disable the cache; gpio_get_level is called from them.
+CONFIG_GPIO_CTRL_FUNC_IN_IRAM=y

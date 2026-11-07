@@ -1,6 +1,7 @@
 #include "sc_platform/bulk_memory.hpp"
 #include "sc_platform/sd_fonts.hpp"
 #include "sc_platform/debug.hpp"
+#include "symbol_fonts.generated.hpp"
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -18,7 +19,85 @@ constexpr int kSizes[] = {12, 14, 16, 18, 20, 22, 24, 28, 32};
 constexpr size_t kMaximumFontBytes = 256 * 1024;
 std::mutex guard;
 std::atomic<bool> ready{false};
-lv_font_t *faces[sizeof(kSizes) / sizeof(kSizes[0])]{};
+const lv_font_t *faces[sizeof(kSizes) / sizeof(kSizes[0])]{};
+
+struct CompiledFace {
+    int size;
+    lv_font_fmt_txt_cmap_t cmap{};
+    lv_font_fmt_txt_dsc_t descriptor{};
+    lv_font_t symbols{}, font{};
+
+    CompiledFace(int pixels, const lv_font_t *base, const uint8_t *bitmap,
+                 const lv_font_fmt_txt_glyph_dsc_t *glyphs) : size(pixels) {
+        cmap.range_start = 0xB0;
+        cmap.range_length = 0x2212 - 0xB0 + 1;
+        cmap.glyph_id_start = 1;
+        cmap.unicode_list = symbol_fonts::unicode;
+        cmap.list_length = sizeof(symbol_fonts::unicode) / sizeof(symbol_fonts::unicode[0]);
+        cmap.type = LV_FONT_FMT_TXT_CMAP_SPARSE_TINY;
+        descriptor.glyph_bitmap = bitmap;
+        descriptor.glyph_dsc = glyphs;
+        descriptor.cmaps = &cmap;
+        descriptor.cmap_num = 1;
+        descriptor.bpp = 4;
+        symbols = *base;
+        symbols.get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt;
+        symbols.get_glyph_bitmap = lv_font_get_bitmap_fmt_txt;
+        symbols.release_glyph = nullptr;
+        symbols.dsc = &descriptor;
+        symbols.fallback = nullptr;
+        font = *base;
+        font.fallback = &symbols;
+    }
+    CompiledFace(const CompiledFace &) = delete;
+    CompiledFace &operator=(const CompiledFace &) = delete;
+};
+
+const CompiledFace *compiled_face(double size) {
+#define SC_COMPILED_FACE(size) {size, &lv_font_montserrat_##size, symbol_fonts::bitmap_##size, symbol_fonts::glyphs_##size}
+    static const CompiledFace builtin[] = {
+        SC_COMPILED_FACE(14),
+#if LV_FONT_MONTSERRAT_12
+        SC_COMPILED_FACE(12),
+#endif
+#if LV_FONT_MONTSERRAT_16
+        SC_COMPILED_FACE(16),
+#endif
+#if LV_FONT_MONTSERRAT_18
+        SC_COMPILED_FACE(18),
+#endif
+#if LV_FONT_MONTSERRAT_20
+        SC_COMPILED_FACE(20),
+#endif
+#if LV_FONT_MONTSERRAT_22
+        SC_COMPILED_FACE(22),
+#endif
+#if LV_FONT_MONTSERRAT_24
+        SC_COMPILED_FACE(24),
+#endif
+#if LV_FONT_MONTSERRAT_28
+        SC_COMPILED_FACE(28),
+#endif
+#if LV_FONT_MONTSERRAT_32
+        SC_COMPILED_FACE(32),
+#endif
+    };
+#undef SC_COMPILED_FACE
+    const CompiledFace *best = &builtin[0];
+    for (const auto &candidate : builtin)
+        if (std::abs(candidate.size - size) < std::abs(best->size - size)) best = &candidate;
+    return best;
+}
+
+bool complete_compiled_set() {
+#if LV_FONT_MONTSERRAT_12 && LV_FONT_MONTSERRAT_14 && LV_FONT_MONTSERRAT_16 && \
+    LV_FONT_MONTSERRAT_18 && LV_FONT_MONTSERRAT_20 && LV_FONT_MONTSERRAT_22 && \
+    LV_FONT_MONTSERRAT_24 && LV_FONT_MONTSERRAT_28 && LV_FONT_MONTSERRAT_32
+    return true;
+#else
+    return false;
+#endif
+}
 
 struct Buffer {
     void *data = nullptr;
@@ -26,13 +105,19 @@ struct Buffer {
 };
 } // namespace
 
-const lv_font_t *fallback() { return &lv_font_montserrat_14; }
+const lv_font_t *fallback() { return &compiled_face(14)->font; }
 bool loaded() { return ready.load(std::memory_order_acquire); }
 
 Status load(const char *root) {
     std::lock_guard<std::mutex> lock(guard);
     if (ready.load(std::memory_order_relaxed))
         return {};
+    if (complete_compiled_set()) {
+        for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index)
+            faces[index] = &compiled_face(kSizes[index])->font;
+        ready.store(true, std::memory_order_release);
+        return {};
+    }
     lv_font_t *staged[sizeof(kSizes) / sizeof(kSizes[0])]{};
     auto discard = [&] { for (auto *font : staged) if (font) lv_binfont_destroy(font); };
     for (size_t index = 0; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index) {
@@ -61,42 +146,7 @@ Status load(const char *root) {
 }
 
 const lv_font_t *face(double size) {
-    if (!loaded()) {
-        // Compiled faces need no filesystem or mutable decoder state. Targets
-        // with only the recovery face enabled retain their small flash budget.
-        struct Face { int size; const lv_font_t* font; };
-        static const Face builtin[] = {
-            {14, &lv_font_montserrat_14},
-#if LV_FONT_MONTSERRAT_12
-            {12, &lv_font_montserrat_12},
-#endif
-#if LV_FONT_MONTSERRAT_16
-            {16, &lv_font_montserrat_16},
-#endif
-#if LV_FONT_MONTSERRAT_18
-            {18, &lv_font_montserrat_18},
-#endif
-#if LV_FONT_MONTSERRAT_20
-            {20, &lv_font_montserrat_20},
-#endif
-#if LV_FONT_MONTSERRAT_22
-            {22, &lv_font_montserrat_22},
-#endif
-#if LV_FONT_MONTSERRAT_24
-            {24, &lv_font_montserrat_24},
-#endif
-#if LV_FONT_MONTSERRAT_28
-            {28, &lv_font_montserrat_28},
-#endif
-#if LV_FONT_MONTSERRAT_32
-            {32, &lv_font_montserrat_32},
-#endif
-        };
-        const Face* best = &builtin[0];
-        for (const auto& candidate : builtin)
-            if (std::abs(candidate.size-size) < std::abs(best->size-size)) best=&candidate;
-        return best->font;
-    }
+    if (!loaded()) return &compiled_face(size)->font;
     size_t best = 0;
     for (size_t index = 1; index < sizeof(kSizes) / sizeof(kSizes[0]); ++index)
         if (std::abs(kSizes[index] - size) < std::abs(kSizes[best] - size)) best = index;

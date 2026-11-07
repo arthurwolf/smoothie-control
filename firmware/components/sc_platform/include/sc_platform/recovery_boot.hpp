@@ -3,6 +3,10 @@ namespace smoothie_control::platform {
 void recovery_watchdog_start();
 void recovery_watchdog_feed();
 void recovery_host_heartbeat();
+// A parsed host command, distinct from the boot-time watchdog timestamp.
+bool recovery_usb_heartbeat_recent();
+// Validated private rescue_state NVS as read before the application starts.
+bool recovery_metadata_valid();
 // Sustained local health is required before clearing the crash-attempt count.
 bool recovery_boot_healthy(bool healthy);
 }

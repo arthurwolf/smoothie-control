@@ -4,10 +4,10 @@
 #include <cmath>
 namespace smoothie_control::platform {
 Status Renderer::present(RenderFrame frame) {
-    auto staged = stage_frame(std::move(frame));
-    if (staged.ok())
-        refresh_now();
-    return staged;
+    // Stage and invalidate here, but keep LVGL's actual refresh inside tick().
+    // Application callbacks can present while scheduler events are still being
+    // drained; rendering inline would observe a partially drained event batch.
+    return stage_frame(std::move(frame));
 }
 Status Renderer::stage_frame(RenderFrame frame) {
     if (!surface_)
@@ -80,11 +80,15 @@ Status Renderer::stage_frame(RenderFrame frame) {
         if (n.interaction.disabled_reason)
             diagnostics_.record("disabled_node", {"disabled", *n.interaction.disabled_reason});
     debug_present();
-    if (!partial)
+    if (!partial) {
         lv_obj_invalidate(surface_);
-    else
+        refresh_requested_ = true;
+    } else {
         for (const auto &area : dirty)
             lv_obj_invalidate_area(surface_, &area);
+        if (!dirty.empty())
+            refresh_requested_ = true;
+    }
     return {};
 }
 } // namespace smoothie_control::platform

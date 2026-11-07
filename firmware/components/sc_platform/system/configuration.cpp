@@ -476,6 +476,31 @@ Result<HostConfiguration> load_host_configuration(Settings &settings) {
         return bad(s);
     return decode_host_configuration(bytes);
 }
+Result<HostConfiguration> load_local_host_configuration(
+    Settings &settings, const Status &settings_initialization, HostConfigurationSource &source) {
+    source = HostConfigurationSource::unavailable;
+    if (!settings_initialization.ok())
+        return bad(settings_initialization);
+    Bytes bytes;
+    const auto status = settings.read("host_config", bytes);
+    if (status.ok()) {
+        auto decoded = decode_host_configuration(bytes);
+        if (decoded.ok)
+            source = HostConfigurationSource::persisted;
+        return decoded;
+    }
+    if (status.code != "settings_not_found")
+        return bad(status);
+    static constexpr char document[] =
+        "version: 1\n"
+        "allow_machine: false\n"
+        "allow_mutations: false\n"
+        "allow_console: false\n";
+    auto decoded = decode_host_configuration(Bytes(document, document + sizeof(document) - 1));
+    if (decoded.ok)
+        source = HostConfigurationSource::builtin_local;
+    return decoded;
+}
 Status save_host_configuration(Settings &settings, const Bytes &bytes, bool authorized) {
     if (!authorized)
         return {"permission_denied", "Host configuration requires operator authorization"};

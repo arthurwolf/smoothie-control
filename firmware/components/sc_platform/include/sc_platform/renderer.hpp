@@ -8,6 +8,7 @@
 #include "draw_extent.hpp"
 #include "text_run_cache.hpp"
 #include "sdkconfig.h"
+#include "rgb_scanout.hpp"
 #include <algorithm>
 #include <lvgl.h>
 // Pinned LVGL9.2 exposes the owned decoder descriptor in this private header.
@@ -115,10 +116,20 @@ class Renderer final : public MeasurementPort {
     size_t buffer_bytes_ = 0;
     std::atomic<unsigned> flushes_done_{0};
     std::atomic<bool> flush_pending_{false};
+    // RGB panel scan-out (CrowPanel): interrupt-side counters and the pending buffer flip. In direct mode LVGL draws
+    // straight into one of two panel framebuffers (fb_[]) and a flush of the last area asks for it to be shown.
+    rgb_scanout::Counters scan_counters_;
+    rgb_scanout::FlipTracker flip_;
+    bool direct_mode_ = false;
+    uint8_t *fb_[2]{nullptr, nullptr};
+    uint32_t scan_nominal_us_ = 0, scan_flips_ = 0, scan_flip_wait_max_ms_ = 0, scan_stats_logged_ms_ = 0;
+    uint64_t scan_flip_requested_ms_ = 0;
+    const void *scan_flip_pixels_ = nullptr; // framebuffer last handed to the panel for display
+    bool scan_self_checked_ = false;
     // Given by the transfer-done ISR so the flush wait sleeps until the DMA finishes instead of polling.
     SemaphoreHandle_t flush_done_ = nullptr;
     std::atomic<TaskHandle_t> wake_task_{nullptr};
-    // Set by LVGL's refresh request (any invalidation); present() and tick() answer it with one immediate render.
+    // Set by LVGL or renderer-owned invalidation; tick() renders after the scheduler has staged its latest frame.
     bool refresh_requested_ = false;
     std::string package_revision_;
     using TextStyles = std::map<std::string, TextToken>;
@@ -182,8 +193,10 @@ class Renderer final : public MeasurementPort {
     bool recovery_visible_ = false;
     size_t recovery_selection_ = 0;
     void invalidate() {
-        if (surface_)
+        if (surface_) {
             lv_obj_invalidate(surface_);
+            refresh_requested_ = true;
+        }
     }
     static bool transferred(esp_lcd_panel_io_handle_t, esp_lcd_panel_io_event_data_t *, void *);
     static void refresh_request(lv_event_t *);
@@ -266,5 +279,14 @@ class Renderer final : public MeasurementPort {
         return flush_pending_.load();
     }
     Status shutdown();
+    /// Bring-up diagnostic (CrowPanel only): run-length encoded copy of the RGB framebuffer on UART0. No-op elsewhere.
+    void diag_dump_framebuffer();
+    /// One log line of the scan-out counters (vsyncs, frames, long frames, longest frame period, flips). Empty when the
+    /// panel is not the RGB panel or SC_CROW_SCAN_STATS is off.
+    std::string scan_stats_line() const;
+    /// Panel interrupt entry points (internal RAM). True when a higher-priority task was woken.
+    bool scan_vsync_isr();
+    void scan_self_check();
+    bool scan_frame_isr();
 };
 } // namespace smoothie_control::platform

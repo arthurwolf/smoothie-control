@@ -253,7 +253,7 @@ Result<SceneResult> build_scene(ScreenSession& screen,const RuntimeConfig& confi
  const auto& resolved_theme=theme_override?*theme_override:config.theme;
  const auto selected=select_screen_variant(*screen.definition,config.viewport,snapshot,config.limits);
  const NodeDefinition* root=selected?&screen.definition->variants[selected-1].root:&screen.definition->root;const auto& vp=config.viewport;
- Builder builder{screen,config,resolved_theme,snapshot,generation,{},{},{},record,text_memo,{}};builder.result.frame.revision=revision;builder.result.frame.viewport=vp;builder.result.frame.theme_tokens=resolved_theme;builder.result.frame.screen_instance_id=screen.id;builder.result.frame.plugin_session_id=screen.plugin_session_id;builder.result.frame.focus_id=screen.input.focus_id;
+ Builder builder{screen,config,resolved_theme,snapshot,generation,{},{},{},record,text_memo,{}};builder.result.frame.revision=revision;builder.result.frame.viewport=vp;builder.result.frame.theme_tokens=(theme_override&&screen.resolved_theme.get()==theme_override)?screen.resolved_theme:std::make_shared<const ThemeTokens>(resolved_theme);builder.result.frame.screen_instance_id=screen.id;builder.result.frame.plugin_session_id=screen.plugin_session_id;builder.result.frame.focus_id=screen.input.focus_id;
  scene_profile.mark("scene_setup");auto resolved=builder.resolve(*root);scene_profile.mark("scene_resolve");
  if(resolved){
   // Every resolved node is placed once, so the node and hidden-side vectors never reallocate while placing.

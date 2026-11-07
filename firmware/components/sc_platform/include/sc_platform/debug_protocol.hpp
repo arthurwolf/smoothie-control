@@ -16,6 +16,7 @@ struct DebugInput { std::string kind,text; double x=0,y=0,delta=0; };
 // Scheduler-owned. Buffers are supplied by the platform so target allocations
 // can require PSRAM and fail without consuming the normal UI heap.
 class DebugProtocol {
+    static constexpr size_t bmp_chunk_bytes_=1152;
     struct Record {uint64_t sequence=0,at=0,duration=0,value=0;const char* kind="";};
     #if defined(ESP_PLATFORM) && !CONFIG_SC_DEBUG_TRACE
     std::array<Record,1> records_{}; // No full trace ring in a trace-disabled target.
@@ -46,6 +47,8 @@ public:
     uint64_t admitting_request_id()const{return admitting_request_id_;}
     // Platform console returns an OK/ERR body, or empty for unsupported.
     std::function<std::string(const std::vector<std::string>&)> console;
+    /** Live physical-button diagnostics (raw GPIO levels, interrupt edge counts); body of the `buttons` reply. */
+    std::function<std::string()> buttons;
     std::function<uint64_t()> clock=[] {return uint64_t(0);};
     void disable_input(){enabled_=false;cancel_pending_=cancel_pending_||pointer_active_;button_cancel_pending_=button_cancel_pending_||held_buttons_;settle_input();}
     void settle_input(){
@@ -55,6 +58,7 @@ public:
         if(input&&input(cancel)){pointer_active_=false;cancel_pending_=false;}
     }
     void trace_available(bool value){trace_available_=value;if(!value)tracing_=false;}
+    void start_navigation_trace(){if(trace_available_){navigation_trace_=true;tracing_=true;}}
     void attach(unsigned w,unsigned h,uint16_t* live,uint16_t* frozen,uint8_t* seen){
         width_=w;height_=h;live_=live;snapshot_=frozen;seen_=seen;covered_=0;ready_=false;
         if(seen_)std::memset(seen_,0,size_t(w)*h);
@@ -107,10 +111,11 @@ public:
         if(op=="asset-status"&&args.size()==2)return ok(
             "count="+std::to_string(asset_failure_count_)+" frame="+std::to_string(asset_failure_frame_)+
             " path_hash="+std::to_string(asset_failure_path_)+" code_hash="+std::to_string(asset_failure_code_));
+        if(op=="buttons"&&args.size()==2)return buttons?ok(buttons()):error("unsupported");
         if(op=="hello"&&args.size()==2)return ok("1 input="+std::to_string(enabled_)+" trace="+std::to_string(tracing_)+" trace_available="+std::to_string(trace_available_)+" pixels="+std::to_string(live_!=nullptr));
         if(op=="trace"&&args.size()==3&&args[2]=="navigation"){
             if(!trace_available_)return error("unavailable");
-            navigation_trace_=true;tracing_=true;return ok();
+            start_navigation_trace();return ok();
         }
         if((op=="enable"||op=="trace")&&args.size()==3&&(args[2]=="0"||args[2]=="1")){
             if(op=="enable"){
@@ -139,7 +144,7 @@ public:
         // Generating bytes on demand avoids a third full framebuffer.
         if(op=="bmp"&&args.size()==5){
             uint64_t gen=0,offset=0,count=0;
-            if(!integer(args[2],gen)||!integer(args[3],offset)||!integer(args[4],count)||!count||count>384)return error("range");
+            if(!integer(args[2],gen)||!integer(args[3],offset)||!integer(args[4],count)||!count||count>bmp_chunk_bytes_)return error("range");
             if(!generation_||gen!=generation_)return error("stale");
             const uint32_t stride=(width_*3+3)&~3u,total=54+stride*height_;
             if(offset>=total||count>total-offset)return error("range");

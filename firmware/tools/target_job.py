@@ -45,6 +45,7 @@ SDK_TEST_NAMES = (
     "headless LVGL draws arcs as pies, closes polylines and anchors canvas text",
     "headless LVGL colours components from the theme and paints no surface nobody authored",
     "headless LVGL paints actual recovery shell without SD fonts",
+    "complete compiled Montserrat faces load without SD font files",
 )
 
 
@@ -106,30 +107,77 @@ def run(argv, env=None, cwd=None):
     subprocess.run(argv, env=env, cwd=cwd, check=True)
 
 
-def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=False, emulated=False):
+def needs_qemu_tools(target, rescue_only, network_tests_only):
+    """Select shared QEMU tools for flows that actually run the S3 emulator."""
+    return not rescue_only and (target == "esp32s3" or network_tests_only)
+
+
+def board_defaults(work, confirmed_profile, debug_usb=False, size_optimized=False,
+                   emulated=False, s3_usb_local_only=False):
     """Select hardware only after the caller confirms the purchased model.
 
     Write a private build input; never mark the source checkout confirmed.
     """
     original = work / "firmware/sdkconfig.defaults"
-    if confirmed_profile is None and not debug_usb and not size_optimized and not emulated:
+    if s3_usb_local_only and (confirmed_profile != "waveshare-original-touch-185" or
+                              not debug_usb or emulated):
+        raise ValueError("S3 USB-only health requires confirmed original-touch composite debug build")
+    if confirmed_profile is None and not debug_usb and not size_optimized and not emulated and not s3_usb_local_only:
         return original
     if confirmed_profile == "waveshare-c6-touch-amoled-216":
         return original  # The esp32c6 overlay selects this board; nothing to append.
+    if confirmed_profile in ("waveshare-349-bar", "waveshare-241-amoled"):
+        if emulated or s3_usb_local_only:
+            raise ValueError("Waveshare 3.49 and 2.41 bring-up have no rescue application, composite USB or emulation")
+        configured = work / "firmware/sdkconfig.confirmed.defaults"
+        # Own overlay: board choice, serial-only host link, partition table without a rescue application.
+        # --debug-usb is a diagnostic image: the legacy framed protocol owns the native USB Serial/JTAG port
+        # (the board's only USB), so the ESP-IDF console is off and input injection and trace are compiled in.
+        configured.write_text("\n" + (work / f"firmware/sdkconfig.{confirmed_profile}.defaults").read_text() +
+                              ("\nCONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n\nCONFIG_ESP_CONSOLE_NONE=y\nCONFIG_ESP_CONSOLE_SECONDARY_NONE=y\nCONFIG_SC_DEBUG_USB=y\nCONFIG_SC_DEBUG_TRACE=y\n" if debug_usb else "") +
+                              ("\nCONFIG_COMPILER_OPTIMIZATION_PERF=n\nCONFIG_COMPILER_OPTIMIZATION_SIZE=y\n" if size_optimized else ""))
+        return configured
+    if confirmed_profile == "elecrow-crowpanel-advance-50":
+        if emulated or s3_usb_local_only or debug_usb:
+            raise ValueError("CrowPanel has no native USB and no emulation")
+        configured = work / "firmware/sdkconfig.confirmed.defaults"
+        # Own overlay: board choice, UART-only host link, partition table without a rescue application.
+        configured.write_text("\n" + (work / "firmware/sdkconfig.crowpanel-advance-50.defaults").read_text() +
+                              ("\nCONFIG_COMPILER_OPTIMIZATION_PERF=n\nCONFIG_COMPILER_OPTIMIZATION_SIZE=y\n" if size_optimized else ""))
+        return configured
     if confirmed_profile not in (None,"waveshare-original-touch-185"):
         raise ValueError("No complete supported profile for confirmed board")
     configured = work / "firmware/sdkconfig.confirmed.defaults"
-    configured.write_text(original.read_text() + "\n" + (
+    # CMake applies shared and target defaults first; this file contains only
+    # variant overrides so shared settings cannot overwrite the target profile.
+    configured.write_text("\n" + (
         "CONFIG_SC_BOARD_UNCONFIGURED=n\n"
         "CONFIG_SC_BOARD_WS_ORIGINAL_TOUCH=y\n"
         "CONFIG_SC_PROFILE_CONFIRMED=y\n" if confirmed_profile else "") + ("\nCONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=n\nCONFIG_ESP_CONSOLE_NONE=y\nCONFIG_ESP_CONSOLE_SECONDARY_NONE=y\nCONFIG_SC_DEBUG_USB=y\nCONFIG_SC_DEBUG_TRACE=y\n" if debug_usb else ""))
     if emulated:
         # Emulation only: virtual board, debug protocol on UART1, no USB stack. Never flash this image.
         with configured.open("a") as defaults:
-            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_MBEDTLS_HARDWARE_SHA=n\nCONFIG_ESP_MAIN_TASK_STACK_SIZE=98304\nCONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\nCONFIG_SC_DEBUG_TRACE=y\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=n\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n\nCONFIG_SPIRAM_MEMTEST=n\nCONFIG_SPIRAM_SPEED_80M=n\nCONFIG_SPIRAM_SPEED_40M=y\nCONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/qemu-16mb.csv\"\n")
+            defaults.write("\nCONFIG_SC_BOARD_UNCONFIGURED=n\nCONFIG_SC_BOARD_EMULATED=y\nCONFIG_ETH_USE_OPENETH=y\nCONFIG_MBEDTLS_HARDWARE_SHA=n\nCONFIG_ESP_MAIN_TASK_STACK_SIZE=98304\nCONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y\nCONFIG_SC_USB_COMPOSITE=n\nCONFIG_SC_DEBUG_UART=y\nCONFIG_SC_DEBUG_TRACE=y\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=n\nCONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n\nCONFIG_SPIRAM_MEMTEST=n\nCONFIG_SPIRAM_SPEED_80M=n\nCONFIG_SPIRAM_SPEED_40M=y\nCONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/qemu-16mb.csv\"\n")
     if size_optimized:
         with configured.open("a") as defaults:
             defaults.write("\nCONFIG_COMPILER_OPTIMIZATION_PERF=n\nCONFIG_COMPILER_OPTIMIZATION_SIZE=y\n")
+    if s3_usb_local_only:
+        with configured.open("a") as defaults:
+            defaults.write("\nCONFIG_SC_MACHINE_ENABLED=n\nCONFIG_SC_S3_USB_LOCAL_ONLY=y\n")
+    return configured
+
+
+def board_defaults_with_extra(work, args):
+    """board_defaults plus validated diagnostic overrides (only for confirmed-profile builds)."""
+    configured = board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized, args.emulate_display, args.s3_usb_local_only)
+    if args.extra_config:
+        if not args.confirmed_board_profile or configured.name != "sdkconfig.confirmed.defaults":
+            raise ValueError("--extra-config needs a confirmed-profile overlay")
+        for item in args.extra_config:
+            if not re.fullmatch(r"CONFIG_[A-Z0-9_]+=[A-Za-z0-9_\".\-]+", item):
+                raise ValueError("Invalid --extra-config: " + item)
+        with configured.open("a") as defaults:
+            defaults.write("\n" + "\n".join(args.extra_config) + "\n")
     return configured
 
 
@@ -146,6 +194,152 @@ def bmp_to_png(bmp, output):
         return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data) & 0xffffffff)
     output.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
         + chunk(b"IDAT", zlib.compress(b"".join(rows))) + chunk(b"IEND", b""))
+
+
+def require_no_asset_failures(response, phase):
+    """Make navigation captures fail when any icon/image request was rejected."""
+    count = re.search(r"(?:^|\s)count=(\d+)(?:\s|$)", response)
+    if count is None:
+        raise RuntimeError(f"{phase} asset status was unavailable or malformed: {response}")
+    if int(count.group(1)) != 0:
+        raise RuntimeError(f"{phase} reported asset failures: {response}")
+
+
+def parse_trace_record(response):
+    """Parse one cursor response from the framed debug trace."""
+    fields = response.split()
+    if len(fields) == 2 and fields[0] in ("end", "lost"):
+        try:
+            cursor = int(fields[1])
+        except ValueError as error:
+            raise RuntimeError(f"malformed trace record: {response}") from error
+        if cursor <= 0:
+            raise RuntimeError(f"malformed trace record: {response}")
+        return cursor, None
+    if len(fields) != 5:
+        raise RuntimeError(f"malformed trace record: {response}")
+    try:
+        sequence, timestamp, duration, value = (int(fields[index]) for index in (0, 1, 3, 4))
+    except ValueError as error:
+        raise RuntimeError(f"malformed trace record: {response}") from error
+    if sequence <= 0 or timestamp < 0 or duration < 0 or value < 0:
+        raise RuntimeError(f"malformed trace record: {response}")
+    return sequence + 1, (sequence, fields[2], duration, value)
+
+def trace_next_cursor(client, cursor=0):
+    """Freeze navigation tracing while draining its bounded ring to a stable cursor."""
+    client.request("trace 0")
+    try:
+        for _ in range(258):
+            response = client.request(f"log {cursor}")
+            cursor, record = parse_trace_record(response)
+            if record is None and response.startswith("end "):
+                return cursor
+        raise RuntimeError("debug trace did not reach a stable cursor")
+    finally:
+        client.request("trace navigation")
+
+
+def wait_for_presented_frame(client, cursor=0, timeout=120, require_assets=False, deadline=None, require_input=False):
+    """Require a new package scene whose matching LCD presentation completed."""
+    input_seen = not require_input
+    scenes = {}
+    assets_complete = {}
+    submissions = {}
+    completed = set()
+    recent = []
+    frame_deadline = time.monotonic() + timeout
+    if deadline is not None:
+        frame_deadline = min(frame_deadline, deadline)
+
+    def request(command):
+        if deadline is None:
+            return client.request(command)
+        return client.request(command, deadline=frame_deadline)
+
+    def completed_frame():
+        for presentation, (revision, submitted_at) in submissions.items():
+            scene_at = scenes.get(revision, 0)
+            assets_at = assets_complete.get(revision, 0)
+            if (presentation in completed and scene_at > 0 and submitted_at > scene_at and
+                    (not require_assets or assets_at > scene_at and submitted_at > assets_at)):
+                return f"frame_complete presentation={presentation} revision={revision}"
+        return None
+
+    while time.monotonic() < frame_deadline:
+        response = request(f"log {cursor}")
+        next_cursor, record = parse_trace_record(response)
+        if record is None:
+            if response.startswith("lost "):
+                scenes.clear()
+                assets_complete.clear()
+                submissions.clear()
+                completed.clear()
+            cursor = next_cursor
+            time.sleep(min(0.1, max(0, frame_deadline-time.monotonic())))
+            continue
+        cursor = next_cursor
+        sequence, kind, duration, value = record
+        recent.append(f"{sequence}:{kind}({duration},{value})")
+        if len(recent) > 24:
+            del recent[0]
+        # Animated screens can present many frames during the click window.
+        # Only a frame causally following dispatch qualifies a navigation wait.
+        if not input_seen:
+            if kind == "input_dispatch":
+                input_seen = True
+            continue
+        if kind == "frame_scene":
+            scenes[value] = sequence
+        elif kind == "frame_assets" and duration == 0:
+            assets_complete[value] = sequence
+        elif kind == "frame_submit":
+            submissions[duration] = (value, sequence)
+        elif kind == "frame_complete":
+            completed.add(value)
+        elif kind == "frame_failed":
+            submissions.clear()
+            completed.clear()
+        ready = completed_frame()
+        if ready:
+            return cursor, ready
+        while len(scenes) > 256:
+            scenes.pop(next(iter(scenes)))
+        while len(assets_complete) > 256:
+            assets_complete.pop(next(iter(assets_complete)))
+        while len(submissions) > 256:
+            submissions.pop(next(iter(submissions)))
+        if len(completed) > 256:
+            completed.clear()
+    trace = ", ".join(recent) if recent else f"no records (next cursor {cursor})"
+    raise TimeoutError(f"no completed package frame before emulator deadline; recent trace: {trace}")
+
+
+def wait_for_content_frame(client, timeout=600, deadline=None):
+    """Wait for the internal package's fully loaded first screen and completed LCD frame."""
+    return wait_for_presented_frame(client, 0, timeout, require_assets=True, deadline=deadline)
+
+
+def wait_after_input(client, cursor, tracing, fallback_seconds, phase, deadline=None):
+    if tracing:
+        cursor, evidence = wait_for_presented_frame(client, cursor, deadline=deadline, require_input=True)
+        event("emulated_frame_ready", phase=phase, evidence=evidence)
+        return cursor
+    delay = fallback_seconds
+    if deadline is not None:
+        remaining = deadline-time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("emulator navigation deadline expired")
+        delay = min(delay, remaining)
+    time.sleep(delay)
+    if deadline is not None and time.monotonic() >= deadline:
+        raise TimeoutError("emulator navigation deadline expired")
+    return cursor
+
+
+def defer_emulator_probe_for_sd(internal_demo, elapsed_seconds):
+    """Keep the conservative SD-load gate only when guest content arrives from emulated media."""
+    return not internal_demo and elapsed_seconds < 330
 
 
 EMULATED_OVERLAY_SUBTREES = ("data", "shared", "interfaces/demo", "interfaces/universal-small")
@@ -179,7 +373,7 @@ def stage_sd_content(python, source, build, out, env):
     return sd
 
 
-def emulate_display(python, sdk, build, env, out, source, sd_root):
+def emulate_display(python, sdk, build, env, out, source, sd_root, internal_demo):
     """Boot the full emulated-board app in QEMU and fetch screenshots over UART1 (emulation, not hardware)."""
     import socket
     sys.path.insert(0, str(source / "firmware/tools"))
@@ -213,7 +407,7 @@ def emulate_display(python, sdk, build, env, out, source, sd_root):
         sd_thread.start()
     event("emulate_display_boot", port=port, sd_port=sd_port, hardware=False)
     process = subprocess.Popen([str(python), str(sdk / "tools/idf.py"), "-C", str(source / "firmware"), "-B", str(build), "qemu",
-        "--qemu-extra-args", f"-serial tcp:127.0.0.1:{port},server,nowait -global driver=ssi_psram,property=size_mbytes,value=8 -monitor tcp:127.0.0.1:{monitor_port},server,nowait -gdb tcp:127.0.0.1:{gdb_port} -d guest_errors,unimp,cpu_reset -D {out / 'qemu-debug.log'}"],
+        "--qemu-extra-args", f"-nic user,model=open_eth -serial tcp:127.0.0.1:{port},server,nowait -global driver=ssi_psram,property=size_mbytes,value=8 -monitor tcp:127.0.0.1:{monitor_port},server,nowait -gdb tcp:127.0.0.1:{gdb_port} -d guest_errors,unimp,cpu_reset -D {out / 'qemu-debug.log'}"],
         env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
     started = time.monotonic()
     transcript = []
@@ -258,7 +452,7 @@ def emulate_display(python, sdk, build, env, out, source, sd_root):
                 result = subprocess.run([gdb, "-batch", "-ex", f"target remote 127.0.0.1:{gdb_port}", "-ex", "bt 12", "-ex", "info registers pc a0 a1 a2 a3 a4 a5 a6 a7", "-ex", "x/6i $pc", str(build / "smoothie_control_panel.elf")],
                     env=env, capture_output=True, text=True, timeout=60)
                 transcript.append("GDB " + result.stdout + result.stderr + "\n")
-            if time.monotonic() - started < 330:  # ROM-served content loads in-guest (software SHA-256 is slow), so no SD traffic marks completion
+            if defer_emulator_probe_for_sd(internal_demo, time.monotonic() - started):
                 continue
             # The content loads over the slow emulated serial link: capture once the SD card has been idle for 15 s
             # (or after 200 s regardless).
@@ -269,10 +463,48 @@ def emulate_display(python, sdk, build, env, out, source, sd_root):
             except OSError:
                 continue
             try:
-                hello = client.request("hello")
+                try:
+                    hello = client.request("hello")
+                except (OSError, RuntimeError, ValueError):
+                    client.close()
+                    if internal_demo and time.monotonic() - started < 330:
+                        continue
+                    raise
                 if not hello.startswith("1 "):
+                    client.close()
+                    if internal_demo and time.monotonic() - started < 330:
+                        continue
+                    raise RuntimeError("Emulator debug hello response was malformed")
+                tracing_headers = "trace_available=1" in hello.split()
+                if internal_demo and not tracing_headers and time.monotonic() - started < 330:
+                    client.close()
                     continue
-                shots.append(debug_client.capture_bmp(client))
+                def freeze_header_trace(phase):
+                    if not tracing_headers:
+                        return
+                    client.request("trace 0")
+                    cursor = 0
+                    for _ in range(258):
+                        response = client.request(f"log {cursor}")
+                        event("emulated_header_trace", phase=phase, response=response)
+                        fields = response.split()
+                        if fields[0] == "end":
+                            break
+                        cursor = int(fields[1]) if fields[0] == "lost" else int(fields[0]) + 1
+                    else:
+                        raise RuntimeError("Header trace exceeded bounded drain")
+                    client.request("trace navigation")
+                if tracing_headers:
+                    client.request("trace navigation")
+                    if internal_demo:
+                        trace_cursor, response = wait_for_content_frame(client, max(0.0, deadline - time.monotonic()))
+                        event("emulated_content_ready", evidence=response)
+                if internal_demo:
+                    home_assets = client.request("asset-status")
+                    event("emulated_home_asset_status", response=home_assets)
+                    require_no_asset_failures(home_assets, "Home")
+                shots.append(debug_client.capture_bmp(client, deadline=deadline))
+                navigation_deadline = time.monotonic() + 1800
                 # Virtual peripherals (emulation only): Wi-Fi station state, settings dump, injected joystick position.
                 # These console commands exist only in the USB-composite build, which QEMU cannot run: record, do not fail.
                 for probe in ("network", "settings"):
@@ -293,54 +525,69 @@ def emulate_display(python, sdk, build, env, out, source, sd_root):
                 finally:
                     client.request("enable 0")
                 # Two-button control check (emulation only): BOOT = next, then PWR = click, one capture after each.
+                trace_cursor = trace_next_cursor(client) if tracing_headers else 0
                 client.press_button("boot")
-                time.sleep(3)
-                shots.append(debug_client.capture_bmp(client))
+                trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 3, "BOOT focus", navigation_deadline)
+                shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
+                trace_cursor = trace_next_cursor(client) if tracing_headers else 0
                 try:
                     client.press_button("pwr")
                 except (OSError, RuntimeError, ValueError) as error:
                     event("emulate_pwr_click", status="press failed", error=str(error))
                 client.close()
-                # Activating a button reloads content over the slow emulated serial link: wait, then use a fresh connection.
-                time.sleep(25)
-                client = debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", 120)  # the guest reloads content after a click and answers slowly
-                shots.append(debug_client.capture_bmp(client))
+                # Reconnect immediately after activation, then wait for the submitted screen frame to finish.
+                # Let one slow QEMU UART request use the full screenshot-transfer budget.
+                client = debug_client.Client(f"tcp:127.0.0.1:{sd_port if sd_root else port}", 180)
+                trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 25, "PWR opening Print", navigation_deadline)
+                shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
                 # Drive the actual demo through the public input route,
+                freeze_header_trace("print")
                 # rather than replacing content or drawing a fixture.
                 # Home's Settings tile occupies this point on the fixed
                 # 360-pixel virtual panel; captures remain the authority
                 # for which screen was reached.
                 # Demo file navigation replaces the root, so Back can report
                 # at_root. Use the authored visible Home button instead.
+                trace_cursor = trace_next_cursor(client, trace_cursor) if tracing_headers else 0
                 for command in ("enable 1", "input down 225 310", "input up-pointer 225 310", "enable 0"):
                     event("emulated_nav_back", command=command, response=client.request(command))
-                time.sleep(60)  # content reload over the emulated link is slow; 25 s captured the old frame
-                shots.append(debug_client.capture_bmp(client))
+                trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 60, "Home return from Print", navigation_deadline)
+                shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
+                trace_cursor = trace_next_cursor(client, trace_cursor) if tracing_headers else 0
                 client.request("enable 1")
                 try:
                     event("emulated_nav_tap", down=client.request("input down 250 270"), up=client.request("input up-pointer 250 270"))
                 finally:
                     client.request("enable 0")
-                time.sleep(60)
-                shots.append(debug_client.capture_bmp(client))
-                event("emulated_asset_status", response=client.request("asset-status"))
+                trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 60, "opening Settings", navigation_deadline)
+                shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
+                asset_status = client.request("asset-status")
+                event("emulated_asset_status", response=asset_status)
+                require_no_asset_failures(asset_status, "Settings")
+                freeze_header_trace("settings")
                 # Exercise the same debounced two-button route as the panel:
-                # Settings starts without focus, then Choose interface, Bed,
-                # Motion, Extrusion and Wi-Fi are its first five focus targets.
-                for step in range(5):
+                # Settings starts without focus, then Choose interface,
+                # Special presses, Bed, Motion, Extrusion and Wi-Fi.
+                for step in range(6):
+                    trace_cursor = trace_next_cursor(client, trace_cursor) if tracing_headers else 0
                     client.press_button("boot")
+                    trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 3, f"Wi-Fi focus {step + 1}", navigation_deadline)
                     event("emulated_wifi_focus", focus_step=step + 1)
-                shots.append(debug_client.capture_bmp(client))
+                shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
+                trace_cursor = trace_next_cursor(client, trace_cursor) if tracing_headers else 0
                 client.press_button("pwr")
-                time.sleep(60)
-                shots.append(debug_client.capture_bmp(client))
-                event("emulated_wifi_asset_status", response=client.request("asset-status"))
+                trace_cursor = wait_after_input(client, trace_cursor, tracing_headers, 60, "opening Wi-Fi", navigation_deadline)
+                shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
+                wifi_asset_status = client.request("asset-status")
+                event("emulated_wifi_asset_status", response=wifi_asset_status)
+                require_no_asset_failures(wifi_asset_status, "Wi-Fi")
                 tracing = "trace_available=1" in hello.split()
                 if tracing:
                     client.request("trace navigation")
+                    trace_cursor = trace_next_cursor(client, trace_cursor)
                 for command in ("enable 1", "input down 225 310", "input up-pointer 225 310", "enable 0"):
                     client.request(command)
-                time.sleep(25)
+                trace_cursor = wait_after_input(client, trace_cursor, tracing, 25, "Home return from Wi-Fi", navigation_deadline)
                 if tracing:
                     client.request("trace 0")
                     cursor = 0
@@ -353,7 +600,7 @@ def emulate_display(python, sdk, build, env, out, source, sd_root):
                         cursor = int(fields[1]) if fields[0] == "lost" else int(fields[0]) + 1
                     else:
                         raise RuntimeError("Frozen title trace exceeded bounded drain")
-                shots.append(debug_client.capture_bmp(client))
+                shots.append(debug_client.capture_bmp(client, deadline=navigation_deadline))
             except (OSError, RuntimeError, ValueError) as error:
                 # Never replay a gesture after an unknown input outcome. Partial
                 # screenshots are evidence, not successful navigation coverage.
@@ -411,12 +658,29 @@ def emulate_display(python, sdk, build, env, out, source, sd_root):
                 subprocess.run([tool, "-pfiaC", "-e", str(build / "smoothie_control_panel.elf"), *dict.fromkeys(addresses)], env=env)
             print("\n".join(l for l in lines if not l.startswith(("0x", " ", "AR", "A0", "A1")) )[-3000:], flush=True)
         raise RuntimeError(failure)
+    if len(shots) != 8:
+        raise RuntimeError(f"Expected eight navigation captures, received {len(shots)}")
+    # Preserve failed navigation captures for diagnosis; retained images do not imply acceptance.
     (out / "emulated-screenshot.bmp").write_bytes(shots[0])
     bmp_to_png(shots[0], out / "emulated-screenshot.png")
     for index, name in enumerate(("after-boot-next", "after-pwr-click", "home-return", "settings-candidate", "wifi-focused-candidate", "wifi-candidate", "home-restored"), start=1):
         if index < len(shots):
             (out / f"emulated-{name}.bmp").write_bytes(shots[index])
             bmp_to_png(shots[index], out / f"emulated-{name}.png")
+    transitions = (
+        (0, 1, "BOOT focus movement"),
+        (1, 2, "PWR opening Print"),
+        (2, 3, "Home return from Print"),
+        (3, 4, "opening Settings"),
+        (4, 5, "BOOT focus movement to Wi-Fi"),
+        (5, 6, "PWR opening Wi-Fi"),
+        (6, 7, "Home return from Wi-Fi"),
+    )
+    for before, after, action in transitions:
+        if shots[before] == shots[after]:
+            raise RuntimeError(f"Emulated {action} did not change the captured display")
+    if shots[0] != shots[7]:
+        raise RuntimeError("Emulated Home did not restore its original pixels")
     if "failed background validation:" in "".join(transcript):
         raise RuntimeError("Emulated package validation failed; retained captures do not qualify navigation")
     event("emulate_display_complete", screenshots=len(shots), hardware=False)
@@ -478,19 +742,29 @@ def main():
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--sdk-tests-only", action="store_true")
+    parser.add_argument("--network-tests-only", action="store_true")
     parser.add_argument("--rescue-only", action="store_true", help="Build the independent S3 USB rescue image")
     parser.add_argument("--recovery-fixture", action="store_true", help="Deliberately faulty OTA acceptance image; requires rescue-only")
     parser.add_argument("--target", choices=("esp32s3", "esp32c6"), default="esp32s3", help="chip target; esp32c6 builds the image only (QEMU and SDK tests are S3-only)")
     parser.add_argument("--debug-usb", action="store_true")
+    parser.add_argument("--s3-usb-local-only", action="store_true")
     parser.add_argument("--size-optimized", action="store_true")
+    parser.add_argument("--extra-config", action="append", default=[], help="Diagnostic CONFIG_NAME=VALUE appended to the confirmed-profile defaults")
     parser.add_argument("--emulate-display", action="store_true")
     parser.add_argument("--emulate-internal-content", action="store_true", help="Virtual board with SD unavailable; qualify the linked demo")
-    parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","waveshare-c6-touch-amoled-216"))
+    parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","waveshare-c6-touch-amoled-216","elecrow-crowpanel-advance-50","waveshare-349-bar","waveshare-241-amoled"))
     args = parser.parse_args()
+    if args.debug_usb and args.target == "esp32c6":
+        parser.error("C6 does not support framed USB debug; use its serial console")
     if args.recovery_fixture and not args.rescue_only:
         parser.error("Fault fixture requires rescue-only")
     if args.rescue_only and (args.target != "esp32s3" or args.sdk_tests_only or args.emulate_display):
         parser.error("Rescue is an independent physical-S3 image")
+    if args.s3_usb_local_only and (args.target != "esp32s3" or args.sdk_tests_only or
+                                   args.rescue_only or args.emulate_display or
+                                   args.confirmed_board_profile != "waveshare-original-touch-185" or
+                                   not args.debug_usb):
+        parser.error("USB-only health requires S3 target, confirmed original-touch board, and debug USB")
     identity = os.environ.get("NI_BUILD_REMOTE_JOB")
     if not identity or Path("/etc/hostname").read_text().strip() != "ubuntu-vm":
         raise SystemExit("Target compilation requires a ni-build remote job on ni-vm")
@@ -498,7 +772,13 @@ def main():
     # Compiler outputs belong to this dispatcher job. Versioned dependencies
     # are task-owned scratch, locked across attempts and removed at handoff.
     job = source.parent
-    cache = Path("/data/smoothie-control-esp32-validation-deps-20261013")
+    # Keep QEMU's mutable tools separate from physical-board builds and move
+    # this cache generation forward so a stale prior-generation lock cannot
+    # serialize fresh emulator qualification indefinitely. Pinned downloads
+    # remain verified, and this generation is shared by later emulator jobs.
+    cache = Path("/data/smoothie-control-emulator-network-deps-20261025" if
+                 args.network_tests_only or args.emulate_display else
+                 "/data/smoothie-control-esp32-validation-deps-20261013")
     cache.mkdir(exist_ok=True)
     (cache / ".scratch-reaper").touch()
     dependency_lock = (cache / "dependencies.lock").open("a")
@@ -517,7 +797,9 @@ def main():
     tools = cache / "idf-tools"
     temporary = job / "temporary"
     temporary.mkdir()
-    env = dict(os.environ, TMPDIR=str(temporary), IDF_PATH=str(sdk), IDF_TOOLS_PATH=str(tools), IDF_PYTHON_CHECK_CONSTRAINTS="yes", IDF_COMPONENT_CACHE_PATH=str(cache / "managed-components-cache"), PIP_NO_CACHE_DIR="1", CMAKE_BUILD_PARALLEL_LEVEL="16")
+    component_cache = job / "managed-components-cache"
+    component_cache.mkdir(exist_ok=True)
+    env = dict(os.environ, TMPDIR=str(temporary), IDF_PATH=str(sdk), IDF_TOOLS_PATH=str(tools), IDF_PYTHON_CHECK_CONSTRAINTS="yes", IDF_COMPONENT_CACHE_PATH=str(component_cache), PIP_NO_CACHE_DIR="1", CMAKE_BUILD_PARALLEL_LEVEL="16")
     event("install_target_tools", target=args.target)
     idf_tools = [str(bootstrap_python), str(sdk / "tools/idf_tools.py"), "--non-interactive"]
     run(idf_tools + ["install", "--targets=" + args.target], env)
@@ -546,6 +828,25 @@ def main():
         bundle.extractall(dependencies, filter="data")
     wamr = dependencies / "wasm-micro-runtime-WAMR-2.4.4"
     env["WAMR_ROOT"] = str(wamr)
+    if needs_qemu_tools(args.target, args.rescue_only, args.network_tests_only):
+        # QEMU is a shared IDF tool, so install it while the shared tool cache
+        # is locked. Its later execution uses only this job's build and cache.
+        qemu_deb = dependencies / "libslirp0_4.9.1-1ubuntu1.1_amd64.deb"
+        download("https://archive.ubuntu.com/ubuntu/pool/main/libs/libslirp/libslirp0_4.9.1-1ubuntu1.1_amd64.deb", qemu_deb,
+            "bfc8e5afed3287ecd28675fd683913e6b3c9d73bd16a63bc8f45cc3b7e6f83fb")
+        qemu_libraries = cache / "qemu-libraries"
+        qemu_libraries.mkdir(exist_ok=True)
+        run(["dpkg-deb", "--extract", str(qemu_deb), str(qemu_libraries)], env)
+        run(idf_tools + ["install", "qemu-xtensa"], env)
+        exports = subprocess.check_output(idf_tools + ["export", "--format=key-value"], env=env, text=True)
+        for line in exports.splitlines():
+            name, separator, value = line.partition("=")
+            if separator and name == "PATH":
+                env[name] = value.replace("$PATH", env["PATH"]).replace("${PATH}", env["PATH"])
+        env["LD_LIBRARY_PATH"] = str(qemu_libraries / "usr/lib/x86_64-linux-gnu") + os.pathsep + env.get("LD_LIBRARY_PATH", "")
+    # Shared downloads, SDK tools, Python packages and QEMU installation are
+    # ready. Builds and tests write only to this dispatcher's private paths.
+    dependency_lock.close()
     work = job / "build-source"
     shutil.copytree(source, work, symlinks=True)
     for component, target in {"sc_contracts": "../../contracts/native", "sc_core": "../../native/core", "sc_plugins": "../../native/plugins", "sc_machine": "../../native/machine"}.items():
@@ -554,7 +855,7 @@ def main():
             alias.symlink_to(target, target_is_directory=True)
     out = source / "target-output"
     out.mkdir()
-    if not args.sdk_tests_only:
+    if not args.sdk_tests_only and not args.network_tests_only:
         event("configure_and_build", target=args.target, sdk="5.5.2")
         build = job / "idf-build"
         # The overlay image must exist before CMake configures the build (it is flashed into the "content" partition).
@@ -564,7 +865,7 @@ def main():
         else:
             if args.emulate_internal_content and not args.emulate_display:
                 raise ValueError("Internal-content qualification requires the virtual display")
-            run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults(work, args.confirmed_board_profile, args.debug_usb, args.size_optimized, args.emulate_display)), "-D", "SC_EMULATED_NO_SD=" + ("ON" if args.emulate_internal_content else "OFF"), "build"], env)
+            run([str(python), str(sdk / "tools/idf.py"), "-G", "Ninja", "-C", str(work / "firmware"), "-B", str(build), "-D", "SC_TARGET=" + args.target, "-D", "WAMR_ROOT=" + str(wamr), "-D", "SDKCONFIG_DEFAULTS=" + str(board_defaults_with_extra(work, args)), "-D", "SC_EMULATED_NO_SD=" + ("ON" if args.emulate_internal_content else "OFF"), "build"], env)
         image_name = "smoothie_control_rescue" if args.rescue_only else "smoothie_control_panel"
         for name in (image_name+".elf", image_name+".bin", image_name+".map", "project_description.json", "size.json"):
             artifact = build / name
@@ -586,23 +887,12 @@ def main():
             return
         if args.target != "esp32s3":
             return
-    # Ubuntu's shared libslirp dependency is absent on the build host. Keep its
-    # checksum-pinned package private to this task; never install system packages.
-    qemu_deb = dependencies / "libslirp0_4.9.1-1ubuntu1.1_amd64.deb"
-    download("https://archive.ubuntu.com/ubuntu/pool/main/libs/libslirp/libslirp0_4.9.1-1ubuntu1.1_amd64.deb", qemu_deb,
-        "bfc8e5afed3287ecd28675fd683913e6b3c9d73bd16a63bc8f45cc3b7e6f83fb")
-    qemu_libraries = cache / "qemu-libraries"
-    qemu_libraries.mkdir(exist_ok=True)
-    run(["dpkg-deb", "--extract", str(qemu_deb), str(qemu_libraries)], env)
-    env["LD_LIBRARY_PATH"] = str(qemu_libraries / "usr/lib/x86_64-linux-gnu") + os.pathsep + env.get("LD_LIBRARY_PATH", "")
-    run(idf_tools + ["install", "qemu-xtensa"], env)
-    exports = subprocess.check_output(idf_tools + ["export", "--format=key-value"], env=env, text=True)
-    for line in exports.splitlines():
-        name, separator, value = line.partition("=")
-        if separator and name == "PATH":
-            env[name] = value.replace("$PATH", env["PATH"]).replace("${PATH}", env["PATH"])
+    if args.network_tests_only:
+        from emulated_network_test import run_network_tests
+        run_network_tests(python, sdk, env, out, work)
+        return
     if args.emulate_display:
-        emulate_display(python, sdk, build, env, out, work, emulated_sd_root)
+        emulate_display(python, sdk, build, env, out, work, emulated_sd_root, args.emulate_internal_content)
         # Qualify the renderer and platform cases against this same snapshot.
     event("build_sdk_tests", target="esp32s3")
     test_build = job / "idf-test-build"

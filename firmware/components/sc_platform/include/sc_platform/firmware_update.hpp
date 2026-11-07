@@ -1,10 +1,52 @@
 #pragma once
 #include "board.hpp"
+#include "sdkconfig.h"
 #include <esp_ota_ops.h>
 #include <mbedtls/sha256.h>
+#include <string>
 namespace smoothie_control::platform {
 enum class FirmwareState {idle,receiving,verifying,staged,activation_requested,reboot_pending,pending_boot_confirmation,confirmed,failed,rollback_detected};
-struct BootHealth {bool configuration=false,scheduler=false,storage=false,display=false,services=false,recovery_records=false;};
+enum class BootHealthMode { full, s3_usb_local_only };
+struct BootHealth {
+    bool configuration=false,scheduler=false,storage=false,display=false,services=false,recovery_records=false;
+    bool local_settings=false,usb_recovery=false,rescue_metadata=false;
+    BootHealthMode mode=BootHealthMode::full;
+};
+// Keep the debug-console report tied to the exact flags used for trial confirmation.
+inline std::string format_boot_health(const BootHealth& health) {
+    std::string report;
+    report.reserve(256);
+    const auto append = [&report](const char* name, bool value) {
+        if (!report.empty()) report.push_back(' ');
+        report += "boot_health_";
+        report += name;
+        report += value ? "=1" : "=0";
+    };
+    append("configuration", health.configuration);
+    append("scheduler", health.scheduler);
+    append("storage", health.storage);
+    append("display", health.display);
+    append("services", health.services);
+    append("recovery_records", health.recovery_records);
+    append("local_settings", health.local_settings);
+    append("usb_recovery", health.usb_recovery);
+    append("rescue_metadata", health.rescue_metadata);
+    return report;
+}
+// The same pure decision gates the private thirty-second acknowledgement and
+// the SDK's pending-image confirmation. Full mode retains all six old checks.
+inline constexpr bool boot_health_ready(const BootHealth& health) noexcept {
+    if (health.mode == BootHealthMode::full)
+        return health.configuration && health.scheduler && health.storage &&
+               health.display && health.services && health.recovery_records;
+#if defined(CONFIG_SC_S3_USB_LOCAL_ONLY) && CONFIG_SC_S3_USB_LOCAL_ONLY
+    if (health.mode == BootHealthMode::s3_usb_local_only)
+        return health.configuration && health.scheduler && health.display &&
+               health.services && health.local_settings && health.usb_recovery &&
+               health.rescue_metadata;
+#endif
+    return false;
+}
 class FirmwareTrust {
 public:
     virtual ~FirmwareTrust()=default;

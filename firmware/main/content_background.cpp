@@ -13,6 +13,8 @@
 #include "sc_platform/builtin_demo.hpp"
 #include "sdkconfig.h"
 #include "sc_platform/content_decode_budget.hpp"
+#include "sc_platform/debug.hpp"
+#include "sc_platform/validation_worker_budget.hpp"
 #include <esp_heap_caps.h>
 #include <esp_log.h>
 #include <optional>
@@ -28,7 +30,11 @@ ContentPrefetchConfig prefetch_config() {
     config.cache_bytes = CONFIG_SC_PREFETCH_CACHE_BYTES;
     config.depth = CONFIG_SC_PREFETCH_DEPTH;
     config.quiet_period_ms = CONFIG_SC_PREFETCH_QUIET_MS;
-    config.decode_ahead = CONFIG_SC_PREFETCH_DECODE_AHEAD;
+#ifdef CONFIG_SC_PREFETCH_DECODE_AHEAD // A bool Kconfig symbol is undefined (not 0) when disabled.
+    config.decode_ahead = true;
+#else
+    config.decode_ahead = false;
+#endif
     config.decode_ahead_max_bytes = CONFIG_SC_PREFETCH_DECODE_MAX_BYTES;
     return config;
 }
@@ -84,6 +90,28 @@ Status Application::start_background_content(const PackageConfig &package_config
     environment.submit_storage = [this](std::shared_ptr<Operation> operation, std::function<void()> call) {
         return storage_work(std::move(operation), std::move(call));
     };
+#if CONFIG_SC_BOARD_WS_349_BAR
+    // The built-in demo has been measured on this stack. Other packages can be
+    // deeper and stay on the larger scheduler stack until independently qualified.
+    environment.validation_worker_eligible = [this](const std::string &revision) {
+        return revision == builtin_revision() && validation_worker_guard_.allowed();
+    };
+    environment.submit_validation = [this](std::shared_ptr<Operation> operation, std::function<void()> call) {
+        return storage_work(std::move(operation), [this, call = std::move(call)] {
+            call();
+            const auto free_stack = static_cast<unsigned>(uxTaskGetStackHighWaterMark(nullptr));
+            debug_record("validation_stack_free", free_stack, kValidationWorkerStackBytes);
+            if (!validation_worker_guard_.observe(free_stack))
+                ESP_LOGE("sc_background", "Validation worker stack headroom %u bytes is below %u; worker validation withdrawn",
+                         free_stack, unsigned(kValidationWorkerMinHeadroomBytes));
+            static unsigned last_reported = 0;
+            if (last_reported == 0 || free_stack + 4096 < last_reported) {
+                last_reported = free_stack;
+                ESP_LOGI("sc_background", "Validation worker stack minimum %u bytes", free_stack);
+            }
+        });
+    };
+#endif
     environment.read_member = [this](const std::string &revision, const ContentPath &path, size_t max_bytes,
                                      bool include_document, FileInfo &info, const Operation *operation) {
         return store_.inspect(revision, path, max_bytes, include_document, info, operation);

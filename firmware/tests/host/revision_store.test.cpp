@@ -3,6 +3,7 @@
 #include "sc_platform/storage.hpp"
 #include "sc_platform/interface_recovery_order.hpp"
 #include "sc_platform/file_metadata.hpp"
+#include "sc_platform/screen_edit.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -44,6 +45,14 @@ static void recovery_candidate_order(){
  check("interface-missing",{"custom-new","custom-old","interface-alpha","interface-zulu"});
  CHECK(order_recovery_candidates({},folders,"").front().revision=="interface-alpha");
  CHECK(order_recovery_candidates(publications,{},"interface-missing").front().revision=="custom-new");
+ const Status no_selection{"content_selection_missing","No valid selection record"};
+ const Status discovery_ok{};
+ const Status discovery_failed{"storage_io","Interface scan failed"};
+ CHECK(empty_sd_may_use_embedded_demo(no_selection,{},discovery_ok,{}));
+ CHECK(!empty_sd_may_use_embedded_demo(no_selection,publications,discovery_ok,{}));
+ CHECK(!empty_sd_may_use_embedded_demo(no_selection,{},discovery_ok,folders));
+ CHECK(!empty_sd_may_use_embedded_demo(no_selection,{},discovery_failed,{}));
+ CHECK(!empty_sd_may_use_embedded_demo(Status{}, {}, discovery_ok, {}));
 }
 static void filesystem_recovery_and_immutability(const fs::path& directory){
     // ESP-IDF FAT fstat has st_mtime=0 even for a dated, unchanged file.
@@ -99,6 +108,62 @@ static void filesystem_recovery_and_immutability(const fs::path& directory){
     fs::create_symlink(directory/"selection.1",directory/"revisions/second/link");CHECK(reopened.index("second",10,paths).code=="content_symlink_rejected");
     reopened.removed();CHECK(reopened.read("second","package.yaml",1024,read).code=="storage_unavailable");CHECK(reopened.unmount().ok());
 }
+#ifdef SC_INTERFACE_CATALOGUE_TESTS
+static void screen_edit_transaction_round_trip(const fs::path& directory){
+    BoardProfile profile;profile.sd=Presence::present;profile.sd_cs={7};Board board(profile);CHECK(board.initialize(true).ok());
+    RevisionStore store(board,directory.string());CHECK(store.mount().ok());
+    const std::string screen="schema_version: \"0.1\"\nid: home\nroot:\n  id: amount\n  kind: number_input\n  step: 1 # preserve this comment\n  value: 10\n";
+    const std::string notes="Keep this unrelated authored package file byte-for-byte.\n";
+    PackageManifest manifest;manifest.package_id="screen-edit-fixture";manifest.package_version="1";manifest.entry_screen="home.yaml";
+    manifest.files={{"home.yaml",screen.size(),sha256_hex(reinterpret_cast<const uint8_t*>(screen.data()),screen.size()),"application/yaml"},
+                    {"notes.txt",notes.size(),sha256_hex(reinterpret_cast<const uint8_t*>(notes.data()),notes.size()),"text/plain"}};
+    const auto encoded=encode_manifest(manifest,Limits{});CHECK(encoded.ok);
+    CHECK(store.begin_stage("source",encoded.value.size()+screen.size()+notes.size()).ok());
+    auto write=[&](const std::string& path,const Bytes& bytes){CHECK(store.write_chunk("source",path,0,bytes.data(),bytes.size(),true).ok());};
+    write("package.yaml",encoded.value);write("home.yaml",Bytes(screen.begin(),screen.end()));write("notes.txt",Bytes(notes.begin(),notes.end()));
+    CHECK(store.seal("source").ok());const auto manifest_digest=sha256_hex(encoded.value.data(),encoded.value.size());
+    Selection selected;Operation publish({31,1},10000);CHECK(store.publication("source",manifest_digest,selected,publish).ok());CHECK(store.select_verified(selected).ok());
+
+    ScreenCustomization edit;edit.screen_id="home";edit.node_id="amount";edit.change.kind=ScreenCustomization::Kind::increment;edit.change.step=0.25;
+    Operation operation({31,2},10000);const auto result=apply_screen_edit_transaction(store,"source","home.yaml",edit,"edited",Limits{},nullptr,operation);
+    CHECK(result.ok);CHECK(result.value.commit.changed);CHECK(result.value.commit.base_revision=="source");CHECK(result.value.commit.previous_revision=="source");CHECK(result.value.commit.revision=="edited");CHECK(result.value.manifest.has_value());CHECK(store.selected()=="edited");
+    Bytes saved;CHECK(store.read("edited","home.yaml",4096,saved).ok());const std::string saved_text(saved.begin(),saved.end());
+    CHECK(saved_text.find("step: 0.25 # preserve this comment")!=std::string::npos);CHECK(saved_text.find("value: 10")!=std::string::npos);
+    CHECK(store.read("edited","notes.txt",4096,saved).ok());CHECK(std::string(saved.begin(),saved.end())==notes);
+    const auto recovered_manifest=store.read("edited","package.yaml",262144,saved);CHECK(recovered_manifest.ok());const auto decoded=decode_manifest(saved,Limits{});CHECK(decoded.ok);
+    const auto updated=std::find_if(decoded.value.files.begin(),decoded.value.files.end(),[](const FileRecord& file){return file.path=="home.yaml";});
+    CHECK(updated!=decoded.value.files.end());CHECK(updated->byte_length==saved_text.size());CHECK(updated->sha256==sha256_hex(reinterpret_cast<const uint8_t*>(saved_text.data()),saved_text.size()));
+
+    // A same-package publication between opening and saving is merged against the
+    // original document so unrelated edits survive while this edit is applied.
+    auto current_manifest=manifest;
+    Bytes current_screen_bytes;CHECK(store.read("source","home.yaml",4096,current_screen_bytes).ok());
+    std::string current_screen(current_screen_bytes.begin(),current_screen_bytes.end());
+    const auto value_position=current_screen.find("value: 10");CHECK(value_position!=std::string::npos);
+    current_screen.replace(value_position,std::string("value: 10").size(),"value: 11");
+    auto current_file=std::find_if(current_manifest.files.begin(),current_manifest.files.end(),[](const FileRecord& file){return file.path=="home.yaml";});
+    current_file->byte_length=current_screen.size();current_file->sha256=sha256_hex(reinterpret_cast<const uint8_t*>(current_screen.data()),current_screen.size());
+    const auto current_manifest_bytes=encode_manifest(current_manifest,Limits{});CHECK(current_manifest_bytes.ok);
+    CHECK(store.begin_stage("concurrent",current_manifest_bytes.value.size()+current_screen.size()+notes.size()).ok());
+    auto write_concurrent=[&](const std::string& path,const Bytes& bytes){CHECK(store.write_chunk("concurrent",path,0,bytes.data(),bytes.size(),true).ok());};
+    write_concurrent("package.yaml",current_manifest_bytes.value);write_concurrent("home.yaml",Bytes(current_screen.begin(),current_screen.end()));write_concurrent("notes.txt",Bytes(notes.begin(),notes.end()));
+    CHECK(store.seal("concurrent").ok());const auto concurrent_digest=sha256_hex(current_manifest_bytes.value.data(),current_manifest_bytes.value.size());
+    Operation concurrent_publish({31,6},10000);CHECK(store.publication("concurrent",concurrent_digest,selected,concurrent_publish).ok());CHECK(store.select_verified(selected).ok());
+    ScreenCustomization concurrent_edit;concurrent_edit.screen_id="home";concurrent_edit.node_id="amount";concurrent_edit.change.kind=ScreenCustomization::Kind::increment;concurrent_edit.change.step=0.5;
+    Operation merged_operation({31,7},10000);const auto merged=apply_screen_edit_transaction(store,"source","home.yaml",concurrent_edit,"merged",Limits{},nullptr,merged_operation);
+    CHECK(merged.ok);CHECK(merged.value.commit.changed);CHECK(merged.value.commit.base_revision=="source");CHECK(merged.value.commit.previous_revision=="concurrent");CHECK(store.selected()=="merged");
+    CHECK(store.read("merged","home.yaml",4096,saved).ok());const std::string merged_text(saved.begin(),saved.end());
+    CHECK(merged_text.find("step: 0.5 # preserve this comment")!=std::string::npos);CHECK(merged_text.find("value: 11")!=std::string::npos);
+
+    Operation stale({31,8},10000);const auto conflict=apply_screen_edit_transaction(store,"source","home.yaml",edit,"stale",Limits{},nullptr,stale);
+    CHECK(!conflict.ok);CHECK(conflict.error.code=="edit_conflict");CHECK(store.selected()=="merged");
+    edit.node_id="missing";Operation invalid({31,9},10000);const auto invalid_target=apply_screen_edit_transaction(store,"merged","home.yaml",edit,"invalid",Limits{},nullptr,invalid);
+    CHECK(!invalid_target.ok);CHECK(store.selected()=="merged");
+    Operation cancelled({31,10},10000);CHECK(cancelled.cancel());const auto cancelled_result=apply_screen_edit_transaction(store,"merged","home.yaml",edit,"cancelled",Limits{},nullptr,cancelled);
+    CHECK(!cancelled_result.ok);CHECK(cancelled_result.error.code=="cancelled");CHECK(store.selected()=="merged");
+    CHECK(store.unmount().ok());
+}
+#endif
 static std::string read_text(const fs::path& path){std::ifstream in(path,std::ios::binary);return std::string(std::istreambuf_iterator<char>(in),std::istreambuf_iterator<char>());}
 static Status write_text(RevisionStore& store,const std::string& name,const std::string& text){return store.write_root_file(name,reinterpret_cast<const uint8_t*>(text.data()),text.size());}
 static std::string root_text(RevisionStore& store,const std::string& name,Status& status,size_t limit=65536){std::vector<uint8_t> bytes;status=store.read_root_file(name,limit,bytes);return std::string(bytes.begin(),bytes.end());}
@@ -160,6 +225,15 @@ static void shared_library_isolation(const fs::path& directory){
     Bytes bytes;
     CHECK(store.read("interface-printer",path,1024,bytes).ok());CHECK(std::string(bytes.begin(),bytes.end())=="shared wifi");
     CHECK(store.read("interface-laser",path,1024,bytes).ok());
+    const std::string gesture_path="shared/gestures-v1/context.yaml";
+    fs::create_directories(directory/"shared/gestures-v1");
+    {std::ofstream file(directory/gesture_path);file<<"shared gestures";}
+    CHECK(store.read("interface-printer",gesture_path,1024,bytes).ok());
+    CHECK(std::string(bytes.begin(),bytes.end())=="shared gestures");
+    CHECK(store.read("interface-laser",gesture_path,1024,bytes).ok());
+    CHECK(store.read("interface-printer","shared/gestures-v2/context.yaml",1024,bytes).code=="content_path_invalid");
+    CHECK(store.read("interface-printer","shared/gestures-v1/../context.yaml",1024,bytes).code=="content_path_invalid");
+    CHECK(store.read("interface-printer","shared/gestures-v1/Context.yaml",1024,bytes).code=="content_case_mismatch");
     CHECK(store.begin_stage("interface-printer",1).code=="revision_immutable");
     CHECK(!store.read("interface-printer","shared/device-v1/rect/../wifi.yaml",1024,bytes).ok());
     CHECK(store.read("interface-printer","shared/device-v1/rect/Wifi.yaml",1024,bytes).code=="content_case_mismatch");
@@ -309,7 +383,7 @@ static void interface_catalogue(const fs::path& directory){
 #endif
 int main(int argc,char** argv){if(argc!=2&&argc!=3)return 64;host_time_us=0;recovery_candidate_order();fs::path directory=fs::absolute(argv[1]);CHECK(!fs::exists(directory));fs::create_directories(directory);filesystem_recovery_and_immutability(directory);fs::remove_all(directory);fs::create_directories(directory);root_file_round_trip_and_isolation(directory);fs::remove_all(directory);fs::create_directories(directory);shared_library_isolation(directory);fs::remove_all(directory);
 #ifdef SC_INTERFACE_CATALOGUE_TESTS
-interface_settings_contract();fs::create_directories(directory);interface_catalogue(directory);fs::remove_all(directory);
+interface_settings_contract();fs::remove_all(directory);fs::create_directories(directory);screen_edit_transaction_round_trip(directory);fs::remove_all(directory);fs::create_directories(directory);interface_catalogue(directory);fs::remove_all(directory);
 if(argc==3)first_party_catalogue(fs::absolute(argv[2]));
 #endif
 std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_revision_store\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

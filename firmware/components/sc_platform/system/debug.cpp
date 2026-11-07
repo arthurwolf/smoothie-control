@@ -5,6 +5,7 @@
 #include "sc_platform/debug_protocol.hpp"
 #if CONFIG_SC_USB_COMPOSITE
 #include "sc_platform/usb_device.hpp"
+#include "sc_platform/debug_maintenance.hpp"
 #include "sc_platform/usb_storage.hpp"
 #include <esp_system.h>
 #include <esp_app_desc.h>
@@ -30,13 +31,14 @@ struct Session {
     std::string request,response;size_t sent=0;
     uint64_t partial_at=0,flush_at=0,flush_revision=0,reboot_at=0;
     unsigned reboot=0;
-    bool maintenance=false,refresh_active=false;
+    bool maintenance=false,maintenance_valid=false,refresh_active=false;
     uint64_t presentation=0,refresh_presentation=0;
     ~Session(){heap_caps_free(buffers);}
 };
 std::unique_ptr<Session> session;
-struct StatusProviders {std::function<std::string()> network,settings;};
+struct StatusProviders {std::function<std::string()> network,settings,boot;};
 StatusProviders status_providers;
+std::function<std::string()> button_status_provider;
 #if CONFIG_SC_USB_COMPOSITE
 int serial_read(uint8_t* bytes,size_t count){return usb_device_read(bytes,count);}
 int serial_write(const void* bytes,size_t count){return usb_device_write(static_cast<const uint8_t*>(bytes),count);}
@@ -90,23 +92,37 @@ void debug_start(unsigned width,unsigned height,std::function<bool(InputEvent)> 
     }
     #if CONFIG_SC_DEBUG_TRACE
     candidate->protocol.trace_available(true);
+#if CONFIG_SC_BOARD_EMULATED || CONFIG_SC_BOARD_WS_349_BAR
+    // QEMU connects after application startup has begun; retain the first package
+    // presentation so the runner can qualify Home even when it arrives late.
+    candidate->protocol.start_navigation_trace();
+#endif
 #else
     candidate->protocol.trace_available(false);
 #endif
     candidate->protocol.clock=[] {return uint64_t(esp_timer_get_time());};
+    candidate->protocol.buttons=[] {return button_status_provider?button_status_provider():std::string();};
     Session* owner=candidate.get();candidate->protocol.input=[owner,buttons=std::move(buttons)](const DebugInput& d){
         if(d.kind=="button-down"||d.kind=="button-up"||d.kind=="button-cancel")
             return buttons&&buttons(d.text,d.kind=="button-down",d.kind=="button-cancel");
         return owner->sink(event_from(d));
     };
 #if CONFIG_SC_USB_COMPOSITE
-    nvs_handle_t settings=0;
-    if(nvs_open("sc_debug",NVS_READONLY,&settings)==ESP_OK){uint8_t value=0;if(nvs_get_u8(settings,"maintenance",&value)==ESP_OK)candidate->maintenance=value==1;nvs_close(settings);}
+    const auto maintenance=read_debug_maintenance();
+    candidate->maintenance=maintenance.active;
+    candidate->maintenance_valid=maintenance.valid;
     candidate->protocol.console=[owner](const std::vector<std::string>& args)->std::string{
         const auto& op=args[1];
         if(op=="recovery-ping"&&args.size()==2){recovery_host_heartbeat();return "OK recovery_lease_renewed";}
         if(op=="help"&&args.size()==2)return "OK hello info enable input snapshot bmp pixels trace log storage network settings maintenance reboot";
-        if(op=="info"&&args.size()==2)return "OK firmware="+std::string(esp_app_get_description()->version)+" uptime_us="+std::to_string(esp_timer_get_time())+" stage="+std::string(boot_stage)+" maintenance="+std::to_string(owner->maintenance)+" "+usb_storage_info();
+        if(op=="info"&&args.size()==2){
+            std::string result="OK firmware="+std::string(esp_app_get_description()->version)+
+                " uptime_us="+std::to_string(esp_timer_get_time())+" stage="+
+                std::string(boot_stage)+" maintenance="+std::to_string(owner->maintenance)+
+                " "+usb_storage_info();
+            if(status_providers.boot)result+=" "+status_providers.boot();
+            return result;
+        }
         if(op=="storage"&&args.size()==2)return "OK "+usb_storage_info();
         if(op=="network"&&args.size()==2&&status_providers.network)return "OK "+status_providers.network();
         if(op=="settings"&&args.size()==2&&status_providers.settings)return "OK "+status_providers.settings();
@@ -164,8 +180,23 @@ void debug_stop(){if(session){
 #endif
     session.reset();}}
 bool debug_maintenance_mode(){return session&&session->maintenance;}
+bool debug_recovery_usable(bool sdk_valid_at_boot){
+#if CONFIG_SC_USB_COMPOSITE
+    return session && session->maintenance_valid && !session->maintenance &&
+           (sdk_valid_at_boot ||
+            (usb_device_connected() && recovery_usb_heartbeat_recent()));
+#else
+    (void)sdk_valid_at_boot;
+    return false;
+#endif
+}
 uint64_t debug_input_request_id(){return session?session->protocol.admitting_request_id():0;}
-void debug_status_providers(std::function<std::string()> network_json,std::function<std::string()> settings_dump){status_providers={std::move(network_json),std::move(settings_dump)};}
+void debug_status_providers(std::function<std::string()> network_json,
+                            std::function<std::string()> settings_dump,
+                            std::function<std::string()> boot_status){
+    status_providers={std::move(network_json),std::move(settings_dump),std::move(boot_status)};
+}
+void debug_button_status(std::function<std::string()> provider){button_status_provider=std::move(provider);}
 void debug_poll(){
     if(!session)return;
     auto& s=*session;

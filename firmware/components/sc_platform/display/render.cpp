@@ -131,6 +131,35 @@ BlockMetrics measure_block(const std::string &text, const TextSpec &spec, const 
     m.lines = double(result.total);
     return m;
 }
+struct FittedFace {
+    const lv_font_t *face;
+    int32_t spacing;
+};
+// Round-screen chord widths can be narrower than a theme's title role. Keep
+// authored titles on one line by choosing the largest available face that fits.
+FittedFace fit_title_face(const std::string &text, const lv_font_t *face, int32_t spacing, int32_t width,
+                          int32_t height) {
+    const auto fits = [&](const lv_font_t *candidate, int32_t candidate_spacing) {
+        lv_point_t measured{};
+        lv_text_get_size(&measured, text.c_str(), candidate, 0, candidate_spacing, 32767, LV_TEXT_FLAG_NONE);
+        return measured.x <= width && measured.y <= height;
+    };
+    if (fits(face, spacing))
+        return {face, spacing};
+
+    const double line_ratio = std::clamp(double(face->line_height + spacing) / std::max<int32_t>(1, face->line_height),
+                                         0.5, 4.0);
+    constexpr double sizes[] = {32, 28, 24, 22, 20, 18, 16, 14, 12};
+    for (const double size : sizes) {
+        const auto *candidate = sd_fonts::face(size);
+        if (candidate == face || candidate->line_height >= face->line_height)
+            continue;
+        const int32_t candidate_spacing = int32_t(std::round(candidate->line_height * (line_ratio - 1.0)));
+        if (fits(candidate, candidate_spacing))
+            return {candidate, candidate_spacing};
+    }
+    return {face, spacing};
+}
 // Where a run of the shared breaker sits: lines wider than the box start at its edge.
 lv_area_t run_area(const TextPlan &plan, const TextLine &line, int32_t y, const lv_font_t *face) {
     const int32_t slack = std::max<int32_t>(0, plan.box.x2 - plan.box.x1 + 1 - line.width);
@@ -210,8 +239,7 @@ void paint_text(lv_layer_t *layer, const TextPlan &plan, const std::string &text
         label(layer, plan.box, text, c, opacity, face, spacing, false,
               plan.align == Align::center ? LV_TEXT_ALIGN_CENTER
               : plan.align == Align::end  ? LV_TEXT_ALIGN_RIGHT
-              : plan.authored             ? LV_TEXT_ALIGN_LEFT
-                                          : LV_TEXT_ALIGN_AUTO);
+                                          : LV_TEXT_ALIGN_LEFT);
         return;
     }
     if (plan.mode != TextPlan::Mode::runs)
@@ -412,6 +440,8 @@ void Renderer::paint_node(lv_layer_t *layer, const RenderNode &n, const NodePlan
         }
         debug_record("title_digest", text.size(), digest);
         debug_record("title_geometry", packed_area(bounds), packed_area(clipped));
+        debug_record("title_caption", packed_area(plan.caption.box),
+                     uint64_t(plan.face->line_height) | (uint64_t(plan.caption.mode) << 32));
     }
     const auto face = plan.face;
     const auto spacing = plan.spacing;
@@ -662,8 +692,10 @@ void Renderer::plan_frame() {
 NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
     NodePlan plan;
     const std::string role = n.style.text_role.value_or("body");
-    const auto face = plan.face = font(role, theme_id);
-    const auto spacing = plan.spacing = line_spacing(role, theme_id);
+    auto face = font(role, theme_id);
+    auto spacing = line_spacing(role, theme_id);
+    plan.face = face;
+    plan.spacing = spacing;
     plan.text = value_text(n);
     plan.colors = resolve_colors(n, theme_palette(), frame_.theme_tokens ? &*frame_.theme_tokens : nullptr);
     const auto bounds = area(n.bounds);
@@ -682,6 +714,14 @@ NodePlan Renderer::plan_node(const RenderNode &n, const std::string &theme_id) {
         auto text_bounds = content;
         const bool button = n.kind == PrimitiveKind::button;
         const auto spec = spec_of(n, button ? Align::center : Align::start);
+        if (n.kind == PrimitiveKind::text && role.find("title") != std::string::npos && !spec.shared) {
+            const auto fitted = fit_title_face(plan.text, face, spacing, text_bounds.x2 - text_bounds.x1 + 1,
+                                               text_bounds.y2 - text_bounds.y1 + 1);
+            face = fitted.face;
+            spacing = fitted.spacing;
+            plan.face = face;
+            plan.spacing = spacing;
+        }
         if (button && n.asset) {
             if (auto asset = assets_.find(*n.asset)) {
                 const int32_t width = content.x2 - content.x1 + 1;

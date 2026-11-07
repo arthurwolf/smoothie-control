@@ -3,7 +3,6 @@
 #include "sc_platform/boot_trace.hpp"
 #ifdef ESP_PLATFORM
 #include <esp_log.h>
-#include <esp_debug_helpers.h>
 #endif
 namespace smoothie_control::platform {
 #ifdef ESP_PLATFORM
@@ -16,6 +15,9 @@ void AllocationBoundary::notice(size_t bytes,uint32_t caps,const char* function)
     boot_trace_allocation_failed(bytes,caps);
 #ifdef ESP_PLATFORM
     ESP_EARLY_LOGE("sc_memory","Allocation failed: %u bytes caps 0x%lx at %s",static_cast<unsigned>(bytes),static_cast<unsigned long>(caps),function);
+    ESP_EARLY_LOGE("sc_memory","Free after failure: internal %u (largest %u), external %u (largest %u)",
+        static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)),static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL)),
+        static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)),static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM)));
 #else
     (void)bytes;(void)caps;(void)function;
 #endif

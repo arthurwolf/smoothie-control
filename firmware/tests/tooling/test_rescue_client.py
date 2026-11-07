@@ -23,6 +23,24 @@ class RescueClientTests(unittest.TestCase):
         application.application_request.assert_any_call("recovery-ping")
         application.application_request.assert_any_call("reboot rescue")
 
+    def test_boot_keeps_control_lines_stable_until_usb_handoff(self):
+        link=client.Link.__new__(client.Link);link.serial=Mock()
+        link.serial.read_until.side_effect=[b"boot log",OSError("USB disconnected")]
+        link.request=Mock(return_value={"ok":True,"launching":True})
+        with patch.object(client.time,"monotonic",side_effect=[0,0.1,0.2]):
+            self.assertTrue(link.boot(supervised=True)["launching"])
+        link.request.assert_called_once_with("boot supervised")
+        self.assertEqual(link.serial.read_until.call_count,2)
+        link.serial.close.assert_not_called()
+
+    def test_boot_handoff_has_a_bounded_deadline(self):
+        link=client.Link.__new__(client.Link);link.serial=Mock()
+        link.request=Mock(return_value={"ok":True,"launching":True})
+        with patch.object(client.time,"monotonic",side_effect=[0,4]):
+            self.assertTrue(link.boot()["launching"])
+        link.request.assert_called_once_with("boot")
+        link.serial.read_until.assert_not_called()
+
     def test_begin_allows_flash_erase_beyond_five_seconds(self):
         class Serial:
             def reset_input_buffer(self): pass

@@ -2,8 +2,30 @@
 #include "internal.hpp"
 namespace smoothie_control::detail {
 inline bool is_gesture_utility(const std::string& path){return path.rfind("shared/gestures-v1/",0)==0;}
+struct ReorderCollection {const NodeDefinition* node;std::vector<ListItem> items;};
+/** Resolve only a stable authored list or the focused button's immediate sibling group. */
+inline std::optional<ReorderCollection> reorder_collection(const NodeDefinition* focused,const NodeDefinitions& definitions){
+ if(!focused)return std::nullopt;
+ const auto* node=focused;
+ if(node->kind==PrimitiveKind::button){
+  const NodeDefinition* parent=nullptr;
+  for(const auto& pair:definitions)if(std::any_of(pair.second->children.begin(),pair.second->children.end(),[&](const NodeDefinition& child){return child.id==node->id;})){
+   if(parent)return std::nullopt;
+   parent=pair.second.get();
+  }
+  if(!parent)return std::nullopt;
+  node=parent;
+ }
+ std::vector<ListItem> items;
+ if(node->kind==PrimitiveKind::list)items=node->items;
+ else if(node->kind==PrimitiveKind::container&&std::all_of(node->children.begin(),node->children.end(),[](const NodeDefinition& child){return child.kind==PrimitiveKind::button;}))
+  for(const auto& child:node->children)items.push_back(ListItem{child.id,child.text.value_or(child.a11y.label.value_or(child.id)),std::nullopt});
+ std::set<std::string> unique;
+ if(items.size()<2||!std::all_of(items.begin(),items.end(),[&](const ListItem& item){return !item.key.empty()&&unique.insert(item.key).second;}))return std::nullopt;
+ return ReorderCollection{node,std::move(items)};
+}
 /** Inert projection for an ordinary authored list; execution still uses the normal action dispatcher. */
-inline Array context_entries(const ScreenDefinition& definition,const NodeDefinition* node,const Limits& limits){
+inline Array context_entries(const ScreenDefinition& definition,const NodeDefinition* node,const Limits& limits,const NodeDefinitions& definitions){
  Array entries;std::set<std::string> keys;
  auto add=[&](GestureAction::Kind kind,const std::string& text){GestureAction action;action.kind=kind;if(node)action.value=node->step.value_or(1);auto value=encode_gesture_action(action);const auto key=string(field(*object(value),"kind"));entries.emplace_back(Object{{"key",key},{"text",text},{"value",std::move(value)}});keys.insert(key);};
  using K=GestureAction::Kind;
@@ -13,6 +35,7 @@ inline Array context_entries(const ScreenDefinition& definition,const NodeDefini
   add(K::revert_edit,"Revert current edit");
  }
  if(node&&node->kind==PrimitiveKind::number_input){add(K::fine_coarse,"Toggle fine/coarse adjustment");std::ostringstream value;value<<node->step.value_or(1);add(K::increment,"Choose adjustment increment: "+value.str());}
+ if(reorder_collection(node,definitions)){GestureAction action;action.kind=K::reorder;action.reorder_operation=GestureAction::ReorderOperation::open;entries.emplace_back(Object{{"key","reorder"},{"text","Reorder entries"},{"value",encode_gesture_action(action)}});keys.insert("reorder");}
  if(node&&(node->kind==PrimitiveKind::list||!node->children.empty())){add(K::first,"Jump to first");add(K::last,"Jump to last");}
  keys.insert("machine_controls");keys.insert("gesture_help");
  const auto extension=field(definition.extensions,"smoothie:gestures");const auto fields=extension?object(*extension):nullptr;
@@ -31,13 +54,14 @@ inline Array context_entries(const ScreenDefinition& definition,const NodeDefini
 }
 
 namespace smoothie_control::detail {
+inline constexpr std::array<const char*,21> GESTURE_ACTION_LABELS={"No action","Home","History Back","Switch to previous screen","Favorites","Contextual actions","Help for this item","Special-press help","Toggle fine/coarse adjustment","Reset to authored default","Revert current edit","Jump to first","Jump to last","Machine controls","Brightness adjustment","Parent towards root","Open chosen screen","Run chosen macro","Choose adjustment increment","Cycle brightness presets","Reorder entries"};
 inline std::string gesture_action_label(const GestureAction& action){
- static const char* labels[]={"No action","Home","History Back","Switch to previous screen","Favorites","Contextual actions","Help for this item","Special-press help","Toggle fine/coarse adjustment","Reset to authored default","Revert current edit","Jump to first","Jump to last","Machine controls","Brightness adjustment","Parent towards root","Open chosen screen","Run chosen macro","Choose adjustment increment","Cycle brightness presets"};
- std::string label=labels[std::size_t(action.kind)];using K=GestureAction::Kind;
+ std::string label=GESTURE_ACTION_LABELS[std::size_t(action.kind)];using K=GestureAction::Kind;
  if(action.kind==K::parent)return label+" ("+std::to_string(action.levels)+")";
  if(action.kind==K::open_screen)return label+": "+action.path;
  if(action.kind==K::run_macro)return label+": "+action.macro_id;
  if(action.kind==K::increment){std::ostringstream value;value<<action.value;return label+": "+value.str();}
+ if(action.kind==K::reorder&&action.reorder_operation!=GestureAction::ReorderOperation::open){using O=GestureAction::ReorderOperation;if(action.reorder_operation==O::select)return "Select "+action.reorder_id;if(action.reorder_operation==O::move_up)return "Move selected entry up";if(action.reorder_operation==O::move_down)return "Move selected entry down";if(action.reorder_operation==O::save)return "Save entry order";if(action.reorder_operation==O::cancel)return "Cancel reordering";}
  return label;
 }
 /** Describe active bindings as inert rows; these values are never executable gesture descriptors. */
@@ -50,7 +74,7 @@ inline Array gesture_help_rows(const GestureConfiguration& configuration,bool ha
  const std::array<const char*,4> press_labels={"single press","long press","double click","triple click"};
  Array rows;for(const auto button:order){const auto found=bindings.find(button);if(found==bindings.end())continue;
   for(const auto gesture:{PressGesture::long_press,PressGesture::double_click,PressGesture::triple}){const auto binding=found->second.find(gesture);if(binding==found->second.end())continue;const auto b=std::size_t(button),g=std::size_t(gesture);const auto label=std::string(labels[b])+" "+press_labels[g],action_label=gesture_action_label(binding->second);
-   rows.emplace_back(Object{{"key",std::string(names[b])+"-"+gestures[g]},{"text",label+" — "+action_label},{"value",Object{{"button",names[b]},{"gesture",gestures[g]},{"action_label",action_label},{"caption",label+": "+action_label},{"long_ms",configuration.timing.long_ms},{"gap_ms",configuration.timing.gap_ms}}}});
+   rows.emplace_back(Object{{"key",std::string(names[b])+"-"+gestures[g]},{"text",label+" — "+action_label},{"value",Object{{"button",names[b]},{"gesture",gestures[g]},{"action_kind",*field(*object(encode_gesture_action(binding->second)),"kind")},{"action_label",action_label},{"caption",label+": "+action_label},{"long_ms",configuration.timing.long_ms},{"gap_ms",configuration.timing.gap_ms}}}});
   }
  }
  return rows;

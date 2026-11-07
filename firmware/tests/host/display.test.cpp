@@ -58,14 +58,17 @@ void refresh_request_renders_on_the_next_tick(){
     display_double::request_refresh();display_double::request_refresh();f.renderer.tick();CHECK(display_double::refreshes==1);
     f.renderer.tick();CHECK(display_double::refreshes==1);CHECK(display_double::timer_calls==3);
 }
-// present() answers the invalidation it queued in the same call. recovery() only stages its shell: it adds its choices after
-// the frame is staged, so its first paint is left to tick().
-void present_renders_at_once_but_recovery_waits_for_tick(){
+// Present callbacks may run while events are draining. Both ordinary and
+// recovery frames must wait for the scheduler tick, coalescing invalidations.
+void present_and_recovery_coalesce_until_the_scheduler_tick(){
     Fixture f;CHECK(f.renderer.initialize(8).ok());RenderFrame frame;frame.screen_instance_id=3;
-    CHECK(f.renderer.present(frame).ok());CHECK(display_double::refreshes==0); // the double reports no invalidation
-    display_double::request_refresh();CHECK(f.renderer.present(frame).ok());CHECK(display_double::refreshes==1);
+    CHECK(f.renderer.present(frame).ok());CHECK(display_double::refreshes==0);
+    display_double::request_refresh();CHECK(f.renderer.present(frame).ok());CHECK(display_double::refreshes==0);
+    CHECK(f.renderer.present(frame).ok());CHECK(display_double::refreshes==0);
+    f.renderer.tick();CHECK(display_double::refreshes==1);
     f.renderer.tick();CHECK(display_double::refreshes==1);
     display_double::request_refresh();f.renderer.recovery("Preparing",{});CHECK(display_double::refreshes==1);
+    f.renderer.tick();CHECK(display_double::refreshes==2);
     f.renderer.tick();CHECK(display_double::refreshes==2);
 }
 // A requested strip height that internal DMA RAM cannot hold steps down by a quarter to the 8-row floor; below the floor initialization fails cleanly.
@@ -119,4 +122,4 @@ void manufacturer_identity_selects_only_evidenced_tables(){
     {Fixture f("waveshare-original-touch-185");panel_double::identity[1]=0x7f;CHECK(f.renderer.initialize(8).ok());CHECK(panel_double::selected_init_count==181);}
     {Fixture f("waveshare-original-touch-185");panel_double::identity[1]=0x42;CHECK(f.renderer.initialize(8).code=="display_panel_unknown");CHECK(panel_double::selected_init_count==0);CHECK(f.renderer.shutdown().ok());CHECK(panel_double::io_deletes==1);}
 }
-int main(){manufacturer_identity_selects_only_evidenced_tables();flush_wait_sleeps_on_the_transfer_semaphore();flush_completion_wakes_the_registered_task();refresh_request_renders_on_the_next_tick();present_renders_at_once_but_recovery_waits_for_tick();strip_buffers_shrink_to_the_available_dma_block();completion_returns_dma_ownership_on_ui_turn();flush_error_and_bounds_release_lvgl_once();detach_failure_retains_dma_and_retries_exact_owner();failed_initialization_and_frame_admission();partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_display\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}
+int main(){manufacturer_identity_selects_only_evidenced_tables();flush_wait_sleeps_on_the_transfer_semaphore();flush_completion_wakes_the_registered_task();refresh_request_renders_on_the_next_tick();present_and_recovery_coalesce_until_the_scheduler_tick();strip_buffers_shrink_to_the_available_dma_block();completion_returns_dma_ownership_on_ui_turn();flush_error_and_bounds_release_lvgl_once();detach_failure_retains_dma_and_retries_exact_owner();failed_initialization_and_frame_admission();partial_repaint_follows_engine_dirty_regions_only_for_consecutive_frames();std::cout<<"{\"type\":\"result\",\"suite\":\"firmware_display\",\"checks\":"<<checks<<",\"status\":\"passed\"}\n";}

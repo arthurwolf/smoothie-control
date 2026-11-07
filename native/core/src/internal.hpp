@@ -42,6 +42,8 @@ inline bool valid_time(std::uint64_t t){return t<=9007199254740991ULL;}
 inline double snap(double n){return std::max(-16777216.0,std::min(16777216.0,std::floor(n*64+0.5)/64));}
 inline double clamp(double v,double lo,double hi){return std::max(lo,std::min(hi,v));}
 std::optional<std::string> format_number(double,unsigned,bool trim=false);
+/** JavaScript Number-to-string formatting used by JSON/YAML serializers. */
+std::string js_number_text(double value);
 std::string scalar_text(const JsonValue&);
 bool valid_utf8(const std::string& text);
 Result<void> validate_limits(const Limits& limits);
@@ -120,7 +122,7 @@ struct ScreenSession {
  ChangeTriggerState triggers;
  std::map<std::string,TimerEntry> timers;
  U32 id=0;ContentPath path;std::string package_revision;std::shared_ptr<const ScreenDefinition> definition=std::make_shared<const ScreenDefinition>();ScreenLifecycle lifecycle=ScreenLifecycle::ready;Object state;std::uint64_t state_revision=0;
- BindingCache cache;InputState input;std::map<std::string,ScrollOffset> scroll;/** One-shot requests for the next scene build (controls-and-indicators-v0.1 section 7): reveal this node after a focus move; move focus off a scrolled-out node after a scroll. */std::optional<std::string> reveal_id;bool follow_scroll=false;std::map<std::string,JsonValue> drafts;std::map<std::string,TextDraft> text_edits;std::shared_ptr<const NodeDefinitions> definitions=std::make_shared<const NodeDefinitions>();std::shared_ptr<const RenderFrame> frame;std::optional<std::uint64_t> animate_at;std::optional<U32> plugin_session_id;std::optional<std::uint64_t> scene_revision;std::map<ContentPath,ThemeTokens> theme_chain;std::shared_ptr<const ThemeTokens> resolved_theme;
+ BindingCache cache;InputState input;std::map<std::string,ScrollOffset> scroll;/** One-shot requests for the next scene build (controls-and-indicators-v0.1 section 7): reveal this node after a focus move; move focus off a scrolled-out node after a scroll. */std::optional<std::string> reveal_id;bool follow_scroll=false;std::map<std::string,JsonValue> drafts;std::map<std::string,TextDraft> text_edits;std::shared_ptr<const NodeDefinitions> definitions=std::make_shared<const NodeDefinitions>();std::shared_ptr<const RenderFrame> frame;std::optional<std::uint64_t> animate_at;std::optional<U32> plugin_session_id;std::optional<std::uint64_t> scene_revision;/** Package themes the screen may extend; shared and immutable so a transactional model copy does not duplicate them. */std::shared_ptr<const std::map<ContentPath,ThemeTokens>> theme_chain;std::shared_ptr<const ThemeTokens> resolved_theme;
  /** Layout retained beside `frame` so a frame that changes only interaction state skips the layout pass (scene_cache.hpp). */
  std::shared_ptr<const SceneArtifacts> scene;
 };

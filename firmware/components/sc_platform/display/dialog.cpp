@@ -22,8 +22,7 @@ Status Renderer::show_dialog(DialogDefinition d, std::function<void(std::string,
     keyboard_selection_ = 0;
     pressed_choice_.reset();
     pressed_key_.reset();
-    if (surface_)
-        lv_obj_invalidate(surface_);
+    invalidate();
     return {};
 }
 bool Renderer::dialog_input(const InputEvent &incoming) {
@@ -165,8 +164,7 @@ void Renderer::cancel_dialog() {
     pressed_key_.reset();
     if (callback)
         callback(id, JsonValue{});
-    if (surface_)
-        lv_obj_invalidate(surface_);
+    invalidate();
 }
 void Renderer::recovery(const std::string &text, std::vector<std::pair<std::string, std::function<void()>>> choices) {
     cancel_editor();

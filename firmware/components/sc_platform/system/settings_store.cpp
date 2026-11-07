@@ -115,6 +115,7 @@ const std::vector<SettingSpec>& SettingsStore::registry() {
     static const std::vector<SettingSpec> specs = {
         {"display.brightness", T::integer, 5, 100, 100},
         {"display.timeout_s", T::integer, 0, 3600, 0},
+        {"display.reduced_motion", T::boolean, 0, 0, false},
         {"sound.enabled", T::boolean, 0, 0, false},
         {"wifi.enabled", T::boolean, 0, 0, true},
         {"wifi.ssid", T::text, 1, 32, ""},

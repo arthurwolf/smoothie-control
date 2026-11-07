@@ -24,5 +24,10 @@ struct HostConfiguration {
 // Unknown fields/version are rejected so a future safety setting is not ignored.
 Result<HostConfiguration> decode_host_configuration(const Bytes&);
 Result<HostConfiguration> load_host_configuration(Settings&);
+enum class HostConfigurationSource { unavailable, persisted, builtin_local };
+// Explicit S3 USB-only startup route. A missing record may use a compiled,
+// decoder-validated machine-disabled document only after Settings initialized.
+Result<HostConfiguration> load_local_host_configuration(
+    Settings&, const Status& settings_initialization, HostConfigurationSource& source);
 Status save_host_configuration(Settings&,const Bytes&,bool operator_authorized);
 }

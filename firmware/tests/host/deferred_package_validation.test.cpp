@@ -25,6 +25,7 @@ const RequestKey first_key{1, 1}, second_key{1, 2};
 
 PackageConfig package_config() {
     PackageConfig config;
+    config.registry = &generated_component_registry();
     config.limits.max_pending_effects = 64;
     config.limits.max_package_files = 512;
     return config;

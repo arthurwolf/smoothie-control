@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import ImageFont, __version__ as pillow_version
 
 SIZES = (12, 14, 16, 18, 20, 22, 24, 28, 32)
-CODEPOINTS = (0xB0, 0xB2, 0xB7, 0xD7, 0x2026, 0x2212)
+CODEPOINTS = (0xB0, 0xB2, 0xB7, 0xD7, 0x2013, 0x2014, 0x2026, 0x2212)
 
 
 def main():
@@ -20,7 +20,7 @@ def main():
              f"// Source SHA256 {digest}; Pillow {pillow_version}.",
              "#pragma once", '#include "lvgl.h"',
              "namespace smoothie_control::platform::symbol_fonts {",
-             "inline constexpr uint16_t unicode[] = {0, 2, 7, 39, 8054, 8546};"]
+             "inline constexpr uint16_t unicode[] = {" + ",".join(str(point-CODEPOINTS[0]) for point in CODEPOINTS) + "};"]
     for size in SIZES:
         face = ImageFont.truetype(str(args.font), size)
         bitmap = []

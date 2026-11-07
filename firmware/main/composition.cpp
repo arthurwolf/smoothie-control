@@ -1,7 +1,9 @@
 #include "sc_platform/bulk_memory.hpp"
 #include "composition.hpp"
 #include "sc_platform/interface_recovery_order.hpp"
+#include "sc_platform/screen_edit.hpp"
 #include "sc_platform/sd_fonts.hpp"
+#include "sc_platform/validation_worker_budget.hpp"
 #include "sc_platform/debug.hpp"
 #include "sc_platform/recovery_boot.hpp"
 #include "sc_platform/frame_admission.hpp"
@@ -14,6 +16,7 @@
 #include "sc_platform/builtin_demo.hpp"
 #include "sc_platform/demo_validation.hpp"
 #include <esp_app_desc.h>
+#include <esp_system.h>
 #include <cstring>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
@@ -27,6 +30,11 @@
 namespace smoothie_control::platform {
 // Placeholder until the real documentation page exists.
 constexpr const char *kSdDataDocumentationUrl = "https://example.com/smoothie-control/docs/sd-card-data";
+#if defined(CONFIG_SC_S3_USB_LOCAL_ONLY) && CONFIG_SC_S3_USB_LOCAL_ONLY
+constexpr bool kS3UsbLocalOnly=true;
+#else
+constexpr bool kS3UsbLocalOnly=false;
+#endif
 #if CONFIG_SC_DEBUG_TRACE
 // Optional debug-only native-core hook: keeps platform tracing out of its API.
 extern "C" void sc_runtime_profile_stage(const char* stage,std::uint64_t duration) {
@@ -37,6 +45,16 @@ namespace {
 Bytes executable_identity() {
     const auto* description=esp_app_get_description();
     return Bytes(description->app_elf_sha256,description->app_elf_sha256+32);
+}
+bool running_ota_valid() {
+#if CONFIG_SC_BOARD_EMULATED
+    return false;
+#else
+    const auto* running=esp_ota_get_running_partition();
+    esp_ota_img_states_t state{};
+    return running && esp_ota_get_state_partition(running,&state)==ESP_OK &&
+           state==ESP_OTA_IMG_VALID;
+#endif
 }
 }
 
@@ -253,6 +271,7 @@ size_t Application::event_bytes(const Event &value) {
             [&](const AdminFinished &e) { bytes = sum(bytes, result(e.result.result)); },
             [&](const RecoveryListReady &) { bytes = sum(bytes, 1024); },
             [&](const RecoveryReady &e) { bytes = sum(bytes, sum(e.bytes.capacity(), manifest(e.manifest.value))); },
+            [&](const ScreenEditReady &e) { if(e.completed.result.ok)bytes=sum(bytes,e.completed.result.value.bytes.capacity());if(e.manifest)bytes=sum(bytes,manifest(*e.manifest)); },
             [&](const ActivationReady &e) {
                 bytes = sum(bytes, text(e.entry_screen_id));
                 bytes = sum(bytes, theme(e.theme));
@@ -348,6 +367,22 @@ void Application::diagnostic(const ScError &error, const char *operation) {
     // Messages contain framework codes, not URLs, credentials or payload bytes.
     ESP_LOGW("sc_platform", "%s: %s", operation, error.code.c_str());
 }
+BootHealth Application::boot_health() const {
+    // Full mode is intentionally identical to the original six checks.
+    BootHealth health{configuration_valid_ && hardware_ready_,
+                      turns_ > 1,
+                      store_.state() == StorageState::ready,
+                      hardware_ready_,
+                      services_ready_ && !stopping_,
+                      recovery_readable_};
+    if(kS3UsbLocalOnly){
+        health.mode=BootHealthMode::s3_usb_local_only;
+        health.local_settings=configuration_valid_;
+        health.usb_recovery=debug_recovery_usable(sdk_image_valid_at_boot_);
+        health.rescue_metadata=recovery_metadata_valid();
+    }
+    return health;
+}
 Status Application::initialize() try {
     debug_stage("application_initialize");
     if (!incoming_.ready())
@@ -359,7 +394,13 @@ Status Application::initialize() try {
     auto settings = settings_.initialize();
     if (!settings.ok())
         diagnostic(canonical(settings), "settings");
+#if defined(CONFIG_SC_S3_USB_LOCAL_ONLY) && CONFIG_SC_S3_USB_LOCAL_ONLY
+    auto configuration = load_local_host_configuration(settings_, settings, configuration_source_);
+#else
     auto configuration = load_host_configuration(settings_);
+    if (configuration.ok && settings.ok())
+        configuration_source_ = HostConfigurationSource::persisted;
+#endif
     if (configuration.ok && settings.ok()) {
         configuration_ = std::move(configuration.value);
         configuration_valid_ = true;
@@ -371,6 +412,10 @@ Status Application::initialize() try {
 #if CONFIG_SC_BOARD_EMULATED
                               // QEMU emulation only: the recursive content validator needs ~64 KiB+ on the demo; the stack lives in PSRAM (see Executor::start) because internal RAM cannot hold it.
                               131072,
+#elif CONFIG_SC_BOARD_WS_349_BAR
+                              // Deferred package validation runs here instead of on the input scheduler; see
+                              // validation_worker_budget.hpp for the stack size and headroom rationale.
+                              kValidationWorkerStackBytes,
 #else
                               SC_STACK(32768, 16384),
 #endif
@@ -476,9 +521,13 @@ Status Application::initialize() try {
         return inputs_.inject_button(name,pressed,now_ms());
     });
     debug_stage("debug_ready");
+#if CONFIG_SC_BOARD_WS_349_BAR
+    debug_record("nav_boot_backlight", board_.backlight_on_us(), uint64_t(esp_timer_get_time())); // backlight-on time, now (both us since boot)
+#endif
     auto boot_status = firmware_.boot_state();
     if (!boot_status.ok())
         diagnostic(canonical(boot_status), "firmware_boot_state");
+    sdk_image_valid_at_boot_=boot_status.ok() && running_ota_valid();
     Limits limits;
     limits.max_asset_bytes = CONFIG_SC_ASSET_BYTES;
     limits.max_package_bytes = CONFIG_SC_PACKAGE_BYTES;
@@ -490,24 +539,35 @@ Status Application::initialize() try {
     limits.max_animation_fps = 20;
     importer_ = std::make_unique<ContentImport>(store_, limits);
     RuntimeConfig runtime_config;
+    runtime_config.registry = &generated_component_registry();
     runtime_config.limits = limits;
+    // Bounded by the board's PSRAM: the defaults of the core keep six decoded screens (about 1 MiB each here).
+    runtime_config.definition_cache.max_entries = CONFIG_SC_DEFINITION_CACHE_ENTRIES;
+    runtime_config.definition_cache.max_source_bytes = CONFIG_SC_DEFINITION_CACHE_SOURCE_BYTES;
+    runtime_config.definition_cache.max_compiled_bytes = CONFIG_SC_DEFINITION_CACHE_COMPILED_BYTES;
     // The engine draws the key hints for the physical controls that are actually attached; hosts only translate input.
     // Without working board hardware there are no physical controls and the scheme stays none (touch only).
     control_scheme_ = hardware_ready_ ? inputs_.derive_controls() : ControlScheme::none;
     inputs_.controls(control_scheme_);
     const auto restored_favorites=GesturePreferences(settings_).read_favorites(favorite_configuration_);
     if(!restored_favorites.ok())diagnostic(sc_error(restored_favorites.code,restored_favorites.message),"favorites_restore");
+    else {
+        favorite_editor_=std::make_unique<FavoritePreferenceEditor>();
+        favorite_save_=std::make_unique<FavoritePreferenceSave>(favorite_configuration_);
+        if(!favorite_configuration_.entries.empty())favorite_editor_->select(favorite_configuration_,favorite_configuration_.entries.front().id);
+        favorite_settings_status_="Saved";
+    }
     if(control_scheme_!=ControlScheme::none){
         GestureConfiguration preferences;
-        const auto restored=GesturePreferences(settings_).read(control_scheme_,preferences);
+        const auto restored=GesturePreferences(settings_).read(control_scheme_,preferences,inputs_.has_back_button());
         if(!restored.ok())diagnostic(sc_error(restored.code,restored.message),"gesture_preferences");
         else {
-            const auto configured=inputs_.configure_gestures(preferences,[this](GestureAction action){
-                InputEvent wake;wake.kind=InputEvent::Kind::activate;wake.source=InputEvent::Source::button;wake.timestamp=now_ms();
-                if(power_.input(wake)){inputs_.cancel_gestures();return true;}
-                return enqueue(CoreEvent{now_ms(),CoreGesture{std::move(action),gesture_configuration_,favorite_configuration_}},false);
-            });
-            if(configured.ok())gesture_configuration_=std::move(preferences);
+            const auto configured=apply_gesture_preferences(preferences);
+            if(configured.ok()){
+                gesture_editor_=std::make_unique<GesturePreferenceEditor>(inputs_.has_back_button(),inputs_.gesture_buttons());
+                gesture_save_=std::make_unique<GesturePreferenceSave>(preferences);
+                gesture_settings_status_="Saved";
+            }
             else diagnostic(sc_error(configured.code,configured.message),"gesture_preferences");
         }
     }
@@ -526,6 +586,7 @@ Status Application::initialize() try {
     runtime_config.viewport.density = configuration_.density;
     runtime_config.capabilities = {
         {"display", hardware_ready_},
+        {"input_back", inputs_.has_back_button()},
         {"touch", hardware_ready_},
         {"audio", hardware_ready_ && board_.profile().audio == Presence::present},
         {"storage", store_.state() == StorageState::ready || store_.state() == StorageState::read_only}};
@@ -569,7 +630,7 @@ Status Application::initialize() try {
     machine_config.limits.max_write_bytes = std::min<size_t>(CONFIG_SC_IO_BYTES, 65536);
     machine_config.limits.max_queue_depth = 16;
     machine_config.limits.max_effects = 64;
-    if (configuration_valid_)
+    if (configuration_valid_ && !kS3UsbLocalOnly)
         machine_config.profile = configuration_.machine;
     // Host-owned read-only discovery; downloaded hints never extend mutation grants.
     if (machine_config.profile.firmware_generation != MachineProfile::Generation::unknown)
@@ -587,7 +648,8 @@ Status Application::initialize() try {
         return {machine.error.code, machine.error.message};
     machine_ = std::move(machine.value);
 #if CONFIG_SC_MACHINE_ENABLED
-    machine_permitted_ = hardware_ready_ && configuration_valid_ && configuration_.allow_machine &&
+    machine_permitted_ = !kS3UsbLocalOnly && hardware_ready_ &&
+                         configuration_valid_ && configuration_.allow_machine &&
                          firmware_.state() != FirmwareState::pending_boot_confirmation;
 #endif
     authorization_.configure(machine_permitted_, configuration_.allow_mutations, configuration_.allow_console);
@@ -598,6 +660,7 @@ Status Application::initialize() try {
     plugin_config.engine_options.allow_untrusted = false;
     plugin_config.engine_options.hard_interrupt_available = false;
     plugin_config.limits = PluginLimits{};
+    const bool plugin_machine_allowed=!kS3UsbLocalOnly && configuration_.allow_machine;
     plugin_config.capability_policy = {
         {"scene", true},
         {"navigation", true},
@@ -605,13 +668,13 @@ Status Application::initialize() try {
         {"state", true},
         {"assets", true},
         {"sound", configuration_.sound_enabled},
-        {"machine.observe", configuration_.allow_machine},
-        {"machine.connection", configuration_.allow_machine},
-        {"machine.movement", configuration_.allow_machine && configuration_.allow_mutations},
-        {"machine.homing", configuration_.allow_machine && configuration_.allow_mutations},
-        {"machine.output", configuration_.allow_machine && configuration_.allow_mutations},
-        {"machine.job", configuration_.allow_machine && configuration_.allow_mutations},
-        {"machine.console", configuration_.allow_machine && configuration_.allow_console}};
+        {"machine.observe", plugin_machine_allowed},
+        {"machine.connection", plugin_machine_allowed},
+        {"machine.movement", plugin_machine_allowed && configuration_.allow_mutations},
+        {"machine.homing", plugin_machine_allowed && configuration_.allow_mutations},
+        {"machine.output", plugin_machine_allowed && configuration_.allow_mutations},
+        {"machine.job", plugin_machine_allowed && configuration_.allow_mutations},
+        {"machine.console", plugin_machine_allowed && configuration_.allow_console}};
     debug_stage("plugins_create");
     auto plugins = create_plugin_service(plugin_config);
     if (!plugins.ok)
@@ -635,6 +698,7 @@ Status Application::initialize() try {
     } else
         diagnostic(sc_error("resource_limit", platform::kHasBulkMemory ? "No PSRAM for guest arena" : "Plugin engine disabled on a board without PSRAM"), "plugin_engine");
     PackageConfig package_config;
+    package_config.registry = runtime_config.registry;
     package_config.limits = limits;
     // The full adaptive demo takes several seconds per YAML document on this
     // target. Bound total package admission separately from interactive work.
@@ -668,6 +732,11 @@ Status Application::initialize() try {
     // Loads config.yaml, applies it and schedules the Wi-Fi start on the network worker; the NVS record is only
     // the bootstrap when config.yaml names no network.
     settings_boot(ssid, password);
+    debug_button_status([this] {
+        return "reset_reason=" + std::to_string(int(esp_reset_reason())) + " uptime_us=" + std::to_string(esp_timer_get_time()) +
+               " backlight_on_us=" + std::to_string(board_.backlight_on_us()) + " " +
+               inputs_.button_diagnostics();
+    });
     debug_status_providers([this] { return network_debug_json(network_.status()); },
                            [this] {
                                std::string line;
@@ -683,6 +752,21 @@ Status Application::initialize() try {
                                        if (c < 33 || c > 126) c = '_';
                                    line += " diag=" + text.substr(0, 70);
                                }
+                               return line;
+                           },
+                           [this] {
+                               const auto health=boot_health();
+                               std::string line=std::string("boot_mode=")+
+                                   (kS3UsbLocalOnly?"s3_usb_local_only":"full")+
+                                   " trial_health="+std::to_string(boot_health_ready(health))+
+                                   " sdk_valid="+std::to_string(running_ota_valid())+
+                                   " machine_allowed="+std::to_string(machine_permitted_)+
+                                   " configuration_source="+
+                                   (configuration_source_==HostConfigurationSource::builtin_local
+                                        ? "builtin_local"
+                                        : configuration_source_==HostConfigurationSource::persisted
+                                              ? "persisted" : "unavailable");
+                               line+=" "+format_boot_health(health);
                                return line;
                            });
     if(debug_maintenance_mode())renderer_.recovery("USB storage maintenance. Eject host drives before leaving maintenance.",{});
@@ -773,7 +857,12 @@ void Application::dispatch_core(CoreEvent e, bool from_editor, std::optional<U32
                     if (auto modal = std::get_if<PlatformDialog>(&effect))
                         link->second.modal_key = modal->key;
         }
+    const bool started=result.ok&&std::holds_alternative<CoreStart>(e.data);
     add_effects(std::move(result), "core_dispatch");
+    // Help and favorites may be opened by touch before any physical special
+    // press. Seed their metadata for each new runtime session without acting.
+    if(started)add_effects(runtime_->dispatch(CoreEvent{now_ms(),
+        CoreGesture{GestureAction{},gesture_configuration_,favorite_configuration_}}),"gesture_metadata");
 }
 void Application::dispatch(Event value) {
     std::visit(
@@ -882,9 +971,11 @@ void Application::dispatch(Event value) {
                             std::optional<std::string>{ready.reference.package_revision})
                         return;
                     const auto identity = ready.reference.package_revision + "\n" + ready.reference.path;
+                    bool asset_available = false;
                     if (ready.status.ok()) {
                         std::shared_ptr<AssetCache::Entry> asset;
                         auto s = assets_.ingest(ready.reference, ready.digest, std::move(ready.bytes), asset);
+                        asset_available = s.ok() && static_cast<bool>(asset);
                         if (!s.ok()) {
                             failed_assets_.insert(identity);
                             trace_asset_failure(ready.reference.path, s.code, ready.frame_revision);
@@ -904,12 +995,17 @@ void Application::dispatch(Event value) {
                     }
                     if (pending_asset_count_)
                         --pending_asset_count_;
+                    // Repaint the still-current frame after each asset admission so its
+                    // icons appear progressively instead of all staying as placeholders
+                    // until the slowest storage read finishes.
+                    if (asset_available && !interface_chooser_visible_ && pending_frame_) {
+                        const auto presented = renderer_.present(*pending_frame_);
+                        if (!presented.ok()) debug_record("frame_failed", 0, ready.frame_revision);
+                    }
                     if (!pending_asset_count_) {
                         if (!interface_chooser_visible_) {
                             debug_record("frame_scene", pending_frame_->screen_instance_id.value_or(0), pending_frame_->revision);
                             debug_record("frame_assets", 0, pending_frame_->revision);
-                            const auto presented = renderer_.present(std::move(*pending_frame_));
-                            if (!presented.ok()) debug_record("frame_failed", 0, ready.frame_revision);
                         }
                         pending_frame_.reset();
                         event(CoreEvent{now_ms(), MeasurementsChanged{++measure_generation_}});
@@ -974,6 +1070,10 @@ void Application::dispatch(Event value) {
                     }
                 },
                 [this](ActivationReady e) { adoption_ready(std::move(e)); },
+                [this](ScreenEditReady e) {
+                    if(e.completed.result.ok&&e.manifest){const auto& revision=e.completed.result.value.revision;if(manifests_.size()>=32&&!manifests_.count(revision)){e.completed.result=Result<ScreenEditCommit>::failure(sc_error("resource_limit","Retained revision manifests"));}else manifests_[revision]=std::move(*e.manifest);}
+                    dispatch_core(CoreEvent{now_ms(),std::move(e.completed)});
+                },
                 [this](ImportFinished e) {
                     pending_admin_operations_.erase(e.key);
                     if (stopping_) {
@@ -1010,7 +1110,7 @@ void Application::dispatch(Event value) {
         std::move(value));
 }
 void Application::route(CoreEffect effect) {
-    if(interface_trial_ && interface_trial_->previous && !std::holds_alternative<ReadContent>(effect) && !std::holds_alternative<Render>(effect) && !std::holds_alternative<smoothie_control::Diagnostic>(effect))return;
+    if(interface_trial_ && interface_trial_->previous && !std::holds_alternative<ReadContent>(effect) && !std::holds_alternative<Render>(effect) && !std::holds_alternative<smoothie_control::Diagnostic>(effect) && !std::holds_alternative<ScreenEdit>(effect))return;
 
     std::visit(
         Visitor{
@@ -1048,6 +1148,19 @@ void Application::route(CoreEffect effect) {
                         }
                     }))
                     event(CoreEvent{now_ms(), ContentFailed{e.key, sc_error("resource_limit", "Storage queue full")}});
+            },
+            [this](ScreenEdit e) {
+                auto fail=[this,key=e.key](ScError error){enqueue(ScreenEditReady{CoreScreenEditCompleted{key,Result<ScreenEditCommit>::failure(std::move(error))},{}});};
+                if(interface_trial_){fail(sc_error("navigation_busy","Screen customization is unavailable during interface activation"));return;}
+                const auto revision="edit-"+std::to_string(e.key.session_id)+"-"+std::to_string(e.key.request_id)+"-"+std::to_string(now_ms());
+                const auto limits=runtime_configuration_.limits;
+                const auto registry=runtime_configuration_.registry;
+                auto op=std::make_shared<Operation>(operation_id(e.key),now_ms()+30000);
+                if(!storage_work(op,[this,e,op,revision,limits,registry,fail]() mutable {
+                    auto result=apply_screen_edit_transaction(store_,e.base_revision,e.path,e.customization,revision,limits,registry, *op);
+                    if(!result.ok){if(op->finish_once())enqueue(ScreenEditReady{CoreScreenEditCompleted{e.key,Result<ScreenEditCommit>::failure(std::move(result.error))},{}});return;}
+                    if(op->finish_once())enqueue(ScreenEditReady{CoreScreenEditCompleted{e.key,Result<ScreenEditCommit>::success(std::move(result.value.commit))},std::move(result.value.manifest)});
+                },[this,e,fail]{fail(sc_error("resource_limit","Screen edit storage queue allocation failed"));}))fail(sc_error("resource_limit","Screen edit storage queue is full"));
             },
             [this](Render e) { frame(std::move(e.frame)); },
             [this](SettingWrite e) { settings_write(e); },
@@ -1724,7 +1837,7 @@ void Application::recovery_shell(const std::string &text) {
                               {"Retry content recovery",
                                [this] {
                                    if (!stopping_ && !recovery_key_)
-                                       begin_recovery();
+                                       begin_recovery(true);
                                }},
                               {"Show last error", [this] {
                                    auto entries = diagnostics_.snapshot();
@@ -1801,22 +1914,31 @@ Status Application::select_interface_owned(RequestKey request,const std::string&
     return {};
 } catch(const std::bad_alloc&) {AllocationBoundary::failed();return {"resource_limit","Interface selection allocation"};}
   catch(const std::length_error&) {AllocationBoundary::failed();return {"resource_limit","Interface selection length"};}
-void Application::begin_recovery() {
+void Application::begin_recovery(bool retry_storage_mount) {
     if (stopping_ || recovery_key_)
         return;
-    renderer_.recovery("Loading content from the SD card.",{});
+    renderer_.recovery(kS3UsbLocalOnly
+        ? "USB-only local mode. Machine access disabled. Loading internal content."
+        : "Loading content from the SD card.",{});
     auto op = std::make_shared<Operation>(operation_id(key()), now_ms() + 30000);
-    if (!storage_work(op, [this, op] {
+    if (!storage_work(op, [this, op, retry_storage_mount] {
             std::vector<Selection> records;
             Status status;
             if (op->cancelled() || op->expired())
                 status = {"cancelled", "Content recovery cancelled or expired"};
             if (status.ok() && store_.state() != StorageState::ready && store_.state() != StorageState::read_only) {
-                // An operator recovery request may retry mounting, but never revoke
-                // pins held by the visible frame or a guest to force a remount.
-                status = store_.unmount();
-                if (status.ok())
-                    status = store_.mount();
+                if (retry_storage_mount) {
+                    // An explicit operator retry may remount SD, but never revoke
+                    // pins held by the visible frame or a guest to force it.
+                    status = store_.unmount();
+                    if (status.ok())
+                        status = store_.mount();
+                } else {
+                    // Startup must reach the immutable fallback immediately when
+                    // no usable card was mounted; retries belong to the recovery
+                    // action, not the automatic boot path.
+                    status = {"storage_unavailable", "SD was not available during startup mount"};
+                }
             }
             if (status.ok())
                 status = store_.recovery(records);
@@ -1828,6 +1950,14 @@ void Application::begin_recovery() {
                 std::vector<InterfaceInfo> discovered;
                 const auto discovery=store_.interfaces(discovered);
                 if(!discovery.ok())ESP_LOGW("sc_content","Interface discovery: %s",discovery.code.c_str());
+#if defined(SC_EMBEDDED_DEMO)
+                if(empty_sd_may_use_embedded_demo(status,records,discovery,discovered))
+                    if(const auto demo=store_.embedded_demo()){
+                        ESP_LOGW("sc_content","No SD selection or interfaces; using immutable internal demo");
+                        enqueue(RecoveryListReady{Status{},std::vector<Selection>{*demo}});
+                        return;
+                    }
+#endif
                 records=order_recovery_candidates(std::move(records),discovered,wanted);
                 enqueue(RecoveryListReady{status.code=="content_selection_missing"&&!records.empty()?Status{}:status,std::move(records),std::move(discovered)});
                 return;
@@ -1871,19 +2001,20 @@ void Application::recover_next() {
                 status = {"manifest_digest_mismatch", "Recovery selection differs from manifest"};
             debug_stage("recovery_digest_done");
             std::vector<std::string> paths;
-            if (status.ok()) {
-                auto inventory=decode_manifest(manifest,Limits{});
-                debug_stage("recovery_manifest_decoded");
-                if(!inventory.ok)status={inventory.error.code,inventory.error.message};
-                else {
-                    std::vector<FileInfo> declared;for(const auto& file:inventory.value.files)declared.push_back({file.path,file.sha256,file.byte_length,{}});
-                    status=store_.index(record.revision,4097,paths,declared);
-                }
+            auto decoded = status.ok() ? decode_manifest(manifest, Limits{})
+                                       : Result<PackageManifest>::failure(canonical(status));
+            debug_stage("recovery_manifest_decoded");
+            if (decoded.ok) {
+                std::vector<FileInfo> declared;
+                declared.reserve(decoded.value.files.size());
+                for (const auto& file : decoded.value.files)
+                    declared.push_back({file.path, file.sha256, file.byte_length, {}});
+                status = store_.index(record.revision, 4097, paths, declared);
+                if (!status.ok())
+                    decoded = Result<PackageManifest>::failure(canonical(status));
             }
             ESP_LOGI("sc_content","Recovery inventory: %u files; storage stack minimum %u bytes",static_cast<unsigned>(paths.size()),static_cast<unsigned>(uxTaskGetStackHighWaterMark(nullptr)));
             debug_stage("recovery_indexed");
-            auto decoded =
-                status.ok() ? decode_manifest(manifest, Limits{}) : Result<PackageManifest>::failure(canonical(status));
             if (decoded.ok) {
                 std::set<std::string> expected{"package.yaml"};
                 for (auto &file : decoded.value.files)
@@ -2435,6 +2566,7 @@ void Application::synchronize_lifetimes() {
     }
     if (current.focus_id != last_snapshot_.focus_id) {
         ESP_LOGI("sc_input","Focus changed: %s",current.focus_id?current.focus_id->c_str():"none");
+        ESP_LOGI("sc_input","TEMP heap free %u largest %u min %u",(unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),(unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),(unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)); // TEMP
         inputs_.focus_changed();
     }
     last_snapshot_ = current;
@@ -2479,6 +2611,73 @@ void Application::turn() {
         return;
     }
     ++turns_;
+#if CONFIG_SC_DEBUG_TRACE
+    {
+        // Debug-trace only: scheduler gap and heap trace for navigation-depth diagnosis. "nav_turn_gap" = us since the previous
+        // turn began (recorded when over 100 ms); "nav_heap_int"/"nav_heap_psram" = free bytes, value = largest free block,
+        // at most four per second.
+        static uint64_t previous_turn_us = 0, heap_at_ms = 0;
+        const uint64_t now_us = uint64_t(esp_timer_get_time());
+        if (previous_turn_us && now_us - previous_turn_us > 100000)
+            debug_record("nav_turn_gap", now_us - previous_turn_us, turns_);
+        previous_turn_us = now_us;
+        const uint64_t now_ms_value = now_us / 1000;
+        if (now_ms_value >= heap_at_ms + 250) {
+            heap_at_ms = now_ms_value;
+            debug_record("nav_heap_int", heap_caps_get_free_size(MALLOC_CAP_INTERNAL), heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
+            debug_record("nav_heap_psram", heap_caps_get_free_size(MALLOC_CAP_SPIRAM), heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM));
+        }
+    }
+#endif
+#if CONFIG_SC_DIAG_AUTOSWITCH_MS > 0
+    {
+        // Bring-up self-test: alternate activate/back (plus an occasional focus move) so screens keep switching.
+        static uint64_t next_at = 0, switches = 0, dump_at = 0;
+        static unsigned step = 0;
+        const uint64_t now = now_ms();
+        static size_t last_psram = 0;
+        const size_t psram_now = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+        if (last_psram && psram_now + 65536 < last_psram) // a turn that took 64 KiB or more of PSRAM
+            ESP_LOGW("sc_diag", "psram_drop t=%llu turn=%llu lost=%u free=%u", (unsigned long long)now,
+                     (unsigned long long)turns_, unsigned(last_psram - psram_now), unsigned(psram_now));
+        last_psram = psram_now;
+        if (runtime_ && now > 20000 && now >= next_at) {
+            next_at = now + CONFIG_SC_DIAG_AUTOSWITCH_MS;
+            InputEvent ev;
+            ev.source = InputEvent::Source::platform;
+            ev.timestamp = now;
+            const unsigned phase = step++ % 3;
+            ev.kind = phase == 0 ? InputEvent::Kind::activate : phase == 1 ? InputEvent::Kind::back : InputEvent::Kind::focus_next;
+            if (phase != 2)
+                ++switches;
+            const auto snap = runtime_->get_snapshot();
+            const auto dc = runtime_->definition_cache_stats();
+            ESP_LOGW("sc_diag", "defcache entries=%u src=%u compiled=%u/%u evictions=%llu hits=%llu misses=%llu", unsigned(dc.entries),
+                     unsigned(dc.source_bytes), unsigned(dc.compiled_entries), unsigned(dc.compiled_bytes),
+                     (unsigned long long)dc.evictions, (unsigned long long)dc.hits, (unsigned long long)dc.misses);
+            ESP_LOGW("sc_diag", "t=%llu switch#%llu phase=%u depth=%u screen=%s turns=%llu heap_int=%u min_int=%u big_int=%u psram=%u min_psram=%u",
+                     (unsigned long long)now, (unsigned long long)switches, phase, unsigned(snap.stack_depth),
+                     snap.screen_id ? snap.screen_id->c_str() : "-", (unsigned long long)turns_,
+                     (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
+                     (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM),
+                     (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM));
+            if (const auto scan = renderer_.scan_stats_line(); !scan.empty())
+                ESP_LOGW("sc_diag", "%s", scan.c_str());
+            (void)incoming_.push(Event{CoreEvent{now, CoreInput{std::move(ev)}}}, false);
+#if CONFIG_SC_DIAG_FBDUMP_EVERY > 0
+            if (phase != 2 && switches % CONFIG_SC_DIAG_FBDUMP_EVERY == 0)
+                dump_at = now + 1000;
+#endif
+        }
+#if CONFIG_SC_DIAG_FBDUMP_EVERY > 0
+        if (dump_at && now >= dump_at && renderer_.frame_flushed()) {
+            dump_at = 0;
+            renderer_.diag_dump_framebuffer();
+            next_at = esp_timer_get_time() / 1000 + CONFIG_SC_DIAG_AUTOSWITCH_MS;
+        }
+#endif
+    }
+#endif
     if(interface_trial_ && interface_trial_->previous && interface_trial_->coordinator->loading() && now_ms()>=interface_trial_->deadline)interface_trial_fail(sc_error("timeout","Candidate interface home did not render before deadline"));
     admit_storage();
     // Dispatches the frozen arrival batch, then whatever effects it returns,
@@ -2636,18 +2835,13 @@ void Application::turn() {
     if (turns_ > 1 && !stopping_ && !AllocationBoundary::is_failed()) {
         // Read-only SD can render existing revisions; confirmation of a new
         // firmware image also requires writable recovery publication capability.
-        BootHealth health{configuration_valid_ && hardware_ready_,
-                          true,
-                          store_.state() == StorageState::ready,
-                          hardware_ready_,
-                          services_ready_,
-                          recovery_readable_};
-        const bool recovery_confirmed = recovery_boot_healthy(health.configuration && health.scheduler &&
-            health.storage && health.display && health.services && health.recovery_records);
+        const auto health=boot_health();
+        const bool recovery_confirmed=recovery_boot_healthy(boot_health_ready(health));
         if (recovery_confirmed && firmware_.state() == FirmwareState::pending_boot_confirmation) {
             auto confirmed = firmware_.confirm(health);
 #if CONFIG_SC_MACHINE_ENABLED
-            if (confirmed.ok() && firmware_.state() == FirmwareState::confirmed) {
+            if (!kS3UsbLocalOnly && confirmed.ok() &&
+                firmware_.state() == FirmwareState::confirmed) {
                 machine_permitted_ = hardware_ready_ && configuration_valid_ && configuration_.allow_machine;
                 authorization_.configure(machine_permitted_, configuration_.allow_mutations,
                                          configuration_.allow_console);
@@ -3085,6 +3279,7 @@ Result<RetiredMachineOutcomes> Application::take_retired_machine_outcomes() try 
 Result<JsonValue> Application::resource_snapshot() try {
     if (xTaskGetCurrentTaskHandle() != scheduler_task_)
         return Result<JsonValue>::failure(sc_error("wrong_owner", "Diagnostic export requires the scheduler owner"));
+    const auto health=boot_health();
     const char *storage = "absent";
     switch (store_.state()) {
     case StorageState::absent:
@@ -3112,6 +3307,13 @@ Result<JsonValue> Application::resource_snapshot() try {
     return Result<JsonValue>::success(JsonValue::Object{
         {"profile", board_.profile().id},
         {"profile_revision", board_.profile().revision},
+        {"boot_health_mode", kS3UsbLocalOnly ? "s3_usb_local_only" : "full"},
+        {"boot_trial_health_ready", boot_health_ready(health)},
+        {"boot_local_settings_valid", health.local_settings},
+        {"boot_usb_recovery_usable", health.usb_recovery},
+        {"boot_rescue_metadata_valid", health.rescue_metadata},
+        {"ota_running_valid", running_ota_valid()},
+        {"machine_permitted", machine_permitted_},
         {"hardware_ready", hardware_ready_},
         {"services_ready", services_ready_ && !stopping_},
         {"stopping", stopping_},

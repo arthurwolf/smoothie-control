@@ -14,6 +14,29 @@ config SC_BOARD_WS_C6_AMOLED_216
     help
         Square AMOLED sibling of the round S3 board. No PSRAM, no SD (its pins are the LCD QSPI pins), no
         composite USB; see docs/c6-port-plan.md.
+config SC_BOARD_CROWPANEL_ADVANCE_50
+    bool "Elecrow CrowPanel Advance 5.0 HMI (800x480 RGB, ESP32-S3, CH340 serial)"
+    depends on IDF_TARGET_ESP32S3
+    help
+        Parallel RGB565 panel in PSRAM, GT911 touch, backlight and touch reset through the STC8H1K28 at I2C 0x30.
+        Only a CH340 UART reaches the host: no native-USB rescue app, composite USB or debug USB; see
+        docs/crowpanel-port-plan.md.
+config SC_BOARD_WS_349_BAR
+    bool "Waveshare ESP32-S3-Touch-LCD-3.49 (172x640 native AXS15231B QSPI, ESP32-S3; bring-up)"
+    depends on IDF_TARGET_ESP32S3
+    help
+        Long bar panel, 172x640 in its native orientation (landscape rotation is a later step). AXS15231B QSPI
+        display and AXS15231B I2C touch, backlight on GPIO8, no SD (the vendor card is SDMMC; not wired here).
+        USB-serial only for bring-up: no rescue application, composite USB or debug USB. See
+        docs/hardware.md (Waveshare 3.49 section) for the vendor evidence and open points.
+config SC_BOARD_WS_241_AMOLED
+    bool "Waveshare ESP32-S3-Touch-AMOLED-2.41 (600x450 RM690B0 QSPI AMOLED, FT6336 touch, ESP32-S3; bring-up)"
+    depends on IDF_TARGET_ESP32S3
+    help
+        2.41 inch AMOLED, 450x600 native (landscape 600x450 through MADCTL 0x30, 16 pixel panel offset), RM690B0
+        controller (SH8601-compatible command set) on QSPI, FT6336 touch on the shared I2C bus (GPIO47/48), SD over SPI.
+        No backlight pin (brightness is DCS 0x51). USB-Serial/JTAG only: no rescue application or composite USB.
+        See docs/hardware.md (Waveshare 2.41 section).
 config SC_BOARD_EMULATED
     bool "QEMU virtual board (emulation only: framebuffer display, no GPIO/SPI/I2C/SD/USB)"
     help
@@ -35,7 +58,7 @@ config SC_FIRMWARE_ACTIVATE
     default n
 config SC_EVENT_CAPACITY
     int "Bounded scheduler queue slots"
-    range 16 128
+    range 8 128
     default 128
 config SC_IO_BYTES
     int "Maximum transport body or chunk bytes"
@@ -54,6 +77,9 @@ config SC_DISPLAY_LINES
     range 8 60
     default 24 if SC_BOARD_WS_ORIGINAL_TOUCH
     default 12 if SC_BOARD_WS_C6_AMOLED_216
+    default 8 if SC_BOARD_CROWPANEL_ADVANCE_50
+    default 24 if SC_BOARD_WS_349_BAR
+    default 16 if SC_BOARD_WS_241_AMOLED
     default 36
     help
         Preferred strip height. The original round panel shares scarce internal
@@ -118,6 +144,19 @@ config SC_DEBUG_USB
     help
         Uses composite CDC when enabled, otherwise owns native USB Serial/JTAG. Use UART/no console. Local debug only;
         input injection and trace recording require explicit runtime commands.
+config SC_S3_USB_LOCAL_ONLY
+    bool "Original S3 USB-only recovery image (no machine access)"
+    depends on IDF_TARGET_ESP32S3 && SC_BOARD_WS_ORIGINAL_TOUCH && SC_PROFILE_CONFIRMED
+    depends on SC_USB_COMPOSITE && SC_DEBUG_USB && BOOTLOADER_CUSTOM_RESERVE_RTC
+    depends on !SC_MACHINE_ENABLED
+    default n
+    help
+        Explicit development image for a board intentionally operated without
+        an SD card. A pending OTA image can confirm after thirty seconds of
+        validated local settings, display/services/scheduler, private rescue
+        records, and live USB recovery command traffic. Every machine request
+        remains denied after confirmation and after reboot. Full-mode SD health
+        is not inferred from a failed mount.
 config SC_DEBUG_UART
     bool "Debug protocol on UART1 (QEMU emulation: -serial tcp:...)"
     depends on IDF_TARGET_ESP32S3 && !SC_USB_COMPOSITE
@@ -127,6 +166,62 @@ config SC_DEBUG_UART
     help
         Carries the same line protocol (hello, input, snapshot, bmp, trace) as USB, on UART1 (115200 8N1, GPIO17 TX /
         GPIO18 RX) so boot logs on UART0 stay separate. QEMU exposes it as its second serial port. Not for hardware.
+config SC_DIAG_AUTOSWITCH_MS
+    int "Diagnostic: inject a screen switch (activate or back) every N ms and log heap/frame stats (0 = off)"
+    range 0 60000
+    default 0
+    help
+        Hardware bring-up only. Lets a board without a host input channel exercise repeated screen switching while
+        the UART console shows any panic. Never enable in a release image.
+config SC_DIAG_FBDUMP_EVERY
+    int "Diagnostic: dump the RGB framebuffer (run-length encoded) on UART0 after every Nth auto-switch (0 = off)"
+    depends on SC_DIAG_AUTOSWITCH_MS > 0 && SC_BOARD_CROWPANEL_ADVANCE_50
+    range 0 1000
+    default 0
+menu "CrowPanel Advance 5.0 RGB scan-out (screen flicker defences)"
+    depends on SC_BOARD_CROWPANEL_ADVANCE_50
+config SC_CROW_DOUBLE_BUFFER
+    bool "Two PSRAM framebuffers: LVGL draws the hidden one, the panel flips at the frame boundary"
+    default y
+    help
+        The single-framebuffer path copies every render strip into the buffer being scanned out, so a screen switch
+        is visible while it is painted (tearing, half-drawn text). With two buffers LVGL (direct mode) draws the
+        hidden buffer and the driver adopts it when the next frame starts. Costs one extra 750 KiB PSRAM block and
+        frees the two render strips. Falls back to strips if LVGL's stride differs from the framebuffer's.
+config SC_CROW_ALIGN_DIRTY_AREAS
+    bool "Grow repaint areas to whole 64-byte cache lines horizontally"
+    depends on SC_CROW_DOUBLE_BUFFER
+    default y
+    help
+        Writes that cover whole cache lines avoid partial-line read-modify-write cycles on PSRAM while the scan-out
+        interrupt is reading the same memory.
+config SC_CROW_LCD_ISR_CORE0
+    bool "Create the RGB panel (and its interrupts) on CPU 0"
+    default y
+    help
+        The application and renderer run on CPU 1. Allocating the scan-out interrupt on CPU 0 keeps heap spinlocks and
+        long render critical sections on CPU 1 from delaying the bounce-buffer refill. It cannot help while the flash
+        cache is disabled (that stalls both CPUs).
+config SC_CROW_PCLK_HZ
+    int "RGB pixel clock (Hz)"
+    range 6000000 20000000
+    default 12000000
+    help
+        Lower is slower to scan but gives every bounce buffer more time to be refilled from PSRAM.
+config SC_CROW_STANDARD_BLANKING
+    bool "Use 40/48/40 horizontal and 13/3/32 vertical blanking (common 800x480 values) instead of 8/4/8"
+    default y
+    help
+        The old 8/4/8 blanking gives 820 clocks per line and 500 lines per frame, below the 862 and 510 minimum of
+        common 800x480 data-enable panels, and leaves the refill interrupt no slack at the end of each line and frame.
+config SC_CROW_BOUNCE_ROWS
+    int "Bounce buffer height in lines (0 = largest that fits)"
+    range 0 60
+    default 0
+config SC_CROW_SCAN_STATS
+    bool "Count vsync, frame and long-frame events in the scan-out interrupts and log them every 30 s"
+    default y
+endmenu
 config SC_DEBUG_TRACE
     bool "Compile RAM timing trace support"
     depends on SC_DEBUG_USB || SC_USB_COMPOSITE
@@ -138,6 +233,23 @@ config SC_PREFETCH_CACHE_BYTES
     help
         While a screen is visible and the device is idle, the screens it can open next are read, verified and kept
         in PSRAM so opening one skips the storage read. Least recently used entries are evicted at this budget.
+config SC_DEFINITION_CACHE_ENTRIES
+    int "Decoded screens kept for reuse (most recently used first)"
+    range 1 16
+    default 6
+    help
+        A decoded screen is about 10 times larger than its YAML source and stays in PSRAM until evicted. On a board whose
+        free PSRAM is a few megabytes this count must stay small: each retained screen costs about 1 MiB for a 90 KiB source.
+config SC_DEFINITION_CACHE_SOURCE_BYTES
+    int "Decoded-screen cache budget, counted in source bytes"
+    range 16384 4194304
+    default 1048576
+    help
+        The sum of the YAML source sizes of the retained decoded screens. A screen above this size is never retained.
+config SC_DEFINITION_CACHE_COMPILED_BYTES
+    int "Compact parsed-document cache budget (0 disables it)"
+    range 0 4194304
+    default 524288
 config SC_PREFETCH_DEPTH
     int "Prefetch depth (1 = screens the visible screen opens, 2 = and the screens those open)"
     range 1 2

@@ -15,6 +15,8 @@ import sys
 import termios
 import time
 
+BMP_CHUNK_BYTES = 1152
+
 
 def parse_reply(line, request_id):
     prefix = f"SCDBG1 {request_id} ".encode()
@@ -54,6 +56,7 @@ class Client:
         self.request_id = secrets.randbelow(2**31) + 1
         self.pending = bytearray()
         self.original = None
+        self.closed = False
         self.is_socket = port.startswith('tcp:')
         if self.is_socket:
             # QEMU emulation: the same byte protocol over a TCP-served virtual UART.
@@ -78,6 +81,11 @@ class Client:
             raise
 
     def close(self):
+        # A reconnect failure may leave the caller holding the previous client.
+        # Release each descriptor once, even when cleanup runs through two paths.
+        if self.closed:
+            return
+        self.closed = True
         if self.is_socket:
             os.close(self.fd)
             return
@@ -110,7 +118,7 @@ class Client:
         finally:
             self.request('enable 0')
 
-    def request(self, command):
+    def request(self, command, deadline=None):
         self.request_id += 1
         if not isinstance(command, str) or any(ord(c) < 32 or ord(c) > 126 for c in command):
             raise ValueError('command must contain printable ASCII only')
@@ -118,10 +126,12 @@ class Client:
         if len(payload) > 256:
             raise ValueError('command exceeds the 256-byte request payload')
         message = b'\x02' + payload + b'\n'
-        deadline = time.monotonic() + self.timeout
+        request_deadline = time.monotonic() + self.timeout
+        if deadline is not None:
+            request_deadline = min(request_deadline, deadline)
         sent = 0
         while sent < len(message):
-            remaining = deadline - time.monotonic()
+            remaining = request_deadline - time.monotonic()
             if remaining <= 0 or not select.select([], [self.fd], [], remaining)[1]:
                 raise TimeoutError('write timeout; input outcome may be unknown, do not retry automatically')
             try:
@@ -135,7 +145,7 @@ class Client:
                 reply = parse_reply(line, self.request_id)
                 if reply is not None:
                     return reply
-            remaining = deadline - time.monotonic()
+            remaining = request_deadline - time.monotonic()
             if remaining <= 0 or not select.select([self.fd], [], [], remaining)[0]:
                 raise TimeoutError('reply timeout; input outcome may be unknown, do not retry automatically')
             chunk = os.read(self.fd, 1024)
@@ -153,15 +163,20 @@ def save_new(path, data):
     print(json.dumps({'type': 'artifact', 'path': str(path.resolve()), 'bytes': len(data)}))
 
 
-def capture_bmp(client):
-    generation, width, height = map(int, client.request('snapshot').split())
+def capture_bmp(client, deadline=None, timeout=180):
+    transfer_deadline = time.monotonic() + timeout
+    if deadline is not None:
+        transfer_deadline = min(transfer_deadline, deadline)
+    if transfer_deadline <= time.monotonic():
+        raise TimeoutError('screenshot transfer deadline already expired')
+    generation, width, height = map(int, client.request('snapshot', deadline=transfer_deadline).split())
     if not 0 < width <= 1024 or not 0 < height <= 1024:
         raise RuntimeError('invalid screenshot metadata')
     size = 54 + ((width * 3 + 3) & ~3) * height
     image = bytearray()
-    for offset in range(0, size, 384):
-        count = min(384, size - offset)
-        chunk = base64.b64decode(client.request(f'bmp {generation} {offset} {count}'), validate=True)
+    for offset in range(0, size, BMP_CHUNK_BYTES):
+        count = min(BMP_CHUNK_BYTES, size - offset)
+        chunk = base64.b64decode(client.request(f'bmp {generation} {offset} {count}', deadline=transfer_deadline), validate=True)
         if len(chunk) != count:
             raise RuntimeError('truncated BMP chunk')
         image.extend(chunk)

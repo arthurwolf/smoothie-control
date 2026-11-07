@@ -35,9 +35,16 @@ void http_get_returns_bounded_plain_responses(){
     r=http_get("http://example.test/long");CHECK(r.status.ok());CHECK(r.body.size()==3000);
     r=http_get("http://example.test/timeout",4096,1234);CHECK(transport_double::http.config.timeout_ms==1234);
 }
+void http_get_authenticates_https(){
+    transport_double::reset_http();transport_double::http_body="secure";
+    const auto r=http_get("https://example.test/status");
+    CHECK(r.status.ok());CHECK(r.code==200);CHECK(r.body=="secure");
+    CHECK(transport_double::http.config.crt_bundle_attach!=nullptr);
+    CHECK(transport_double::http_cleanups==1);
+}
 void http_get_rejects_unsafe_or_oversize_requests(){
     transport_double::reset_http();
-    for(const std::string& url:{std::string(),std::string("http://"),std::string("https://example.test/"),std::string("ftp://example.test/"),
+    for(const std::string& url:{std::string(),std::string("http://"),std::string("https://"),std::string("ftp://example.test/"),
                                 std::string("example.test"),std::string("HTTP://example.test/"),"http://"+std::string(250,'a')}){
         const auto r=http_get(url);CHECK(r.status.code=="http_url_invalid");CHECK(r.body.empty());
     }
@@ -208,7 +215,7 @@ void a_refused_job_does_not_wedge_the_poller(){
     f.accept_jobs=true;CHECK(f.turn(100200)==1);CHECK(f.network.status().internet==NetworkStatus::Internet::online);
 }
 int main(){
-    http_get_returns_bounded_plain_responses();http_get_rejects_unsafe_or_oversize_requests();iss_parser_accepts_the_real_document_and_rejects_the_rest();
+    http_get_returns_bounded_plain_responses();http_get_authenticates_https();http_get_rejects_unsafe_or_oversize_requests();iss_parser_accepts_the_real_document_and_rejects_the_rest();
     astros_parser_counts_people_and_distinct_craft();live_state_root_reports_data_only_when_present();nothing_runs_without_a_link();
     probe_then_live_poll_follow_their_intervals();captive_portal_and_failures_mean_offline_with_no_live_polls();a_probe_result_from_a_replaced_link_is_ignored();
     live_poll_reports_loading_errors_and_keeps_old_data();live_polling_can_be_disabled();a_refused_job_does_not_wedge_the_poller();

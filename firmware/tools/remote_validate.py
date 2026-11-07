@@ -20,17 +20,19 @@ def write(path, value):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("host", "target", "qemu", "emulate"))
+    parser.add_argument("mode", choices=("host", "target", "qemu", "emulate", "network"))
     parser.add_argument("--task-dir", required=True, type=Path)
     parser.add_argument("--probe", action="store_true")
     parser.add_argument("--debug-usb", action="store_true")
+    parser.add_argument("--s3-usb-local-only", action="store_true")
     parser.add_argument("--rescue-only", action="store_true")
     parser.add_argument("--recovery-fixture", action="store_true")
     parser.add_argument("--target", choices=("esp32s3", "esp32c6"), default="esp32s3")
     parser.add_argument("--size-optimized", action="store_true")
     parser.add_argument("--internal-demo", action="store_true")
-    parser.add_argument("--suite", choices=("all", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "latency", "interfaces", "debug", "themeprobe"), default="all")
-    parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185",))
+    parser.add_argument("--extra-config", action="append", default=[], metavar="CONFIG_NAME=VALUE", help="Diagnostic Kconfig override appended to a confirmed-profile target build (repeatable)")
+    parser.add_argument("--suite", choices=("all", "background", "profiles", "recovery", "executor", "interactions", "transport", "display", "inputs", "entry", "settings", "latency", "interfaces", "debug", "themeprobe"), default="all")
+    parser.add_argument("--confirmed-board-profile", choices=("waveshare-original-touch-185","elecrow-crowpanel-advance-50","waveshare-349-bar","waveshare-241-amoled"))
     args = parser.parse_args()
     if args.recovery_fixture and not args.rescue_only:
         parser.error("Fault fixture requires rescue-only")
@@ -40,12 +42,24 @@ def main():
         parser.error("Rescue applies only to S3 target builds")
     if args.debug_usb and args.mode != "target":
         parser.error("Debug USB option applies only to target builds")
+    if args.debug_usb and args.target == "esp32c6":
+        parser.error("C6 does not support framed USB debug; use its serial console")
+    if args.s3_usb_local_only and (args.mode != "target" or args.target != "esp32s3" or
+                                   args.confirmed_board_profile != "waveshare-original-touch-185" or
+                                   not args.debug_usb or args.rescue_only):
+        parser.error("USB-only health needs confirmed S3 target with debug USB")
     if args.target != "esp32s3" and args.mode != "target":
         parser.error("The esp32c6 target applies only to target builds")
     if args.size_optimized and args.mode != "target":
         parser.error("Size optimization option applies only to target builds")
     if args.confirmed_board_profile and args.mode != "target":
         parser.error("Confirmed hardware profile applies only to target builds")
+    import re as _re
+    for item in args.extra_config:
+        if not _re.fullmatch(r"CONFIG_[A-Z0-9_]+=[A-Za-z0-9_\"\.\-]+", item):
+            parser.error("Invalid --extra-config: " + item)
+    if args.extra_config and (args.mode != "target" or not args.confirmed_board_profile):
+        parser.error("--extra-config needs a confirmed-profile target build")
     task = args.task_dir.resolve(strict=True)
     if not any(task.is_relative_to(Path(root)) for root in ("/media/arthur/build", "/media/arthur/tmp")) or not (task / ".scratch-reaper").is_file():
         parser.error("Use an explicitly marked task-owned scratch directory")
@@ -85,7 +99,7 @@ def main():
                             receipt = json.loads(receipt_path.read_text())
                             code = receipt.get("exit_code")
                             if isinstance(code, int):
-                                value.update(percent=80, message="ESP32 " + ({"host":"host tests", "target":"target build", "qemu":"SDK QEMU tests", "emulate":"emulated display run"}[args.mode]) + " finished; dispatcher cleanup pending",
+                                value.update(percent=80, message="ESP32 " + ({"host":"host tests", "target":"target build", "qemu":"SDK QEMU tests", "emulate":"emulated display run", "network":"real network QEMU tests"}[args.mode]) + " finished; dispatcher cleanup pending",
                                     details="What: Smoothie Control ESP32 validation\nWhy: Qualify authored firmware\nNow: Verified compiler/test receipt exit " + str(code) + "\nNext: Dispatcher must finish owned cleanup\nWatch: Do not interrupt unrelated cleanup-lock owner")
                                 if code:
                                     value.update(status="error", error="Compiler/test receipt exit " + str(code) + "; dispatcher cleanup still pending")
@@ -100,7 +114,7 @@ def main():
     if state_file.exists():
         parser.error("Refuse to overwrite another attempt; use a fresh marked directory")
     write(task / "owner.json", {"pid": os.getpid(), "boot": Path("/proc/sys/kernel/random/boot_id").read_text().strip()})
-    subject = {"host":"host regression tests", "target":"ESP-IDF target compilation", "qemu":"SDK execution in QEMU", "emulate":"full app in QEMU with emulated display"}[args.mode]
+    subject = {"host":"host regression tests", "target":"ESP-IDF target compilation", "qemu":"SDK execution in QEMU", "emulate":"full app in QEMU with emulated display", "network":"real network QEMU acceptance"}[args.mode]
     value = {"job_id": "smoothie-control-esp32-" + task.name, "status": "running", "percent": 10,
              "message": "ESP32 " + subject + " - remote job submitted (step 1 of 2)",
              "details": "What: Smoothie Control ESP32 firmware validation\nWhy: Qualify authored firmware source\nNow: Submission is stage 1 of 2; no pass inferred\nNext: Retrieve verified remote result\nWatch: No flashing or machine connection"}
@@ -109,7 +123,14 @@ def main():
     output = task / "outputs"
     output.mkdir()
     includes = ["firmware/tests/host", "firmware/components/sc_platform/include/sc_platform/base.hpp", "firmware/components/sc_platform/system/allocation.cpp", "firmware/components/sc_platform/system/executor.cpp", "contracts/native/include", "firmware/components/sc_platform/include", "firmware/components/sc_platform/update/content.cpp", "firmware/components/sc_platform/update/firmware.cpp", "firmware/components/sc_platform/update/trust.cpp", "firmware/components/sc_platform/storage/revisions.cpp", "firmware/components/sc_platform/storage/settings.cpp", "firmware/components/sc_platform/storage/gesture_preferences.cpp", "firmware/components/sc_platform/board/profiles.cpp", "firmware/components/sc_platform/input/inputs.cpp", "firmware/components/sc_platform/input/button_edges.cpp", "firmware/components/sc_platform/display/editor.cpp", "firmware/components/sc_platform/display/dialog.cpp", "firmware/components/sc_platform/display/entry_model.cpp", "firmware/components/sc_platform/transport/endpoint.cpp", "firmware/components/sc_platform/transport/network.cpp", "firmware/components/sc_platform/transport/online.cpp", "firmware/components/sc_platform/transport/http_get.cpp", "firmware/components/sc_platform/system/settings_store.cpp", "native/core/include", "native/core/src/content.cpp", "native/core/src/content_decode.cpp", "native/core/src/internal.hpp"] if args.mode == "host" else ["firmware", "contracts/native", "native/core/CMakeLists.txt", "native/core/include", "native/core/src", "native/machine", "native/plugins"]
+    if args.mode == "host":
+        includes.append("firmware/components/sc_platform/storage/screen_edit.cpp")
+        includes.append("firmware/components/sc_platform/storage/interface_catalogue.cpp")
+        includes.append("native/core")
+        includes.append("contracts/fixtures")
     includes.append("demos/3d-printer")
+    if args.mode == "host":
+        includes.append("firmware/recovery/include/sc_recovery_policy.h")
     includes.append("demos/c6-compact")
     includes.append("themes")
     if args.mode in ("target", "host"):
@@ -122,8 +143,10 @@ def main():
     if args.mode=="host":
         includes.extend(["native/core", "contracts/fixtures"])
     includes.append("firmware/components/sc_platform/storage/builtin_demo.cpp")
+    includes.extend(["firmware/sdkconfig.crowpanel-advance-50.defaults", "firmware/Kconfig.projbuild"])  # crowpanel_memory_budget.test.py reads them in host mode
     includes.append("firmware/tools/embed_demo.py")
     if args.mode == "host":
+        includes.append("firmware/components/sc_platform/system/configuration.cpp")
         includes.append("firmware/components/sc_platform/transport/transport.cpp")
         includes.append("firmware/components/sc_platform/display/panel.cpp")
         includes.append("firmware/components/sc_platform/display/st77916_original.hpp")
@@ -135,7 +158,7 @@ def main():
     command = ["ni-build", "arm", "--root", str(source), "--out", str(output)]
     for include in includes:
         command += ["--include", include]
-    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --emulate-internal-content" if args.internal_demo else "") + (" --debug-usb" if args.debug_usb else "") + (" --target " + args.target if args.target != "esp32s3" else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "")]
+    command += ["--", "bash", "firmware/tests/host/run.sh", args.suite] if args.mode == "host" else ["--", "bash", "-c", "exec python3 firmware/tools/target_job.py" + (" --sdk-tests-only" if args.mode == "qemu" else "") + (" --network-tests-only" if args.mode == "network" else "") + (" --emulate-display" if args.mode == "emulate" else "") + (" --emulate-internal-content" if args.internal_demo else "") + (" --debug-usb" if args.debug_usb else "") + (" --s3-usb-local-only" if args.s3_usb_local_only else "") + (" --target " + args.target if args.target != "esp32s3" else "") + (" --size-optimized" if args.size_optimized else "") + (" --confirmed-board-profile " + args.confirmed_board_profile if args.confirmed_board_profile else "") + "".join(" --extra-config " + item for item in args.extra_config)]
     if args.rescue_only:
         command[-1] += " --rescue-only"
     if args.recovery_fixture:

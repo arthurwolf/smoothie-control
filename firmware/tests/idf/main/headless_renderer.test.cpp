@@ -17,6 +17,7 @@ namespace {
 constexpr int width=360,height=360;
 std::vector<uint16_t> pixels;
 unsigned flushes=0;
+unsigned scheduled_refreshes=0;
 unsigned long flushed_pixels=0;
 std::shared_ptr<AssetCache::Entry> raster_fixture;
 void capture(lv_display_t* display,const lv_area_t* area,uint8_t* source){
@@ -34,7 +35,7 @@ Status SdSelect::shutdown(){return {};}
 Status RevisionStore::unmount(){return {};}
 std::shared_ptr<AssetCache::Entry> AssetCache::find(const AssetReference&){return raster_fixture;}
 Status Renderer::initialize(unsigned lines){
-    lv_init();lvgl_owned_=true;pixels.assign(width*height,0);flushes=0;
+    lv_init();lvgl_owned_=true;pixels.assign(width*height,0);flushes=0;scheduled_refreshes=0;
     buffer_bytes_=width*lines*2;first_=allocate_dma(buffer_bytes_);second_=allocate_dma(buffer_bytes_);
     if(!first_||!second_)return {"resource_limit","Headless test DMA buffers"};
     display_=lv_display_create(width,height);
@@ -49,8 +50,8 @@ Status Renderer::initialize(unsigned lines){
     lv_obj_add_event_cb(surface_,&Renderer::draw,LV_EVENT_DRAW_MAIN,this);
     return {};
 }
-void Renderer::refresh_now(){} // The headless display renders from tick(), whose LVGL clock advances by one refresh period.
-void Renderer::tick(){lv_tick_inc(40);lv_timer_handler();}
+void Renderer::refresh_now(){if(refresh_requested_){refresh_requested_=false;++scheduled_refreshes;}}
+void Renderer::tick(){refresh_now();lv_tick_inc(40);lv_timer_handler();}
 Status Renderer::shutdown(){
     cancel_dialog();cancel_editor();frame_assets_.clear();frame_.nodes.clear();assets_.clear();
     if(display_){lv_display_delete(display_);display_=nullptr;surface_=nullptr;}
@@ -67,6 +68,7 @@ TEST_CASE("headless LVGL paints actual recovery shell without SD fonts", "[platf
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     renderer.recovery("SD content recovery failed.",{{"Retry",[]{}}});
     renderer.tick();
+    TEST_ASSERT_GREATER_THAN_UINT(0,scheduled_refreshes);
     TEST_ASSERT_GREATER_THAN_UINT(0,flushes);
     TEST_ASSERT_GREATER_THAN_UINT(0,std::count_if(pixels.begin(),pixels.end(),[](uint16_t value){return value!=0;}));
     // Text and the retry affordance must both survive the circular mask.
@@ -91,11 +93,14 @@ TEST_CASE("headless LVGL paints production color clipping and circle mask", "[pl
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     RenderFrame frame;frame.screen_instance_id=1;frame.viewport.width=width;frame.viewport.height=height;
     RenderNode background;background.id="test-only-color";background.bounds={0,0,width,height};background.clip=background.bounds;background.style.background="#ff0000";background.interaction.enabled=true;frame.nodes.push_back(background);
-    TEST_ASSERT_TRUE(renderer.present(frame).ok());renderer.tick();TEST_ASSERT_GREATER_THAN_UINT(0,flushes);
-    TEST_ASSERT_EQUAL_HEX16(0xf800,pixels[180*width+180]);TEST_ASSERT_EQUAL_HEX16(0xf800,pixels[0]);
+    TEST_ASSERT_TRUE(renderer.present(frame).ok());TEST_ASSERT_EQUAL_UINT(0,scheduled_refreshes);
+    frame.nodes[0].style.background="#00ff00";frame.revision=1;
+    TEST_ASSERT_TRUE(renderer.present(frame).ok());TEST_ASSERT_EQUAL_UINT(0,scheduled_refreshes);
+    renderer.tick();TEST_ASSERT_EQUAL_UINT(1,scheduled_refreshes);TEST_ASSERT_GREATER_THAN_UINT(0,flushes);
+    TEST_ASSERT_EQUAL_HEX16(0x07e0,pixels[180*width+180]);TEST_ASSERT_EQUAL_HEX16(0x07e0,pixels[0]);
     frame.viewport.shape=Viewport::Shape::round;TEST_ASSERT_TRUE(renderer.present(frame).ok());renderer.tick();
-    TEST_ASSERT_EQUAL_HEX16(0,pixels[0]);TEST_ASSERT_EQUAL_HEX16(0xf800,pixels[180*width+180]);
-    frame.viewport.shape=Viewport::Shape::rect;frame.nodes[0].style.background="#00ff00";frame.nodes[0].clip={100,100,20,20};TEST_ASSERT_TRUE(renderer.present(frame).ok());renderer.tick();
+    TEST_ASSERT_EQUAL_HEX16(0,pixels[0]);TEST_ASSERT_EQUAL_HEX16(0x07e0,pixels[180*width+180]);
+    frame.viewport.shape=Viewport::Shape::rect;frame.nodes[0].clip={100,100,20,20};TEST_ASSERT_TRUE(renderer.present(frame).ok());renderer.tick();
     TEST_ASSERT_EQUAL_HEX16(0x07e0,pixels[110*width+110]);TEST_ASSERT_EQUAL_HEX16(0,pixels[90*width+90]);
     // Exercise evaluated component primitives through the production adapter.
     frame.nodes.clear();RenderNode vector;vector.id="evaluated-vector";vector.kind=PrimitiveKind::svg;
@@ -206,7 +211,7 @@ TEST_CASE("narrow icon buttons preserve a readable single-line caption beside ke
     const char* captions[]={"Prepare","Settings","Back","Home"};
     for(unsigned index=0;index<4;++index){
         raster_fixture=transparent_fixture;
-        RenderFrame frame;frame.revision=index*2+1;frame.screen_instance_id=1;frame.viewport.width=width;frame.viewport.height=height;frame.theme_tokens=theme;
+        RenderFrame frame;frame.revision=index*2+1;frame.screen_instance_id=1;frame.viewport.width=width;frame.viewport.height=height;frame.theme_tokens=std::make_shared<const ThemeTokens>(theme);
         // Test frames bypass core damage calculation: explicitly request the
         // repaint after changing caption/asset, rather than inspecting old ink.
         frame.dirty_regions={{80,100,111,44}};
@@ -247,7 +252,7 @@ TEST_CASE("partial title repaint preserves every glyph across narrow damage regi
     auto& image=raster_fixture->image;image.header.magic=LV_IMAGE_HEADER_MAGIC;image.header.cf=LV_COLOR_FORMAT_A8;
     image.header.w=96;image.header.h=96;image.header.stride=96;image.data=alpha.data();image.data_size=alpha.size();
     ThemeTokens theme;theme.id="title-repaint";theme.text["body"].size=18;
-    RenderFrame frame;frame.revision=1;frame.screen_instance_id=1;frame.viewport.width=width;frame.viewport.height=height;frame.theme_tokens=theme;
+    RenderFrame frame;frame.revision=1;frame.screen_instance_id=1;frame.viewport.width=width;frame.viewport.height=height;frame.theme_tokens=std::make_shared<const ThemeTokens>(theme);
     RenderNode title;title.id="title";title.kind=PrimitiveKind::text;title.text="Printer status";
     title.bounds={123,30,210,25};title.clip={0,0,width,height};title.interaction.enabled=true;
     title.style.foreground="#ffffff";frame.nodes.push_back(title);
@@ -450,7 +455,7 @@ TEST_CASE("headless LVGL colours components from the theme and paints no surface
     BoardProfile profile;profile.width=width;profile.height=height;Board board(profile);RevisionStore store(board);AssetCache assets(store,1024);Diagnostics diagnostics;Renderer renderer(board,assets,diagnostics);
     TEST_ASSERT_TRUE(renderer.initialize(8).ok());
     ThemeTokens tokens;tokens.id="themed";tokens.colors={{"foreground","#ffffff"},{"background","#000000"},{"surface","#000000"},{"accent","#ff0000"},{"raised","#0000ff"}};
-    auto frame=fresh_frame(1);frame.theme_tokens=tokens;
+    auto frame=fresh_frame(1);frame.theme_tokens=std::make_shared<const ThemeTokens>(tokens);
     RenderNode progress;progress.id="progress";progress.kind=PrimitiveKind::progress;progress.bounds={20,20,200,12};progress.clip={0,0,width,height};
     progress.interaction.enabled=true;progress.style.foreground="#ffffff";progress.style.background="#00000000";progress.value=JsonValue(0.5);
     frame.nodes.push_back(progress);
@@ -468,8 +473,31 @@ TEST_CASE("headless LVGL colours components from the theme and paints no surface
     TEST_ASSERT_LESS_THAN_UINT(900,go.count);
     // Another theme recolours the same frame without touching the node data.
     tokens.id="themed-2";tokens.colors["accent"]="#00ff00";tokens.colors["raised"]="#ff00ff";
-    frame.theme_tokens=tokens;frame.revision=9;frame.dirty_regions.clear();
+    frame.theme_tokens=std::make_shared<const ThemeTokens>(tokens);frame.revision=9;frame.dirty_regions.clear();
     TEST_ASSERT_TRUE(renderer.present(frame).ok());renderer.tick();
     TEST_ASSERT_EQUAL_HEX16(0x07e0,pixels[26*width+40]);TEST_ASSERT_EQUAL_HEX16(0xf81f,pixels[26*width+200]);
     TEST_ASSERT_TRUE(renderer.shutdown().ok());pixels.clear();pixels.shrink_to_fit();
+}
+
+TEST_CASE("complete compiled Montserrat faces load without SD font files", "[platform][render][fonts]"){
+    const auto first=sd_fonts::load("/absent-sd-fonts");
+    TEST_ASSERT_TRUE_MESSAGE(first.ok(),first.message.c_str());
+    TEST_ASSERT_TRUE(sd_fonts::loaded());
+    constexpr double sizes[]={12,14,16,18,20,22,24,28,32};
+    int32_t previous_height=0;
+    for(const auto size:sizes){
+        const auto* face=sd_fonts::face(size);
+        TEST_ASSERT_NOT_NULL(face);
+        TEST_ASSERT_GREATER_THAN(previous_height,face->line_height);
+        previous_height=face->line_height;
+        TEST_ASSERT_NOT_NULL(face->fallback);
+        lv_font_glyph_dsc_t middle_dot{};
+        TEST_ASSERT_TRUE(face->fallback->get_glyph_dsc(face->fallback,&middle_dot,0x00b7,' '));
+        TEST_ASSERT_GREATER_THAN(0,middle_dot.box_w);
+        TEST_ASSERT_GREATER_THAN(0,middle_dot.box_h);
+        // LVGL's bitmap callback writes through its draw-buffer argument; verify the callback is wired here,
+        // while the glyph descriptor above proves this compiled fallback resolves the requested scalar.
+        TEST_ASSERT_NOT_NULL(face->fallback->get_glyph_bitmap);
+    }
+    TEST_ASSERT_TRUE(sd_fonts::load("/still-absent-sd-fonts").ok());
 }

@@ -132,6 +132,18 @@ class Link:
                 return value
         raise TimeoutError("No rescue acknowledgement; normal application may own USB")
 
+    def boot(self,supervised=False):
+        response=self.request("boot supervised" if supervised else "boot")
+        # Closing native USB immediately can change DTR while the launch ticket
+        # is being consumed. Keep its control lines stable through USB handoff.
+        deadline=time.monotonic()+3
+        while time.monotonic()<deadline:
+            try:
+                self.serial.read_until(b"\n",2048)
+            except OSError:
+                break
+        return response
+
     def application_request(self,command):
         self.serial.reset_input_buffer()
         self.serial.write(b"\x021 "+command.encode("ascii")+b"\n")
@@ -148,7 +160,7 @@ class Link:
 def supervise(link,serial_number,seconds):
     """Run only while the host can renew a lease; always leave held rescue."""
     from serial.tools import list_ports
-    link.request("boot supervised")
+    link.boot(supervised=True)
     link.close()
     application=None
     try:
@@ -278,7 +290,7 @@ def main():
             return
         def progress(received,total):
             print(json.dumps({"type":"progress","message":"Writing verified application to inactive OTA slot","received":received,"total":total}),flush=True)
-        response=transfer(link,data,progress) if data is not None else link.request(args.command)
+        response=transfer(link,data,progress) if data is not None else (link.boot() if args.command=="boot" else link.request(args.command))
         print(json.dumps({"type":"result","serial":serial_number,"command":args.command,**response}))
     finally:
         link.close()

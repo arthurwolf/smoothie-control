@@ -1,5 +1,6 @@
 #pragma once
 #include "base.hpp"
+#include "sdkconfig.h"
 #include <esp_random.h>
 #include <map>
 namespace smoothie_control::platform {
@@ -8,7 +9,14 @@ class Authorization final:public AuthorizationPort {
     std::map<std::string,Grant> grants_;uint32_t authority_session_=1;
     bool enabled_=false,allow_mutations_=false,allow_console_=false;
 public:
-    void configure(bool enabled,bool mutations,bool console){enabled_=enabled;allow_mutations_=mutations;allow_console_=console;}
+    void configure(bool enabled,bool mutations,bool console){
+#if defined(CONFIG_SC_S3_USB_LOCAL_ONLY) && CONFIG_SC_S3_USB_LOCAL_ONLY
+        (void)enabled;(void)mutations;(void)console;
+        enabled_=false;allow_mutations_=false;allow_console_=false;grants_.clear();
+#else
+        enabled_=enabled;allow_mutations_=mutations;allow_console_=console;
+#endif
+    }
     static bool mutation(MachineIntent::Kind kind){
         return kind!=MachineIntent::Kind::connect&&kind!=MachineIntent::Kind::disconnect&&kind!=MachineIntent::Kind::refresh_status&&kind!=MachineIntent::Kind::query&&kind!=MachineIntent::Kind::job_list;
     }

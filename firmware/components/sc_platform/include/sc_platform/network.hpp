@@ -1,5 +1,10 @@
 #pragma once
 #include "base.hpp"
+#include <sdkconfig.h>
+#if CONFIG_SC_BOARD_EMULATED
+#include <esp_eth.h>
+#include <esp_eth_netif_glue.h>
+#endif
 #include <esp_event.h>
 #include <esp_netif.h>
 #include <esp_wifi.h>
@@ -25,6 +30,16 @@ JsonValue network_root(const NetworkStatus& status);
 std::string network_debug_json(const NetworkStatus& status);
 class Network {
     esp_netif_t *interface_ = nullptr;
+#if CONFIG_SC_BOARD_EMULATED
+    esp_eth_handle_t ethernet_ = nullptr;
+    esp_eth_mac_t *ethernet_mac_ = nullptr;
+    esp_eth_phy_t *ethernet_phy_ = nullptr;
+    esp_eth_netif_glue_handle_t ethernet_glue_ = nullptr;
+    std::atomic<bool> ethernet_running_{false};
+    static void ethernet_event(void *, esp_event_base_t, int32_t, void *);
+    Status start_emulated(const std::string &ssid);
+    Status shutdown_emulated();
+#endif
     esp_event_handler_instance_t wifi_handler_ = nullptr, ip_handler_ = nullptr;
     bool event_loop_owned_ = false, initialized_ = false;
     std::atomic<bool> started_{false};

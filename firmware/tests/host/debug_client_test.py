@@ -28,6 +28,14 @@ class ClientTests(unittest.TestCase):
   self.assertEqual(commands,['enable 1','input button-down boot','enable 0'])
   for name,hold in [('other',100),('boot',0),('pwr',5001)]:
    with self.assertRaises(ValueError):client.press_button(name,hold)
+ def test_socket_close_is_idempotent(self):
+  read_fd,write_fd=os.pipe()
+  client=module.Client.__new__(module.Client);client.is_socket=True;client.fd=read_fd;client.closed=False
+  try:
+   client.close()
+   # Cleanup after a failed reconnect must preserve the reconnect error.
+   client.close()
+  finally:os.close(write_fd)
  def test_close_disconnected_device(self):
   master,slave=pty.openpty();client=module.Client(os.ttyname(slave),timeout=2)
   os.close(master)
@@ -37,12 +45,12 @@ class ClientTests(unittest.TestCase):
   finally:os.close(slave)
  def test_serial_bmp_transfer(self):
   master,slave=pty.openpty();client=module.Client(os.ttyname(slave),timeout=2)
-  expected=module.bitmap(2,2,bytes.fromhex('f80007e0001fffff'))
+  expected=module.bitmap(40,20,bytes.fromhex('f800')*800)
   failures=[]
   def serve():
    try:
     pending=b''
-    for _ in range(3):
+    for _ in range(5):
      while b'\n' not in pending:
       if not select.select([master],[],[],3)[0]:raise RuntimeError('client request missing')
       pending+=os.read(master,1024)
@@ -50,10 +58,11 @@ class ClientTests(unittest.TestCase):
      self.assertEqual(line[:1],b'\x02')
      request,command=line[1:].decode().split(' ',1)
      if command=='hello':payload='1 input=0'
-     elif command=='snapshot':payload='1 2 2'
+     elif command=='snapshot':payload='1 40 20'
      else:
-      self.assertEqual(command,'bmp 1 0 70')
-      payload=base64.b64encode(expected).decode()
+      offset=int(command.split()[2]);count=int(command.split()[3])
+      self.assertEqual(count,min(module.BMP_CHUNK_BYTES,len(expected)-offset))
+      payload=base64.b64encode(expected[offset:offset+count]).decode()
      response=f'boot noise\nSCDBG1 0 OK ignored\nSCDBG1 {request} OK {payload}\n'.encode()
      os.write(master,response[:7]);os.write(master,response[7:])
    except BaseException as error:failures.append(error)
@@ -65,6 +74,15 @@ class ClientTests(unittest.TestCase):
    client.close();thread.join(4);os.close(master);os.close(slave)
   self.assertFalse(thread.is_alive())
   if failures:raise failures[0]
+ def test_request_respects_expired_operation_deadline(self):
+  client=module.Client.__new__(module.Client);client.timeout=2;client.request_id=0;client.pending=bytearray()
+  with self.assertRaisesRegex(TimeoutError,'write timeout'):
+   client.request('hello',deadline=module.time.monotonic()-1)
+ def test_screenshot_rejects_expired_transfer_deadline_before_snapshot(self):
+  class Client:
+   def request(self,command,deadline=None):raise AssertionError('expired screenshot must not request a snapshot')
+  with self.assertRaisesRegex(TimeoutError,'deadline already expired'):
+   module.capture_bmp(Client(),deadline=module.time.monotonic()-1)
  def test_sequence_one_serial_connection(self):
   from unittest.mock import patch
   from contextlib import redirect_stdout

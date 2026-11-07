@@ -31,7 +31,10 @@ std::string as_text(const JsonValue &value) {
 bool Application::publish_root(const char *root, JsonValue value, std::vector<SettingRejection> rejected) {
     if(std::string(root)=="settings") {
         auto* object=std::get_if<JsonValue::Object>(&value.data);
-        if(object){JsonValue::Object entries;size_t index=0;
+        if(object){
+            (*object)["gestures"]=gesture_settings_view();
+            (*object)["favorites"]=favorite_settings_view();
+            JsonValue::Object entries;size_t index=0;
             for(const auto& item:interface_catalogue_)entries[std::to_string(index++)]=JsonValue::Object{{"id",item.id},{"title",item.title},{"description",item.description}};
             (*object)["interfaces"]=JsonValue::Object{{"count",double(index)},{"entries",std::move(entries)}};
         }
@@ -105,7 +108,13 @@ void Application::settings_apply(const std::string &key, bool boot) {
 
 void Application::settings_write(const SettingWrite &write) {
     std::vector<SettingRejection> rejected;
-    if (write.key == "interface.select") {
+    if (write.key.compare(0,9,"gestures.")==0) {
+        const auto status=gesture_settings_write(write);
+        if(!status.ok())rejected.push_back({write.key,status.code});
+    } else if (write.key.compare(0,10,"favorites.")==0) {
+        const auto status=favorite_settings_write(write);
+        if(!status.ok())rejected.push_back({write.key,status.code});
+    } else if (write.key == "interface.select") {
         // Scheduler-owned command: never persist it as configuration or replace the live screen early.
         const auto* family=std::get_if<std::string>(&write.value.data);
         if(!family)rejected.push_back({write.key,"invalid_setting_value"});
@@ -203,6 +212,9 @@ void Application::host_services_turn(uint64_t now) {
     if (stopping_ || !services_ready_ || now - last_host_services_ < host_services_period_ms)
         return;
     last_host_services_ = now;
+    preference_targets_turn(now);
+    gesture_settings_turn(now);
+    favorite_settings_turn(now);
     if (settings_changed_externally_.exchange(false)) {
         settings_dirty_ = true;
         settings_publish_pending_ = true;

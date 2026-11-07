@@ -91,6 +91,8 @@ int run_change_trigger_cases(const std::string& root);
 int run_component_cases(const std::string& root);
 int run_prefetch_cases(const std::string& root);
 int run_scene_cache_cases(const std::string& root);
+int run_screen_customization_cases();
+int run_manifest_encode_cases();
 int main(int argc,char** argv) {
  if(argc==3&&std::string(argv[2])=="--trigger-component-trace")return run_trigger_component_trace(argv[1]);
  if(argc==3&&std::string(argv[2])=="--trigger-lifecycle-trace")return run_trigger_lifecycle_trace(argv[1]);
@@ -107,6 +109,6 @@ int main(int argc,char** argv) {
    if(!error.empty()&&string(field(fixture,"op"))=="yaml")valid=valid&&result.error.source_line&&*result.error.source_line>=1;
    if(valid)++passed;else{++failed;std::cerr<<"FAIL "<<string(field(fixture,"id"))<<": "<<(result.ok?"unexpected value/success":result.error.code+": "+result.error.message)<<"\n";}
   }
-  std::cout<<"Native shared conformance: "<<passed<<" passed, "<<failed<<" failed\n";failed+=std::size_t(run_runtime_cases(argv[1]));failed+=std::size_t(run_package_cases(argv[1]));failed+=std::size_t(run_limits_cases());failed+=std::size_t(run_gesture_cases());failed+=std::size_t(run_gesture_corpus(argv[1]));failed+=std::size_t(run_gesture_settings_corpus(argv[1]));failed+=std::size_t(run_adaptive_variant_cases(argv[1]));failed+=std::size_t(run_change_trigger_cases(argv[1]));failed+=std::size_t(run_component_cases(argv[1]));failed+=std::size_t(run_prefetch_cases(argv[1]));failed+=std::size_t(run_scene_cache_cases(argv[1]));return failed?1:0;
+  std::cout<<"Native shared conformance: "<<passed<<" passed, "<<failed<<" failed\n";failed+=std::size_t(run_runtime_cases(argv[1]));failed+=std::size_t(run_package_cases(argv[1]));failed+=std::size_t(run_limits_cases());failed+=std::size_t(run_gesture_cases());failed+=std::size_t(run_gesture_corpus(argv[1]));failed+=std::size_t(run_gesture_settings_corpus(argv[1]));failed+=std::size_t(run_adaptive_variant_cases(argv[1]));failed+=std::size_t(run_change_trigger_cases(argv[1]));failed+=std::size_t(run_component_cases(argv[1]));failed+=std::size_t(run_prefetch_cases(argv[1]));failed+=std::size_t(run_scene_cache_cases(argv[1]));failed+=std::size_t(run_screen_customization_cases());failed+=std::size_t(run_manifest_encode_cases());return failed?1:0;
  }catch(const std::exception& error){std::cerr<<error.what()<<"\n";return 2;}
 }

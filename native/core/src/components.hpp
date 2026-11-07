@@ -42,7 +42,5 @@ ConditionResult evaluate_condition(const std::string& text,const Resolver& resol
 /** Result of folding `{{= expr}}` to one constant (number, text or boolean). */
 struct FoldResult {bool ok=false;JsonValue value;std::string message;};
 FoldResult fold_expression(const std::string& text,const Resolver& resolve);
-/** JavaScript Number-to-string (shortest round trip, exponent rules of ECMAScript Number::toString). */
-std::string js_number_text(double value);
 Result<JsonValue> parse_json_text(const std::string& text);
 }

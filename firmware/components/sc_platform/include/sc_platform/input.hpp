@@ -28,6 +28,7 @@ class Inputs {
     std::vector<ButtonState> buttons_;
     std::optional<GestureConfiguration> gesture_configuration_;
     PressRecognizer press_recognizer_;GestureSink gesture_sink_;
+    std::function<void(RecognizedPress)> gesture_test_sink_;
     std::map<PressButton,std::set<int>> gesture_holders_;
     std::optional<PressButton> gesture_role(const ButtonState&) const;
     void gesture_edge(ButtonState&,PressButton);
@@ -39,6 +40,18 @@ class Inputs {
     // replays them, so gesture timing never depends on the polling cadence.
     ButtonEdgeCapture edges_;
     void poll_buttons(uint64_t at);
+    // Diagnostics only: how late edges were consumed and the longest gap between two input polls (ms).
+    uint64_t last_poll_at_=0,max_poll_gap_ms_=0,max_edge_latency_ms_=0,last_edge_latency_ms_=0;uint32_t late_edges_=0,consumed_edges_=0;
+public:
+    /**
+     * One-line live report for the `buttons` debug command: per physical button the raw GPIO level, the debounced
+     * level, interrupt edge counts and gap histogram; plus queue drops. Reads only atomics and GPIO levels.
+     */
+    std::string button_diagnostics() const;
+private:
+    /** AXP2101 power key: latched press/release interrupt flags polled over I2C; see poll_pmic_key. */
+    bool pmic_key_pressed_=false;uint64_t pmic_key_polled_=0;
+    void poll_pmic_key(uint64_t at);
     void replay_edge(const ButtonEdge&);
     void sample_button(ButtonState&,bool raw,uint64_t at,bool allow_repeat=true);
     /** Handles a debounced level change. Returns true when a navigation button consumed it. */
@@ -70,6 +83,12 @@ public:
     Inputs(Board& board,InputSink sink):board_(board),sink_(std::move(sink)){}
     /** Opt-in until the host has loaded validated per-scheme preferences and supplied an action sink. */
     Status configure_gestures(const GestureConfiguration&,GestureSink);
+    /** Attached physical roles; a nonempty reason reserves their normal repeat. */
+    std::map<PressButton,std::string> gesture_buttons() const;
+    /** Scheduler-owned tester: observe recognition while suppressing hardware
+     * commands. Touch/pointer remain available for Exit. Switching cancels all
+     * pending presses so neither entry nor exit can replay a stale command. */
+    void test_gestures(std::function<void(RecognizedPress)> sink){cancel_gestures();gesture_test_sink_=std::move(sink);}
     /** Abandon pending presses when the host consumes an input for wake or changes ownership. */
     void cancel_gestures(){press_recognizer_.cancel();gesture_holders_.clear();}
     ~Inputs(){retain_until_detached([this]{return shutdown();});}
@@ -88,6 +107,8 @@ public:
     /** Selects the event mapping; two_button enables the Next+Click chord (back), cross maps the joystick to focus_move. */
     void controls(ControlScheme scheme){cancel_gestures();controls_=scheme;chord_active_=false;joystick_move_=-1;}
     ControlScheme controls() const {return controls_;}
+    /** A dedicated Back control, rather than an inferred property of a wheel or cross. */
+    bool has_back_button() const;
     /** Samples every attached control once; returns how many events the sink accepted during this call. */
     unsigned poll(uint64_t at);
     /** Notifies `task` from the button and touch interrupts; call before the controls are attached. */

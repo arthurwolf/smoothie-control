@@ -16,7 +16,7 @@ The [Waveshare original touch documentation](https://docs.waveshare.com/ESP32-S3
 | Controller UART candidate | TX43/RX44 | UART1/Transport; shared UART Type-C connection; separate explicit electrical confirmation required |
 | Debug USB | D−19/D+20 | USB Serial/JTAG; never controller UART logging |
 | External controls | otherwise unused schematic test pads12/13 | Optional configured buttons or one quadrature pair; attachment/pulls/operator wiring remain explicit |
-| Onboard buttons | BOOT GPIO0, PWR key GPIO6, both active-low | Inputs owns these as navigation inputs; GPIO7 power control remains unclaimed |
+| Onboard buttons | BOOT GPIO0, PWR key GPIO6 (GPIO16 on the 3.49 inch bar), both active-low | Inputs owns these as navigation inputs; GPIO7 power control remains unclaimed |
 | Reserved other circuits | power7/ADC8, RTC IRQ9, microphone2/15/39 | Reserved; battery/RTC/microphone services are outside this lane |
 | Memory | advertised flash16 MiB / PSRAM8 MiB; conservatively reserve GPIO26–37 | Actual capacities checked at startup; flash/PSRAM mode and exact module remain qualification dependencies |
 
@@ -93,3 +93,38 @@ Second board of the same firmware (`SC_TARGET=esp32c6`, profile `waveshare-c6-to
 - Main task stack 48 KiB (38,032 B free minimum); free internal heap 99,172 B at adoption_ready; asset cache 48 KiB, prefetch cache 32 KiB; Wasm engine off; no debug screenshots; SD, composite USB and maintenance mode unavailable.
 - Verified on hardware (2026-10-23): Home screen renders; CST9217 touch reports coordinates and press/release events (read register 0xD000, 10 bytes, valid when byte 6 is 0xAB; the chip reports zeros while idle). LCD CS 15 / touch INT 5 is correct (matches the vendor DisplayPort defaults). `power_configuration_invalid` at boot is expected (no backlight pin).
 - Touch was dead for a while after earlier register-level experiments and recovered only after a USB unplug/replug (cold power cycle); the touch reset wait is now 150 ms. Unverified: touch after a plain software reset, BOOT button navigation, finger navigation across the 4 screens.
+
+## Elecrow CrowPanel Advance 5.0 HMI (800x480)
+
+Evidence: the vendor repository `Elecrow-RD/CrowPanel-Advance-5.0-HMI-ESP32-AI-Display-800x480` (Version 1.3 hardware guide and LovyanGFX driver; untrusted third-party data) plus read-only probing of the purchased unit (ESP32-S3 rev v0.2, 16 MB flash, 8 MB PSRAM, MAC 90:da:72:50:8e:a0, CH340 `1a86:7522` on UART0). Hardware version 1.0 to 1.3 of the purchased unit is not verified.
+
+- Panel: ST7262 parallel RGB565, pixel clock 21 MHz, porches 8/4/8 on both axes, one PSRAM framebuffer. Data pins D0..D15 = GPIO 21,47,48,45,38, 9,10,11,12,13,14, 7,17,18,3,46; DE 42, VSYNC 41, HSYNC 40, PCLK 39. GPIO45 and 46 are strapping pins: no pull resistors.
+- Touch: GT911 at I2C 0x5d (0x14 alternative) on SDA 15 / SCL 16, shared with the STC8H1K28 and the RTC. INT is GPIO1 and is never driven high.
+- Backlight and touch recovery: STC8H1K28 at I2C 0x30, one command byte (0 brightest, 245 off, 250 touch recovery). Version 1.0 boards use a PCA9557 at 0x18 instead and are not supported.
+- SD: SPI on SCK 5, MOSI 6, MISO 4; chip select has no GPIO and the K1 DIP switch routes these pins between SD and the I2S speaker.
+- Host link: CH340 UART0 only. No composite USB, debug USB or rescue application; the bootloader skips the rescue selector for this board. The vendor firmware is restorable only from a full-flash backup.
+
+## Waveshare ESP32-S3-Touch-LCD-3.49 (172x640 native, bring-up)
+
+Evidence: the vendor repository `waveshareteam/ESP32-S3-Touch-LCD-3.49` (Arduino `07_BATT_PWR_Test/user_config.h` pin table and the AXS15231B panel and touch demos; untrusted third-party data; no licence file) and the Waveshare wiki. The wiki contradicts itself (features say 172x320 with resistive touch; the table says 172x640 capacitive), so the table and the vendor code are the working source.
+
+- Panel: AXS15231B over QSPI, native 172 wide by 640 tall, SPI mode 3 at 40 MHz. CS 9, PCLK 10, D0..D3 = 11..14, RST GPIO21 and/or EXIO0 (active low, see below), backlight 8 (direct GPIO).
+- Touch: AXS15231B on I2C at 0x3B, SDA 17, SCL 18. INT and RST are not wired in the vendor example, so the driver polls and does not trust an interrupt line.
+- System I2C: SDA 47, SCL 48 (RTC PCF85063 0x51, QMI8658 IMU 0x6B, TCA9554 expander 0x20). EXIO6 holds battery power on the expander and is not driven by this bring-up.
+- SD: the vendor uses SDMMC 1-bit (D0 40, CLK 41, CMD 39). The firmware has no SDMMC path, so SD is absent for bring-up.
+- Flash 16 MB (W25Q128JVSI), PSRAM 8 MB (ESP32-S3R8). The wiki mentions one Type-C port; whether it is native USB or a UART bridge is unverified.
+- Reset and buttons (hardening): the backlight pin is driven dark first thing at start-up, so it never floats during the long boot. The panel is blanked and slept, then hardware-reset on GPIO21 and, if the TCA9554 answers, EXIO5 (the V2 reset line), then software-reset, with 30 ms low and 150 ms settle delays. A RST press resets the whole chip (reset reason equals power-on), so no gentler path can be chosen from the reason. BOOT and PWR also have a 5 ms level poller (15 ms debounce) that injects an edge when the settled level disagrees with the interrupt. `buttons` debug output carries a 32-entry event log (source i interrupt, p poller correction, e consumed with latency, a UI action), shown live by `tools/button_watch.py`. Gesture timing still delays every single tap 300 ms (double-click window); a hold of 650 ms or more fires the long-press action.
+- Open points: board revision V1 versus V2 (backlight and EXIO_INT swapped) is unverified; landscape rotation is not implemented (native portrait only); no rescue bootloader is qualified for this board.
+
+## Waveshare ESP32-S3-Touch-AMOLED-2.41 (600x450 landscape, bring-up)
+
+Evidence: the Waveshare wiki and vendor ESP-IDF demos `09_LVGL_Test` and `10_FactoryProgram` (untrusted third-party data), the schematic PDF, and the board's own flash (backup of the vendor demo kept in scratch; ESP32-S3 QFN56 rev v0.2, 16 MB flash, 8 MB PSRAM, USB-Serial/JTAG 303a:1001, MAC 28:84:85:b1:5a:44).
+
+- Panel: RM690B0 AMOLED (SH8601-compatible command set) over QSPI, SPI mode 0, command word `0x02`/`0x32` framing like the C6 AMOLED. CS 9, PCLK 10, D0..D3 = 11..14, RST 21 (active low), no backlight pin: brightness is DCS 0x51. Native 450x600; MADCTL 0x36 = 0x30 gives 600x450 landscape and the window then starts at row 16 (`sh8601.cpp`, `new_panel_rm690b0`). Even column/row boundaries only; the invalidate callback rounds areas as on the C6.
+- Panel reset (found by bring-up, user-confirmed working): with only GPIO21 pulsed the screen stayed black. Waveshare documents two revisions: V1 resets the panel from GPIO21, the "Rev2.0" silkscreen (V2) from TCA9554 EXIO0. This board needed the expander reset, so it is a V2-style board. The profile sets `lcd_reset_alt = expander pin 0`, `expander_address = 0x20`, and the firmware pulses both GPIO21 and EXIO0 after a 100 ms power-up wait, since the purchased revision cannot be told apart in software. EXIO1 is PWR_EN on V1 boards and is never driven. Register readbacks at 40 MHz returned 0xFF and are not evidence of panel state (reads need a slow clock).
+- Init sequence (vendor): page 0x20 registers 0x26=0x0A and 0x24=0x80, RGB565, 0xC2=0, TE on (0x35, no parameter), brightness 0, sleep out (80 ms), display on, MADCTL 0x30. The firmware leaves brightness at 0, paints GRAM black, then sets 0xFF.
+- Touch: FT6336 (FT5x06 protocol) at I2C 0x38 on the shared bus SDA 47 / SCL 48, reset GPIO3. INT is on TCA9554 EXIO2 and is not read, so touch is polled. Vendor orientation (landscape): swap_xy and mirror_y, so screen x = 599 - controller Y, screen y = controller X.
+- System I2C (same bus): TCA9554 0x20 (EXIO0 is panel RST on V2 boards and is pulsed by the firmware, EXIO1 is PWR_EN on V1, EXIO2 TP_INT, EXIO5 used by the demo as an output), QMI8658 IMU, PCF85063 RTC. None is driven by this bring-up.
+- SD: SPI, CS 2, SCLK 4, MOSI 5, MISO 6.
+- Only BOOT (GPIO0) is a readable key; controls are touch plus that key.
+- Open points: touch and display orientation are from the vendor demo and not yet checked by eye; SD behaviour with and without a card is unmeasured; no rescue bootloader or composite USB is qualified for this board (console and debug protocol share the native USB port).

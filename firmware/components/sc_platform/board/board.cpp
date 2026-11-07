@@ -1,4 +1,5 @@
 #include "sc_platform/board.hpp"
+#include <esp_timer.h>
 #include <esp_log.h>
 #include <esp_flash.h>
 #include <soc/soc_caps.h>
@@ -34,6 +35,17 @@ Status Board::initialize(bool confirmed) {
         if (!s.ok())
             return s;
         gpio_set_level(GPIO_NUM_7, 1);
+    }
+    // After the RST button the panel is lit and scanning garbage while this pin floats during the ~0.8 s bootloader
+    // load. Drive the backlight dark as the very first action of the application, before any other setup step.
+    if (profile_.panel == PanelKind::axs15231b && profile_.backlight >= 0 && !profile_.emulated) {
+        gpio_set_level(gpio_num_t(profile_.backlight), 0);
+        gpio_config_t dark{};
+        dark.pin_bit_mask = 1ULL << profile_.backlight;
+        dark.mode = GPIO_MODE_OUTPUT;
+        gpio_config(&dark);
+        gpio_set_level(gpio_num_t(profile_.backlight), 0);
+        backlight_owned_ = true;
     }
     uint32_t flash = 0;
     s = idf_status(esp_flash_get_size(nullptr, &flash), "flash size");
@@ -78,29 +90,97 @@ Status Board::initialize(bool confirmed) {
         if (!s.ok())
             return s;
     }
+    if (profile_.stc_address >= 0) {
+        // CrowPanel: the STC8H1K28 owns backlight and touch reset, the RGB panel has no SPI bus and no reset pin.
+        dev.device_address = profile_.stc_address;
+        s = idf_status(i2c_master_bus_add_device(system_bus_, &dev, &stc_), "board controller attach");
+        if (!s.ok())
+            return s;
+        s = stc_command(245); // Backlight off while the panel is brought up.
+        if (!s.ok())
+            return s;
+        // Vendor touch recovery: command 250, INT low for 120 ms, then INT back to input (never driven high).
+        s = stc_command(250);
+        if (!s.ok())
+            return s;
+        gpio_config_t irq{};
+        irq.pin_bit_mask = 1ULL << profile_.touch_irq;
+        irq.mode = GPIO_MODE_OUTPUT;
+        s = idf_status(gpio_config(&irq), "touch interrupt pulse");
+        if (!s.ok())
+            return s;
+        gpio_set_level(gpio_num_t(profile_.touch_irq), 0);
+        vTaskDelay(pdMS_TO_TICKS(120));
+        irq.mode = GPIO_MODE_INPUT;
+        s = idf_status(gpio_config(&irq), "touch interrupt release");
+        if (!s.ok())
+            return s;
+        vTaskDelay(pdMS_TO_TICKS(100));
+        if (profile_.sd_clock >= 0) {
+            spi_bus_config_t sd{};
+            sd.sclk_io_num = profile_.sd_clock;
+            sd.mosi_io_num = profile_.sd_mosi;
+            sd.miso_io_num = profile_.sd_miso;
+            sd.data2_io_num = sd.data3_io_num = sd.data4_io_num = sd.data5_io_num = sd.data6_io_num = sd.data7_io_num = -1;
+            sd.max_transfer_sz = CONFIG_SC_SD_MAX_TRANSFER_BYTES;
+            s = idf_status(spi_bus_initialize(kSdSpiHost, &sd, SPI_DMA_CH_AUTO), "sd bus");
+            if (!s.ok())
+                return s;
+            sd_spi_owned_ = true;
+        }
+        ready_ = true;
+        return {};
+    }
     if (profile_.lcd_reset.number >= 0) {
         s = configure_output(profile_.lcd_reset, true);
         if (!s.ok())
             return s;
     }
-    s = configure_output(profile_.touch_reset, true);
-    if (!s.ok())
-        return s;
+    // The TCA9554 has no reset pin, so its output latch survives the RST button. Read the real state instead of
+    // assuming power-on defaults, so pulsing EXIO5 never changes another line (EXIO6 is the system enable).
+    if (profile_.lcd_reset_alt.number >= 0 && expander_) {
+        uint8_t reg = 1, value = 0;
+        auto read = i2c_master_transmit_receive(expander_, &reg, 1, &value, 1, 50);
+        uint8_t direction = 0xff;
+        reg = 3;
+        if (read == ESP_OK)
+            read = i2c_master_transmit_receive(expander_, &reg, 1, &direction, 1, 50);
+        if (read == ESP_OK) {
+            output_ = value;
+            direction_ = direction;
+            ESP_LOGI("sc_board", "TCA9554 output=%02x direction=%02x before panel reset", value, direction);
+            alt_reset_ready_ = configure_output(profile_.lcd_reset_alt, true).ok();
+        } else {
+            ESP_LOGW("sc_board", "TCA9554 not answering (%s); panel reset uses GPIO only", esp_err_to_name(read));
+        }
+    }
+    if (profile_.touch_reset.number >= 0) {
+        s = configure_output(profile_.touch_reset, true);
+        if (!s.ok())
+            return s;
+    }
     if (profile_.sd_cs.number >= 0) {
         s = configure_output(profile_.sd_cs, false);
         if (!s.ok())
             return s;
     }
-    vTaskDelay(pdMS_TO_TICKS(20));
+    vTaskDelay(pdMS_TO_TICKS(30)); // Reset held low well above the panel's 10 ms minimum.
     if (profile_.lcd_reset.number >= 0) {
         s = set_pin(profile_.lcd_reset, false);
         if (!s.ok())
             return s;
     }
-    s = set_pin(profile_.touch_reset, false);
-    if (!s.ok())
-        return s;
-    vTaskDelay(pdMS_TO_TICKS(120));
+    if (alt_reset_ready_) {
+        s = set_pin(profile_.lcd_reset_alt, false);
+        if (!s.ok())
+            return s;
+    }
+    if (profile_.touch_reset.number >= 0) {
+        s = set_pin(profile_.touch_reset, false);
+        if (!s.ok())
+            return s;
+    }
+    vTaskDelay(pdMS_TO_TICKS(150));
     spi_bus_config_t lcd{};
     lcd.sclk_io_num = profile_.lcd_clock;
     lcd.data0_io_num = profile_.lcd_data[0];
@@ -179,6 +259,11 @@ Status Board::set_pin(Pin pin, bool asserted) {
         output_ = candidate;
     return s;
 }
+Status Board::pmic_read(uint8_t reg, uint8_t& value) {
+    if (!pmic_)
+        return Status::failure("pmic_unavailable", "AXP2101 read");
+    return idf_status(i2c_master_transmit_receive(pmic_, &reg, 1, &value, 1, 50), "pmic read");
+}
 Status Board::pmic_write(uint8_t reg, uint8_t value) {
     if (!pmic_)
         return Status::failure("pmic_unavailable", "AXP2101 write");
@@ -219,14 +304,35 @@ Status Board::pmic_start_rails() {
     vTaskDelay(pdMS_TO_TICKS(100));
     return s;
 }
+Status Board::stc_command(uint8_t command) {
+    if (!stc_)
+        return Status::failure("board_controller_missing", "STC8H1K28 not attached");
+    return idf_status(i2c_master_transmit(stc_, &command, 1, 100), "board controller command");
+}
+Status Board::pulse_alt_lcd_reset() {
+    if (!alt_reset_ready_)
+        return {};
+    auto s = set_pin(profile_.lcd_reset_alt, true);
+    if (!s.ok())
+        return s;
+    vTaskDelay(pdMS_TO_TICKS(30));
+    s = set_pin(profile_.lcd_reset_alt, false);
+    vTaskDelay(pdMS_TO_TICKS(150));
+    return s;
+}
 Status Board::backlight(bool enabled) {
     if (profile_.emulated)
         return {};
+    if (stc_)
+        return stc_command(enabled ? 0 : 245); // 0 brightest, 245 off (vendor guide, hardware version 1.2 and later).
     if (profile_.backlight < 0)
         return {}; // Brightness is a panel command (profile_.brightness_dcs), not a pin.
     auto status = configure_output({profile_.backlight}, enabled);
-    if (status.ok())
+    if (status.ok()) {
         backlight_owned_ = true;
+        if (enabled)
+            backlight_on_us_ = uint64_t(esp_timer_get_time());
+    }
     return status;
 }
 Status Board::shutdown() {
@@ -251,6 +357,12 @@ Status Board::shutdown() {
         if (!s.ok())
             return s;
         lcd_spi_owned_ = false;
+    }
+    if (stc_) {
+        auto s = idf_status(i2c_master_bus_rm_device(stc_), "board controller release");
+        if (!s.ok())
+            return s;
+        stc_ = nullptr;
     }
     if (pmic_) {
         auto s = idf_status(i2c_master_bus_rm_device(pmic_), "pmic release");

@@ -12,7 +12,7 @@ using TaskHandle_t=host_task*;
 namespace executor_double {inline bool fail_task=false;inline std::vector<std::unique_ptr<host_task>> tasks;inline thread_local host_task* current=nullptr;inline void join(){for(auto& task:tasks)if(task->thread.joinable())task->thread.join();tasks.clear();}}
 inline BaseType_t xTaskCreate(void(*entry)(void*),const char*,unsigned,void* context,unsigned,TaskHandle_t* out){
     if(executor_double::fail_task)return 0;
-    auto task=std::make_unique<host_task>();*out=task.get();auto* handle=task.get();
+    auto task=std::make_unique<host_task>();if(out)*out=task.get();auto* handle=task.get();
     executor_double::tasks.push_back(std::move(task));handle->thread=std::thread([=]{executor_double::current=handle;entry(context);});return pdPASS;
 }
 inline void xTaskNotifyGive(TaskHandle_t task){std::lock_guard<std::mutex> lock(task->mutex);++task->notifications;task->changed.notify_all();}

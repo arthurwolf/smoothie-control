@@ -1,10 +1,13 @@
 #include "sc_platform/http_get.hpp"
 #include <esp_http_client.h>
+#include <esp_crt_bundle.h>
 namespace smoothie_control::platform {
 HttpResult http_get(const std::string &url, size_t max_body, unsigned timeout_ms) {
     HttpResult result;
-    if (url.compare(0, 7, "http://") != 0 || url.size() > 256 || url.size() == 7) {
-        result.status = Status::failure("http_url_invalid", "Only plain http:// URLs up to 256 bytes");
+    const bool secure = url.compare(0, 8, "https://") == 0;
+    const size_t scheme_size = secure ? 8 : 7;
+    if ((!secure && url.compare(0, 7, "http://") != 0) || url.size() > 256 || url.size() <= scheme_size) {
+        result.status = Status::failure("http_url_invalid", "Only http:// or https:// URLs up to 256 bytes");
         return result;
     }
     esp_http_client_config_t config{};
@@ -12,6 +15,7 @@ HttpResult http_get(const std::string &url, size_t max_body, unsigned timeout_ms
     config.timeout_ms = int(timeout_ms);
     config.buffer_size = 1024;
     config.disable_auto_redirect = true;
+    if (secure) config.crt_bundle_attach = esp_crt_bundle_attach;
     struct Client {
         esp_http_client_handle_t value;
         ~Client() { if (value) esp_http_client_cleanup(value); }

@@ -118,6 +118,14 @@ const std::string clock_screen = R"JSON({
   {"id":"a","kind":"button","text":"A","events":{"activate":[{"kind":"set_state","scope":"screen","key":"x","value":1}]}},
   {"id":"b","kind":"button","text":"B","events":{"activate":[{"kind":"set_state","scope":"screen","key":"x","value":2}]}}]}})JSON";
 
+/** A literal draw label that mentions time is not a clock expression. */
+const std::string static_draw_time_screen = R"JSON({
+ "schema_version":"0.1","id":"draw-static-time","initial_focus":"a",
+ "root":{"id":"root","kind":"container","layout":{"direction":"column"},"children":[
+  {"id":"label","kind":"canvas","layout":{"height":24,"shrink":0},"draw":[{"kind":"text","x":"=0","y":"=12","text":"Estimated time"}]},
+  {"id":"a","kind":"button","text":"A"},
+  {"id":"b","kind":"button","text":"B"}]}})JSON";
+
 const std::string other_screen = R"JSON({
  "schema_version":"0.1","id":"other","initial_focus":"home",
  "root":{"id":"root","kind":"container","layout":{"direction":"column"},"children":[
@@ -144,6 +152,7 @@ std::string one_line(std::string text) {
 Library fixture_library() {
     return {{"dashboard.yaml", one_line(dashboard_screen)},
             {"clock.yaml", one_line(clock_screen)},
+            {"draw-static-time.yaml", one_line(static_draw_time_screen)},
             {"other.yaml", one_line(other_screen)},
             {"reveal.yaml", one_line(reveal_screen)}};
 }
@@ -661,8 +670,7 @@ int run_scene_cache_cases(const std::string &root) {
         check(gauge.interaction.focused, "gauge not focused");
         check(!gauge.draw.empty() && gauge.draw.front().color == "#ff0000", "focused drawing not selected");
         check(counter.draw_reevaluations() == 1, "expected one canvas redraw, saw " + std::to_string(counter.draw_reevaluations()));
-        host->press_key(InputEvent::Kind::focus_next);  // files: the canvas loses focus
-        host->press_key(InputEvent::Kind::focus_next);  // open: no canvas involved
+        host->press_key(InputEvent::Kind::focus_previous);  // second: leave the canvas without changing list selection
         check(counter.layout_passes() == 0, passes_message(counter, "focus walk across the canvas"));
         check(counter.draw_reevaluations() == 2, "a focus change away from the canvas must redraw it once more");
     });
@@ -686,7 +694,7 @@ int run_scene_cache_cases(const std::string &root) {
         auto host = cached_host(first_scenario());
         host->start("dashboard.yaml");
         const auto instance = host->frame()->screen_instance_id;
-        for (int step = 0; step < 8 && host->frame()->focus_id != std::optional<std::string>("open"); ++step)
+        for (int step = 0; step < 16 && host->frame()->focus_id != std::optional<std::string>("open"); ++step)
             host->press_key(InputEvent::Kind::focus_next);
         check(host->frame()->focus_id == std::optional<std::string>("open"), "could not focus 'open'");
         host->press_key(InputEvent::Kind::activate);
@@ -732,6 +740,14 @@ int run_scene_cache_cases(const std::string &root) {
         check(counter.layout_passes() >= 1, "a focus move on a time-bound screen must lay out again");
         const RenderNode &seconds = *find_node(rendered(moved), "seconds");
         check(seconds.value.has_value() && std::get<double>(seconds.value->data) >= 1, "clock value must follow the clock");
+    });
+
+    test("literal drawing labels containing time still use the retained layout", [&] {
+        auto host = cached_host(first_scenario());
+        host->start("draw-static-time.yaml");
+        const PassCounter counter;
+        host->press_key(InputEvent::Kind::focus_next);
+        check(counter.layout_passes() == 0, passes_message(counter, "focus move beside a static draw label"));
     });
 
     for (const Scenario &scenario : scenarios()) {
@@ -960,7 +976,7 @@ int run_scene_cache_cases(const std::string &root) {
 
     // A navigation from the dashboard to `other.yaml`: focus 'open', then activate.
     auto focus_open = [](Host &host) {
-        for (int step = 0; step < 8 && host.frame()->focus_id != std::optional<std::string>("open"); ++step)
+        for (int step = 0; step < 16 && host.frame()->focus_id != std::optional<std::string>("open"); ++step)
             host.press_key(InputEvent::Kind::focus_next);
         check(host.frame()->focus_id == std::optional<std::string>("open"), "could not focus 'open'");
     };

@@ -24,11 +24,35 @@ bool names_time_root(const std::string& text) {
     return false;
 }
 
-bool json_names_time(const JsonValue& value) {
-    if (const auto* text = std::get_if<std::string>(&value.data)) return names_time_root(*text);
-    if (const auto* items = std::get_if<JsonValue::Array>(&value.data)) return std::any_of(items->begin(), items->end(), json_names_time);
+bool expression_names_time(const JsonValue& value) {
+    if (const auto* text = std::get_if<std::string>(&value.data)) {
+        return !text->empty() && (*text)[0] == '=' && names_time_root(text->substr(1));
+    }
+    if (const auto* items = std::get_if<JsonValue::Array>(&value.data)) {
+        return std::any_of(items->begin(), items->end(), expression_names_time);
+    }
     if (const auto* fields = std::get_if<JsonValue::Object>(&value.data)) {
-        return std::any_of(fields->begin(), fields->end(), [](const auto& field) { return json_names_time(field.second); });
+        return std::any_of(fields->begin(), fields->end(), [](const auto& field) { return expression_names_time(field.second); });
+    }
+    return false;
+}
+
+/** Draw expression fields use the same leading-equals syntax as the draw evaluator. */
+bool draw_names_time(const JsonValue& value) {
+    if (const auto* items = array(value)) {
+        return std::any_of(items->begin(), items->end(), draw_names_time);
+    }
+    const auto* fields = object(value);
+    if (!fields) return false;
+    static const std::set<std::string> expression_fields = {
+        "x", "y", "width", "height", "radius", "rx", "ry", "start_angle", "end_angle",
+        "thickness", "stroke_width", "opacity", "count", "color", "fill", "stroke", "from",
+        "to", "text", "transform", "clip", "d", "if"
+    };
+    for (const auto& entry : *fields) {
+        if (expression_fields.count(entry.first) && expression_names_time(entry.second)) return true;
+        if ((entry.first == "draw" || entry.first == "items") && draw_names_time(entry.second)) return true;
+        if (entry.first == "points" && expression_names_time(entry.second)) return true;
     }
     return false;
 }
@@ -40,7 +64,7 @@ bool node_names_time(const NodeDefinition& node) {
     for (const auto& binding : node.bindings) {
         if (names_time_root(binding.second)) return true;
     }
-    if (node.draw && json_names_time(*node.draw)) return true;
+    if (node.draw && draw_names_time(*node.draw)) return true;
     return std::any_of(node.children.begin(), node.children.end(), node_names_time);
 }
 
@@ -152,7 +176,7 @@ std::optional<ProducedScene> restamp_scene(ScreenSession& screen, const SceneEnv
     RenderFrame& frame = scene.frame;
     frame.revision = environment.revision;
     frame.viewport = environment.config.viewport;
-    frame.theme_tokens = *screen.resolved_theme;
+    frame.theme_tokens = screen.resolved_theme;
     frame.screen_instance_id = screen.id;
     frame.plugin_session_id = screen.plugin_session_id;
     frame.focus_id = screen.input.focus_id;
@@ -352,6 +376,12 @@ Result<ProducedScene> produce_scene(ScreenSession& screen, const SceneEnvironmen
             }
         }
         if (const SceneArtifacts* kept = retained_scene(screen)) {
+            const bool animated = std::any_of(screen.definitions->begin(), screen.definitions->end(), [](const auto& entry) {
+                return entry.second->animate_fps.value_or(0) > 0;
+            });
+            // Animation ticks use interaction invalidation, but a restamp does not reevaluate
+            // clock-based draw expressions. Match the TypeScript runtime by rebuilding the scene.
+            if (level == Invalidation::interaction && animated) return build_full(screen, environment);
             // Both levels compare by value: a scene-level change (back navigation, a state write that
             // changed nothing the layout reads) may still leave the retained scene valid.
             if (kept->inputs->difference(screen, environment) == nullptr) {
