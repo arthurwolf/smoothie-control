@@ -137,3 +137,45 @@ shots:
           - {key: home, text: Home all, icon: icons/home.png}
     after:
       - {tap: pick_dial}
+  - id: small_panel_top_start
+    title: Small dial in the top left corner of a compact panel
+    caption: On a compact panel the dial sits in the top left corner and opens downward; labels print to the right of the small buttons because the corner is a start corner.
+    theme: material-dark
+    viewport: {width: 200, height: 150, shape: rect}
+    content:
+      - {id: small_heading, kind: text, text: Status, wrap: none, layout: {shrink: 0}}
+      - {id: small_note, kind: text, text: Idle, layout: {shrink: 0}}
+      - id: small_dial
+        kind: speed_dial
+        label: Menu
+        icon: icons/tools.png
+        corner: top_start
+        direction: down
+        size: small
+        offset: 8
+        open: true
+        items:
+          - {key: home, text: Home, icon: icons/home.png}
+          - {key: probe, text: Probe, icon: icons/focus-2.png}
+          - {key: note, text: Note, icon: icons/file.png}
+  - id: loading_error_light
+    title: Busy dial that keeps its actions closed
+    caption: While loading the main button shows an ellipsis instead of its icon and ignores taps; the error tone marks the destructive actions when the dial opens later.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - {id: busy_heading, kind: text, text: Stop and reset, wrap: none, layout: {shrink: 0}}
+      - {id: busy_note, kind: text, text: Controller is resetting, layout: {shrink: 0}}
+      - id: busy_dial
+        kind: speed_dial
+        label: Actions
+        icon: icons/tools.png
+        loading: true
+        tone: error
+        variant: tonal
+        direction: up
+        corner: bottom_end
+        close_on_select: false
+        items:
+          - {key: stop, text: Emergency stop, icon: icons/player-stop.png}
+          - {key: reset, text: Reset, icon: icons/refresh.png}

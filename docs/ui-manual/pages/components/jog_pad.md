@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `jog_pad` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `jog_pad` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -94,6 +94,64 @@ content:
         tone: warning
         a11y: {label: Job state}
       - id: jog_job_pos
+        kind: key_value
+        label: Position Z
+        value: "12.40 mm"
+        mono: true
+        a11y: {label: Height}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/jog_pad/small_viewport.png' | relative_url }}" alt="Small pad on a compact panel: The small size is 150 pixels high and fits a 240 by 180 display beside its Z column on the right, with the default steps and tonal variant." loading="lazy" width="328" height="268"><figcaption>cyberpunk-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Small pad on a compact panel</h3><p>The small size is 150 pixels high and fits a 240 by 180 display beside its Z column on the right, with the default steps and tonal variant.</p><pre><code class="language-yaml">content:
+  - id: jog_small
+    kind: jog_pad
+    size: small
+    variant: tonal
+    tone: accent
+    a11y: {label: Jog pad small}</code></pre></div>
+</section>
+<section class="shot" id="shot-large_filled_success">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/jog_pad/large_filled_success.png' | relative_url }}" alt="Large pad with the success tone: The large size uses the 72 pixel Z column and the 260 pixel pad, and the filled variant with the success tone marks a confirmed homing profile." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Large pad with the success tone</h3><p>The large size uses the 72 pixel Z column and the 260 pixel pad, and the filled variant with the success tone marks a confirmed homing profile.</p><pre><code class="language-yaml">content:
+  - id: jog_large
+    kind: jog_pad
+    size: large
+    variant: filled
+    tone: success
+    step_1: 0.1
+    step_2: 1
+    step_3: 10
+    z_step_small: 0.1
+    z_step_large: 1
+    a11y: {label: Jog pad large}</code></pre></div>
+</section>
+<section class="shot" id="shot-armed_outer_ring">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/jog_pad/armed_outer_ring.png' | relative_url }}" alt="Outer ring needs a second touch: The outer 10 millimetre ring is above the default confirm limit, so its segments need two touches before the machine moves; the medium pad shows that default profile in the accent tone." loading="lazy" width="508" height="388"><figcaption>blueprint-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Outer ring needs a second touch</h3><p>The outer 10 millimetre ring is above the default confirm limit, so its segments need two touches before the machine moves; the medium pad shows that default profile in the accent tone.</p><pre><code class="language-yaml">content:
+  - id: jog_armed
+    kind: jog_pad
+    size: medium
+    variant: tonal
+    tone: accent
+    a11y: {label: Jog pad armed}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/jog_pad/panel_context.png' | relative_url }}" alt="Jog pad with state and readout on a landscape panel: A small pad sits beside the machine state badge and the height readout, the layout of a compact control panel that shows the machine state while the pad is active." loading="lazy" width="568" height="328"><figcaption>material-dark theme, 480 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Jog pad with state and readout on a landscape panel</h3><p>A small pad sits beside the machine state badge and the height readout, the layout of a compact control panel that shows the machine state while the pad is active.</p><pre><code class="language-yaml">container: {direction: row, padding: 10, gap: 12, align: center}
+content:
+  - id: jog_ctx
+    kind: jog_pad
+    size: small
+    a11y: {label: Jog pad in panel}
+  - kind: panel
+    id: jog_ctx_panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: jog_ctx_state
+        kind: machine_state_badge
+        machine_state: idle
+        a11y: {label: Machine state}
+      - id: jog_ctx_z
         kind: key_value
         label: Position Z
         value: "12.40 mm"

@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `menu` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `menu` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -172,6 +172,103 @@ after: [{tap: file_menu_bottom}]</code></pre></div>
               - {key: rename, text: Rename}
               - {key: delete, text: Delete}
 after: [{tap: file_menu_1}]</code></pre></div>
+</section>
+<section class="shot" id="shot-sizes_and_states">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/menu/sizes_and_states.png' | relative_url }}" alt="Three sizes, tones and disabled or busy triggers: Compare the small, medium and large triggers, then the disabled trigger, which is greyed out, and the busy trigger, which shows an ellipsis instead of the gear." loading="lazy" width="508" height="218"><figcaption>cyberpunk-dark theme, 420 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Three sizes, tones and disabled or busy triggers</h3><p>Compare the small, medium and large triggers, then the disabled trigger, which is greyed out, and the busy trigger, which shows an ellipsis instead of the gear.</p><pre><code class="language-yaml">container: {direction: row, align: center, gap: 14}
+content:
+  - id: menu_size_small
+    kind: menu
+    title: Small actions
+    size: small
+    tone: neutral
+    items:
+      - {key: rename, text: Rename}
+      - {key: delete, text: Delete}
+  - id: menu_size_medium
+    kind: menu
+    title: Medium actions
+    size: medium
+    tone: success
+    items:
+      - {key: rename, text: Rename}
+      - {key: delete, text: Delete}
+  - id: menu_size_large
+    kind: menu
+    title: Large actions
+    size: large
+    tone: error
+    items:
+      - {key: rename, text: Rename}
+      - {key: delete, text: Delete}
+  - id: menu_disabled
+    kind: menu
+    title: Disabled actions
+    disabled: true
+    items:
+      - {key: rename, text: Rename}
+      - {key: delete, text: Delete}
+  - id: menu_loading
+    kind: menu
+    title: Loading actions
+    loading: true
+    items:
+      - {key: rename, text: Rename}
+      - {key: delete, text: Delete}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_top_placement">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/menu/small_top_placement.png' | relative_url }}" alt="Small panel with the list pinned to the top: On a very small panel the list is pinned under the status area at the top edge, and the small text trigger sits in the corner of the same row as the title." loading="lazy" width="238" height="288"><figcaption>light theme, 150 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with the list pinned to the top</h3><p>On a very small panel the list is pinned under the status area at the top edge, and the small text trigger sits in the corner of the same row as the title.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 8}
+content:
+  - id: small_header_row
+    kind: container
+    layout: {direction: row, align: center, gap: 6}
+    children:
+      - id: small_title_label
+        kind: label
+        text: Status
+        role: label
+        layout: {shrink: 0}
+      - id: menu_top_small
+        kind: menu
+        title: Status actions
+        variant: text
+        size: small
+        placement: top
+        open: true
+        items:
+          - {key: refresh, text: Refresh}
+          - {key: clear, text: Clear}</code></pre></div>
+</section>
+<section class="shot" id="shot-header_with_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/menu/header_with_neighbours.png' | relative_url }}" alt="Job header with a menu beside a button: In a real job panel the menu sits at the end of the header, beside a primary Start button and the job name label, so the operator can reach both without scrolling." loading="lazy" width="508" height="238"><figcaption>material-dark theme, 420 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Job header with a menu beside a button</h3><p>In a real job panel the menu sits at the end of the header, beside a primary Start button and the job name label, so the operator can reach both without scrolling.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: job_panel
+    kind: panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: job_header_row
+        kind: container
+        layout: {direction: row, align: center, gap: 8}
+        children:
+          - id: job_name_label
+            kind: label
+            text: bracket_v2.gcode
+            role: body
+            layout: {shrink: 0}
+          - id: job_menu_header
+            kind: menu
+            title: Job actions
+            variant: text
+            size: small
+            items:
+              - {key: preview, text: Preview path}
+              - {key: restart, text: Restart job}
+      - id: job_start_button
+        kind: button
+        text: Start job
+        layout: {shrink: 0}</code></pre></div>
 </section>
 </div>
 {% raw %}

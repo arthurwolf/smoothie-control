@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `bar_chart` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `bar_chart` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -104,6 +104,83 @@ content:
     show_grid: true
     a11y: {label: Axis loads}</code></pre></div>
 </section>
+<section class="shot" id="shot-empty_small_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bar_chart/empty_small_warning.png' | relative_url }}" alt="Empty placeholder on a small panel: With no numbers the chart shows the custom empty text in the middle; the small size and hidden grid keep it compact beside a status line." loading="lazy" width="288" height="238"><figcaption>light theme, 200 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty placeholder on a small panel</h3><p>With no numbers the chart shows the custom empty text in the middle; the small size and hidden grid keep it compact beside a status line.</p><pre><code class="language-yaml">content:
+  - id: idle_load
+    kind: bar_chart
+    size: small
+    tone: warning
+    rounded: false
+    show_grid: false
+    empty_text: Waiting for data
+    series_key: idle_loads
+    min: 0
+    max: 100
+    a11y: {label: Axis loads waiting}
+  - {id: idle_note, kind: label, text: Probe not reporting}</code></pre></div>
+</section>
+<section class="shot" id="shot-decimals_thresholds_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bar_chart/decimals_thresholds_blueprint.png' | relative_url }}" alt="Two decimals with warning and error thresholds: Values from 2.0 take the warning color and values from 2.8 the error color; each number keeps two decimals on top of its bar." loading="lazy" width="508" height="348"><figcaption>blueprint-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Two decimals with warning and error thresholds</h3><p>Values from 2.0 take the warning color and values from 2.8 the error color; each number keeps two decimals on top of its bar.</p><pre><code class="language-yaml">content:
+  - id: current_draw
+    kind: bar_chart
+    size: medium
+    variant: solid
+    values: [0.52, 1.8, 2.14, 2.91]
+    labels: [Fan, Hot end, Bed, Chamber]
+    min: 0
+    max: 3
+    warn_at: 2
+    error_at: 2.8
+    show_values: true
+    decimals: 2
+    tone: accent
+    a11y: {label: Current draw in amperes}</code></pre></div>
+</section>
+<section class="shot" id="shot-axis_panel_context_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bar_chart/axis_panel_context_light.png' | relative_url }}" alt="Axis loads in a realistic status panel: The chart sits between a heading and a status row, with a time label and a home button, as it would on a status screen." loading="lazy" width="508" height="468"><figcaption>light theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Axis loads in a realistic status panel</h3><p>The chart sits between a heading and a status row, with a time label and a home button, as it would on a status screen.</p><pre><code class="language-yaml">content:
+  - id: panel_heading
+    kind: heading
+    text: Axis load
+    a11y: {label: Axis load heading}
+  - id: load_panel
+    kind: panel
+    direction: column
+    gap: medium
+    padding: medium
+    children:
+      - id: panel_loads
+        kind: bar_chart
+        size: medium
+        variant: outline
+        tone: success
+        values: [22, 41, 67, 58]
+        labels: [X, Y, Z, E]
+        min: 0
+        max: 100
+        warn_at: 70
+        show_values: true
+        a11y: {label: "Motor load per axis, percent"}
+      - {id: panel_status, kind: chip, text: Idle 2 min}
+      - {id: panel_time, kind: label, text: "Updated 12:04"}
+  - {id: panel_home, kind: button, text: Home}</code></pre></div>
+</section>
+<section class="shot" id="shot-five_bars_round_outline">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bar_chart/five_bars_round_outline.png' | relative_url }}" alt="Five outlined bars on a round cyberpunk panel: A large outlined chart with five bars stays in the middle band of the circle, and the rim cuts the outer bars less than a six-bar chart would." loading="lazy" width="408" height="408"><figcaption>cyberpunk-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Five outlined bars on a round cyberpunk panel</h3><p>A large outlined chart with five bars stays in the middle band of the circle, and the rim cuts the outer bars less than a six-bar chart would.</p><pre><code class="language-yaml">content:
+  - id: round_loads
+    kind: bar_chart
+    size: large
+    variant: outline
+    tone: accent
+    values: [30, 55, 72, 48, 64]
+    min: 0
+    max: 100
+    show_grid: true
+    a11y: {label: Five axis loads}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -119,7 +196,7 @@ content:
 | `warn_at` | `number` | unset | no | Reading from which a bar takes the warning color. Leave it out for no warning zone. |
 | `error_at` | `number` | unset | no | Reading from which a bar takes the error color. It wins over warn_at. Leave it out for no error zone. |
 | `show_grid` | `boolean` | `true` | no | Whether faint lines mark the bottom, the middle and the top of the plot. |
-| `show_values` | `boolean` | `false` | no | Whether each bar carries its number on top. Use it with at most 8 bars on a small panel. |
+| `show_values` | `boolean` | `false` | no | Whether each bar carries its number on top. Use it with at most 6 bars on a small panel. |
 | `decimals` | `integer` (0 to 3) | `0` | no | Digits printed after the decimal point in the value numbers. |
 | `rounded` | `boolean` | `true` | no | Whether the bars have rounded corners. |
 | `empty_text` | `text` (max 24 chars) | `"No data"` | no | Text shown in the middle of the plot while the series holds no numbers. |

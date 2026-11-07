@@ -151,3 +151,39 @@ shots:
       - {id: switch_depth, kind: label, text: "Depth 10 mm above the bed", layout: {shrink: 0}}
     after:
       - {tap: switch_toolpath.tab.2}
+  - id: side_only_preselected
+    title: One view offered and preselected
+    caption: With only the side view offered, the single tab sits under the title and the canvas opens on the side projection because the view state is set to side.
+    theme: light
+    viewport: {width: 300, height: 260, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    state_defaults: {view: side}
+    content:
+      - id: side_only_toolpath
+        kind: toolpath_view
+        label: Side
+        height: 150
+        views:
+          - {key: side, text: Side, value: side}
+        size_x: 100
+        size_y: 80
+        size_z: 30
+        path_side: "M10 25 L70 25 M10 15 L70 15 M10 5 L70 5"
+        tool_y: 40
+        tool_z: 12
+        a11y: {label: Side toolpath}
+  - id: outline_only_medium
+    title: Empty volume at the default medium size
+    caption: With no path data and no tool position the canvas draws only the working volume outline, and the tabs use the default medium size.
+    theme: light
+    viewport: {width: 360, height: 300, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: empty_toolpath
+        kind: toolpath_view
+        label: Travel
+        height: 170
+        size_x: 200
+        size_y: 150
+        size_z: 80
+        a11y: {label: Empty toolpath}

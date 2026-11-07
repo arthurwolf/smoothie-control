@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `axis_pad` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `axis_pad` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -96,6 +96,44 @@ content:
         variant: tonal
         size: small
         a11y: {label: Axis positions}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/disabled_warning.png' | relative_url }}" alt="Disabled pad while a job runs: With disabled set, touches and encoder input are ignored, so the pad stays visible as a reference while the job holds the machine." loading="lazy" width="388" height="348"><figcaption>light theme, 300 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled pad while a job runs</h3><p>With disabled set, touches and encoder input are ignored, so the pad stays visible as a reference while the job holds the machine.</p><pre><code class="language-yaml">content:
+  - id: xy_disabled
+    kind: axis_pad
+    disabled: true
+    tone: warning
+    variant: outlined
+    a11y: {label: XY jog pad disabled during job}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_round_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/small_round_panel.png' | relative_url }}" alt="Small pad on a small round panel: The small size keeps the whole pad inside a 180 pixel round display, with the Home hub in the middle and the corner buttons at the rim." loading="lazy" width="268" height="268"><figcaption>blueprint-dark theme, 180 x 180 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small pad on a small round panel</h3><p>The small size keeps the whole pad inside a 180 pixel round display, with the Home hub in the middle and the corner buttons at the rim.</p><pre><code class="language-yaml">container: {align: center, justify: center, padding: 0}
+content:
+  - id: xy_small_round
+    kind: axis_pad
+    size: small
+    variant: tonal
+    a11y: {label: XY jog pad small round}</code></pre></div>
+</section>
+<section class="shot" id="shot-fine_steps_no_home">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_pad/fine_steps_no_home.png' | relative_url }}" alt="Fine steps with the Home hub hidden: Steps of 0.05, 0.5 and 5 millimetres with a 5 millimetre confirm limit and no Home hub; the middle becomes an empty ring." loading="lazy" width="348" height="348"><figcaption>light theme, 260 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Fine steps with the Home hub hidden</h3><p>Steps of 0.05, 0.5 and 5 millimetres with a 5 millimetre confirm limit and no Home hub; the middle becomes an empty ring.</p><pre><code class="language-yaml">container: {align: center, justify: center, padding: 8}
+content:
+  - id: xy_fine
+    kind: axis_pad
+    size: medium
+    variant: filled
+    tone: success
+    step_1: 0.05
+    step_2: 0.5
+    step_3: 5
+    confirm_above: 5
+    encoder_step: 0.05
+    feed_rate: 300
+    show_home: false
+    a11y: {label: XY jog pad fine steps}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -64,3 +64,18 @@ shots:
       - {id: round_head, kind: heading, text: Cut speed, level: h2}
       - {id: round_div, kind: divider}
       - {id: round_feed, kind: feed_override, value_key: feed_round, initial: 100, variant: filled, size: small, min: 20, max: 120, step: 10, tone: error, label: Feed, a11y: {label: Round feed}}
+  - id: disabled_small_viewport
+    title: Disabled feed in a small viewport while no job runs
+    caption: With no job running the feed override is disabled, so the bar and buttons ignore touch and the buttons stay greyed out in this small 200 by 120 pixel window.
+    theme: light
+    viewport: {width: 200, height: 120, shape: rect}
+    content:
+      - {id: idle_note, kind: text, text: No job running, layout: {shrink: 0}, wrap: none}
+      - {id: idle_feed, kind: feed_override, variant: outlined, size: small, disabled: true, label: Feed, initial: 100, a11y: {label: Feed override disabled}}
+  - id: moved_reference_error
+    title: Reference mark moved to 80 percent with an error tone
+    caption: The reference is set to 80 percent, so the Reset button and the tick mark both move there, and the error tone shows the feed is set above that reference at 120 percent.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 140, shape: rect}
+    content:
+      - {id: ref_feed, kind: feed_override, variant: tonal, size: medium, reference: 80, initial: 120, min: 40, max: 160, step: 5, tone: error, label: Feed, a11y: {label: Feed override with moved reference}}

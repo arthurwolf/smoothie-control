@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `panel` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `panel` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -198,6 +198,104 @@ content:
         kind: label
         text: Printing
         a11y: {label: Round status text}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_strip">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/small_strip.png' | relative_url }}" alt="Compact panel on a small display: On a small display padding small and gap small keep a status strip readable, and the label and chip still fit inside the 200 by 140 viewport." loading="lazy" width="288" height="228"><figcaption>blueprint-dark theme, 200 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact panel on a small display</h3><p>On a small display padding small and gap small keep a status strip readable, and the label and chip still fit inside the 200 by 140 viewport.</p><pre><code class="language-yaml">container: {padding: 6, gap: 6}
+content:
+  - id: ss_panel
+    kind: panel
+    variant: outlined
+    padding: small
+    gap: small
+    children:
+      - id: ss_title
+        kind: label
+        text: Nozzle 210 C
+        a11y: {label: Small panel label}
+      - id: ss_chip
+        kind: chip
+        text: Heating
+        variant: outlined
+        size: small
+        a11y: {label: Small panel chip}</code></pre></div>
+</section>
+<section class="shot" id="shot-row_alignment">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/row_alignment.png' | relative_url }}" alt="Row with space between and centered items: With direction row and justify space_between the children sit at both ends of the panel and the free space between them is shared; align center keeps them on the middle line." loading="lazy" width="508" height="248"><figcaption>cyberpunk-dark theme, 420 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Row with space between and centered items</h3><p>With direction row and justify space_between the children sit at both ends of the panel and the free space between them is shared; align center keeps them on the middle line.</p><pre><code class="language-yaml">container: {padding: 8}
+content:
+  - id: ra_panel
+    kind: panel
+    variant: filled
+    direction: row
+    justify: space_between
+    align: center
+    padding: large
+    gap: none
+    children:
+      - id: ra_left
+        kind: label
+        text: Z 12.40
+        a11y: {label: Row start label}
+      - id: ra_mid
+        kind: chip
+        text: Probe
+        variant: outlined
+        size: small
+        a11y: {label: Row middle chip}
+      - id: ra_right
+        kind: label
+        text: Idle
+        a11y: {label: Row end label}</code></pre></div>
+</section>
+<section class="shot" id="shot-settings_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/panel/settings_context.png' | relative_url }}" alt="Settings page body beside a sidebar: A row panel splits the page body into a narrow sidebar and a wider content column, both panels sitting under the heading in a realistic settings screen." loading="lazy" width="688" height="468"><figcaption>light theme, 600 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Settings page body beside a sidebar</h3><p>A row panel splits the page body into a narrow sidebar and a wider content column, both panels sitting under the heading in a realistic settings screen.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8}
+content:
+  - id: sc_heading
+    kind: heading
+    text: Printer settings
+    a11y: {label: Settings heading}
+  - id: sc_body
+    kind: panel
+    direction: row
+    gap: medium
+    grow: 1
+    children:
+      - id: sc_side
+        kind: panel
+        variant: tonal
+        grow: 1
+        padding: small
+        gap: small
+        children:
+          - id: sc_side_a
+            kind: chip
+            text: Motion
+            variant: filled
+            size: small
+            a11y: {label: Sidebar motion chip}
+          - id: sc_side_b
+            kind: chip
+            text: Heaters
+            variant: outlined
+            size: small
+            a11y: {label: Sidebar heaters chip}
+      - id: sc_main
+        kind: panel
+        variant: outlined
+        grow: 2
+        padding: small
+        gap: small
+        children:
+          - id: sc_main_title
+            kind: label
+            text: "Steps per mm, X axis"
+            a11y: {label: Content title}
+          - id: sc_main_value
+            kind: label
+            text: "80.00"
+            a11y: {label: Content value}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `extruder_control` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `extruder_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -83,6 +83,47 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     text: Load filament
     layout: {shrink: 0}
     a11y: {label: Load filament}</code></pre></div>
+</section>
+<section class="shot" id="shot-no_temperature_bound">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/extruder_control/no_temperature_bound.png' | relative_url }}" alt="Locked with no temperature bound: With no temperature bound the readout shows dashes and both buttons stay disabled, with the hint saying the buttons unlock at 170 degrees." loading="lazy" width="448" height="288"><figcaption>blueprint-dark theme, 360 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Locked with no temperature bound</h3><p>With no temperature bound the readout shows dashes and both buttons stay disabled, with the hint saying the buttons unlock at 170 degrees.</p><pre><code class="language-yaml">content:
+  - id: ext_unbound
+    kind: extruder_control
+    initial: 5
+    a11y: {label: Extruder with no temperature}</code></pre></div>
+</section>
+<section class="shot" id="shot-at_min_temp_edge">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/extruder_control/at_min_temp_edge.png' | relative_url }}" alt="Unlocked exactly at the minimum: At 170 degrees, the same value as the minimum, the buttons unlock and the hint line disappears, so the 10 mm distance can be pushed." loading="lazy" width="508" height="318"><figcaption>light theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Unlocked exactly at the minimum</h3><p>At 170 degrees, the same value as the minimum, the buttons unlock and the hint line disappears, so the 10 mm distance can be pushed.</p><pre><code class="language-yaml">content:
+  - id: ext_edge
+    kind: extruder_control
+    temperature: 170
+    min_temp: 170
+    initial: 10
+    a11y: {label: Extruder at minimum temperature}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/extruder_control/small_viewport.png' | relative_url }}" alt="Small viewport with four distances: In a 200 by 150 pixel viewport the small size keeps all four distance cells and both action buttons on one readable panel at 230 degrees." loading="lazy" width="288" height="238"><figcaption>cyberpunk-dark theme, 200 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with four distances</h3><p>In a 200 by 150 pixel viewport the small size keeps all four distance cells and both action buttons on one readable panel at 230 degrees.</p><pre><code class="language-yaml">content:
+  - id: ext_small_view
+    kind: extruder_control
+    size: small
+    temperature: 230
+    distances: [0.5, 1, 5, 10]
+    initial: 1
+    a11y: {label: Small extruder}</code></pre></div>
+</section>
+<section class="shot" id="shot-capped_long_move">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/extruder_control/capped_long_move.png' | relative_url }}" alt="Longest distance capped by max_distance: The 20 mm cell is selected but max_distance is 10, so each press sends a 10 mm move; the cap is applied when the request is sent, not in the cell label." loading="lazy" width="508" height="318"><figcaption>light theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Longest distance capped by max_distance</h3><p>The 20 mm cell is selected but max_distance is 10, so each press sends a 10 mm move; the cap is applied when the request is sent, not in the cell label.</p><pre><code class="language-yaml">content:
+  - id: ext_capped
+    kind: extruder_control
+    temperature: 240
+    distances: [1, 5, 10, 20]
+    initial: 20
+    max_distance: 10
+    feed: 120
+    a11y: {label: Capped extruder}</code></pre></div>
 </section>
 </div>
 {% raw %}

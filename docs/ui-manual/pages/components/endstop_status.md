@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `endstop_status` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `endstop_status` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -94,6 +94,60 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     text: Home all
     layout: {shrink: 0}
     a11y: {label: Home all axes}</code></pre></div>
+</section>
+<section class="shot" id="shot-all_unreported_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/endstop_status/all_unreported_cyber.png' | relative_url }}" alt="No switch report yet: Every lamp is a hollow grey ring, so the operator can tell that the machine has not reported its switches yet, which is not the same as all switches being open." loading="lazy" width="428" height="278"><figcaption>cyberpunk-dark theme, 340 x 190 panel</figcaption></figure>
+<div class="shot-code"><h3>No switch report yet</h3><p>Every lamp is a hollow grey ring, so the operator can tell that the machine has not reported its switches yet, which is not the same as all switches being open.</p><pre><code class="language-yaml">content:
+  - id: lamps_unreported
+    kind: endstop_status
+    label: Endstops
+    a11y: {label: Endstop states unreported}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_round_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/endstop_status/small_round_material.png' | relative_url }}" alt="Small round panel, min switches only: On a round display the small size keeps the lamps inside the safe area, and show_max false leaves the second row empty for a machine with min switches only." loading="lazy" width="308" height="308"><figcaption>material-dark theme, 220 x 220 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small round panel, min switches only</h3><p>On a round display the small size keeps the lamps inside the safe area, and show_max false leaves the second row empty for a machine with min switches only.</p><pre><code class="language-yaml">content:
+  - id: lamps_round_small
+    kind: endstop_status
+    size: small
+    show_max: false
+    label: Limits
+    x_min: triggered
+    y_min: open
+    z_min: unknown
+    a11y: {label: Round min limits}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_light_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/endstop_status/portrait_light_panel.png' | relative_url }}" alt="Two endstop readouts in a homing column: Above a homing button the operator compares the full machine report with a small second readout that shows only the min switches of a session check." loading="lazy" width="408" height="508"><figcaption>light theme, 320 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Two endstop readouts in a homing column</h3><p>Above a homing button the operator compares the full machine report with a small second readout that shows only the min switches of a session check.</p><pre><code class="language-yaml">content:
+  - id: heading_limits
+    kind: text
+    text: Limits
+    layout: {shrink: 0}
+    wrap: none
+  - id: report_endstops
+    kind: endstop_status
+    label: Machine report
+    x_min: open
+    x_max: open
+    y_min: open
+    y_max: triggered
+    z_min: open
+    z_max: unknown
+    a11y: {label: Machine report endstops}
+  - id: session_endstops
+    kind: endstop_status
+    label: Session check
+    size: small
+    show_max: false
+    x_min: triggered
+    y_min: unknown
+    z_min: open
+    a11y: {label: Session endstops}
+  - id: home_x
+    kind: button
+    text: Home X
+    layout: {shrink: 0}
+    a11y: {label: Home X axis}</code></pre></div>
 </section>
 </div>
 {% raw %}

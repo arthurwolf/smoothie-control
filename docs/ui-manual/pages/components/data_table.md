@@ -33,7 +33,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `data_table` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `data_table` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -185,6 +185,84 @@ content:
     a11y: {label: Last uploads}
   - {id: refresh_btn, kind: button, text: Refresh list}</code></pre></div>
 </section>
+<section class="shot" id="shot-loading_while_fetching">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/data_table/loading_while_fetching.png' | relative_url }}" alt="Loading text while the list is fetched: While loading is on, the rows are replaced by the loading text under the caption; the header is hidden with it, so nothing stale is shown." loading="lazy" width="508" height="328"><figcaption>light theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Loading text while the list is fetched</h3><p>While loading is on, the rows are replaced by the loading text under the caption; the header is hidden with it, so nothing stale is shown.</p><pre><code class="language-yaml">state_defaults: {sd_pick: ""}
+container: {direction: column, padding: 12, gap: 8}
+content:
+  - id: sd_files
+    kind: data_table
+    variant: outlined
+    size: medium
+    window: medium
+    caption: Files on SD
+    columns:
+      - {text: Name, grow: 2}
+      - {text: Size, align: end}
+    rows: [benchy, gear]
+    cells: [benchy.gcode, "1.2 MB", gear.gcode, "480 kB"]
+    loading: true
+    loading_text: Reading SD card...
+    select_key: sd_pick
+    a11y: {label: Files on SD}
+  - {id: reload_btn, kind: button, text: Reload}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_no_rows_yet">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/data_table/empty_no_rows_yet.png' | relative_url }}" alt="Empty table with a placeholder text: Without rows the table shows its empty text instead of a list; the header stays so the operator still sees which columns will fill in." loading="lazy" width="448" height="308"><figcaption>material-dark theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty table with a placeholder text</h3><p>Without rows the table shows its empty text instead of a list; the header stays so the operator still sees which columns will fill in.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 8}
+content:
+  - id: empty_title
+    kind: text
+    text: Print history
+    wrap: none
+    layout: {shrink: 0}
+  - id: empty_history
+    kind: data_table
+    variant: filled
+    size: small
+    window: small
+    columns: [{text: Job, grow: 2}, {text: Time, align: end}]
+    empty_text: No jobs yet
+    a11y: {label: Print history}</code></pre></div>
+</section>
+<section class="shot" id="shot-read_only_sorted_outlined">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/data_table/read_only_sorted_outlined.png' | relative_url }}" alt="Read-only sorted table with a disabled header: With select_mode none and disabled on, taps do nothing; the arrow still shows the ascending sort by Name, stored in sort_key, so the table reads as a fixed report." loading="lazy" width="548" height="348"><figcaption>cyberpunk-dark theme, 460 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Read-only sorted table with a disabled header</h3><p>With select_mode none and disabled on, taps do nothing; the arrow still shows the ascending sort by Name, stored in sort_key, so the table reads as a fixed report.</p><pre><code class="language-yaml">state_defaults: {report_sort: 1}
+container: {direction: column, padding: 12, gap: 8}
+content:
+  - id: report_title
+    kind: text
+    text: Fleet status
+    wrap: none
+    layout: {shrink: 0}
+  - id: report
+    kind: data_table
+    variant: outlined
+    size: medium
+    window: small
+    striped: true
+    select_mode: none
+    disabled: true
+    sortable: true
+    sort_key: report_sort
+    sort_by: 1
+    columns:
+      - {text: Printer, grow: 2}
+      - {text: Hours, align: end}
+      - {text: Status, align: center}
+    rows: [ender, voron, prusa]
+    cells:
+      - Ender 3
+      - "412"
+      - Idle
+      - Voron 2
+      - "1280"
+      - Printing
+      - Prusa MK4
+      - "96"
+      - Idle
+    a11y: {label: Fleet status}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -221,9 +299,9 @@ Common fields accepted: `id`, `layout`, `style`, `a11y`, `visible_when`, `enable
 | Value | height | Description |
 | --- | --- | --- |
 | `auto` | `4096` | No limit; the table is as high as its rows. Use it only for a few rows or inside a scroll_area. |
-| `small` | `96` | About 96 px: three rows at medium size. |
-| `medium` (default) | `160` | About 160 px: five rows at medium size. |
-| `large` | `240` | About 240 px: seven rows at medium size. |
+| `small` | `96` | About 96 px: three small (28 px) rows. |
+| `medium` (default) | `160` | About 160 px: about four medium (36 px) rows. |
+| `large` | `240` | About 240 px: about six medium (36 px) rows. |
 
 ### Values of `select_mode`
 

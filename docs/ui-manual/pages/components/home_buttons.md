@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `home_buttons` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `home_buttons` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -95,6 +95,29 @@ content:
     variant: text
     show_status: false
     a11y: {label: Compact homing}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_vertical">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/home_buttons/portrait_vertical.png' | relative_url }}" alt="Vertical stack on a portrait panel: On a tall portrait panel the four buttons stack in one column, filled and accent-toned, so each full-width button keeps a comfortable touch height." loading="lazy" width="448" height="728"><figcaption>material-dark theme, 360 x 640 panel</figcaption></figure>
+<div class="shot-code"><h3>Vertical stack on a portrait panel</h3><p>On a tall portrait panel the four buttons stack in one column, filled and accent-toned, so each full-width button keeps a comfortable touch height.</p><pre><code class="language-yaml">content:
+  - id: hb_portrait
+    kind: home_buttons
+    orientation: vertical
+    variant: filled
+    tone: accent
+    a11y: {label: Homing of all axes}</code></pre></div>
+</section>
+<section class="shot" id="shot-filled_armed_z">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/home_buttons/filled_armed_z.png' | relative_url }}" alt="Filled variant with Home Z armed: Only the Home Z button is armed here, so just Confirm Z and Cancel appear. The success tone colours the confirmation button green." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled variant with Home Z armed</h3><p>Only the Home Z button is armed here, so just Confirm Z and Cancel appear. The success tone colours the confirmation button green.</p><pre><code class="language-yaml">state_defaults: {homing_z_armed: z}
+content:
+  - id: hb_filled_z
+    kind: home_buttons
+    armed_key: homing_z_armed
+    show_x: false
+    show_y: false
+    variant: filled
+    tone: success
+    a11y: {label: Homing of the lift axis}</code></pre></div>
 </section>
 </div>
 {% raw %}

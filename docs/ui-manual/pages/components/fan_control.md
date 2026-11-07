@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `fan_control` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `fan_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -136,6 +136,36 @@ after: [{focus: fan_round}, {adjust: 2}]</code></pre></div>
         text: Pause
         a11y: {label: Pause print}
 after: [{tap: cooling_fan.preset.2}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_off">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/fan_control/small_viewport_off.png' | relative_url }}" alt="Small viewport with the fan off: In a 200 by 120 pixel panel the small size keeps the name, the 0 percent readout and the slider on one screen; the encoder has moved the fan from off to one step, shown with the focus ring." loading="lazy" width="288" height="208"><figcaption>light theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with the fan off</h3><p>In a 200 by 120 pixel panel the small size keeps the name, the 0 percent readout and the slider on one screen; the encoder has moved the fan from off to one step, shown with the focus ring.</p><pre><code class="language-yaml">container: {padding: 8}
+content:
+  - id: fan_tiny
+    kind: fan_control
+    size: small
+    label: Fan
+    output_id: fan
+    initial: 0
+    presets: [0, 100]
+    a11y: {label: Fan speed}
+after: [{focus: fan_tiny}, {adjust: 1}]</code></pre></div>
+</section>
+<section class="shot" id="shot-unit_rpm_accent">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/fan_control/unit_rpm_accent.png' | relative_url }}" alt="Extractor fan in rpm with a measured readback: The unit prop changes the readout to rpm and the preset buttons carry full numbers, so the same control can show a fan that is measured in revolutions per minute." loading="lazy" width="468" height="298"><figcaption>cyberpunk-dark theme, 380 x 210 panel</figcaption></figure>
+<div class="shot-code"><h3>Extractor fan in rpm with a measured readback</h3><p>The unit prop changes the readout to rpm and the preset buttons carry full numbers, so the same control can show a fan that is measured in revolutions per minute.</p><pre><code class="language-yaml">content:
+  - id: fan_rpm
+    kind: fan_control
+    label: Extractor
+    output_id: extractor
+    unit: rpm
+    initial: 600
+    actual: 580
+    max_speed: 1000
+    step: 50
+    presets: [0, 500, 1000]
+    tone: accent
+    a11y: {label: Extractor speed}</code></pre></div>
 </section>
 </div>
 {% raw %}

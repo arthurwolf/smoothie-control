@@ -32,7 +32,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `multiselect` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `multiselect` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -157,6 +157,43 @@ content:
           - {key: y, text: Y}
           - {key: z, text: Z}
       - {id: homing_run, kind: button, text: Home selected axes}</code></pre></div>
+</section>
+<section class="shot" id="shot-bottom_large_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/multiselect/bottom_large_warning.png' | relative_url }}" alt="Large warning field with the list pinned to the bottom: The list rises from the bottom edge like a sheet, with a spacious row rhythm and a disabled option that cannot be ticked." loading="lazy" width="508" height="548"><figcaption>blueprint-dark theme, 420 x 460 panel</figcaption></figure>
+<div class="shot-code"><h3>Large warning field with the list pinned to the bottom</h3><p>The list rises from the bottom edge like a sheet, with a spacious row rhythm and a disabled option that cannot be ticked.</p><pre><code class="language-yaml">content:
+  - id: ms_bottom_large
+    kind: multiselect
+    label: Probe sources
+    variant: outlined
+    tone: warning
+    size: large
+    spacing: spacious
+    placement: bottom
+    placeholder: Pick probe sources
+    max_selected: 2
+    initial: 1
+    open: true
+    items:
+      - {key: touch, text: Touch probe}
+      - {key: endstop, text: Endstop}
+      - {key: laser, text: Laser edge, enabled: false}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_readonly_value">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/multiselect/small_readonly_value.png' | relative_url }}" alt="Small read-only field on a tiny display: On a tiny display the small read-only field shows the controlled selection as a count and cannot be opened." loading="lazy" width="268" height="218"><figcaption>cyberpunk-dark theme, 180 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Small read-only field on a tiny display</h3><p>On a tiny display the small read-only field shows the controlled selection as a count and cannot be opened.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8}
+content:
+  - id: ms_tiny_readonly
+    kind: multiselect
+    label: Axes
+    show_label: false
+    size: small
+    readonly: true
+    value: 5
+    summary: count
+    items:
+      - {key: x, text: X}
+      - {key: y, text: Y}
+      - {key: z, text: Z}</code></pre></div>
 </section>
 </div>
 {% raw %}

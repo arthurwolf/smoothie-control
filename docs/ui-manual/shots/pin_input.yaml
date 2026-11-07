@@ -35,3 +35,26 @@ shots:
       - {id: access_heading, kind: heading, text: Machine access, a11y: {label: Access heading}}
       - {id: access_status, kind: label, text: "Locked until a code is entered", layout: {shrink: 0}}
       - {id: access_pin, kind: pin_input, label: Unlock code, length: 4, size: medium, variant: filled, tone: accent, a11y: {label: Unlock code panel}}
+  - id: disabled_locked
+    title: Disabled pad while the machine is busy
+    caption: When disabled is true every key is greyed out and ignores taps, so the code already entered stays visible but cannot change.
+    theme: light
+    viewport: {width: 260, height: 300, shape: rect}
+    state_defaults:
+      locked_pin_text: "42"
+    content:
+      - {id: pin_disabled, kind: pin_input, label: Locked code, length: 4, size: small, variant: tonal, tone: neutral, disabled: true, initial: "42", bind: locked_pin_text, a11y: {label: Locked code pad}}
+  - id: large_warning_desktop
+    title: Large outlined pad with a warning key
+    caption: The large size gives 52 px keys for a desktop screen, and the warning tone marks the OK key as a choice that needs care, here an override.
+    theme: material-dark
+    viewport: {width: 420, height: 440, shape: rect}
+    content:
+      - {id: pin_large, kind: pin_input, label: Override code, length: 3, size: large, variant: outlined, tone: warning, ok_label: Override, a11y: {label: Override code pad}}
+  - id: long_code_error
+    title: Eight-digit code with a risky key
+    caption: An eight-digit code uses the widest cell row; seven digits are typed here, so OK stays off, and the error tone shows the key is risky once enabled.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 360, shape: rect}
+    content:
+      - {id: pin_long, kind: pin_input, label: Factory reset code, length: 8, reveal: true, size: small, variant: tonal, tone: error, initial: "2026102", ok_label: Reset, a11y: {label: Factory reset code pad}}

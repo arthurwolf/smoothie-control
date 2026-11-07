@@ -12,19 +12,19 @@ class HypotheticalOwnerTests(unittest.TestCase):
         cls.result = resolve_hypothetical_owners(Path(__file__).parent)
 
     def test_every_canonical_id_and_context_has_a_decision(self):
-        self.assertEqual(173, self.result['summary']['canonical_task_count'])
+        self.assertEqual(183, self.result['summary']['canonical_task_count'])
         decisions = self.result['decisions']
         keys = [(d['task_id'], d['machine_id'], d['profile_id'], d['phase']) for d in decisions]
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(173 * 14 * 3 * 4, len(keys))
+        self.assertEqual(183 * 14 * 3 * 4, len(keys))
 
     def test_registered_unknown_fluid_tasks_never_create_numeric_episodes(self):
         root = Path(__file__).parent
         tasks = json.loads((root / 'tasks.json').read_text())['tasks']
         held = {task['id'] for task in tasks if task.get('usage_model_status') == 'unknown'}
-        self.assertEqual(6, len(held))
+        self.assertEqual(16, len(held))
         decisions = [row for row in self.result['decisions'] if row['task_id'] in held]
-        self.assertEqual(6 * 14 * 3 * 4, len(decisions))
+        self.assertEqual(16 * 14 * 3 * 4, len(decisions))
         self.assertEqual({'held-unknown'}, {row['disposition'] for row in decisions})
         self.assertFalse(any(row['task_id'] in held for row in self.result['episodes']))
         for row in decisions:

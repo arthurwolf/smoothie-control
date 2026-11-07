@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `fieldset` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `fieldset` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -127,6 +127,65 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     children:
       - {id: pn_sw, kind: switch, label: Retract after probe, value: true}
       - {id: pn_sw2, kind: switch, label: Beep on contact, value: false}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/fieldset/small_panel.png' | relative_url }}" alt="Small panel with small gap: On a small panel the gap shrinks to four pixels and the help line is left out, because the legend already explains the group." loading="lazy" width="288" height="298"><figcaption>light theme, 200 x 210 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with small gap</h3><p>On a small panel the gap shrinks to four pixels and the help line is left out, because the legend already explains the group.</p><pre><code class="language-yaml">content:
+  - id: sm_fs
+    kind: fieldset
+    legend: Feed
+    gap: small
+    variant: outlined
+    a11y: {label: Feed group}
+    children:
+      - {id: sm_fs_a, kind: label, text: "120 mm/min"}
+      - {id: sm_fs_b, kind: label, text: Ramp 2 s}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/fieldset/round_panel.png' | relative_url }}" alt="Narrow group on a round display: On a round display the group stays narrow with a short legend and one short help line, so the box sits inside the safe circle." loading="lazy" width="388" height="388"><figcaption>cyberpunk-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Narrow group on a round display</h3><p>On a round display the group stays narrow with a short legend and one short help line, so the box sits inside the safe circle.</p><pre><code class="language-yaml">content:
+  - id: rd_fs
+    kind: fieldset
+    legend: Probe
+    help: Z offset only.
+    gap: small
+    variant: filled
+    a11y: {label: Probe group}
+    children: [{id: rd_fs_z, kind: label, text: Z 2.4 mm}]</code></pre></div>
+</section>
+<section class="shot" id="shot-settings_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/fieldset/settings_context.png' | relative_url }}" alt="Validation and a locked group beside a switch: In a settings column a group with a validation message sits above a locked group with help text, next to a switch and a heading, so the states read in context." loading="lazy" width="448" height="488"><figcaption>material-dark theme, 360 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Validation and a locked group beside a switch</h3><p>In a settings column a group with a validation message sits above a locked group with help text, next to a switch and a heading, so the states read in context.</p><pre><code class="language-yaml">content:
+  - id: sc_heading
+    kind: heading
+    text: Probe settings
+    level: h2
+    layout: {shrink: 0}
+  - {id: sc_div, kind: divider}
+  - id: sc_fs_err
+    kind: fieldset
+    legend: Z offset
+    variant: outlined
+    error_text: Z offset must be between -5 and 5 mm.
+    gap: small
+    a11y: {label: Z offset group}
+    children:
+      - {id: sc_err_label, kind: label, text: Z -7.5 mm}
+  - id: sc_fs_lock
+    kind: fieldset
+    legend: Speed
+    help: Locked while a job runs.
+    disabled: true
+    variant: filled
+    gap: small
+    a11y: {label: Speed group}
+    children:
+      - {id: sc_lock_label, kind: label, text: Feed 120 mm/min}
+      - id: sc_lock_sw
+        kind: switch
+        label: Retract after probe
+        value: true
+        disabled: true</code></pre></div>
 </section>
 </div>
 {% raw %}

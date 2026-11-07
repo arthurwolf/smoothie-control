@@ -30,7 +30,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `radio` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `radio` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -192,6 +192,98 @@ after: [{tap: round_metric}]</code></pre></div>
         initial: true
         bind: rd_confirm_on
         a11y: {label: Confirm before the change}</code></pre></div>
+</section>
+<section class="shot" id="shot-sizes_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/radio/sizes_small.png' | relative_url }}" alt="Small, medium and large rows in a small panel: The three sizes differ in row height and circle diameter. Small rows with compact spacing fit a dense form in a small panel, while the large row is the touch target for a primary choice." loading="lazy" width="328" height="288"><figcaption>light theme, 240 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Small, medium and large rows in a small panel</h3><p>The three sizes differ in row height and circle diameter. Small rows with compact spacing fit a dense form in a small panel, while the large row is the touch target for a primary choice.</p><pre><code class="language-yaml">container: {padding: 12, gap: 6, justify: center}
+content:
+  - id: sz_small
+    kind: radio
+    label: Small
+    option: small
+    bind: sz_pick
+    initial: medium
+    size: small
+    spacing: compact
+    a11y: {label: Small}
+  - id: sz_medium
+    kind: radio
+    label: Medium
+    option: medium
+    bind: sz_pick
+    initial: medium
+    size: medium
+    spacing: compact
+    a11y: {label: Medium}
+  - id: sz_large
+    kind: radio
+    label: Large
+    option: large
+    bind: sz_pick
+    initial: medium
+    size: large
+    spacing: compact
+    a11y: {label: Large}</code></pre></div>
+</section>
+<section class="shot" id="shot-controlled_selected">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/radio/controlled_selected.png' | relative_url }}" alt="Controlled selection that the source decides: With selected bound, the circle shows that value rather than the shared key. The tap on the second radio raises select, but the dot stays on the first option until the source updates it." loading="lazy" width="448" height="308"><figcaption>light theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled selection that the source decides</h3><p>With selected bound, the circle shows that value rather than the shared key. The tap on the second radio raises select, but the dot stays on the first option until the source updates it.</p><pre><code class="language-yaml">container: {padding: 16, gap: 8, justify: center}
+content:
+  - id: ctl_first
+    kind: radio
+    label: Automatic probe offset
+    option: auto
+    bind: ctl_mode
+    initial: auto
+    selected: true
+    a11y: {label: Automatic probe offset}
+  - id: ctl_second
+    kind: radio
+    label: Manual probe offset
+    option: manual
+    bind: ctl_mode
+    initial: auto
+    selected: false
+    a11y: {label: Manual probe offset}
+  - id: ctl_note
+    kind: text
+    text: Source decides the dot
+    wrap: none
+    layout: {shrink: 0}
+    a11y: {label: Source decides the dot}
+after: [{tap: ctl_second}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_round">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/radio/small_round.png' | relative_url }}" alt="Compact radios on a small round panel: A small round panel stacks compact radios in one column inside the safe square. Labels stay short so each row fits within the circle." loading="lazy" width="328" height="328"><figcaption>material-dark theme, 240 x 240 round panel</figcaption></figure>
+<div class="shot-code"><h3>Compact radios on a small round panel</h3><p>A small round panel stacks compact radios in one column inside the safe square. Labels stay short so each row fits within the circle.</p><pre><code class="language-yaml">container: {padding: 16, gap: 6, justify: center}
+content:
+  - id: sr_auto
+    kind: radio
+    label: Auto
+    option: auto
+    bind: sr_mode
+    initial: manual
+    size: small
+    spacing: compact
+    a11y: {label: Auto}
+  - id: sr_manual
+    kind: radio
+    label: Manual
+    option: manual
+    bind: sr_mode
+    initial: manual
+    size: small
+    spacing: compact
+    a11y: {label: Manual}
+  - id: sr_off
+    kind: radio
+    label: "Off"
+    option: "off"
+    bind: sr_mode
+    initial: manual
+    size: small
+    spacing: compact
+    a11y: {label: "Off"}</code></pre></div>
 </section>
 </div>
 {% raw %}

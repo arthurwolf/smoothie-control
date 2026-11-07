@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `probe_status` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `probe_status` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -108,6 +108,54 @@ content:
         result: 25
         unit: mm
         a11y: {label: Tool setter open}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/probe_status/portrait_stack.png' | relative_url }}" alt="Probe lamps on a portrait panel: On a tall narrow panel the medium lamps stack in one column, each with its own last result, so the operator can compare the probes at a glance." loading="lazy" width="348" height="528"><figcaption>light theme, 260 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Probe lamps on a portrait panel</h3><p>On a tall narrow panel the medium lamps stack in one column, each with its own last result, so the operator can compare the probes at a glance.</p><pre><code class="language-yaml">container: {padding: 16, gap: 14}
+content:
+  - id: pr_portrait_x
+    kind: probe_status
+    label: X edge
+    reading: open
+    result: 0
+    a11y: {label: X edge open}
+  - id: pr_portrait_y
+    kind: probe_status
+    label: Y edge
+    reading: open
+    result: 0
+    a11y: {label: Y edge open}
+  - id: pr_portrait_z
+    kind: probe_status
+    label: Z probe
+    reading: triggered
+    result: 12.345
+    a11y: {label: Z probe triggered}</code></pre></div>
+</section>
+<section class="shot" id="shot-tiny_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/probe_status/tiny_viewport.png' | relative_url }}" alt="Small lamp on a very small screen: On a 160 by 100 pixel screen the small lamp keeps its status text on one row, and the result line wraps beneath it without pushing the lamp out of view." loading="lazy" width="248" height="188"><figcaption>material-dark theme, 160 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>Small lamp on a very small screen</h3><p>On a 160 by 100 pixel screen the small lamp keeps its status text on one row, and the result line wraps beneath it without pushing the lamp out of view.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6}
+content:
+  - id: pr_tiny
+    kind: probe_status
+    label: Probe
+    size: small
+    reading: open
+    result: 3.5
+    unit: mm
+    a11y: {label: Probe on tiny screen}</code></pre></div>
+</section>
+<section class="shot" id="shot-medium_unit">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/probe_status/medium_unit.png' | relative_url }}" alt="Medium lamp with a custom unit: The medium lamp uses label text and an 18 px lamp. Here the result is shown in inches, with the unit set on the widget rather than in the result value." loading="lazy" width="388" height="248"><figcaption>blueprint-dark theme, 300 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Medium lamp with a custom unit</h3><p>The medium lamp uses label text and an 18 px lamp. Here the result is shown in inches, with the unit set on the widget rather than in the result value.</p><pre><code class="language-yaml">content:
+  - id: pr_medium_in
+    kind: probe_status
+    label: Edge finder
+    size: medium
+    reading: triggered
+    result: 0.5
+    unit: in
+    a11y: {label: Edge finder triggered in inches}</code></pre></div>
 </section>
 </div>
 {% raw %}

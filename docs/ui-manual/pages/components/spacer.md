@@ -14,7 +14,7 @@ Category: Layout and structure. Kind: `spacer`. Source: `contracts/components/la
 
 ## Purpose
 
-A spacer pushes things apart. With only grow it takes whatever room is left in its row or column, which sends the following sibling to the far end, the usual way to put a button at the right of a toolbar. With a length it reserves exactly that much room, which is how you add one-off space between two blocks. A spacer draws nothing and cannot be focused or tapped, so it never gets in the way of a touch.
+A spacer pushes things apart. With only grow it takes whatever room is left in its row or column, which sends the following sibling to the far end, the usual way to put a button at the right of a toolbar. With a length it reserves that much room unless the line is too full (min_length sets the floor), which is how you add one-off space between two blocks. A spacer draws nothing and cannot be focused or tapped, so it never gets in the way of a touch.
 
 ## Minimal example
 
@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `spacer` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `spacer` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -152,6 +152,123 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
         text: Run
         a11y: {label: Run job}
         layout: {shrink: 0, min_width: 80}</code></pre></div>
+</section>
+<section class="shot" id="shot-percent_length_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/percent_length_light.png' | relative_url }}" alt="Percent length takes half of the row: The middle spacer is set to 50 percent of its row, so Zero and Set sit at the two ends with the gap between them sized to the row, not to the text." loading="lazy" width="508" height="218"><figcaption>light theme, 420 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Percent length takes half of the row</h3><p>The middle spacer is set to 50 percent of its row, so Zero and Set sit at the two ends with the gap between them sized to the row, not to the text.</p><pre><code class="language-yaml">content:
+  - id: pct_row
+    kind: container
+    layout: {direction: row, align: center, gap: 8, shrink: 0}
+    children:
+      - id: pct_zero
+        kind: button
+        text: Zero
+        a11y: {label: Zero offset}
+        layout: {shrink: 0, min_width: 80}
+      - id: pct_gap
+        kind: spacer
+        length: {percent: 50}
+        grow: 0
+        min_length: 24
+      - id: pct_set
+        kind: button
+        text: Set
+        a11y: {label: Set offset}
+        layout: {shrink: 0, min_width: 80}
+  - id: pct_note
+    kind: text
+    text: Gap is half the row
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-min_length_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/min_length_small.png' | relative_url }}" alt="Minimum length keeps a crowded row readable: In this narrow panel the growing spacer would shrink to nothing, but its 40 pixel minimum keeps a visible gap between the title and the Run button." loading="lazy" width="228" height="198"><figcaption>blueprint-dark theme, 140 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Minimum length keeps a crowded row readable</h3><p>In this narrow panel the growing spacer would shrink to nothing, but its 40 pixel minimum keeps a visible gap between the title and the Run button.</p><pre><code class="language-yaml">content:
+  - id: small_row
+    kind: container
+    layout: {direction: row, align: center, gap: 0, shrink: 0}
+    children:
+      - id: small_title
+        kind: text
+        text: Probe
+        wrap: none
+        layout: {shrink: 0}
+      - {id: small_fill, kind: spacer, grow: 1, min_length: 40}
+      - id: small_run
+        kind: button
+        text: Run
+        a11y: {label: Run probe}
+        layout: {shrink: 0, min_width: 60}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_column_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/portrait_column_light.png' | relative_url }}" alt="Two growing spacers share the height of a tall panel: In this portrait panel the spacer above the Probe Z button takes twice the free height of the one below it, so Probe Z sits high and Done stays at the bottom." loading="lazy" width="328" height="488"><figcaption>light theme, 240 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Two growing spacers share the height of a tall panel</h3><p>In this portrait panel the spacer above the Probe Z button takes twice the free height of the one below it, so Probe Z sits high and Done stays at the bottom.</p><pre><code class="language-yaml">content:
+  - id: port_head
+    kind: text
+    text: Tool setup
+    wrap: none
+    layout: {shrink: 0}
+  - {id: port_fill_top, kind: spacer, grow: 2}
+  - id: port_probe
+    kind: button
+    text: Probe Z
+    a11y: {label: Probe Z}
+    layout: {shrink: 0, min_width: 140}
+  - {id: port_fill_low, kind: spacer, grow: 1}
+  - id: port_done
+    kind: button
+    text: Done
+    a11y: {label: Finish tool setup}
+    layout: {shrink: 0, min_width: 140}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spacer/panel_context_cyber.png' | relative_url }}" alt="Spacers inside a live job panel: A fixed 12 pixel gap separates Pause from Stop, and a growing spacer pushes Home to the right edge beside the job progress bar." loading="lazy" width="508" height="288"><figcaption>cyberpunk-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Spacers inside a live job panel</h3><p>A fixed 12 pixel gap separates Pause from Stop, and a growing spacer pushes Home to the right edge beside the job progress bar.</p><pre><code class="language-yaml">content:
+  - id: panel_header
+    kind: container
+    layout: {direction: row, align: center, gap: 8, shrink: 0}
+    children:
+      - id: hdr_title
+        kind: text
+        text: Spindle
+        wrap: none
+        layout: {shrink: 0}
+      - {id: hdr_fill, kind: spacer, grow: 1}
+      - id: hdr_state
+        kind: text
+        text: Running
+        wrap: none
+        layout: {shrink: 0}
+  - id: panel_job
+    kind: job_progress
+    label: Engraving
+    size: small
+    percent: 46
+    job_state: running
+    show_file: false
+    a11y: {label: Engraving progress}
+    layout: {shrink: 0, min_height: 56}
+  - id: panel_actions
+    kind: container
+    layout: {direction: row, align: center, gap: 0, shrink: 0}
+    children:
+      - id: act_pause
+        kind: button
+        text: Pause
+        a11y: {label: Pause job}
+        layout: {shrink: 0, min_width: 90}
+      - {id: act_gap, kind: spacer, length: 12, grow: 0}
+      - id: act_stop
+        kind: button
+        text: Stop
+        a11y: {label: Stop job}
+        layout: {shrink: 0, min_width: 90}
+      - {id: act_fill, kind: spacer, grow: 1}
+      - id: act_home
+        kind: button
+        text: Home
+        a11y: {label: Home}
+        layout: {shrink: 0, min_width: 90}</code></pre></div>
 </section>
 </div>
 {% raw %}

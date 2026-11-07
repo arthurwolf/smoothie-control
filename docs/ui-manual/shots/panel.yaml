@@ -91,3 +91,69 @@ shots:
         children:
           - {id: rp_feed, kind: label, text: Feed 100 %, a11y: {label: Round feed text}}
           - {id: rp_status, kind: label, text: Printing, a11y: {label: Round status text}}
+  - id: small_strip
+    title: Compact panel on a small display
+    caption: On a small display padding small and gap small keep a status strip readable, and the label and chip still fit inside the 200 by 140 viewport.
+    theme: blueprint-dark
+    viewport: {width: 200, height: 140, shape: rect}
+    container: {padding: 6, gap: 6}
+    content:
+      - id: ss_panel
+        kind: panel
+        variant: outlined
+        padding: small
+        gap: small
+        children:
+          - {id: ss_title, kind: label, text: "Nozzle 210 C", a11y: {label: Small panel label}}
+          - {id: ss_chip, kind: chip, text: Heating, variant: outlined, size: small, a11y: {label: Small panel chip}}
+  - id: row_alignment
+    title: Row with space between and centered items
+    caption: With direction row and justify space_between the children sit at both ends of the panel and the free space between them is shared; align center keeps them on the middle line.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 160, shape: rect}
+    container: {padding: 8}
+    content:
+      - id: ra_panel
+        kind: panel
+        variant: filled
+        direction: row
+        justify: space_between
+        align: center
+        padding: large
+        gap: none
+        children:
+          - {id: ra_left, kind: label, text: "Z 12.40", a11y: {label: Row start label}}
+          - {id: ra_mid, kind: chip, text: Probe, variant: outlined, size: small, a11y: {label: Row middle chip}}
+          - {id: ra_right, kind: label, text: "Idle", a11y: {label: Row end label}}
+  - id: settings_context
+    title: Settings page body beside a sidebar
+    caption: A row panel splits the page body into a narrow sidebar and a wider content column, both panels sitting under the heading in a realistic settings screen.
+    theme: light
+    viewport: {width: 600, height: 380, shape: rect}
+    container: {padding: 10, gap: 8}
+    content:
+      - {id: sc_heading, kind: heading, text: Printer settings, a11y: {label: Settings heading}}
+      - id: sc_body
+        kind: panel
+        direction: row
+        gap: medium
+        grow: 1
+        children:
+          - id: sc_side
+            kind: panel
+            variant: tonal
+            grow: 1
+            padding: small
+            gap: small
+            children:
+              - {id: sc_side_a, kind: chip, text: Motion, variant: filled, size: small, a11y: {label: Sidebar motion chip}}
+              - {id: sc_side_b, kind: chip, text: Heaters, variant: outlined, size: small, a11y: {label: Sidebar heaters chip}}
+          - id: sc_main
+            kind: panel
+            variant: outlined
+            grow: 2
+            padding: small
+            gap: small
+            children:
+              - {id: sc_main_title, kind: label, text: "Steps per mm, X axis", a11y: {label: Content title}}
+              - {id: sc_main_value, kind: label, text: "80.00", a11y: {label: Content value}}

@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `key_value` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `key_value` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -147,6 +147,139 @@ content:
         tone: muted
         layout_mode: stacked
         a11y: {label: Tool state}</code></pre></div>
+</section>
+<section class="shot" id="shot-icons_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/key_value/icons_blueprint.png' | relative_url }}" alt="Pairs with leading icons on a wide strip: An icon before the label gives each property a quick visual anchor, while the value stays at the end of the row so the readings line up." loading="lazy" width="448" height="268"><figcaption>blueprint-dark theme, 360 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Pairs with leading icons on a wide strip</h3><p>An icon before the label gives each property a quick visual anchor, while the value stays at the end of the row so the readings line up.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: kv_icon_ruler
+    kind: key_value
+    label: Probe offset
+    value: "0.25 mm"
+    icon: icons/ruler-measure.png
+    mono: true
+    a11y: {label: Probe offset}
+  - id: kv_icon_flame
+    kind: key_value
+    label: Nozzle heat
+    value: "212 C"
+    icon: icons/flame.png
+    tone: warning
+    mono: true
+    a11y: {label: Nozzle heat}
+  - id: kv_icon_printer
+    kind: key_value
+    label: Printer
+    value: Ready
+    icon: icons/printer.png
+    tone: success
+    a11y: {label: Printer state}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_stacked">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/key_value/round_stacked.png' | relative_url }}" alt="Stacked pairs on a round display: On a round display the stacked layout keeps each value under its label and away from the rim, so the column reads as one centred list." loading="lazy" width="348" height="348"><figcaption>material-dark theme, 260 x 260 round panel</figcaption></figure>
+<div class="shot-code"><h3>Stacked pairs on a round display</h3><p>On a round display the stacked layout keeps each value under its label and away from the rim, so the column reads as one centred list.</p><pre><code class="language-yaml">container: {direction: column, padding: 24, gap: 10, align: center}
+content:
+  - id: kv_round_title
+    kind: label
+    text: Spindle
+    layout: {shrink: 0}
+  - id: kv_round_speed
+    kind: key_value
+    label: Speed
+    value: "12000 rpm"
+    layout_mode: stacked
+    mono: true
+    tone: accent
+    a11y: {label: Spindle speed}
+  - id: kv_round_load
+    kind: key_value
+    label: Load
+    value: "38 %"
+    layout_mode: stacked
+    mono: true
+    a11y: {label: Spindle load}
+  - id: kv_round_state
+    kind: key_value
+    label: Mode
+    value: Hold
+    layout_mode: stacked
+    tone: muted
+    a11y: {label: Spindle mode}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/key_value/portrait_column.png' | relative_url }}" alt="A tall portrait screen with stacked pairs: On a tall portrait screen the pairs stack in one column, and the long file name wraps under its label instead of running past the right edge." loading="lazy" width="288" height="408"><figcaption>light theme, 200 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>A tall portrait screen with stacked pairs</h3><p>On a tall portrait screen the pairs stack in one column, and the long file name wraps under its label instead of running past the right edge.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: kv_portrait_title
+    kind: label
+    text: Job
+    layout: {shrink: 0}
+  - id: kv_portrait_file
+    kind: key_value
+    label: File
+    value: bracket_mount_v2_final.gcode
+    layout_mode: stacked
+    a11y: {label: Job file}
+  - id: kv_portrait_layers
+    kind: key_value
+    label: Layers
+    value: "112 of 240"
+    layout_mode: stacked
+    mono: true
+    a11y: {label: Layer progress}
+  - id: kv_portrait_eta
+    kind: key_value
+    label: Time left
+    value: "00:42:10"
+    layout_mode: stacked
+    mono: true
+    tone: accent
+    a11y: {label: Time left}
+  - id: kv_portrait_fil
+    kind: key_value
+    label: Filament
+    value: "4.2 m"
+    layout_mode: stacked
+    a11y: {label: Filament used}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_mixed">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/key_value/panel_context_mixed.png' | relative_url }}" alt="Status panel beside a button and a divider: In a real controller screen the pairs sit in a panel with a divider and a button, so the eye moves from the status values down to the action." loading="lazy" width="468" height="348"><figcaption>cyberpunk-dark theme, 380 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Status panel beside a button and a divider</h3><p>In a real controller screen the pairs sit in a panel with a divider and a button, so the eye moves from the status values down to the action.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - kind: panel
+    id: kv_ctx_panel
+    layout: {direction: column, gap: 8, padding: 12}
+    children:
+      - id: kv_ctx_title
+        kind: label
+        text: Machine
+        layout: {shrink: 0}
+      - id: kv_ctx_state
+        kind: key_value
+        label: State
+        value: Idle
+        tone: success
+        a11y: {label: Machine state}
+      - id: kv_ctx_pos
+        kind: key_value
+        label: Position Z
+        value: "0.20 mm"
+        mono: true
+        a11y: {label: Position Z}
+      - id: kv_ctx_div
+        kind: divider
+        layout: {shrink: 0}
+      - id: kv_ctx_fw
+        kind: key_value
+        label: Firmware
+        value: "1.1.5"
+        tone: muted
+        a11y: {label: Firmware version}
+  - id: kv_ctx_home
+    kind: button
+    text: Home all axes
+    layout: {shrink: 0}
+    a11y: {label: Home all axes}</code></pre></div>
 </section>
 </div>
 {% raw %}

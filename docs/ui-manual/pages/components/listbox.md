@@ -14,7 +14,7 @@ Category: Input. Kind: `listbox`. Source: `contracts/components/input/listbox.ya
 
 ## Purpose
 
-A listbox shows its options in a bordered scrolling column right on the screen and lets the operator tap one to choose it. Use it when the choice is the main job of the screen, such as picking a profile, a tool or a preset from a list of five to twelve entries, and a select would hide too much. The chosen option is highlighted and marked with a dot, and its key is stored in a state key; bind value instead when the truth lives elsewhere. The encoder walks the focus through the options and a click chooses the focused one. The list height is capped by list_height, so it never pushes other content off a small panel. Use a select to save room and a radio_group for two to four options.
+A listbox shows its options in a bordered scrolling column right on the screen and lets the operator tap one to choose it. Use it when the choice is the main job of the screen, such as picking a profile, a tool or a preset from a list of five to sixteen entries, and a select would hide too much. The chosen option is highlighted and marked with a dot, and its key is stored in a state key; bind value instead when the truth lives elsewhere. The encoder walks the focus through the options and a click chooses the focused one. The list height is capped by list_height, so it never pushes other content off a small panel. Use a select to save room and a radio_group for two to four options.
 
 ## Minimal example
 
@@ -32,7 +32,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `listbox` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `listbox` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -131,6 +131,86 @@ content:
       - {key: usb, text: USB serial}
       - {key: net, text: Network}
     a11y: {label: "Last source, read only"}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_outlined_accent">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/portrait_outlined_accent.png' | relative_url }}" alt="Tall portrait panel: On a tall portrait panel the outlined list stacks above a label and fills the width, and the large list height shows about six rows before it scrolls." loading="lazy" width="348" height="528"><figcaption>light theme, 260 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Tall portrait panel</h3><p>On a tall portrait panel the outlined list stacks above a label and fills the width, and the large list height shows about six rows before it scrolls.</p><pre><code class="language-yaml">container: {padding: 12, gap: 10, direction: column}
+content:
+  - id: portrait_axis_list
+    kind: listbox
+    label: Jog axis
+    variant: outlined
+    list_height: large
+    size: medium
+    tone: accent
+    bind: portrait_axis
+    initial: x
+    items:
+      - {key: x, text: X axis}
+      - {key: y, text: Y axis}
+      - {key: z, text: Z axis}
+      - {key: a, text: A axis}
+      - {key: b, text: B axis}
+      - {key: c, text: C axis}
+      - {key: u, text: U axis}
+    a11y: {label: Jog axis}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_disabled_neutral">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/small_disabled_neutral.png' | relative_url }}" alt="Disabled list on a small panel: A disabled list is greyed out and ignores taps while it still shows its chosen row, here with the neutral dot and the small rows that fit a 240 by 210 panel." loading="lazy" width="328" height="298"><figcaption>material-dark theme, 240 x 210 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled list on a small panel</h3><p>A disabled list is greyed out and ignores taps while it still shows its chosen row, here with the neutral dot and the small rows that fit a 240 by 210 panel.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8, direction: column}
+content:
+  - id: small_mode_list
+    kind: listbox
+    label: Homing mode
+    bindings: {disabled: "true"}
+    size: small
+    list_height: small
+    tone: neutral
+    initial: fast
+    items:
+      - {key: slow, text: Slow}
+      - {key: fast, text: Fast}
+      - {key: sensorless, text: Sensorless}
+    a11y: {label: Homing mode}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/listbox/panel_context_neighbours.png' | relative_url }}" alt="Listbox in a print setup panel: The listbox sits in a tonal panel under a heading, with a label that echoes the current choice and a button below that reads the picked key from the bind key." loading="lazy" width="508" height="448"><figcaption>material-dark theme, 420 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Listbox in a print setup panel</h3><p>The listbox sits in a tonal panel under a heading, with a label that echoes the current choice and a button below that reads the picked key from the bind key.</p><pre><code class="language-yaml">state_defaults: {setup_profile: fine}
+container: {padding: 12, gap: 10, direction: column}
+content:
+  - id: setup_heading
+    kind: heading
+    text: Print setup
+    a11y: {label: Print setup heading}
+  - id: setup_panel
+    kind: panel
+    variant: tonal
+    padding: medium
+    gap: small
+    children:
+      - id: setup_profile_label
+        kind: label
+        text: "Profile in use: Fine"
+        tone: muted
+      - id: setup_profile_list
+        kind: listbox
+        label: Print profile
+        show_label: false
+        size: medium
+        list_height: medium
+        variant: plain
+        bind: setup_profile
+        initial: fine
+        items:
+          - {key: draft, text: Draft}
+          - {key: fine, text: Fine}
+          - {key: fast, text: Fast}
+          - {key: strong, text: Strong}
+        a11y: {label: Print profile}
+  - id: setup_apply
+    kind: button
+    text: Apply profile
+    a11y: {label: Apply print profile}</code></pre></div>
 </section>
 </div>
 {% raw %}
@@ -318,7 +398,7 @@ children:
                 part: hit
                 text: ""
                 a11y: {label: "{{opt.text}}", role: button}
-                enabled_when: "(({{opt.enabled}}) ?? true)"
+                enabled_when: "(({{opt.enabled}}) ?? true) && !({{readonly}}) && !({{disabled}})"
                 layout:
                   position: absolute
                   left: 0

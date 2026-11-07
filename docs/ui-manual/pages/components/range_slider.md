@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `range_slider` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `range_slider` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -188,6 +188,59 @@ content:
     initial_high: 90
     unit: " C"
     a11y: {label: Bed window}</code></pre></div>
+</section>
+<section class="shot" id="shot-vertical_band">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/range_slider/vertical_band.png' | relative_url }}" alt="Vertical track for a fan band: Vertical runs the track bottom to top, so the lower handle is the bottom end; a tall narrow area suits a sidebar beside a chart." loading="lazy" width="328" height="428"><figcaption>light theme, 240 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Vertical track for a fan band</h3><p>Vertical runs the track bottom to top, so the lower handle is the bottom end; a tall narrow area suits a sidebar beside a chart.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: rs_vertical
+    kind: range_slider
+    label: Fan band
+    orientation: vertical
+    size: medium
+    tone: success
+    ticks: 4
+    min: 0
+    max: 100
+    initial_low: 20
+    initial_high: 80
+    unit: " %"
+    a11y: {label: Fan band}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/range_slider/small_viewport.png' | relative_url }}" alt="Small viewport with a compact size: On a 160 by 120 pixel panel the small size and a short label keep the track and the two values in view without scrolling." loading="lazy" width="248" height="208"><figcaption>material-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with a compact size</h3><p>On a 160 by 120 pixel panel the small size and a short label keep the track and the two values in view without scrolling.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 6, justify: center}
+content:
+  - id: rs_small_panel
+    kind: range_slider
+    label: Window
+    size: small
+    min: 0
+    max: 100
+    step: 5
+    initial_low: 30
+    initial_high: 70
+    unit: " %"
+    a11y: {label: Window}</code></pre></div>
+</section>
+<section class="shot" id="shot-encoder_focus">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/range_slider/encoder_focus.png' | relative_url }}" alt="Encoder moves the lower handle: The focus ring marks the handle the encoder moves. After three detents down, the lower handle has moved, and min_gap keeps it at least 10 below the upper handle." loading="lazy" width="508" height="258"><figcaption>cyberpunk-dark theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Encoder moves the lower handle</h3><p>The focus ring marks the handle the encoder moves. After three detents down, the lower handle has moved, and min_gap keeps it at least 10 below the upper handle.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10, justify: center}
+content:
+  - id: rs_focus
+    kind: range_slider
+    label: Pressure window
+    variant: outlined
+    tone: accent
+    step: 5
+    min_gap: 10
+    min: 0
+    max: 100
+    initial_low: 40
+    initial_high: 60
+    unit: " kPa"
+    a11y: {label: Pressure window}
+after: [{focus: rs_focus}, {adjust: -3}]</code></pre></div>
 </section>
 </div>
 {% raw %}

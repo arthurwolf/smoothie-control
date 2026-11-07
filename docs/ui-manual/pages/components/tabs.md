@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `tabs` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `tabs` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -229,6 +229,61 @@ content:
             text: Pause
             layout: {shrink: 0}
 after: [{tap: jc_tabs}]</code></pre></div>
+</section>
+<section class="shot" id="shot-large_desktop">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/large_desktop.png' | relative_url }}" alt="Large tabs across a desktop panel: The large size gives the bar 48 px of height for desktop and gloved use, and the tabs stretch across the full width of the panel." loading="lazy" width="808" height="348"><figcaption>light theme, 720 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Large tabs across a desktop panel</h3><p>The large size gives the bar 48 px of height for desktop and gloved use, and the tabs stretch across the full width of the panel.</p><pre><code class="language-yaml">content:
+  - id: desktop_tabs
+    kind: tabs
+    variant: pill
+    size: large
+    initial: motion
+    items:
+      - {key: status, text: Status}
+      - {key: temps, text: Temps}
+      - {key: motion, text: Motion}
+      - {key: files, text: Files}
+    a11y: {label: Machine views large}
+    panel_1:
+      - {id: dt_status_text, kind: text, text: "Idle, no job running"}
+    panel_2:
+      - {id: dt_temps_text, kind: text, text: "Hotend 200 °C of 200 °C"}
+    panel_3:
+      - {id: dt_motion_text, kind: text, text: X 120.0  Y 80.0  Z 4.2}
+    panel_4:
+      - {id: dt_files_text, kind: text, text: benchy.gcode  12.4 MB}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_disabled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tabs/small_disabled.png' | relative_url }}" alt="Small filled tabs with a greyed-out tab on a small panel: On a small panel the small size keeps the bar at 32 px, and a tab with enabled false stays visible but greyed out and cannot be tapped." loading="lazy" width="328" height="268"><figcaption>blueprint-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Small filled tabs with a greyed-out tab on a small panel</h3><p>On a small panel the small size keeps the bar at 32 px, and a tab with enabled false stays visible but greyed out and cannot be tapped.</p><pre><code class="language-yaml">content:
+  - id: small_tabs
+    kind: tabs
+    variant: filled
+    size: small
+    initial: pos
+    items:
+      - {key: pos, text: Pos}
+      - {key: "off", text: Offs}
+      - {key: probe, text: Probe, enabled: false}
+    a11y: {label: Mill views small}
+    panel_1:
+      - id: st_pos_text
+        kind: text
+        text: X 12.5  Y 40.0
+        wrap: none
+        layout: {shrink: 0}
+    panel_2:
+      - id: st_off_text
+        kind: text
+        text: G54 X 0.0
+        wrap: none
+        layout: {shrink: 0}
+    panel_3:
+      - id: st_probe_text
+        kind: text
+        text: Probe locked
+        wrap: none
+        layout: {shrink: 0}</code></pre></div>
 </section>
 </div>
 {% raw %}

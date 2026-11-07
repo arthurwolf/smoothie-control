@@ -1,5 +1,7 @@
 # Installing and switching interfaces
 
+For configurable long, double and triple presses, their defaults, contextual screens and YAML export, see [Button gestures](button-gestures.md).
+
 An SD card uses this layout:
 
 ```text

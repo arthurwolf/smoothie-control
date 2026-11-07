@@ -30,6 +30,13 @@ shots:
     container: {direction: column, padding: 8, gap: 8}
     content:
       - {id: dro_large, kind: axis_position, axes: [X, Y, Z], size: large, variant: filled, unit: inch, decimals: 4, a11y: {label: Axis positions}}
+  - id: small_two_axis_plain
+    title: Two-axis readout on a small panel without homed dots
+    caption: A 2D machine on a small panel uses the small size and the text variant with no unit suffix and no homed dots, because it has no endstops; the one-decimal positions still show two dashes until a machine is connected.
+    theme: light
+    viewport: {width: 160, height: 96}
+    content:
+      - {id: dro_small, kind: axis_position, axes: [X, Y], size: small, variant: text, unit: none, decimals: 1, show_homed: false, a11y: {label: Axis positions}}
   - id: panel_context
     title: Readout beside an axis control on a portrait panel
     caption: The readout sits above an axis control for the same axis in a status panel, so the operator sees the live position while jogging.

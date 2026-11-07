@@ -30,7 +30,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `timeline_chart` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `timeline_chart` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -228,6 +228,54 @@ content:
               key: job_spans
               value: [0, 0, 10, 0, 0, 10, 40, 1]
 after: [{tap: add_error}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_single_lane">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/timeline_chart/small_single_lane.png' | relative_url }}" alt="Compact lane in a small tile: In a 160 by 100 pixel tile one unnamed lane and two axis numbers still show a short heating span and the current-time marker." loading="lazy" width="248" height="188"><figcaption>cyberpunk-dark theme, 160 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact lane in a small tile</h3><p>In a 160 by 100 pixel tile one unnamed lane and two axis numbers still show a short heating span and the current-time marker.</p><pre><code class="language-yaml">content:
+  - id: small_states
+    kind: timeline_chart
+    segments: [0, 0, 5, 0, 0, 5, 20, 1]
+    t_end: 30
+    ticks: 2
+    now: 22
+    a11y: {label: Compact machine state chart}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_three_lanes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/timeline_chart/portrait_three_lanes.png' | relative_url }}" alt="Three named lanes on a tall portrait screen: On a tall portrait screen three named lanes stack at the top with the axis underneath, while the lower area is left for other content." loading="lazy" width="348" height="508"><figcaption>material-dark theme, 260 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Three named lanes on a tall portrait screen</h3><p>On a tall portrait screen three named lanes stack at the top with the axis underneath, while the lower area is left for other content.</p><pre><code class="language-yaml">content:
+  - id: portrait_lanes
+    kind: timeline_chart
+    lanes: three
+    lane_labels: [Head, Bed, Fan]
+    segments:
+      - 0
+      - 0
+      - 12
+      - 0
+      - 0
+      - 12
+      - 30
+      - 1
+      - 0
+      - 30
+      - 45
+      - 2
+      - 1
+      - 5
+      - 40
+      - 1
+      - 2
+      - 0
+      - 20
+      - 3
+      - 2
+      - 20
+      - 60
+      - 0
+    t_end: 60
+    ticks: 4
+    now: 36
+    a11y: {label: "Head, bed and fan status over the last hour"}</code></pre></div>
 </section>
 </div>
 {% raw %}

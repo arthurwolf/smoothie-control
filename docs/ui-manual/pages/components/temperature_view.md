@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `temperature_view` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `temperature_view` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -209,6 +209,30 @@ content:
         children:
           - {id: status_cancel, kind: button, text: Cancel}
           - {id: status_start, kind: button, text: Start print}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_states">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/temperature_view/small_viewport_states.png' | relative_url }}" alt="Small screen with a Fahrenheit reading and an unbound sensor: On a 200 by 150 screen the first readout shows the hotend in Fahrenheit, and the second reads a custom sensor that has no value yet, so it shows two dashes instead of a number and hides its target." loading="lazy" width="288" height="238"><figcaption>material-dark theme, 200 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small screen with a Fahrenheit reading and an unbound sensor</h3><p>On a 200 by 150 screen the first readout shows the hotend in Fahrenheit, and the second reads a custom sensor that has no value yet, so it shows two dashes instead of a number and hides its target.</p><pre><code class="language-yaml">container: {padding: 6, gap: 6}
+content:
+  - id: small_hotend_f
+    kind: temperature_view
+    label: Hotend
+    value: 370
+    target: 410
+    unit: fahrenheit
+    size: small
+    variant: text
+    align: start
+    a11y: {label: Hotend temperature in Fahrenheit}
+  - id: small_sensor_unbound
+    kind: temperature_view
+    label: Sensor 2
+    source: custom
+    unit: none
+    size: small
+    variant: outlined
+    show_target: false
+    a11y: {label: Custom sensor reading not yet available}</code></pre></div>
 </section>
 </div>
 {% raw %}

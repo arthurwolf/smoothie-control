@@ -52,7 +52,7 @@ class RetainedStateTests(unittest.TestCase):
         self.assertEqual(graph['initial_screen'],'pattern-type')
         self.assertIsNone(graph['identity']['year'])
         states={r['id']:r for r in graph['screens']}
-        self.assertEqual(len(states),7)
+        self.assertEqual(len(states),12)
         self.assertEqual(len(graph['transitions']),16)
         self.assertTrue(all(t['from'] in states and t['to'] in states and t['evidence'] for t in graph['transitions']))
         self.assertNotIn('running',states)
@@ -61,6 +61,20 @@ class RetainedStateTests(unittest.TestCase):
         self.assertIn('text-only',states['finished-message']['image']['note'].lower())
         self.assertIn('fragmented',states['pattern-category']['image']['note'])
         records=[r for r in self.model['records'] if r['interface_id']==graph['id']]
+        self.assertEqual(len(records),12)
+        documentary=[r for r in records if r['screen_id'].startswith('settings-key-page')]
+        self.assertEqual(len(documentary),5)
+        for row in documentary:
+            self.assertEqual(row['entity_status'],'unresolved')
+            self.assertIsNone(row['role'])
+            self.assertIsNone(row['attention_role_weight'])
+            self.assertEqual(row['task_ids'],[])
+            self.assertEqual(row['source_task_ids'],[])
+            self.assertEqual(row['compatible_configuration_ids'],[])
+            self.assertTrue(row['hold_reason'])
+            self.assertIsNone(states[row['screen_id']]['depth'])
+            self.assertFalse(any(row['screen_id'] in (edge['from'],edge['to']) for edge in graph['transitions']))
+        records=[r for r in records if r not in documentary]
         self.assertEqual(len(records),7)
         self.assertTrue(all(r['entity_status']=='assumed_state' and r['source_task_ids']
                             and r['compatible_configuration_ids']==
@@ -70,7 +84,7 @@ class RetainedStateTests(unittest.TestCase):
                   if c['configuration_id']=='embroidery-brother-pr1000e:documentary-hold')
         self.assertEqual(hold['eligible_state_ids'],[])
         reviews=[r for g in json.loads((FOLDER/'taxonomy-review.json').read_text()) for r in g['reviewed'] if r['interface_id']==graph['id']]
-        self.assertEqual({r['screen_id'] for r in reviews if r['verdict']=='uncertain'},{'pattern-edit','embroidery-settings'})
+        self.assertEqual({r['screen_id'] for r in reviews if r['verdict']=='uncertain'},{'pattern-edit','embroidery-settings','settings-key-page4','settings-key-page5'})
         self.assertTrue(all(r['current_type_id']=='file-management' for r in reviews if r['screen_id'] in {'pattern-type','pattern-category','pattern-list'}))
 
     def test_wazer_expansion_distinguishes_figures_paths_and_unresolved_attention(self):
@@ -211,7 +225,13 @@ class RetainedStateTests(unittest.TestCase):
         aliases=[r for r in records if r['entity_status']=='alias']
         self.assertEqual(len(aliases),13)
         self.assertTrue(all(r['state_id'] in canonical for r in aliases))
-        self.assertTrue(all(r['allocation_scope']=='task component before views; no screenshot-count multiplier' for r in records))
+        for record in records:
+            if record['role'] is None:
+                self.assertEqual(record['entity_status'], 'unresolved')
+                self.assertNotIn('allocation_scope', record)
+            else:
+                self.assertEqual(record['allocation_scope'],
+                                 'task component before views; no screenshot-count multiplier')
 
     def test_incompatible_and_physical_participation_rejected(self):
         import copy

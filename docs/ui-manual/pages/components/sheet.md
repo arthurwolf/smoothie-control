@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `sheet` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `sheet` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -131,6 +131,103 @@ after: [{tap: probe_button}, {wait_ms: 300}]</code></pre></div>
         text: Stop
         a11y: {label: Stop the job}</code></pre></div>
 </section>
+<section class="shot" id="shot-small_viewport_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sheet/small_viewport_small.png' | relative_url }}" alt="Small sheet on a small viewport: On a narrow 220 by 180 panel the small size keeps the sheet to about seven tenths of the width, leaving the dimmed screen visible at its edges." loading="lazy" width="308" height="268"><figcaption>light theme, 220 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Small sheet on a small viewport</h3><p>On a narrow 220 by 180 panel the small size keeps the sheet to about seven tenths of the width, leaving the dimmed screen visible at its edges.</p><pre><code class="language-yaml">content:
+  - id: tiny_sheet
+    kind: sheet
+    title: Saved
+    open: true
+    size: small
+    variant: filled
+    children:
+      - {id: tiny_text, kind: label, text: Feed limits updated.}
+    actions:
+      - id: tiny_ok
+        kind: button
+        text: OK
+        a11y: {label: Dismiss saved message}</code></pre></div>
+</section>
+<section class="shot" id="shot-outlined_no_close">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sheet/outlined_no_close.png' | relative_url }}" alt="Outlined sheet that must be answered: With closable off the title row has no close control, and with dismiss on scrim off only the action row can end the choice." loading="lazy" width="508" height="408"><figcaption>cyberpunk-dark theme, 420 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined sheet that must be answered</h3><p>With closable off the title row has no close control, and with dismiss on scrim off only the action row can end the choice.</p><pre><code class="language-yaml">content:
+  - id: heater_status
+    kind: label
+    text: Heater armed
+    layout: {shrink: 0}
+  - id: heater_sheet
+    kind: sheet
+    title: Confirm heater start
+    open: true
+    size: medium
+    variant: outlined
+    closable: false
+    dismiss_on_scrim: false
+    children:
+      - id: heater_text
+        kind: label
+        text: "The hotend will heat to 210 °C."
+    actions:
+      - id: heater_cancel
+        kind: button
+        text: Cancel
+        a11y: {label: Cancel heater start}
+      - id: heater_start
+        kind: button
+        text: Start
+        a11y: {label: Start heater}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_with_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sheet/panel_with_neighbours.png' | relative_url }}" alt="Target sheet opened from a live card: A heading, a sparkline card and a Change target button sit on the panel; the tap opens a medium sheet over them with the new target and its Cancel and Set actions." loading="lazy" width="508" height="468"><figcaption>light theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Target sheet opened from a live card</h3><p>A heading, a sparkline card and a Change target button sit on the panel; the tap opens a medium sheet over them with the new target and its Cancel and Set actions.</p><pre><code class="language-yaml">state_defaults:
+  nozzle_history: [198, 201, 205, 207, 209, 210, 210]
+content:
+  - id: nozzle_heading
+    kind: heading
+    text: Nozzle
+    a11y: {label: Nozzle heading}
+  - id: nozzle_card
+    kind: card
+    title: Temperature
+    subtitle: "Target 210 °C"
+    variant: outlined
+    padding: medium
+    children:
+      - id: nozzle_chart
+        kind: sparkline
+        series_key: nozzle_history
+        size: medium
+        min: 150
+        max: 250
+        tone: success
+        a11y: {label: Nozzle temperature trend}
+  - id: target_button
+    kind: button
+    text: Change target
+    layout: {height: 48}
+    a11y: {label: Open target sheet}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: target_open, value: true}
+  - id: target_sheet
+    kind: sheet
+    title: Target temperature
+    open_key: target_open
+    size: medium
+    variant: filled
+    children:
+      - {id: target_text, kind: label, text: "Hotend target 215 °C"}
+    actions:
+      - id: target_cancel
+        kind: button
+        text: Cancel
+        a11y: {label: Cancel target change}
+      - id: target_set
+        kind: button
+        text: Set
+        a11y: {label: Set target}
+after: [{tap: target_button}, {wait_ms: 300}]</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -225,6 +322,7 @@ title: "Discard changes?"
 variant: tonal
 size: small
 dismiss_on_scrim: false
+closable: false
 children:
   - {id: confirm_text, kind: label, text: Unsaved edits will be lost.}
 actions:

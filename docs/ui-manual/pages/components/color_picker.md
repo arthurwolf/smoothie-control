@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `color_picker` component with different settings, themes, panel shapes and neighbours.
+6 pictures of the real web renderer, each with the YAML it was made from. They show the `color_picker` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -99,6 +99,39 @@ after: [{focus: led_color_dark}]</code></pre></div>
     initial_hue: 210
     show_value: true</code></pre></div>
 </section>
+<section class="shot" id="shot-small_viewport_filled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/color_picker/small_viewport_filled.png' | relative_url }}" alt="Small picker on a small screen: On a small screen the small size with the hex line hidden keeps the picker and its focus ring inside the frame." loading="lazy" width="288" height="258"><figcaption>light theme, 200 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Small picker on a small screen</h3><p>On a small screen the small size with the hex line hidden keeps the picker and its focus ring inside the frame.</p><pre><code class="language-yaml">content:
+  - id: cp_tiny
+    kind: color_picker
+    label: Tiny picker
+    size: small
+    show_value: false
+    initial_hue: 270
+    initial_saturation: 60
+    initial_brightness: 90
+after: [{focus: cp_tiny}]</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_controlled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/color_picker/portrait_controlled.png' | relative_url }}" alt="Controlled values on a portrait screen: Here the hue, saturation and brightness are set from outside, so the picker shows them and the touch events must update the source." loading="lazy" width="408" height="648"><figcaption>material-dark theme, 320 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled values on a portrait screen</h3><p>Here the hue, saturation and brightness are set from outside, so the picker shows them and the touch events must update the source.</p><pre><code class="language-yaml">content:
+  - id: cp_controlled
+    kind: color_picker
+    label: Controlled color
+    hue: 150
+    saturation: 65
+    brightness: 80
+    hue_step: 15
+    step: 10
+  - id: cp_controlled_outlined
+    kind: color_picker
+    label: Outlined controlled color
+    variant: outlined
+    size: medium
+    hue: 20
+    saturation: 85
+    brightness: 95</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -111,7 +144,7 @@ after: [{focus: led_color_dark}]</code></pre></div>
 | `initial_hue` | `number` (0 to 360) | `210` | no | Hue in degrees (0 red, 120 green, 240 blue) before the operator touches the picker, when hue is not set. |
 | `initial_saturation` | `number` (0 to 100) | `80` | no | Saturation in percent (0 grey, 100 vivid) before the operator touches the picker, when saturation is not set. |
 | `initial_brightness` | `number` (0 to 100) | `90` | no | Brightness in percent (0 black, 100 full) before the operator touches the picker, when brightness is not set. |
-| `hue` | `number` (0 to 360) | unset | yes | Controlled hue in degrees. When it is set or bound the picker shows this hue instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key. Use it without a bind key. |
+| `hue` | `number` (0 to 360) | unset | yes | Controlled hue in degrees. When it is set or bound the picker shows this hue instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key. |
 | `saturation` | `number` (0 to 100) | unset | yes | Controlled saturation in percent. See hue for how a controlled value behaves. |
 | `brightness` | `number` (0 to 100) | unset | yes | Controlled brightness in percent. See hue for how a controlled value behaves. |
 | `hue_step` | `number` (1 to 90) | `5` | no | Degrees of hue per encoder detent or arrow key press while the hue is the active quantity. |

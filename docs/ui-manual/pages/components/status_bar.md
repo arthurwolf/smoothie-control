@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `status_bar` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `status_bar` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -177,6 +177,45 @@ after: [{tap: live_start}]</code></pre></div>
       - {key: unlock, text: Unlock}
       - {key: reset, text: Reset}</code></pre></div>
 </section>
+<section class="shot" id="shot-small_viewport_icon">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/small_viewport_icon.png' | relative_url }}" alt="Small strip with an icon and accent tone on a small panel: On a small landscape panel the small strip shows the optional icon before the text, here tinted with the accent tone, with one indicator on each side." loading="lazy" width="288" height="208"><figcaption>material-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small strip with an icon and accent tone on a small panel</h3><p>On a small landscape panel the small strip shows the optional icon before the text, here tinted with the accent tone, with one indicator on each side.</p><pre><code class="language-yaml">container: {direction: column, padding: 6, gap: 8}
+content:
+  - id: small_bar
+    kind: status_bar
+    size: small
+    variant: tonal
+    icon: icons/plug-connected.png
+    text: Ready
+    tone: accent
+    start: [{id: s_link, kind: label, text: USB}]
+    end: [{id: s_sd, kind: label, text: SD}]
+    a11y: {label: Small panel status bar}
+  - {id: small_note, kind: label, text: Accent tone, role: caption}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel_muted">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_bar/portrait_panel_muted.png' | relative_url }}" alt="Muted strip above a portrait panel: On a tall portrait panel the strip spans the full width at the top, with a muted tone for an idle machine and the text variant letting the panel background show through." loading="lazy" width="328" height="468"><figcaption>light theme, 240 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Muted strip above a portrait panel</h3><p>On a tall portrait panel the strip spans the full width at the top, with a muted tone for an idle machine and the text variant letting the panel background show through.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 10}
+content:
+  - id: portrait_bar
+    kind: status_bar
+    size: small
+    variant: text
+    text: Idle
+    tone: muted
+    start: [{id: pt_conn, kind: label, text: USB}]
+    end: [{id: pt_sd, kind: label, text: SD}]
+    a11y: {label: Portrait status bar}
+  - id: portrait_tach
+    kind: spindle_gauge
+    size: small
+    label: Spindle
+    rpm: 0
+    max_rpm: 24000
+    load: 0
+    direction: CW
+    a11y: {label: Spindle speed on portrait panel}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -240,7 +279,7 @@ Role: `status`. An accessible label is required: set `a11y.label`.
 
 ## Round and small panels
 
-Round panels: Avoid a status bar at the top of a round panel; if one is needed, place it inside the safe square and keep only the middle text.
+Round panels: Avoid a status bar at the top of a round panel; if one is needed, place it inside the safe square and keep only the middle text; start and end indicators must fit the safe square.
 
 Small panels: Use the small size and at most two indicators per group.
 

@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-7 pictures of the real web renderer, each with the YAML it was made from. They show the `toolbar` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `toolbar` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -108,46 +108,6 @@ content:
       - {id: round_probe, kind: button, text: Probe}
       - {id: round_stop, kind: button, text: Stop}</code></pre></div>
 </section>
-<section class="shot" id="shot-icons_only_light">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/icons_only_light.png' | relative_url }}" alt="A toolbar made only of icon buttons: Icon buttons placed in the toolbar become compact text-variant tools on their own, so a row of icons needs no per-button styling. Every one still carries an accessible label." loading="lazy" width="508" height="218"><figcaption>light theme, 420 x 130 panel</figcaption></figure>
-<div class="shot-code"><h3>A toolbar made only of icon buttons</h3><p>Icon buttons placed in the toolbar become compact text-variant tools on their own, so a row of icons needs no per-button styling. Every one still carries an accessible label.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
-content:
-  - id: icon_tools
-    kind: toolbar
-    a11y: {label: Machine tools}
-    children:
-      - id: it_home
-        kind: icon_button
-        icon: icons/home.png
-        label: Home
-        a11y: {label: Home}
-      - id: it_refresh
-        kind: icon_button
-        icon: icons/refresh.png
-        label: Refresh
-        a11y: {label: Refresh}
-      - id: it_folder
-        kind: icon_button
-        icon: icons/folder.png
-        label: Files
-        a11y: {label: Files}
-      - id: it_settings
-        kind: icon_button
-        icon: icons/settings.png
-        label: Settings
-        a11y: {label: Settings}
-    actions:
-      - id: it_stop
-        kind: icon_button
-        icon: icons/player-stop.png
-        label: Stop
-        tone: error
-        a11y: {label: Stop}
-  - id: icon_tools_note
-    kind: label
-    text: "Home, refresh, files and settings on the left; stop alone at the far end."
-    layout: {shrink: 0}</code></pre></div>
-</section>
 <section class="shot" id="shot-icons_with_title_cyber">
 <figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/icons_with_title_cyber.png' | relative_url }}" alt="Title, icon buttons and a labeled action together: A toolbar can mix kinds. The title leads, icon buttons carry the common actions, and a text button in the trailing group names the one action that needs words." loading="lazy" width="548" height="218"><figcaption>cyberpunk-dark theme, 460 x 130 panel</figcaption></figure>
 <div class="shot-code"><h3>Title, icon buttons and a labeled action together</h3><p>A toolbar can mix kinds. The title leads, icon buttons carry the common actions, and a text button in the trailing group names the one action that needs words.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
@@ -220,6 +180,75 @@ content:
     kind: label
     text: Preview area
     layout: {grow: 1}</code></pre></div>
+</section>
+<section class="shot" id="shot-text_small_portrait_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/text_small_portrait_light.png' | relative_url }}" alt="Text variant on a small portrait panel: The text variant has no surface, so on a narrow portrait panel only the three small text tools show above a status line, with nothing competing for the edge." loading="lazy" width="308" height="448"><figcaption>light theme, 220 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Text variant on a small portrait panel</h3><p>The text variant has no surface, so on a narrow portrait panel only the three small text tools show above a status line, with nothing competing for the edge.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: portrait_tools
+    kind: toolbar
+    variant: text
+    size: small
+    justify: center
+    a11y: {label: Quick tools}
+    children:
+      - {id: pt_home, kind: button, text: Home}
+      - {id: pt_jog, kind: button, text: Jog}
+      - {id: pt_stop, kind: button, text: Stop}
+  - id: portrait_status
+    kind: label
+    text: Idle at X 0.000  Y 0.000
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_icons_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolbar/panel_context_icons_cyber.png' | relative_url }}" alt="Icon toolbar inside a machine panel with neighbour components: A realistic screen where the icon toolbar sits under a heading, above a status label and a trailing stop action; the toolbar only acts on the readout beneath it." loading="lazy" width="548" height="468"><figcaption>cyberpunk-dark theme, 460 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Icon toolbar inside a machine panel with neighbour components</h3><p>A realistic screen where the icon toolbar sits under a heading, above a status label and a trailing stop action; the toolbar only acts on the readout beneath it.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: panel_heading
+    kind: heading
+    text: Machine panel
+    layout: {shrink: 0}
+  - id: panel_tools
+    kind: toolbar
+    variant: filled
+    title: Jog
+    a11y: {label: Machine tools}
+    children:
+      - id: pc_home
+        kind: icon_button
+        icon: icons/home.png
+        label: Home
+        a11y: {label: Home}
+      - id: pc_refresh
+        kind: icon_button
+        icon: icons/refresh.png
+        label: Refresh
+        a11y: {label: Refresh}
+      - id: pc_folder
+        kind: icon_button
+        icon: icons/folder.png
+        label: Files
+        a11y: {label: Files}
+      - id: pc_settings
+        kind: icon_button
+        icon: icons/settings.png
+        label: Settings
+        a11y: {label: Settings}
+    actions:
+      - id: pc_stop
+        kind: icon_button
+        icon: icons/player-stop.png
+        label: Stop
+        tone: error
+        a11y: {label: Stop}
+  - id: panel_readout
+    kind: label
+    text: X 112.500  Y 48.000  Z 4.200
+    layout: {shrink: 0}
+  - id: panel_state
+    kind: label
+    text: "Idle, file benchy.gcode loaded"
+    layout: {shrink: 0}</code></pre></div>
 </section>
 </div>
 {% raw %}

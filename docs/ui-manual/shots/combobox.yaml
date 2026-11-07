@@ -66,3 +66,69 @@ shots:
         items:
           - {key: mm, text: mm}
           - {key: inch, text: inch}
+  - id: small_dense_cyberpunk
+    title: Small size on a compact screen
+    caption: The small size gives 32 px rows for a dense panel. The field keeps its label and caret on a narrow, short viewport.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 180}
+    content:
+      - {id: dense_heading, kind: heading, text: Filter}
+      - id: host_pick
+        kind: combobox
+        label: Host
+        size: small
+        placeholder: Pick a host
+        initial: printer-1
+        items:
+          - {key: printer_1, text: printer-1}
+          - {key: printer_2, text: printer-2}
+          - {key: laser, text: laser-main}
+  - id: top_open_outlined_warning
+    title: Open outlined list pinned to the top
+    caption: Top placement opens the list under the status area, and the warning tone colors the outline choice that needs care. The list starts open for this shot.
+    theme: light
+    viewport: {width: 360, height: 440}
+    content:
+      - id: nozzle_pick
+        kind: combobox
+        label: Nozzle
+        tone: warning
+        variant: outlined
+        placement: top
+        open: true
+        entry_hint: Type a nozzle size
+        items:
+          - {key: n04, text: 0.4 mm}
+          - {key: n06, text: 0.6 mm}
+          - {key: n08, text: 0.8 mm}
+          - {key: n10, text: 1.0 mm}
+  - id: disabled_and_readonly_plain
+    title: Disabled and read-only fields
+    caption: A disabled field is greyed out and ignores taps, while a read-only field keeps its text in full color but does not open. Compare the two rows.
+    theme: material-dark
+    viewport: {width: 360, height: 260}
+    content:
+      - {id: locked_heading, kind: heading, text: Locked settings}
+      - {id: bed_pick, kind: combobox, label: Bed type, variant: plain, disabled: true, initial: Textured PEI, items: [{key: pei, text: Textured PEI}, {key: glass, text: Glass}]}
+      - {id: firmware_pick, kind: combobox, label: Firmware, variant: plain, readonly: true, initial: 2.1.0, items: [{key: fw210, text: 2.1.0}, {key: fw200, text: 2.0.0}]}
+  - id: settings_panel_neighbours
+    title: Field bound to state beside a switch
+    caption: In a settings panel the field holds its text in a state key that the heading and the switch can read. Picking a suggestion updates the stored value.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 360}
+    content:
+      - id: profile_panel
+        kind: panel
+        children:
+          - {id: profile_heading, kind: heading, text: Filament profile}
+          - id: material_profile
+            kind: combobox
+            label: Profile
+            bind: profile_name
+            initial: PLA Basic
+            tone: neutral
+            items:
+              - {key: pla, text: PLA Basic}
+              - {key: petg, text: PETG Standard}
+              - {key: abs, text: ABS Enclosed}
+          - {id: dry_box, kind: switch, label: Dry box in use}

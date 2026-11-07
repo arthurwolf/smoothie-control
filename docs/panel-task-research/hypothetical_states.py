@@ -34,7 +34,17 @@ def validate_registry(folder: Path, model: dict) -> None:
             raise ValueError('Unknown attention owner')
         if r['entity_status'] == 'alias' and r['state_id'] not in canonical:
             raise ValueError('Alias must refer directly to a canonical retained state')
-        if r['role'] not in ROLE_WEIGHTS:
+        if r['role'] is None:
+            # A documented display surface does not establish an attention role.
+            # These records stay outside every allocatable task/configuration.
+            reason = r.get('hold_reason')
+            if (r['entity_status'] != 'unresolved' or r['task_ids']
+                    or r.get('source_task_ids') or r.get('compatible_configuration_ids')
+                    or r.get('component_id') is not None
+                    or r.get('attention_role_weight') is not None
+                    or not isinstance(reason, str) or not reason.strip()):
+                raise ValueError('Unallocated documentary state requires an explicit hold and no allocation metadata')
+        elif r['role'] not in ROLE_WEIGHTS:
             raise ValueError('Unknown attention role')
         if r.get('participation') == 'explicit_nonuse' and (r['task_ids'] or r.get('source_task_ids') or not r.get('explicit_nonuse_reason')):
             raise ValueError('Explicit nonuse requires empty tasks and authored reason')

@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `layer_progress` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `layer_progress` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -153,6 +153,51 @@ content:
         - {kind: set_state, scope: session, key: layer, value: 75}
         - {kind: set_state, scope: session, key: layer_height, value: 15}
 after: [{tap: step_next}]</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/layer_progress/portrait_stack.png' | relative_url }}" alt="Layer indicators in a portrait panel: In a tall portrait panel two layer indicators stack, one for a finished bottom section and one for the current top layer, each with its own height." loading="lazy" width="328" height="448"><figcaption>light theme, 240 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Layer indicators in a portrait panel</h3><p>In a tall portrait panel two layer indicators stack, one for a finished bottom section and one for the current top layer, each with its own height.</p><pre><code class="language-yaml">container:
+  direction: column
+  align: stretch
+  justify: start
+  padding: 12
+  gap: 10
+content:
+  - id: portrait_title
+    kind: text
+    text: Stacked layers
+    wrap: none
+    layout: {shrink: 0}
+  - id: portrait_layer_base
+    kind: layer_progress
+    size: medium
+    tone: success
+    label: Layer
+    bindings:
+      layer: "session.layer ?? 140"
+      layers: "session.layers ?? 140"
+      height: "session.layer_height ?? 28.0"
+    a11y: {label: Base layer progress}
+  - id: portrait_layer_top
+    kind: layer_progress
+    size: medium
+    tone: info
+    label: Layer
+    bindings:
+      layer: "session.layer ?? 52"
+      layers: "session.layers ?? 140"
+      height: "session.layer_height ?? 10.4"
+    a11y: {label: Top layer progress}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_info">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/layer_progress/small_viewport_info.png' | relative_url }}" alt="Small indicator on a small screen: On a small 180 by 90 screen the small indicator keeps its layer text and thin bar readable without height, so the job stays legible on a compact panel." loading="lazy" width="268" height="178"><figcaption>material-dark theme, 180 x 90 panel</figcaption></figure>
+<div class="shot-code"><h3>Small indicator on a small screen</h3><p>On a small 180 by 90 screen the small indicator keeps its layer text and thin bar readable without height, so the job stays legible on a compact panel.</p><pre><code class="language-yaml">content:
+  - id: tiny_layer
+    kind: layer_progress
+    size: small
+    tone: info
+    bindings: {layer: "session.layer ?? 33", layers: "session.layers ?? 140"}
+    a11y: {label: Compact layer progress}</code></pre></div>
 </section>
 </div>
 {% raw %}

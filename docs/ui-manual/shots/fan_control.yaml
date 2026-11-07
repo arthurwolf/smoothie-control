@@ -61,3 +61,21 @@ shots:
           - {id: cooling_stop, kind: button, text: Pause, a11y: {label: Pause print}}
     after:
       - {tap: cooling_fan.preset.2}
+  - id: small_viewport_off
+    title: Small viewport with the fan off
+    caption: In a 200 by 120 pixel panel the small size keeps the name, the 0 percent readout and the slider on one screen; the encoder has moved the fan from off to one step, shown with the focus ring.
+    theme: light
+    viewport: {width: 200, height: 120, shape: rect}
+    container: {padding: 8}
+    content:
+      - {id: fan_tiny, kind: fan_control, size: small, label: Fan, output_id: fan, initial: 0, presets: [0, 100], a11y: {label: Fan speed}}
+    after:
+      - {focus: fan_tiny}
+      - {adjust: 1}
+  - id: unit_rpm_accent
+    title: Extractor fan in rpm with a measured readback
+    caption: The unit prop changes the readout to rpm and the preset buttons carry full numbers, so the same control can show a fan that is measured in revolutions per minute.
+    theme: cyberpunk-dark
+    viewport: {width: 380, height: 210, shape: rect}
+    content:
+      - {id: fan_rpm, kind: fan_control, label: Extractor, output_id: extractor, unit: rpm, initial: 600, actual: 580, max_speed: 1000, step: 50, presets: [0, 500, 1000], tone: accent, a11y: {label: Extractor speed}}

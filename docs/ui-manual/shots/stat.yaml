@@ -38,3 +38,30 @@ shots:
       - {id: job_done, kind: stat, caption: Parts finished, value: 17, delta: 3, trend: up_good, a11y: {label: Parts finished}}
       - {id: job_left, kind: stat, caption: Time remaining, value: 42, unit: min, delta: -6, trend: down_good, a11y: {label: Time remaining}}
       - {id: job_layer, kind: stat, size: small, caption: Layer, value: 128, tone: accent, a11y: {label: Layer}}
+  - id: icon_tone_decimals
+    title: Icon, accent tone and three decimals
+    caption: The icon sits before the figure and takes the tone color with it; decimals sets how many digits follow the point, and trend down_good shows a falling change in green.
+    theme: material-dark
+    viewport: {width: 360, height: 180, shape: rect}
+    container: {direction: row, padding: 12, gap: 12}
+    content:
+      - {id: stat_icon_tone, kind: stat, caption: Hotend temperature, icon: icons/flame.png, value: 214.625, unit: "C", decimals: 3, delta: -1.25, trend: down_good, tone: accent, layout: {grow: 1, basis: 0}, a11y: {label: Hotend temperature with icon}}
+      - {id: stat_icon_plain, kind: stat, caption: Target, icon: icons/flame.png, value: 215, unit: "C", decimals: 0, tone: foreground, layout: {grow: 1, basis: 0}, a11y: {label: Hotend target}}
+  - id: small_viewport
+    title: Small figure on a small panel
+    caption: On a small panel use the small size with a unit and no caption, so the figure stays readable in a narrow cell.
+    theme: cyberpunk-dark
+    viewport: {width: 160, height: 110, shape: rect}
+    container: {direction: column, padding: 10, gap: 6, align: start}
+    content:
+      - {id: small_panel_stat, kind: stat, size: small, value: 2.4, unit: mm, decimals: 1, tone: warning, a11y: {label: Layer height}}
+  - id: portrait_column
+    title: Stacked figures on a portrait panel
+    caption: On a tall narrow panel the stats stack in one column, each with its caption above and its change line below, and the figures keep their own decimals.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 420, shape: rect}
+    container: {direction: column, padding: 12, gap: 14}
+    content:
+      - {id: portrait_nozzle, kind: stat, caption: Nozzle, value: 214.6, unit: "C", decimals: 1, delta: 0.4, trend: neutral, tone: accent, a11y: {label: Nozzle temperature}}
+      - {id: portrait_bed, kind: stat, caption: Bed, value: 60.2, unit: "C", decimals: 1, delta: -0.8, trend: down_good, a11y: {label: Bed temperature}}
+      - {id: portrait_speed, kind: stat, caption: Feed rate, value: 100, unit: "%", decimals: 0, delta: -12, trend: neutral, a11y: {label: Feed rate}}

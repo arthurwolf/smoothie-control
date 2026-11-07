@@ -76,3 +76,12 @@ shots:
             children:
               - {id: status_cancel, kind: button, text: Cancel}
               - {id: status_start, kind: button, text: Start print}
+  - id: small_viewport_states
+    title: Small screen with a Fahrenheit reading and an unbound sensor
+    caption: On a 200 by 150 screen the first readout shows the hotend in Fahrenheit, and the second reads a custom sensor that has no value yet, so it shows two dashes instead of a number and hides its target.
+    theme: material-dark
+    viewport: {width: 200, height: 150, shape: rect}
+    container: {padding: 6, gap: 6}
+    content:
+      - {id: small_hotend_f, kind: temperature_view, label: Hotend, value: 370, target: 410, unit: fahrenheit, size: small, variant: text, align: start, a11y: {label: Hotend temperature in Fahrenheit}}
+      - {id: small_sensor_unbound, kind: temperature_view, label: Sensor 2, source: custom, unit: none, size: small, variant: outlined, show_target: false, a11y: {label: Custom sensor reading not yet available}}

@@ -68,3 +68,21 @@ shots:
       - {id: tb_coolant, kind: switch, label: Coolant}
       - {id: tb_light, kind: switch, label: Work light}
       - {id: tb_group, kind: button_group, label: Actions, variant: filled, size: small, items: [{key: home, text: Home}, {key: unlock, text: Unlock}, {key: reset, text: Reset}]}
+  - id: small_viewport_icon
+    title: Small strip with an icon and accent tone on a small panel
+    caption: On a small landscape panel the small strip shows the optional icon before the text, here tinted with the accent tone, with one indicator on each side.
+    theme: material-dark
+    viewport: {width: 200, height: 120, shape: rect}
+    container: {direction: column, padding: 6, gap: 8}
+    content:
+      - {id: small_bar, kind: status_bar, size: small, variant: tonal, icon: icons/plug-connected.png, text: "Ready", tone: accent, start: [{id: s_link, kind: label, text: "USB"}], end: [{id: s_sd, kind: label, text: "SD"}], a11y: {label: Small panel status bar}}
+      - {id: small_note, kind: label, text: "Accent tone", role: caption}
+  - id: portrait_panel_muted
+    title: Muted strip above a portrait panel
+    caption: On a tall portrait panel the strip spans the full width at the top, with a muted tone for an idle machine and the text variant letting the panel background show through.
+    theme: light
+    viewport: {width: 240, height: 380, shape: rect}
+    container: {direction: column, padding: 8, gap: 10}
+    content:
+      - {id: portrait_bar, kind: status_bar, size: small, variant: text, text: "Idle", tone: muted, start: [{id: pt_conn, kind: label, text: "USB"}], end: [{id: pt_sd, kind: label, text: "SD"}], a11y: {label: Portrait status bar}}
+      - {id: portrait_tach, kind: spindle_gauge, size: small, label: Spindle, rpm: 0, max_rpm: 24000, load: 0, direction: CW, a11y: {label: Spindle speed on portrait panel}}

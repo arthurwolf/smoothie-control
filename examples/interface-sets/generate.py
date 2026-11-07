@@ -272,6 +272,7 @@ def author_family(family,title,structure,theme_name):
  helpers={name:globals()[name] for name in ['node','text','nav','button','req','note','meter','row','input_field','state_button']}
  enhance_family(family,title,pages,titles,parents,helpers)
  pages['settings'].insert(0,nav('Choose interface','shared/device-v1/responsive/interfaces'))
+ pages['settings'].insert(1,nav('Special presses','shared/gestures-v1/settings'))
  pages['settings'].insert(0,nav('Wi-Fi setup','shared/device-v1/responsive/wifi'))
  pages['settings'].insert(0,nav('Machine health','health-center'))
  output=ROOT/family;output.mkdir(parents=True,exist_ok=True)

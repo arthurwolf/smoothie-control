@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `babystep_control` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `babystep_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -103,6 +103,45 @@ content:
         offset_key: z_offset
         max_offset: 0.5
         a11y: {label: Live Z babystep}</code></pre></div>
+</section>
+<section class="shot" id="shot-filled_success">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/babystep_control/filled_success.png' | relative_url }}" alt="Filled variant with the success tone: The filled surface and the success tone mark a total that has moved up by 0.03 mm, with the small and large buttons on the same row." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled variant with the success tone</h3><p>The filled surface and the success tone mark a total that has moved up by 0.03 mm, with the small and large buttons on the same row.</p><pre><code class="language-yaml">content:
+  - id: babystep
+    kind: babystep_control
+    initial: 0.03
+    label: Live Z
+    variant: filled
+    tone: success
+    decimals: 2
+    a11y: {label: Live Z babystep filled}</code></pre></div>
+</section>
+<section class="shot" id="shot-text_inch_disabled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/babystep_control/text_inch_disabled.png' | relative_url }}" alt="Text variant in inches while no print runs: With no print running the buttons are inactive; the text variant has no card, the total reads in inches with no unit symbol, and the steps are fine-grained." loading="lazy" width="508" height="288"><figcaption>material-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Text variant in inches while no print runs</h3><p>With no print running the buttons are inactive; the text variant has no card, the total reads in inches with no unit symbol, and the steps are fine-grained.</p><pre><code class="language-yaml">content:
+  - id: babystep
+    kind: babystep_control
+    variant: text
+    unit: inch
+    disabled: true
+    step_small: 0.001
+    step_large: 0.005
+    max_offset: 0.02
+    decimals: 3
+    label: Z
+    a11y: {label: Inch babystep disabled}</code></pre></div>
+</section>
+<section class="shot" id="shot-error_limit_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/babystep_control/error_limit_cyberpunk.png' | relative_url }}" alt="Total held at the limit with the error tone: The total has reached the minus 0.20 limit, so the lower buttons stop there and the error tone warns the operator that no further lowering is sent." loading="lazy" width="448" height="288"><figcaption>cyberpunk-dark theme, 360 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Total held at the limit with the error tone</h3><p>The total has reached the minus 0.20 limit, so the lower buttons stop there and the error tone warns the operator that no further lowering is sent.</p><pre><code class="language-yaml">content:
+  - id: babystep
+    kind: babystep_control
+    initial: -0.2
+    max_offset: 0.2
+    tone: error
+    variant: outlined
+    label: Live Z
+    a11y: {label: Live Z at limit}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -57,3 +57,64 @@ shots:
           - {id: job_title, kind: text, text: Job ready, layout: {shrink: 0}, wrap: none}
           - {id: job_file, kind: text, text: part_bracket.gcode, layout: {shrink: 0}, wrap: none}
           - {id: fab_loading, kind: fab, icon: icons/player-play.png, label: Start job, loading: true, corner: top_end, a11y: {label: Start job}}
+  - id: variants_sizes
+    title: Filled and tonal at two sizes
+    caption: Filled is the default solid button; tonal is a calmer raised surface with a colored icon. Large suits a screen whose main action is the point of the screen.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {gap: 8}
+    content:
+      - id: frame_filled
+        kind: container
+        layout: {direction: column, height: 120, shrink: 0, padding: 4}
+        children:
+          - {id: fab_filled_medium, kind: fab, icon: icons/player-play.png, label: Start job, size: medium, variant: filled, corner: bottom_end, a11y: {label: Filled medium action}}
+      - id: frame_tonal
+        kind: container
+        layout: {direction: column, height: 120, shrink: 0, padding: 4}
+        children:
+          - {id: fab_tonal_large, kind: fab, icon: icons/player-play.png, label: Start job, size: large, variant: tonal, corner: bottom_end, a11y: {label: Tonal large action}}
+  - id: small_panel
+    title: Small panel with a compact button
+    caption: On a small panel the round small button leaves most of the screen free, so the status text above it stays readable.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 160, shape: rect}
+    content:
+      - id: frame_small
+        kind: container
+        layout: {direction: column, height: 120, shrink: 0, padding: 8, gap: 6}
+        children:
+          - {id: small_status, kind: text, text: Idle at 22 °C, layout: {shrink: 0}, wrap: none}
+          - {id: small_fab, kind: fab, icon: icons/player-play.png, label: Start job, size: small, corner: bottom_start, a11y: {label: Start job}}
+  - id: panel_context
+    title: Action on a job screen with neighbours
+    caption: The button floats in the bottom right corner over a job screen, above a title, a status card and a pause button, and it is the only primary action on the screen.
+    theme: material-dark
+    viewport: {width: 420, height: 380, shape: rect}
+    content:
+      - id: frame_panel
+        kind: container
+        layout: {direction: column, height: 340, shrink: 0, padding: 8, gap: 8}
+        children:
+          - {id: panel_title, kind: text, text: Bracket job, layout: {shrink: 0}, wrap: none}
+          - id: panel_card
+            kind: card
+            title: Hotend
+            subtitle: "Target 210 °C"
+            variant: tonal
+            padding: medium
+            children:
+              - {id: panel_card_hint, kind: text, text: Heating, layout: {shrink: 0}, wrap: none}
+          - {id: panel_pause, kind: button, text: Pause, layout: {shrink: 0, height: 44}, a11y: {label: Pause job}}
+          - {id: fab_panel_start, kind: fab, icon: icons/player-play.png, label: Start job, corner: bottom_end, tone: success, a11y: {label: Start job}}
+  - id: disabled_warning
+    title: Disabled until the machine is connected
+    caption: A disabled extended button is greyed out and ignores taps, which shows the operator that a connection must come first.
+    theme: light
+    viewport: {width: 420, height: 240, shape: rect}
+    content:
+      - id: frame_disabled
+        kind: container
+        layout: {direction: column, height: 180, shrink: 0, padding: 8}
+        children:
+          - {id: fab_disabled, kind: fab, icon: icons/player-play.png, label: Start job, extended: true, bindings: {disabled: "true"}, tone: warning, corner: bottom_start, a11y: {label: Start job}}

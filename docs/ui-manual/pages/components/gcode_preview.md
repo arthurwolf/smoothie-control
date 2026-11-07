@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `gcode_preview` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `gcode_preview` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -111,6 +111,48 @@ after:
         kind: button
         text: Pause
         events: {activate: []}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_bed_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gcode_preview/empty_bed_small.png' | relative_url }}" alt="Empty bed on a small panel: Before a job is loaded the bed is drawn alone, with no path and no layer line, so the small size keeps the zoom buttons readable on a narrow screen." loading="lazy" width="328" height="288"><figcaption>material-dark theme, 240 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty bed on a small panel</h3><p>Before a job is loaded the bed is drawn alone, with no path and no layer line, so the small size keeps the zoom buttons readable on a narrow screen.</p><pre><code class="language-yaml">content:
+  - id: empty_preview
+    kind: gcode_preview
+    label: Bed
+    size: small
+    bed_width: 200
+    bed_depth: 200
+    height: 120
+    a11y: {label: Empty bed preview}</code></pre></div>
+</section>
+<section class="shot" id="shot-layer_number_only">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gcode_preview/layer_number_only.png' | relative_url }}" alt="Layer number without a total: When the host knows the layer but not the total, the layer line shows the number alone, and the layer stroke is drawn in the accent color over the quiet path." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Layer number without a total</h3><p>When the host knows the layer but not the total, the layer line shows the number alone, and the layer stroke is drawn in the accent color over the quiet path.</p><pre><code class="language-yaml">content:
+  - id: layer_only_preview
+    kind: gcode_preview
+    label: Print
+    bed_width: 220
+    bed_depth: 220
+    height: 180
+    path: M20 20 L200 20 L200 200 L20 200 Z M50 50 L170 50 L170 170 L50 170 Z
+    layer_path: M50 50 L170 50 L170 170 L50 170 Z
+    layer: 7
+    tool_x: 110
+    tool_y: 170
+    a11y: {label: Print preview}</code></pre></div>
+</section>
+<section class="shot" id="shot-tool_dot_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gcode_preview/tool_dot_cyberpunk.png' | relative_url }}" alt="Tool position without a layer: The tool dot shows where the head is on a dark cyberpunk panel even while no layer is highlighted, so the layer line stays hidden." loading="lazy" width="448" height="368"><figcaption>cyberpunk-dark theme, 360 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Tool position without a layer</h3><p>The tool dot shows where the head is on a dark cyberpunk panel even while no layer is highlighted, so the layer line stays hidden.</p><pre><code class="language-yaml">content:
+  - id: tool_only_preview
+    kind: gcode_preview
+    label: Head
+    bed_width: 150
+    bed_depth: 150
+    height: 160
+    path: M15 15 L135 15 L135 135 L15 135 Z
+    tool_x: 90
+    tool_y: 45
+    a11y: {label: Head preview}</code></pre></div>
 </section>
 </div>
 {% raw %}

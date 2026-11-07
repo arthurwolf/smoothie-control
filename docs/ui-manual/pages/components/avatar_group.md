@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `avatar_group` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `avatar_group` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -139,6 +139,94 @@ content:
           - {name: Lee Chen, initials: LC}
           - {name: Sam Ortiz, initials: SO}
         a11y: {label: Operators on this panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_and_overlap">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/tones_and_overlap.png' | relative_url }}" alt="Tone and overlap variants in one column: Four groups share the same three members; each shows another tone, and the last one uses no overlap so every disc has its own ring." loading="lazy" width="508" height="388"><figcaption>cyberpunk-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Tone and overlap variants in one column</h3><p>Four groups share the same three members; each shows another tone, and the last one uses no overlap so every disc has its own ring.</p><pre><code class="language-yaml">content:
+  - id: tone_accent
+    kind: avatar_group
+    label: Accent tone
+    tone: accent
+    overlap: normal
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Accent tone}
+  - id: tone_success
+    kind: avatar_group
+    label: Success tone
+    tone: success
+    overlap: normal
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Success tone}
+  - id: tone_warning
+    kind: avatar_group
+    label: Warning tone
+    tone: warning
+    overlap: light
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Warning tone}
+  - id: tone_error
+    kind: avatar_group
+    label: Error tone with no overlap
+    tone: error
+    overlap: none
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+    a11y: {label: Error tone with no overlap}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/small_viewport.png' | relative_url }}" alt="A small panel with a capped group: On a small panel the small size and tight overlap keep three discs and the +4 badge under 120 px, so the group never pushes its neighbour off the screen." loading="lazy" width="238" height="188"><figcaption>light theme, 150 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>A small panel with a capped group</h3><p>On a small panel the small size and tight overlap keep three discs and the +4 badge under 120 px, so the group never pushes its neighbour off the screen.</p><pre><code class="language-yaml">content:
+  - id: small_ops
+    kind: avatar_group
+    label: Operators on this small panel
+    size: small
+    overlap: tight
+    max: 3
+    count: 7
+    items:
+      - {name: Arthur Wolf, initials: AW}
+      - {name: Mia Roth, initials: MR}
+      - {name: Lee Chen, initials: LC}
+      - {name: Sam Ortiz, initials: SO}
+    a11y: {label: Operators on this small panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_roster">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar_group/portrait_roster.png' | relative_url }}" alt="A tall portrait roster of six with a wide badge: On a portrait panel six discs are drawn with the medium size, and the badge counts the eight connected machines that are not drawn." loading="lazy" width="368" height="468"><figcaption>blueprint-dark theme, 280 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>A tall portrait roster of six with a wide badge</h3><p>On a portrait panel six discs are drawn with the medium size, and the badge counts the eight connected machines that are not drawn.</p><pre><code class="language-yaml">container: {justify: start}
+content:
+  - kind: panel
+    id: roster_panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: roster_label
+        kind: label
+        text: Connected machines
+        a11y: {label: Section}
+      - id: roster_group
+        kind: avatar_group
+        label: Connected machines
+        shape: rounded
+        max: 6
+        count: 14
+        items:
+          - {name: Lathe, initials: LA}
+          - {name: Mill, initials: MI}
+          - {name: Laser, initials: LS}
+          - {name: Printer, initials: PR}
+          - {name: Router, initials: RT}
+          - {name: Probe, initials: PB}
+        a11y: {label: Connected machines}</code></pre></div>
 </section>
 </div>
 {% raw %}

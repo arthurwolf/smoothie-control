@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `toast` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `toast` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -145,6 +145,77 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     tone: success
     position: bottom
     a11y: {label: Probe done notice}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_size_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/small_size_viewport.png' | relative_url }}" alt="Small size on a small viewport: The small size is a 32 px pill with caption text; on a small viewport the outlined accent notice stays short enough to fit beside the value." loading="lazy" width="248" height="208"><figcaption>cyberpunk-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small size on a small viewport</h3><p>The small size is a 32 px pill with caption text; on a small viewport the outlined accent notice stays short enough to fit beside the value.</p><pre><code class="language-yaml">content:
+  - id: small_value
+    kind: key_value
+    label: Feed
+    value: "1200 mm/min"
+    layout: {shrink: 0}
+  - id: small_notice
+    kind: toast
+    text: Saved
+    variant: outlined
+    tone: accent
+    size: small
+    position: bottom</code></pre></div>
+</section>
+<section class="shot" id="shot-dismissed_after_tap">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/dismissed_after_tap.png' | relative_url }}" alt="Notice dismissed by a tap: After the operator taps the message, the toast hides and the panel shows only its values; the dismissed flag keeps it hidden until it is reset." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Notice dismissed by a tap</h3><p>After the operator taps the message, the toast hides and the panel shows only its values; the dismissed flag keeps it hidden until it is reset.</p><pre><code class="language-yaml">content:
+  - id: dismiss_title
+    kind: text
+    text: Tool status
+    wrap: none
+    layout: {shrink: 0}
+  - id: dismiss_tool
+    kind: key_value
+    label: Tool
+    value: T1
+    layout: {shrink: 0}
+  - id: dismiss_notice
+    kind: toast
+    text: Bed too cold
+    tone: warning
+    position: top
+    a11y: {label: Bed temperature notice}
+after: [{tap: dismiss_notice}]</code></pre></div>
+</section>
+<section class="shot" id="shot-timed_notice_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toast/timed_notice_panel.png' | relative_url }}" alt="Timed warning in a realistic panel: A centered warning with a duration hides itself after the stored time; it sits over a panel of neighbour values, a divider and a button." loading="lazy" width="468" height="388"><figcaption>material-dark theme, 380 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Timed warning in a realistic panel</h3><p>A centered warning with a duration hides itself after the stored time; it sits over a panel of neighbour values, a divider and a button.</p><pre><code class="language-yaml">content:
+  - id: panel_heading
+    kind: text
+    text: Print panel
+    wrap: none
+    layout: {shrink: 0}
+  - id: panel_nozzle
+    kind: key_value
+    label: Nozzle
+    value: "215 C"
+    layout: {shrink: 0}
+  - id: panel_bed
+    kind: key_value
+    label: Bed
+    value: "58 C"
+    layout: {shrink: 0}
+  - id: panel_divider
+    kind: divider
+    layout: {shrink: 0}
+  - id: panel_pause
+    kind: button
+    text: Pause job
+    a11y: {label: Pause job}
+    layout: {shrink: 0}
+  - id: timed_warning
+    kind: toast
+    text: Bed below target
+    tone: warning
+    position: center
+    duration_ms: 4000
+    a11y: {label: Bed below target notice}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `spindle_gauge` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `spindle_gauge` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -114,6 +114,77 @@ content:
     kind: label
     text: "No fresh speed reading: the dial shows dashes."
     layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spindle_gauge/small_viewport.png' | relative_url }}" alt="Small dial on a compact display: The small dial keeps its speed readable in a 160 by 140 pixel cell; drop the load and direction on such a tight panel and keep the speed." loading="lazy" width="248" height="228"><figcaption>material-dark theme, 160 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Small dial on a compact display</h3><p>The small dial keeps its speed readable in a 160 by 140 pixel cell; drop the load and direction on such a tight panel and keep the speed.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 6, align: center}
+content:
+  - id: small_tach
+    kind: spindle_gauge
+    size: small
+    label: Spindle
+    rpm: 8000
+    max_rpm: 24000
+    direction: CW
+    a11y: {label: Small spindle gauge in a compact cell}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spindle_gauge/tones.png' | relative_url }}" alt="The three speed-arc tones side by side: The accent, success and warning tones only change the outer speed arc; the number, the unit and the track stay the same, so pick the tone that matches the operation." loading="lazy" width="508" height="288"><figcaption>blueprint-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>The three speed-arc tones side by side</h3><p>The accent, success and warning tones only change the outer speed arc; the number, the unit and the track stay the same, so pick the tone that matches the operation.</p><pre><code class="language-yaml">container: {direction: row, padding: 12, gap: 12, align: center}
+content:
+  - id: tone_accent
+    kind: spindle_gauge
+    size: small
+    label: Cut
+    rpm: 15000
+    max_rpm: 24000
+    tone: accent
+    direction: CW
+    a11y: {label: Accent tone spindle gauge}
+  - id: tone_success
+    kind: spindle_gauge
+    size: small
+    label: Finish
+    rpm: 15000
+    max_rpm: 24000
+    tone: success
+    direction: CW
+    a11y: {label: Success tone spindle gauge}
+  - id: tone_warning
+    kind: spindle_gauge
+    size: small
+    label: Drill
+    rpm: 15000
+    max_rpm: 24000
+    tone: warning
+    direction: CW
+    a11y: {label: Warning tone spindle gauge}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spindle_gauge/panel_context.png' | relative_url }}" alt="Spindle gauge with its control on a mill screen: On a mill screen the gauge shows the measured speed and load, while the spindle control beside it sends the start and stop commands; the gauge itself never starts anything." loading="lazy" width="448" height="508"><figcaption>light theme, 360 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Spindle gauge with its control on a mill screen</h3><p>On a mill screen the gauge shows the measured speed and load, while the spindle control beside it sends the start and stop commands; the gauge itself never starts anything.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: spindle_heading
+    kind: heading
+    text: Mill spindle
+    a11y: {label: Mill spindle heading}
+  - id: spindle_dial
+    kind: spindle_gauge
+    size: medium
+    label: Spindle
+    rpm: 18000
+    max_rpm: 24000
+    load: 60
+    warn_load: 80
+    direction: CW
+    a11y: {label: Mill spindle gauge at 18000 rpm}
+  - id: spindle_buttons
+    kind: spindle_control
+    label: Spindle
+    unit: rpm
+    max_speed: 24000
+    initial: 18000
+    a11y: {label: Spindle control}</code></pre></div>
 </section>
 </div>
 {% raw %}

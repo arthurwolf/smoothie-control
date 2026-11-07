@@ -74,3 +74,29 @@ shots:
           - {id: tool_probe, kind: dropdown_button, label: Probe, variant: text, tone: success, size: small, placement: top, bind: probe_pick, items: [{key: z, text: Probe Z}, {key: corner, text: Probe corner}], a11y: {label: Probe menu}}
           - {id: tool_stop, kind: button, text: Stop, a11y: {label: Stop}}
       - {id: tool_hint, kind: label, text: Select a probing routine, layout: {shrink: 0}}
+  - id: loading_and_disabled
+    title: Busy and unavailable buttons side by side
+    caption: While a sync runs the button shows an ellipsis and ignores taps; the disabled button is greyed out and its list cannot be opened.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 200}
+    container: {padding: 12, gap: 12}
+    content:
+      - {id: sync_label, kind: label, text: Network sync, layout: {shrink: 0}}
+      - id: sync_row
+        kind: container
+        layout: {direction: row, gap: 8, shrink: 0, align: center}
+        children:
+          - {id: sync_menu, kind: dropdown_button, label: Sync, variant: filled, tone: accent, loading: true, bind: sync_pick, items: [{key: pull, text: Pull settings}, {key: push, text: Push settings}], a11y: {label: Sync menu}}
+          - {id: restore_menu, kind: dropdown_button, label: Restore, variant: outlined, tone: neutral, disabled: true, bind: restore_pick, items: [{key: last, text: Last backup}, {key: factory, text: Factory defaults}], a11y: {label: Restore menu}}
+  - id: accent_medium_top_after_tap
+    title: Accent list opened by a tap, pinned to the top
+    caption: The accent tone at medium size opens its list under the status area after the operator taps the button; the list closes once a command is picked.
+    theme: light
+    viewport: {width: 340, height: 280}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: file_label, kind: label, text: Program, layout: {shrink: 0}}
+      - {id: program_menu, kind: dropdown_button, label: Load, variant: filled, tone: accent, size: medium, placement: top, bind: load_pick, items: [{key: recent, text: Most recent file}, {key: usb, text: USB stick}, {key: sd, text: SD card}], a11y: {label: Load menu}}
+      - {id: load_hint, kind: label, text: Pick where the program is loaded from, layout: {shrink: 0}}
+    after:
+      - {tap: program_menu}

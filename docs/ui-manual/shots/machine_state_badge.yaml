@@ -54,3 +54,23 @@ shots:
           - {id: panel_badge, kind: machine_state_badge, machine_state: Idle, label: Machine state, a11y: {label: Machine idle}}
           - {id: panel_note, kind: label, text: "Last job finished at 14:22", role: caption, tone: muted}
           - {id: panel_led, kind: status_led, on: true, label: Motors enabled, tone: success, a11y: {label: Motors enabled}}
+  - id: small_viewport_hold_alarm
+    title: Smallest panel strip
+    caption: In a very small strip the small size keeps two pills side by side in a column, so the hold and alarm states still read at a glance.
+    theme: cyberpunk-dark
+    viewport: {width: 180, height: 90}
+    container: {padding: 8, gap: 6}
+    content:
+      - {id: strip_hold, kind: machine_state_badge, size: small, machine_state: "Hold:0", label: Hold state, a11y: {label: Machine on hold}}
+      - {id: strip_alarm, kind: machine_state_badge, size: small, machine_state: Alarm, label: Alarm state, a11y: {label: Machine in alarm}}
+  - id: portrait_door_home_check
+    title: Tall portrait column
+    caption: On a tall narrow screen the badges stack in one column; Door is amber because the door is open, Home is accent blue while homing, and Check falls to the grey other colour.
+    theme: light
+    viewport: {width: 240, height: 420, shape: rect}
+    container: {padding: 16, gap: 12, direction: column}
+    content:
+      - {id: portrait_door, kind: machine_state_badge, machine_state: "Door:1", label: Door state, a11y: {label: Door open}}
+      - {id: portrait_home, kind: machine_state_badge, machine_state: Home, label: Home state, a11y: {label: Machine homing}}
+      - {id: portrait_check, kind: machine_state_badge, size: small, machine_state: Check, label: Check state, a11y: {label: Check mode}}
+      - {id: portrait_note, kind: label, text: "Check mode runs the program without moving", role: caption, tone: muted}

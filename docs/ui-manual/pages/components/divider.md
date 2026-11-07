@@ -14,7 +14,7 @@ Category: Layout and structure. Kind: `divider`. Source: `contracts/components/l
 
 ## Purpose
 
-A divider separates groups without adding a container. Horizontal dividers span the width of a column; vertical dividers span the height of a row. With a label it reads as a section break ("or", "Advanced"). The line thickness comes from the size (1, 2 or 4 px) and its color from the theme border color. A divider is decoration only: it is skipped by keyboard and controller focus.
+A divider separates groups without adding a container. Horizontal dividers span the width of a column; vertical dividers span the height of a row. With a label it reads as a section break ("or", "Advanced"). The line thickness comes from the size (1, 2 or 4 px) and its color from the theme border color. A divider has no disabled, error, loading or empty state and is decoration only: it is skipped by keyboard and controller focus.
 
 ## Minimal example
 
@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `divider` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `divider` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -138,6 +138,57 @@ content:
   - {id: set_btn_4, kind: button, text: Microstep}
   - {id: set_rule_end, kind: divider, label: Service, size: small}
   - {id: set_btn_5, kind: button, text: Reset to defaults}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_context_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/divider/small_panel_context_material.png' | relative_url }}" alt="Plain divider on a small panel: On a small panel a hairline without a label separates a status line from two stacked buttons, keeping the label row free." loading="lazy" width="258" height="258"><figcaption>material-dark theme, 170 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Plain divider on a small panel</h3><p>On a small panel a hairline without a label separates a status line from two stacked buttons, keeping the label row free.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 8, justify: center}
+content:
+  - id: small_status
+    kind: text
+    text: Idle
+    wrap: none
+    layout: {shrink: 0}
+  - {id: small_rule, kind: divider, size: small}
+  - {id: small_home, kind: button, text: Home}
+  - {id: small_stop, kind: button, text: Stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_large_label_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/divider/round_large_label_light.png' | relative_url }}" alt="Large labelled rule on a round panel: A heavy labelled rule sits in the middle band of a round panel, clear of the rim, between two short text rows." loading="lazy" width="368" height="368"><figcaption>light theme, 280 x 280 round panel</figcaption></figure>
+<div class="shot-code"><h3>Large labelled rule on a round panel</h3><p>A heavy labelled rule sits in the middle band of a round panel, clear of the rim, between two short text rows.</p><pre><code class="language-yaml">container: {direction: column, padding: 36, gap: 12, justify: center}
+content:
+  - id: round_a
+    kind: text
+    text: Limits
+    wrap: none
+    layout: {shrink: 0}
+  - {id: round_large_rule, kind: divider, label: Tool, size: large}
+  - id: round_b
+    kind: text
+    text: Probe
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_row_vertical_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/divider/small_row_vertical_cyber.png' | relative_url }}" alt="Small vertical divider in a compact row: In a short row a small vertical divider stands between Pause and Resume and spans the height of the row." loading="lazy" width="328" height="208"><figcaption>cyberpunk-dark theme, 240 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small vertical divider in a compact row</h3><p>In a short row a small vertical divider stands between Pause and Resume and spans the height of the row.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, justify: center}
+content:
+  - id: small_row
+    kind: container
+    layout: {direction: row, gap: 8, height: 64, align: center, shrink: 0}
+    children:
+      - id: btn_pause
+        kind: button
+        text: Pause
+        layout: {grow: 1, shrink: 0, min_width: 90}
+      - id: rule_vertical_small
+        kind: divider
+        orientation: vertical
+        size: small
+        layout: {height: 48}
+      - id: btn_resume
+        kind: button
+        text: Resume
+        layout: {grow: 1, shrink: 0, min_width: 90}</code></pre></div>
 </section>
 </div>
 {% raw %}

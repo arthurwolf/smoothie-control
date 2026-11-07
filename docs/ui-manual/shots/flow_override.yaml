@@ -48,3 +48,35 @@ shots:
       - {id: flow_div, kind: divider}
       - {id: flow_panel, kind: flow_override, value_key: flow_value, initial: 100, label: Flow, a11y: {label: Panel flow override}}
       - {id: flow_readout, kind: label, bindings: {text: "concat('Requested ', number(screen.flow_value, 0))"}}
+  - id: small_viewport_error
+    title: Small viewport with a 5 percent step
+    caption: On a small panel the small size fits in a short strip, and the error tone with a 5 percent step shows a flow pushed well above the reference.
+    theme: material-dark
+    viewport: {width: 240, height: 130}
+    state_defaults:
+      flow_value: 112
+    content:
+      - {id: flow_strip, kind: flow_override, value_key: flow_value, initial: 100, size: small, variant: tonal, tone: error, step: 5, min: 80, max: 120, reference: 100, label: Flow, a11y: {label: Strip flow override}}
+  - id: round_outlined_steps
+    title: Round panel, outlined, 5 percent steps
+    caption: On a round panel the medium outlined card stays inside the widest chord, and the tick mark at 100 percent shows how far the flow has moved from the reference.
+    theme: light
+    viewport: {width: 280, height: 280, shape: round}
+    state_defaults:
+      flow_value: 90
+    content:
+      - {id: flow_round_outlined, kind: flow_override, value_key: flow_value, initial: 100, size: medium, variant: outlined, step: 5, min: 80, max: 120, reference: 100, label: Flow, a11y: {label: Round flow override}}
+  - id: panel_with_speed
+    title: Beside speed and feed overrides
+    caption: In a realistic print screen the flow sits between the speed and feed overrides, so the operator compares the three percentages in one view.
+    theme: cyberpunk-dark
+    viewport: {width: 440, height: 380}
+    state_defaults:
+      flow_value: 104
+      speed_value: 110
+      feed_value: 100
+    content:
+      - {id: print_heading, kind: heading, text: Print overrides, level: h2}
+      - {id: print_speed, kind: speed_override, value_key: speed_value, initial: 100, label: Speed, a11y: {label: Print speed override}}
+      - {id: print_flow, kind: flow_override, value_key: flow_value, initial: 100, label: Flow, a11y: {label: Print flow override}}
+      - {id: print_feed, kind: feed_override, value_key: feed_value, initial: 100, label: Feed, a11y: {label: Print feed override}}

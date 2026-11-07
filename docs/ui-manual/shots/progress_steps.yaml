@@ -52,3 +52,20 @@ shots:
     content:
       - {id: ps_card, kind: card, children: [{id: ps_card_head, kind: text, text: Probe routine, wrap: none, layout: {shrink: 0}}, {id: ps_card_steps, kind: progress_steps, variant: tonal, size: large, labels: [Home, Probe, Mesh, Save], current: 1, layout: {shrink: 0, min_height: 80}, a11y: {label: Probe routine phases}}, {id: ps_card_sw, kind: switch, label: Save mesh when done}]}
       - {id: ps_card_btns, kind: button, text: Abort, layout: {shrink: 0}}
+  - id: small_panel_line
+    title: Small steps on a small panel
+    caption: On a 240 px wide panel the small size keeps four short names readable under 18 px circles. The third step is current, so Heat and Home are done.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 120}
+    container: {padding: 12, justify: center}
+    content:
+      - {id: ps_small, kind: progress_steps, variant: filled, size: small, labels: [Heat, Home, Print, Cool], current: 2, a11y: {label: "Job phases: Heat, Home, Print, Cool"}}
+  - id: portrait_vertical_steps
+    title: Five phases on a portrait panel
+    caption: On a tall portrait panel the vertical orientation stacks five steps with names on the right. The Print step is current and the Pause button below stays visible.
+    theme: light
+    viewport: {width: 240, height: 360}
+    content:
+      - {id: ps_portrait_title, kind: text, text: "Job phases", wrap: none, layout: {shrink: 0}}
+      - {id: ps_portrait_steps, kind: progress_steps, orientation: vertical, variant: tonal, size: medium, labels: [Heat, Home, Probe, Print, Cool], current: 3, layout: {shrink: 0, min_height: 170}, a11y: {label: "Job phases on a portrait panel"}}
+      - {id: ps_portrait_pause, kind: button, text: Pause, layout: {shrink: 0}}

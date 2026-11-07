@@ -45,3 +45,50 @@ shots:
           - {id: portrait_heading, kind: label, text: Printer status, tone: accent}
           - {id: portrait_state, kind: label, text: "Idle at 24 °C"}
           - {id: portrait_nav, kind: bottom_nav, select_key: portrait_nav_current, variant: filled, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}, {key: settings, text: Settings}], a11y: {label: Main navigation}}
+  - id: warning_tone_disabled
+    title: Warning marker with a greyed destination
+    caption: The marker turns amber because the machine needs attention, and Settings is greyed out, so the operator cannot tap it while the job runs.
+    theme: light
+    viewport: {width: 420, height: 170, shape: rect}
+    state_defaults:
+      warning_nav_current: files
+    content:
+      - {id: warning_heading, kind: label, text: Files panel, tone: warning, layout: {shrink: 0}}
+      - {id: warning_status, kind: label, text: "Job paused, filament sensor", layout: {shrink: 0}}
+      - {id: warning_spacer, kind: container, layout: {grow: 1, basis: 0}, children: []}
+      - {id: nav_warning, kind: bottom_nav, select_key: warning_nav_current, tone: warning, variant: filled, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}, {key: settings, text: Settings, enabled: false}], a11y: {label: Main navigation}}
+  - id: small_viewport_icons
+    title: Four destinations on a very small panel
+    caption: On a 180 px panel the small size without labels keeps four equal cells, and the outlined bar separates itself with a thin top border.
+    theme: material-dark
+    viewport: {width: 180, height: 110, shape: rect}
+    state_defaults:
+      tiny_nav_current: jog
+    content:
+      - {id: tiny_nav, kind: bottom_nav, select_key: tiny_nav_current, variant: outlined, size: small, show_labels: false, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}, {key: tools, text: Tools}], a11y: {label: Main navigation}}
+  - id: unset_state_first_marked
+    title: No destination chosen yet
+    caption: Nothing has been stored in the state key yet, so the first destination carries the success marker until the operator taps another one.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 150, shape: rect}
+    content:
+      - {id: unset_heading, kind: label, text: Welcome, tone: success, layout: {shrink: 0}}
+      - {id: unset_spacer, kind: container, layout: {grow: 1, basis: 0}, children: []}
+      - {id: nav_unset, kind: bottom_nav, select_key: unset_nav_current, tone: success, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}], a11y: {label: Main navigation}}
+  - id: jog_panel_context
+    title: Bar under a jog screen with neighbours
+    caption: The bar sits under a title, a status line and a Stop button on a landscape panel, and the Jog destination is marked as the current screen.
+    theme: material-dark
+    viewport: {width: 480, height: 300, shape: rect}
+    state_defaults:
+      jog_context_nav_current: jog
+    content:
+      - id: jog_context_column
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch, grow: 1, basis: 0}
+        children:
+          - {id: jog_context_heading, kind: label, text: Jog panel, tone: accent, layout: {shrink: 0}}
+          - {id: jog_context_status, kind: label, text: "Idle, X 12.5 Y -4.0 Z 0.2", layout: {shrink: 0}}
+          - {id: jog_context_stop, kind: button, text: Stop motion, a11y: {label: Stop motion}, layout: {shrink: 0}}
+          - {id: jog_context_spacer, kind: container, layout: {grow: 1, basis: 0}, children: []}
+          - {id: jog_context_nav, kind: bottom_nav, select_key: jog_context_nav_current, variant: filled, items: [{key: home, text: Home}, {key: jog, text: Jog}, {key: files, text: Files}, {key: settings, text: Settings}], a11y: {label: Main navigation}}

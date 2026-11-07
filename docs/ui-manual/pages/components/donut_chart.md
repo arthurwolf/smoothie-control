@@ -30,7 +30,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `donut_chart` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `donut_chart` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -125,6 +125,49 @@ content:
     a11y: {label: Storage use by kind}
   - {id: usage_btn, kind: button, text: Clear logs}</code></pre></div>
 </section>
+<section class="shot" id="shot-empty_state_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/empty_state_light.png' | relative_url }}" alt="Empty ring before any data: With every slice at zero the ring shows its grey track and the empty text in the middle instead of a total." loading="lazy" width="388" height="268"><figcaption>light theme, 300 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty ring before any data</h3><p>With every slice at zero the ring shows its grey track and the empty text in the middle instead of a total.</p><pre><code class="language-yaml">content:
+  - id: no_filament
+    kind: donut_chart
+    variant: solid
+    size: small
+    values: [0, 0, 0]
+    labels: [Black, White, Red]
+    legend: none
+    empty_text: No filament loaded
+    a11y: {label: "Filament used per spool, no data yet"}</code></pre></div>
+</section>
+<section class="shot" id="shot-start_angle_soft_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/start_angle_soft_material.png' | relative_url }}" alt="Quarter-turn start and no legend: The first slice starts at the right-hand side instead of the top, the variant is soft, and the legend is off so the ring is the only figure." loading="lazy" width="508" height="288"><figcaption>material-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Quarter-turn start and no legend</h3><p>The first slice starts at the right-hand side instead of the top, the variant is soft, and the legend is off so the ring is the only figure.</p><pre><code class="language-yaml">content:
+  - id: quarter_ring
+    kind: donut_chart
+    variant: soft
+    size: medium
+    values: [25, 25, 30, 20]
+    start_angle: 0
+    legend: none
+    show_total: false
+    gap: 4
+    a11y: {label: Four equal shares of a print job}</code></pre></div>
+</section>
+<section class="shot" id="shot-eight_slices_value_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/donut_chart/eight_slices_value_light.png' | relative_url }}" alt="Eight slices with exact values: The list is cut after the eighth slice; here all eight fit beside the legend, which prints each size with one decimal place." loading="lazy" width="508" height="308"><figcaption>light theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Eight slices with exact values</h3><p>The list is cut after the eighth slice; here all eight fit beside the legend, which prints each size with one decimal place.</p><pre><code class="language-yaml">content:
+  - id: eight_slices
+    kind: donut_chart
+    variant: solid
+    size: medium
+    values: [18.5, 14, 11.2, 9, 7.5, 5.3, 3.1, 2]
+    labels: [PLA, PETG, ABS, TPU, Nylon, PC, PVA, Other]
+    legend: right
+    legend_detail: value
+    decimals: 1
+    center_label: Kg used
+    gap: 2
+    a11y: {label: Material use per type in kilograms}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -177,7 +220,7 @@ Choose with `size`.
 
 | Size | px | ratio | role | row | Description |
 | --- | --- | --- | --- | --- | --- |
-| `small` | `96` | `0.32` | `label` | `14` | 96 px high chart with a thick ring, 14 px legend rows and the micro total (up to six slices fit the height). |
+| `small` | `96` | `0.32` | `label` | `14` | 96 px high chart with a thick ring, 14 px legend rows and the micro total (up to four slices fit comfortably; use legend none beyond that). |
 | `medium` (default) | `128` | `0.28` | `title` | `15` | 128 px high chart with 15 px legend rows; the default. |
 | `large` | `192` | `0.24` | `metric` | `20` | 192 px high chart with 20 px legend rows and a large total, for desktop or a round panel hero. |
 

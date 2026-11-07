@@ -122,3 +122,63 @@ shots:
       - {id: status_note, kind: label, text: "Tap the reading to see its detail.", layout: {shrink: 0}}
     after:
       - {tap: power_pop}
+  - id: tonal_success_large
+    title: Tonal success panel at the large size
+    caption: The tonal variant keeps a quiet page surface with a thin border, and the large size gives the success confirmation room beside its status line.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - id: sync_pop
+        kind: popover
+        title: Sync complete
+        placement: bottom
+        variant: tonal
+        tone: success
+        size: large
+        open: true
+        clearance: 110
+        children:
+          - {id: sync_label, kind: label, text: "Profile synced", layout: {shrink: 0}}
+        body:
+          - {id: sync_text, kind: label, text: "3 of 3 profiles written to the board", layout: {shrink: 0}}
+  - id: portrait_error
+    title: Error panel on a portrait screen
+    caption: On a tall narrow screen the small filled popover opens above a fault reading, with the error tone marking the panel as a failure.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 440, shape: rect}
+    container: {direction: column, padding: 12, gap: 16}
+    content:
+      - id: fault_pop
+        kind: popover
+        title: Fault
+        placement: top
+        variant: filled
+        tone: error
+        size: small
+        open: true
+        clearance: 120
+        children:
+          - {id: fault_label, kind: label, text: "Hotend sensor", layout: {shrink: 0}}
+        body:
+          - {id: fault_text, kind: label, text: "Open circuit", layout: {shrink: 0}}
+      - {id: fault_note, kind: label, text: "Retry from the heater screen.", layout: {shrink: 0}}
+  - id: small_viewport
+    title: Small square display
+    caption: On a 140 by 120 display the small popover fits the wrapper width, and a short label with a reserved strip keeps its text readable.
+    theme: cyberpunk-dark
+    viewport: {width: 140, height: 120, shape: rect}
+    container: {direction: column, padding: 8, gap: 8}
+    content:
+      - id: fan_mini_pop
+        kind: popover
+        title: Fan
+        placement: bottom
+        size: small
+        open: true
+        clearance: 70
+        min_width: 120
+        children:
+          - {id: fan_mini_label, kind: label, text: "Fan 80%", layout: {shrink: 0}}
+        body:
+          - {id: fan_mini_text, kind: label, text: "Speed 80%", layout: {shrink: 0}}

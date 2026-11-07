@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `filament_control` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `filament_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -132,6 +132,20 @@ after: [{tap: chg_fil.load}, {wait_ms: 300}]</code></pre></div>
     unload_command: M702 S235
     a11y: {label: Toolbar filament}
 after: [{tap: tb_fil.purge}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-unload_pending_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/filament_control/unload_pending_small.png' | relative_url }}" alt="Unload asked for confirmation on a small panel: Small buttons with a spool that has no material name and no remaining length; the first tap on Unload turns the row into Confirm unload and Cancel, and nothing is sent yet." loading="lazy" width="448" height="368"><figcaption>material-dark theme, 360 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Unload asked for confirmation on a small panel</h3><p>Small buttons with a spool that has no material name and no remaining length; the first tap on Unload turns the row into Confirm unload and Cancel, and nothing is sent yet.</p><pre><code class="language-yaml">content:
+  - id: ups_fil
+    kind: filament_control
+    label: Spool 2
+    size: small
+    present: true
+    remaining: 0
+    load_command: M701 S220
+    unload_command: M702 S220
+    a11y: {label: Small spool filament}
+after: [{tap: ups_fil.unload}, {wait_ms: 300}]</code></pre></div>
 </section>
 </div>
 {% raw %}

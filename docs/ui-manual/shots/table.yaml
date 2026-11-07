@@ -60,3 +60,72 @@ shots:
         window: medium
         a11y: {label: Axis limits}
       - {id: ctx_bed, kind: temperature_control, label: Bed, source: bed, output_id: bed, presets: [60, 100], max_target: 120, step: 5, variant: outlined, size: medium, tone: success, a11y: {label: Bed temperature control}}
+  - id: small_viewport
+    title: Six rows in a small window on a small panel
+    caption: With size small and window small the table keeps its header in place and scrolls the six rows inside a short window, instead of adding columns.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 180}
+    content:
+      - id: small_table
+        kind: table
+        variant: filled
+        size: small
+        caption: Offsets
+        columns: [{text: Tool, grow: 1}, {text: X, align: end}, {text: Z, align: end}]
+        rows: [t1, t2, t3, t4, t5, t6]
+        cells: [T1, "0.0", "0.0", T2, "12.5", "0.1", T3, "-8.2", "-0.2", T4, "0.0", "1.5", T5, "3.1", "0.4", T6, "-1.0", "2.2"]
+        window: small
+        striped: true
+        a11y: {label: Tool offsets scrolling window}
+  - id: empty_then_filled
+    title: Empty cells filled by a button
+    caption: Rows are given but no values yet, so the cells show dashes; tapping the button writes the values into the cells state key and the table fills in live.
+    theme: light
+    viewport: {width: 420, height: 220}
+    state_defaults:
+      probe_cells: []
+    content:
+      - {id: probe_heading, kind: heading, text: Probe offsets, a11y: {label: Probe heading}}
+      - id: probe_table
+        kind: table
+        variant: outlined
+        size: medium
+        cells_key: probe_cells
+        columns: [{text: Axis, grow: 2}, {text: Offset, align: end}]
+        rows: [x, y, z]
+        a11y: {label: Probe offsets}
+      - {id: probe_run, kind: button, text: Read probe, events: {activate: [{kind: set_state, scope: screen, key: probe_cells, value: [X, "0.012", Y, "-0.004", Z, "0.150"]}]}}
+    after:
+      - {tap: probe_run}
+  - id: no_header_states
+    title: Status column without a header
+    caption: Hiding the header and dividers turns the table into a quiet list, and a centered end column keeps short state words aligned.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 240}
+    content:
+      - id: states_table
+        kind: table
+        variant: plain
+        size: medium
+        show_header: false
+        dividers: false
+        columns: [{text: Subsystem, grow: 2}, {text: State, align: center}]
+        rows: [spindle, coolant, door, probe]
+        cells: [Spindle, Running, Coolant, Off, Door, Closed, Probe, Ready]
+        a11y: {label: Subsystem states}
+  - id: scrolling_window
+    title: Eight rows in a medium window
+    caption: A medium window shows about four rows and scrolls the rest under a header that stays fixed, so the eye can still read which column is which.
+    theme: material-dark
+    viewport: {width: 420, height: 260}
+    content:
+      - id: long_table
+        kind: table
+        variant: filled
+        size: medium
+        columns: [{text: Tool, grow: 2}, {text: Length, align: end}, {text: Radius, align: end}]
+        rows: [t1, t2, t3, t4, t5, t6, t7, t8]
+        cells: [T1, "42.10", "3.00", T2, "38.75", "1.50", T3, "51.20", "6.00", T4, "40.00", "2.00", T5, "44.60", "3.00", T6, "36.90", "1.00", T7, "47.35", "4.00", T8, "39.80", "2.50"]
+        window: medium
+        striped: true
+        a11y: {label: Tool lengths and radii}

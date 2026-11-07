@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `network_status` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `network_status` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -132,6 +132,47 @@ content:
         variant: outlined
         size: small</code></pre></div>
 </section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/small_viewport.png' | relative_url }}" alt="Small indicator on a small strip: In a narrow strip the small size keeps the lamp, the word and the address on one row of text lines without clipping." loading="lazy" width="268" height="184"><figcaption>cyberpunk-dark theme, 180 x 96 panel</figcaption></figure>
+<div class="shot-code"><h3>Small indicator on a small strip</h3><p>In a narrow strip the small size keeps the lamp, the word and the address on one row of text lines without clipping.</p><pre><code class="language-yaml">container: {padding: 6, gap: 4, justify: center}
+content:
+  - id: sv_link
+    kind: network_status
+    size: small
+    label: Machine
+    link: connected
+    address: "192.168.1.20"
+    a11y: {label: Strip machine link}</code></pre></div>
+</section>
+<section class="shot" id="shot-no_address">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/no_address.png' | relative_url }}" alt="Without an address line: With no address the detail line is hidden, so only the lamp, the name and the status word show. The status stays readable on the light theme." loading="lazy" width="388" height="208"><figcaption>light theme, 300 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Without an address line</h3><p>With no address the detail line is hidden, so only the lamp, the name and the status word show. The status stays readable on the light theme.</p><pre><code class="language-yaml">container: {padding: 12, gap: 8, justify: center}
+content:
+  - id: na_link
+    kind: network_status
+    size: medium
+    label: USB serial
+    link: connecting
+    a11y: {label: Serial link without address}</code></pre></div>
+</section>
+<section class="shot" id="shot-long_address">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/network_status/long_address.png' | relative_url }}" alt="Long host name and label on a portrait phone: A long label and a long host name stay inside the panel. The status word keeps its place at the right and the address line wraps inside the width." loading="lazy" width="448" height="508"><figcaption>material-dark theme, 360 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Long host name and label on a portrait phone</h3><p>A long label and a long host name stay inside the panel. The status word keeps its place at the right and the address line wraps inside the width.</p><pre><code class="language-yaml">container: {padding: 16, gap: 12}
+content:
+  - id: lh_link
+    kind: network_status
+    size: medium
+    label: Main controller
+    link: error
+    address: smoothieboard-factory-line-3.lan.example
+    a11y: {label: Long host machine link}
+  - id: lh_back
+    kind: network_status
+    size: medium
+    label: Backup
+    link: unknown
+    a11y: {label: Backup link unknown}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -197,7 +238,7 @@ kind: network_status
 label: Machine link
 address: "192.168.1.20"
 size: small
-bindings: {link: "session.link ?? 'connected'"}
+bindings: {link: "session.link ?? 'unknown'"}
 ```
 
 ## How it expands

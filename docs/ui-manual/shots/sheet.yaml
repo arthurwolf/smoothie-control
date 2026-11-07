@@ -34,3 +34,40 @@ shots:
     content:
       - {id: job_state, kind: label, text: Job running, layout: {shrink: 0}}
       - {id: stop_sheet, kind: sheet, title: Stop the job?, open: true, size: large, variant: tonal, dismiss_on_scrim: false, children: [{id: stop_text, kind: label, text: Stopping now leaves the tool in the material at layer 42.}], actions: [{id: stop_cancel, kind: button, text: Keep running, a11y: {label: Keep the job running}}, {id: stop_go, kind: button, text: Stop, a11y: {label: Stop the job}}]}
+  - id: small_viewport_small
+    title: Small sheet on a small viewport
+    caption: On a narrow 220 by 180 panel the small size keeps the sheet to about seven tenths of the width, leaving the dimmed screen visible at its edges.
+    theme: light
+    viewport: {width: 220, height: 180}
+    content:
+      - {id: tiny_sheet, kind: sheet, title: Saved, open: true, size: small, variant: filled, children: [{id: tiny_text, kind: label, text: Feed limits updated.}], actions: [{id: tiny_ok, kind: button, text: OK, a11y: {label: Dismiss saved message}}]}
+  - id: outlined_no_close
+    title: Outlined sheet that must be answered
+    caption: With closable off the title row has no close control, and with dismiss on scrim off only the action row can end the choice.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 320}
+    content:
+      - {id: heater_status, kind: label, text: Heater armed, layout: {shrink: 0}}
+      - {id: heater_sheet, kind: sheet, title: Confirm heater start, open: true, size: medium, variant: outlined, closable: false, dismiss_on_scrim: false, children: [{id: heater_text, kind: label, text: The hotend will heat to 210 °C.}], actions: [{id: heater_cancel, kind: button, text: Cancel, a11y: {label: Cancel heater start}}, {id: heater_start, kind: button, text: Start, a11y: {label: Start heater}}]}
+  - id: panel_with_neighbours
+    title: Target sheet opened from a live card
+    caption: A heading, a sparkline card and a Change target button sit on the panel; the tap opens a medium sheet over them with the new target and its Cancel and Set actions.
+    theme: light
+    viewport: {width: 420, height: 380}
+    state_defaults:
+      nozzle_history: [198, 201, 205, 207, 209, 210, 210]
+    content:
+      - {id: nozzle_heading, kind: heading, text: Nozzle, a11y: {label: Nozzle heading}}
+      - id: nozzle_card
+        kind: card
+        title: Temperature
+        subtitle: "Target 210 °C"
+        variant: outlined
+        padding: medium
+        children:
+          - {id: nozzle_chart, kind: sparkline, series_key: nozzle_history, size: medium, min: 150, max: 250, tone: success, a11y: {label: Nozzle temperature trend}}
+      - {id: target_button, kind: button, text: Change target, layout: {height: 48}, a11y: {label: Open target sheet}, events: {activate: [{kind: set_state, scope: screen, key: target_open, value: true}]}}
+      - {id: target_sheet, kind: sheet, title: Target temperature, open_key: target_open, size: medium, variant: filled, children: [{id: target_text, kind: label, text: Hotend target 215 °C}], actions: [{id: target_cancel, kind: button, text: Cancel, a11y: {label: Cancel target change}}, {id: target_set, kind: button, text: Set, a11y: {label: Set target}}]}
+    after:
+      - {tap: target_button}
+      - {wait_ms: 300}

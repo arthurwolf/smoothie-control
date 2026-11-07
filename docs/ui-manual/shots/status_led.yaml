@@ -49,3 +49,35 @@ shots:
           - {id: ctx_door_led, kind: status_led, size: medium, tone: warning, on: true, label: Door closed, a11y: {label: Door state}}
     after:
       - {tap: ctx_power}
+  - id: small_viewport
+    title: Small lamps on a compact screen
+    caption: On a 160 by 100 pixel screen the small caption-sized lamps fit in a column, and the labels name each condition so the lamp needs no separate text.
+    theme: material-dark
+    viewport: {width: 160, height: 100, shape: rect}
+    container: {padding: 8, gap: 6}
+    content:
+      - {id: sm_link, kind: status_led, size: small, on: true, tone: success, label: Link up, a11y: {label: Link state}}
+      - {id: sm_door, kind: status_led, size: small, on: false, tone: warning, label: Door open, a11y: {label: Door state}}
+      - {id: sm_fault, kind: status_led, size: small, on: true, tone: error, blink_ms: 1000, label: Fault, a11y: {label: Fault lamp}}
+  - id: portrait_column
+    title: A tall column of indicators on a portrait panel
+    caption: On a narrow portrait screen the lamps stack in one column, each with its label, with the warning lamp blinking to draw the eye to the stalled axis.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 460, shape: rect}
+    container: {padding: 16, gap: 14}
+    content:
+      - {id: pt_heading, kind: heading, text: Status, a11y: {label: Status heading}}
+      - {id: pt_power, kind: status_led, size: medium, tone: success, on: true, label: Power on, a11y: {label: Power state}}
+      - {id: pt_spindle, kind: status_led, size: medium, tone: accent, on: false, label: Spindle idle, a11y: {label: Spindle state}}
+      - {id: pt_axis, kind: status_led, size: medium, tone: warning, on: true, blink_ms: 1000, label: Y axis stalled, a11y: {label: Y axis lamp}}
+      - {id: pt_estop, kind: status_led, size: medium, tone: error, on: false, label: Emergency stop, a11y: {label: Emergency stop lamp}}
+  - id: blink_rate_row
+    title: Blink periods side by side
+    caption: Three lit lamps with blink periods of 0, 500 and 2000 milliseconds show a steady lamp, a quick flash and a slow pulse; all three are lit at the same moment.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 200, shape: rect}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: br_steady, kind: status_led, size: medium, tone: accent, on: true, blink_ms: 0, label: Steady, a11y: {label: Steady lamp}}
+      - {id: br_quick, kind: status_led, size: medium, tone: accent, on: true, blink_ms: 500, label: Quick flash, a11y: {label: Quick flash lamp}}
+      - {id: br_slow, kind: status_led, size: medium, tone: accent, on: true, blink_ms: 2000, label: Slow pulse, a11y: {label: Slow pulse lamp}}

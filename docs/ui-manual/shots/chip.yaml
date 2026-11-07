@@ -58,3 +58,36 @@ shots:
     content:
       - {id: bound_chip, kind: chip, tone: success, variant: outlined, closable: true, bindings: {text: "session.chip_text ?? 'Ready to print'"}, a11y: {label: Bound chip}}
       - {id: bound_note, kind: label, text: "Close the chip to hide it", a11y: {label: Hint}}
+  - id: tones_all
+    title: Every tone side by side
+    caption: The five tones on one light row, from neutral to error. Tone sets the label and icon colour in tonal and outlined chips, and the solid fill in filled chips.
+    theme: light
+    viewport: {width: 480, height: 150, shape: rect}
+    container: {padding: 16, gap: 10, justify: center, align: center, direction: row}
+    content:
+      - {id: tone_neutral, kind: chip, text: Neutral, tone: neutral, variant: outlined, a11y: {label: Neutral tone chip}}
+      - {id: tone_accent, kind: chip, text: Accent, tone: accent, variant: tonal, a11y: {label: Accent tone chip}}
+      - {id: tone_success, kind: chip, text: Success, tone: success, variant: filled, a11y: {label: Success tone chip}}
+      - {id: tone_warning, kind: chip, text: Warning, tone: warning, variant: tonal, a11y: {label: Warning tone chip}}
+      - {id: tone_error, kind: chip, text: Error, tone: error, variant: outlined, a11y: {label: Error tone chip}}
+  - id: small_viewport
+    title: Small chips on a narrow display
+    caption: On a 160 px wide strip, size small keeps each 24 px chip short enough that the closable close control stays inside the strip.
+    theme: cyberpunk-dark
+    viewport: {width: 160, height: 120, shape: rect}
+    container: {padding: 8, gap: 6, justify: center}
+    content:
+      - {id: tiny_ok, kind: chip, text: Idle, tone: success, variant: tonal, size: small, a11y: {label: Idle chip}}
+      - {id: tiny_mat, kind: chip, text: PLA, tone: accent, variant: outlined, size: small, closable: true, a11y: {label: Small material chip}}
+      - {id: tiny_warn, kind: chip, text: Low, tone: warning, variant: filled, size: small, closable: true, a11y: {label: Small low chip}}
+  - id: tap_body_does_nothing
+    title: Tapping the chip body keeps it visible
+    caption: A chip is not a button. After the body is tapped the chip is still shown, because only its close control dismisses it.
+    theme: material-dark
+    viewport: {width: 420, height: 160, shape: rect}
+    container: {padding: 16, gap: 10, justify: center}
+    after:
+      - {tap: tap_chip}
+    content:
+      - {id: tap_chip, kind: chip, text: Read only, tone: accent, variant: tonal, closable: true, a11y: {label: Read only chip}}
+      - {id: tap_note, kind: label, text: "Tap the chip body; it stays in place", a11y: {label: Hint}}

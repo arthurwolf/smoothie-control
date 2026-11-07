@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `tree_view` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `tree_view` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -176,6 +176,23 @@ content:
       - {key: pid, text: PID gains, depth: 1, parent: 0, root: 0}
       - {key: limits, text: Limits, depth: 1, parent: 0, root: 0}
 after: [{tap: cfg_switch}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_collapsed">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tree_view/small_panel_collapsed.png' | relative_url }}" alt="Small panel with a collapsed tree: On a small panel the tree starts closed under its heading, so only the top-level rows show and the child rows stay hidden until their branch is opened." loading="lazy" width="288" height="258"><figcaption>material-dark theme, 200 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with a collapsed tree</h3><p>On a small panel the tree starts closed under its heading, so only the top-level rows show and the child rows stay hidden until their branch is opened.</p><pre><code class="language-yaml">content:
+  - id: small_heading
+    kind: label
+    text: Fans and temps
+    layout: {shrink: 0}
+  - id: small_tree
+    kind: tree_view
+    size: small
+    initial: collapsed
+    a11y: {label: Temperature and fan menu}
+    nodes:
+      - {key: temps, text: Temperatures, branch: true}
+      - {key: hotend, text: Hotend, depth: 1, parent: 0, root: 0}
+      - {key: fans, text: Fans, branch: true}</code></pre></div>
 </section>
 </div>
 {% raw %}

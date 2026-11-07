@@ -147,3 +147,32 @@ shots:
           - {id: pause_job, kind: button, text: Pause}
     after:
       - {tap: step_timeline}
+  - id: plain_history
+    title: Plain history without progress
+    caption: With current left at its default every dot is the same solid dot, so the list reads as a plain history with no done or upcoming state.
+    theme: material-dark
+    viewport: {width: 220, height: 260, shape: rect}
+    content:
+      - id: history_timeline
+        kind: timeline
+        size: small
+        items:
+          - {key: "07:30", text: Boot}
+          - {key: "07:42", text: Calibrate}
+          - {key: "08:15", text: Print}
+        a11y: {label: Plain print history}
+  - id: all_done_small
+    title: Every entry done on a small panel
+    caption: When current equals the entry count every entry is done, so each dot carries a check and the line stays filled to the last entry.
+    theme: blueprint-dark
+    viewport: {width: 200, height: 240, shape: rect}
+    content:
+      - id: done_timeline
+        kind: timeline
+        size: small
+        current: 3
+        items:
+          - {key: "06:00", text: Warm up}
+          - {key: "06:10", text: Print}
+          - {key: "07:05", text: Cool}
+        a11y: {label: Finished job timeline}

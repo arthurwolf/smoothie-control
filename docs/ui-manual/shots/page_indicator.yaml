@@ -80,3 +80,33 @@ shots:
         children:
           - {id: wz_text, kind: label, text: "Turn the front-left screw until the paper drags lightly.", a11y: {label: Step instruction}}
           - {id: wz_dots, kind: page_indicator, size: medium, count: 4, bindings: {current: "screen.step_index ?? 1"}, a11y: {label: Step 2 of 4}}
+  - id: pills_horizontal
+    title: Pills in a row
+    caption: The pills variant in its default horizontal row. The current page, the second of six, is drawn as a longer pill, so the position reads from across a small panel.
+    theme: light
+    viewport: {width: 300, height: 120, shape: rect}
+    container: {padding: 14, gap: 12, justify: center, align: center}
+    content:
+      - {id: ph_label, kind: label, text: "Photo 2 of 6", a11y: {label: Pills row caption}}
+      - {id: ph_pills, kind: page_indicator, variant: pills, size: medium, count: 6, current: 1, a11y: {label: "Page 2 of 6"}}
+  - id: small_viewport
+    title: Small indicator on a tiny display
+    caption: On a 160 by 110 pixel display the small size keeps the dots narrow enough to sit beside a button, with the label above them. The button is a neighbour control, so the dots stay display-only.
+    theme: cyberpunk-dark
+    viewport: {width: 160, height: 110, shape: rect}
+    container: {padding: 8, gap: 6, justify: center, align: center}
+    content:
+      - {id: sv_label, kind: label, text: "Step 1 of 4", a11y: {label: Small step label}}
+      - {id: sv_dots, kind: page_indicator, size: small, count: 4, current: 0, a11y: {label: "Page 1 of 4"}}
+      - {id: sv_next, kind: button, text: "Next", a11y: {label: Next step button}}
+  - id: current_past_end
+    title: Current value past the last page
+    caption: A current value beyond the last page marks the last page, so a stale binding never leaves the indicator with no current dot. Here three pages are shown with the state set to seven, and the third dot is current.
+    theme: material-dark
+    viewport: {width: 300, height: 130, shape: rect}
+    state_defaults:
+      stale_index: 7
+    container: {padding: 14, gap: 12, justify: center, align: center}
+    content:
+      - {id: pe_label, kind: label, text: "Stale index beyond the end", a11y: {label: Past end caption}}
+      - {id: pe_dots, kind: page_indicator, size: medium, count: 3, bindings: {current: "screen.stale_index ?? 0"}, a11y: {label: "Page 3 of 3"}}

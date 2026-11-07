@@ -34,3 +34,27 @@ shots:
       - {id: pn_div, kind: divider}
       - {id: pn_fs, kind: fieldset, legend: Offset, help: "Millimetres from the nozzle.", gap: small, variant: outlined, a11y: {label: Offset group}, children: [{id: pn_fs_x, kind: label, text: X 0.0}, {id: pn_fs_y, kind: label, text: Y 0.0}, {id: pn_fs_z, kind: label, text: Z 2.4}]}
       - {id: pn_fs2, kind: fieldset, legend: Options, variant: outlined, a11y: {label: Options group}, children: [{id: pn_sw, kind: switch, label: Retract after probe, value: true}, {id: pn_sw2, kind: switch, label: Beep on contact, value: false}]}
+  - id: small_panel
+    title: Small panel with small gap
+    caption: On a small panel the gap shrinks to four pixels and the help line is left out, because the legend already explains the group.
+    theme: light
+    viewport: {width: 200, height: 210}
+    content:
+      - {id: sm_fs, kind: fieldset, legend: Feed, gap: small, variant: outlined, a11y: {label: Feed group}, children: [{id: sm_fs_a, kind: label, text: "120 mm/min"}, {id: sm_fs_b, kind: label, text: "Ramp 2 s"}]}
+  - id: round_panel
+    title: Narrow group on a round display
+    caption: On a round display the group stays narrow with a short legend and one short help line, so the box sits inside the safe circle.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: rd_fs, kind: fieldset, legend: Probe, help: "Z offset only.", gap: small, variant: filled, a11y: {label: Probe group}, children: [{id: rd_fs_z, kind: label, text: "Z 2.4 mm"}]}
+  - id: settings_context
+    title: Validation and a locked group beside a switch
+    caption: In a settings column a group with a validation message sits above a locked group with help text, next to a switch and a heading, so the states read in context.
+    theme: material-dark
+    viewport: {width: 360, height: 400}
+    content:
+      - {id: sc_heading, kind: heading, text: Probe settings, level: h2, layout: {shrink: 0}}
+      - {id: sc_div, kind: divider}
+      - {id: sc_fs_err, kind: fieldset, legend: Z offset, variant: outlined, error_text: "Z offset must be between -5 and 5 mm.", gap: small, a11y: {label: Z offset group}, children: [{id: sc_err_label, kind: label, text: "Z -7.5 mm"}]}
+      - {id: sc_fs_lock, kind: fieldset, legend: Speed, help: "Locked while a job runs.", disabled: true, variant: filled, gap: small, a11y: {label: Speed group}, children: [{id: sc_lock_label, kind: label, text: "Feed 120 mm/min"}, {id: sc_lock_sw, kind: switch, label: Retract after probe, value: true, disabled: true}]}

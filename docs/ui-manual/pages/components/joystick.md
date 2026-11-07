@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `joystick` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `joystick` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -133,6 +133,56 @@ content:
     tone: muted
     layout_mode: stacked
     a11y: {label: Stick state}</code></pre></div>
+</section>
+<section class="shot" id="shot-filled_small_deflected">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/joystick/filled_small_deflected.png' | relative_url }}" alt="Filled small stick held deflected: The filled variant on a small 200 pixel panel, shown with the knob already pushed up and to the right, so the readout shows the distance that releasing would move." loading="lazy" width="288" height="288"><figcaption>material-dark theme, 200 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled small stick held deflected</h3><p>The filled variant on a small 200 pixel panel, shown with the knob already pushed up and to the right, so the readout shows the distance that releasing would move.</p><pre><code class="language-yaml">state_defaults: {jx: 0.7, jy: -0.4}
+container: {align: center, justify: center, padding: 8}
+content:
+  - id: stick_filled
+    kind: joystick
+    size: small
+    variant: filled
+    tone: success
+    decimals: 1
+    a11y: {label: Filled joystick}</code></pre></div>
+</section>
+<section class="shot" id="shot-jog_neighbours_landscape">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/joystick/jog_neighbours_landscape.png' | relative_url }}" alt="Stick beside a jog pad on a landscape panel: The joystick sits between a small jog pad and a readout, the way a pendant places analog and fixed-step jogging side by side, so the two controls can be compared at a glance." loading="lazy" width="608" height="348"><figcaption>cyberpunk-dark theme, 520 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Stick beside a jog pad on a landscape panel</h3><p>The joystick sits between a small jog pad and a readout, the way a pendant places analog and fixed-step jogging side by side, so the two controls can be compared at a glance.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  padding: 12
+  gap: 14
+content:
+  - id: jog_side
+    kind: jog_pad
+    size: small
+    variant: tonal
+    a11y: {label: Jog pad}
+  - id: stick_side
+    kind: joystick
+    size: medium
+    variant: tonal
+    tone: accent
+    range: 5
+    a11y: {label: Joystick jog}
+  - kind: panel
+    id: jog_side_panel
+    layout: {direction: column, gap: 6, padding: 8}
+    children:
+      - id: side_feed
+        kind: key_value
+        label: Feed
+        value: "1000 mm/min"
+        mono: true
+        layout_mode: stacked
+        a11y: {label: Feed rate}
+      - id: side_state
+        kind: machine_state_badge
+        machine_state: Idle
+        a11y: {label: Machine state}</code></pre></div>
 </section>
 </div>
 {% raw %}

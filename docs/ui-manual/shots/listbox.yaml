@@ -104,3 +104,81 @@ shots:
           - {key: usb, text: USB serial}
           - {key: net, text: Network}
         a11y: {label: "Last source, read only"}
+  - id: portrait_outlined_accent
+    title: Tall portrait panel
+    caption: On a tall portrait panel the outlined list stacks above a label and fills the width, and the large list height shows about six rows before it scrolls.
+    theme: light
+    viewport: {width: 260, height: 440, shape: rect}
+    container: {padding: 12, gap: 10, direction: column}
+    content:
+      - id: portrait_axis_list
+        kind: listbox
+        label: Jog axis
+        variant: outlined
+        list_height: large
+        size: medium
+        tone: accent
+        bind: portrait_axis
+        initial: x
+        items:
+          - {key: x, text: X axis}
+          - {key: y, text: Y axis}
+          - {key: z, text: Z axis}
+          - {key: a, text: A axis}
+          - {key: b, text: B axis}
+          - {key: c, text: C axis}
+          - {key: u, text: U axis}
+        a11y: {label: Jog axis}
+  - id: small_disabled_neutral
+    title: Disabled list on a small panel
+    caption: A disabled list is greyed out and ignores taps while it still shows its chosen row, here with the neutral dot and the small rows that fit a 240 by 210 panel.
+    theme: material-dark
+    viewport: {width: 240, height: 210, shape: rect}
+    container: {padding: 10, gap: 8, direction: column}
+    content:
+      - id: small_mode_list
+        kind: listbox
+        label: Homing mode
+        bindings: {disabled: "true"}
+        size: small
+        list_height: small
+        tone: neutral
+        initial: fast
+        items:
+          - {key: slow, text: Slow}
+          - {key: fast, text: Fast}
+          - {key: sensorless, text: Sensorless}
+        a11y: {label: Homing mode}
+  - id: panel_context_neighbours
+    title: Listbox in a print setup panel
+    caption: The listbox sits in a tonal panel under a heading, with a label that echoes the current choice and a button below that reads the picked key from the bind key.
+    theme: material-dark
+    viewport: {width: 420, height: 360, shape: rect}
+    state_defaults:
+      setup_profile: fine
+    container: {padding: 12, gap: 10, direction: column}
+    content:
+      - {id: setup_heading, kind: heading, text: Print setup, a11y: {label: Print setup heading}}
+      - id: setup_panel
+        kind: panel
+        variant: tonal
+        padding: medium
+        gap: small
+        children:
+          - {id: setup_profile_label, kind: label, text: "Profile in use: Fine", tone: muted}
+          - id: setup_profile_list
+            kind: listbox
+            label: Print profile
+            show_label: false
+            size: medium
+            list_height: medium
+            variant: plain
+            bind: setup_profile
+            initial: fine
+            items:
+              - {key: draft, text: Draft}
+              - {key: fine, text: Fine}
+              - {key: fast, text: Fast}
+              - {key: strong, text: Strong}
+            a11y: {label: Print profile}
+      - {id: setup_apply, kind: button, text: Apply profile, a11y: {label: Apply print profile}}

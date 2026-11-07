@@ -112,3 +112,76 @@ shots:
             step_3:
               - {id: job_s3, kind: label, text: Probe the bed}
           - {id: job_status, kind: label, text: "Step 2 of 3, about two minutes left", role: caption, tone: muted}
+  - id: no_numbers_tonal_blueprint
+    title: Tonal steps without numbers on a short panel
+    caption: With show_numbers off, the circles show only the current step as a dot, and the tonal variant keeps the finished steps quiet on a blueprint background.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 240}
+    state_defaults:
+      check_step: 1
+    content:
+      - id: check_wizard
+        kind: wizard
+        variant: tonal
+        show_numbers: false
+        labels: [Heat, Home, Probe, Print]
+        select_key: check_step
+        a11y: {label: Machine check assistant}
+        step_1:
+          - {id: check_s1, kind: label, text: Heat finished}
+        step_2:
+          - {id: check_s2, kind: label, text: Home the axes now}
+        step_3:
+          - {id: check_s3, kind: label, text: Probe the bed}
+        step_4:
+          - {id: check_s4, kind: label, text: Ready}
+  - id: own_buttons_material
+    title: Own button moves the position
+    caption: With show_buttons off, an operator button outside the wizard sets the step through select_key, so the wizard follows the button press.
+    theme: material-dark
+    viewport: {width: 420, height: 320}
+    content:
+      - id: own_buttons_wizard
+        kind: wizard
+        labels: [Heat, Home, Probe, Print]
+        select_key: own_step
+        show_buttons: false
+        a11y: {label: Job setup with own buttons}
+        step_1:
+          - {id: own_s1, kind: label, text: Heat the bed and hotend}
+        step_2:
+          - {id: own_s2, kind: label, text: Home all axes}
+        step_3:
+          - {id: own_s3, kind: label, text: Probe the bed}
+        step_4:
+          - {id: own_s4, kind: label, text: Ready to print}
+      - id: jump_to_probe
+        kind: button
+        text: Jump to probe
+        events:
+          activate:
+            - {kind: set_state, scope: screen, key: own_step, value: {expr: "2"}}
+  - id: wide_five_steps_light
+    title: Five steps on a desktop width
+    caption: On a wide desktop panel the large circles and their names stay readable across five steps, and the step content sits under the line.
+    theme: light
+    viewport: {width: 720, height: 260}
+    state_defaults:
+      mesh_step: 2
+    content:
+      - id: wide_wizard
+        kind: wizard
+        size: large
+        labels: [Heat, Home, Probe, Bed mesh, Print]
+        select_key: mesh_step
+        a11y: {label: Full job setup assistant}
+        step_1:
+          - {id: wide_s1, kind: label, text: Heat finished}
+        step_2:
+          - {id: wide_s2, kind: label, text: Home finished}
+        step_3:
+          - {id: wide_s3, kind: label, text: Probe finished}
+        step_4:
+          - {id: wide_s4, kind: label, text: Mesh the bed in a 5 by 5 grid}
+        step_5:
+          - {id: wide_s5, kind: label, text: Ready to print}

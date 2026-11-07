@@ -26,6 +26,162 @@ bindings: {source: session.favorite_entries}
 
 This is a node fragment. Put it in a screen's `root` or in the `children` of a container or another library component. Library props are written directly on the node next to `kind`.
 
+## Screenshots
+
+6 pictures of the real web renderer, each with the YAML it was made from. They show the `configurable_entry_list` component with different settings, themes, panel shapes and neighbours.
+
+{% endraw %}
+<div class="shot-list">
+<section class="shot" id="shot-favorites_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/configurable_entry_list/favorites_light.png' | relative_url }}" alt="Shortcut list on the light theme: Each row shows a label from configuration; selecting one runs its gesture command, here going home or opening machine controls." loading="lazy" width="508" height="348"><figcaption>light theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Shortcut list on the light theme</h3><p>Each row shows a label from configuration; selecting one runs its gesture command, here going home or opening machine controls.</p><pre><code class="language-yaml">state_defaults:
+  shortcut_entries:
+    - {key: home, text: Home, value: {kind: home}}
+    - key: machine
+      text: Machine controls
+      value: {kind: machine_controls}
+    - key: previous
+      text: Previous screen
+      value: {kind: previous_screen}
+    - key: brightness
+      text: Brightness
+      value: {kind: brightness}
+    - key: help
+      text: Special presses
+      value: {kind: gesture_help}
+content:
+  - id: favorites_list
+    kind: configurable_entry_list
+    label: Favorite screens and macros
+    height: 200
+    bindings: {source: screen.shortcut_entries}
+    a11y: {label: Favorite screens and macros}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/configurable_entry_list/small_cyberpunk.png' | relative_url }}" alt="Short list on a small cyberpunk panel: A height of 120 keeps the list compact on a small panel; the label names the list, and the rows that do not fit stay reachable by scrolling." loading="lazy" width="388" height="288"><figcaption>cyberpunk-dark theme, 300 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Short list on a small cyberpunk panel</h3><p>A height of 120 keeps the list compact on a small panel; the label names the list, and the rows that do not fit stay reachable by scrolling.</p><pre><code class="language-yaml">state_defaults:
+  quick_entries:
+    - {key: home, text: Home, value: {kind: home}}
+    - key: parent
+      text: Up one level
+      value: {kind: parent, levels: 1}
+    - key: menu
+      text: Context menu
+      value: {kind: context_menu}
+    - key: fine
+      text: Fine or coarse
+      value: {kind: fine_coarse}
+content:
+  - id: quick_list
+    kind: configurable_entry_list
+    label: Quick actions
+    height: 120
+    bindings: {source: screen.quick_entries}
+    a11y: {label: Quick actions}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/configurable_entry_list/round_blueprint.png' | relative_url }}" alt="Round panel with a list: On a round panel the list sits on the widest chord under a heading; the entries are laid out inside that chord." loading="lazy" width="408" height="408"><figcaption>blueprint-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round panel with a list</h3><p>On a round panel the list sits on the widest chord under a heading; the entries are laid out inside that chord.</p><pre><code class="language-yaml">state_defaults:
+  round_entries:
+    - {key: home, text: Home, value: {kind: home}}
+    - key: start
+      text: Start screen
+      value: {kind: open_screen, path: interface/start.yaml}
+    - key: last
+      text: Last item
+      value: {kind: last}
+content:
+  - id: round_heading
+    kind: heading
+    text: Shortcuts
+    a11y: {label: Shortcuts heading}
+  - id: round_list
+    kind: configurable_entry_list
+    label: Shortcuts
+    height: 160
+    bindings: {source: screen.round_entries}
+    a11y: {label: Shortcuts}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/configurable_entry_list/portrait_material.png' | relative_url }}" alt="Tall list on a portrait panel: On a portrait panel the list takes a taller height, so more entries are visible before scrolling." loading="lazy" width="328" height="508"><figcaption>material-dark theme, 240 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Tall list on a portrait panel</h3><p>On a portrait panel the list takes a taller height, so more entries are visible before scrolling.</p><pre><code class="language-yaml">state_defaults:
+  portrait_entries:
+    - {key: home, text: Home, value: {kind: home}}
+    - key: machine
+      text: Machine controls
+      value: {kind: machine_controls}
+    - key: brightness
+      text: Brightness
+      value: {kind: brightness}
+    - key: first
+      text: First item
+      value: {kind: first}
+    - key: last
+      text: Last item
+      value: {kind: last}
+    - key: back
+      text: History back
+      value: {kind: history_back}
+content:
+  - id: portrait_list
+    kind: configurable_entry_list
+    label: Shortcuts
+    height: 300
+    bindings: {source: screen.portrait_entries}
+    a11y: {label: Shortcuts}</code></pre></div>
+</section>
+<section class="shot" id="shot-duplicate_keys_cleared">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/configurable_entry_list/duplicate_keys_cleared.png' | relative_url }}" alt="Duplicate keys clear and disable the list: Two entries with the same key make the whole list empty and greyed out, so an old command never stays selectable." loading="lazy" width="508" height="268"><figcaption>light theme, 420 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Duplicate keys clear and disable the list</h3><p>Two entries with the same key make the whole list empty and greyed out, so an old command never stays selectable.</p><pre><code class="language-yaml">state_defaults:
+  broken_entries:
+    - {key: home, text: Home, value: {kind: home}}
+    - key: home
+      text: Home again
+      value: {kind: home}
+content:
+  - id: broken_list
+    kind: configurable_entry_list
+    label: Shortcuts
+    height: 120
+    bindings: {source: screen.broken_entries}
+    a11y: {label: Shortcuts}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/configurable_entry_list/panel_context.png' | relative_url }}" alt="Favorites screen on a panel: In a realistic panel screen the list sits under its heading and above a back button; the list is focused, so the first row shows the focus ring." loading="lazy" width="508" height="428"><figcaption>blueprint-dark theme, 420 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Favorites screen on a panel</h3><p>In a realistic panel screen the list sits under its heading and above a back button; the list is focused, so the first row shows the focus ring.</p><pre><code class="language-yaml">state_defaults:
+  panel_favorites:
+    - {key: home, text: Home, value: {kind: home}}
+    - key: machine
+      text: Machine controls
+      value: {kind: machine_controls}
+    - key: help
+      text: Special presses
+      value: {kind: gesture_help}
+content:
+  - id: panel_title
+    kind: heading
+    text: Favorites
+    a11y: {label: Favorites heading}
+  - id: panel_hint
+    kind: label
+    text: Chosen in Settings
+    tone: muted
+    layout: {shrink: 0}
+  - id: panel_favorites
+    kind: configurable_entry_list
+    label: Favorite screens and macros
+    height: 180
+    bindings: {source: screen.panel_favorites}
+    a11y: {label: Favorite screens and macros}
+  - id: panel_back
+    kind: button
+    text: Back
+    events: {activate: [{kind: back}]}
+after: [{focus: panel_favorites}]</code></pre></div>
+</section>
+</div>
+{% raw %}
+
 ## Props
 
 | Prop | Type | Default | Bindable | Description |
@@ -76,7 +232,7 @@ kind: list
 layout:
   width: {percent: 100}
   height: "{{height}}"
-  shrink: 1
+  shrink: 0
 a11y: {label: "{{label}}"}
 bindings: {items: "{{source}}"}
 events:

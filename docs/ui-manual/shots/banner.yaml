@@ -34,3 +34,41 @@ shots:
     viewport: {width: 300, height: 120, shape: rect}
     content:
       - {id: update, kind: banner, text: Update ready, tone: success, variant: tonal, size: small, a11y: {label: Update ready}}
+  - id: round_short_light
+    title: Banner on a round display with a short message
+    caption: On a round display the full-width strip is cut by the circle, so the message stays under about 22 characters and the hint sits lower in the safe square.
+    theme: light
+    viewport: {width: 280, height: 280, shape: round}
+    content:
+      - {id: link_round, kind: banner, text: Link lost, tone: error, a11y: {label: Link status}}
+      - {id: round_hint, kind: label, text: Check the USB cable}
+  - id: portrait_panel_material
+    title: Portrait panel with a warning and its neighbours
+    caption: In portrait the banner spans the top edge, Load is its single action, and the heading and key-value rows below keep the spool readings in view.
+    theme: material-dark
+    viewport: {width: 320, height: 560, shape: rect}
+    content:
+      - {id: filament_low, kind: banner, text: Filament almost empty, tone: warning, action_text: Load, a11y: {label: Filament warning}}
+      - {id: panel_portrait, kind: panel, direction: column, gap: medium, padding: medium, children: [
+          {id: heading_spool, kind: heading, text: Spool},
+          {id: kv_material, kind: key_value, label: Material, value: PLA},
+          {id: kv_weight, kind: key_value, label: Remaining, value: 90 g}]}
+  - id: small_idle_cyberpunk
+    title: Small banner on a tiny viewport
+    caption: At 160 by 100 pixels the small size gives a 28 px strip with caption text, and the message is short enough to stay on one line.
+    theme: cyberpunk-dark
+    viewport: {width: 160, height: 100, shape: rect}
+    content:
+      - {id: idle_small, kind: banner, text: Idle, tone: accent, size: small, a11y: {label: Machine idle}}
+      - {id: idle_note, kind: label, text: Waiting for a job}
+  - id: panel_context_light
+    title: Closable warning with an icon above a status panel
+    caption: The icon and Reconnect action lead the strip, the close control hides it, and the status panel beneath lists the live readings the warning refers to.
+    theme: light
+    viewport: {width: 420, height: 320, shape: rect}
+    content:
+      - {id: banner_context, kind: banner, text: Connection unstable, tone: warning, variant: tonal, icon: icons/alert-triangle.png, action_text: Reconnect, closable: true, dismiss_key: link_warning_dismissed, a11y: {label: Connection status}}
+      - {id: panel_context, kind: panel, direction: column, gap: medium, padding: medium, children: [
+          {id: heading_machine, kind: heading, text: Smoothieboard},
+          {id: kv_firmware, kind: key_value, label: Firmware, value: 1.1.5},
+          {id: kv_position, kind: key_value, label: Position, value: X 120.0}]}

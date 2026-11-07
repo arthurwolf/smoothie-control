@@ -51,3 +51,46 @@ shots:
           - {id: ctx_label, kind: label, text: Connected operators, a11y: {label: Section}}
           - {id: ctx_op_1, kind: avatar, name: Arthur Wolf, initials: AW, presence: online, a11y: {label: Arthur Wolf online}}
           - {id: ctx_op_2, kind: avatar, name: Mia Roth, initials: MR, presence: away, a11y: {label: Mia Roth away}}
+  - id: small_panel
+    title: Small avatars beside a status line
+    caption: At size small the initials sit in the label role, so the mark fits beside a line of text in a narrow panel strip.
+    theme: cyberpunk-dark
+    viewport: {width: 180, height: 120}
+    container: {align: center, justify: center}
+    content:
+      - kind: panel
+        id: small_strip
+        layout: {direction: row, gap: 8, padding: 8, align: center}
+        children:
+          - {id: sm_op, kind: avatar, name: Arthur Wolf, initials: AW, size: small, presence: online, a11y: {label: Operator online}}
+          - {id: sm_tool, kind: avatar, name: Tool changer, initials: TC, size: small, tone: warning, presence: busy, a11y: {label: Tool changer busy}}
+          - {id: sm_label, kind: label, text: Ready, a11y: {label: Status}}
+  - id: round_small_row
+    title: Small avatars in a centered row on a round panel
+    caption: On a round panel, avatars at the rim are clipped, so a small row is centred in the inner square of the display.
+    theme: material-dark
+    viewport: {width: 220, height: 220, shape: round}
+    container: {align: center, justify: center}
+    content:
+      - kind: panel
+        id: round_row
+        layout: {direction: row, gap: 6, align: center, justify: center}
+        children:
+          - {id: rr_one, kind: avatar, name: Operator, initials: OP, size: small, presence: online, a11y: {label: Operator}}
+          - {id: rr_two, kind: avatar, name: Spindle, initials: SP, size: small, tone: success, presence: away, a11y: {label: Spindle}}
+          - {id: rr_three, kind: avatar, name: Probe, initials: PR, size: small, tone: error, presence: offline, a11y: {label: Probe}}
+  - id: portrait_roster
+    title: Operator roster on a portrait screen
+    caption: On a tall portrait screen the roster stacks one avatar per row, each with its name and a presence label, so the list scrolls down rather than across.
+    theme: light
+    viewport: {width: 240, height: 360}
+    content:
+      - kind: panel
+        id: roster_panel
+        layout: {direction: column, gap: 10, padding: 12}
+        children:
+          - {id: pr_title, kind: label, text: Operators, a11y: {label: Roster title}}
+          - {id: pr_row_1, kind: avatar, name: Arthur Wolf, initials: AW, size: medium, presence: online, a11y: {label: Arthur Wolf online}}
+          - {id: pr_row_2, kind: avatar, name: Mia Roth, initials: MR, size: medium, tone: success, presence: busy, a11y: {label: Mia Roth busy}}
+          - {id: pr_row_3, kind: avatar, name: Lee Chen, initials: LC, size: medium, tone: warning, presence: away, a11y: {label: Lee Chen away}}
+          - {id: pr_row_4, kind: avatar, name: Guest, initials: GU, size: medium, presence: offline, a11y: {label: Guest offline}}

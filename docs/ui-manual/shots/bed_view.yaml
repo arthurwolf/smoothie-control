@@ -33,3 +33,28 @@ shots:
       - {id: panel, kind: panel, direction: column, gap: medium, padding: medium, children: [
           {id: bed, kind: bed_view, bed_x: 200, bed_y: 200, head_x: 100, head_y: 150, area_x: 0, area_y: 0, area_width: 200, area_height: 200, size: medium, variant: outlined, a11y: {label: Bed with head position}},
           {id: pos, kind: label, text: "X 100.0  Y 150.0 mm"}]}
+  - id: filled_clamped_warning
+    title: Filled bed with the head reported past the bed edge
+    caption: The head reads 230 millimetres on a 200 millimetre bed, so the crosshair is pinned to the right edge in the warning tone, and the coordinates still show the true reading.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - {id: bed, kind: bed_view, bed_x: 200, bed_y: 200, head_x: 230, head_y: 60, area_x: 0, area_y: 0, area_width: 200, area_height: 200, size: medium, variant: filled, tone: warning, a11y: {label: Bed with head outside the bed}}
+  - id: small_text_cyberpunk
+    title: Small bed with no card beside a label on a 320 by 240 panel
+    caption: The small size with the text variant fits beside a jog pad on a 320 by 240 panel; the origin mark sits at the back right corner and the coordinates are turned off to save room.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 240, shape: rect}
+    container: {direction: row, padding: 8, gap: 8, align: center}
+    content:
+      - {id: bed, kind: bed_view, bed_x: 300, bed_y: 200, head_x: 210, head_y: 40, origin: back_right, area_x: 20, area_y: 20, area_width: 260, area_height: 160, size: small, variant: text, show_coordinates: false, a11y: {label: Small bed view}}
+      - {id: pos, kind: label, text: "X 210  Y 40"}
+  - id: mesh_grid_3x4_material
+    title: A three by four probe mesh with a tight range on the material theme
+    caption: Twelve probe points in three columns and four rows, with no grid lines; a deviation of plus or minus 0.1 mm already reaches the full colour, so small errors stand out.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: rect}
+    state_defaults:
+      mesh: [0.08, 0.02, -0.05, 0.01, 0.0, -0.03, -0.09, 0.04, 0.06, 0.02, -0.02, -0.07]
+    content:
+      - {id: bed, kind: bed_view, bed_x: 150, bed_y: 150, head_x: 75, head_y: 75, mesh_key: mesh, mesh_columns: 3, mesh_rows: 4, mesh_range: 0.1, show_grid: false, tone: success, size: medium, variant: outlined, a11y: {label: Bed with three by four mesh}}

@@ -44,3 +44,28 @@ shots:
           - {id: ctx_machine, kind: network_status, size: medium, label: Smoothieboard, link: connected, address: "192.168.1.20", a11y: {label: Smoothieboard link}}
           - {id: ctx_backup, kind: network_status, size: medium, label: Backup host, link: disconnected, address: "192.168.1.21", a11y: {label: Backup host link}}
           - {id: ctx_chip, kind: chip, text: Serial fallback, tone: warning, variant: outlined, size: small}
+  - id: small_viewport
+    title: Small indicator on a small strip
+    caption: In a narrow strip the small size keeps the lamp, the word and the address on one row of text lines without clipping.
+    theme: cyberpunk-dark
+    viewport: {width: 180, height: 96, shape: rect}
+    container: {padding: 6, gap: 4, justify: center}
+    content:
+      - {id: sv_link, kind: network_status, size: small, label: Machine, link: connected, address: "192.168.1.20", a11y: {label: Strip machine link}}
+  - id: no_address
+    title: Without an address line
+    caption: With no address the detail line is hidden, so only the lamp, the name and the status word show. The status stays readable on the light theme.
+    theme: light
+    viewport: {width: 300, height: 120, shape: rect}
+    container: {padding: 12, gap: 8, justify: center}
+    content:
+      - {id: na_link, kind: network_status, size: medium, label: USB serial, link: connecting, a11y: {label: Serial link without address}}
+  - id: long_address
+    title: Long host name and label on a portrait phone
+    caption: A long label and a long host name stay inside the panel. The status word keeps its place at the right and the address line wraps inside the width.
+    theme: material-dark
+    viewport: {width: 360, height: 420, shape: rect}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: lh_link, kind: network_status, size: medium, label: Main controller, link: error, address: "smoothieboard-factory-line-3.lan.example", a11y: {label: Long host machine link}}
+      - {id: lh_back, kind: network_status, size: medium, label: Backup, link: unknown, a11y: {label: Backup link unknown}}

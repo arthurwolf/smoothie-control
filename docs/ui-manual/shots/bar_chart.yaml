@@ -33,3 +33,42 @@ shots:
     viewport: {width: 260, height: 260, shape: round}
     content:
       - {id: loads, kind: bar_chart, size: small, variant: solid, values: [20, 45, 70, 35], min: 0, max: 100, show_grid: true, a11y: {label: Axis loads}}
+  - id: empty_small_warning
+    title: Empty placeholder on a small panel
+    caption: With no numbers the chart shows the custom empty text in the middle; the small size and hidden grid keep it compact beside a status line.
+    theme: light
+    viewport: {width: 200, height: 150, shape: rect}
+    content:
+      - {id: idle_load, kind: bar_chart, size: small, tone: warning, rounded: false, show_grid: false, empty_text: "Waiting for data", series_key: idle_loads, min: 0, max: 100, a11y: {label: Axis loads waiting}}
+      - {id: idle_note, kind: label, text: "Probe not reporting"}
+  - id: decimals_thresholds_blueprint
+    title: Two decimals with warning and error thresholds
+    caption: Values from 2.0 take the warning color and values from 2.8 the error color; each number keeps two decimals on top of its bar.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - {id: current_draw, kind: bar_chart, size: medium, variant: solid, values: [0.52, 1.8, 2.14, 2.91], labels: [Fan, Hot end, Bed, Chamber], min: 0, max: 3, warn_at: 2, error_at: 2.8, show_values: true, decimals: 2, tone: accent, a11y: {label: Current draw in amperes}}
+  - id: axis_panel_context_light
+    title: Axis loads in a realistic status panel
+    caption: The chart sits between a heading and a status row, with a time label and a home button, as it would on a status screen.
+    theme: light
+    viewport: {width: 420, height: 380, shape: rect}
+    content:
+      - {id: panel_heading, kind: heading, text: Axis load, a11y: {label: Axis load heading}}
+      - id: load_panel
+        kind: panel
+        direction: column
+        gap: medium
+        padding: medium
+        children:
+          - {id: panel_loads, kind: bar_chart, size: medium, variant: outline, tone: success, values: [22, 41, 67, 58], labels: [X, Y, Z, E], min: 0, max: 100, warn_at: 70, show_values: true, a11y: {label: "Motor load per axis, percent"}}
+          - {id: panel_status, kind: chip, text: "Idle 2 min"}
+          - {id: panel_time, kind: label, text: "Updated 12:04"}
+      - {id: panel_home, kind: button, text: Home}
+  - id: five_bars_round_outline
+    title: Five outlined bars on a round cyberpunk panel
+    caption: A large outlined chart with five bars stays in the middle band of the circle, and the rim cuts the outer bars less than a six-bar chart would.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - {id: round_loads, kind: bar_chart, size: large, variant: outline, tone: accent, values: [30, 55, 72, 48, 64], min: 0, max: 100, show_grid: true, a11y: {label: Five axis loads}}

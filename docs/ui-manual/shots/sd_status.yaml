@@ -44,3 +44,27 @@ shots:
             a11y: {label: Panel SD status}
           - {id: panel_note, kind: label, text: Upload in progress, a11y: {label: Storage note}}
       - {id: unknown_sd, kind: sd_status, label: Backup, a11y: {label: Unknown card}}
+  - id: compact_strip_small
+    title: Small status in a compact strip
+    caption: In a narrow 200 by 96 strip the small size fits one lamp and one caption on a row; the missing card reads Missing in red with no usage line because used is not bound.
+    theme: light
+    viewport: {width: 200, height: 96, shape: rect}
+    content:
+      - {id: strip_sd, kind: sd_status, label: Card, size: small, card: missing, a11y: {label: Strip SD status}}
+  - id: unknown_and_ready_material
+    title: Unknown next to ready on material dark
+    caption: With no card value and no machine flag the lamp is a hollow ring that reads Unknown, so a missing report is never shown as fine; beside it a ready card shows a green lamp.
+    theme: material-dark
+    viewport: {width: 300, height: 220, shape: rect}
+    content:
+      - {id: unknown_card, kind: sd_status, label: Unreported, a11y: {label: Unknown card state}}
+      - {id: ready_card, kind: sd_status, label: Main card, card: ready, used: 12, a11y: {label: Ready main card}}
+  - id: usage_threshold_blueprint
+    title: Usage line at the 90 percent warning edge
+    caption: A card at 90 percent keeps the normal usage colour, one at 91 percent turns the line to the warning colour, and a value above 100 is clamped to 100 percent used.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 200, shape: rect}
+    content:
+      - {id: usage_90, kind: sd_status, label: At 90, card: ready, used: 90, a11y: {label: Card at 90 percent}}
+      - {id: usage_91, kind: sd_status, label: At 91, card: ready, used: 91, a11y: {label: Card at 91 percent}}
+      - {id: usage_clamped, kind: sd_status, label: Over, card: ready, used: 150, a11y: {label: Card over 100 percent}}

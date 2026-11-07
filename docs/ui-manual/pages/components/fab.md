@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `fab` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `fab` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -126,6 +126,109 @@ content:
         label: Start job
         loading: true
         corner: top_end
+        a11y: {label: Start job}</code></pre></div>
+</section>
+<section class="shot" id="shot-variants_sizes">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/fab/variants_sizes.png' | relative_url }}" alt="Filled and tonal at two sizes: Filled is the default solid button; tonal is a calmer raised surface with a colored icon. Large suits a screen whose main action is the point of the screen." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled and tonal at two sizes</h3><p>Filled is the default solid button; tonal is a calmer raised surface with a colored icon. Large suits a screen whose main action is the point of the screen.</p><pre><code class="language-yaml">container: {gap: 8}
+content:
+  - id: frame_filled
+    kind: container
+    layout: {direction: column, height: 120, shrink: 0, padding: 4}
+    children:
+      - id: fab_filled_medium
+        kind: fab
+        icon: icons/player-play.png
+        label: Start job
+        size: medium
+        variant: filled
+        corner: bottom_end
+        a11y: {label: Filled medium action}
+  - id: frame_tonal
+    kind: container
+    layout: {direction: column, height: 120, shrink: 0, padding: 4}
+    children:
+      - id: fab_tonal_large
+        kind: fab
+        icon: icons/player-play.png
+        label: Start job
+        size: large
+        variant: tonal
+        corner: bottom_end
+        a11y: {label: Tonal large action}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/fab/small_panel.png' | relative_url }}" alt="Small panel with a compact button: On a small panel the round small button leaves most of the screen free, so the status text above it stays readable." loading="lazy" width="328" height="248"><figcaption>cyberpunk-dark theme, 240 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with a compact button</h3><p>On a small panel the round small button leaves most of the screen free, so the status text above it stays readable.</p><pre><code class="language-yaml">content:
+  - id: frame_small
+    kind: container
+    layout: {direction: column, height: 120, shrink: 0, padding: 8, gap: 6}
+    children:
+      - id: small_status
+        kind: text
+        text: "Idle at 22 °C"
+        layout: {shrink: 0}
+        wrap: none
+      - id: small_fab
+        kind: fab
+        icon: icons/player-play.png
+        label: Start job
+        size: small
+        corner: bottom_start
+        a11y: {label: Start job}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/fab/panel_context.png' | relative_url }}" alt="Action on a job screen with neighbours: The button floats in the bottom right corner over a job screen, above a title, a status card and a pause button, and it is the only primary action on the screen." loading="lazy" width="508" height="468"><figcaption>material-dark theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Action on a job screen with neighbours</h3><p>The button floats in the bottom right corner over a job screen, above a title, a status card and a pause button, and it is the only primary action on the screen.</p><pre><code class="language-yaml">content:
+  - id: frame_panel
+    kind: container
+    layout: {direction: column, height: 340, shrink: 0, padding: 8, gap: 8}
+    children:
+      - id: panel_title
+        kind: text
+        text: Bracket job
+        layout: {shrink: 0}
+        wrap: none
+      - id: panel_card
+        kind: card
+        title: Hotend
+        subtitle: "Target 210 °C"
+        variant: tonal
+        padding: medium
+        children:
+          - id: panel_card_hint
+            kind: text
+            text: Heating
+            layout: {shrink: 0}
+            wrap: none
+      - id: panel_pause
+        kind: button
+        text: Pause
+        layout: {shrink: 0, height: 44}
+        a11y: {label: Pause job}
+      - id: fab_panel_start
+        kind: fab
+        icon: icons/player-play.png
+        label: Start job
+        corner: bottom_end
+        tone: success
+        a11y: {label: Start job}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/fab/disabled_warning.png' | relative_url }}" alt="Disabled until the machine is connected: A disabled extended button is greyed out and ignores taps, which shows the operator that a connection must come first." loading="lazy" width="508" height="328"><figcaption>light theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled until the machine is connected</h3><p>A disabled extended button is greyed out and ignores taps, which shows the operator that a connection must come first.</p><pre><code class="language-yaml">content:
+  - id: frame_disabled
+    kind: container
+    layout: {direction: column, height: 180, shrink: 0, padding: 8}
+    children:
+      - id: fab_disabled
+        kind: fab
+        icon: icons/player-play.png
+        label: Start job
+        extended: true
+        bindings: {disabled: "true"}
+        tone: warning
+        corner: bottom_start
         a11y: {label: Start job}</code></pre></div>
 </section>
 </div>

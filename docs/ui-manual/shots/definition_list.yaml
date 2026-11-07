@@ -96,3 +96,58 @@ shots:
           - {key: eta, text: Remaining, value: "1 h 05 min"}
         a11y: {label: Current job details}
       - {id: job_open, kind: button, text: Open job}
+  - id: small_success_tight
+    title: Small viewport with the success tone
+    caption: On a small rectangular screen the small size keeps all four rows visible; the success tone marks a list that reports a passed check.
+    theme: light
+    viewport: {width: 240, height: 150, shape: rect}
+    content:
+      - id: check_result
+        kind: definition_list
+        variant: plain
+        size: small
+        orientation: side
+        tone: success
+        dividers: false
+        items:
+          - {key: probe, text: Probe, value: OK}
+          - {key: home, text: Homing, value: Done}
+          - {key: fan, text: Fan, value: "40 %"}
+          - {key: sd, text: SD card, value: Ready}
+        a11y: {label: Check result}
+  - id: empty_placeholder_text
+    title: Empty list showing placeholder text
+    caption: With no items the component shows its empty text instead of rows, so a panel never looks broken before a job is loaded.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 180, shape: rect}
+    container: {direction: column, padding: 12, gap: 8}
+    content:
+      - {id: job_head, kind: text, text: Current job, wrap: none, layout: {shrink: 0}}
+      - id: no_job
+        kind: definition_list
+        variant: boxed
+        size: medium
+        orientation: side
+        items: []
+        empty_text: No job loaded
+        a11y: {label: Current job details}
+  - id: error_portrait_with_button
+    title: Error tone in a portrait status panel
+    caption: The error tone colours the whole list red, and the button under it stays readable as the action to take; the list is stacked to suit the tall narrow panel.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 480, shape: rect}
+    container: {direction: column, padding: 14, gap: 12}
+    content:
+      - {id: fault_head, kind: text, text: Fault, wrap: none, layout: {shrink: 0}}
+      - id: fault_list
+        kind: definition_list
+        variant: boxed
+        size: medium
+        orientation: stacked
+        tone: error
+        items:
+          - {key: code, text: Code, value: "MAX_TEMP"}
+          - {key: hot, text: Hotend, value: "288 °C"}
+          - {key: limit, text: Limit, value: "260 °C"}
+        a11y: {label: Fault details}
+      - {id: fault_clear, kind: button, text: Acknowledge}

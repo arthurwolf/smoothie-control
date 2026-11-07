@@ -30,7 +30,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `tool_selector` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `tool_selector` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -131,6 +131,30 @@ content:
     events: {activate: []}
 after: [{tap: head_selector.tool.1}]</code></pre></div>
 </section>
+<section class="shot" id="shot-medium_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tool_selector/medium_portrait.png' | relative_url }}" alt="Medium size selector in a portrait panel: The default medium size gives 52 px buttons for a finger, and the bar under the loaded tool Laser marks it in a tall narrow panel." loading="lazy" width="328" height="468"><figcaption>blueprint-dark theme, 240 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Medium size selector in a portrait panel</h3><p>The default medium size gives 52 px buttons for a finger, and the bar under the loaded tool Laser marks it in a tall narrow panel.</p><pre><code class="language-yaml">content:
+  - {id: portrait_heading, kind: heading, text: Head}
+  - id: portrait_tools
+    kind: tool_selector
+    label: Tool
+    active: t2
+    items:
+      - {key: t0, text: Left, value: T0}
+      - {key: t1, text: Right, value: T1}
+      - {key: t2, text: Laser, value: T2}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_confirm">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tool_selector/small_viewport_confirm.png' | relative_url }}" alt="Two tools on a small display with Change shown: On a 200 px wide display the Change to Right and Cancel buttons replace the row's confirmation, and nothing is sent until Change is tapped." loading="lazy" width="288" height="238"><figcaption>light theme, 200 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Two tools on a small display with Change shown</h3><p>On a 200 px wide display the Change to Right and Cancel buttons replace the row's confirmation, and nothing is sent until Change is tapped.</p><pre><code class="language-yaml">content:
+  - id: small_head
+    kind: tool_selector
+    label: Tool
+    items:
+      - {key: t0, text: Left, value: T0}
+      - {key: t1, text: Right, value: T1}
+after: [{tap: small_head.tool.1}]</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -223,7 +247,7 @@ items:
   - {key: t1, text: Right, value: T1}
   - {key: t2, text: Laser, value: T2}
   - {key: t3, text: Probe, value: T3, enabled: false}
-bindings: {active: "session.active_tool ?? 't0'"}
+bindings: {active: "session.active_tool ?? ''"}
 events:
   tool_change_sent:
     - kind: set_state

@@ -133,3 +133,74 @@ shots:
       - {id: refresh_btn, kind: button, text: Refresh list}
     state_defaults:
       upload_pick: c
+  - id: loading_while_fetching
+    title: Loading text while the list is fetched
+    caption: While loading is on, the rows are replaced by the loading text under the caption; the header is hidden with it, so nothing stale is shown.
+    theme: light
+    viewport: {width: 420, height: 240, shape: rect}
+    container: {direction: column, padding: 12, gap: 8}
+    content:
+      - id: sd_files
+        kind: data_table
+        variant: outlined
+        size: medium
+        window: medium
+        caption: Files on SD
+        columns:
+          - {text: Name, grow: 2}
+          - {text: Size, align: end}
+        rows: [benchy, gear]
+        cells: [benchy.gcode, "1.2 MB", gear.gcode, "480 kB"]
+        loading: true
+        loading_text: Reading SD card...
+        select_key: sd_pick
+        a11y: {label: Files on SD}
+      - {id: reload_btn, kind: button, text: Reload}
+    state_defaults:
+      sd_pick: ""
+  - id: empty_no_rows_yet
+    title: Empty table with a placeholder text
+    caption: Without rows the table shows its empty text instead of a list; the header stays so the operator still sees which columns will fill in.
+    theme: material-dark
+    viewport: {width: 360, height: 220, shape: rect}
+    container: {direction: column, padding: 10, gap: 8}
+    content:
+      - {id: empty_title, kind: text, text: Print history, wrap: none, layout: {shrink: 0}}
+      - id: empty_history
+        kind: data_table
+        variant: filled
+        size: small
+        window: small
+        columns:
+          - {text: Job, grow: 2}
+          - {text: Time, align: end}
+        empty_text: No jobs yet
+        a11y: {label: Print history}
+  - id: read_only_sorted_outlined
+    title: Read-only sorted table with a disabled header
+    caption: With select_mode none and disabled on, taps do nothing; the arrow still shows the ascending sort by Name, stored in sort_key, so the table reads as a fixed report.
+    theme: cyberpunk-dark
+    viewport: {width: 460, height: 260, shape: rect}
+    container: {direction: column, padding: 12, gap: 8}
+    content:
+      - {id: report_title, kind: text, text: Fleet status, wrap: none, layout: {shrink: 0}}
+      - id: report
+        kind: data_table
+        variant: outlined
+        size: medium
+        window: small
+        striped: true
+        select_mode: none
+        disabled: true
+        sortable: true
+        sort_key: report_sort
+        sort_by: 1
+        columns:
+          - {text: Printer, grow: 2}
+          - {text: Hours, align: end}
+          - {text: Status, align: center}
+        rows: [ender, voron, prusa]
+        cells: [Ender 3, "412", Idle, Voron 2, "1280", Printing, Prusa MK4, "96", Idle]
+        a11y: {label: Fleet status}
+    state_defaults:
+      report_sort: 1

@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `slider` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `slider` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -143,6 +143,76 @@ after: [{focus: feed_slider}, {adjust: 3}]</code></pre></div>
     bindings: {disabled: "true"}
     a11y: {label: Z speed limit}
 after: [{focus: spindle_override}, {adjust: -2}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_outlined_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/slider/small_outlined_light.png' | relative_url }}" alt="Outlined variant on a small panel: The outlined variant draws the handle as a hollow ring on a thin track; on this small viewport the small size keeps the slider compact, and the value prints one decimal with its unit." loading="lazy" width="288" height="228"><figcaption>light theme, 200 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined variant on a small panel</h3><p>The outlined variant draws the handle as a hollow ring on a thin track; on this small viewport the small size keeps the slider compact, and the value prints one decimal with its unit.</p><pre><code class="language-yaml">content:
+  - id: rate_slider
+    kind: slider
+    label: Travel
+    bind: travel_rate
+    initial: 12.5
+    min: 0
+    max: 50
+    step: 0.5
+    decimals: 1
+    unit: " mm/s"
+    size: small
+    variant: outlined
+    tone: accent
+    a11y: {label: Travel rate}
+    layout: {height: 64, shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_outlined_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/slider/round_outlined_blueprint.png' | relative_url }}" alt="Large outlined slider on a round panel: A horizontal slider sits near the middle of the round display where the chord is longest, and the large size gives the outlined ring a finger-sized target." loading="lazy" width="408" height="408"><figcaption>blueprint-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Large outlined slider on a round panel</h3><p>A horizontal slider sits near the middle of the round display where the chord is longest, and the large size gives the outlined ring a finger-sized target.</p><pre><code class="language-yaml">content:
+  - id: iris_slider
+    kind: slider
+    label: Iris
+    bind: iris_open
+    initial: 40
+    min: 0
+    max: 100
+    step: 10
+    unit: " %"
+    size: large
+    variant: outlined
+    tone: accent
+    show_label: true
+    a11y: {label: Iris opening}
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-controlled_value_material_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/slider/controlled_value_material_panel.png' | relative_url }}" alt="Controlled reading beside a switch and a button: The value is a fixed reading from the machine, so dragging raises change without moving the handle until the source updates; the switch and the Apply button sit in the same column." loading="lazy" width="508" height="388"><figcaption>material-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled reading beside a switch and a button</h3><p>The value is a fixed reading from the machine, so dragging raises change without moving the handle until the source updates; the switch and the Apply button sit in the same column.</p><pre><code class="language-yaml">content:
+  - id: spindle_title
+    kind: label
+    text: Spindle
+    layout: {shrink: 0}
+  - id: spindle_current
+    kind: slider
+    label: Spindle current
+    bind: spindle_current
+    value: 12.5
+    min: 0
+    max: 30
+    step: 0.25
+    decimals: 2
+    unit: " A"
+    ticks: 4
+    tone: success
+    a11y: {label: Spindle current limit}
+    layout: {height: 84, shrink: 0}
+  - id: spindle_enable
+    kind: switch
+    label: Enable spindle
+    layout: {height: 40, shrink: 0}
+    a11y: {label: Enable spindle}
+  - id: spindle_apply
+    kind: button
+    text: Apply
+    layout: {height: 48}
+    a11y: {label: Apply spindle current}</code></pre></div>
 </section>
 </div>
 {% raw %}

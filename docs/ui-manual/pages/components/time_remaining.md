@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `time_remaining` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `time_remaining` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -150,6 +150,29 @@ content:
     a11y: {label: Laser time remaining}
   - {id: air_assist, kind: switch, label: Air assist}
 after: [{tap: air_assist}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_dashes_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/time_remaining/small_viewport_dashes_light.png' | relative_url }}" alt="Small readout with no time known yet: When neither remaining nor the machine's job time is known, the clock style shows dashes rather than zero, and the elapsed and finish lines stay hidden in this small panel." loading="lazy" width="268" height="198"><figcaption>light theme, 180 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small readout with no time known yet</h3><p>When neither remaining nor the machine's job time is known, the clock style shows dashes rather than zero, and the elapsed and finish lines stay hidden in this small panel.</p><pre><code class="language-yaml">container: {padding: 8, justify: center}
+content:
+  - id: tr_small_unknown
+    kind: time_remaining
+    label: Left
+    format: clock
+    size: small
+    a11y: {label: Time left not known}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_words_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/time_remaining/round_small_words_blueprint.png' | relative_url }}" alt="Small words readout in the middle of a round panel: On a round panel the small size keeps the words style short and centred, so the minutes and seconds sit inside the circle, clear of the rim." loading="lazy" width="328" height="328"><figcaption>blueprint-dark theme, 240 x 240 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small words readout in the middle of a round panel</h3><p>On a round panel the small size keeps the words style short and centred, so the minutes and seconds sit inside the circle, clear of the rim.</p><pre><code class="language-yaml">container: {padding: 10, justify: center, align: center}
+content:
+  - id: tr_round_small
+    kind: time_remaining
+    label: Left
+    remaining: 309
+    format: words
+    size: small
+    a11y: {label: Round panel time left}</code></pre></div>
 </section>
 </div>
 {% raw %}

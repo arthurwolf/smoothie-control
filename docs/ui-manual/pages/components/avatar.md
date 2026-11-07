@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `avatar` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `avatar` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -159,6 +159,108 @@ content:
         initials: MR
         presence: away
         a11y: {label: Mia Roth away}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/small_panel.png' | relative_url }}" alt="Small avatars beside a status line: At size small the initials sit in the label role, so the mark fits beside a line of text in a narrow panel strip." loading="lazy" width="268" height="208"><figcaption>cyberpunk-dark theme, 180 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small avatars beside a status line</h3><p>At size small the initials sit in the label role, so the mark fits beside a line of text in a narrow panel strip.</p><pre><code class="language-yaml">container: {align: center, justify: center}
+content:
+  - kind: panel
+    id: small_strip
+    layout: {direction: row, gap: 8, padding: 8, align: center}
+    children:
+      - id: sm_op
+        kind: avatar
+        name: Arthur Wolf
+        initials: AW
+        size: small
+        presence: online
+        a11y: {label: Operator online}
+      - id: sm_tool
+        kind: avatar
+        name: Tool changer
+        initials: TC
+        size: small
+        tone: warning
+        presence: busy
+        a11y: {label: Tool changer busy}
+      - id: sm_label
+        kind: label
+        text: Ready
+        a11y: {label: Status}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small_row">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/round_small_row.png' | relative_url }}" alt="Small avatars in a centered row on a round panel: On a round panel, avatars at the rim are clipped, so a small row is centred in the inner square of the display." loading="lazy" width="308" height="308"><figcaption>material-dark theme, 220 x 220 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small avatars in a centered row on a round panel</h3><p>On a round panel, avatars at the rim are clipped, so a small row is centred in the inner square of the display.</p><pre><code class="language-yaml">container: {align: center, justify: center}
+content:
+  - kind: panel
+    id: round_row
+    layout: {direction: row, gap: 6, align: center, justify: center}
+    children:
+      - id: rr_one
+        kind: avatar
+        name: Operator
+        initials: OP
+        size: small
+        presence: online
+        a11y: {label: Operator}
+      - id: rr_two
+        kind: avatar
+        name: Spindle
+        initials: SP
+        size: small
+        tone: success
+        presence: away
+        a11y: {label: Spindle}
+      - id: rr_three
+        kind: avatar
+        name: Probe
+        initials: PR
+        size: small
+        tone: error
+        presence: offline
+        a11y: {label: Probe}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_roster">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/avatar/portrait_roster.png' | relative_url }}" alt="Operator roster on a portrait screen: On a tall portrait screen the roster stacks one avatar per row, each with its name and a presence label, so the list scrolls down rather than across." loading="lazy" width="328" height="448"><figcaption>light theme, 240 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Operator roster on a portrait screen</h3><p>On a tall portrait screen the roster stacks one avatar per row, each with its name and a presence label, so the list scrolls down rather than across.</p><pre><code class="language-yaml">content:
+  - kind: panel
+    id: roster_panel
+    layout: {direction: column, gap: 10, padding: 12}
+    children:
+      - id: pr_title
+        kind: label
+        text: Operators
+        a11y: {label: Roster title}
+      - id: pr_row_1
+        kind: avatar
+        name: Arthur Wolf
+        initials: AW
+        size: medium
+        presence: online
+        a11y: {label: Arthur Wolf online}
+      - id: pr_row_2
+        kind: avatar
+        name: Mia Roth
+        initials: MR
+        size: medium
+        tone: success
+        presence: busy
+        a11y: {label: Mia Roth busy}
+      - id: pr_row_3
+        kind: avatar
+        name: Lee Chen
+        initials: LC
+        size: medium
+        tone: warning
+        presence: away
+        a11y: {label: Lee Chen away}
+      - id: pr_row_4
+        kind: avatar
+        name: Guest
+        initials: GU
+        size: medium
+        presence: offline
+        a11y: {label: Guest offline}</code></pre></div>
 </section>
 </div>
 {% raw %}

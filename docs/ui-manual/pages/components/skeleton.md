@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `skeleton` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `skeleton` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -125,6 +125,85 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     kind: label
     text: Fetching from the machine
     layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_dense_row">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/skeleton/small_dense_row.png' | relative_url }}" alt="Compact row on a small panel: On a small panel a small text line and a small disc hold the row height, so a dense status row does not change size when its value arrives." loading="lazy" width="328" height="248"><figcaption>light theme, 240 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact row on a small panel</h3><p>On a small panel a small text line and a small disc hold the row height, so a dense status row does not change size when its value arrives.</p><pre><code class="language-yaml">content:
+  - id: lbl_spindle
+    kind: label
+    text: Spindle load
+    layout: {shrink: 0}
+  - id: sk_dense_dot
+    kind: skeleton
+    variant: circle
+    size: small
+    a11y: {label: Loading spindle state}
+  - id: sk_dense_text
+    kind: skeleton
+    variant: text
+    size: small
+    a11y: {label: Loading spindle value}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/skeleton/panel_context_material.png' | relative_url }}" alt="Tool photo loading beside real controls: A large picture block and a short progress ring stand in for the tool photo and its status, next to the real heading and status label, so the screen keeps its shape while the machine answers." loading="lazy" width="448" height="568"><figcaption>material-dark theme, 360 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Tool photo loading beside real controls</h3><p>A large picture block and a short progress ring stand in for the tool photo and its status, next to the real heading and status label, so the screen keeps its shape while the machine answers.</p><pre><code class="language-yaml">content:
+  - id: tool_heading
+    kind: heading
+    text: Spindle tool
+    layout: {shrink: 0}
+  - id: sk_tool_photo
+    kind: skeleton
+    variant: block
+    size: large
+    a11y: {label: Loading tool photo}
+  - id: sk_tool_name
+    kind: skeleton
+    variant: text
+    size: medium
+    a11y: {label: Loading tool name}
+  - id: tool_status
+    kind: label
+    text: Reading the tool table from the machine
+    layout: {shrink: 0}
+  - id: tool_spinner
+    kind: progress_circular
+    a11y: {label: Tool table loading}
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_text_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/skeleton/round_text_cyberpunk.png' | relative_url }}" alt="Text placeholder centred on a round panel: On a round panel the text placeholder is narrowed to a centred column, so its lines stay clear of the rim while the title and subtitle are fetched." loading="lazy" width="388" height="388"><figcaption>cyberpunk-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Text placeholder centred on a round panel</h3><p>On a round panel the text placeholder is narrowed to a centred column, so its lines stay clear of the rim while the title and subtitle are fetched.</p><pre><code class="language-yaml">container: {align: center, justify: center}
+content:
+  - id: sk_round_title
+    kind: skeleton
+    variant: text
+    size: medium
+    layout: {width: {percent: 70}, shrink: 0}
+    a11y: {label: Loading title}
+  - id: sk_round_sub
+    kind: skeleton
+    variant: text
+    size: small
+    layout: {width: {percent: 50}, shrink: 0}
+    a11y: {label: Loading subtitle}</code></pre></div>
+</section>
+<section class="shot" id="shot-queue_portrait_narrow">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/skeleton/queue_portrait_narrow.png' | relative_url }}" alt="Queue rows on a narrow tall panel: A narrow portrait strip holds two list placeholders at medium size, so the queue keeps its rows while the machine returns the jobs." loading="lazy" width="288" height="568"><figcaption>blueprint-dark theme, 200 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Queue rows on a narrow tall panel</h3><p>A narrow portrait strip holds two list placeholders at medium size, so the queue keeps its rows while the machine returns the jobs.</p><pre><code class="language-yaml">content:
+  - id: lbl_queue
+    kind: label
+    text: Queue
+    layout: {shrink: 0}
+  - id: sk_queue_a
+    kind: skeleton
+    variant: list
+    size: medium
+    a11y: {label: Loading first queue group}
+  - id: sk_queue_b
+    kind: skeleton
+    variant: list
+    size: medium
+    a11y: {label: Loading second queue group}</code></pre></div>
 </section>
 </div>
 {% raw %}

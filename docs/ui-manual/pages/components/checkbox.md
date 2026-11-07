@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `checkbox` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `checkbox` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -250,6 +250,81 @@ after: [{tap: round_park}]</code></pre></div>
         invalid: true
         bind: ctx_filament_on
         a11y: {label: Filament loaded and dry}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/checkbox/small_viewport.png' | relative_url }}" alt="Dense options on a small panel: On a 240 by 200 panel the compact small rows fit three short options without clipping. Keep labels under 24 characters on panels this small." loading="lazy" width="328" height="288"><figcaption>light theme, 240 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Dense options on a small panel</h3><p>On a 240 by 200 panel the compact small rows fit three short options without clipping. Keep labels under 24 characters on panels this small.</p><pre><code class="language-yaml">container: {padding: 10, gap: 6}
+content:
+  - id: sm_fan
+    kind: checkbox
+    label: Part fan on
+    spacing: compact
+    size: small
+    initial: true
+    bind: sm_fan_on
+    a11y: {label: Part fan on}
+  - id: sm_enc
+    kind: checkbox
+    label: Enclosure lit
+    spacing: compact
+    size: small
+    bind: sm_enc_on
+    a11y: {label: Enclosure lit}
+  - id: sm_home
+    kind: checkbox
+    label: Home first
+    spacing: compact
+    size: small
+    initial: true
+    bind: sm_home_on
+    a11y: {label: Home first}</code></pre></div>
+</section>
+<section class="shot" id="shot-controlled_value">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/checkbox/controlled_value.png' | relative_url }}" alt="Controlled value follows the printer, not the tap: The first box is bound to a fixed value, so tapping it raises the change event but the box keeps showing its value until the source changes. The second box is self-contained and flips on tap." loading="lazy" width="448" height="288"><figcaption>blueprint-dark theme, 360 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled value follows the printer, not the tap</h3><p>The first box is bound to a fixed value, so tapping it raises the change event but the box keeps showing its value until the source changes. The second box is self-contained and flips on tap.</p><pre><code class="language-yaml">container: {padding: 14, gap: 10}
+content:
+  - id: ctl_printer
+    kind: checkbox
+    label: Printer reports heater on
+    value: true
+    a11y: {label: Printer reports heater on}
+  - id: ctl_local
+    kind: checkbox
+    label: Keep lights on
+    initial: false
+    bind: ctl_local_on
+    a11y: {label: Keep lights on}
+after: [{tap: ctl_printer}]</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/checkbox/portrait_column.png' | relative_url }}" alt="Tall portrait panel with a start button: On a tall portrait panel the medium options stack in one column under a heading, with the start button kept below them. Ticked options use the accent colour and the layout keeps its order when the panel is narrow." loading="lazy" width="408" height="648"><figcaption>light theme, 320 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Tall portrait panel with a start button</h3><p>On a tall portrait panel the medium options stack in one column under a heading, with the start button kept below them. Ticked options use the accent colour and the layout keeps its order when the panel is narrow.</p><pre><code class="language-yaml">container: {padding: 16, gap: 12}
+content:
+  - id: por_heading
+    kind: heading
+    text: Start checks
+    a11y: {label: Start checks heading}
+  - id: por_bed
+    kind: checkbox
+    label: Bed levelled
+    initial: true
+    bind: por_bed_on
+    a11y: {label: Bed levelled}
+  - id: por_nozzle
+    kind: checkbox
+    label: Nozzle cleaned
+    bind: por_nozzle_on
+    a11y: {label: Nozzle cleaned}
+  - id: por_belts
+    kind: checkbox
+    label: Belts checked
+    initial: true
+    bind: por_belts_on
+    a11y: {label: Belts checked}
+  - id: por_start
+    kind: button
+    text: Start print
+    a11y: {label: Start print}</code></pre></div>
 </section>
 </div>
 {% raw %}

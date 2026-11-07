@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `splitter` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `splitter` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -149,6 +149,116 @@ content:
   - id: feed_note
     kind: label
     text: "70 percent"
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-tone_states">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/tone_states.png' | relative_url }}" alt="Splitter tones for accent, success, warning and error: The tone colours the filled track and the grip, so a splitter can signal state; the four tones use the same geometry and differ only in colour." loading="lazy" width="508" height="308"><figcaption>material-dark theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Splitter tones for accent, success, warning and error</h3><p>The tone colours the filled track and the grip, so a splitter can signal state; the four tones use the same geometry and differ only in colour.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 14}
+content:
+  - id: tone_accent
+    kind: splitter
+    size: medium
+    initial: 0.25
+    step: 0.05
+    tone: accent
+    a11y: {label: Accent split}
+  - id: tone_success
+    kind: splitter
+    size: medium
+    initial: 0.5
+    step: 0.05
+    tone: success
+    a11y: {label: Success split}
+  - id: tone_warning
+    kind: splitter
+    size: medium
+    initial: 0.7
+    step: 0.05
+    tone: warning
+    a11y: {label: Warning split}
+  - id: tone_error
+    kind: splitter
+    size: medium
+    initial: 0.9
+    step: 0.05
+    tone: error
+    a11y: {label: Error split}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/small_viewport.png' | relative_url }}" alt="Small splitter on a tiny display: On a 200 by 110 pixel display the small splitter keeps its 24 pixel track and 14 pixel grip, leaving room for a label above it." loading="lazy" width="288" height="198"><figcaption>blueprint-dark theme, 200 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small splitter on a tiny display</h3><p>On a 200 by 110 pixel display the small splitter keeps its 24 pixel track and 14 pixel grip, leaving room for a label above it.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 8}
+content:
+  - id: tiny_caption
+    kind: label
+    text: Split 40 percent
+    layout: {shrink: 0}
+  - id: tiny_split
+    kind: splitter
+    size: small
+    initial: 0.4
+    step: 0.1
+    tone: accent
+    a11y: {label: Tiny split}</code></pre></div>
+</section>
+<section class="shot" id="shot-feed_panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/splitter/feed_panel_context.png' | relative_url }}" alt="Splitter between a status readout and a control pane: In a realistic panel the splitter sits between a heading, a readout that shows the stored position as a percentage, and a flag pane; the readout reads the same key the grip writes." loading="lazy" width="508" height="348"><figcaption>cyberpunk-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Splitter between a status readout and a control pane</h3><p>In a realistic panel the splitter sits between a heading, a readout that shows the stored position as a percentage, and a flag pane; the readout reads the same key the grip writes.</p><pre><code class="language-yaml">state_defaults: {feed_split_position: 0.6}
+container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: feed_title
+    kind: heading
+    text: Feed override
+    layout: {shrink: 0}
+  - id: feed_row
+    kind: panel
+    direction: row
+    gap: medium
+    padding: medium
+    layout: {grow: 1}
+    children:
+      - id: feed_left
+        kind: panel
+        direction: column
+        gap: small
+        padding: small
+        layout: {grow: 0.6}
+        children:
+          - id: feed_left_label
+            kind: label
+            text: Feed
+            layout: {shrink: 0}
+          - id: feed_left_value
+            kind: label
+            text: "60 percent"
+            layout: {shrink: 0}
+      - id: feed_split
+        kind: splitter
+        orientation: vertical
+        size: medium
+        initial: 0.6
+        step: 0.05
+        split_key: feed_split_position
+        tone: success
+        layout: {height: 120, shrink: 0}
+        a11y: {label: Feed pane split}
+      - id: feed_right
+        kind: panel
+        direction: column
+        gap: small
+        padding: small
+        layout: {grow: 0.4}
+        children:
+          - id: feed_right_label
+            kind: label
+            text: Flow
+            layout: {shrink: 0}
+          - id: feed_right_value
+            kind: label
+            text: Nominal
+            layout: {shrink: 0}
+  - id: feed_hint
+    kind: label
+    text: Drag the grip to resize the two panes
     layout: {shrink: 0}</code></pre></div>
 </section>
 </div>

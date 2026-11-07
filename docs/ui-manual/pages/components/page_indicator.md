@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `page_indicator` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `page_indicator` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -171,6 +171,57 @@ content:
         count: 4
         bindings: {current: "screen.step_index ?? 1"}
         a11y: {label: Step 2 of 4}</code></pre></div>
+</section>
+<section class="shot" id="shot-pills_horizontal">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/pills_horizontal.png' | relative_url }}" alt="Pills in a row: The pills variant in its default horizontal row. The current page, the second of six, is drawn as a longer pill, so the position reads from across a small panel." loading="lazy" width="388" height="208"><figcaption>light theme, 300 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Pills in a row</h3><p>The pills variant in its default horizontal row. The current page, the second of six, is drawn as a longer pill, so the position reads from across a small panel.</p><pre><code class="language-yaml">container: {padding: 14, gap: 12, justify: center, align: center}
+content:
+  - id: ph_label
+    kind: label
+    text: Photo 2 of 6
+    a11y: {label: Pills row caption}
+  - id: ph_pills
+    kind: page_indicator
+    variant: pills
+    size: medium
+    count: 6
+    current: 1
+    a11y: {label: Page 2 of 6}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/small_viewport.png' | relative_url }}" alt="Small indicator on a tiny display: On a 160 by 110 pixel display the small size keeps the dots narrow enough to sit beside a button, with the label above them. The button is a neighbour control, so the dots stay display-only." loading="lazy" width="248" height="198"><figcaption>cyberpunk-dark theme, 160 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small indicator on a tiny display</h3><p>On a 160 by 110 pixel display the small size keeps the dots narrow enough to sit beside a button, with the label above them. The button is a neighbour control, so the dots stay display-only.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6, justify: center, align: center}
+content:
+  - id: sv_label
+    kind: label
+    text: Step 1 of 4
+    a11y: {label: Small step label}
+  - id: sv_dots
+    kind: page_indicator
+    size: small
+    count: 4
+    current: 0
+    a11y: {label: Page 1 of 4}
+  - id: sv_next
+    kind: button
+    text: Next
+    a11y: {label: Next step button}</code></pre></div>
+</section>
+<section class="shot" id="shot-current_past_end">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/page_indicator/current_past_end.png' | relative_url }}" alt="Current value past the last page: A current value beyond the last page marks the last page, so a stale binding never leaves the indicator with no current dot. Here three pages are shown with the state set to seven, and the third dot is current." loading="lazy" width="388" height="218"><figcaption>material-dark theme, 300 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Current value past the last page</h3><p>A current value beyond the last page marks the last page, so a stale binding never leaves the indicator with no current dot. Here three pages are shown with the state set to seven, and the third dot is current.</p><pre><code class="language-yaml">state_defaults: {stale_index: 7}
+container: {padding: 14, gap: 12, justify: center, align: center}
+content:
+  - id: pe_label
+    kind: label
+    text: Stale index beyond the end
+    a11y: {label: Past end caption}
+  - id: pe_dots
+    kind: page_indicator
+    size: medium
+    count: 3
+    bindings: {current: "screen.stale_index ?? 0"}
+    a11y: {label: Page 3 of 3}</code></pre></div>
 </section>
 </div>
 {% raw %}

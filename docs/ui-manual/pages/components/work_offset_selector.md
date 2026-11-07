@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `work_offset_selector` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `work_offset_selector` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -103,6 +103,42 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
         role: caption
         tone: muted
       - {id: mill_probe, kind: button, text: Probe Z}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/work_offset_selector/small_viewport_dark.png' | relative_url }}" alt="Small panel with a compact offset bar: On a small screen the small size keeps three offsets on one row, and the bar under G56 shows the active offset." loading="lazy" width="288" height="208"><figcaption>cyberpunk-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with a compact offset bar</h3><p>On a small screen the small size keeps three offsets on one row, and the bar under G56 shows the active offset.</p><pre><code class="language-yaml">content:
+  - id: small_offsets
+    kind: work_offset_selector
+    label: Work
+    size: small
+    active: g56
+    items:
+      - {key: g54, text: G54, value: G54}
+      - {key: g55, text: G55, value: G55}
+      - {key: g56, text: G56, value: G56}
+    a11y: {label: Work offset}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/work_offset_selector/portrait_panel_material.png' | relative_url }}" alt="Offsets in a tall portrait panel: In a portrait panel the offset row stays at full width, with the tapped offset named in the status line below it." loading="lazy" width="328" height="488"><figcaption>material-dark theme, 240 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Offsets in a tall portrait panel</h3><p>In a portrait panel the offset row stays at full width, with the tapped offset named in the status line below it.</p><pre><code class="language-yaml">content:
+  - id: portrait_panel
+    kind: panel
+    children:
+      - {id: portrait_heading, kind: heading, text: Work zero}
+      - id: portrait_offsets
+        kind: work_offset_selector
+        label: Fixture
+        active: g54
+        items:
+          - {key: g54, text: G54, value: G54}
+          - {key: g55, text: G55, value: G55}
+          - {key: g56, text: G56, value: G56}
+        a11y: {label: Fixture offset in portrait panel}
+      - id: portrait_status
+        kind: label
+        text: G54 is active
+        role: caption
+        tone: muted</code></pre></div>
 </section>
 </div>
 {% raw %}

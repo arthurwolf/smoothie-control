@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `date_picker` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `date_picker` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -144,6 +144,81 @@ content:
     bind: dp_round_value
     view_key: dp_round_view
     a11y: {label: Round date}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_saturday_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/date_picker/portrait_saturday_error.png' | relative_url }}" alt="Portrait panel with a Saturday-start error picker: On a tall narrow panel the grid keeps its medium size; the week starts on Saturday and the error tone marks a risky date." loading="lazy" width="328" height="468"><figcaption>light theme, 240 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait panel with a Saturday-start error picker</h3><p>On a tall narrow panel the grid keeps its medium size; the week starts on Saturday and the error tone marks a risky date.</p><pre><code class="language-yaml">state_defaults: {dp_portrait_value: 261031}
+container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: dp_portrait_title
+    kind: text
+    text: Shutdown date
+    wrap: none
+    layout: {shrink: 0}
+  - id: dp_portrait
+    kind: date_picker
+    label: Shutdown date
+    size: medium
+    variant: outlined
+    tone: error
+    week_start: saturday
+    initial: 261031
+    min: 261001
+    max: 261231
+    bind: dp_portrait_value
+    view_key: dp_portrait_view
+    a11y: {label: Shutdown date}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_small_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/date_picker/disabled_small_panel.png' | relative_url }}" alt="Disabled small picker beside a job status: A disabled picker is greyed out and ignores taps and the encoder; the status text beside it explains why the date is locked." loading="lazy" width="408" height="328"><figcaption>cyberpunk-dark theme, 320 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled small picker beside a job status</h3><p>A disabled picker is greyed out and ignores taps and the encoder; the status text beside it explains why the date is locked.</p><pre><code class="language-yaml">state_defaults: {dp_locked_value: 261016}
+container: {direction: row, padding: 8, gap: 10, align: start}
+content:
+  - id: dp_locked
+    kind: date_picker
+    label: Locked date
+    size: small
+    variant: filled
+    tone: accent
+    disabled: true
+    initial: 261016
+    min: 261001
+    max: 261231
+    bind: dp_locked_value
+    view_key: dp_locked_view
+    a11y: {label: Locked date}
+  - id: dp_locked_col
+    kind: container
+    layout: {direction: column, gap: 6, grow: 1}
+    children:
+      - id: dp_locked_title
+        kind: text
+        text: Job queue
+        wrap: none
+        layout: {shrink: 0}
+      - id: dp_locked_value_text
+        kind: text
+        text: Locked
+        wrap: none
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-encoder_crosses_month">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/date_picker/encoder_crosses_month.png' | relative_url }}" alt="Encoder step carries the chosen day into November: After one encoder step from the last day of October the chosen ring moves to 1 November and the header changes to November." loading="lazy" width="388" height="388"><figcaption>blueprint-dark theme, 300 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Encoder step carries the chosen day into November</h3><p>After one encoder step from the last day of October the chosen ring moves to 1 November and the header changes to November.</p><pre><code class="language-yaml">state_defaults: {dp_enc_value: 261031}
+content:
+  - id: dp_enc
+    kind: date_picker
+    label: Encoder date
+    size: medium
+    variant: outlined
+    tone: accent
+    initial: 261031
+    min: 261001
+    max: 261231
+    bind: dp_enc_value
+    view_key: dp_enc_view
+    a11y: {label: Encoder date}
+after: [{focus: dp_enc}, {adjust: 1}, {wait_ms: 300}]</code></pre></div>
 </section>
 </div>
 {% raw %}

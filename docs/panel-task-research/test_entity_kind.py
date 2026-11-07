@@ -55,6 +55,7 @@ class EntityKind(unittest.TestCase):
             'supplemental-model.json': {'canonical_task_models': []},
             'input-manifest.json': {}, 'image-manifest.json': {},
             'classification-review-coverage.json': {'screens': []},
+            'cnc-fluid-analytical-scenarios.json': {'tasks': []},
         }
         writes = {}
         temporary = tempfile.TemporaryDirectory(dir='/media/arthur/tmp/smoothie-panel-task-research-20261018', prefix='entity-kind-')

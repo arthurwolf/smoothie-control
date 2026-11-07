@@ -38,3 +38,20 @@ shots:
     viewport: {width: 300, height: 300, shape: round}
     content:
       - {id: round_color, kind: color_picker, label: Accent, size: small, initial_hue: 210, show_value: true}
+  - id: small_viewport_filled
+    title: Small picker on a small screen
+    caption: On a small screen the small size with the hex line hidden keeps the picker and its focus ring inside the frame.
+    theme: light
+    viewport: {width: 200, height: 170}
+    content:
+      - {id: cp_tiny, kind: color_picker, label: Tiny picker, size: small, show_value: false, initial_hue: 270, initial_saturation: 60, initial_brightness: 90}
+    after:
+      - {focus: cp_tiny}
+  - id: portrait_controlled
+    title: Controlled values on a portrait screen
+    caption: Here the hue, saturation and brightness are set from outside, so the picker shows them and the touch events must update the source.
+    theme: material-dark
+    viewport: {width: 320, height: 560}
+    content:
+      - {id: cp_controlled, kind: color_picker, label: Controlled color, hue: 150, saturation: 65, brightness: 80, hue_step: 15, step: 10}
+      - {id: cp_controlled_outlined, kind: color_picker, label: Outlined controlled color, variant: outlined, size: medium, hue: 20, saturation: 85, brightness: 95}

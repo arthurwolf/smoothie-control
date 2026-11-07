@@ -67,3 +67,36 @@ shots:
           - {id: ctx_heat, kind: checkbox, label: Heat the bed before starting, tone: success, initial: true, bind: ctx_heat_on, a11y: {label: Heat the bed before starting}}
           - {id: ctx_level, kind: checkbox, label: Bed levelled this week, tone: success, initial: true, bind: ctx_level_on, a11y: {label: Bed levelled this week}}
           - {id: ctx_filament, kind: checkbox, label: Filament loaded and dry, tone: warning, invalid: true, bind: ctx_filament_on, a11y: {label: Filament loaded and dry}}
+  - id: small_viewport
+    title: Dense options on a small panel
+    caption: On a 240 by 200 panel the compact small rows fit three short options without clipping. Keep labels under 24 characters on panels this small.
+    theme: light
+    viewport: {width: 240, height: 200, shape: rect}
+    container: {padding: 10, gap: 6}
+    content:
+      - {id: sm_fan, kind: checkbox, label: Part fan on, spacing: compact, size: small, initial: true, bind: sm_fan_on, a11y: {label: Part fan on}}
+      - {id: sm_enc, kind: checkbox, label: Enclosure lit, spacing: compact, size: small, bind: sm_enc_on, a11y: {label: Enclosure lit}}
+      - {id: sm_home, kind: checkbox, label: Home first, spacing: compact, size: small, initial: true, bind: sm_home_on, a11y: {label: Home first}}
+  - id: controlled_value
+    title: Controlled value follows the printer, not the tap
+    caption: The first box is bound to a fixed value, so tapping it raises the change event but the box keeps showing its value until the source changes. The second box is self-contained and flips on tap.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 200, shape: rect}
+    container: {padding: 14, gap: 10}
+    after:
+      - {tap: ctl_printer}
+    content:
+      - {id: ctl_printer, kind: checkbox, label: Printer reports heater on, value: true, a11y: {label: Printer reports heater on}}
+      - {id: ctl_local, kind: checkbox, label: Keep lights on, initial: false, bind: ctl_local_on, a11y: {label: Keep lights on}}
+  - id: portrait_column
+    title: Tall portrait panel with a start button
+    caption: On a tall portrait panel the medium options stack in one column under a heading, with the start button kept below them. Ticked options use the accent colour and the layout keeps its order when the panel is narrow.
+    theme: light
+    viewport: {width: 320, height: 560, shape: rect}
+    container: {padding: 16, gap: 12}
+    content:
+      - {id: por_heading, kind: heading, text: "Start checks", a11y: {label: Start checks heading}}
+      - {id: por_bed, kind: checkbox, label: Bed levelled, initial: true, bind: por_bed_on, a11y: {label: Bed levelled}}
+      - {id: por_nozzle, kind: checkbox, label: Nozzle cleaned, bind: por_nozzle_on, a11y: {label: Nozzle cleaned}}
+      - {id: por_belts, kind: checkbox, label: Belts checked, initial: true, bind: por_belts_on, a11y: {label: Belts checked}}
+      - {id: por_start, kind: button, text: "Start print", a11y: {label: Start print}}

@@ -76,3 +76,25 @@ shots:
       - {id: progress_caption, kind: label, text: "Layer 42 of 120", role: caption, tone: muted}
       - {id: job_progress, kind: progress, value: 0.35, layout: {shrink: 0, min_height: 12}}
       - {id: light_switch, kind: switch, label: Work light}
+  - id: small_panel_caption
+    title: Caption and label on a small panel
+    caption: On a small panel the label and caption roles keep the text readable without spending space on large titles or section headings.
+    theme: material-dark
+    viewport: {width: 160, height: 110, shape: rect}
+    container: {direction: column, align: start, justify: center, padding: 8, gap: 6}
+    content:
+      - {id: small_feed, kind: label, text: Feed rate, role: label, tone: muted}
+      - {id: small_feed_value, kind: label, role: metric, tone: accent, bindings: {text: "unit(session.feed_rate ?? 1250, \" mm/min\", 0)"}}
+      - {id: small_updated, kind: label, text: Updated 14:02, role: caption, tone: muted}
+  - id: portrait_status_column
+    title: Labels with icons in a tall portrait panel
+    caption: A tall portrait panel stacks a heading, two icon labels with tones and a mono command line in one column, so each status row keeps its own line.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 400, shape: rect}
+    container: {direction: column, align: start, justify: start, padding: 12, gap: 10}
+    content:
+      - {id: portrait_heading, kind: label, text: Machine status, role: title}
+      - {id: portrait_door, kind: label, icon: icons/alert-triangle.png, text: Door open, role: label, tone: warning}
+      - {id: portrait_probe, kind: label, text: Probe ready, role: label, tone: success}
+      - {id: portrait_endstop, kind: label, icon: icons/alert-triangle.png, text: Endstop triggered, role: label, tone: error}
+      - {id: portrait_command, kind: label, text: "G0 X10 Y0 Z5", role: mono, tone: muted}

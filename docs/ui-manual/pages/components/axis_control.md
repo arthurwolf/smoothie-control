@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `axis_control` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `axis_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -85,18 +85,6 @@ content:
     initial_step: 1
     a11y: {label: A axis outlined}</code></pre></div>
 </section>
-<section class="shot" id="shot-tone_text">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_control/tone_text.png' | relative_url }}" alt="Text variant on the Material theme: The text variant has no card, and the tone colours the armed Confirm look and the Confirm home button." loading="lazy" width="408" height="348"><figcaption>material-dark theme, 320 x 260 panel</figcaption></figure>
-<div class="shot-code"><h3>Text variant on the Material theme</h3><p>The text variant has no card, and the tone colours the armed Confirm look and the Confirm home button.</p><pre><code class="language-yaml">content:
-  - id: x_text
-    kind: axis_control
-    axis: x
-    label: X
-    value: 0.5
-    variant: text
-    tone: success
-    a11y: {label: X axis text variant}</code></pre></div>
-</section>
 <section class="shot" id="shot-panel_context">
 <figure class="shot-image"><img src="{{ '/assets/component-shots/axis_control/panel_context.png' | relative_url }}" alt="Three axis controls in a machine panel: Three controls stacked in a panel, with a shared step selector and a position readout, as on a mill with a shared jog step." loading="lazy" width="448" height="708"><figcaption>light theme, 360 x 620 panel</figcaption></figure>
 <div class="shot-code"><h3>Three axis controls in a machine panel</h3><p>Three controls stacked in a panel, with a shared step selector and a position readout, as on a mill with a shared jog step.</p><pre><code class="language-yaml">state_defaults: {mill_step: 1}
@@ -136,6 +124,62 @@ content:
         step_key: mill_step
         show_home: false
         a11y: {label: Z axis control}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_safe">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_control/round_safe.png' | relative_url }}" alt="Round panel inside the safe square: On a round panel the control sits in the safe square, and its three-button rows fill that area so the position and the Home row stay readable." loading="lazy" width="408" height="408"><figcaption>cyberpunk-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round panel inside the safe square</h3><p>On a round panel the control sits in the safe square, and its three-button rows fill that area so the position and the Home row stay readable.</p><pre><code class="language-yaml">content:
+  - id: x_round
+    kind: axis_control
+    axis: x
+    label: X
+    value: 7.25
+    variant: outlined
+    decimals: 2
+    a11y: {label: X axis round panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_running">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_control/disabled_running.png' | relative_url }}" alt="Disabled while a job runs: With disabled set, the minus, plus and Home buttons are inactive, so the control shows the Y position without offering a move during a job." loading="lazy" width="408" height="328"><figcaption>blueprint-dark theme, 320 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled while a job runs</h3><p>With disabled set, the minus, plus and Home buttons are inactive, so the control shows the Y position without offering a move during a job.</p><pre><code class="language-yaml">content:
+  - id: y_disabled
+    kind: axis_control
+    axis: y
+    label: Y
+    value: 33.9
+    disabled: true
+    unit: none
+    a11y: {label: Y axis control while job runs}</code></pre></div>
+</section>
+<section class="shot" id="shot-over_max_step">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_control/over_max_step.png' | relative_url }}" alt="Step above the maximum is refused: The shared step is 50 but max_step is 20, so the plus and minus buttons are inactive; lowering the step in the selector brings them back." loading="lazy" width="448" height="348"><figcaption>light theme, 360 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Step above the maximum is refused</h3><p>The shared step is 50 but max_step is 20, so the plus and minus buttons are inactive; lowering the step in the selector brings them back.</p><pre><code class="language-yaml">content:
+  - id: z_over_max
+    kind: axis_control
+    axis: z
+    label: Z
+    value: -2.4
+    variant: filled
+    initial_step: 50
+    steps: [0.1, 1, 10, 50]
+    show_steps: true
+    max_step: 20
+    tone: error
+    a11y: {label: Z axis control above max step}</code></pre></div>
+</section>
+<section class="shot" id="shot-elsewhere_home">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_control/elsewhere_home.png' | relative_url }}" alt="Small standalone axis A without Home: On a dense panel the A axis uses small buttons in a filled card, and Home is left out because homing is offered elsewhere on the screen." loading="lazy" width="328" height="288"><figcaption>material-dark theme, 240 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Small standalone axis A without Home</h3><p>On a dense panel the A axis uses small buttons in a filled card, and Home is left out because homing is offered elsewhere on the screen.</p><pre><code class="language-yaml">content:
+  - id: a_small
+    kind: axis_control
+    axis: a
+    label: A
+    value: 90
+    unit: degree
+    variant: filled
+    size: small
+    show_home: false
+    initial_step: 5
+    steps: [1, 5, 15]
+    a11y: {label: A axis small without home}</code></pre></div>
 </section>
 </div>
 {% raw %}

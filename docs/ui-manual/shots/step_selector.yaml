@@ -45,3 +45,28 @@ shots:
         children:
           - {id: ctx_steps, kind: step_selector, steps: [0.1, 1, 10, 50], initial: 1, step_key: jog_step_shared, unit: mm, tone: accent, a11y: {label: Jog step}}
           - {id: ctx_distance, kind: stepper_input, label: Distance, bind: jog_distance, initial: 0, step: 1, min: -200, max: 200, unit: " mm", a11y: {label: Distance}}
+  - id: round_dial
+    title: Three steps inside a round display
+    caption: On a round display the three-step row sits inside the safe square, away from the rim; the padding keeps the buttons clear of the curved edge.
+    theme: cyberpunk-dark
+    viewport: {width: 260, height: 260, shape: round}
+    container: {padding: 44, gap: 10, align: stretch}
+    content:
+      - {id: rd_selector, kind: step_selector, variant: tonal, size: small, steps: [0.1, 1, 10], initial: 1, tone: accent, unit: mm, a11y: {label: Round jog step}}
+  - id: portrait_degrees
+    title: Rotary axis steps on a portrait panel
+    caption: A tall portrait panel for a rotary axis; the steps are shown in degrees, and the success marker sits under the 5 degree step.
+    theme: material-dark
+    viewport: {width: 240, height: 400, shape: rect}
+    container: {padding: 16, gap: 14}
+    content:
+      - {id: pd_heading, kind: heading, text: Rotary A axis, a11y: {label: Rotary heading}}
+      - {id: pd_selector, kind: step_selector, variant: outlined, size: medium, steps: [1, 5, 15], initial: 5, tone: success, unit: degree, a11y: {label: Rotary step}}
+  - id: narrow_small_strip
+    title: Small filled strip in a narrow panel
+    caption: The small filled strip shows three fine steps at 240 px wide, the smallest panel this selector suits; the current step is the warning-coloured marker under 1 mm.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 120, shape: rect}
+    container: {padding: 12, gap: 8}
+    content:
+      - {id: ns_selector, kind: step_selector, variant: filled, size: small, steps: [0.1, 1, 10], initial: 1, tone: warning, unit: mm, a11y: {label: Narrow step}}

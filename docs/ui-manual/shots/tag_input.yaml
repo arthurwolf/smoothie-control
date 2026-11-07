@@ -115,3 +115,44 @@ shots:
           - {id: card_toggle, kind: switch, label: Dry the filament first, initial: true, bind: card_dry, a11y: {label: Dry the filament first}}
         actions:
           - {id: card_start, kind: button, text: "Start", a11y: {label: Start}}
+  - id: portrait_full_tags
+    title: Six filament tags on a portrait panel
+    caption: With all six places full, further entries are ignored, and the small pills wrap into short rows on a tall narrow panel.
+    theme: light
+    viewport: {width: 240, height: 420, shape: rect}
+    container: {justify: start}
+    content:
+      - id: full_filaments
+        kind: tag_input
+        label: Filaments
+        placeholder: Add a filament
+        variant: plain
+        size: small
+        bind: full_filaments
+        max_tags: 6
+        tag1: PLA
+        tag2: PETG
+        tag3: ASA
+        tag4: Nylon
+        tag5: TPU
+        tag6: PC
+        a11y: {label: Filaments}
+  - id: unlabelled_large
+    title: Large outlined field with the label hidden
+    caption: With show_label off the name is not drawn above the pills, so the field relies on its accessible label and the placeholder to say what it holds.
+    theme: material-dark
+    viewport: {width: 360, height: 180}
+    content:
+      - id: unlabelled_tags
+        kind: tag_input
+        label: Search tags
+        show_label: false
+        placeholder: Type a search tag
+        variant: outlined
+        size: large
+        bind: unlabelled_tags
+        max_tags: 3
+        max_length: 12
+        tag1: Warp
+        tag2: Bed
+        a11y: {label: Search tags}

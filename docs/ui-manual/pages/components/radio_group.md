@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `radio_group` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `radio_group` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -180,6 +180,97 @@ content:
         value: "5.0 mm"
         layout_mode: stacked
         a11y: {label: Range}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_dense_form">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/radio_group/small_dense_form.png' | relative_url }}" alt="Small rows in a small viewport: Size small with compact spacing packs three options into a narrow form, and each row keeps its 32 px height so the label stays on one line." loading="lazy" width="328" height="288"><figcaption>material-dark theme, 240 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Small rows in a small viewport</h3><p>Size small with compact spacing packs three options into a narrow form, and each row keeps its 32 px height so the label stays on one line.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 8}
+content:
+  - id: dense_heading
+    kind: label
+    text: Feed units
+    role: label
+    layout: {shrink: 0}
+  - id: dense_units
+    kind: radio_group
+    label: Feed units
+    size: small
+    spacing: compact
+    initial: mmmin
+    layout: {shrink: 0, min_height: 110}
+    items:
+      - {key: mmmin, text: mm/min}
+      - {key: mmsec, text: mm/s}
+      - {key: pct, text: Percent}
+    a11y: {label: Feed units}</code></pre></div>
+</section>
+<section class="shot" id="shot-readonly_and_disabled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/radio_group/readonly_and_disabled.png' | relative_url }}" alt="Locked choices, read only and disabled: The read-only group keeps its selected dot at full strength without greying out, while the disabled group is greyed out and ignores taps. Use them to show a setting the operator can see but not change." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Locked choices, read only and disabled</h3><p>The read-only group keeps its selected dot at full strength without greying out, while the disabled group is greyed out and ignores taps. Use them to show a setting the operator can see but not change.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: lock_heading
+    kind: label
+    text: Probe settings
+    role: label
+    layout: {shrink: 0}
+  - id: probe_type
+    kind: radio_group
+    label: Probe type
+    readonly: true
+    initial: touch
+    tone: success
+    size: medium
+    layout: {shrink: 0, min_height: 110}
+    items:
+      - {key: touch, text: Touch probe}
+      - {key: bltouch, text: BLTouch}
+      - {key: none, text: None}
+    a11y: {label: "Probe type, read only"}
+  - id: probe_mode
+    kind: radio_group
+    label: Probe mode
+    disabled: true
+    initial: fast
+    size: medium
+    layout: {shrink: 0, min_height: 88}
+    items:
+      - {key: fast, text: Fast}
+      - {key: precise, text: Precise}
+    a11y: {label: "Probe mode, disabled"}</code></pre></div>
+</section>
+<section class="shot" id="shot-controlled_by_source">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/radio_group/controlled_by_source.png' | relative_url }}" alt="Selection driven by a source value: The group shows the key stored in the source state, so the button outside it changes the selected dot. The select event is what updates the source when the operator taps, here written to the same key." loading="lazy" width="468" height="348"><figcaption>cyberpunk-dark theme, 380 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Selection driven by a source value</h3><p>The group shows the key stored in the source state, so the button outside it changes the selected dot. The select event is what updates the source when the operator taps, here written to the same key.</p><pre><code class="language-yaml">state_defaults: {unit_source: inch}
+container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: source_heading
+    kind: label
+    text: Length unit
+    role: label
+    layout: {shrink: 0}
+  - id: unit_controlled
+    kind: radio_group
+    label: Length unit
+    value: "{{state.unit_source}}"
+    bind: unit_pick
+    tone: accent
+    variant: filled
+    items:
+      - {key: mm, text: Millimeters}
+      - {key: inch, text: Inches}
+      - {key: auto, text: Automatic}
+    events:
+      select:
+        - kind: set_state
+          scope: screen
+          key: unit_source
+          value: "{{state.unit_pick}}"
+    a11y: {label: Length unit}
+  - id: unit_reset
+    kind: button
+    text: Reset to millimeters
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: unit_source, value: mm}</code></pre></div>
 </section>
 </div>
 {% raw %}

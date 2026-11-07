@@ -42,3 +42,30 @@ shots:
       - {id: panel_hotend_now, kind: temperature_view, label: Hotend, value: 209, target: 210, size: medium, a11y: {label: Hotend temperature}}
       - {id: panel_hotend_graph, kind: temperature_graph, series_key: panel_hotend_hist, size: small, min: 0, max: 300, samples: 20, a11y: {label: Hotend history}}
       - {id: panel_hotend_caption, kind: text, text: "Last 20 readings", wrap: none, layout: {shrink: 0}}
+  - id: filled_fahrenheit_warning
+    title: Fahrenheit history on a filled card with a warning tone
+    caption: The same plot in degrees Fahrenheit, on a solid surface card. The label after the latest reading is F, and the warning tone colours the curve amber as it settles near the 400 degree mark.
+    theme: light
+    viewport: {width: 420, height: 260, shape: rect}
+    state_defaults:
+      f_hotend_hist: [75, 110, 150, 200, 260, 310, 350, 380, 395, 400, 402, 398, 401, 400, 399, 402, 401, 400, 400, 401]
+    content:
+      - {id: f_hotend_graph, kind: temperature_graph, series_key: f_hotend_hist, min: 0, max: 500, unit: fahrenheit, variant: filled, tone: warning, size: medium, a11y: {label: Hotend history in Fahrenheit}}
+  - id: text_overshoot_error_no_unit
+    title: Overshoot above the limit with no unit label and no grid
+    caption: The measured curve overshoots the red limit line at 125 and runs above the top edge of the plot, where it is clamped. With grid and unit off, only the curve, the limit and the latest reading in the corner remain.
+    theme: material-dark
+    viewport: {width: 380, height: 220, shape: rect}
+    state_defaults:
+      overshoot_hist: [20, 35, 55, 80, 105, 122, 131, 126, 119, 115, 113, 116, 118, 117, 116, 115, 116, 117, 116, 116]
+    content:
+      - {id: overshoot_graph, kind: temperature_graph, series_key: overshoot_hist, min: 0, max: 150, limit: 125, grid: false, unit: none, variant: text, tone: error, size: medium, a11y: {label: Bed overshoot history}}
+  - id: small_viewport_strip_cyber
+    title: Small graph on a compact 160 by 120 panel
+    caption: At the small size the plot is a 96 px strip that fills a compact panel edge to edge. The curve levels off near 105 degrees, and the corner shows the latest reading.
+    theme: cyberpunk-dark
+    viewport: {width: 160, height: 120, shape: rect}
+    state_defaults:
+      compact_hist: [30, 45, 60, 78, 95, 101, 104, 105, 104, 105, 106, 105, 104, 105, 105, 104, 105, 105, 104, 105]
+    content:
+      - {id: compact_graph, kind: temperature_graph, series_key: compact_hist, min: 0, max: 150, size: small, variant: text, a11y: {label: Compact hotend history}}

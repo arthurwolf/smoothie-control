@@ -48,3 +48,33 @@ shots:
         children:
           - {id: ctx_stages, kind: stepper, size: medium, labels: [Heat, Home, Print, Cool], initial: 2, select_key: stage_now, a11y: {label: Print stages}}
           - {id: ctx_layers, kind: stepper_input, label: Layers, bind: layer_count, initial: 12, min: 1, max: 99, step: 1, a11y: {label: Layer count}}
+  - id: small_viewport_labels
+    title: Three short steps on a small panel
+    caption: On a 200 px wide panel the horizontal stepper keeps its names short and its small circles readable, with no numbers inside the circles so the labels stay legible.
+    theme: cyberpunk-dark
+    viewport: {width: 200, height: 96, shape: rect}
+    container: {padding: 8, gap: 6}
+    content:
+      - {id: sm_stepper, kind: stepper, size: small, show_numbers: false, labels: [Heat, Home, Print], initial: 2, locked: true, a11y: {label: Print steps}}
+  - id: portrait_vertical_numbers
+    title: Five vertical steps on a portrait panel
+    caption: A portrait panel stacks the steps with their names on the right; here the numbers are hidden, so only the ring marks the current step, and the operator reads the stage from its name.
+    theme: material-dark
+    viewport: {width: 240, height: 400, shape: rect}
+    container: {padding: 14, gap: 10}
+    content:
+      - {id: pv_stepper, kind: stepper, orientation: vertical, size: medium, show_numbers: false, labels: [Preheat, Level, Load, Purge, Print], initial: 2, a11y: {label: Print steps}}
+  - id: tonal_renamed_moved
+    title: Tonal steps renamed and moved by a button
+    caption: The step names come from a state key so the plugin can rename them at run time, and the button below moves the position with a set_state action, which then moves the check marks.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 190, shape: rect}
+    container: {padding: 14, gap: 12}
+    state_defaults:
+      step_names: [Warm, Cut, Cool, Pack]
+      picked_step: 0
+    content:
+      - {id: tr_stepper, kind: stepper, variant: tonal, labels: [Warm, Cut, Cool, Pack], labels_key: step_names, select_key: picked_step, a11y: {label: Production steps}}
+      - {id: tr_jump, kind: button, text: Jump to Cool, events: {activate: [{kind: set_state, scope: screen, key: picked_step, value: 2}]}}
+    after:
+      - {tap: tr_jump}

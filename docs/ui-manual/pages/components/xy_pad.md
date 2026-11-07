@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `xy_pad` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `xy_pad` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -94,6 +94,50 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
         text: "Job running, moves are locked"
         role: caption
         tone: warning</code></pre></div>
+</section>
+<section class="shot" id="shot-small_filled_success">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/xy_pad/small_filled_success.png' | relative_url }}" alt="Small filled map with a success tone: The small size gives a 100 mm square map and 36 pixel buttons for a dense panel. The filled variant sits on a solid surface, and the success tone colours the head marker and the Go button." loading="lazy" width="288" height="288"><figcaption>material-dark theme, 200 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Small filled map with a success tone</h3><p>The small size gives a 100 mm square map and 36 pixel buttons for a dense panel. The filled variant sits on a solid surface, and the success tone colours the head marker and the Go button.</p><pre><code class="language-yaml">state_defaults: {tx: 120, ty: 40, has: true}
+content:
+  - id: goto_small_ok
+    kind: xy_pad
+    size: small
+    variant: filled
+    tone: success
+    head_x: 60
+    head_y: 60
+    decimals: 0
+    a11y: {label: Move head to a point on a small panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_text_error_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/xy_pad/small_text_error_viewport.png' | relative_url }}" alt="Text variant with an error tone on a small round-corner display: The text variant has no card behind the map, so the small map fits a 150 pixel display. The error tone marks the head in red, and the readout keeps one decimal place." loading="lazy" width="238" height="238"><figcaption>cyberpunk-dark theme, 150 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Text variant with an error tone on a small round-corner display</h3><p>The text variant has no card behind the map, so the small map fits a 150 pixel display. The error tone marks the head in red, and the readout keeps one decimal place.</p><pre><code class="language-yaml">content:
+  - id: goto_small_text
+    kind: xy_pad
+    size: small
+    variant: text
+    tone: error
+    head_x: 100
+    head_y: 50
+    decimals: 1
+    max_move: 80
+    a11y: {label: Move head on a small display}</code></pre></div>
+</section>
+<section class="shot" id="shot-target_chosen_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/xy_pad/target_chosen_light.png' | relative_url }}" alt="A chosen target with a warning tone and a short move: A target is already chosen, so the readout gives its coordinates and the distance from the head. The Go button is enabled only when the distance is within the 60 mm move limit, and the tone is warning." loading="lazy" width="388" height="388"><figcaption>light theme, 300 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>A chosen target with a warning tone and a short move</h3><p>A target is already chosen, so the readout gives its coordinates and the distance from the head. The Go button is enabled only when the distance is within the 60 mm move limit, and the tone is warning.</p><pre><code class="language-yaml">state_defaults: {tx: 80, ty: 110, has: true}
+content:
+  - id: goto_chosen
+    kind: xy_pad
+    size: large
+    variant: outlined
+    tone: warning
+    head_x: 60
+    head_y: 100
+    feed_rate: 800
+    max_move: 60
+    decimals: 1
+    a11y: {label: Move head to the chosen target}</code></pre></div>
 </section>
 </div>
 {% raw %}

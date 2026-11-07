@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `app_bar` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `app_bar` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -141,6 +141,32 @@ content:
     actions:
       - {id: jobscreen_cancel, kind: button, text: Cancel}
 after: [{tap: jobscreen_pause}]</code></pre></div>
+</section>
+<section class="shot" id="shot-icon_accent_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/app_bar/icon_accent_light.png' | relative_url }}" alt="Icon before the title on an alert screen: The accent bar puts a printer icon before its title, so the operator sees which machine raised the heater alert at a glance." loading="lazy" width="508" height="228"><figcaption>light theme, 420 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Icon before the title on an alert screen</h3><p>The accent bar puts a printer icon before its title, so the operator sees which machine raised the heater alert at a glance.</p><pre><code class="language-yaml">content:
+  - id: alert_bar
+    kind: app_bar
+    title: Heater fault
+    subtitle: "Hotend 240 °C above limit"
+    icon: icons/printer.png
+    variant: accent
+    size: medium
+    a11y: {label: Heater alert bar}
+    actions: [{id: alert_stop, kind: button, text: Stop}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_one_action_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/app_bar/small_one_action_cyberpunk.png' | relative_url }}" alt="Small bar with one action beside a status label: The small size drops the subtitle and keeps one action, so the bar stays readable on a narrow strip above a status label." loading="lazy" width="408" height="238"><figcaption>cyberpunk-dark theme, 320 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small bar with one action beside a status label</h3><p>The small size drops the subtitle and keeps one action, so the bar stays readable on a narrow strip above a status label.</p><pre><code class="language-yaml">container: {gap: 10}
+content:
+  - id: small_tools_bar
+    kind: app_bar
+    title: Probe
+    variant: tonal
+    size: small
+    a11y: {label: Probe bar}
+    actions: [{id: small_home, kind: button, text: Home}]
+  - {id: small_status, kind: label, text: "Z 12.40 mm, idle"}</code></pre></div>
 </section>
 </div>
 {% raw %}

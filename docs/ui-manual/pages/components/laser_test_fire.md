@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `laser_test_fire` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `laser_test_fire` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -139,6 +139,29 @@ after: [{tap: card_pad.plus}]</code></pre></div>
     rearm: true
     a11y: {label: Portrait test fire pad}
   - {id: port_sw, kind: switch, label: Air assist, value: true}</code></pre></div>
+</section>
+<section class="shot" id="shot-armed_ready_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/laser_test_fire/armed_ready_light.png' | relative_url }}" alt="Pad armed with the interlock closed: After Arm is pressed and the interlock reports closed, the pad turns amber and reads HOLD TO FIRE; the Disarm button shows in place of Arm." loading="lazy" width="388" height="388"><figcaption>light theme, 300 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Pad armed with the interlock closed</h3><p>After Arm is pressed and the interlock reports closed, the pad turns amber and reads HOLD TO FIRE; the Disarm button shows in place of Arm.</p><pre><code class="language-yaml">content:
+  - id: ready_pad
+    kind: laser_test_fire
+    label: Dot test
+    initial: 1
+    max_power: 5
+    bindings: {interlock_ok: "true"}
+    a11y: {label: Ready test fire pad}
+after: [{tap: ready_pad.arm}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/laser_test_fire/small_viewport_material.png' | relative_url }}" alt="Small pad in a compact viewport: At 160 px wide the small size keeps its 40 px buttons and 72 px pad, so the power row and the pad still fit without horizontal scrolling." loading="lazy" width="248" height="308"><figcaption>material-dark theme, 160 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Small pad in a compact viewport</h3><p>At 160 px wide the small size keeps its 40 px buttons and 72 px pad, so the power row and the pad still fit without horizontal scrolling.</p><pre><code class="language-yaml">content:
+  - id: compact_pad
+    kind: laser_test_fire
+    label: Dot
+    size: small
+    initial: 1
+    max_power: 5
+    a11y: {label: Compact test fire pad}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -30,7 +30,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `histogram` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `histogram` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -122,6 +122,99 @@ content:
     empty_text: Waiting for moves
     show_range: false
     a11y: {label: Move length histogram}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/histogram/small_panel_warning.png' | relative_url }}" alt="Small histogram on a compact panel: The small size with grid and count numbers off fits a compact panel, and the warning tone colours every bin in one step." loading="lazy" width="288" height="238"><figcaption>light theme, 200 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small histogram on a compact panel</h3><p>The small size with grid and count numbers off fits a compact panel, and the warning tone colours every bin in one step.</p><pre><code class="language-yaml">container: {padding: 10, gap: 6}
+content:
+  - {id: small_load_label, kind: label, text: Load}
+  - id: small_load_hist
+    kind: histogram
+    size: small
+    counts: [3, 6, 9, 5, 2, 1]
+    max: 10
+    x_start: 0
+    x_end: 60
+    unit: "%"
+    show_grid: false
+    show_values: false
+    tone: warning
+    a11y: {label: Spindle load histogram on a small panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_large_outline">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/histogram/round_large_outline.png' | relative_url }}" alt="Large outline histogram on a round panel: The large size gives a dedicated chart its height on a round panel; the outline variant keeps the dense bins calm, and the marker sits on zero." loading="lazy" width="408" height="408"><figcaption>material-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Large outline histogram on a round panel</h3><p>The large size gives a dedicated chart its height on a round panel; the outline variant keeps the dense bins calm, and the marker sits on zero.</p><pre><code class="language-yaml">content:
+  - id: probe_round_heading
+    kind: heading
+    text: Probe offsets
+    a11y: {label: Probe offsets heading}
+  - id: probe_round_hist
+    kind: histogram
+    variant: outline
+    size: large
+    counts: [1, 3, 6, 10, 12, 9, 5, 2, 1]
+    max: 12
+    x_start: -0.2
+    x_end: 0.2
+    decimals: 2
+    marker: 0
+    warn_at: 6
+    show_values: false
+    a11y: {label: Probe offset histogram on a round panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-error_bins_no_range">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/histogram/error_bins_no_range.png' | relative_url }}" alt="Warning and error bins without the range row: With show_range off the range numbers disappear, and bins from warn_at turn amber while bins from error_at turn red even when the count numbers stay on." loading="lazy" width="468" height="288"><figcaption>cyberpunk-dark theme, 380 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Warning and error bins without the range row</h3><p>With show_range off the range numbers disappear, and bins from warn_at turn amber while bins from error_at turn red even when the count numbers stay on.</p><pre><code class="language-yaml">content:
+  - id: error_hist
+    kind: histogram
+    size: medium
+    counts: [0, 2, 5, 7, 3, 1]
+    max: 8
+    x_start: 0
+    x_end: 30
+    unit: mm
+    warn_at: 4
+    error_at: 6
+    show_range: false
+    show_values: true
+    a11y: {label: Endstop error histogram with thresholds}</code></pre></div>
+</section>
+<section class="shot" id="shot-probe_panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/histogram/probe_panel_context.png' | relative_url }}" alt="Probe card with a neighbour label and button: Inside a card the histogram sits under a short status label, and the Clear button writes an empty list into the same state key so the empty text appears." loading="lazy" width="508" height="428"><figcaption>light theme, 420 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Probe card with a neighbour label and button</h3><p>Inside a card the histogram sits under a short status label, and the Clear button writes an empty list into the same state key so the empty text appears.</p><pre><code class="language-yaml">state_defaults: {probe_bins: [1, 2, 5, 9, 12, 8, 4, 2, 1]}
+content:
+  - id: probe_card
+    kind: card
+    title: Bed probe
+    subtitle: "25 points, last run 14:02"
+    variant: tonal
+    padding: medium
+    children:
+      - {id: probe_status, kind: label, text: Spread 0.4 mm, tone: warning}
+      - id: probe_panel_hist
+        kind: histogram
+        variant: outline
+        size: medium
+        series_key: probe_bins
+        max: 12
+        x_start: -0.2
+        x_end: 0.2
+        decimals: 1
+        unit: mm
+        marker: 0
+        warn_at: 10
+        empty_text: No probe run
+        a11y: {label: Bed probe heights histogram in the probe card}
+    actions:
+      - id: probe_clear
+        kind: button
+        text: Clear
+        events:
+          activate:
+            - kind: set_state
+              scope: screen
+              key: probe_bins
+              value: []</code></pre></div>
 </section>
 </div>
 {% raw %}

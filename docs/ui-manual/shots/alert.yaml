@@ -101,3 +101,48 @@ shots:
       - id: panel_resume
         kind: button
         text: Resume
+  - id: neutral_icon_small_material
+    title: Neutral small alert with an icon
+    caption: The neutral tone carries no status color, so use it for a plain note; the small size keeps the box compact on a narrow panel.
+    theme: material-dark
+    viewport: {width: 220, height: 120, shape: rect}
+    content:
+      - id: neutral_note
+        kind: alert
+        tone: neutral
+        variant: tonal
+        size: small
+        icon: icons/alert-triangle.png
+        text: Probe offset saved to the current profile.
+  - id: closable_error_no_action_light
+    title: Closable filled error with an icon and no action
+    caption: With no action text the box has only its message and the close control, so the close control is the single focusable target besides the icon row.
+    theme: light
+    viewport: {width: 380, height: 180, shape: rect}
+    content:
+      - id: filled_error_alert
+        kind: alert
+        tone: error
+        variant: filled
+        size: medium
+        title: Heater fault
+        icon: icons/alert-triangle.png
+        text: Heater 0 reported a thermistor fault and was switched off.
+        closable: true
+        a11y: {label: Heater fault alert}
+  - id: narrow_wrap_outlined_cyberpunk
+    title: Long message wrapping in a narrow column
+    caption: On a narrow portrait screen the title and message wrap onto several lines, and the message stops after six lines with an ellipsis.
+    theme: cyberpunk-dark
+    viewport: {width: 180, height: 420, shape: rect}
+    content:
+      - id: narrow_alert
+        kind: alert
+        tone: warning
+        variant: outlined
+        size: medium
+        title: Spindle temperature limit reached
+        text: The spindle housing exceeded its configured limit while the tool path was still running. Let the spindle cool, check the coolant flow, then resume the job from the last completed layer.
+        action_text: Details
+        closable: true
+        a11y: {label: Spindle temperature alert}

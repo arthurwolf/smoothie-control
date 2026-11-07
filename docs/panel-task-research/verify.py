@@ -5,7 +5,9 @@ from html.parser import HTMLParser
 import hashlib,json,math,re
 from collections import defaultdict
 from task_evidence import validate_task_evidence
-from offline_citations import local_primary_citations, is_local_primary_citation
+from offline_citations import (local_primary_citations, is_local_primary_citation,
+    local_original_image_bindings, is_local_original_image)
+from build import validate_screen_demand_holds
 ROOT=Path(__file__).resolve().parent
 DOC=ROOT.parent/'panel-task-research.html'
 def read(n):return json.loads((ROOT/n).read_text())
@@ -20,12 +22,17 @@ source_urls={source['url'] for ledger in ['screen-allocation-pilot.json', 'canon
              if (source.get('url') or '').startswith(('https://','http://'))}
 source_urls.update(source['url'] for source in read('profile-prevalence-evidence.json')['sources']
                    if source['url'].startswith('https://'))
-local_sources=local_primary_citations(read('source-catalog.json'),ROOT.parent)
+local_sources=local_primary_citations(read('source-catalog.json'),ROOT.parent,
+    primary_evidence=[row for task in read('tasks.json')['tasks'] for row in task.get('evidence',[])])
+original_images=local_original_image_bindings(read('source-catalog.json'),read('image-manifest.json'),
+    ROOT.parent,references=[ref for tag,key,ref in r.refs])
 for tag,key,ref in r.refs:
     if tag=='a' and key=='href' and ref in source_urls:
         continue # Optional primary citations do not make offline runtime assets remote.
     if is_local_primary_citation(tag,key,ref,local_sources,ROOT.parent):
         continue # Declared local primary citations are optional links, not runtime assets.
+    if is_local_original_image(tag,key,ref,original_images,ROOT.parent):
+        continue # Historical images must match their manifest-owned canonical copies.
     assert not re.match(r'^[a-z]+:',ref) and not ref.startswith('//'),ref
     assert ref.startswith('panel-task-research/'),ref
     # Query and fragment identify a resource version or location, not a disk filename.
@@ -58,15 +65,24 @@ for ref,entry in manifest.items():
 assert len(u['scenarios'])==42
 assert sum(len(s['timelines']) for s in u['scenarios'])==168
 eligibility={(e['interface_id'],e['screen_id']):e for e in m.get('screen_eligibility',[])}
-assert f"{len(scores)-sum(s['score'] is None for s in scores):,} of {len(scores):,} records currently have numeric proxies and {sum(s['score'] is None for s in scores):,} remain explicitly unscored" in (ROOT.parent/'panel-task-research.html').read_text()
+demand_holds=validate_screen_demand_holds(m,set(by_identity))
+current_coverage=re.search(r'<p id="current-score-coverage">([^<]+)</p>',DOC.read_text())
+assert current_coverage, 'Missing current score coverage outside publication history'
+assert f"{len(scores)-sum(s['score'] is None for s in scores):,} of {len(scores):,} records currently have numeric proxies and {sum(s['score'] is None for s in scores):,} remain explicitly unscored" in current_coverage.group(1)
 for s in scores:
     entity=by_identity[s['interface_id'],s['screen_id']]
     if entity.get('entity_kind')=='physical-reference':
         assert all(s.get(field) is None for field in ('score','screen_score','visits','panel_minutes','rank_low','rank_high')), 'Physical reference inherited numerical demand'
     rule=eligibility.get((s['interface_id'],s['screen_id']))
+    hold=demand_holds.get((s['interface_id'],s['screen_id']))
+    if hold:
+        assert all(s.get(field) is None for field in ('score','screen_score','functional_type_proxy_score','score_low','score_high','visits','panel_minutes','rank_low','rank_high')), 'Unknown demand inherited numerical values'
+        assert s['task_ids']==[] and s['demand_status']=='unknown'
+        assert s['eligibility_status']=='held: unknown demand'
+        assert hold['reason'] in s['unscored_reason']
     if rule and s['machine_id'] not in rule['machine_ids']:
         assert s['score'] is None and s['visits'] is None and s['panel_minutes'] is None
-        assert s['eligibility_status']=='excluded by explicit module rule'
+        assert s.get('machine_applicability_status',s['eligibility_status'])=='excluded by explicit module rule'
     assert s['screen_score'] is None and s['score_entity']=='functional_type_proxy'
     assert s['functional_type_proxy_score']==s['score']
     if s['score'] is not None:

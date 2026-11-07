@@ -108,3 +108,32 @@ shots:
       - {id: start_button, kind: button, text: "Start job", events: {activate: []}}
     after:
       - {tap: head_selector.tool.1}
+  - id: medium_portrait
+    title: Medium size selector in a portrait panel
+    caption: The default medium size gives 52 px buttons for a finger, and the bar under the loaded tool Laser marks it in a tall narrow panel.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 380, shape: rect}
+    content:
+      - {id: portrait_heading, kind: heading, text: Head}
+      - id: portrait_tools
+        kind: tool_selector
+        label: Tool
+        active: t2
+        items:
+          - {key: t0, text: Left, value: T0}
+          - {key: t1, text: Right, value: T1}
+          - {key: t2, text: Laser, value: T2}
+  - id: small_viewport_confirm
+    title: Two tools on a small display with Change shown
+    caption: On a 200 px wide display the Change to Right and Cancel buttons replace the row's confirmation, and nothing is sent until Change is tapped.
+    theme: light
+    viewport: {width: 200, height: 150, shape: rect}
+    content:
+      - id: small_head
+        kind: tool_selector
+        label: Tool
+        items:
+          - {key: t0, text: Left, value: T0}
+          - {key: t1, text: Right, value: T1}
+    after:
+      - {tap: small_head.tool.1}

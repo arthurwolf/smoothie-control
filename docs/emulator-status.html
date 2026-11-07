@@ -16,9 +16,10 @@ figcaption{margin-top:10px;font-size:14px;color:var(--mut)}figcaption b{color:va
 dialog{border:0;background:transparent;padding:0;max-width:96vw}dialog::backdrop{background:#000c}dialog img{width:min(90vw,720px);border-radius:50%;cursor:zoom-out}
 code{background:#222c38;padding:1px 5px;border-radius:4px;font-size:13px}
 .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flow span{background:var(--card);padding:6px 10px;border-radius:6px}
+@media(max-width:600px){table{table-layout:fixed}th,td{overflow-wrap:anywhere;padding:8px 6px}.t{white-space:normal}code{overflow-wrap:anywhere}}
 </style></head><body><main>
 <h1>Smoothie Control emulator status</h1>
-<p class="mut">Written 2026-10-23. Everything on this page is <b>emulation only</b>: it is the real panel app running in QEMU (ESP32-S3, 360x360 round display), not the hardware. It is not hardware qualification and the emulated image must never be flashed to a board.</p>
+<p class="mut">Updated 2026-10-24. Everything on this page is <b>emulation only</b>: it is the real panel app running in QEMU (ESP32-S3, 360x360 round display), not the hardware. It is not hardware qualification and the emulated image must never be flashed to a board.</p>
 
 <h2>Summary</h2>
 <p>The full app boots in Espressif's QEMU on the build server and renders the real demo interface. A test script presses buttons and injects taps, and takes screenshots of the screen. Home, Print from media, Printer settings and the Wi-Fi screen were reached and captured. A run takes about 12 to 15 minutes. The goal of "total emulation" is <b>not</b> met: several peripherals have no model (below).</p>
@@ -31,7 +32,7 @@ code{background:#222c38;padding:1px 5px;border-radius:4px;font-size:13px}
 <tr><td>Demo content</td><td class="t part">Partial</td><td>Only the demo, universal-small, shared and data content is served (from a flash overlay). Other interfaces are unavailable; serial SD runs at about 5 KB/s.</td></tr>
 <tr><td>Touch</td><td class="t part">Injection only</td><td>No CST816/CST9217 model. Pointer events go through the same input path.</td></tr>
 <tr><td>Joystick</td><td class="t part">Injection only</td><td>No ADC model. <code>input joystick X Y</code> is accepted; no effect on the UI was observed.</td></tr>
-<tr><td>Wi-Fi</td><td class="t part">Virtual, no IP</td><td>Station starts and shows <code>QEMU-Virtual-AP</code>. It never gets an IP: a connected state aborted the firmware (no lwIP in QEMU). The screenshot shows "Connecting..." and an empty IP.</td></tr>
+<tr><td>Wi-Fi / networking</td><td class="t part">Upgrade verified</td><td>Historical screenshots show a simulated station, "Connecting..." and no IP because that build skipped network-stack initialization. The new virtual Ethernet backend passes real-IP and web-access tests in the appended chapter. Radio scans and credentials remain simulated.</td></tr>
 <tr><td>Audio</td><td class="t part">Virtual sink</td><td>A boot self-test plays a 440 Hz tone into a software sink and logs it. No I2S, nothing audible.</td></tr>
 <tr><td>Backlight, settings store</td><td class="t part">Virtual</td><td>Backlight calls succeed; settings are an in-RAM shim and do not survive a reboot.</td></tr>
 <tr><td>IO expander, battery, RTC</td><td class="t no">Not emulated</td><td>Absent from the emulated profile.</td></tr>
@@ -39,6 +40,11 @@ code{background:#222c38;padding:1px 5px;border-radius:4px;font-size:13px}
 <tr><td>OTA slots</td><td class="t no">Not emulated</td><td>A real otadata partition crashed QEMU; the emulated build has no OTA.</td></tr>
 <tr><td>Timing, panel, radio, flash wear</td><td class="t no">Says nothing</td><td>Emulated results give no information on latency or real hardware behaviour.</td></tr></table>
 
+<h2>Real network access qualification — in progress</h2>
+<p>Host regression result, 2026-10-24: settings, network, settings storage, online client and revision storage pass with 107, 173, 173, 200 and 205 reported checks respectively. The online suite verifies HTTPS certificate-bundle attachment. These tests use SDK doubles; they do not establish a real IP address or Internet access. The remote build receipt is <code>e53aefec6a6c48b489477b12d3e45540</code>, exit 0.</p>
+<p>The networking upgrade uses QEMU's virtual OpenCores Ethernet adapter beneath the real firmware network stack. Wi-Fi scans and credentials remain simulated. The acceptance runner requires address acquisition, hostname lookup, local HTTP and certificate-validated HTTPS, a public HTTPS response, error handling and reconnection. Runtime acceptance passes in the appended chapter; the historical screenshots below predate real network access.</p>
+<p>Run the standalone firmware checks with <code>python3 firmware/tools/remote_validate.py network --task-dir /absolute/marked/scratch/directory</code>. Build and execution run on the build server through the existing dispatcher. The test generates a private local certificate authority only for its isolated test build; product trust settings are not changed.</p>
+<p>Implementation and tests: <code>firmware/components/sc_platform/transport/emulated_network.cpp</code>, <code>firmware/tests/network/</code> and <code>firmware/tools/emulated_network_test.py</code>. No physical board has been accessed for this upgrade.</p>
 <h2>Interface tour (screenshots)</h2>
 <p class="mut">Route taken: <i>click an image to enlarge it.</i></p>
 <div class="flow"><span>Home</span>→<span>Print from media</span>→<span>Home</span>→<span>Printer settings</span>→<span>scroll focus</span>→<span>Wi-Fi</span></div>
@@ -58,9 +64,71 @@ code{background:#222c38;padding:1px 5px;border-radius:4px;font-size:13px}
 
 <h2>How to reproduce</h2>
 <p>See <code>docs/emulator-guide.md</code>. Screenshots are copies of the run outputs, stored in <code>docs/emulator-status/</code>.</p>
+<details open id="network-qualification"><summary><b>2026-10-24 — Real web access: Real Internet access and full-app navigation verified</b></summary>
+<blockquote><pre style="white-space:pre-wrap">could you improve the system so that the wifi emulation in the emulator can give the board an IP and actual access to the web ? if that&#x27;s not possible, suggest other solutioens to test web-based features in the firmware</pre><p>Verbatim request from <code>/home/arthur/.codex/sessions/2026/10/23/rollout-2026-10-23T21-06-55-01a16a28-b7a7-7843-bd3f-a91a043734a9.jsonl</code>.</p></blockquote>
+<details><summary>Authorized goal and acceptance requirements</summary><pre style="white-space:pre-wrap">Authorization: I explicitly authorize task-scoped edits in this main checkout, including firmware emulator networking, emulator/build tooling, relevant tests, docs/TODO.md, changelog and the existing emulator
+  HTML report. This overrides the old documentation-only restriction for this feature. No Git mutations, commits, pushes, publishing, installs over mainstream binaries, machine/service restarts or physical-board
+  access are authorized. Preserve other agents’ work and processes.
+ 
+  Current findings, to verify against current source:
+  - docs/emulator-guide.md describes the ESP32-S3 application running in Espressif QEMU on ni-vm.
+  - firmware/components/sc_platform/transport/network.cpp has an emulated station branch that skips esp_netif initialization and deliberately reports no IP because connected state previously caused getaddrinfo to
+  abort.
+  - firmware/tools/target_job.py launches QEMU.
+  - Espressif documents OpenCores virtual Ethernet for ESP32-S3 QEMU: CONFIG_ETH_USE_OPENETH, esp_eth_mac_new_openeth and -nic user,model=open_eth. This is a promising implementation route, not an already verified
+  result.
+  - Existing report: docs/emulator-status.html.
+ 
+  First inspect current instructions, shared changes, network lifecycle, consumers, build configuration and installed emulator capabilities. Use the required read-only delegator for cross-file questions. Coordinate
+  shared files through project chat as required. Keep a scoped checklist in docs/TODO.md. Use marked scratch on the mounted scratch disk, remote compilation/testing through ni-build on ni-vm, and Ilium progress
+  monitors for long jobs.
+ 
+  Implement an emulator-only virtual Ethernet backend that initializes the real firmware network stack, obtains an address and provides real sockets, DNS and outbound HTTP/HTTPS through QEMU user-mode networking.
+  Prefer no root, host bridge or host network reconfiguration. Keep production hardware networking intact. Keep simulated Wi-Fi scan/credential behavior visibly identified as simulated; never imply virtual Ethernet
+  proves Wi-Fi association, password validation or radio behavior. Report connected/IP state only when the real emulated interface is ready. Handle shutdown, reconfiguration, disconnects and retries without leaks,
+  duplicate handlers or crashes. Keep existing production web clients in the request path rather than replacing them with host-fetched canned responses.
+ 
+  Update emulator configuration and tooling so networking is reproducible. Use isolated controlled HTTP/HTTPS fixtures for deterministic checks, plus a small benign public HTTPS request to prove Internet access.
+  Preserve certificate verification; configure trustworthy test certificates and time handling where needed. Record actual addresses, response status/body checks and failures without exposing credentials. Test DNS
+  failure, refused connection or timeout, non-success HTTP responses, TLS certificate rejection and disconnect/reconnect recovery. If inbound firmware web services already exist, verify loopback-bound port
+  forwarding to one; do not add a new product server merely for testing.
+ 
+  Verify through the actual firmware in QEMU: address acquisition, DNS resolution, HTTP response, certificate-validated HTTPS response, Internet access and recovery after a controlled network interruption. Run
+  relevant existing regression checks and confirm the full application still boots and its established navigation works. Distinguish executed checks from source-only findings and hardware limitations.
+ 
+  Update docs/emulator-guide.md and docs/emulator-status.html with the architecture, reproducible commands, observed results, relevant screenshots/log excerpts and explicit limits. Add the required changelog entry.
+  Keep report assets local and verify the HTML opens correctly.
+ 
+  If the installed emulator route fails, investigate and repair or test an isolated supported alternative before concluding it is impossible. Never fake an IP or successful request. If genuinely infeasible, deliver
+  evidence explaining the limitation and concrete alternatives for testing firmware web features, including coverage and gaps; clearly mark the requested networking implementation incomplete.
+ 
+  DONE means real firmware in QEMU demonstrably receives an IP, resolves a hostname, performs verified HTTP and certificate-validated HTTPS including Internet access, survives the specified failure/recovery checks,
+  passes relevant regressions, and has a verified updated HTML report and reproducible guide. Report changes, test evidence, unresolved limits and the report’s full path. A proposal, successful build or simulated
+  connected flag alone is not done.</pre></details>
+<p>Actual ESP32-S3 firmware in QEMU received <b>10.0.2.15</b> through the virtual Ethernet interface. All <b>32 network checks pass</b>, including DNS, local HTTP and authenticated HTTPS, public HTTPS, rejected certificates and recovery. Full-app navigation is also verified: Home → Print → Home → Settings → Wi-Fi → Home, with the real address visible.</p>
+<table><tr><th>Executed firmware check</th><th>Observed result</th></tr>
+<tr><td>Address and DNS</td><td>Real interface address 10.0.2.15; example.com resolved; reserved .invalid hostname failed.</td></tr>
+<tr><td>Controlled HTTP / HTTPS</td><td>HTTP200 and HTTPS200 returned the expected24-byte body; HTTP404 returned the expected15-byte error body. HTTPS logged Certificate validated.</td></tr>
+<tr><td>Public Internet</td><td>https://example.com/ returned HTTP200,577 bytes, with the expected Example Domain text and certificate validation.</td></tr>
+<tr><td>Failure handling</td><td>Untrusted root and trusted wrong identity rejected; oversized/truncated HTTPS rejected; refused connection and stopped-interface request failed.</td></tr>
+<tr><td>Recovery / cleanup</td><td>Reconfiguration reacquired10.0.2.15 and HTTP200; repeated shutdown and restart succeeded; restarted HTTPS succeeded. Shared event loop preserved; owned loop deleted.</td></tr></table>
+<p>Verified remote receipt <code>270fce03ba2544358ddb199d69244b54</code>, exit0; remote cleanup verified. <a href="emulator-status/network-2026-10-24.log">Complete local firmware transcript</a>, SHA256 <code>8e3739e99bfe9c7aa278f903d0d678da5f18327477d60a1938043bc62e81361b</code>.</p>
+<pre style="white-space:pre-wrap">QEMU OpenETH acquired real IP: 10.0.2.15 (Wi-Fi radio simulated)
+SC_NET_HTTP https code=200 bytes=24 error=
+SC_NET_HTTP internet_https code=200 bytes=577 error=
+SC_NET_CASE disconnected_request PASS
+SC_NET_CASE reconnect PASS
+SC_NET_HTTP recovered_http code=200 bytes=24 error=
+SC_NET_FINISHED PASS</pre>
+<p>The adapter initializes ESP-IDF/lwIP and uses QEMU user-mode NAT: no root, bridge or host network changes. Wi-Fi scans and credentials are visibly simulated, with no radio/password qualification. The production bounded HTTP client performs the requests. Only the standalone fixture build trusts its generated test CA; product trust remains unchanged. The test uses host UTC, and full-app emulator builds seed an unset clock from build UTC. Rebuild old images before testing current certificate validity.</p>
+<p>No inbound firmware HTTP server was found, so port-forward testing is not applicable; no product server was added. Physical radio, timing, touch and electrical behavior remain outside this qualification. The interface screenshots above are historical.</p>
+<p>Full-app receipt <code>4adac106f8774ad1b6ab370a0108d2c7</code> exited0 with remote cleanup verified. Actual captures below confirm navigation; the application log confirms real address10.0.2.15 and build-UTC initialization. SDK16 tests passed. A reproduced content-admission regression was repaired by allowing the existing shared/gestures-v1 library while retaining traversal, case and shadow checks. Host regression receipt <code>e76a43ded408494bac0595d5e2e96600</code> passes settings107, network173, settings-store173, online200 and revision-store211 checks.</p>
+<div class="grid"><figure><img src="emulator-status/network-home.png" alt="Current full firmware Home screen"><figcaption>Full application: Home restored after navigation.</figcaption></figure><figure><img src="emulator-status/network-print.png" alt="Current full firmware Print screen"><figcaption>Print navigation works.</figcaption></figure><figure><img src="emulator-status/network-settings.png" alt="Current full firmware Settings screen with Wi-Fi focused"><figcaption>Settings and button focus work.</figcaption></figure><figure><img src="emulator-status/network-wifi.png" alt="Current full firmware Wi-Fi screen showing actual IP 10.0.2.15"><figcaption>Real virtual Ethernet address; Wi-Fi radio remains simulated.</figcaption></figure></div>
+<p>Report qualification: isolated headless Chrome at1440 and390 CSS pixels with public HTTP/HTTPS blocked; all11 screenshots load, no horizontal page overflow, keyboard/pointer image opening and click/Escape closing pass. All local asset references exist inside this page’s owned folder. Networking and full-app acceptance are complete; no physical-board qualification is implied.</p>
+</details>
 <dialog id="d"><img id="di" alt=""></dialog>
 <script>
 const d=document.getElementById('d'),di=document.getElementById('di');
-document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{di.src=i.src;di.alt=i.alt;d.showModal()}));
+document.querySelectorAll('figure img').forEach(i=>{i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label','Open full-size image: '+i.alt);const open=()=>{di.src=i.src;di.alt=i.alt;di.style.borderRadius='0';d.showModal()};i.addEventListener('click',open);i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
 d.addEventListener('click',()=>d.close());
 </script></main></body></html>

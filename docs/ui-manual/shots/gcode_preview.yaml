@@ -90,3 +90,51 @@ shots:
             layers: 60
             a11y: {label: Job preview}
           - {id: pause_job, kind: button, text: "Pause", events: {activate: []}}
+  - id: empty_bed_small
+    title: Empty bed on a small panel
+    caption: Before a job is loaded the bed is drawn alone, with no path and no layer line, so the small size keeps the zoom buttons readable on a narrow screen.
+    theme: material-dark
+    viewport: {width: 240, height: 200, shape: rect}
+    content:
+      - id: empty_preview
+        kind: gcode_preview
+        label: Bed
+        size: small
+        bed_width: 200
+        bed_depth: 200
+        height: 120
+        a11y: {label: Empty bed preview}
+  - id: layer_number_only
+    title: Layer number without a total
+    caption: When the host knows the layer but not the total, the layer line shows the number alone, and the layer stroke is drawn in the accent color over the quiet path.
+    theme: light
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - id: layer_only_preview
+        kind: gcode_preview
+        label: Print
+        bed_width: 220
+        bed_depth: 220
+        height: 180
+        path: "M20 20 L200 20 L200 200 L20 200 Z M50 50 L170 50 L170 170 L50 170 Z"
+        layer_path: "M50 50 L170 50 L170 170 L50 170 Z"
+        layer: 7
+        tool_x: 110
+        tool_y: 170
+        a11y: {label: Print preview}
+  - id: tool_dot_cyberpunk
+    title: Tool position without a layer
+    caption: The tool dot shows where the head is on a dark cyberpunk panel even while no layer is highlighted, so the layer line stays hidden.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 280, shape: rect}
+    content:
+      - id: tool_only_preview
+        kind: gcode_preview
+        label: Head
+        bed_width: 150
+        bed_depth: 150
+        height: 160
+        path: "M15 15 L135 15 L135 135 L15 135 Z"
+        tool_x: 90
+        tool_y: 45
+        a11y: {label: Head preview}

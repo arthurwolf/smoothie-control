@@ -124,3 +124,47 @@ shots:
             a11y: {label: Probe alarm}
     after:
       - {tap: alarm_ctx}
+  - id: portrait_limit_panel
+    title: Limit alarm in a portrait panel with its readings
+    caption: On a tall portrait panel the outlined limit banner sits under the axis readings, so the operator sees the position that tripped the switch next to the unlock button.
+    theme: light
+    viewport: {width: 330, height: 560}
+    content:
+      - {id: port_heading, kind: heading, text: Axis status}
+      - {id: port_job, kind: label, text: "Job: bracket_v2.gcode"}
+      - {id: port_x, kind: key_value, label: Position X, value: 120.00 mm, mono: true, a11y: {label: Position X}}
+      - {id: port_y, kind: key_value, label: Position Y, value: 88.40 mm, mono: true, a11y: {label: Position Y}}
+      - {id: port_z, kind: key_value, label: Position Z, value: 0.00 mm, mono: true, a11y: {label: Position Z}}
+      - id: port_limit
+        kind: alarm_banner
+        label: Y limit alarm
+        severity: limit
+        variant: outlined
+        size: medium
+        active: true
+        title: LIMIT
+        code: ALARM:1
+        message: Y max switch tripped
+        details: Hit while jogging Y+
+        hint: Move away from the switch, then unlock
+        clear_label: Unlock
+        clear_command: "$X"
+        a11y: {label: Y limit alarm}
+  - id: small_error_banner
+    title: Connection error on a small two-line panel
+    caption: On a very small panel the filled error banner keeps only its title, code, a short message and the Clear button; Details is left off to save room.
+    theme: light
+    viewport: {width: 200, height: 160}
+    content:
+      - id: small_error
+        kind: alarm_banner
+        label: Link error
+        severity: error
+        variant: filled
+        size: small
+        active: true
+        title: ERROR
+        code: E102
+        message: Link to controller lost
+        show_details: false
+        a11y: {label: Link error}

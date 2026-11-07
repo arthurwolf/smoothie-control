@@ -58,7 +58,7 @@ function button(demo,label,action,parent,class_name=''){
  const node=demo.button(label,action,parent,class_name);node.title=label;return node;
 }
 /** Every route remains mounted; the list viewport scrolls continuously. */
-function paged(demo,items,render,parent){
+function scrolling_list(demo,items,render,parent){
  parent.classList.add('sc-list');
  for(const item of items)render(item,parent);
  return {page:0,pages:1,start:0,capacity:items.length};
@@ -157,7 +157,7 @@ Demo.prototype.pin_editor=function(){
   this.body.classList.add('rp-region-screen');this.board_map(pin.region);
   const list=element('div','rp-connectors');this.body.append(list);
   const matches=data.connectors.filter(connector=>connector.region===pin.region);
-  const pagination=paged(this,matches,(connector,parent)=>{
+  const pagination=scrolling_list(this,matches,(connector,parent)=>{
    const item=button(this,connector.name,()=>open_connector(this,connector.ref),parent);item.dataset.pinConnector=connector.ref;
   },list,'page',this.size<=320?2:4);
   this.help.textContent=pin.error||'Connections '+(pagination.start+1)+'–'+Math.min(matches.length,pagination.start+pagination.capacity)+' of '+matches.length+' · tap map to open';
@@ -171,7 +171,7 @@ Demo.prototype.pin_editor=function(){
    this.help.textContent='No GPIO selection is offered for these contacts.';
   }else{
    const list=element('div','rp-signal-list');this.body.append(list);
-   paged(this,connector.signals,(signal,parent)=>{
+   scrolling_list(this,connector.signals,(signal,parent)=>{
     const label=signal.gpio+' · '+(signal.kind==='output-control'?'Control GPIO':signal.contact?'Contact '+signal.contact:signal.name)+(signal.selectable?'':' · reserved');
     const item=button(this,label,()=>select(this,signal,connector),parent);item.dataset.pinGpio=signal.gpio;item.dataset.selectable=String(signal.selectable);
    },list);
@@ -182,7 +182,7 @@ Demo.prototype.pin_editor=function(){
   const results=matching(pin.query||'');this.title.textContent=pin.query?'Pins matching “'+pin.query+'”':'All assignable signals';
   this.body.classList.add('rp-search-screen');const list=element('div','rp-signal-list');this.body.append(list);
   if(!results.length)list.append(element('p','rp-empty','No signal matches. Find accepts GPIO, connector or function names.'));
-  const pagination=paged(this,results,({connector,signal},parent)=>{
+  const pagination=scrolling_list(this,results,({connector,signal},parent)=>{
    const item=button(this,signal.gpio+' · '+connector.name,()=>select(this,signal,connector),parent);item.dataset.pinGpio=signal.gpio;
   },list);
   this.help.textContent=results.length+' assignable routes · scroll to browse';
@@ -212,7 +212,7 @@ Demo.prototype.pin_editor=function(){
  }else if(stage==='pin-options'){
   this.title.textContent='GPIO modifiers · '+serialize(pin.value);this.body.classList.add('rp-option-list');
   const options=[['!','Invert'],['o','Open drain'],['^','Pull up'],['v','Pull down'],['-','No pull']];
-  paged(this,options,([flag,label],parent)=>{
+  scrolling_list(this,options,([flag,label],parent)=>{
    const enabled=pin.value.flags.includes(flag);
    const item=button(this,flag+' '+label,()=>{
     const next=pin.value.flags.filter(item=>item!==flag&&(!'^v-'.includes(flag)||!'^v-'.includes(item)));

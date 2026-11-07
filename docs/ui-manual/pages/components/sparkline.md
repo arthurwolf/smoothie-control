@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `sparkline` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `sparkline` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -165,6 +165,81 @@ content:
           key: feed_history
           value: [20, 35, 30, 55, 70, 62, 85]
 after: [{tap: feed_sample}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_stat_row">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sparkline/small_stat_row.png' | relative_url }}" alt="Small trend beside a stat: At size small a sparkline fits in a narrow row beside its number, with no area fill so the number stays the focus." loading="lazy" width="288" height="208"><figcaption>material-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small trend beside a stat</h3><p>At size small a sparkline fits in a narrow row beside its number, with no area fill so the number stays the focus.</p><pre><code class="language-yaml">state_defaults: {flow_history: [4, 5, 5, 6, 8, 7, 9, 9]}
+content:
+  - id: flow_label
+    kind: label
+    text: Flow 9.0 L/min
+    a11y: {label: Flow value}
+  - id: flow_chart
+    kind: sparkline
+    series_key: flow_history
+    size: small
+    min: 0
+    max: 10
+    tone: accent
+    a11y: {label: Flow trend}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sparkline/portrait_stack.png' | relative_url }}" alt="Portrait panel with stacked trends: On a tall portrait panel, three sparklines stack in one column; each keeps its own min and max so the scales read independently." loading="lazy" width="408" height="648"><figcaption>light theme, 320 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait panel with stacked trends</h3><p>On a tall portrait panel, three sparklines stack in one column; each keeps its own min and max so the scales read independently.</p><pre><code class="language-yaml">state_defaults:
+  nozzle_history: [195, 198, 201, 205, 210, 208, 211, 210]
+  bed_history: [58, 59, 60, 60, 61, 60, 60, 60]
+  fan_history: [0, 20, 40, 60, 80, 100, 100, 100]
+content:
+  - id: portrait_heading
+    kind: heading
+    text: Temperatures
+    a11y: {label: Temperatures heading}
+  - id: nozzle_chart
+    kind: sparkline
+    series_key: nozzle_history
+    size: medium
+    min: 150
+    max: 250
+    fill: true
+    tone: warning
+    a11y: {label: Nozzle trend}
+  - id: bed_chart
+    kind: sparkline
+    series_key: bed_history
+    size: medium
+    min: 40
+    max: 80
+    tone: success
+    a11y: {label: Bed trend}
+  - id: fan_chart
+    kind: sparkline
+    series_key: fan_history
+    size: large
+    min: 0
+    max: 100
+    fill: true
+    tone: accent
+    a11y: {label: Fan speed trend}</code></pre></div>
+</section>
+<section class="shot" id="shot-signed_range_no_dot">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sparkline/signed_range_no_dot.png' | relative_url }}" alt="Signed range without fill or dot: With min below zero and dot off, the line runs around a centre value and only the line itself is drawn, as for a deviation reading." loading="lazy" width="508" height="288"><figcaption>blueprint-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Signed range without fill or dot</h3><p>With min below zero and dot off, the line runs around a centre value and only the line itself is drawn, as for a deviation reading.</p><pre><code class="language-yaml">state_defaults:
+  deviation_history: [-2, 1, 3, -1, -4, -2, 0, 2, 5, 3]
+content:
+  - id: deviation_heading
+    kind: heading
+    text: Axis deviation
+    a11y: {label: Deviation heading}
+  - id: deviation_chart
+    kind: sparkline
+    series_key: deviation_history
+    size: large
+    min: -10
+    max: 10
+    dot: false
+    fill: false
+    tone: error
+    a11y: {label: Axis deviation trend}</code></pre></div>
 </section>
 </div>
 {% raw %}

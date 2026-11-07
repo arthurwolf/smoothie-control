@@ -59,3 +59,26 @@ shots:
           - {id: review_score, kind: rating, label: Print quality, size: large, max: 5, allow_half: true, initial: 4, tone: warning, bind: print_quality_score, events: {commit: [{kind: set_state, scope: session, key: review_saved, value: true}]}, a11y: {label: Print quality}}
           - {id: review_printer, kind: key_value, label: Printer, value: Test printer 2, a11y: {label: Printer}}
           - {id: review_file, kind: key_value, label: File, value: bracket_v2.gcode, mono: true, a11y: {label: File}}
+  - id: small_tight_viewport
+    title: Half-step score on a small screen
+    caption: On a 168 px wide screen the small size with five symbols is 144 px, so the row fits with an 8 px margin and the encoder can reach every half step without touch.
+    theme: material-dark
+    viewport: {width: 168, height: 120}
+    container: {direction: column, padding: 8, gap: 6}
+    content:
+      - {id: rt_tight_label, kind: label, text: Grade, role: label, layout: {shrink: 0}}
+      - {id: rt_tight, kind: rating, label: Grade, size: small, max: 5, allow_half: true, initial: 2.5, tone: warning, a11y: {label: Grade}}
+  - id: disabled_and_focus_step
+    title: Disabled score beside a focused one
+    caption: The disabled row is greyed out and ignores input, while the row below has the focus frame; the adjust step after the focus raises its score from 2 to 3.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 220}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: rt_dis_label, kind: label, text: Locked after printing, role: label, layout: {shrink: 0}}
+      - {id: rt_disabled, kind: rating, label: Locked score, size: medium, max: 5, initial: 4, tone: accent, disabled: true, a11y: {label: Locked score}}
+      - {id: rt_focus_label, kind: label, text: Open for scoring, role: label, layout: {shrink: 0}}
+      - {id: rt_focus, kind: rating, label: Open score, size: medium, max: 5, initial: 2, tone: success, a11y: {label: Open score}}
+    after:
+      - {focus: rt_focus}
+      - {adjust: 1}

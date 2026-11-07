@@ -282,6 +282,58 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "operation"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "reorder"
+            },
+            "operation": {
+              "enum": [
+                "open",
+                "select",
+                "move_up",
+                "move_down",
+                "save",
+                "cancel"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "operation": {
+                    "const": "select"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "id"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -10380,7 +10432,7 @@
             "text": {
               "type": "string",
               "maxLength": 100,
-              "description": "The one-line message. Bind it to show a live status such as the connection state."
+              "description": "The message; it wraps over up to three lines and is cut with an ellipsis after that. Bind it to show a live status such as the connection state."
             },
             "tone": {
               "enum": [
@@ -10532,7 +10584,7 @@
             "show_values": {
               "type": "boolean",
               "default": false,
-              "description": "Whether each bar carries its number on top. Use it with at most 8 bars on a small panel."
+              "description": "Whether each bar carries its number on top. Use it with at most 6 bars on a small panel."
             },
             "tone": {
               "enum": [
@@ -11252,7 +11304,7 @@
               "minimum": 0,
               "maximum": 5,
               "default": 0,
-              "description": "Zero-based number of the slide shown before any arrow is pressed. It also covers a named select_key that has no value yet."
+              "description": "Zero-based number of the slide shown before any arrow is pressed. It also covers a named select_key that has no value yet. It must be less than count; otherwise no slide is shown."
             },
             "loop": {
               "type": "boolean",
@@ -11790,7 +11842,7 @@
               "type": "number",
               "minimum": 0,
               "maximum": 360,
-              "description": "Controlled hue in degrees. When it is set or bound the picker shows this hue instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key. Use it without a bind key."
+              "description": "Controlled hue in degrees. When it is set or bound the picker shows this hue instead of its own state, and touches raise change without moving it, so update your source from the change event. Use it without a bind key."
             },
             "hue_step": {
               "type": "number",

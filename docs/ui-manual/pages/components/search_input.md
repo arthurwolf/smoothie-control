@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `search_input` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `search_input` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -127,6 +127,80 @@ content:
         text: Open selected
         a11y: {label: Open selected}
 after: [{focus: files_search}]</code></pre></div>
+</section>
+<section class="shot" id="shot-icon_field">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/icon_field.png' | relative_url }}" alt="Scan field with a leading icon: The leading icon sits at the start of the field and the hint text follows it, so the box reads as a scan-for-part search." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Scan field with a leading icon</h3><p>The leading icon sits at the start of the field and the hint text follows it, so the box reads as a scan-for-part search.</p><pre><code class="language-yaml">content:
+  - id: icon_search
+    kind: search_input
+    label: Scan parts
+    placeholder: Scan a part number
+    icon: icons/scan.png
+    variant: filled
+    a11y: {label: Scan parts search}
+  - id: icon_hint
+    kind: text
+    text: Point the scanner at a barcode or type the part number.
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_field">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/disabled_field.png' | relative_url }}" alt="Disabled filter with a kept value: The disabled field is greyed out and ignores taps, keys and encoder clicks, while the value it already holds stays readable above the active field." loading="lazy" width="508" height="308"><figcaption>material-dark theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled filter with a kept value</h3><p>The disabled field is greyed out and ignores taps, keys and encoder clicks, while the value it already holds stays readable above the active field.</p><pre><code class="language-yaml">content:
+  - id: disabled_search
+    kind: search_input
+    label: Filter jobs
+    placeholder: Filter jobs
+    initial: paused jobs
+    disabled: true
+    variant: outlined
+    a11y: {label: Disabled filter}
+  - id: active_search
+    kind: search_input
+    label: Filter files
+    placeholder: Filter files
+    variant: outlined
+    a11y: {label: Active filter}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/small_viewport.png' | relative_url }}" alt="Compact search in a small panel: On a 160 by 120 pixel screen a small outlined field fits one row, and the 32 px height leaves room for a result line below it." loading="lazy" width="248" height="208"><figcaption>cyberpunk-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact search in a small panel</h3><p>On a 160 by 120 pixel screen a small outlined field fits one row, and the 32 px height leaves room for a result line below it.</p><pre><code class="language-yaml">content:
+  - id: small_view_search
+    kind: search_input
+    label: Find
+    placeholder: Find
+    size: small
+    variant: outlined
+    a11y: {label: Compact search}
+  - id: small_view_result
+    kind: text
+    text: "3 matches"
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/search_input/portrait_panel.png' | relative_url }}" alt="Portrait panel with stacked searches: On a tall portrait screen the search fields stack full width, one for the file list and one for the material, each with its own bind key." loading="lazy" width="388" height="568"><figcaption>blueprint-dark theme, 300 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait panel with stacked searches</h3><p>On a tall portrait screen the search fields stack full width, one for the file list and one for the material, each with its own bind key.</p><pre><code class="language-yaml">state_defaults: {portrait_query: bracket}
+content:
+  - {id: portrait_heading, kind: heading, text: Library}
+  - id: portrait_files
+    kind: search_input
+    label: Search files
+    placeholder: Search files
+    bind: portrait_query
+    variant: outlined
+    a11y: {label: Portrait file search}
+  - id: portrait_material
+    kind: search_input
+    label: Search materials
+    placeholder: Search materials
+    size: large
+    variant: filled
+    a11y: {label: Material search}
+  - id: portrait_open
+    kind: button
+    text: Open
+    a11y: {label: Open}</code></pre></div>
 </section>
 </div>
 {% raw %}

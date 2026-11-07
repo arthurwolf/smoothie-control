@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `empty_state` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `empty_state` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -85,6 +85,48 @@ content:
     description: Clear the filter to see every file.
     action_text: Clear filter
     a11y: {label: File filter empty}</code></pre></div>
+</section>
+<section class="shot" id="shot-error_tone_retry_icon">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/error_tone_retry_icon.png' | relative_url }}" alt="Connection lost with an icon and retry: The error tone colors the icon and the title, and the icon sits above the explanation, so the operator sees the failure and the retry action in one glance." loading="lazy" width="388" height="368"><figcaption>cyberpunk-dark theme, 300 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Connection lost with an icon and retry</h3><p>The error tone colors the icon and the title, and the icon sits above the explanation, so the operator sees the failure and the retry action in one glance.</p><pre><code class="language-yaml">content:
+  - id: link_heading
+    kind: label
+    text: Network
+    layout: {shrink: 0}
+  - id: link_lost
+    kind: empty_state
+    title: Connection lost
+    description: "Check the cable, then retry."
+    icon: icons/file.png
+    tone: error
+    size: medium
+    action_text: Retry
+    layout: {height: 200, shrink: 0}
+    a11y: {label: Connection lost}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_accent_strip">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/small_accent_strip.png' | relative_url }}" alt="Small accent state in a narrow strip: In a narrow strip the small size keeps only the title and the action, so a list with no items still gives a clear next step without taking the whole height." loading="lazy" width="268" height="228"><figcaption>light theme, 180 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Small accent state in a narrow strip</h3><p>In a narrow strip the small size keeps only the title and the action, so a list with no items still gives a clear next step without taking the whole height.</p><pre><code class="language-yaml">content:
+  - id: macros_empty
+    kind: empty_state
+    title: No macros
+    size: small
+    tone: accent
+    action_text: Add macro
+    a11y: {label: No macros}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_medium_accent_icon">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/empty_state/round_medium_accent_icon.png' | relative_url }}" alt="Medium accent state on a round display: On a round panel the centered column keeps the icon, a short title and one line of explanation inside the safe square, which is what the round layout is for." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Medium accent state on a round display</h3><p>On a round panel the centered column keeps the icon, a short title and one line of explanation inside the safe square, which is what the round layout is for.</p><pre><code class="language-yaml">content:
+  - id: no_points
+    kind: empty_state
+    title: No probe points
+    description: Add one to start.
+    icon: icons/file.png
+    tone: accent
+    size: medium
+    action_text: Add point
+    a11y: {label: No probe points}</code></pre></div>
 </section>
 </div>
 {% raw %}

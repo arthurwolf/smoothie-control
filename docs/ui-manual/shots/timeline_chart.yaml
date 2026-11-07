@@ -106,3 +106,31 @@ shots:
           - {id: reset_spans, kind: button, text: Reset, events: {activate: [{kind: set_state, scope: session, key: job_spans, value: [0, 0, 10, 0, 0, 10, 40, 1]}]}}
     after:
       - {tap: add_error}
+  - id: small_single_lane
+    title: Compact lane in a small tile
+    caption: In a 160 by 100 pixel tile one unnamed lane and two axis numbers still show a short heating span and the current-time marker.
+    theme: cyberpunk-dark
+    viewport: {width: 160, height: 100, shape: rect}
+    content:
+      - id: small_states
+        kind: timeline_chart
+        segments: [0, 0, 5, 0, 0, 5, 20, 1]
+        t_end: 30
+        ticks: 2
+        now: 22
+        a11y: {label: Compact machine state chart}
+  - id: portrait_three_lanes
+    title: Three named lanes on a tall portrait screen
+    caption: On a tall portrait screen three named lanes stack at the top with the axis underneath, while the lower area is left for other content.
+    theme: material-dark
+    viewport: {width: 260, height: 420, shape: rect}
+    content:
+      - id: portrait_lanes
+        kind: timeline_chart
+        lanes: three
+        lane_labels: [Head, Bed, Fan]
+        segments: [0, 0, 12, 0, 0, 12, 30, 1, 0, 30, 45, 2, 1, 5, 40, 1, 2, 0, 20, 3, 2, 20, 60, 0]
+        t_end: 60
+        ticks: 4
+        now: 36
+        a11y: {label: "Head, bed and fan status over the last hour"}

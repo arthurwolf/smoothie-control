@@ -43,3 +43,21 @@ shots:
           - {id: file_score, kind: rating_display, value: 4.5, size: large, show_value: true, count: "(128)", tone: warning, a11y: {label: File rating}}
           - {id: file_name, kind: key_value, label: File, value: bracket_v2.gcode, mono: true, a11y: {label: File}}
           - {id: file_user_score, kind: rating, label: Your score, size: small, max: 5, allow_half: true, initial: 4, tone: warning, a11y: {label: Your score}}
+  - id: empty_and_full
+    title: Empty, half and full scores with the number
+    caption: A score of 0 leaves every outline empty, 2.5 fills half of the third star, and 5 fills the whole row; the number shows the same value each time.
+    theme: material-dark
+    viewport: {width: 420, height: 230}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: rd_empty, kind: rating_display, value: 0, size: medium, show_value: true, count: "(0)", tone: warning, a11y: {label: Unrated score}}
+      - {id: rd_half, kind: rating_display, value: 2.5, size: medium, show_value: true, count: "(17)", tone: warning, a11y: {label: Half score}}
+      - {id: rd_full, kind: rating_display, value: 5, size: medium, show_value: true, count: "(302)", tone: success, a11y: {label: Full score}}
+  - id: small_panel_strip
+    title: Small stars on a narrow strip
+    caption: On a narrow 160 px strip the small size and no number keep five stars and a count on one line, which suits a status row.
+    theme: blueprint-dark
+    viewport: {width: 160, height: 100, shape: rect}
+    container: {direction: row, align: center, padding: 8, gap: 8}
+    content:
+      - {id: rd_strip, kind: rating_display, value: 4.5, size: small, count: "(64)", tone: accent, a11y: {label: Strip rating}}

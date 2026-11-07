@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `progress_circular` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `progress_circular` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -127,6 +127,80 @@ content:
         value: 80
         tone: success
         a11y: {label: Nozzle heating}</code></pre></div>
+</section>
+<section class="shot" id="shot-range_and_labels">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/range_and_labels.png' | relative_url }}" alt="Custom range and a fixed label on a temperature ring: The ring uses min 20 and max 260, so value 180 fills about two thirds of it. The centre shows the fixed text Nozzle instead of a percentage, and the small ring beside it hides its label." loading="lazy" width="508" height="258"><figcaption>cyberpunk-dark theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Custom range and a fixed label on a temperature ring</h3><p>The ring uses min 20 and max 260, so value 180 fills about two thirds of it. The centre shows the fixed text Nozzle instead of a percentage, and the small ring beside it hides its label.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  gap: 18
+  padding: 12
+content:
+  - id: pc_nozzle_range
+    kind: progress_circular
+    size: large
+    min: 20
+    max: 260
+    value: 180
+    label: Nozzle
+    tone: warning
+    a11y: {label: Nozzle temperature}
+  - id: pc_small_hidden
+    kind: progress_circular
+    size: small
+    min: 20
+    max: 260
+    value: 120
+    show_label: false
+    a11y: {label: Bed temperature}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/small_viewport.png' | relative_url }}" alt="Two rings on a small 160 by 120 screen: On a small screen the medium ring still prints its percentage, and the small ring without a label fits beside it. Text next to the ring must stay short so it does not crowd the rings." loading="lazy" width="248" height="208"><figcaption>blueprint-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Two rings on a small 160 by 120 screen</h3><p>On a small screen the medium ring still prints its percentage, and the small ring without a label fits beside it. Text next to the ring must stay short so it does not crowd the rings.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  gap: 12
+  padding: 8
+content:
+  - id: pc_small_view
+    kind: progress_circular
+    size: small
+    value: 40
+    show_label: false
+    a11y: {label: Small view progress}
+  - id: pc_medium_view
+    kind: progress_circular
+    size: medium
+    value: 75
+    tone: success
+    a11y: {label: Medium view progress}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_circular/portrait_stack.png' | relative_url }}" alt="Stacked rings on a portrait screen with status text: On a tall portrait screen the rings stack in one column, each with a text heading. The unknown spinner shows a quarter arc beside a ring that has a known value." loading="lazy" width="348" height="568"><figcaption>light theme, 260 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Stacked rings on a portrait screen with status text</h3><p>On a tall portrait screen the rings stack in one column, each with a text heading. The unknown spinner shows a quarter arc beside a ring that has a known value.</p><pre><code class="language-yaml">container:
+  direction: column
+  align: center
+  justify: start
+  gap: 14
+  padding: 16
+content:
+  - id: pc_portrait_heading
+    kind: heading
+    text: Job status
+    a11y: {label: Job status heading}
+  - id: pc_portrait_print
+    kind: progress_circular
+    size: large
+    value: 58
+    label: Printing
+    tone: accent
+    a11y: {label: Print progress}
+  - id: pc_portrait_spin
+    kind: progress_circular
+    size: medium
+    a11y: {label: Waiting for host}</code></pre></div>
 </section>
 </div>
 {% raw %}

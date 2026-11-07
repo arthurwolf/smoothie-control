@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `laser_control` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `laser_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -150,6 +150,36 @@ content:
     bindings: {interlock_ok: "session.door_closed ?? false"}
     a11y: {label: Laser bound to door}
 after: [{tap: door_toggle}]</code></pre></div>
+</section>
+<section class="shot" id="shot-round_dial_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/laser_control/round_dial_panel.png' | relative_url }}" alt="Laser on a round display: On a round display the medium panel keeps its power readout and mode cells inside the circle, and the Frame and Air buttons stay reachable as a row below." loading="lazy" width="468" height="468"><figcaption>light theme, 380 x 380 round panel</figcaption></figure>
+<div class="shot-code"><h3>Laser on a round display</h3><p>On a round display the medium panel keeps its power readout and mode cells inside the circle, and the Frame and Air buttons stay reachable as a row below.</p><pre><code class="language-yaml">content:
+  - id: laser_round
+    kind: laser_control
+    label: Round laser
+    size: medium
+    initial: 60
+    step: 5
+    power_key: round_power
+    mode_key: round_mode
+    initial_mode: dynamic
+    a11y: {label: Round display laser control}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_single_mode">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/laser_control/small_viewport_single_mode.png' | relative_url }}" alt="Small viewport with one fixed power mode: A small viewport holds the small laser panel, and with a single entry in modes the mode choice is hidden, so only the power slider and the stored constant mode remain." loading="lazy" width="328" height="318"><figcaption>blueprint-dark theme, 240 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with one fixed power mode</h3><p>A small viewport holds the small laser panel, and with a single entry in modes the mode choice is hidden, so only the power slider and the stored constant mode remain.</p><pre><code class="language-yaml">content:
+  - id: laser_tiny
+    kind: laser_control
+    label: Fixed laser
+    size: small
+    initial: 15
+    step: 5
+    modes: [constant]
+    initial_mode: constant
+    show_frame: false
+    power_key: tiny_power
+    mode_key: tiny_mode
+    a11y: {label: Fixed mode laser control}</code></pre></div>
 </section>
 </div>
 {% raw %}

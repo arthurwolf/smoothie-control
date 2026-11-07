@@ -33,7 +33,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `table` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `table` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -156,6 +156,128 @@ content:
     tone: success
     a11y: {label: Bed temperature control}</code></pre></div>
 </section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/small_viewport.png' | relative_url }}" alt="Six rows in a small window on a small panel: With size small and window small the table keeps its header in place and scrolls the six rows inside a short window, instead of adding columns." loading="lazy" width="328" height="268"><figcaption>cyberpunk-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Six rows in a small window on a small panel</h3><p>With size small and window small the table keeps its header in place and scrolls the six rows inside a short window, instead of adding columns.</p><pre><code class="language-yaml">content:
+  - id: small_table
+    kind: table
+    variant: filled
+    size: small
+    caption: Offsets
+    columns:
+      - {text: Tool, grow: 1}
+      - {text: X, align: end}
+      - {text: Z, align: end}
+    rows: [t1, t2, t3, t4, t5, t6]
+    cells:
+      - T1
+      - "0.0"
+      - "0.0"
+      - T2
+      - "12.5"
+      - "0.1"
+      - T3
+      - "-8.2"
+      - "-0.2"
+      - T4
+      - "0.0"
+      - "1.5"
+      - T5
+      - "3.1"
+      - "0.4"
+      - T6
+      - "-1.0"
+      - "2.2"
+    window: small
+    striped: true
+    a11y: {label: Tool offsets scrolling window}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_then_filled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/empty_then_filled.png' | relative_url }}" alt="Empty cells filled by a button: Rows are given but no values yet, so the cells show dashes; tapping the button writes the values into the cells state key and the table fills in live." loading="lazy" width="508" height="308"><figcaption>light theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty cells filled by a button</h3><p>Rows are given but no values yet, so the cells show dashes; tapping the button writes the values into the cells state key and the table fills in live.</p><pre><code class="language-yaml">state_defaults: {probe_cells: []}
+content:
+  - id: probe_heading
+    kind: heading
+    text: Probe offsets
+    a11y: {label: Probe heading}
+  - id: probe_table
+    kind: table
+    variant: outlined
+    size: medium
+    cells_key: probe_cells
+    columns:
+      - {text: Axis, grow: 2}
+      - {text: Offset, align: end}
+    rows: [x, y, z]
+    a11y: {label: Probe offsets}
+  - id: probe_run
+    kind: button
+    text: Read probe
+    events:
+      activate:
+        - kind: set_state
+          scope: screen
+          key: probe_cells
+          value: [X, "0.012", Y, "-0.004", Z, "0.150"]
+after: [{tap: probe_run}]</code></pre></div>
+</section>
+<section class="shot" id="shot-no_header_states">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/no_header_states.png' | relative_url }}" alt="Status column without a header: Hiding the header and dividers turns the table into a quiet list, and a centered end column keeps short state words aligned." loading="lazy" width="508" height="328"><figcaption>blueprint-dark theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Status column without a header</h3><p>Hiding the header and dividers turns the table into a quiet list, and a centered end column keeps short state words aligned.</p><pre><code class="language-yaml">content:
+  - id: states_table
+    kind: table
+    variant: plain
+    size: medium
+    show_header: false
+    dividers: false
+    columns:
+      - {text: Subsystem, grow: 2}
+      - {text: State, align: center}
+    rows: [spindle, coolant, door, probe]
+    cells: [Spindle, Running, Coolant, "Off", Door, Closed, Probe, Ready]
+    a11y: {label: Subsystem states}</code></pre></div>
+</section>
+<section class="shot" id="shot-scrolling_window">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/table/scrolling_window.png' | relative_url }}" alt="Eight rows in a medium window: A medium window shows about four rows and scrolls the rest under a header that stays fixed, so the eye can still read which column is which." loading="lazy" width="508" height="348"><figcaption>material-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Eight rows in a medium window</h3><p>A medium window shows about four rows and scrolls the rest under a header that stays fixed, so the eye can still read which column is which.</p><pre><code class="language-yaml">content:
+  - id: long_table
+    kind: table
+    variant: filled
+    size: medium
+    columns:
+      - {text: Tool, grow: 2}
+      - {text: Length, align: end}
+      - {text: Radius, align: end}
+    rows: [t1, t2, t3, t4, t5, t6, t7, t8]
+    cells:
+      - T1
+      - "42.10"
+      - "3.00"
+      - T2
+      - "38.75"
+      - "1.50"
+      - T3
+      - "51.20"
+      - "6.00"
+      - T4
+      - "40.00"
+      - "2.00"
+      - T5
+      - "44.60"
+      - "3.00"
+      - T6
+      - "36.90"
+      - "1.00"
+      - T7
+      - "47.35"
+      - "4.00"
+      - T8
+      - "39.80"
+      - "2.50"
+    window: medium
+    striped: true
+    a11y: {label: Tool lengths and radii}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -183,9 +305,9 @@ Common fields accepted: `id`, `layout`, `style`, `a11y`, `visible_when`, `enable
 | Value | height | Description |
 | --- | --- | --- |
 | `auto` (default) | `4096` | No limit; the table is as high as its rows. Use it only for a few rows or inside a scroll_area. |
-| `small` | `96` | About 96 px: three rows at medium size. |
-| `medium` | `160` | About 160 px: five rows at medium size. |
-| `large` | `240` | About 240 px: seven rows at medium size. |
+| `small` | `96` | About 96 px: three small (28 px) rows. |
+| `medium` | `160` | About 160 px: about four medium (36 px) rows. |
+| `large` | `240` | About 240 px: about six medium (36 px) rows. |
 
 ### Record types
 
@@ -221,7 +343,7 @@ Each part is a theme slot: a theme restyles it under `components.table.<part>`. 
 
 | Part | Role | Default style | Variant overrides |
 | --- | --- | --- | --- |
-| `root` | The column that holds the caption, header, loading text and row window. |  | `outlined: border_width: thin, border_color: border, radius: control; filled: border_width: thin, border_color: border, radius: control` |
+| `root` | The column that holds the caption, header and row window. |  | `outlined: border_width: thin, border_color: border, radius: control; filled: border_width: thin, border_color: border, radius: control` |
 | `caption` | The title line above the table. | `foreground: foreground, text_role: section` |  |
 | `head` | The header row. | `background: transparent` | `filled: background: surface_variant` |
 | `head_cell` | One header cell; it aligns the text. |  |  |

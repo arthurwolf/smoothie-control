@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `alarm_banner` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `alarm_banner` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -148,6 +148,61 @@ content:
         show_details: false
         a11y: {label: Probe alarm}
 after: [{tap: alarm_ctx}]</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_limit_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/alarm_banner/portrait_limit_panel.png' | relative_url }}" alt="Limit alarm in a portrait panel with its readings: On a tall portrait panel the outlined limit banner sits under the axis readings, so the operator sees the position that tripped the switch next to the unlock button." loading="lazy" width="418" height="648"><figcaption>light theme, 330 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Limit alarm in a portrait panel with its readings</h3><p>On a tall portrait panel the outlined limit banner sits under the axis readings, so the operator sees the position that tripped the switch next to the unlock button.</p><pre><code class="language-yaml">content:
+  - {id: port_heading, kind: heading, text: Axis status}
+  - {id: port_job, kind: label, text: "Job: bracket_v2.gcode"}
+  - id: port_x
+    kind: key_value
+    label: Position X
+    value: "120.00 mm"
+    mono: true
+    a11y: {label: Position X}
+  - id: port_y
+    kind: key_value
+    label: Position Y
+    value: "88.40 mm"
+    mono: true
+    a11y: {label: Position Y}
+  - id: port_z
+    kind: key_value
+    label: Position Z
+    value: "0.00 mm"
+    mono: true
+    a11y: {label: Position Z}
+  - id: port_limit
+    kind: alarm_banner
+    label: Y limit alarm
+    severity: limit
+    variant: outlined
+    size: medium
+    active: true
+    title: LIMIT
+    code: "ALARM:1"
+    message: Y max switch tripped
+    details: Hit while jogging Y+
+    hint: "Move away from the switch, then unlock"
+    clear_label: Unlock
+    clear_command: "$X"
+    a11y: {label: Y limit alarm}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_error_banner">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/alarm_banner/small_error_banner.png' | relative_url }}" alt="Connection error on a small two-line panel: On a very small panel the filled error banner keeps only its title, code, a short message and the Clear button; Details is left off to save room." loading="lazy" width="288" height="248"><figcaption>light theme, 200 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Connection error on a small two-line panel</h3><p>On a very small panel the filled error banner keeps only its title, code, a short message and the Clear button; Details is left off to save room.</p><pre><code class="language-yaml">content:
+  - id: small_error
+    kind: alarm_banner
+    label: Link error
+    severity: error
+    variant: filled
+    size: small
+    active: true
+    title: ERROR
+    code: E102
+    message: Link to controller lost
+    show_details: false
+    a11y: {label: Link error}</code></pre></div>
 </section>
 </div>
 {% raw %}

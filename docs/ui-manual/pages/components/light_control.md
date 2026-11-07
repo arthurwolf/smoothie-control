@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `light_control` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `light_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -113,6 +113,35 @@ content:
         text: Brightness is remembered on this screen
         role: caption
         tone: muted</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_small_pwm">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/light_control/portrait_small_pwm.png' | relative_url }}" alt="Small control on a portrait panel: A narrow portrait panel uses size small with a PWM unit, a 255 maximum and 15 steps, so the slider covers the remembered level in finer detail." loading="lazy" width="328" height="508"><figcaption>cyberpunk-dark theme, 240 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Small control on a portrait panel</h3><p>A narrow portrait panel uses size small with a PWM unit, a 255 maximum and 15 steps, so the slider covers the remembered level in finer detail.</p><pre><code class="language-yaml">state_defaults: {ring_level: 120}
+container: {padding: 12, gap: 10, direction: column}
+content:
+  - id: ring_light
+    kind: light_control
+    label: Ring light
+    size: small
+    tone: success
+    unit: pwm
+    max_level: 255
+    step: 15
+    level_key: ring_level
+    a11y: {label: Ring light brightness}</code></pre></div>
+</section>
+<section class="shot" id="shot-compact_measured_off">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/light_control/compact_measured_off.png' | relative_url }}" alt="Measured lamp that is off: The measured value is zero, so the switch shows the lamp as off and the slider fill turns to the dimmed off color, even though the remembered level is kept." loading="lazy" width="268" height="184"><figcaption>blueprint-dark theme, 180 x 96 panel</figcaption></figure>
+<div class="shot-code"><h3>Measured lamp that is off</h3><p>The measured value is zero, so the switch shows the lamp as off and the slider fill turns to the dimmed off color, even though the remembered level is kept.</p><pre><code class="language-yaml">state_defaults: {lamp_off_reading: 0, compact_level: 40}
+container: {padding: 8, gap: 6}
+content:
+  - id: compact_lamp
+    kind: light_control
+    label: Lamp
+    size: small
+    level_key: compact_level
+    bindings: {actual: "screen.lamp_off_reading ?? 0"}
+    a11y: {label: "Lamp brightness, measured"}</code></pre></div>
 </section>
 </div>
 {% raw %}

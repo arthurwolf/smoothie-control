@@ -66,3 +66,41 @@ shots:
           - {id: homing_heading, kind: heading, text: Homing}
           - {id: homing_axes, kind: multiselect, label: Axes to home, size: medium, summary: count, initial: 3, items: [{key: x, text: X}, {key: y, text: Y}, {key: z, text: Z}]}
           - {id: homing_run, kind: button, text: Home selected axes}
+  - id: bottom_large_warning
+    title: Large warning field with the list pinned to the bottom
+    caption: The list rises from the bottom edge like a sheet, with a spacious row rhythm and a disabled option that cannot be ticked.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 460}
+    content:
+      - id: ms_bottom_large
+        kind: multiselect
+        label: Probe sources
+        variant: outlined
+        tone: warning
+        size: large
+        spacing: spacious
+        placement: bottom
+        placeholder: Pick probe sources
+        max_selected: 2
+        initial: 1
+        open: true
+        items:
+          - {key: touch, text: Touch probe}
+          - {key: endstop, text: Endstop}
+          - {key: laser, text: Laser edge, enabled: false}
+  - id: small_readonly_value
+    title: Small read-only field on a tiny display
+    caption: On a tiny display the small read-only field shows the controlled selection as a count and cannot be opened.
+    theme: cyberpunk-dark
+    viewport: {width: 180, height: 130}
+    container: {padding: 10, gap: 8}
+    content:
+      - id: ms_tiny_readonly
+        kind: multiselect
+        label: Axes
+        show_label: false
+        size: small
+        readonly: true
+        value: 5
+        summary: count
+        items: [{key: x, text: X}, {key: y, text: Y}, {key: z, text: Z}]

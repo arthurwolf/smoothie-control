@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `stack` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `stack` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -153,6 +153,57 @@ content:
         decimals: 0
         trend: neutral
         a11y: {label: Feed rate}</code></pre></div>
+</section>
+<section class="shot" id="shot-end_alignment">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/end_alignment.png' | relative_url }}" alt="Stack aligned and packed to the end edges: With justify end the row packs its buttons against the right edge, and with align end the column pushes its labels to the right; the empty space on the left is the stack's free room." loading="lazy" width="508" height="308"><figcaption>light theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Stack aligned and packed to the end edges</h3><p>With justify end the row packs its buttons against the right edge, and with align end the column pushes its labels to the right; the empty space on the left is the stack's free room.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: end_row
+    kind: stack
+    direction: row
+    justify: end
+    gap: small
+    children:
+      - {id: e_a, kind: button, text: Save}
+      - {id: e_b, kind: button, text: Discard}
+  - id: end_col
+    kind: stack
+    direction: column
+    align: end
+    gap: none
+    children:
+      - {id: e_title, kind: label, text: Last job, role: caption, tone: muted}
+      - {id: e_value, kind: label, text: "42 min", role: metric}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_pair">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/small_viewport_pair.png' | relative_url }}" alt="Label pair in a small window: On a 160 by 120 panel the column stack keeps the caption above its value with no gap, so both stay readable without overlapping." loading="lazy" width="248" height="208"><figcaption>cyberpunk-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Label pair in a small window</h3><p>On a 160 by 120 panel the column stack keeps the caption above its value with no gap, so both stay readable without overlapping.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 6}
+content:
+  - id: small_pair
+    kind: stack
+    direction: column
+    gap: none
+    children:
+      - {id: sm_title, kind: label, text: Nozzle, role: caption, tone: muted}
+      - {id: sm_value, kind: label, text: "215 C", role: metric}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stack/portrait_stack_column.png' | relative_url }}" alt="Tall column of readouts on a portrait panel: On a tall portrait panel the column stack spreads its three readouts top to bottom with a large gap, and grow lets the stack take the extra height." loading="lazy" width="348" height="608"><figcaption>blueprint-dark theme, 260 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Tall column of readouts on a portrait panel</h3><p>On a tall portrait panel the column stack spreads its three readouts top to bottom with a large gap, and grow lets the stack take the extra height.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: portrait_heading
+    kind: heading
+    text: Probe
+    a11y: {label: Probe heading}
+  - id: portrait_column
+    kind: stack
+    direction: column
+    gap: large
+    grow: 1
+    children:
+      - {id: p_x, kind: label, text: X 10.000 mm, role: metric}
+      - {id: p_y, kind: label, text: Y 20.500 mm, role: metric}
+      - {id: p_z, kind: label, text: Z 0.120 mm, role: metric}</code></pre></div>
 </section>
 </div>
 {% raw %}

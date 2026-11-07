@@ -54,3 +54,33 @@ shots:
               - {id: motion_xy, kind: xy_pad, size: small, head_x: 60, head_y: 40, a11y: {label: Move head in motion panel}}
           - {id: motion_step_pick, kind: step_selector, step_key: motion_step, a11y: {label: Jog step}}
           - {id: motion_status, kind: label, text: "Z is 0.75 mm above the bed", role: caption, tone: muted}
+  - id: disabled_during_job
+    title: Disabled while a job runs
+    caption: With disabled on, Up, Down and Home are all inactive, and the filled card keeps the height readable while the job runs.
+    theme: light
+    viewport: {width: 360, height: 240}
+    content:
+      - {id: z_disabled, kind: z_control, value: 1.25, disabled: true, variant: filled, decimals: 3, a11y: {label: Z axis control while job runs}}
+  - id: unknown_height_small
+    title: Unknown height on a small panel
+    caption: Before the machine reports a height the readout shows two dashes, and Down is refused, so the small text column never shows a made-up value.
+    theme: material-dark
+    viewport: {width: 160, height: 300}
+    content:
+      - {id: z_unknown, kind: z_control, size: small, variant: text, unit: none, a11y: {label: Z axis control with unknown height}}
+  - id: large_step_confirm_outlined
+    title: Large step needs a second press
+    caption: The step is 10, above the confirm limit of 5, so Up reads Z+10 and its first press only arms it; the step row shows the shared step.
+    theme: cyberpunk-dark
+    viewport: {width: 200, height: 360}
+    state_defaults:
+      z_big_step: 10
+    content:
+      - {id: z_big, kind: z_control, value: 30, step_key: z_big_step, steps: [1, 10, 20], show_steps: true, confirm_above: 5, max_step: 50, variant: outlined, size: medium, tone: error, a11y: {label: Z axis control with large step}}
+  - id: inch_unit_success
+    title: Imperial machine in inches
+    caption: The same column on an imperial machine prints the height in inches, with a success-toned Home confirm and a 1 inch step.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 320}
+    content:
+      - {id: z_inch, kind: z_control, value: 0.5, unit: inch, initial_step: 0.1, steps: [0.1, 0.5, 1], step_key: inch_step, tone: success, decimals: 2, a11y: {label: Z axis control in inches}}

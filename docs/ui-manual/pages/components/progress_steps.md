@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `progress_steps` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `progress_steps` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -146,6 +146,40 @@ after: [{tap: ps_adv_next}]</code></pre></div>
   - id: ps_card_btns
     kind: button
     text: Abort
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_line">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_steps/small_panel_line.png' | relative_url }}" alt="Small steps on a small panel: On a 240 px wide panel the small size keeps four short names readable under 18 px circles. The third step is current, so Heat and Home are done." loading="lazy" width="328" height="208"><figcaption>blueprint-dark theme, 240 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small steps on a small panel</h3><p>On a 240 px wide panel the small size keeps four short names readable under 18 px circles. The third step is current, so Heat and Home are done.</p><pre><code class="language-yaml">container: {padding: 12, justify: center}
+content:
+  - id: ps_small
+    kind: progress_steps
+    variant: filled
+    size: small
+    labels: [Heat, Home, Print, Cool]
+    current: 2
+    a11y: {label: "Job phases: Heat, Home, Print, Cool"}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_vertical_steps">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/progress_steps/portrait_vertical_steps.png' | relative_url }}" alt="Five phases on a portrait panel: On a tall portrait panel the vertical orientation stacks five steps with names on the right. The Print step is current and the Pause button below stays visible." loading="lazy" width="328" height="448"><figcaption>light theme, 240 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Five phases on a portrait panel</h3><p>On a tall portrait panel the vertical orientation stacks five steps with names on the right. The Print step is current and the Pause button below stays visible.</p><pre><code class="language-yaml">content:
+  - id: ps_portrait_title
+    kind: text
+    text: Job phases
+    wrap: none
+    layout: {shrink: 0}
+  - id: ps_portrait_steps
+    kind: progress_steps
+    orientation: vertical
+    variant: tonal
+    size: medium
+    labels: [Heat, Home, Probe, Print, Cool]
+    current: 3
+    layout: {shrink: 0, min_height: 170}
+    a11y: {label: Job phases on a portrait panel}
+  - id: ps_portrait_pause
+    kind: button
+    text: Pause
     layout: {shrink: 0}</code></pre></div>
 </section>
 </div>

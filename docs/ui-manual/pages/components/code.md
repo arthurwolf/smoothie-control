@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `code` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `code` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -128,7 +128,7 @@ content:
     a11y: {label: Home Z command}</code></pre></div>
 </section>
 <section class="shot" id="shot-panel_context">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/code/panel_context.png' | relative_url }}" alt="Live G-code line in a job panel: A bound block shows the G-code line the machine is executing, inside a tonal panel under a heading on a phone-width portrait screen." loading="lazy" width="478" height="388"><figcaption>light theme, 390 x 300 panel</figcaption></figure>
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/panel_context.png' | relative_url }}" alt="Live G-code line in a job panel: A bound block shows the G-code line the machine is executing, inside a tonal panel under a heading on a phone-width portrait screen." loading="lazy" width="478" height="648"><figcaption>light theme, 390 x 560 panel</figcaption></figure>
 <div class="shot-code"><h3>Live G-code line in a job panel</h3><p>A bound block shows the G-code line the machine is executing, inside a tonal panel under a heading on a phone-width portrait screen.</p><pre><code class="language-yaml">content:
   - id: ctx_heading
     kind: heading
@@ -150,6 +150,59 @@ content:
         kind: label
         text: Line 1042 of 5310
         a11y: {label: Line position}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/small_viewport.png' | relative_url }}" alt="Single G-code line at the small size on a small panel: The small size with the block variant keeps one G-code line on a small monochrome panel. The line is longer than the panel, so it scrolls sideways and the command letters at the start stay in view." loading="lazy" width="288" height="208"><figcaption>blueprint-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Single G-code line at the small size on a small panel</h3><p>The small size with the block variant keeps one G-code line on a small monochrome panel. The line is longer than the panel, so it scrolls sideways and the command letters at the start stay in view.</p><pre><code class="language-yaml">container: {padding: 10, gap: 6, justify: center}
+content:
+  - id: sm_label
+    kind: label
+    text: Sending
+    a11y: {label: Sending label}
+  - id: sm_code
+    kind: code
+    variant: block
+    size: small
+    tone: accent
+    text: "G1 X120.500 Y84.250 F3000 ; outer wall"
+    a11y: {label: Small G-code line}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_queue">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/code/portrait_queue.png' | relative_url }}" alt="A queue of snippets on a portrait screen: On a tall portrait screen several block snippets stack in a column, each with its own tone, so the operator can read the queued commands and their status at a glance." loading="lazy" width="348" height="528"><figcaption>cyberpunk-dark theme, 260 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>A queue of snippets on a portrait screen</h3><p>On a tall portrait screen several block snippets stack in a column, each with its own tone, so the operator can read the queued commands and their status at a glance.</p><pre><code class="language-yaml">container: {padding: 12, gap: 8, justify: start}
+content:
+  - id: pq_heading
+    kind: heading
+    text: Queue
+    a11y: {label: Queue heading}
+  - id: pq_done
+    kind: code
+    variant: block
+    tone: success
+    size: small
+    text: "M400 ; done"
+    a11y: {label: Finished command}
+  - id: pq_now
+    kind: code
+    variant: block
+    tone: accent
+    size: medium
+    text: G1 X10 Y10 F3000
+    a11y: {label: Running command}
+  - id: pq_next
+    kind: code
+    variant: block
+    tone: muted
+    size: small
+    text: M104 S210
+    a11y: {label: Queued command}
+  - id: pq_warn
+    kind: code
+    variant: block
+    tone: warning
+    size: small
+    text: "M600 ; filament change"
+    a11y: {label: Pending pause}</code></pre></div>
 </section>
 </div>
 {% raw %}

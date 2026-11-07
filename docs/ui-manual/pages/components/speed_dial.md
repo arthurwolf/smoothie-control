@@ -32,7 +32,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `speed_dial` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `speed_dial` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -193,6 +193,58 @@ after: [{tap: tap_dial}]</code></pre></div>
       - {key: change, text: Tool change, icon: icons/tools.png}
       - {key: home, text: Home all, icon: icons/home.png}
 after: [{tap: pick_dial}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_top_start">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/speed_dial/small_panel_top_start.png' | relative_url }}" alt="Small dial in the top left corner of a compact panel: On a compact panel the dial sits in the top left corner and opens downward; labels print to the right of the small buttons because the corner is a start corner." loading="lazy" width="288" height="238"><figcaption>material-dark theme, 200 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small dial in the top left corner of a compact panel</h3><p>On a compact panel the dial sits in the top left corner and opens downward; labels print to the right of the small buttons because the corner is a start corner.</p><pre><code class="language-yaml">content:
+  - id: small_heading
+    kind: text
+    text: Status
+    wrap: none
+    layout: {shrink: 0}
+  - id: small_note
+    kind: text
+    text: Idle
+    layout: {shrink: 0}
+  - id: small_dial
+    kind: speed_dial
+    label: Menu
+    icon: icons/tools.png
+    corner: top_start
+    direction: down
+    size: small
+    offset: 8
+    open: true
+    items:
+      - {key: home, text: Home, icon: icons/home.png}
+      - {key: probe, text: Probe, icon: icons/focus-2.png}
+      - {key: note, text: Note, icon: icons/file.png}</code></pre></div>
+</section>
+<section class="shot" id="shot-loading_error_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/speed_dial/loading_error_light.png' | relative_url }}" alt="Busy dial that keeps its actions closed: While loading the main button shows an ellipsis instead of its icon and ignores taps; the error tone marks the destructive actions when the dial opens later." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Busy dial that keeps its actions closed</h3><p>While loading the main button shows an ellipsis instead of its icon and ignores taps; the error tone marks the destructive actions when the dial opens later.</p><pre><code class="language-yaml">content:
+  - id: busy_heading
+    kind: text
+    text: Stop and reset
+    wrap: none
+    layout: {shrink: 0}
+  - id: busy_note
+    kind: text
+    text: Controller is resetting
+    layout: {shrink: 0}
+  - id: busy_dial
+    kind: speed_dial
+    label: Actions
+    icon: icons/tools.png
+    loading: true
+    tone: error
+    variant: tonal
+    direction: up
+    corner: bottom_end
+    close_on_select: false
+    items:
+      - {key: stop, text: Emergency stop, icon: icons/player-stop.png}
+      - {key: reset, text: Reset, icon: icons/refresh.png}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `sd_status` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `sd_status` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -108,6 +108,52 @@ content:
     kind: sd_status
     label: Backup
     a11y: {label: Unknown card}</code></pre></div>
+</section>
+<section class="shot" id="shot-compact_strip_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/compact_strip_small.png' | relative_url }}" alt="Small status in a compact strip: In a narrow 200 by 96 strip the small size fits one lamp and one caption on a row; the missing card reads Missing in red with no usage line because used is not bound." loading="lazy" width="288" height="184"><figcaption>light theme, 200 x 96 panel</figcaption></figure>
+<div class="shot-code"><h3>Small status in a compact strip</h3><p>In a narrow 200 by 96 strip the small size fits one lamp and one caption on a row; the missing card reads Missing in red with no usage line because used is not bound.</p><pre><code class="language-yaml">content:
+  - id: strip_sd
+    kind: sd_status
+    label: Card
+    size: small
+    card: missing
+    a11y: {label: Strip SD status}</code></pre></div>
+</section>
+<section class="shot" id="shot-unknown_and_ready_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/unknown_and_ready_material.png' | relative_url }}" alt="Unknown next to ready on material dark: With no card value and no machine flag the lamp is a hollow ring that reads Unknown, so a missing report is never shown as fine; beside it a ready card shows a green lamp." loading="lazy" width="388" height="308"><figcaption>material-dark theme, 300 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Unknown next to ready on material dark</h3><p>With no card value and no machine flag the lamp is a hollow ring that reads Unknown, so a missing report is never shown as fine; beside it a ready card shows a green lamp.</p><pre><code class="language-yaml">content:
+  - id: unknown_card
+    kind: sd_status
+    label: Unreported
+    a11y: {label: Unknown card state}
+  - id: ready_card
+    kind: sd_status
+    label: Main card
+    card: ready
+    used: 12
+    a11y: {label: Ready main card}</code></pre></div>
+</section>
+<section class="shot" id="shot-usage_threshold_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/sd_status/usage_threshold_blueprint.png' | relative_url }}" alt="Usage line at the 90 percent warning edge: A card at 90 percent keeps the normal usage colour, one at 91 percent turns the line to the warning colour, and a value above 100 is clamped to 100 percent used." loading="lazy" width="388" height="288"><figcaption>blueprint-dark theme, 300 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Usage line at the 90 percent warning edge</h3><p>A card at 90 percent keeps the normal usage colour, one at 91 percent turns the line to the warning colour, and a value above 100 is clamped to 100 percent used.</p><pre><code class="language-yaml">content:
+  - id: usage_90
+    kind: sd_status
+    label: At 90
+    card: ready
+    used: 90
+    a11y: {label: Card at 90 percent}
+  - id: usage_91
+    kind: sd_status
+    label: At 91
+    card: ready
+    used: 91
+    a11y: {label: Card at 91 percent}
+  - id: usage_clamped
+    kind: sd_status
+    label: Over
+    card: ready
+    used: 150
+    a11y: {label: Card over 100 percent}</code></pre></div>
 </section>
 </div>
 {% raw %}

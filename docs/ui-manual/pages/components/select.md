@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `select` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `select` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -143,6 +143,54 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
         text: Apply
         a11y: {label: Apply}
 after: [{tap: filament_select}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_medium">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/select/small_viewport_medium.png' | relative_url }}" alt="Compact field on a small screen: On a 180 by 150 pixel screen the small size keeps the field and its label inside the frame, and the plain variant saves space by drawing no border." loading="lazy" width="268" height="238"><figcaption>material-dark theme, 180 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact field on a small screen</h3><p>On a 180 by 150 pixel screen the small size keeps the field and its label inside the frame, and the plain variant saves space by drawing no border.</p><pre><code class="language-yaml">content:
+  - id: small_mode_select
+    kind: select
+    label: Mode
+    size: small
+    variant: plain
+    placeholder: Pick a mode
+    initial: auto
+    items:
+      - {key: auto, text: Auto}
+      - {key: manual, text: Manual}
+    a11y: {label: Mode}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_controlled_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/select/disabled_controlled_cyberpunk.png' | relative_url }}" alt="Disabled and controlled fields beside a button: The disabled field is greyed out and ignores taps, while the controlled field always shows the value passed in, so the list only changes the choice through its change event." loading="lazy" width="508" height="388"><figcaption>cyberpunk-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled and controlled fields beside a button</h3><p>The disabled field is greyed out and ignores taps, while the controlled field always shows the value passed in, so the list only changes the choice through its change event.</p><pre><code class="language-yaml">content:
+  - id: controlled_panel
+    kind: panel
+    children:
+      - {id: controlled_heading, kind: heading, text: Print job}
+      - id: material_locked_select
+        kind: select
+        label: Material
+        variant: outlined
+        tone: neutral
+        disabled: true
+        initial: pla
+        items: [{key: pla, text: PLA}, {key: petg, text: PETG}]
+        a11y: {label: Material (disabled)}
+      - id: controlled_speed_select
+        kind: select
+        label: Speed profile
+        variant: filled
+        tone: success
+        value: fast
+        initial: normal
+        items:
+          - {key: normal, text: Normal}
+          - {key: fast, text: Fast}
+        a11y: {label: Speed profile}
+      - id: controlled_apply
+        kind: button
+        text: Apply
+        a11y: {label: Apply}
+after: [{tap: controlled_speed_select}]</code></pre></div>
 </section>
 </div>
 {% raw %}

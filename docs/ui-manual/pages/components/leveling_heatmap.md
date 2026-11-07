@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `leveling_heatmap` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `leveling_heatmap` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -250,6 +250,82 @@ content:
         size: medium
         unit: mm
         a11y: {label: Bed leveling mesh}</code></pre></div>
+</section>
+<section class="shot" id="shot-no_mesh_filled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/no_mesh_filled.png' | relative_url }}" alt="Before any probing run: With no mesh in state the grid on the filled variant says No mesh, while the legend and the tap hint still show, so the empty state is clear before the first probe." loading="lazy" width="388" height="348"><figcaption>material-dark theme, 300 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Before any probing run</h3><p>With no mesh in state the grid on the filled variant says No mesh, while the legend and the tap hint still show, so the empty state is clear before the first probe.</p><pre><code class="language-yaml">content:
+  - id: bed_empty
+    kind: leveling_heatmap
+    mesh_key: empty_mesh
+    variant: filled
+    a11y: {label: "Bed leveling mesh, no probing run yet"}</code></pre></div>
+</section>
+<section class="shot" id="shot-selected_inch_locked">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/selected_inch_locked.png' | relative_url }}" alt="Selected point in inches, locked: With disabled on, the grid ignores touch and the encoder, so the point selected in state stays framed and its height is read out in inches with three decimals." loading="lazy" width="508" height="388"><figcaption>cyberpunk-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Selected point in inches, locked</h3><p>With disabled on, the grid ignores touch and the encoder, so the point selected in state stays framed and its height is read out in inches with three decimals.</p><pre><code class="language-yaml">state_defaults:
+  inch_mesh:
+    - 0.004
+    - 0.002
+    - -0.001
+    - -0.003
+    - -0.006
+    - 0.005
+    - 0.003
+    - 0
+    - -0.002
+    - -0.005
+    - 0.006
+    - 0.002
+    - -0.001
+    - -0.004
+    - -0.008
+    - 0.003
+    - 0.001
+    - -0.002
+    - -0.004
+    - -0.009
+    - 0.001
+    - -0.002
+    - -0.005
+    - -0.007
+    - -0.01
+  inch_sel: 12
+content:
+  - id: bed_inch
+    kind: leveling_heatmap
+    mesh_key: inch_mesh
+    selected_key: inch_sel
+    range: 0.01
+    unit: inch
+    decimals: 3
+    disabled: true
+    variant: text
+    a11y: {label: "Bed leveling mesh in inches, locked"}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_partial_tonal">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/leveling_heatmap/small_partial_tonal.png' | relative_url }}" alt="Partly probed mesh on a small panel: On a small viewport the small size fits beside other controls, and a run that stopped after twelve of twenty-five points leaves the remaining squares empty." loading="lazy" width="328" height="268"><figcaption>blueprint-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Partly probed mesh on a small panel</h3><p>On a small viewport the small size fits beside other controls, and a run that stopped after twelve of twenty-five points leaves the remaining squares empty.</p><pre><code class="language-yaml">state_defaults:
+  partial_mesh:
+    - 0.03
+    - 0.01
+    - -0.02
+    - -0.04
+    - 0.02
+    - 0
+    - -0.03
+    - -0.05
+    - 0.04
+    - 0.01
+    - -0.01
+    - -0.02
+content:
+  - id: partial_mesh_view
+    kind: leveling_heatmap
+    mesh_key: partial_mesh
+    size: small
+    show_legend: false
+    variant: tonal
+    a11y: {label: "Bed leveling mesh, partly probed"}</code></pre></div>
 </section>
 </div>
 {% raw %}

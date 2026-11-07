@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `time_picker` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `time_picker` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -149,6 +149,38 @@ content:
     wrap: none
     layout: {shrink: 0}
 after: [{focus: enc_picker}, {adjust: 1}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_controlled_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/time_picker/small_viewport_controlled_light.png' | relative_url }}" alt="Controlled value on a small 240 by 240 panel: Here the value prop sets the time from the source, 03:15 PM, so the picker needs no bind key. Touches only raise change, which means the source must write the new time back." loading="lazy" width="328" height="328"><figcaption>light theme, 240 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled value on a small 240 by 240 panel</h3><p>Here the value prop sets the time from the source, 03:15 PM, so the picker needs no bind key. Touches only raise change, which means the source must write the new time back.</p><pre><code class="language-yaml">container: {padding: 8, justify: center, align: center}
+content:
+  - id: ctl_picker
+    kind: time_picker
+    label: Pump stop
+    size: small
+    value: 915
+    a11y: {label: Pump stop time}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_medium_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/time_picker/disabled_medium_material.png' | relative_url }}" alt="Disabled medium picker with its heading and note: A disabled picker is greyed out and ignores touch, keys and the encoder, so the operator can read the stop time that a running job has already set." loading="lazy" width="448" height="408"><figcaption>material-dark theme, 360 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled medium picker with its heading and note</h3><p>A disabled picker is greyed out and ignores touch, keys and the encoder, so the operator can read the stop time that a running job has already set.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: dis_heading
+    kind: heading
+    text: Running job
+    a11y: {label: Running job}
+  - id: dis_picker
+    kind: time_picker
+    label: Job stop
+    size: medium
+    disabled: true
+    initial: 1140
+    a11y: {label: Job stop time}
+  - id: dis_note
+    kind: text
+    text: Locked while the job runs
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `io_status` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `io_status` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -123,6 +123,46 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     label_3: Probe
     label_4: Coolant
     a11y: {label: Startup I/O}</code></pre></div>
+</section>
+<section class="shot" id="shot-eight_channels">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/io_status/eight_channels.png' | relative_url }}" alt="All eight channels in two columns: The medium size fills the left column with channels one to four and the right column with channels five to eight, so every named channel shows its own lamp." loading="lazy" width="508" height="368"><figcaption>blueprint-dark theme, 420 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>All eight channels in two columns</h3><p>The medium size fills the left column with channels one to four and the right column with channels five to eight, so every named channel shows its own lamp.</p><pre><code class="language-yaml">content:
+  - id: io_eight
+    kind: io_status
+    label: Full I/O
+    label_1: Door
+    on_1: true
+    label_2: Vacuum
+    on_2: true
+    label_3: Probe
+    on_3: false
+    label_4: Coolant
+    on_4: false
+    label_5: Air assist
+    on_5: true
+    label_6: Laser
+    on_6: false
+    label_7: Fan
+    on_7: true
+    label_8: Light
+    on_8: false
+    a11y: {label: All machine channels}</code></pre></div>
+</section>
+<section class="shot" id="shot-sparse_channels">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/io_status/sparse_channels.png' | relative_url }}" alt="Unnamed channels are left out: Channels two and four have no name, so their lamps are not drawn at all, and the named ones keep their grid positions." loading="lazy" width="508" height="288"><figcaption>material-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Unnamed channels are left out</h3><p>Channels two and four have no name, so their lamps are not drawn at all, and the named ones keep their grid positions.</p><pre><code class="language-yaml">content:
+  - id: io_sparse
+    kind: io_status
+    label: Spindle I/O
+    label_1: Enable
+    on_1: true
+    label_3: Brake
+    on_3: false
+    label_5: Clamp
+    on_5: true
+    label_7: Dust
+    on_7: false
+    a11y: {label: Spindle channels}</code></pre></div>
 </section>
 </div>
 {% raw %}

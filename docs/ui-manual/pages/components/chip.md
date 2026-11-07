@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `chip` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `chip` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -173,6 +173,91 @@ content:
     kind: label
     text: Close the chip to hide it
     a11y: {label: Hint}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_all">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/chip/tones_all.png' | relative_url }}" alt="Every tone side by side: The five tones on one light row, from neutral to error. Tone sets the label and icon colour in tonal and outlined chips, and the solid fill in filled chips." loading="lazy" width="568" height="238"><figcaption>light theme, 480 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Every tone side by side</h3><p>The five tones on one light row, from neutral to error. Tone sets the label and icon colour in tonal and outlined chips, and the solid fill in filled chips.</p><pre><code class="language-yaml">container:
+  padding: 16
+  gap: 10
+  justify: center
+  align: center
+  direction: row
+content:
+  - id: tone_neutral
+    kind: chip
+    text: Neutral
+    tone: neutral
+    variant: outlined
+    a11y: {label: Neutral tone chip}
+  - id: tone_accent
+    kind: chip
+    text: Accent
+    tone: accent
+    variant: tonal
+    a11y: {label: Accent tone chip}
+  - id: tone_success
+    kind: chip
+    text: Success
+    tone: success
+    variant: filled
+    a11y: {label: Success tone chip}
+  - id: tone_warning
+    kind: chip
+    text: Warning
+    tone: warning
+    variant: tonal
+    a11y: {label: Warning tone chip}
+  - id: tone_error
+    kind: chip
+    text: Error
+    tone: error
+    variant: outlined
+    a11y: {label: Error tone chip}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/chip/small_viewport.png' | relative_url }}" alt="Small chips on a narrow display: On a 160 px wide strip, size small keeps each 24 px chip short enough that the closable close control stays inside the strip." loading="lazy" width="248" height="208"><figcaption>cyberpunk-dark theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small chips on a narrow display</h3><p>On a 160 px wide strip, size small keeps each 24 px chip short enough that the closable close control stays inside the strip.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6, justify: center}
+content:
+  - id: tiny_ok
+    kind: chip
+    text: Idle
+    tone: success
+    variant: tonal
+    size: small
+    a11y: {label: Idle chip}
+  - id: tiny_mat
+    kind: chip
+    text: PLA
+    tone: accent
+    variant: outlined
+    size: small
+    closable: true
+    a11y: {label: Small material chip}
+  - id: tiny_warn
+    kind: chip
+    text: Low
+    tone: warning
+    variant: filled
+    size: small
+    closable: true
+    a11y: {label: Small low chip}</code></pre></div>
+</section>
+<section class="shot" id="shot-tap_body_does_nothing">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/chip/tap_body_does_nothing.png' | relative_url }}" alt="Tapping the chip body keeps it visible: A chip is not a button. After the body is tapped the chip is still shown, because only its close control dismisses it." loading="lazy" width="508" height="248"><figcaption>material-dark theme, 420 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Tapping the chip body keeps it visible</h3><p>A chip is not a button. After the body is tapped the chip is still shown, because only its close control dismisses it.</p><pre><code class="language-yaml">container: {padding: 16, gap: 10, justify: center}
+content:
+  - id: tap_chip
+    kind: chip
+    text: Read only
+    tone: accent
+    variant: tonal
+    closable: true
+    a11y: {label: Read only chip}
+  - id: tap_note
+    kind: label
+    text: "Tap the chip body; it stays in place"
+    a11y: {label: Hint}
+after: [{tap: tap_chip}]</code></pre></div>
 </section>
 </div>
 {% raw %}

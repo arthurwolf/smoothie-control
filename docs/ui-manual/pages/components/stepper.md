@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `stepper` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `stepper` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -117,6 +117,54 @@ content:
         max: 99
         step: 1
         a11y: {label: Layer count}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_labels">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stepper/small_viewport_labels.png' | relative_url }}" alt="Three short steps on a small panel: On a 200 px wide panel the horizontal stepper keeps its names short and its small circles readable, with no numbers inside the circles so the labels stay legible." loading="lazy" width="288" height="184"><figcaption>cyberpunk-dark theme, 200 x 96 panel</figcaption></figure>
+<div class="shot-code"><h3>Three short steps on a small panel</h3><p>On a 200 px wide panel the horizontal stepper keeps its names short and its small circles readable, with no numbers inside the circles so the labels stay legible.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6}
+content:
+  - id: sm_stepper
+    kind: stepper
+    size: small
+    show_numbers: false
+    labels: [Heat, Home, Print]
+    initial: 2
+    locked: true
+    a11y: {label: Print steps}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_vertical_numbers">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stepper/portrait_vertical_numbers.png' | relative_url }}" alt="Five vertical steps on a portrait panel: A portrait panel stacks the steps with their names on the right; here the numbers are hidden, so only the ring marks the current step, and the operator reads the stage from its name." loading="lazy" width="328" height="488"><figcaption>material-dark theme, 240 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Five vertical steps on a portrait panel</h3><p>A portrait panel stacks the steps with their names on the right; here the numbers are hidden, so only the ring marks the current step, and the operator reads the stage from its name.</p><pre><code class="language-yaml">container: {padding: 14, gap: 10}
+content:
+  - id: pv_stepper
+    kind: stepper
+    orientation: vertical
+    size: medium
+    show_numbers: false
+    labels: [Preheat, Level, Load, Purge, Print]
+    initial: 2
+    a11y: {label: Print steps}</code></pre></div>
+</section>
+<section class="shot" id="shot-tonal_renamed_moved">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stepper/tonal_renamed_moved.png' | relative_url }}" alt="Tonal steps renamed and moved by a button: The step names come from a state key so the plugin can rename them at run time, and the button below moves the position with a set_state action, which then moves the check marks." loading="lazy" width="448" height="278"><figcaption>blueprint-dark theme, 360 x 190 panel</figcaption></figure>
+<div class="shot-code"><h3>Tonal steps renamed and moved by a button</h3><p>The step names come from a state key so the plugin can rename them at run time, and the button below moves the position with a set_state action, which then moves the check marks.</p><pre><code class="language-yaml">state_defaults:
+  step_names: [Warm, Cut, Cool, Pack]
+  picked_step: 0
+container: {padding: 14, gap: 12}
+content:
+  - id: tr_stepper
+    kind: stepper
+    variant: tonal
+    labels: [Warm, Cut, Cool, Pack]
+    labels_key: step_names
+    select_key: picked_step
+    a11y: {label: Production steps}
+  - id: tr_jump
+    kind: button
+    text: Jump to Cool
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: picked_step, value: 2}
+after: [{tap: tr_jump}]</code></pre></div>
 </section>
 </div>
 {% raw %}
@@ -207,7 +255,7 @@ Role: `tablist`. An accessible label is required: set `a11y.label`. Keyboard and
 
 Round panels: Use the horizontal orientation across the middle band with at most four steps, or vertical with three or four short names inside the safe square.
 
-Small panels: Use size small with at most four steps and names of about six characters, or turn show_labels off for a compact numbered line.
+Small panels: For the vertical orientation the height is fixed, so use at most six steps at size large and seven at medium. Use size small with at most four steps and names of about six characters, or turn show_labels off for a compact numbered line.
 
 ## Complete example
 

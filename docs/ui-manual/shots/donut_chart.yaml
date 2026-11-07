@@ -93,3 +93,52 @@ shots:
         center_label: Used
         a11y: {label: Storage use by kind}
       - {id: usage_btn, kind: button, text: Clear logs}
+  - id: empty_state_light
+    title: Empty ring before any data
+    caption: With every slice at zero the ring shows its grey track and the empty text in the middle instead of a total.
+    theme: light
+    viewport: {width: 300, height: 180, shape: rect}
+    content:
+      - id: no_filament
+        kind: donut_chart
+        variant: solid
+        size: small
+        values: [0, 0, 0]
+        labels: [Black, White, Red]
+        legend: none
+        empty_text: No filament loaded
+        a11y: {label: "Filament used per spool, no data yet"}
+  - id: start_angle_soft_material
+    title: Quarter-turn start and no legend
+    caption: The first slice starts at the right-hand side instead of the top, the variant is soft, and the legend is off so the ring is the only figure.
+    theme: material-dark
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - id: quarter_ring
+        kind: donut_chart
+        variant: soft
+        size: medium
+        values: [25, 25, 30, 20]
+        start_angle: 0
+        legend: none
+        show_total: false
+        gap: 4
+        a11y: {label: Four equal shares of a print job}
+  - id: eight_slices_value_light
+    title: Eight slices with exact values
+    caption: The list is cut after the eighth slice; here all eight fit beside the legend, which prints each size with one decimal place.
+    theme: light
+    viewport: {width: 420, height: 220, shape: rect}
+    content:
+      - id: eight_slices
+        kind: donut_chart
+        variant: solid
+        size: medium
+        values: [18.5, 14, 11.2, 9, 7.5, 5.3, 3.1, 2]
+        labels: [PLA, PETG, ABS, TPU, Nylon, PC, PVA, Other]
+        legend: right
+        legend_detail: value
+        decimals: 1
+        center_label: Kg used
+        gap: 2
+        a11y: {label: Material use per type in kilograms}

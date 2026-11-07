@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `z_offset_control` component with different settings, themes, panel shapes and neighbours.
+6 pictures of the real web renderer, each with the YAML it was made from. They show the `z_offset_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -105,6 +105,49 @@ content:
         text: Save writes the offset to the controller
         role: caption
         tone: muted</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_landscape">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_offset_control/small_panel_landscape.png' | relative_url }}" alt="Compact editor on a small landscape panel: On a 320 by 240 panel the small size keeps the value, the four step buttons, Revert and Save in one column, with a unitless value of 12.5." loading="lazy" width="408" height="328"><figcaption>light theme, 320 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact editor on a small landscape panel</h3><p>On a 320 by 240 panel the small size keeps the value, the four step buttons, Revert and Save in one column, with a unitless value of 12.5.</p><pre><code class="language-yaml">state_defaults: {z_small_edit: 12.5, z_small_saved: 12.5}
+content:
+  - id: z_small
+    kind: z_offset_control
+    offset_key: z_small_edit
+    saved_key: z_small_saved
+    initial: 12.5
+    step_fine: 0.1
+    step_coarse: 1
+    min: 0
+    max: 20
+    label: Z
+    decimals: 1
+    unit: none
+    variant: text
+    size: small
+    tone: accent
+    a11y: {label: Z offset on small panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-filled_inch_disabled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_offset_control/filled_inch_disabled.png' | relative_url }}" alt="Disabled editor in inches during a job: While a job runs every button is inactive, so the filled card shows the inch value 0.012 in with no way to change it." loading="lazy" width="468" height="238"><figcaption>material-dark theme, 380 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled editor in inches during a job</h3><p>While a job runs every button is inactive, so the filled card shows the inch value 0.012 in with no way to change it.</p><pre><code class="language-yaml">state_defaults: {z_inch_edit: 0.012, z_inch_saved: 0.012}
+content:
+  - id: z_inch
+    kind: z_offset_control
+    offset_key: z_inch_edit
+    saved_key: z_inch_saved
+    initial: 0.012
+    step_fine: 0.001
+    step_coarse: 0.01
+    min: -0.2
+    max: 0.2
+    label: Z offset
+    decimals: 3
+    unit: inch
+    variant: filled
+    size: medium
+    disabled: true
+    tone: success
+    a11y: {label: Z offset while job runs}</code></pre></div>
 </section>
 </div>
 {% raw %}

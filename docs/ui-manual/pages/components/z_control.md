@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `z_control` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `z_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -109,6 +109,58 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
         text: Z is 0.75 mm above the bed
         role: caption
         tone: muted</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_during_job">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/disabled_during_job.png' | relative_url }}" alt="Disabled while a job runs: With disabled on, Up, Down and Home are all inactive, and the filled card keeps the height readable while the job runs." loading="lazy" width="448" height="328"><figcaption>light theme, 360 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled while a job runs</h3><p>With disabled on, Up, Down and Home are all inactive, and the filled card keeps the height readable while the job runs.</p><pre><code class="language-yaml">content:
+  - id: z_disabled
+    kind: z_control
+    value: 1.25
+    disabled: true
+    variant: filled
+    decimals: 3
+    a11y: {label: Z axis control while job runs}</code></pre></div>
+</section>
+<section class="shot" id="shot-unknown_height_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/unknown_height_small.png' | relative_url }}" alt="Unknown height on a small panel: Before the machine reports a height the readout shows two dashes, and Down is refused, so the small text column never shows a made-up value." loading="lazy" width="248" height="388"><figcaption>material-dark theme, 160 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Unknown height on a small panel</h3><p>Before the machine reports a height the readout shows two dashes, and Down is refused, so the small text column never shows a made-up value.</p><pre><code class="language-yaml">content:
+  - id: z_unknown
+    kind: z_control
+    size: small
+    variant: text
+    unit: none
+    a11y: {label: Z axis control with unknown height}</code></pre></div>
+</section>
+<section class="shot" id="shot-large_step_confirm_outlined">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/large_step_confirm_outlined.png' | relative_url }}" alt="Large step needs a second press: The step is 10, above the confirm limit of 5, so Up reads Z+10 and its first press only arms it; the step row shows the shared step." loading="lazy" width="288" height="448"><figcaption>cyberpunk-dark theme, 200 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Large step needs a second press</h3><p>The step is 10, above the confirm limit of 5, so Up reads Z+10 and its first press only arms it; the step row shows the shared step.</p><pre><code class="language-yaml">state_defaults: {z_big_step: 10}
+content:
+  - id: z_big
+    kind: z_control
+    value: 30
+    step_key: z_big_step
+    steps: [1, 10, 20]
+    show_steps: true
+    confirm_above: 5
+    max_step: 50
+    variant: outlined
+    size: medium
+    tone: error
+    a11y: {label: Z axis control with large step}</code></pre></div>
+</section>
+<section class="shot" id="shot-inch_unit_success">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/z_control/inch_unit_success.png' | relative_url }}" alt="Imperial machine in inches: The same column on an imperial machine prints the height in inches, with a success-toned Home confirm and a 1 inch step." loading="lazy" width="328" height="408"><figcaption>blueprint-dark theme, 240 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Imperial machine in inches</h3><p>The same column on an imperial machine prints the height in inches, with a success-toned Home confirm and a 1 inch step.</p><pre><code class="language-yaml">content:
+  - id: z_inch
+    kind: z_control
+    value: 0.5
+    unit: inch
+    initial_step: 0.1
+    steps: [0.1, 0.5, 1]
+    step_key: inch_step
+    tone: success
+    decimals: 2
+    a11y: {label: Z axis control in inches}</code></pre></div>
 </section>
 </div>
 {% raw %}

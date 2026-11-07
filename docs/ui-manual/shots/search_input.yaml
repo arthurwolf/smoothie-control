@@ -56,3 +56,39 @@ shots:
           - {id: result_one, kind: text, text: gear_housing.gcode, wrap: none, layout: {shrink: 0}}
           - {id: result_two, kind: text, text: gear_cover_v2.gcode, wrap: none, layout: {shrink: 0}}
           - {id: open_button, kind: button, text: Open selected, a11y: {label: Open selected}}
+  - id: icon_field
+    title: Scan field with a leading icon
+    caption: The leading icon sits at the start of the field and the hint text follows it, so the box reads as a scan-for-part search.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - {id: icon_search, kind: search_input, label: Scan parts, placeholder: Scan a part number, icon: icons/scan.png, variant: filled, a11y: {label: Scan parts search}}
+      - {id: icon_hint, kind: text, text: Point the scanner at a barcode or type the part number., wrap: none, layout: {shrink: 0}}
+  - id: disabled_field
+    title: Disabled filter with a kept value
+    caption: The disabled field is greyed out and ignores taps, keys and encoder clicks, while the value it already holds stays readable above the active field.
+    theme: material-dark
+    viewport: {width: 420, height: 220, shape: rect}
+    content:
+      - {id: disabled_search, kind: search_input, label: Filter jobs, placeholder: Filter jobs, initial: paused jobs, disabled: true, variant: outlined, a11y: {label: Disabled filter}}
+      - {id: active_search, kind: search_input, label: Filter files, placeholder: Filter files, variant: outlined, a11y: {label: Active filter}}
+  - id: small_viewport
+    title: Compact search in a small panel
+    caption: On a 160 by 120 pixel screen a small outlined field fits one row, and the 32 px height leaves room for a result line below it.
+    theme: cyberpunk-dark
+    viewport: {width: 160, height: 120, shape: rect}
+    content:
+      - {id: small_view_search, kind: search_input, label: Find, placeholder: Find, size: small, variant: outlined, a11y: {label: Compact search}}
+      - {id: small_view_result, kind: text, text: 3 matches, wrap: none, layout: {shrink: 0}}
+  - id: portrait_panel
+    title: Portrait panel with stacked searches
+    caption: On a tall portrait screen the search fields stack full width, one for the file list and one for the material, each with its own bind key.
+    theme: blueprint-dark
+    viewport: {width: 300, height: 480, shape: rect}
+    state_defaults:
+      portrait_query: bracket
+    content:
+      - {id: portrait_heading, kind: heading, text: Library}
+      - {id: portrait_files, kind: search_input, label: Search files, placeholder: Search files, bind: portrait_query, variant: outlined, a11y: {label: Portrait file search}}
+      - {id: portrait_material, kind: search_input, label: Search materials, placeholder: Search materials, size: large, variant: filled, a11y: {label: Material search}}
+      - {id: portrait_open, kind: button, text: Open, a11y: {label: Open}}

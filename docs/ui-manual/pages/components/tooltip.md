@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `tooltip` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `tooltip` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -178,6 +178,77 @@ after: [{tap: target_hint}, {wait_ms: 300}]</code></pre></div>
       - {id: saved_button, kind: button, text: Edit profile}
 after: [{tap: saved_hint}, {wait_ms: 300}]</code></pre></div>
 </section>
+<section class="shot" id="shot-small_viewport_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/small_viewport_light.png' | relative_url }}" alt="Small success hint on a compact panel: On a small two-hundred pixel panel the small size keeps a short success hint under the status label, with the clearance strip reserved so the bubble is not cut off." loading="lazy" width="288" height="208"><figcaption>light theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small success hint on a compact panel</h3><p>On a small two-hundred pixel panel the small size keeps a short success hint under the status label, with the clearance strip reserved so the bubble is not cut off.</p><pre><code class="language-yaml">content:
+  - id: small_hint
+    kind: tooltip
+    text: Probe saved
+    size: small
+    tone: success
+    placement: bottom
+    clearance: 36
+    min_width: 120
+    max_width: 140
+    a11y: {label: Probe saved hint}
+    children:
+      - id: small_status
+        kind: label
+        text: Probe OK
+        layout: {shrink: 0}
+after: [{tap: small_hint}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-set_state_accent_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tooltip/set_state_accent_cyber.png' | relative_url }}" alt="Accent hint opened by a button and kept open: With trigger none the status label keeps its own touches, and the Show button sets the open flag to true; duration zero keeps the accent hint above the label until the Hide button clears it." loading="lazy" width="508" height="328"><figcaption>cyberpunk-dark theme, 420 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Accent hint opened by a button and kept open</h3><p>With trigger none the status label keeps its own touches, and the Show button sets the open flag to true; duration zero keeps the accent hint above the label until the Hide button clears it.</p><pre><code class="language-yaml">state_defaults: {probe_open: false}
+content:
+  - id: probe_stack
+    kind: container
+    layout: {direction: column, gap: 10, align: stretch}
+    children:
+      - id: probe_row
+        kind: container
+        layout: {direction: row, gap: 10, align: center}
+        children:
+          - id: probe_hint
+            kind: tooltip
+            text: Mesh leveling is ready
+            trigger: none
+            open_key: probe_open
+            tone: accent
+            duration_ms: 0
+            placement: top
+            clearance: 40
+            min_width: 200
+            a11y: {label: Mesh leveling hint}
+            children:
+              - id: probe_label
+                kind: label
+                text: Mesh 9 points
+                layout: {shrink: 0}
+      - id: probe_buttons
+        kind: container
+        layout: {direction: row, gap: 8, align: center}
+        children:
+          - id: show_probe
+            kind: button
+            text: Show hint
+            events:
+              activate:
+                - kind: set_state
+                  scope: screen
+                  key: probe_open
+                  value: true
+          - id: hide_probe
+            kind: button
+            text: Hide hint
+            events:
+              activate:
+                - kind: set_state
+                  scope: screen
+                  key: probe_open
+                  value: false</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -287,7 +358,7 @@ Role: `group`. Keyboard and controller: With trigger tap the wrapped region is f
 
 Round panels: Wrap a region near the middle of the circle and use placement top or bottom with a short text; the bubble is clipped to the wrapper, which is clipped to the safe circle.
 
-Small panels: Use size small and a text under 30 characters; reserve about 30 px of clearance so the bubble is not cut off.
+Small panels: Use size small and a text under 30 characters; reserve about 36 px of clearance so the bubble is not cut off.
 
 ## Complete example
 

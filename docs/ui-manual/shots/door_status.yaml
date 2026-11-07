@@ -44,3 +44,30 @@ shots:
           - {id: safety_laser, kind: status_led, on: true, label: Laser enabled, tone: warning, a11y: {label: Laser enabled}}
           - {id: safety_door, kind: door_status, label: Enclosure, door: locked, note: Interlock holds the door, a11y: {label: Enclosure locked}}
           - {id: safety_spare, kind: door_status, label: Exhaust hatch, door: closed, size: small, a11y: {label: Exhaust hatch closed}}
+  - id: small_viewport
+    title: Smallest panel with the small size
+    caption: The small size keeps the lamp, the lid name and the open status on one row in a 160 by 100 panel, so a door fits in a narrow side strip.
+    theme: light
+    viewport: {width: 160, height: 100}
+    container: {padding: 8, gap: 6}
+    content:
+      - {id: strip_lid, kind: door_status, label: Lid, door: open, size: small, a11y: {label: Lid open}}
+      - {id: strip_door, kind: door_status, label: Door, door: closed, size: small, a11y: {label: Door closed}}
+  - id: round_small
+    title: Round display with the small size
+    caption: On a round panel the small size stays inside the safe square, so the locked lamp and its Locked word stay readable at the edge of the display.
+    theme: material-dark
+    viewport: {width: 220, height: 220, shape: round}
+    content:
+      - {id: round_interlock, kind: door_status, label: Interlock, door: locked, size: small, note: Laser interlock, a11y: {label: Interlock locked}}
+  - id: state_column_portrait
+    title: Four states stacked in a narrow portrait column
+    caption: A tall, narrow column of small door lamps shows closed, open, locked and unknown together, so the hollow ring is easy to tell apart from the filled lamps.
+    theme: cyberpunk-dark
+    viewport: {width: 180, height: 320}
+    container: {padding: 10, gap: 8}
+    content:
+      - {id: col_closed, kind: door_status, label: Enclosure, door: closed, size: small, a11y: {label: Enclosure closed}}
+      - {id: col_open, kind: door_status, label: Lid, door: open, size: small, a11y: {label: Lid open}}
+      - {id: col_locked, kind: door_status, label: Interlock, door: locked, size: small, note: Laser interlock, a11y: {label: Interlock locked}}
+      - {id: col_unknown, kind: door_status, label: Hatch, size: small, a11y: {label: Hatch unknown}}

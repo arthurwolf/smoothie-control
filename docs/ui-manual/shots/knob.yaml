@@ -76,3 +76,20 @@ shots:
         children:
           - {id: tune_gain, kind: knob, label: Gain, size: small, variant: outlined, min: 0, max: 2, step: 0.1, initial: 1, decimals: 1, unit: " x", a11y: {label: Gain}}
           - {id: tune_offset, kind: knob, label: Offset, size: small, variant: outlined, tone: success, min: -5, max: 5, step: 0.5, initial: 1.5, decimals: 1, unit: " mm", a11y: {label: Offset}}
+  - id: small_viewport_error
+    title: A small error knob on a compact panel
+    caption: On a small 180 by 120 panel the small knob keeps its value line and the error tone draws the arc in red, so a fault reading stays visible without taking much room.
+    theme: cyberpunk-dark
+    viewport: {width: 180, height: 120, shape: rect}
+    container: {direction: column, align: center, justify: center, padding: 6, gap: 4}
+    content:
+      - {id: err_knob, kind: knob, label: Fault, size: small, tone: error, initial: 85, min: 0, max: 100, step: 1, unit: "%", a11y: {label: Fault level}}
+  - id: disabled_pair_material
+    title: An enabled dial beside a disabled one
+    caption: The disabled knob is greyed out and ignores touch and the encoder, while the enabled dial next to it still responds; use it to show that a setting is locked by the machine state.
+    theme: material-dark
+    viewport: {width: 420, height: 220, shape: rect}
+    container: {direction: row, align: center, justify: center, padding: 12, gap: 24}
+    content:
+      - {id: feed_live, kind: knob, label: Feed, size: medium, initial: 70, unit: "%", a11y: {label: Feed override}}
+      - {id: feed_locked, kind: knob, label: Locked, size: medium, initial: 30, disabled: true, unit: "%", a11y: {label: Locked feed override}}

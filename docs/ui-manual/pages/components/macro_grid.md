@@ -30,7 +30,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `macro_grid` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `macro_grid` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -175,6 +175,65 @@ after: [{tap: macros_armed}]</code></pre></div>
         text: "Last run: Park"
         role: caption
         tone: muted</code></pre></div>
+</section>
+<section class="shot" id="shot-large_tiles">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/macro_grid/large_tiles.png' | relative_url }}" alt="Large tiles with two rows on a material panel: The large size gives button labels and 28 px icons room on a panel that has space; two columns keep each tile wide enough for its label." loading="lazy" width="448" height="348"><figcaption>material-dark theme, 360 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Large tiles with two rows on a material panel</h3><p>The large size gives button labels and 28 px icons room on a panel that has space; two columns keep each tile wide enough for its label.</p><pre><code class="language-yaml">content:
+  - id: macros_large
+    kind: macro_grid
+    label: Motion macros
+    columns: two
+    rows: two
+    size: large
+    items:
+      - {key: home, text: Home, value: G28, color: accent}
+      - {key: probe, text: Probe, value: G30, color: success}
+      - key: park
+        text: Park
+        value: G0 X0 Y0
+        color: warning
+        confirm: true
+      - key: motors_off
+        text: Motors off
+        value: M84
+        color: error
+        confirm: true</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/macro_grid/small_viewport.png' | relative_url }}" alt="Two tiles on a small screen: On a small 200 by 160 screen two short tiles and the title fit side by side, with the small size keeping the label readable." loading="lazy" width="288" height="248"><figcaption>light theme, 200 x 160 panel</figcaption></figure>
+<div class="shot-code"><h3>Two tiles on a small screen</h3><p>On a small 200 by 160 screen two short tiles and the title fit side by side, with the small size keeping the label readable.</p><pre><code class="language-yaml">content:
+  - id: macros_small
+    kind: macro_grid
+    label: Macros
+    columns: two
+    rows: one
+    size: small
+    items:
+      - {key: home, text: Home, value: G28, color: accent}
+      - {key: cool, text: Cool, value: M104 S0}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_outlined">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/macro_grid/round_outlined.png' | relative_url }}" alt="Outlined tiles on a round blueprint panel: The outlined variant on a round panel keeps tile outlines in their tone inside the circle, with the disabled Note tile greyed out." loading="lazy" width="408" height="408"><figcaption>blueprint-dark theme, 320 x 320 round panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined tiles on a round blueprint panel</h3><p>The outlined variant on a round panel keeps tile outlines in their tone inside the circle, with the disabled Note tile greyed out.</p><pre><code class="language-yaml">content:
+  - id: macros_round_outlined
+    kind: macro_grid
+    label: Round macros
+    show_title: false
+    columns: three
+    rows: two
+    size: small
+    variant: outlined
+    items:
+      - {key: home, text: Home, value: G28, color: accent}
+      - {key: probe, text: Probe, value: G30, color: success}
+      - key: park
+        text: Park
+        value: G0 X0 Y0
+        color: warning
+        confirm: true
+      - {key: fan, text: Fan off, value: M107}
+      - {key: light, text: Light, value: M106 S255}
+      - {key: note, text: Note, value: M117 Hi, enabled: false}</code></pre></div>
 </section>
 </div>
 {% raw %}

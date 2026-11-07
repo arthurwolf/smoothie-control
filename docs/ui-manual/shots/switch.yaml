@@ -52,3 +52,36 @@ shots:
           - {id: ctx_probe, kind: switch, label: Probe until bed is hot, spacing: compact, disabled: true, bind: ctx_probe_on, a11y: {label: "Probe until bed is hot, disabled"}}
     after:
       - {tap: ctx_power_loss}
+  - id: small_compact
+    title: Small viewport with compact rows
+    caption: On a narrow strip the compact small switches stay one per row, and the whole row is the touch target. The first switch is flipped by the operator and its track changes in the same frame.
+    theme: light
+    viewport: {width: 220, height: 150, shape: rect}
+    container: {padding: 10, gap: 6}
+    after:
+      - {tap: sm_fan}
+    content:
+      - {id: sm_fan, kind: switch, label: Fan, size: small, spacing: compact, bind: sm_fan_on, a11y: {label: Fan}}
+      - {id: sm_light, kind: switch, label: Light, size: small, spacing: compact, initial: true, variant: outlined, bind: sm_light_on, a11y: {label: Light}}
+  - id: portrait_stack
+    title: Portrait column of spacious switches
+    caption: In a tall portrait panel the switches stack in one column with spacious spacing for glove use. Long labels wrap onto a second line instead of pushing the track off the row.
+    theme: material-dark
+    viewport: {width: 240, height: 520, shape: rect}
+    container: {padding: 14, gap: 14}
+    content:
+      - {id: pt_heater, kind: switch, label: Enable heater, size: medium, spacing: spacious, tone: warning, bind: pt_heater_on, a11y: {label: Enable heater}}
+      - {id: pt_fan, kind: switch, label: Cooling fan after print, size: medium, spacing: spacious, initial: true, bind: pt_fan_on, a11y: {label: Cooling fan after print}}
+      - {id: pt_steps, kind: switch, label: Show millimeters, size: medium, spacing: spacious, variant: outlined, bind: pt_steps_on, a11y: {label: Show millimeters}}
+      - {id: pt_sound, kind: switch, label: Button sounds, size: medium, spacing: spacious, tone: success, initial: true, bind: pt_sound_on, a11y: {label: Button sounds}}
+  - id: controlled_value
+    title: Controlled switch that waits for its source
+    caption: This pump switch is bound to a machine reading, so a tap raises change but the track keeps showing the reading until the source is updated. Use this pattern when the truth lives outside the switch.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 180, shape: rect}
+    container: {padding: 14, gap: 12}
+    after:
+      - {tap: cv_pump}
+    content:
+      - {id: cv_pump, kind: switch, label: Pump running, value: true, tone: success, size: medium, a11y: {label: Pump running}}
+      - {id: cv_note, kind: text, text: "Reading from pump sensor", wrap: none, layout: {shrink: 0}, a11y: {label: Sensor note}}

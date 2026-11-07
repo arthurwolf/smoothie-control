@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `stat` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `stat` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -136,6 +136,79 @@ content:
     value: 128
     tone: accent
     a11y: {label: Layer}</code></pre></div>
+</section>
+<section class="shot" id="shot-icon_tone_decimals">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stat/icon_tone_decimals.png' | relative_url }}" alt="Icon, accent tone and three decimals: The icon sits before the figure and takes the tone color with it; decimals sets how many digits follow the point, and trend down_good shows a falling change in green." loading="lazy" width="448" height="268"><figcaption>material-dark theme, 360 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Icon, accent tone and three decimals</h3><p>The icon sits before the figure and takes the tone color with it; decimals sets how many digits follow the point, and trend down_good shows a falling change in green.</p><pre><code class="language-yaml">container: {direction: row, padding: 12, gap: 12}
+content:
+  - id: stat_icon_tone
+    kind: stat
+    caption: Hotend temperature
+    icon: icons/flame.png
+    value: 214.625
+    unit: C
+    decimals: 3
+    delta: -1.25
+    trend: down_good
+    tone: accent
+    layout: {grow: 1, basis: 0}
+    a11y: {label: Hotend temperature with icon}
+  - id: stat_icon_plain
+    kind: stat
+    caption: Target
+    icon: icons/flame.png
+    value: 215
+    unit: C
+    decimals: 0
+    tone: foreground
+    layout: {grow: 1, basis: 0}
+    a11y: {label: Hotend target}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stat/small_viewport.png' | relative_url }}" alt="Small figure on a small panel: On a small panel use the small size with a unit and no caption, so the figure stays readable in a narrow cell." loading="lazy" width="248" height="198"><figcaption>cyberpunk-dark theme, 160 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small figure on a small panel</h3><p>On a small panel use the small size with a unit and no caption, so the figure stays readable in a narrow cell.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 6, align: start}
+content:
+  - id: small_panel_stat
+    kind: stat
+    size: small
+    value: 2.4
+    unit: mm
+    decimals: 1
+    tone: warning
+    a11y: {label: Layer height}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stat/portrait_column.png' | relative_url }}" alt="Stacked figures on a portrait panel: On a tall narrow panel the stats stack in one column, each with its caption above and its change line below, and the figures keep their own decimals." loading="lazy" width="348" height="508"><figcaption>blueprint-dark theme, 260 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Stacked figures on a portrait panel</h3><p>On a tall narrow panel the stats stack in one column, each with its caption above and its change line below, and the figures keep their own decimals.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 14}
+content:
+  - id: portrait_nozzle
+    kind: stat
+    caption: Nozzle
+    value: 214.6
+    unit: C
+    decimals: 1
+    delta: 0.4
+    trend: neutral
+    tone: accent
+    a11y: {label: Nozzle temperature}
+  - id: portrait_bed
+    kind: stat
+    caption: Bed
+    value: 60.2
+    unit: C
+    decimals: 1
+    delta: -0.8
+    trend: down_good
+    a11y: {label: Bed temperature}
+  - id: portrait_speed
+    kind: stat
+    caption: Feed rate
+    value: 100
+    unit: "%"
+    decimals: 0
+    delta: -12
+    trend: neutral
+    a11y: {label: Feed rate}</code></pre></div>
 </section>
 </div>
 {% raw %}

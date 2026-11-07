@@ -84,27 +84,6 @@ shots:
           - {id: round_jog, kind: button, text: Jog}
           - {id: round_probe, kind: button, text: Probe}
           - {id: round_stop, kind: button, text: Stop}
-  - id: icons_only_light
-    title: A toolbar made only of icon buttons
-    caption: Icon buttons placed in the toolbar become compact text-variant tools on their own, so a row of icons needs no per-button styling. Every one still carries an accessible label.
-    theme: light
-    viewport: {width: 420, height: 130, shape: rect}
-    container: {direction: column, padding: 12, gap: 10}
-    content:
-      - id: icon_tools
-        kind: toolbar
-        a11y: {label: Machine tools}
-        children:
-          - {id: it_home, kind: icon_button, icon: icons/home.png, label: Home, a11y: {label: Home}}
-          - {id: it_refresh, kind: icon_button, icon: icons/refresh.png, label: Refresh, a11y: {label: Refresh}}
-          - {id: it_folder, kind: icon_button, icon: icons/folder.png, label: Files, a11y: {label: Files}}
-          - {id: it_settings, kind: icon_button, icon: icons/settings.png, label: Settings, a11y: {label: Settings}}
-        actions:
-          - {id: it_stop, kind: icon_button, icon: icons/player-stop.png, label: Stop, tone: error, a11y: {label: Stop}}
-      - id: icon_tools_note
-        kind: label
-        text: "Home, refresh, files and settings on the left; stop alone at the far end."
-        layout: {shrink: 0}
   - id: icons_with_title_cyber
     title: Title, icon buttons and a labeled action together
     caption: A toolbar can mix kinds. The title leads, icon buttons carry the common actions, and a text button in the trailing group names the one action that needs words.
@@ -151,3 +130,55 @@ shots:
         kind: label
         text: "Preview area"
         layout: {grow: 1}
+  - id: text_small_portrait_light
+    title: Text variant on a small portrait panel
+    caption: The text variant has no surface, so on a narrow portrait panel only the three small text tools show above a status line, with nothing competing for the edge.
+    theme: light
+    viewport: {width: 220, height: 360, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: portrait_tools
+        kind: toolbar
+        variant: text
+        size: small
+        justify: center
+        a11y: {label: Quick tools}
+        children:
+          - {id: pt_home, kind: button, text: Home}
+          - {id: pt_jog, kind: button, text: Jog}
+          - {id: pt_stop, kind: button, text: Stop}
+      - id: portrait_status
+        kind: label
+        text: "Idle at X 0.000  Y 0.000"
+        layout: {shrink: 0}
+  - id: panel_context_icons_cyber
+    title: Icon toolbar inside a machine panel with neighbour components
+    caption: A realistic screen where the icon toolbar sits under a heading, above a status label and a trailing stop action; the toolbar only acts on the readout beneath it.
+    theme: cyberpunk-dark
+    viewport: {width: 460, height: 380, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: panel_heading
+        kind: heading
+        text: "Machine panel"
+        layout: {shrink: 0}
+      - id: panel_tools
+        kind: toolbar
+        variant: filled
+        title: "Jog"
+        a11y: {label: Machine tools}
+        children:
+          - {id: pc_home, kind: icon_button, icon: icons/home.png, label: Home, a11y: {label: Home}}
+          - {id: pc_refresh, kind: icon_button, icon: icons/refresh.png, label: Refresh, a11y: {label: Refresh}}
+          - {id: pc_folder, kind: icon_button, icon: icons/folder.png, label: Files, a11y: {label: Files}}
+          - {id: pc_settings, kind: icon_button, icon: icons/settings.png, label: Settings, a11y: {label: Settings}}
+        actions:
+          - {id: pc_stop, kind: icon_button, icon: icons/player-stop.png, label: Stop, tone: error, a11y: {label: Stop}}
+      - id: panel_readout
+        kind: label
+        text: "X 112.500  Y 48.000  Z 4.200"
+        layout: {shrink: 0}
+      - id: panel_state
+        kind: label
+        text: "Idle, file benchy.gcode loaded"
+        layout: {shrink: 0}

@@ -93,3 +93,46 @@ shots:
               - {id: file_menu_2, kind: menu, title: bracket_v2.gcode, variant: text, size: small, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
     after:
       - {tap: file_menu_1}
+  - id: sizes_and_states
+    title: Three sizes, tones and disabled or busy triggers
+    caption: Compare the small, medium and large triggers, then the disabled trigger, which is greyed out, and the busy trigger, which shows an ellipsis instead of the gear.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 130}
+    container: {direction: row, align: center, gap: 14}
+    content:
+      - {id: menu_size_small, kind: menu, title: Small actions, size: small, tone: neutral, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+      - {id: menu_size_medium, kind: menu, title: Medium actions, size: medium, tone: success, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+      - {id: menu_size_large, kind: menu, title: Large actions, size: large, tone: error, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+      - {id: menu_disabled, kind: menu, title: Disabled actions, disabled: true, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+      - {id: menu_loading, kind: menu, title: Loading actions, loading: true, items: [{key: rename, text: Rename}, {key: delete, text: Delete}]}
+  - id: small_top_placement
+    title: Small panel with the list pinned to the top
+    caption: On a very small panel the list is pinned under the status area at the top edge, and the small text trigger sits in the corner of the same row as the title.
+    theme: light
+    viewport: {width: 150, height: 200}
+    container: {direction: column, padding: 8, gap: 8}
+    content:
+      - id: small_header_row
+        kind: container
+        layout: {direction: row, align: center, gap: 6}
+        children:
+          - {id: small_title_label, kind: label, text: "Status", role: label, layout: {shrink: 0}}
+          - {id: menu_top_small, kind: menu, title: Status actions, variant: text, size: small, placement: top, open: true, items: [{key: refresh, text: Refresh}, {key: clear, text: Clear}]}
+  - id: header_with_neighbours
+    title: Job header with a menu beside a button
+    caption: In a real job panel the menu sits at the end of the header, beside a primary Start button and the job name label, so the operator can reach both without scrolling.
+    theme: material-dark
+    viewport: {width: 420, height: 150}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: job_panel
+        kind: panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - id: job_header_row
+            kind: container
+            layout: {direction: row, align: center, gap: 8}
+            children:
+              - {id: job_name_label, kind: label, text: "bracket_v2.gcode", role: body, layout: {shrink: 0}}
+              - {id: job_menu_header, kind: menu, title: Job actions, variant: text, size: small, items: [{key: preview, text: Preview path}, {key: restart, text: Restart job}]}
+          - {id: job_start_button, kind: button, text: Start job, layout: {shrink: 0}}

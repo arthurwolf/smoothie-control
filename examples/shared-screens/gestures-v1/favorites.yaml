@@ -19,6 +19,12 @@ root:
       label: Favorite screens and macros
       height: 180
       bindings: {source: session.favorite_entries}
+    - id: favorites_edit
+      kind: button
+      text: Edit favorites
+      layout: {height: 44, shrink: 0}
+      visible_when: 'settings.favorites.available ?? false'
+      events: {activate: [{kind: navigate, target: shared/gestures-v1/favorite-settings.yaml, mode: push}]}
     - id: favorites_close
       kind: button
       text: Back

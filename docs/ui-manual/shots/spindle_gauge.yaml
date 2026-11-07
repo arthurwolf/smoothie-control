@@ -36,3 +36,31 @@ shots:
       - {id: mill_heading, kind: heading, text: Mill spindle, a11y: {label: Mill spindle heading}}
       - {id: stale_tach, kind: spindle_gauge, size: medium, label: Spindle, rpm: 9000, max_rpm: 24000, valid: false, direction: CW, a11y: {label: Stale spindle gauge}}
       - {id: stale_note, kind: label, text: "No fresh speed reading: the dial shows dashes.", layout: {shrink: 0}}
+  - id: small_viewport
+    title: Small dial on a compact display
+    caption: The small dial keeps its speed readable in a 160 by 140 pixel cell; drop the load and direction on such a tight panel and keep the speed.
+    theme: material-dark
+    viewport: {width: 160, height: 140, shape: rect}
+    container: {direction: column, padding: 8, gap: 6, align: center}
+    content:
+      - {id: small_tach, kind: spindle_gauge, size: small, label: Spindle, rpm: 8000, max_rpm: 24000, direction: CW, a11y: {label: Small spindle gauge in a compact cell}}
+  - id: tones
+    title: The three speed-arc tones side by side
+    caption: The accent, success and warning tones only change the outer speed arc; the number, the unit and the track stay the same, so pick the tone that matches the operation.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 200, shape: rect}
+    container: {direction: row, padding: 12, gap: 12, align: center}
+    content:
+      - {id: tone_accent, kind: spindle_gauge, size: small, label: Cut, rpm: 15000, max_rpm: 24000, tone: accent, direction: CW, a11y: {label: Accent tone spindle gauge}}
+      - {id: tone_success, kind: spindle_gauge, size: small, label: Finish, rpm: 15000, max_rpm: 24000, tone: success, direction: CW, a11y: {label: Success tone spindle gauge}}
+      - {id: tone_warning, kind: spindle_gauge, size: small, label: Drill, rpm: 15000, max_rpm: 24000, tone: warning, direction: CW, a11y: {label: Warning tone spindle gauge}}
+  - id: panel_context
+    title: Spindle gauge with its control on a mill screen
+    caption: On a mill screen the gauge shows the measured speed and load, while the spindle control beside it sends the start and stop commands; the gauge itself never starts anything.
+    theme: light
+    viewport: {width: 360, height: 420, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: spindle_heading, kind: heading, text: Mill spindle, a11y: {label: Mill spindle heading}}
+      - {id: spindle_dial, kind: spindle_gauge, size: medium, label: Spindle, rpm: 18000, max_rpm: 24000, load: 60, warn_load: 80, direction: CW, a11y: {label: Mill spindle gauge at 18000 rpm}}
+      - {id: spindle_buttons, kind: spindle_control, label: Spindle, unit: rpm, max_speed: 24000, initial: 18000, a11y: {label: Spindle control}}

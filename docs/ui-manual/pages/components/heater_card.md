@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `heater_card` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `heater_card` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -129,6 +129,46 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
         kind: button
         text: All heaters off
         events: {activate: []}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_cooling">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/heater_card/small_viewport_cooling.png' | relative_url }}" alt="Compact card on a small screen while cooling: On a small screen the card keeps its full layout, and the word under the name says Cooling because the reading is above the target." loading="lazy" width="268" height="208"><figcaption>light theme, 180 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact card on a small screen while cooling</h3><p>On a small screen the card keeps its full layout, and the word under the name says Cooling because the reading is above the target.</p><pre><code class="language-yaml">content:
+  - id: small_cooling_card
+    kind: heater_card
+    size: small
+    label: Nozzle
+    value: 96
+    target: 60
+    hot_at: 90
+    decimals: 0
+    variant: outlined
+    a11y: {label: Nozzle heater}</code></pre></div>
+</section>
+<section class="shot" id="shot-custom_no_data_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/heater_card/custom_no_data_warning.png' | relative_url }}" alt="Custom sensor with no reading: A custom source with no bound value shows No data and two dashes, so a missing sensor is never mistaken for a cold heater." loading="lazy" width="508" height="288"><figcaption>cyberpunk-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Custom sensor with no reading</h3><p>A custom source with no bound value shows No data and two dashes, so a missing sensor is never mistaken for a cold heater.</p><pre><code class="language-yaml">content:
+  - id: custom_sensor_card
+    kind: heater_card
+    source: custom
+    label: Chamber
+    target: 45
+    tone: warning
+    variant: filled
+    a11y: {label: Chamber sensor}</code></pre></div>
+</section>
+<section class="shot" id="shot-chamber_blueprint_cooling">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/heater_card/chamber_blueprint_cooling.png' | relative_url }}" alt="Chamber heater cooling on the blueprint theme: The chamber reading is taken from the standard chamber sensor, and the bar fill stays short of the reading while the word says Cooling." loading="lazy" width="508" height="288"><figcaption>blueprint-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Chamber heater cooling on the blueprint theme</h3><p>The chamber reading is taken from the standard chamber sensor, and the bar fill stays short of the reading while the word says Cooling.</p><pre><code class="language-yaml">content:
+  - id: chamber_card
+    kind: heater_card
+    source: chamber
+    label: Chamber
+    value: 52
+    target: 40
+    tolerance: 2
+    hot_at: 60
+    variant: tonal
+    a11y: {label: Chamber heater}</code></pre></div>
 </section>
 </div>
 {% raw %}

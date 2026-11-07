@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `alert` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `alert` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -112,6 +112,45 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
   - {id: panel_bed_temp, kind: key_value, label: Bed, value: "60 C"}
   - {id: panel_nozzle_temp, kind: key_value, label: Nozzle, value: "215 C"}
   - {id: panel_resume, kind: button, text: Resume}</code></pre></div>
+</section>
+<section class="shot" id="shot-neutral_icon_small_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/alert/neutral_icon_small_material.png' | relative_url }}" alt="Neutral small alert with an icon: The neutral tone carries no status color, so use it for a plain note; the small size keeps the box compact on a narrow panel." loading="lazy" width="308" height="208"><figcaption>material-dark theme, 220 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Neutral small alert with an icon</h3><p>The neutral tone carries no status color, so use it for a plain note; the small size keeps the box compact on a narrow panel.</p><pre><code class="language-yaml">content:
+  - id: neutral_note
+    kind: alert
+    tone: neutral
+    variant: tonal
+    size: small
+    icon: icons/alert-triangle.png
+    text: Probe offset saved to the current profile.</code></pre></div>
+</section>
+<section class="shot" id="shot-closable_error_no_action_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/alert/closable_error_no_action_light.png' | relative_url }}" alt="Closable filled error with an icon and no action: With no action text the box has only its message and the close control, so the close control is the single focusable target besides the icon row." loading="lazy" width="468" height="268"><figcaption>light theme, 380 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Closable filled error with an icon and no action</h3><p>With no action text the box has only its message and the close control, so the close control is the single focusable target besides the icon row.</p><pre><code class="language-yaml">content:
+  - id: filled_error_alert
+    kind: alert
+    tone: error
+    variant: filled
+    size: medium
+    title: Heater fault
+    icon: icons/alert-triangle.png
+    text: Heater 0 reported a thermistor fault and was switched off.
+    closable: true
+    a11y: {label: Heater fault alert}</code></pre></div>
+</section>
+<section class="shot" id="shot-narrow_wrap_outlined_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/alert/narrow_wrap_outlined_cyberpunk.png' | relative_url }}" alt="Long message wrapping in a narrow column: On a narrow portrait screen the title and message wrap onto several lines, and the message stops after six lines with an ellipsis." loading="lazy" width="268" height="508"><figcaption>cyberpunk-dark theme, 180 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Long message wrapping in a narrow column</h3><p>On a narrow portrait screen the title and message wrap onto several lines, and the message stops after six lines with an ellipsis.</p><pre><code class="language-yaml">content:
+  - id: narrow_alert
+    kind: alert
+    tone: warning
+    variant: outlined
+    size: medium
+    title: Spindle temperature limit reached
+    text: "The spindle housing exceeded its configured limit while the tool path was still running. Let the spindle cool, check the coolant flow, then resume the job from the last completed layer."
+    action_text: Details
+    closable: true
+    a11y: {label: Spindle temperature alert}</code></pre></div>
 </section>
 </div>
 {% raw %}
@@ -272,11 +311,11 @@ children:
     layout: {shrink: 0}
     events:
       activate:
-        - {emit: close}
         - kind: set_state
           scope: "{{state.dismissed.scope}}"
           key: "{{state.dismissed.key}}"
           value: true
+        - {emit: close}
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

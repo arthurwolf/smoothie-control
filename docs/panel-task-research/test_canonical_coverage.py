@@ -106,14 +106,14 @@ class CanonicalCoverage(unittest.TestCase):
         data = canonical_coverage.generate(Path(__file__).resolve().parent)
         summary = data['summary']
         records = data['tasks_absent_from_composite_mapping']
-        self.assertEqual(summary['absent_from_composite_mapping'], 70)
+        self.assertEqual(summary['absent_from_composite_mapping'], 80)
         self.assertEqual(summary['absent_tasks_without_individual_routes'], sum(not row['model_ids'] for row in records))
         self.assertEqual(sum(summary[key] for key in ('route_less_tasks_zero_panel_not_applicable', 'route_less_tasks_positive_panel', 'route_less_tasks_unknown_panel', 'route_less_tasks_no_compatible_phase')), summary['absent_tasks_without_individual_routes'])
         by_task = {row['task_id']: row for row in records}
         for task in ('emergency', 'receive-job', 'housekeeping', 'handover', 'check-electrical', 'clean-fdm-path'):
             self.assertEqual(by_task[task]['owner_status'], 'not applicable: explicit zero-panel model')
         self.assertEqual(by_task['production-reports']['panel_demand_status'], 'positive-upper')
-        self.assertEqual(summary['route_less_tasks_unknown_panel'], 10)
+        self.assertEqual(summary['route_less_tasks_unknown_panel'], 20)
         for task in ('configure-alternative-hotend-fan-detection', 'configure-extruder-ecool-mode', 'set-machine-lighting', 'review-consumable-inventory'):
             row = by_task[task]
             self.assertEqual(row['panel_demand_status'], 'unknown')

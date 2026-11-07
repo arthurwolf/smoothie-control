@@ -45,3 +45,24 @@ shots:
       - {id: panel, kind: panel, direction: column, gap: medium, padding: medium, children: [
           {id: babystep, kind: babystep_control, label: Live Z, variant: tonal, send: true, last_key: z_last, offset_key: z_offset, max_offset: 0.5, a11y: {label: Live Z babystep}}
         ]}
+  - id: filled_success
+    title: Filled variant with the success tone
+    caption: The filled surface and the success tone mark a total that has moved up by 0.03 mm, with the small and large buttons on the same row.
+    theme: light
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - {id: babystep, kind: babystep_control, initial: 0.03, label: Live Z, variant: filled, tone: success, decimals: 2, a11y: {label: Live Z babystep filled}}
+  - id: text_inch_disabled
+    title: Text variant in inches while no print runs
+    caption: With no print running the buttons are inactive; the text variant has no card, the total reads in inches with no unit symbol, and the steps are fine-grained.
+    theme: material-dark
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - {id: babystep, kind: babystep_control, variant: text, unit: inch, disabled: true, step_small: 0.001, step_large: 0.005, max_offset: 0.02, decimals: 3, label: Z, a11y: {label: Inch babystep disabled}}
+  - id: error_limit_cyberpunk
+    title: Total held at the limit with the error tone
+    caption: The total has reached the minus 0.20 limit, so the lower buttons stop there and the error tone warns the operator that no further lowering is sent.
+    theme: cyberpunk-dark
+    viewport: {width: 360, height: 200, shape: rect}
+    content:
+      - {id: babystep, kind: babystep_control, initial: -0.2, max_offset: 0.2, tone: error, variant: outlined, label: Live Z, a11y: {label: Live Z at limit}}

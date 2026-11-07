@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `emergency_stop` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `emergency_stop` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -125,6 +125,34 @@ content:
     label: E-STOP
     show_reset: false
     a11y: {label: Cell emergency stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_medium_no_reset">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/emergency_stop/small_medium_no_reset.png' | relative_url }}" alt="Small panel with a medium stop: On a small square panel the medium filled stop is the largest control that fits, and its reset is hidden because the reset lives on a service screen." loading="lazy" width="238" height="238"><figcaption>material-dark theme, 150 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with a medium stop</h3><p>On a small square panel the medium filled stop is the largest control that fits, and its reset is hidden because the reset lives on a service screen.</p><pre><code class="language-yaml">container: {padding: 12, gap: 6}
+content:
+  - id: small_estop
+    kind: emergency_stop
+    size: medium
+    label: STOP
+    show_reset: false
+    a11y: {label: Small panel emergency stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_narrow_latched">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/emergency_stop/portrait_narrow_latched.png' | relative_url }}" alt="Latched stop on a narrow portrait screen: On a narrow portrait screen the latched stop keeps its STOPPED word and its reset button stacks directly beneath it, with the spindle status kept above." loading="lazy" width="328" height="548"><figcaption>light theme, 240 x 460 panel</figcaption></figure>
+<div class="shot-code"><h3>Latched stop on a narrow portrait screen</h3><p>On a narrow portrait screen the latched stop keeps its STOPPED word and its reset button stacks directly beneath it, with the spindle status kept above.</p><pre><code class="language-yaml">state_defaults: {narrow_latch: true}
+container: {padding: 12, gap: 12}
+content:
+  - {id: narrow_heading, kind: label, text: Spindle status}
+  - id: narrow_spindle
+    kind: label
+    text: Spindle 0 rpm
+    a11y: {label: Spindle speed}
+  - id: narrow_estop
+    kind: emergency_stop
+    size: medium
+    latched_key: narrow_latch
+    reset_label: Reset
+    a11y: {label: Narrow panel emergency stop}</code></pre></div>
 </section>
 </div>
 {% raw %}

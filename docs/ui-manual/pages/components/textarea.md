@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `textarea` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `textarea` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -178,6 +178,43 @@ content:
             kind: button
             text: Clear
             a11y: {label: Clear note}</code></pre></div>
+</section>
+<section class="shot" id="shot-large_outlined_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/large_outlined_light.png' | relative_url }}" alt="Large outlined field for a primary note: The large size gives the note a 56 px row and a taller touch target, and the outlined frame with a counter shows the committed text against its 200-character limit." loading="lazy" width="548" height="388"><figcaption>light theme, 460 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Large outlined field for a primary note</h3><p>The large size gives the note a 56 px row and a taller touch target, and the outlined frame with a counter shows the committed text against its 200-character limit.</p><pre><code class="language-yaml">state_defaults: {ta_large_value: "Vise at X20, probe offset 0.12 mm"}
+container: {padding: 16, gap: 12}
+content:
+  - id: ta_large
+    kind: textarea
+    label: Setup notes
+    placeholder: "Fixture, tool offsets, material"
+    rows: tall
+    size: large
+    variant: outlined
+    show_counter: true
+    max_length: 200
+    bind: ta_large_value
+    a11y: {label: Setup notes}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_disabled_unlabelled_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/textarea/small_disabled_unlabelled_blueprint.png' | relative_url }}" alt="Disabled field on a small panel without a label: On a 240 by 180 panel the label is turned off because a heading already names the field, and disabled greys the field out so the logged text cannot be changed." loading="lazy" width="328" height="268"><figcaption>blueprint-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled field on a small panel without a label</h3><p>On a 240 by 180 panel the label is turned off because a heading already names the field, and disabled greys the field out so the logged text cannot be changed.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8}
+content:
+  - id: ta_heading
+    kind: text
+    text: Last job log
+    wrap: none
+    layout: {shrink: 0}
+  - id: ta_disabled
+    kind: textarea
+    label: Last job log
+    show_label: false
+    rows: short
+    size: small
+    variant: filled
+    disabled: true
+    initial: "Print finished at 14:20, no errors"
+    a11y: {label: Last job log}</code></pre></div>
 </section>
 </div>
 {% raw %}

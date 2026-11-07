@@ -72,3 +72,23 @@ shots:
           - {id: tool_probe, kind: button, text: Probe}
       - {id: tool_coolant, kind: switch, label: Coolant}
       - {id: tool_estop, kind: emergency_stop, variant: outlined, size: medium, label: E-STOP, show_reset: false, a11y: {label: Cell emergency stop}}
+  - id: small_medium_no_reset
+    title: Small panel with a medium stop
+    caption: On a small square panel the medium filled stop is the largest control that fits, and its reset is hidden because the reset lives on a service screen.
+    theme: material-dark
+    viewport: {width: 150, height: 150}
+    container: {padding: 12, gap: 6}
+    content:
+      - {id: small_estop, kind: emergency_stop, size: medium, label: STOP, show_reset: false, a11y: {label: Small panel emergency stop}}
+  - id: portrait_narrow_latched
+    title: Latched stop on a narrow portrait screen
+    caption: On a narrow portrait screen the latched stop keeps its STOPPED word and its reset button stacks directly beneath it, with the spindle status kept above.
+    theme: light
+    viewport: {width: 240, height: 460}
+    state_defaults:
+      narrow_latch: true
+    container: {padding: 12, gap: 12}
+    content:
+      - {id: narrow_heading, kind: label, text: Spindle status}
+      - {id: narrow_spindle, kind: label, text: Spindle 0 rpm, a11y: {label: Spindle speed}}
+      - {id: narrow_estop, kind: emergency_stop, size: medium, latched_key: narrow_latch, reset_label: Reset, a11y: {label: Narrow panel emergency stop}}

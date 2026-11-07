@@ -45,3 +45,30 @@ shots:
     content:
       - {id: portrait_status, kind: label, text: "Idle at 24 °C"}
       - {id: portrait_sheet, kind: bottom_sheet, open: true, title: Presets, size: medium, children: [{id: portrait_pla, kind: label, text: PLA 60 / 210}, {id: portrait_abs, kind: label, text: ABS 100 / 245}]}
+  - id: outlined_locked
+    title: Outlined medium sheet that ignores the scrim
+    caption: The outlined variant draws a thin top border instead of a solid surface, and dismiss_on_scrim is off, so a tap on the dimmed area leaves the sheet open; only its own action closes it.
+    theme: light
+    viewport: {width: 420, height: 360, shape: rect}
+    state_defaults:
+      confirm_open: true
+    content:
+      - {id: confirm_sheet, kind: bottom_sheet, open_key: confirm_open, title: Confirm reset, size: medium, variant: outlined, dismiss_on_scrim: false, children: [{id: confirm_text, kind: label, text: Reset the stored offsets?}, {id: confirm_yes, kind: button, text: Reset, a11y: {label: Reset}, events: {activate: [{kind: set_state, scope: session, key: confirm_open, value: false}]}}]}
+  - id: small_viewport
+    title: Small sheet on a small panel
+    caption: On a 220 by 170 panel the small size takes a third of the height, leaving a visible strip of the screen above the handle bar for context.
+    theme: blueprint-dark
+    viewport: {width: 220, height: 170, shape: rect}
+    content:
+      - {id: small_sheet, kind: bottom_sheet, open: true, title: Quick, size: small, children: [{id: small_a, kind: label, text: Home XY}, {id: small_b, kind: label, text: Pause job}]}
+  - id: panel_context
+    title: Sheet beside status and controls on a job panel
+    caption: A status label and a button row sit above the open sheet, which dims them, so the sheet reads as the next step after the Home button in a realistic job screen.
+    theme: light
+    viewport: {width: 420, height: 400, shape: rect}
+    state_defaults:
+      home_menu_open: true
+    content:
+      - {id: context_state, kind: label, text: "Idle at 24 °C, bed 60 / 60", layout: {shrink: 0}}
+      - {id: context_row, kind: container, layout: {direction: row, gap: 8, shrink: 0}, children: [{id: context_home, kind: button, text: Home, a11y: {label: Home}, events: {activate: [{kind: set_state, scope: session, key: home_menu_open, value: true}]}}, {id: context_pause, kind: button, text: Pause, a11y: {label: Pause}}]}
+      - {id: context_sheet, kind: bottom_sheet, open_key: home_menu_open, title: Home axes, size: medium, closable: true, children: [{id: context_x, kind: label, text: Home X only}, {id: context_xy, kind: label, text: Home X and Y}, {id: context_all, kind: label, text: Home all axes}]}

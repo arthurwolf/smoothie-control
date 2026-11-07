@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `password_input` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `password_input` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -125,6 +125,54 @@ content:
     kind: label
     text: Shown as stars until you tap Show.
     layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_open">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/small_open.png' | relative_url }}" alt="Small panel with the keyboard open: On a 320 by 240 panel the keyboard overlay fills most of the screen once the field is tapped; the small field keeps the label above it short." loading="lazy" width="408" height="328"><figcaption>light theme, 320 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with the keyboard open</h3><p>On a 320 by 240 panel the keyboard overlay fills most of the screen once the field is tapped; the small field keeps the label above it short.</p><pre><code class="language-yaml">content:
+  - id: small_pw
+    kind: password_input
+    label: Key
+    placeholder: Tap to type
+    size: small
+    placement: top
+    variant: plain
+    a11y: {label: Small open password}
+after: [{tap: small_pw}]</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_readonly">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/disabled_readonly.png' | relative_url }}" alt="Disabled and read-only fields: A disabled field is greyed out and ignores taps, while a read-only field keeps its masked text and can still be revealed with Show." loading="lazy" width="508" height="368"><figcaption>cyberpunk-dark theme, 420 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled and read-only fields</h3><p>A disabled field is greyed out and ignores taps, while a read-only field keeps its masked text and can still be revealed with Show.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: pw_disabled
+    kind: password_input
+    label: Disabled
+    placeholder: Locked
+    disabled: true
+    initial: locked-key
+    bind: pw_disabled_text
+    a11y: {label: Disabled password}
+  - id: pw_readonly
+    kind: password_input
+    label: Read only
+    placeholder: Locked
+    readonly: true
+    initial: saved-key-77
+    bind: pw_readonly_text
+    a11y: {label: Read only password}</code></pre></div>
+</section>
+<section class="shot" id="shot-warning_keyboard">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/password_input/warning_keyboard.png' | relative_url }}" alt="Keyboard OK key in the warning tone: The tone colours the OK key of the keyboard; warning marks an entry that needs care, such as replacing a key that other devices already use." loading="lazy" width="508" height="388"><figcaption>material-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Keyboard OK key in the warning tone</h3><p>The tone colours the OK key of the keyboard; warning marks an entry that needs care, such as replacing a key that other devices already use.</p><pre><code class="language-yaml">content:
+  - id: pw_warning
+    kind: password_input
+    label: Replacement key
+    placeholder: Tap to type
+    variant: outlined
+    tone: warning
+    initial: old-key-12
+    bind: pw_warning_text
+    a11y: {label: Replacement password}
+after: [{tap: pw_warning}]</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -1,0 +1,45 @@
+schema_version: "0.1"
+id: gesture_reorder
+title: Reorder entries
+extensions:
+  smoothie:navigation: {utility: true}
+root:
+  id: reorder_root
+  kind: container
+  layout: {direction: column, gap: 6, padding: 8, height: {percent: 100}, overflow: scroll}
+  children:
+    - id: reorder_title
+      kind: text
+      text: Reorder entries
+      layout: {shrink: 0}
+    - id: reorder_help
+      kind: text
+      text: Pick an entry, move it, then Save to place it. From shows its original position.
+      wrap: word
+      max_lines: 2
+      layout: {shrink: 0}
+    - id: reorder_entries
+      kind: configurable_entry_list
+      label: Ordered entries
+      height: 144
+      bindings: {source: session.gesture_reorder_entries}
+    - id: reorder_move_up
+      kind: button
+      text: Move up
+      layout: {height: 38, shrink: 0}
+      events: {activate: [{kind: gesture, action: {kind: reorder, operation: move_up}}]}
+    - id: reorder_move_down
+      kind: button
+      text: Move down
+      layout: {height: 38, shrink: 0}
+      events: {activate: [{kind: gesture, action: {kind: reorder, operation: move_down}}]}
+    - id: reorder_save
+      kind: button
+      text: Save order
+      layout: {height: 42, shrink: 0}
+      events: {activate: [{kind: gesture, action: {kind: reorder, operation: save}}]}
+    - id: reorder_cancel
+      kind: button
+      text: Cancel
+      layout: {height: 38, shrink: 0}
+      events: {activate: [{kind: gesture, action: {kind: reorder, operation: cancel}}]}

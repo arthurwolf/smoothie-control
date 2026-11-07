@@ -36,3 +36,38 @@ shots:
         children:
           - {id: jog_job_text, kind: key_value, label: Job, value: Running, tone: warning, a11y: {label: Job state}}
           - {id: jog_job_pos, kind: key_value, label: Position Z, value: 12.40 mm, mono: true, a11y: {label: Height}}
+  - id: small_viewport
+    title: Small pad on a compact panel
+    caption: The small size is 150 pixels high and fits a 240 by 180 display beside its Z column on the right, with the default steps and tonal variant.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 180}
+    content:
+      - {id: jog_small, kind: jog_pad, size: small, variant: tonal, tone: accent, a11y: {label: Jog pad small}}
+  - id: large_filled_success
+    title: Large pad with the success tone
+    caption: The large size uses the 72 pixel Z column and the 260 pixel pad, and the filled variant with the success tone marks a confirmed homing profile.
+    theme: light
+    viewport: {width: 420, height: 300}
+    content:
+      - {id: jog_large, kind: jog_pad, size: large, variant: filled, tone: success, step_1: 0.1, step_2: 1, step_3: 10, z_step_small: 0.1, z_step_large: 1, a11y: {label: Jog pad large}}
+  - id: armed_outer_ring
+    title: Outer ring needs a second touch
+    caption: The outer 10 millimetre ring is above the default confirm limit, so its segments need two touches before the machine moves; the medium pad shows that default profile in the accent tone.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 300}
+    content:
+      - {id: jog_armed, kind: jog_pad, size: medium, variant: tonal, tone: accent, a11y: {label: Jog pad armed}}
+  - id: panel_context
+    title: Jog pad with state and readout on a landscape panel
+    caption: A small pad sits beside the machine state badge and the height readout, the layout of a compact control panel that shows the machine state while the pad is active.
+    theme: material-dark
+    viewport: {width: 480, height: 240}
+    container: {direction: row, padding: 10, gap: 12, align: center}
+    content:
+      - {id: jog_ctx, kind: jog_pad, size: small, a11y: {label: Jog pad in panel}}
+      - kind: panel
+        id: jog_ctx_panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - {id: jog_ctx_state, kind: machine_state_badge, machine_state: idle, a11y: {label: Machine state}}
+          - {id: jog_ctx_z, kind: key_value, label: Position Z, value: 12.40 mm, mono: true, a11y: {label: Height}}

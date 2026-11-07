@@ -78,3 +78,21 @@ shots:
     after:
       - {focus: enc_picker}
       - {adjust: 1}
+  - id: small_viewport_controlled_light
+    title: Controlled value on a small 240 by 240 panel
+    caption: Here the value prop sets the time from the source, 03:15 PM, so the picker needs no bind key. Touches only raise change, which means the source must write the new time back.
+    theme: light
+    viewport: {width: 240, height: 240, shape: rect}
+    container: {padding: 8, justify: center, align: center}
+    content:
+      - {id: ctl_picker, kind: time_picker, label: Pump stop, size: small, value: 915, a11y: {label: Pump stop time}}
+  - id: disabled_medium_material
+    title: Disabled medium picker with its heading and note
+    caption: A disabled picker is greyed out and ignores touch, keys and the encoder, so the operator can read the stop time that a running job has already set.
+    theme: material-dark
+    viewport: {width: 360, height: 320, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: dis_heading, kind: heading, text: Running job, a11y: {label: Running job}}
+      - {id: dis_picker, kind: time_picker, label: Job stop, size: medium, disabled: true, initial: 1140, a11y: {label: Job stop time}}
+      - {id: dis_note, kind: text, text: "Locked while the job runs", wrap: none, layout: {shrink: 0}}

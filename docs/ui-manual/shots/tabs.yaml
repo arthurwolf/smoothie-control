@@ -120,3 +120,36 @@ shots:
               - {id: jc_pause, kind: button, text: Pause, layout: {shrink: 0}}
     after:
       - {tap: jc_tabs}
+  - id: large_desktop
+    title: Large tabs across a desktop panel
+    caption: The large size gives the bar 48 px of height for desktop and gloved use, and the tabs stretch across the full width of the panel.
+    theme: light
+    viewport: {width: 720, height: 260}
+    content:
+      - id: desktop_tabs
+        kind: tabs
+        variant: pill
+        size: large
+        initial: motion
+        items: [{key: status, text: Status}, {key: temps, text: Temps}, {key: motion, text: Motion}, {key: files, text: Files}]
+        a11y: {label: Machine views large}
+        panel_1: [{id: dt_status_text, kind: text, text: "Idle, no job running"}]
+        panel_2: [{id: dt_temps_text, kind: text, text: "Hotend 200 °C of 200 °C"}]
+        panel_3: [{id: dt_motion_text, kind: text, text: "X 120.0  Y 80.0  Z 4.2"}]
+        panel_4: [{id: dt_files_text, kind: text, text: "benchy.gcode  12.4 MB"}]
+  - id: small_disabled
+    title: Small filled tabs with a greyed-out tab on a small panel
+    caption: On a small panel the small size keeps the bar at 32 px, and a tab with enabled false stays visible but greyed out and cannot be tapped.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 180}
+    content:
+      - id: small_tabs
+        kind: tabs
+        variant: filled
+        size: small
+        initial: pos
+        items: [{key: pos, text: Pos}, {key: off, text: Offs}, {key: probe, text: Probe, enabled: false}]
+        a11y: {label: Mill views small}
+        panel_1: [{id: st_pos_text, kind: text, text: "X 12.5  Y 40.0", wrap: none, layout: {shrink: 0}}]
+        panel_2: [{id: st_off_text, kind: text, text: "G54 X 0.0", wrap: none, layout: {shrink: 0}}]
+        panel_3: [{id: st_probe_text, kind: text, text: "Probe locked", wrap: none, layout: {shrink: 0}}]

@@ -30,3 +30,27 @@ shots:
       - {id: heading, kind: text, text: Machine limits, layout: {shrink: 0}, wrap: none}
       - {id: panel_endstops, kind: endstop_status, label: Switches, x_min: open, x_max: open, y_min: triggered, y_max: open, z_min: open, z_max: open, a11y: {label: Panel endstops}}
       - {id: home_all, kind: button, text: Home all, layout: {shrink: 0}, a11y: {label: Home all axes}}
+  - id: all_unreported_cyber
+    title: No switch report yet
+    caption: Every lamp is a hollow grey ring, so the operator can tell that the machine has not reported its switches yet, which is not the same as all switches being open.
+    theme: cyberpunk-dark
+    viewport: {width: 340, height: 190, shape: rect}
+    content:
+      - {id: lamps_unreported, kind: endstop_status, label: Endstops, a11y: {label: Endstop states unreported}}
+  - id: small_round_material
+    title: Small round panel, min switches only
+    caption: On a round display the small size keeps the lamps inside the safe area, and show_max false leaves the second row empty for a machine with min switches only.
+    theme: material-dark
+    viewport: {width: 220, height: 220, shape: round}
+    content:
+      - {id: lamps_round_small, kind: endstop_status, size: small, show_max: false, label: Limits, x_min: triggered, y_min: open, z_min: unknown, a11y: {label: Round min limits}}
+  - id: portrait_light_panel
+    title: Two endstop readouts in a homing column
+    caption: Above a homing button the operator compares the full machine report with a small second readout that shows only the min switches of a session check.
+    theme: light
+    viewport: {width: 320, height: 420, shape: rect}
+    content:
+      - {id: heading_limits, kind: text, text: Limits, layout: {shrink: 0}, wrap: none}
+      - {id: report_endstops, kind: endstop_status, label: Machine report, x_min: open, x_max: open, y_min: open, y_max: triggered, z_min: open, z_max: unknown, a11y: {label: Machine report endstops}}
+      - {id: session_endstops, kind: endstop_status, label: Session check, size: small, show_max: false, x_min: triggered, y_min: unknown, z_min: open, a11y: {label: Session endstops}}
+      - {id: home_x, kind: button, text: Home X, layout: {shrink: 0}, a11y: {label: Home X axis}}

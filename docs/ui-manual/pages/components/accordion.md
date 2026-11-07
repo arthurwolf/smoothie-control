@@ -14,7 +14,7 @@ Category: Navigation. Kind: `accordion`. Source: `contracts/components/navigatio
 
 ## Purpose
 
-An accordion stacks a few sections under tappable headers and shows the content of the open ones only, which keeps a long settings or help screen short on a small panel. Each header shows a triangle that points down while its section is open and right while it is closed, and an accent bar marks the open headers. Put the content of each section into the slots panel_1, panel_2 and so on, in the order of items. By default opening a section closes the others; set multiple to let several stay open. The open sections are stored as one number in a state key (section 1 is worth 1, section 2 is worth 2, section 3 is worth 4 and so on, added together), so other nodes can read or set them, for example 3 means the first two sections are open. Use tabs when exactly one view must always be visible, and a section when a part should simply be shown with a title.
+An accordion stacks a few sections under tappable headers and shows the content of the open ones only, which keeps a long settings or help screen short on a small panel. Each header shows a triangle that points down while its section is open and right while it is closed, and an accent bar marks the open headers. Put the content of each section into the slots panel_1, panel_2 and so on, in the order of items. By default opening a section closes the others; set multiple to let several stay open. The open sections are stored as one number in a state key (section 1 is worth 1, section 2 is worth 2, section 3 is worth 4 and so on, added together), so other nodes can read or set them, for example 3 means the first two sections are open. Use tabs when exactly one view must always be visible, and a section when a part should simply be shown with a title. A disabled section cannot be tapped, so a disabled section that is open stays open; choose initial and the item enabled flags together. An open section with an empty panel shows only its padding, so put an explicit label such as No settings yet inside it.
 
 ## Minimal example
 
@@ -33,7 +33,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `accordion` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `accordion` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -167,6 +167,49 @@ content:
     panel_3:
       - {id: ctx_net_ip, kind: label, text: Network is off}
   - {id: ctx_save, kind: button, text: Save settings}</code></pre></div>
+</section>
+<section class="shot" id="shot-large_all_open_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/accordion/large_all_open_light.png' | relative_url }}" alt="Large headers with every section open: With initial all and multiple set, all four sections start open; the large 48 px headers suit desktop sizes and gloved use, and each open header carries its accent bar." loading="lazy" width="508" height="468"><figcaption>light theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Large headers with every section open</h3><p>With initial all and multiple set, all four sections start open; the large 48 px headers suit desktop sizes and gloved use, and each open header carries its accent bar.</p><pre><code class="language-yaml">content:
+  - id: large_accordion
+    kind: accordion
+    variant: plain
+    size: large
+    multiple: true
+    initial: all
+    select_key: large_accordion_open
+    items:
+      - {text: Motion}
+      - {text: Heating}
+      - {text: Fans}
+      - {text: Tool}
+    a11y: {label: Machine groups}
+    panel_1:
+      - {id: large_accordion_motion, kind: label, text: Max speed 300 mm/s}
+    panel_2:
+      - {id: large_accordion_heat, kind: label, text: Bed 60 C}
+    panel_3:
+      - {id: large_accordion_fans, kind: label, text: Part fan 100 %}
+    panel_4:
+      - {id: large_accordion_tool, kind: label, text: T0 mill}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_closed_landscape">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/accordion/small_closed_landscape.png' | relative_url }}" alt="Small outlined accordion, all closed: With initial none every section starts closed; the small 32 px headers in an outlined frame fit a short, wide strip, and tapping a header opens just that section." loading="lazy" width="328" height="268"><figcaption>cyberpunk-dark theme, 240 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Small outlined accordion, all closed</h3><p>With initial none every section starts closed; the small 32 px headers in an outlined frame fit a short, wide strip, and tapping a header opens just that section.</p><pre><code class="language-yaml">content:
+  - id: small_accordion
+    kind: accordion
+    variant: outlined
+    size: small
+    initial: none
+    select_key: small_accordion_open
+    items: [{text: Jog}, {text: Probe}, {text: Macros}]
+    a11y: {label: Quick sections}
+    panel_1:
+      - {id: small_accordion_jog, kind: label, text: Step 10 mm}
+    panel_2:
+      - {id: small_accordion_probe, kind: label, text: Z offset 0.10}
+    panel_3:
+      - {id: small_accordion_macros, kind: label, text: Home all}</code></pre></div>
 </section>
 </div>
 {% raw %}

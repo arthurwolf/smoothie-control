@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `navigation_rail` component with different settings, themes, panel shapes and neighbours.
+6 pictures of the real web renderer, each with the YAML it was made from. They show the `navigation_rail` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -130,6 +130,53 @@ content:
       - {id: jog_heading, kind: heading, text: Jog}
       - {id: jog_step, kind: label, text: Step 10 mm, role: body}
       - {id: jog_button, kind: button, text: Home all axes}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/navigation_rail/round_small.png' | relative_url }}" alt="Small rail on a round panel: On a round panel the rail sits inside the safe square; the recipe does not recommend it on round screens, so prefer bottom navigation there." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Small rail on a round panel</h3><p>On a round panel the rail sits inside the safe square; the recipe does not recommend it on round screens, so prefer bottom navigation there.</p><pre><code class="language-yaml">container: {direction: row, align: stretch, gap: 6, padding: 10}
+content:
+  - id: round_rail
+    kind: navigation_rail
+    size: small
+    initial: files
+    a11y: {label: Round navigation}
+    header: [{id: round_menu, kind: button, text: Menu}]
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+  - id: round_content
+    kind: panel
+    layout: {grow: 1, shrink: 1}
+    children:
+      - {id: round_heading, kind: heading, text: Files}
+      - {id: round_status, kind: label, text: "2 jobs stored", role: body}</code></pre></div>
+</section>
+<section class="shot" id="shot-stored_key_wins">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/navigation_rail/stored_key_wins.png' | relative_url }}" alt="Stored selection overrides the initial destination: The state key already holds files, so the rail marks Files even though initial is jog; the stored key always wins." loading="lazy" width="508" height="348"><figcaption>cyberpunk-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Stored selection overrides the initial destination</h3><p>The state key already holds files, so the rail marks Files even though initial is jog; the stored key always wins.</p><pre><code class="language-yaml">state_defaults: {rail_stored_current: files}
+container: {direction: row, align: stretch, gap: 12, padding: 8}
+content:
+  - id: rail_stored
+    kind: navigation_rail
+    select_key: rail_stored_current
+    initial: jog
+    tone: warning
+    variant: outlined
+    a11y: {label: Stored selection navigation}
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+  - id: stored_panel
+    kind: panel
+    layout: {grow: 1, shrink: 1}
+    children:
+      - {id: stored_heading, kind: heading, text: Files}
+      - id: stored_hint
+        kind: label
+        text: Opened from the stored key
+        role: body</code></pre></div>
 </section>
 </div>
 {% raw %}

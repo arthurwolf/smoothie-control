@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `meter` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `meter` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -220,6 +220,62 @@ content:
         text: "Readings from the last poll at 14:02"
         role: caption
         tone: muted</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/meter/tones_light.png' | relative_url }}" alt="Tones of the bar below any threshold: The tone sets the color of the bar before a warning or error zone is crossed, so four meters can share one color scheme or flag a state by themselves." loading="lazy" width="508" height="318"><figcaption>light theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Tones of the bar below any threshold</h3><p>The tone sets the color of the bar before a warning or error zone is crossed, so four meters can share one color scheme or flag a state by themselves.</p><pre><code class="language-yaml">content:
+  - id: tone_accent
+    kind: meter
+    label: Accent
+    value: 60
+    tone: accent
+    show_value: true
+    unit: "%"
+  - id: tone_success
+    kind: meter
+    label: Success
+    value: 60
+    tone: success
+    show_value: true
+    unit: "%"
+  - id: tone_warning
+    kind: meter
+    label: Warning
+    value: 60
+    tone: warning
+    show_value: true
+    unit: "%"
+  - id: tone_error
+    kind: meter
+    label: Error
+    value: 60
+    tone: error
+    show_value: true
+    unit: "%"</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/meter/small_viewport.png' | relative_url }}" alt="Small readout on a compact screen: On a small screen one thin bar with its readout fits in a strip, and the label stays because the screen does not otherwise name the quantity." loading="lazy" width="288" height="208"><figcaption>cyberpunk-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small readout on a compact screen</h3><p>On a small screen one thin bar with its readout fits in a strip, and the label stays because the screen does not otherwise name the quantity.</p><pre><code class="language-yaml">container: {direction: column, align: stretch, gap: 8, padding: 10}
+content:
+  - id: small_spindle
+    kind: meter
+    label: Spindle
+    value: 52
+    warn_at: 70
+    error_at: 90
+    size: small
+    show_value: true
+    unit: "%"
+  - id: small_sd
+    kind: meter
+    label: SD free
+    value: 14
+    invert: true
+    warn_at: 20
+    error_at: 5
+    size: small
+    show_value: true
+    unit: "%"</code></pre></div>
 </section>
 </div>
 {% raw %}

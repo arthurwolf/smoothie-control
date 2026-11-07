@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `segmented_control` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `segmented_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -141,6 +141,64 @@ content:
         subtitle: "1 mm per press"
         children:
           - {id: jog_note, kind: label, text: Press an arrow to move 1 mm}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_text_rect">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/segmented_control/small_text_rect.png' | relative_url }}" alt="Small text segments in a compact panel: Size small with the text variant drops the frame, so only the texts and the selected pill are visible in a narrow rectangle." loading="lazy" width="328" height="228"><figcaption>cyberpunk-dark theme, 240 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Small text segments in a compact panel</h3><p>Size small with the text variant drops the frame, so only the texts and the selected pill are visible in a narrow rectangle.</p><pre><code class="language-yaml">content:
+  - id: speed_small_seg
+    kind: segmented_control
+    label: Speed
+    size: small
+    variant: text
+    tone: accent
+    initial: slow
+    items:
+      - {key: slow, text: Slow}
+      - {key: normal, text: Normal}
+      - {key: fast, text: Fast}
+    a11y: {label: Speed segments}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_and_loading">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/segmented_control/disabled_and_loading.png' | relative_url }}" alt="Disabled and loading controls: A disabled control greys out every segment, while a loading control keeps its selection visible but ignores taps until the request ends." loading="lazy" width="508" height="348"><figcaption>material-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled and loading controls</h3><p>A disabled control greys out every segment, while a loading control keeps its selection visible but ignores taps until the request ends.</p><pre><code class="language-yaml">content:
+  - id: spindle_disabled_seg
+    kind: segmented_control
+    label: Spindle mode
+    disabled: true
+    variant: tonal
+    tone: neutral
+    initial: cw
+    items:
+      - {key: cw, text: CW}
+      - {key: "off", text: "Off"}
+      - {key: ccw, text: CCW}
+    a11y: {label: Spindle mode segments}
+  - id: probe_loading_seg
+    kind: segmented_control
+    label: Probe source
+    loading: true
+    variant: outlined
+    tone: accent
+    initial: touch
+    items:
+      - {key: touch, text: Touch}
+      - {key: laser, text: Laser}
+    a11y: {label: Probe source segments}</code></pre></div>
+</section>
+<section class="shot" id="shot-error_controlled_value">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/segmented_control/error_controlled_value.png' | relative_url }}" alt="Controlled selection with an error tone: The control shows the value it is given rather than its own state, and the error tone marks the destructive choice of a reset." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled selection with an error tone</h3><p>The control shows the value it is given rather than its own state, and the error tone marks the destructive choice of a reset.</p><pre><code class="language-yaml">content:
+  - id: reset_scope_seg
+    kind: segmented_control
+    label: Reset scope
+    variant: filled
+    tone: error
+    size: large
+    value: offsets
+    items:
+      - {key: offsets, text: Offsets}
+      - {key: all, text: All settings}
+    a11y: {label: Reset scope segments}</code></pre></div>
 </section>
 </div>
 {% raw %}

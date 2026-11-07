@@ -39,3 +39,22 @@ shots:
     viewport: {width: 320, height: 420}
     content:
       - {id: jc_named, kind: jog_cluster, axis_x: a, axis_y: b, axis_z: c, step_key: cluster_step, steps: [0.1, 0.5, 2, 5], initial_step: 0.1, confirm_above: 2, max_step: 20, min_z: -2, feed_rate: 500, z_feed_rate: 120, variant: outlined, size: small, tone: warning, a11y: {label: Slow jog cluster}}
+  - id: filled_home_success
+    title: Filled card with a success Home hub
+    caption: The filled variant sits on a solid surface, and after the Home hub is pressed once its Sure look takes the success tone, so the operator sees the second press is the one that homes X and Y.
+    theme: material-dark
+    viewport: {width: 300, height: 280, shape: rect}
+    content:
+      - {id: jc_home, kind: jog_cluster, size: small, variant: filled, tone: success, steps: [0.1, 1, 10], initial_step: 1, confirm_above: 10, min_z: -50, a11y: {label: Filled jog cluster}}
+    after:
+      - {tap: jc_home.hub}
+  - id: text_small_armed
+    title: Text variant with a step armed for a second press
+    caption: With no card behind it, the text variant sits on the page; the step of 10 is above the confirm limit of 5, so the Y plus button reads Sure? until it is pressed again.
+    theme: light
+    viewport: {width: 220, height: 190, shape: rect}
+    container: {padding: 8}
+    content:
+      - {id: jc_small_text, kind: jog_cluster, size: small, variant: text, steps: [0.1, 1, 10], initial_step: 10, confirm_above: 5, max_step: 100, min_z: -50, a11y: {label: Compact jog cluster}}
+    after:
+      - {tap: jc_small_text.y_plus}

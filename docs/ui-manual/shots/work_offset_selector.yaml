@@ -72,3 +72,39 @@ shots:
           - {id: mill_offsets_panel, kind: work_offset_selector, label: Fixture, active: g55, a11y: {label: Fixture offset in panel}}
           - {id: mill_status, kind: label, text: "G55 is selected for this job", role: caption, tone: muted}
           - {id: mill_probe, kind: button, text: Probe Z}
+  - id: small_viewport_dark
+    title: Small panel with a compact offset bar
+    caption: On a small screen the small size keeps three offsets on one row, and the bar under G56 shows the active offset.
+    theme: cyberpunk-dark
+    viewport: {width: 200, height: 120}
+    content:
+      - id: small_offsets
+        kind: work_offset_selector
+        label: Work
+        size: small
+        active: g56
+        items:
+          - {key: g54, text: G54, value: G54}
+          - {key: g55, text: G55, value: G55}
+          - {key: g56, text: G56, value: G56}
+        a11y: {label: Work offset}
+  - id: portrait_panel_material
+    title: Offsets in a tall portrait panel
+    caption: In a portrait panel the offset row stays at full width, with the tapped offset named in the status line below it.
+    theme: material-dark
+    viewport: {width: 240, height: 400}
+    content:
+      - id: portrait_panel
+        kind: panel
+        children:
+          - {id: portrait_heading, kind: heading, text: Work zero}
+          - id: portrait_offsets
+            kind: work_offset_selector
+            label: Fixture
+            active: g54
+            items:
+              - {key: g54, text: G54, value: G54}
+              - {key: g55, text: G55, value: G55}
+              - {key: g56, text: G56, value: G56}
+            a11y: {label: Fixture offset in portrait panel}
+          - {id: portrait_status, kind: label, text: "G54 is active", role: caption, tone: muted}

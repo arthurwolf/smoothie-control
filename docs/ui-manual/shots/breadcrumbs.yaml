@@ -38,3 +38,26 @@ shots:
     viewport: {width: 300, height: 300, shape: round}
     content:
       - {id: round_crumbs, kind: breadcrumbs, size: large, items: [Settings, Network, Wi-Fi], a11y: {label: Location}}
+  - id: small_slash_pill
+    title: Small pill trail on a small panel
+    caption: The small size with pill links and slash separators gives short segments a tap target a small panel can hold, and the trail stays within its narrow width.
+    theme: light
+    viewport: {width: 220, height: 96, shape: rect}
+    state_defaults:
+      small_path_trail: [SD, Gcode, Parts]
+    content:
+      - {id: crumbs_small_pill, kind: breadcrumbs, variant: pill, separator: slash, size: small, items: [SD, Gcode, Parts, "", ""], trail_key: small_path_trail, select_key: small_path_level, a11y: {label: Folder path}}
+  - id: file_browser_context
+    title: Trail above a file list in a panel
+    caption: The trail sits above the file list it describes, with a back button and a label beside it, so the operator sees the current folder and the way up together.
+    theme: material-dark
+    viewport: {width: 400, height: 300, shape: rect}
+    content:
+      - id: browser_column
+        kind: container
+        layout: {direction: column, gap: 8, align: stretch}
+        children:
+          - {id: browser_back, kind: button, text: Back, a11y: {label: Go up one folder}}
+          - {id: browser_crumbs, kind: breadcrumbs, size: medium, separator: chevron, items: [SD, Projects, Benchy], a11y: {label: Folder path}}
+          - {id: browser_file_a, kind: label, text: Benchy.gcode}
+          - {id: browser_file_b, kind: label, text: Benchy_v2.gcode}

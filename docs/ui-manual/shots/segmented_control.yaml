@@ -79,3 +79,25 @@ shots:
             subtitle: 1 mm per press
             children:
               - {id: jog_note, kind: label, text: Press an arrow to move 1 mm}
+  - id: small_text_rect
+    title: Small text segments in a compact panel
+    caption: Size small with the text variant drops the frame, so only the texts and the selected pill are visible in a narrow rectangle.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 140, shape: rect}
+    content:
+      - {id: speed_small_seg, kind: segmented_control, label: Speed, size: small, variant: text, tone: accent, initial: slow, items: [{key: slow, text: Slow}, {key: normal, text: Normal}, {key: fast, text: Fast}], a11y: {label: Speed segments}}
+  - id: disabled_and_loading
+    title: Disabled and loading controls
+    caption: A disabled control greys out every segment, while a loading control keeps its selection visible but ignores taps until the request ends.
+    theme: material-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    content:
+      - {id: spindle_disabled_seg, kind: segmented_control, label: Spindle mode, disabled: true, variant: tonal, tone: neutral, initial: cw, items: [{key: cw, text: CW}, {key: off, text: Off}, {key: ccw, text: CCW}], a11y: {label: Spindle mode segments}}
+      - {id: probe_loading_seg, kind: segmented_control, label: Probe source, loading: true, variant: outlined, tone: accent, initial: touch, items: [{key: touch, text: Touch}, {key: laser, text: Laser}], a11y: {label: Probe source segments}}
+  - id: error_controlled_value
+    title: Controlled selection with an error tone
+    caption: The control shows the value it is given rather than its own state, and the error tone marks the destructive choice of a reset.
+    theme: light
+    viewport: {width: 420, height: 200, shape: rect}
+    content:
+      - {id: reset_scope_seg, kind: segmented_control, label: Reset scope, variant: filled, tone: error, size: large, value: offsets, items: [{key: offsets, text: Offsets}, {key: all, text: All settings}], a11y: {label: Reset scope segments}}

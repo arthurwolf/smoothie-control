@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `speed_override` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `speed_override` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -69,7 +69,7 @@ after: [{focus: speed_fine}, {adjust: 3}]</code></pre></div>
     a11y: {label: Speed bar}</code></pre></div>
 </section>
 <section class="shot" id="shot-beside_feed_material">
-<figure class="shot-image"><img src="{{ '/assets/component-shots/speed_override/beside_feed_material.png' | relative_url }}" alt="Beside a feed override on a portrait panel: In a portrait panel the small speed override sits under the feed override, and its commit send is turned off because the spindle controls send the command." loading="lazy" width="408" height="408"><figcaption>material-dark theme, 320 x 320 panel</figcaption></figure>
+<figure class="shot-image"><img src="{{ '/assets/component-shots/speed_override/beside_feed_material.png' | relative_url }}" alt="Beside a feed override on a portrait panel: In a portrait panel the small speed override sits under the feed override, and its commit send is turned off because the spindle controls send the command." loading="lazy" width="388" height="548"><figcaption>material-dark theme, 300 x 460 panel</figcaption></figure>
 <div class="shot-code"><h3>Beside a feed override on a portrait panel</h3><p>In a portrait panel the small speed override sits under the feed override, and its commit send is turned off because the spindle controls send the command.</p><pre><code class="language-yaml">content:
   - id: panel_head
     kind: text
@@ -90,6 +90,51 @@ after: [{focus: speed_fine}, {adjust: 3}]</code></pre></div>
     send: false
     tone: accent
     a11y: {label: Spindle speed override}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_medium_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/speed_override/round_medium_light.png' | relative_url }}" alt="Medium speed override on a round panel: On a round display the medium size keeps the bar inside the chord, and the buttons sit in the lower part of the circle at 110 percent with the success tone." loading="lazy" width="388" height="388"><figcaption>light theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Medium speed override on a round panel</h3><p>On a round display the medium size keeps the bar inside the chord, and the buttons sit in the lower part of the circle at 110 percent with the success tone.</p><pre><code class="language-yaml">content:
+  - id: speed_round
+    kind: speed_override
+    initial: 110
+    tone: success
+    label: Speed
+    a11y: {label: Speed override round}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_filled_error_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/speed_override/disabled_filled_error_cyber.png' | relative_url }}" alt="Disabled override while no job runs: With disabled on, the filled card keeps the value at 150 percent with the error tone, and the minus, Reset and plus buttons stay greyed out and ignore touch and encoder." loading="lazy" width="508" height="258"><figcaption>cyberpunk-dark theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled override while no job runs</h3><p>With disabled on, the filled card keeps the value at 150 percent with the error tone, and the minus, Reset and plus buttons stay greyed out and ignore touch and encoder.</p><pre><code class="language-yaml">content:
+  - id: speed_disabled
+    kind: speed_override
+    variant: filled
+    disabled: true
+    initial: 150
+    max: 200
+    tone: error
+    label: Speed
+    a11y: {label: Disabled speed override}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/speed_override/small_viewport_blueprint.png' | relative_url }}" alt="Small override in a compact viewport: The small size in a 180 by 120 viewport keeps the percentage, the bar and the three buttons on one screen, using the filled variant on the blueprint theme." loading="lazy" width="268" height="208"><figcaption>blueprint-dark theme, 180 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small override in a compact viewport</h3><p>The small size in a 180 by 120 viewport keeps the percentage, the bar and the three buttons on one screen, using the filled variant on the blueprint theme.</p><pre><code class="language-yaml">content:
+  - id: speed_small
+    kind: speed_override
+    size: small
+    variant: filled
+    label: Spindle
+    a11y: {label: Spindle speed override small}</code></pre></div>
+</section>
+<section class="shot" id="shot-reset_state_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/speed_override/reset_state_material.png' | relative_url }}" alt="Restoring the reference after a start above 100 percent: The override starts at 130 percent from a stored state default, so the Reset button is enabled and the tick shows where 100 percent sits on the bar." loading="lazy" width="508" height="258"><figcaption>material-dark theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Restoring the reference after a start above 100 percent</h3><p>The override starts at 130 percent from a stored state default, so the Reset button is enabled and the tick shows where 100 percent sits on the bar.</p><pre><code class="language-yaml">state_defaults: {speed_start_percent: 130}
+content:
+  - id: speed_restore
+    kind: speed_override
+    value_key: speed_start_percent
+    initial: 130
+    variant: outlined
+    label: Speed
+    a11y: {label: Speed override restore}</code></pre></div>
 </section>
 </div>
 {% raw %}

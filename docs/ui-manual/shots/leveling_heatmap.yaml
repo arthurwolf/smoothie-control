@@ -67,3 +67,29 @@ shots:
           - {id: leveling_heading, kind: heading, text: Bed leveling, a11y: {label: Bed leveling heading}}
           - {id: leveling_led, kind: status_led, on: true, label: Probing finished, tone: success, a11y: {label: Probing finished}}
           - {id: panel_mesh, kind: leveling_heatmap, mesh_key: panel_mesh, size: medium, unit: mm, a11y: {label: "Bed leveling mesh"}}
+  - id: no_mesh_filled
+    title: Before any probing run
+    caption: With no mesh in state the grid on the filled variant says No mesh, while the legend and the tap hint still show, so the empty state is clear before the first probe.
+    theme: material-dark
+    viewport: {width: 300, height: 260}
+    content:
+      - {id: bed_empty, kind: leveling_heatmap, mesh_key: empty_mesh, variant: filled, a11y: {label: "Bed leveling mesh, no probing run yet"}}
+  - id: selected_inch_locked
+    title: Selected point in inches, locked
+    caption: With disabled on, the grid ignores touch and the encoder, so the point selected in state stays framed and its height is read out in inches with three decimals.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 300}
+    state_defaults:
+      inch_mesh: [0.004, 0.002, -0.001, -0.003, -0.006, 0.005, 0.003, 0.000, -0.002, -0.005, 0.006, 0.002, -0.001, -0.004, -0.008, 0.003, 0.001, -0.002, -0.004, -0.009, 0.001, -0.002, -0.005, -0.007, -0.010]
+      inch_sel: 12
+    content:
+      - {id: bed_inch, kind: leveling_heatmap, mesh_key: inch_mesh, selected_key: inch_sel, range: 0.01, unit: inch, decimals: 3, disabled: true, variant: text, a11y: {label: "Bed leveling mesh in inches, locked"}}
+  - id: small_partial_tonal
+    title: Partly probed mesh on a small panel
+    caption: On a small viewport the small size fits beside other controls, and a run that stopped after twelve of twenty-five points leaves the remaining squares empty.
+    theme: blueprint-dark
+    viewport: {width: 240, height: 180}
+    state_defaults:
+      partial_mesh: [0.03, 0.01, -0.02, -0.04, 0.02, 0.00, -0.03, -0.05, 0.04, 0.01, -0.01, -0.02]
+    content:
+      - {id: partial_mesh_view, kind: leveling_heatmap, mesh_key: partial_mesh, size: small, show_legend: false, variant: tonal, a11y: {label: "Bed leveling mesh, partly probed"}}

@@ -168,3 +168,70 @@ shots:
           - {id: cooling_purge, kind: button, text: Purge}
     after:
       - {tap: flood_toggle}
+  - id: round_centred_column
+    title: Toggles in a centred column on a round display
+    caption: On a round display the two toggles sit in a centred column inside the safe square, away from the rim; the tint of the on toggle shows the state.
+    theme: cyberpunk-dark
+    viewport: {width: 260, height: 260, shape: round}
+    content:
+      - id: round_title
+        kind: text
+        text: Modes
+        wrap: none
+        layout: {shrink: 0}
+      - id: round_mist
+        kind: toggle_button
+        label: Mist
+        bind: round_mist
+        initial: true
+        layout: {shrink: 0, min_width: 150}
+      - id: round_relative
+        kind: toggle_button
+        label: Relative
+        bind: round_relative
+        initial: false
+        layout: {shrink: 0, min_width: 150}
+    container: {direction: column, gap: 10, padding: 12, align: center}
+  - id: portrait_small_stack
+    title: Small toggles stacked on a portrait screen
+    caption: On a tall, narrow screen the small size keeps four mode toggles readable in one column; the on tint shows which ones are active, and the disabled one is greyed out.
+    theme: light
+    viewport: {width: 320, height: 560, shape: rect}
+    content:
+      - id: portrait_title
+        kind: text
+        text: Motion and coolant
+        wrap: none
+        layout: {shrink: 0}
+      - id: portrait_relative
+        kind: toggle_button
+        label: Relative moves
+        size: small
+        bind: portrait_relative
+        initial: true
+        layout: {shrink: 0}
+      - id: portrait_probe
+        kind: toggle_button
+        label: Probe first
+        size: small
+        bind: portrait_probe
+        initial: false
+        layout: {shrink: 0}
+      - id: portrait_mist
+        kind: toggle_button
+        label: Mist coolant
+        size: small
+        variant: tonal
+        tone: success
+        bind: portrait_mist
+        initial: true
+        layout: {shrink: 0}
+      - id: portrait_locked
+        kind: toggle_button
+        label: Spindle lock
+        size: small
+        bind: portrait_locked
+        initial: true
+        disabled: true
+        layout: {shrink: 0}
+    container: {direction: column, gap: 10, padding: 12}

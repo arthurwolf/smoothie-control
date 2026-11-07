@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `knob` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `knob` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -222,6 +222,52 @@ after: [{tap: laser_high}]</code></pre></div>
         decimals: 1
         unit: " mm"
         a11y: {label: Offset}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/knob/small_viewport_error.png' | relative_url }}" alt="A small error knob on a compact panel: On a small 180 by 120 panel the small knob keeps its value line and the error tone draws the arc in red, so a fault reading stays visible without taking much room." loading="lazy" width="268" height="208"><figcaption>cyberpunk-dark theme, 180 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>A small error knob on a compact panel</h3><p>On a small 180 by 120 panel the small knob keeps its value line and the error tone draws the arc in red, so a fault reading stays visible without taking much room.</p><pre><code class="language-yaml">container:
+  direction: column
+  align: center
+  justify: center
+  padding: 6
+  gap: 4
+content:
+  - id: err_knob
+    kind: knob
+    label: Fault
+    size: small
+    tone: error
+    initial: 85
+    min: 0
+    max: 100
+    step: 1
+    unit: "%"
+    a11y: {label: Fault level}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_pair_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/knob/disabled_pair_material.png' | relative_url }}" alt="An enabled dial beside a disabled one: The disabled knob is greyed out and ignores touch and the encoder, while the enabled dial next to it still responds; use it to show that a setting is locked by the machine state." loading="lazy" width="508" height="308"><figcaption>material-dark theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>An enabled dial beside a disabled one</h3><p>The disabled knob is greyed out and ignores touch and the encoder, while the enabled dial next to it still responds; use it to show that a setting is locked by the machine state.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  padding: 12
+  gap: 24
+content:
+  - id: feed_live
+    kind: knob
+    label: Feed
+    size: medium
+    initial: 70
+    unit: "%"
+    a11y: {label: Feed override}
+  - id: feed_locked
+    kind: knob
+    label: Locked
+    size: medium
+    initial: 30
+    disabled: true
+    unit: "%"
+    a11y: {label: Locked feed override}</code></pre></div>
 </section>
 </div>
 {% raw %}

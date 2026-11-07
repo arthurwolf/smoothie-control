@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `feed_override` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `feed_override` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -127,6 +127,39 @@ content:
     tone: error
     label: Feed
     a11y: {label: Round feed}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/feed_override/disabled_small_viewport.png' | relative_url }}" alt="Disabled feed in a small viewport while no job runs: With no job running the feed override is disabled, so the bar and buttons ignore touch and the buttons stay greyed out in this small 200 by 120 pixel window." loading="lazy" width="288" height="208"><figcaption>light theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled feed in a small viewport while no job runs</h3><p>With no job running the feed override is disabled, so the bar and buttons ignore touch and the buttons stay greyed out in this small 200 by 120 pixel window.</p><pre><code class="language-yaml">content:
+  - id: idle_note
+    kind: text
+    text: No job running
+    layout: {shrink: 0}
+    wrap: none
+  - id: idle_feed
+    kind: feed_override
+    variant: outlined
+    size: small
+    disabled: true
+    label: Feed
+    initial: 100
+    a11y: {label: Feed override disabled}</code></pre></div>
+</section>
+<section class="shot" id="shot-moved_reference_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/feed_override/moved_reference_error.png' | relative_url }}" alt="Reference mark moved to 80 percent with an error tone: The reference is set to 80 percent, so the Reset button and the tick mark both move there, and the error tone shows the feed is set above that reference at 120 percent." loading="lazy" width="388" height="228"><figcaption>blueprint-dark theme, 300 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Reference mark moved to 80 percent with an error tone</h3><p>The reference is set to 80 percent, so the Reset button and the tick mark both move there, and the error tone shows the feed is set above that reference at 120 percent.</p><pre><code class="language-yaml">content:
+  - id: ref_feed
+    kind: feed_override
+    variant: tonal
+    size: medium
+    reference: 80
+    initial: 120
+    min: 40
+    max: 160
+    step: 5
+    tone: error
+    label: Feed
+    a11y: {label: Feed override with moved reference}</code></pre></div>
 </section>
 </div>
 {% raw %}

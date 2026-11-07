@@ -34,3 +34,38 @@ shots:
       - {id: off_heading, kind: heading, text: Probe offset, a11y: {label: Probe offset heading}}
       - {id: off_hint, kind: label, text: "Enter the Z offset in millimetres, then tap Set.", a11y: {label: Offset instruction}}
       - {id: off_pad, kind: numeric_keypad, label: Z offset, variant: filled, tone: warning, size: small, decimals: 2, allow_negative: true, max_digits: 2, min: -5, max: 5, unit: " mm", ok_label: Set, bind: z_offset, initial: 0.25, a11y: {label: Z offset keypad}}
+  - id: disabled_state
+    title: Disabled pad while a job runs
+    caption: With disabled set, every key is greyed out and ignores taps, so the number stays readable while a job is running. Compare it with the enabled pad in the first shot.
+    theme: light
+    viewport: {width: 360, height: 300, shape: rect}
+    container: {direction: column, justify: center, align: center, padding: 16, gap: 10}
+    content:
+      - {id: dis_pad, kind: numeric_keypad, label: Job speed, variant: tonal, max_digits: 4, disabled: true, bind: dis_value, initial: 1500, a11y: {label: Disabled job speed keypad}}
+  - id: small_viewport
+    title: Pad on a 260 pixel square panel
+    caption: The small pad with its display fits a 260 by 290 pixel panel without scrolling, so it can sit beside a readout on a compact touch screen.
+    theme: cyberpunk-dark
+    viewport: {width: 260, height: 290, shape: rect}
+    container: {padding: 8, gap: 6, justify: start, align: stretch}
+    content:
+      - {id: small_pad, kind: numeric_keypad, label: Count, variant: filled, tone: neutral, size: small, max_digits: 3, ok_label: Set, bind: small_count, a11y: {label: Small panel count keypad}}
+  - id: prefilled_signed
+    title: Signed value prefilled from state
+    caption: The pad starts at minus 12 from its state key, shows the sign while the number is still zero, and clamps to minus 50 through 50 when Set is tapped.
+    theme: material-dark
+    viewport: {width: 300, height: 340, shape: rect}
+    container: {padding: 12, gap: 8, justify: center, align: center}
+    state_defaults: {offset_pre: -12}
+    content:
+      - {id: pre_pad, kind: numeric_keypad, label: Jog offset, variant: outlined, tone: accent, size: small, allow_negative: true, min: -50, max: 50, ok_label: Set, bind: offset_pre, initial: -12, a11y: {label: Jog offset keypad}}
+  - id: panel_context
+    title: Keypad beside a readout and a slider
+    caption: In a realistic settings panel the pad sits under its heading, a live readout and a slider that reads the same state key, so the number typed on the pad moves the slider.
+    theme: blueprint-dark
+    viewport: {width: 390, height: 680, shape: rect}
+    content:
+      - {id: ctx_heading, kind: heading, text: Feed override, a11y: {label: Feed override heading}}
+      - {id: ctx_slider, kind: slider, label: Feed percent, bind: feed_pct, initial: 80, min: 0, max: 150, unit: " %", size: small, a11y: {label: Feed percent slider}}
+      - {id: ctx_pad, kind: numeric_keypad, label: Feed percent, variant: tonal, tone: success, size: small, max_digits: 3, min: 0, max: 150, unit: " %", ok_label: Set, bind: feed_pct, initial: 80, a11y: {label: Feed percent keypad}}
+      - {id: ctx_hint, kind: label, text: "Set clamps the value to 0 through 150 percent.", a11y: {label: Feed override hint}}

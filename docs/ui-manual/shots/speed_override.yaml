@@ -39,8 +39,37 @@ shots:
     title: Beside a feed override on a portrait panel
     caption: In a portrait panel the small speed override sits under the feed override, and its commit send is turned off because the spindle controls send the command.
     theme: material-dark
-    viewport: {width: 320, height: 320, shape: rect}
+    viewport: {width: 300, height: 460, shape: rect}
     content:
       - {id: panel_head, kind: text, text: Cut settings, wrap: none, layout: {shrink: 0}}
       - {id: panel_feed, kind: feed_override, size: small, label: Feed, initial: 100, a11y: {label: Feed override}}
       - {id: panel_speed, kind: speed_override, size: small, label: Speed, initial: 90, send: false, tone: accent, a11y: {label: Spindle speed override}}
+  - id: round_medium_light
+    title: Medium speed override on a round panel
+    caption: On a round display the medium size keeps the bar inside the chord, and the buttons sit in the lower part of the circle at 110 percent with the success tone.
+    theme: light
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - {id: speed_round, kind: speed_override, initial: 110, tone: success, label: Speed, a11y: {label: Speed override round}}
+  - id: disabled_filled_error_cyber
+    title: Disabled override while no job runs
+    caption: With disabled on, the filled card keeps the value at 150 percent with the error tone, and the minus, Reset and plus buttons stay greyed out and ignore touch and encoder.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 170, shape: rect}
+    content:
+      - {id: speed_disabled, kind: speed_override, variant: filled, disabled: true, initial: 150, max: 200, tone: error, label: Speed, a11y: {label: Disabled speed override}}
+  - id: small_viewport_blueprint
+    title: Small override in a compact viewport
+    caption: The small size in a 180 by 120 viewport keeps the percentage, the bar and the three buttons on one screen, using the filled variant on the blueprint theme.
+    theme: blueprint-dark
+    viewport: {width: 180, height: 120, shape: rect}
+    content:
+      - {id: speed_small, kind: speed_override, size: small, variant: filled, label: Spindle, a11y: {label: Spindle speed override small}}
+  - id: reset_state_material
+    title: Restoring the reference after a start above 100 percent
+    caption: The override starts at 130 percent from a stored state default, so the Reset button is enabled and the tick shows where 100 percent sits on the bar.
+    theme: material-dark
+    viewport: {width: 420, height: 170, shape: rect}
+    state_defaults: {speed_start_percent: 130}
+    content:
+      - {id: speed_restore, kind: speed_override, value_key: speed_start_percent, initial: 130, variant: outlined, label: Speed, a11y: {label: Speed override restore}}

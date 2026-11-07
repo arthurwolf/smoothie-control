@@ -1,0 +1,129 @@
+schema_version: "0.1"
+id: favorite_settings
+title: Edit favorites
+extensions:
+  smoothie:navigation: {utility: true}
+root:
+  id: favorite_settings_root
+  kind: container
+  layout: {direction: column, gap: 8, padding: 10, height: {percent: 100}}
+  children:
+    - id: favorite_settings_body
+      kind: container
+      layout: {direction: column, gap: 8, grow: 1, min_height: 0, overflow: scroll}
+      children:
+        - {id: favorite_settings_title, kind: text, text: Edit favorites, layout: {shrink: 0}}
+        - id: favorite_settings_status
+          kind: text
+          bindings: {text: 'settings.favorites.status ?? "Favorite preferences unavailable"'}
+          wrap: word
+          layout: {shrink: 0}
+        - id: favorite_settings_entries
+          kind: list
+          layout: {height: 144, shrink: 0}
+          a11y: {label: Saved favorites}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          bindings: {items: settings.favorites.entries, selected_key: settings.favorites.selected_id}
+          events:
+            change: [{kind: set_setting, key: favorites.select, value_expr: screen.draft_favorite_settings_entries}]
+        - id: favorite_settings_label_caption
+          kind: text
+          text: Favorite label
+          layout: {shrink: 0}
+        - id: favorite_settings_label
+          kind: text_input
+          layout: {height: 48, shrink: 0}
+          a11y: {label: Favorite label}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          bindings: {value: settings.favorites.label}
+          events:
+            change: [{kind: set_setting, key: favorites.label, value_expr: screen.draft_favorite_settings_label}]
+        - id: favorite_settings_targets_status
+          kind: text
+          bindings: {text: 'settings.favorites.targets_status ?? "Choose a validated package destination"'}
+          wrap: word
+          layout: {shrink: 0}
+        - id: favorite_settings_destinations
+          kind: list
+          visible_when: 'settings.favorites.kind == "open_screen"'
+          layout: {height: 144, shrink: 0}
+          a11y: {label: "Validated destination screens"}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          bindings: {items: settings.favorites.destinations, selected_key: settings.favorites.path}
+          events:
+            change: [{kind: set_setting, key: favorites.path, value_expr: screen.draft_favorite_settings_destinations}]
+        - id: favorite_settings_macros
+          kind: list
+          visible_when: 'settings.favorites.kind == "run_macro"'
+          layout: {height: 144, shrink: 0}
+          a11y: {label: "Configured macros (available where authored)"}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          bindings: {items: settings.favorites.macros, selected_key: settings.favorites.macro_id}
+          events:
+            change: [{kind: set_setting, key: favorites.macro_id, value_expr: screen.draft_favorite_settings_macros}]
+        - id: favorite_settings_path_caption
+          kind: text
+          text: Destination screen YAML
+          visible_when: 'settings.favorites.kind == "open_screen"'
+          layout: {shrink: 0}
+        - id: favorite_settings_path
+          kind: text_input
+          visible_when: 'settings.favorites.kind == "open_screen"'
+          layout: {height: 48, shrink: 0}
+          a11y: {label: Destination screen YAML}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          bindings: {value: settings.favorites.path}
+          events:
+            change: [{kind: set_setting, key: favorites.path, value_expr: screen.draft_favorite_settings_path}]
+        - id: favorite_settings_macro_id_caption
+          kind: text
+          text: Configured macro identifier
+          visible_when: 'settings.favorites.kind == "run_macro"'
+          layout: {shrink: 0}
+        - id: favorite_settings_macro_id
+          kind: text_input
+          visible_when: 'settings.favorites.kind == "run_macro"'
+          layout: {height: 48, shrink: 0}
+          a11y: {label: Configured macro identifier}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          bindings: {value: settings.favorites.macro_id}
+          events:
+            change: [{kind: set_setting, key: favorites.macro_id, value_expr: screen.draft_favorite_settings_macro_id}]
+        - id: favorite_settings_kind
+          kind: list
+          layout: {height: 96, shrink: 0}
+          a11y: {label: Favorite action}
+          items: [{key: open_screen, text: Open screen}, {key: run_macro, text: Run configured macro}]
+          bindings: {selected_key: settings.favorites.kind}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          events:
+            change: [{kind: set_setting, key: favorites.kind, value_expr: screen.draft_favorite_settings_kind}]
+        - id: favorite_settings_add
+          kind: button
+          text: Add favorite
+          layout: {height: 48, shrink: 0}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          events: {activate: [{kind: set_setting, key: favorites.add, value: true}]}
+        - id: favorite_settings_up
+          kind: button
+          text: Move up
+          layout: {height: 48, shrink: 0}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          events: {activate: [{kind: set_setting, key: favorites.up, value: true}]}
+        - id: favorite_settings_down
+          kind: button
+          text: Move down
+          layout: {height: 48, shrink: 0}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          events: {activate: [{kind: set_setting, key: favorites.down, value: true}]}
+        - id: favorite_settings_remove
+          kind: button
+          text: Remove favorite
+          layout: {height: 48, shrink: 0}
+          enabled_when: '(settings.favorites.available ?? false) && !(settings.favorites.busy ?? false)'
+          events: {activate: [{kind: set_setting, key: favorites.remove, value: true}]}
+    - id: favorite_settings_close
+      kind: button
+      text: Back
+      layout: {height: 44, shrink: 0}
+      events: {activate: [{kind: back}]}

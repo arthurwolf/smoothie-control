@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `print_status` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `print_status` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -117,6 +117,55 @@ content:
     disabled: true
     min_z: -20
     a11y: {label: Jog cluster while printing}</code></pre></div>
+</section>
+<section class="shot" id="shot-layer_only">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/print_status/layer_only.png' | relative_url }}" alt="Layer known, layer count and time unknown: With only the layer given, the footer shows the layer alone. The total and the time left stay hidden because the machine did not report them, so no zero appears." loading="lazy" width="428" height="258"><figcaption>material-dark theme, 340 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Layer known, layer count and time unknown</h3><p>With only the layer given, the footer shows the layer alone. The total and the time left stay hidden because the machine did not report them, so no zero appears.</p><pre><code class="language-yaml">content:
+  - id: ps_layer_only
+    kind: print_status
+    label: Vase
+    percent: 35
+    job_state: running
+    file: gcode/vase.gcode
+    layer: 9
+    a11y: {label: Vase print}</code></pre></div>
+</section>
+<section class="shot" id="shot-unknown_idle">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/print_status/unknown_idle.png' | relative_url }}" alt="No job reported yet: With nothing bound and no machine job, the card reads idle, shows two dashes for the percentage and hides the file and footer lines. Unknown values never show as zero." loading="lazy" width="428" height="238"><figcaption>light theme, 340 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>No job reported yet</h3><p>With nothing bound and no machine job, the card reads idle, shows two dashes for the percentage and hides the file and footer lines. Unknown values never show as zero.</p><pre><code class="language-yaml">content:
+  - id: ps_unknown
+    kind: print_status
+    label: Print
+    a11y: {label: Print status without a job}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/print_status/small_viewport.png' | relative_url }}" alt="Small card in a small rectangular panel: In a small rectangular panel the small card keeps the title, state and percentage on one row, and the bar and the layer line below it." loading="lazy" width="268" height="208"><figcaption>blueprint-dark theme, 180 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small card in a small rectangular panel</h3><p>In a small rectangular panel the small card keeps the title, state and percentage on one row, and the bar and the layer line below it.</p><pre><code class="language-yaml">container: {padding: 8, justify: center}
+content:
+  - id: ps_small_rect
+    kind: print_status
+    label: Mill
+    size: small
+    percent: 58
+    job_state: running
+    layer: 20
+    layers: 90
+    a11y: {label: Mill job in small panel}</code></pre></div>
+</section>
+<section class="shot" id="shot-paused_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/print_status/paused_portrait.png' | relative_url }}" alt="Paused job on a portrait panel: A paused job turns the bar to the warning colour and labels the state as paused. The file name and the footer stay visible on a tall portrait panel." loading="lazy" width="368" height="448"><figcaption>cyberpunk-dark theme, 280 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Paused job on a portrait panel</h3><p>A paused job turns the bar to the warning colour and labels the state as paused. The file name and the footer stay visible on a tall portrait panel.</p><pre><code class="language-yaml">container: {padding: 12, justify: center}
+content:
+  - id: ps_paused_portrait
+    kind: print_status
+    label: Plotter
+    percent: 30
+    job_state: paused
+    file: jobs/plate-logo.nc
+    layer: 6
+    layers: 20
+    remaining: 540
+    a11y: {label: Plotter job paused}</code></pre></div>
 </section>
 </div>
 {% raw %}

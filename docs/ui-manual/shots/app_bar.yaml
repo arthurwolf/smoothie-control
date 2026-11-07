@@ -121,3 +121,37 @@ shots:
           - {id: jobscreen_cancel, kind: button, text: Cancel}
     after:
       - {tap: jobscreen_pause}
+  - id: icon_accent_light
+    title: Icon before the title on an alert screen
+    caption: The accent bar puts a printer icon before its title, so the operator sees which machine raised the heater alert at a glance.
+    theme: light
+    viewport: {width: 420, height: 140}
+    content:
+      - id: alert_bar
+        kind: app_bar
+        title: Heater fault
+        subtitle: "Hotend 240 °C above limit"
+        icon: icons/printer.png
+        variant: accent
+        size: medium
+        a11y: {label: Heater alert bar}
+        actions:
+          - {id: alert_stop, kind: button, text: Stop}
+  - id: small_one_action_cyberpunk
+    title: Small bar with one action beside a status label
+    caption: The small size drops the subtitle and keeps one action, so the bar stays readable on a narrow strip above a status label.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 150}
+    container: {gap: 10}
+    content:
+      - id: small_tools_bar
+        kind: app_bar
+        title: Probe
+        variant: tonal
+        size: small
+        a11y: {label: Probe bar}
+        actions:
+          - {id: small_home, kind: button, text: Home}
+      - id: small_status
+        kind: label
+        text: "Z 12.40 mm, idle"

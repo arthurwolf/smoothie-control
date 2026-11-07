@@ -38,7 +38,40 @@ The assignment runs before the navigation request. Action chains have a budget; 
 
 ## Gesture commands in authored screens
 
-The gesture feature is being integrated; its utility screens and Settings editor are not yet available in released builds. An authored button can request the same command as a physical special press:
+The browser preview exposes a **Special presses** editor in Setup. It edits bindings and recognition timing per control scheme, then saves with authoritative readback. Its tester shows the recognized press and action label without executing the binding. ESP32 startup separately restores its validated gesture-preference record and configures the native input recognizer. An authored button can request the same command as a physical special press:
+
+The initial timing is 650 ms for a long press and 300 ms between clicks. A normal activation waits until the click sequence is unambiguous, so a double or triple click cannot first trigger the single-click action. ESP32 button presses also use 25 ms electrical debounce; release edges are accepted immediately, separately from the gesture timers. The time from a recognized gesture to a physical LCD update has not been measured on hardware.
+
+| Control profile | Press | Default action |
+|---|---|---|
+| Two buttons | Enter long | Contextual actions for the focused item |
+| Two buttons | Enter double | History Back |
+| Two buttons | Enter triple | Special-press help |
+| Two buttons | Next long | Home |
+| Two buttons | Next double | Parent towards root, one level |
+| Two buttons | Next triple | Special-press help |
+| Encoder or arrow keys with Back | Enter long | Contextual actions for the focused item |
+| Encoder or arrow keys with Back | Enter double | Switch to the previous ordinary screen |
+| Encoder or arrow keys with Back | Enter triple | Special-press help |
+| Encoder or arrow keys with Back | Back single | History Back |
+| Encoder or arrow keys with Back | Back long | Home |
+| Encoder or arrow keys with Back | Back double | Parent towards root, one level |
+| Encoder or arrow keys with Back | Back triple | Special-press help |
+
+The editor keeps separate profiles for the supported control schemes. Its action catalogue includes Home, history and parent navigation, previous-screen switching, chosen screens, favorites, context and item help, special-press help, fine/coarse adjustment, input reset/revert, first/last, machine controls, brightness actions, macros and No action. Parameters are validated before save; unavailable screen or macro targets remain visible for correction.
+
+| Action identifier | Parameters |
+|---|---|
+| `none`, `home`, `history_back`, `previous_screen`, `favorites`, `context_menu`, `item_help`, `gesture_help`, `fine_coarse`, `reset_default`, `revert_edit`, `first`, `last`, `machine_controls`, `brightness` | None |
+| `parent` | `levels`: integer from 1 to 32 |
+| `open_screen` | `path`: relative screen path within the selected package |
+| `run_macro` | `macro_id`: 1–96 ASCII letters, digits, `_` or `-` |
+| `increment` | `value`: positive finite number, at most 1,000,000,000 |
+| `brightness_presets` | `values`: 1–16 finite percentages from 0 to 100 |
+
+Long-press timing accepts 350–3,000 ms; the click gap accepts 150–1,000 ms. Screen paths and macros are checked against the active package at use time, and a machine-controls action only opens its screen.
+
+Browser records use IndexedDB keys `gestures.v1.<scheme>`. ESP32 records are separate validated NVS documents (`gestures_two`, `gestures_wheel` and `gestures_cross`); missing records receive defaults, while malformed or future-version records are preserved and reported instead of being replaced. Gesture preferences are independent of appearance settings.
 
 ```yaml
 id: home_shortcut
@@ -94,7 +127,40 @@ Its `activate` and `change` events use `invoke_entry`, which reads the actual re
 
 The shared templates live in `examples/shared-screens/gestures-v1/` and are addressed as `shared/gestures-v1/*.yaml` inside a package. They are ordinary editable YAML. After changing these authored files, run `python3 examples/shared-screens/sync_gesture_manifests.py` and its `--check` mode to refresh only their hash/length records in the twelve first-party package manifests. This does not regenerate other screens.
 
-For contextual menus, the service projects origin label/help and applicable entries into session data. The originating screen extension may add `context_entries` with validated descriptors and stable keys; `machine_controls` and `gesture_help` are reserved built-in keys. A selected contextual macro executes against the retained originating screen through its normal macro/action pipeline. Close restores that screen's focus. These utility templates and host integration are still under qualification.
+For contextual menus, the service projects origin label/help and applicable entries into session data. The originating screen extension may add `context_entries` with validated descriptors and stable keys; `machine_controls` and `gesture_help` are reserved built-in keys. A selected contextual macro executes against the retained originating screen through its normal macro/action pipeline. Close restores that screen's focus. The editable context screen is `shared/gestures-v1/context.yaml`; it is an ordinary utility screen using the reusable `configurable_entry_list` component. Only actions valid for the focused component are exposed; input adjustment/reset/help and collection reordering are contextual capabilities, not universal menu rows. Machine controls stays near the end of the projected menu and only opens its control screen. Browser context activation and responsive rendering have headless interaction evidence; firmware context/preferences wiring has source coverage but its current-source target and live panel behavior remain pending.
+
+The editable reorder screen is `shared/gestures-v1/reorder.yaml`. Its internal `reorder` descriptors use `open`, `select` (with a stable entry `id`), `move_up`, `move_down`, `save` and `cancel`. The context service offers it only for an eligible list whose entries have unique stable identifiers. Moves change a draft; **Save** creates the normal screen-edit transaction, while **Cancel** leaves authored YAML unchanged.
+
+### Saved favorites
+
+The browser's Setup drawer includes a Favorites editor, including an Open Favorites button independent of gesture bindings. Add screen shortcuts or named macros, edit labels and destinations, move entries up/down, or remove them. Buttons and selections save immediately; text fields save after 600 ms and show their saving state. Opening the Favorites screen does not activate its entries. A macro identifier resolves against the originating screen's authored macros and retains normal permission and confirmation checks. The editable screen template is `shared/gestures-v1/favorites.yaml`; favorites data is stored separately from that presentation YAML and its list remains inert until the selected entry is activated. Browser persistence and mobile/desktop interaction have prior test evidence. Device favorites settings decoding is covered by firmware source/tests, but the current-source C6 build and physical rendering remain pending.
+
+### Editing authored screen YAML
+
+Remembered fine/coarse increments and collection ordering are authored screen edits, not a separate overlay. A change rereads the base screen and current active revision, validates the stable screen/component identifiers, updates only the requested YAML fields and preserves unrelated comments and text. If another revision of the same package was published after the editor opened, nonconflicting edits are merged onto that revision; a change to the same authored field or a different active package is reported as a conflict. The new immutable package revision is integrity-checked and selected only after every staged file has passed readback. Cancel, invalid identifiers, interrupted writes, quota/read-only storage and conflicts leave the previous selected revision intact.
+
+In the browser, authoritative bytes live in the package repository in IndexedDB; this does not write arbitrary files on the host computer. Open **Screen graph** and use **Download YAML** beside a screen to read back its exact, manifest-verified bytes from the active revision. This downloads a copy through the browser and cannot overwrite the source folder. A stale revision, missing screen or integrity failure prevents export. On the ESP32, the edited immutable revision and its manifest live on the interface storage volume and are activated through the existing selected-revision record. The actual running panel's touch/reorder interaction and SD persistence still require device qualification; compilation or host storage tests alone do not establish that acceptance.
+
+Preferences use this separate versioned shape, described by `contracts/schema/favorites.schema.json`:
+
+```yaml
+version: 1
+entries:
+  - id: preparation
+    label: Prepare printer
+    action: {kind: open_screen, path: prepare.yaml}
+  - id: park
+    label: Park safely
+    action: {kind: run_macro, macro_id: park}
+```
+
+There are at most 32 entries. Identifiers are unique ASCII letters/digits/underscore/hyphen, at most 64 characters. Labels must contain a non-space character, exclude control characters and fit in 128 UTF-8 bytes. Only package-relative screen paths and named macros are accepted; arbitrary executable action arrays are rejected. Changing a label preserves its stable identifier. A target absent from the selected interface remains visible in the editor as unavailable; activation reports the normal content error. Automatic disabling of unavailable targets remains unfinished.
+
+Browser preferences reside in IndexedDB under `favorites.v1`; native preferences use the settings store's `favorites_v1` record. Both preserve malformed or future-version records instead of silently overwriting them. Native persistence and startup loading are implemented, but the device-side Favorites editor is not yet implemented. The editable Favorites YAML controls presentation; it does not contain or overwrite the separate preference record.
+
+### Special-press illustrations
+
+Help entries derive from the active bindings and retain inert action-type metadata for the result illustration. Focusing an entry changes its caption and illustrated press; activating the help list does not run the configured command. The shared canvas uses the configured hold and inter-click timing. Browser startup reads the system reduced-motion preference and supplies `capabilities.motion`; when false the illustration remains static. A later system preference change currently requires reloading the application. Device preference controls and richer action-specific result animations remain under implementation.
 
 ## set_setting
 

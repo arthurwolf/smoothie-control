@@ -30,7 +30,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `pie_chart` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `pie_chart` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -126,6 +126,48 @@ content:
     empty_text: No spool data
     a11y: {label: "Spare shelf spool use, no data yet"}</code></pre></div>
 </section>
+<section class="shot" id="shot-small_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/small_panel.png' | relative_url }}" alt="Small pie on a small panel without legend: The small size is 96 px high; on a 200 by 130 panel the legend is left out so the slices keep their full size." loading="lazy" width="288" height="218"><figcaption>light theme, 200 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Small pie on a small panel without legend</h3><p>The small size is 96 px high; on a 200 by 130 panel the legend is left out so the slices keep their full size.</p><pre><code class="language-yaml">content:
+  - id: mini_pie
+    kind: pie_chart
+    variant: solid
+    size: small
+    values: [70, 30]
+    legend: none
+    a11y: {label: "Coolant pump duty, two parts"}</code></pre></div>
+</section>
+<section class="shot" id="shot-names_from_state">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/names_from_state.png' | relative_url }}" alt="Slice names and sizes both written by state: Both the sizes and the names come from state keys, so a running job can change which parts the pie shows and how big each is." loading="lazy" width="448" height="308"><figcaption>cyberpunk-dark theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Slice names and sizes both written by state</h3><p>Both the sizes and the names come from state keys, so a running job can change which parts the pie shows and how big each is.</p><pre><code class="language-yaml">state_defaults:
+  run_series: [40, 60]
+  run_names: [Idle, Printing]
+content:
+  - id: run_pie
+    kind: pie_chart
+    variant: soft
+    size: medium
+    series_key: run_series
+    labels_key: run_names
+    legend: right
+    legend_detail: percent
+    a11y: {label: "Machine time per state, percent"}</code></pre></div>
+</section>
+<section class="shot" id="shot-start_angle_plain">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pie_chart/start_angle_plain.png' | relative_url }}" alt="Start angle moved, no separators, names only: The first slice now starts at the bottom, the thin separator lines are off, and the legend lists the names without any figure." loading="lazy" width="448" height="328"><figcaption>material-dark theme, 360 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Start angle moved, no separators, names only</h3><p>The first slice now starts at the bottom, the thin separator lines are off, and the legend lists the names without any figure.</p><pre><code class="language-yaml">content:
+  - id: angle_pie
+    kind: pie_chart
+    variant: solid
+    size: medium
+    values: [5, 3, 2]
+    labels: [Axis X, Axis Y, Axis Z]
+    start_angle: 180
+    separator: false
+    legend: right
+    legend_detail: none
+    a11y: {label: "Axis test time split, names only"}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -176,7 +218,7 @@ Choose with `size`.
 
 | Size | px | row | Description |
 | --- | --- | --- | --- |
-| `small` | `96` | `14` | 96 px high chart with 14 px legend rows (up to six slices fit the height). |
+| `small` | `96` | `14` | 96 px high chart with 14 px legend rows (up to four slices fit comfortably; use legend none beyond that). |
 | `medium` (default) | `128` | `15` | 128 px high chart with 15 px legend rows; the default. |
 | `large` | `192` | `20` | 192 px high chart with 20 px legend rows, for desktop or a round panel hero. |
 

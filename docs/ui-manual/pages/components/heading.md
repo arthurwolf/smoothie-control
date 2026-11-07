@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `heading` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `heading` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -112,6 +112,99 @@ content:
         children: [{id: nozzle_state, kind: label, text: Heating}]
       - {id: group_motion, kind: heading, level: h4, text: Motion}
       - {id: motion_label, kind: label, text: X 0.00  Y 0.00}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_with_icons_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/heading/tones_with_icons_light.png' | relative_url }}" alt="Heading tones with leading icons on a light screen: Each heading takes a theme token for its text and icon, so success, warning and error groups read at a glance while the muted subtitle stays secondary." loading="lazy" width="448" height="348"><figcaption>light theme, 360 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Heading tones with leading icons on a light screen</h3><p>Each heading takes a theme token for its text and icon, so success, warning and error groups read at a glance while the muted subtitle stays secondary.</p><pre><code class="language-yaml">container: {direction: column, padding: 16, gap: 10, align: stretch}
+content:
+  - id: tone_ok
+    kind: heading
+    level: h3
+    icon: icons/player-play.png
+    tone: success
+    text: Probe ready
+    subtitle: Offset 0.00 mm
+    layout: {shrink: 0}
+  - id: tone_warn
+    kind: heading
+    level: h3
+    icon: icons/player-pause.png
+    tone: warning
+    text: Bed slightly tilted
+    layout: {shrink: 0}
+  - id: tone_err
+    kind: heading
+    level: h3
+    icon: icons/player-stop.png
+    tone: error
+    text: Endstop not reached
+    layout: {shrink: 0}
+  - id: tone_muted
+    kind: heading
+    level: h4
+    tone: muted
+    text: "Last checked 09:14"
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_end_aligned_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/heading/small_end_aligned_light.png' | relative_url }}" alt="Small end-aligned heading on a compact display: On a small strip the h4 caption heading fits one line at the end edge, with its rule and a short value below it, leaving room for the readout." loading="lazy" width="248" height="208"><figcaption>light theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small end-aligned heading on a compact display</h3><p>On a small strip the h4 caption heading fits one line at the end edge, with its rule and a short value below it, leaving room for the readout.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 6, align: stretch}
+content:
+  - id: small_axis_head
+    kind: heading
+    level: h4
+    align: end
+    text: Axis Z
+    subtitle: Homed
+    rule: true
+    layout: {shrink: 0}
+  - id: small_axis_value
+    kind: label
+    text: Z 12.40 mm
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_print_context_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/heading/panel_print_context_blueprint.png' | relative_url }}" alt="Heading in a print screen with neighbour controls: The group heading with its icon and subtitle opens the print settings, above a tonal card and a start button that share the same column edge." loading="lazy" width="508" height="388"><figcaption>blueprint-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Heading in a print screen with neighbour controls</h3><p>The group heading with its icon and subtitle opens the print settings, above a tonal card and a start button that share the same column edge.</p><pre><code class="language-yaml">container: {direction: column, padding: 14, gap: 10, align: stretch}
+content:
+  - id: print_head
+    kind: heading
+    level: h2
+    icon: icons/printer.png
+    text: Print settings
+    subtitle: PLA 0.2 mm layers
+    rule: true
+    layout: {shrink: 0}
+  - id: print_nozzle
+    kind: card
+    title: Nozzle
+    subtitle: "Target 210 °C"
+    variant: tonal
+    padding: small
+    children:
+      - {id: print_nozzle_state, kind: label, text: "Heating 198 °C"}
+  - id: print_start
+    kind: button
+    text: Start print
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-error_heading_portrait_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/heading/error_heading_portrait_light.png' | relative_url }}" alt="Error heading on a portrait status panel: An error heading in the error tone stops the eye at the top of a portrait status screen, and the subtitle explains what the machine did about it." loading="lazy" width="328" height="428"><figcaption>light theme, 240 x 340 panel</figcaption></figure>
+<div class="shot-code"><h3>Error heading on a portrait status panel</h3><p>An error heading in the error tone stops the eye at the top of a portrait status screen, and the subtitle explains what the machine did about it.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 8, align: stretch}
+content:
+  - id: error_head
+    kind: heading
+    level: h2
+    icon: icons/player-stop.png
+    tone: error
+    text: Y endstop missed
+    subtitle: Motion stopped at 212 mm
+    rule: true
+    layout: {shrink: 0}
+  - id: error_hint
+    kind: label
+    text: Check the Y switch wiring
+    layout: {shrink: 0}</code></pre></div>
 </section>
 </div>
 {% raw %}

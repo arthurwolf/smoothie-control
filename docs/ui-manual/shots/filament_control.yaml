@@ -50,3 +50,13 @@ shots:
     after:
       - {tap: tb_fil.purge}
       - {wait_ms: 300}
+  - id: unload_pending_small
+    title: Unload asked for confirmation on a small panel
+    caption: Small buttons with a spool that has no material name and no remaining length; the first tap on Unload turns the row into Confirm unload and Cancel, and nothing is sent yet.
+    theme: material-dark
+    viewport: {width: 360, height: 280}
+    content:
+      - {id: ups_fil, kind: filament_control, label: "Spool 2", size: small, present: true, remaining: 0, load_command: "M701 S220", unload_command: "M702 S220", a11y: {label: Small spool filament}}
+    after:
+      - {tap: ups_fil.unload}
+      - {wait_ms: 300}

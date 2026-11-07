@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `tag` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `tag` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -217,6 +217,62 @@ content:
     kind: button
     text: Recalibrate
     a11y: {label: Recalibrate}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/portrait_stack.png' | relative_url }}" alt="Tags stacked on a portrait panel: On a tall narrow panel the tags stack in a column, each small with its dot, so the status list reads top to bottom without wrapping onto a second row." loading="lazy" width="328" height="508"><figcaption>light theme, 240 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Tags stacked on a portrait panel</h3><p>On a tall narrow panel the tags stack in a column, each small with its dot, so the status list reads top to bottom without wrapping onto a second row.</p><pre><code class="language-yaml">container: {direction: column, gap: 8, align: start, padding: 12}
+content:
+  - id: pt_heading
+    kind: heading
+    text: Machine
+    a11y: {label: Machine heading}
+  - id: pt_tag_state
+    kind: tag
+    text: Idle
+    tone: neutral
+    size: small
+    a11y: {label: Idle tag}
+  - id: pt_tag_sd
+    kind: tag
+    text: SD ready
+    tone: success
+    size: small
+    dot: true
+    variant: outlined
+    a11y: {label: SD ready tag}
+  - id: pt_tag_probe
+    kind: tag
+    text: Not calibrated
+    tone: warning
+    size: small
+    dot: true
+    variant: outlined
+    a11y: {label: Probe not calibrated tag}
+  - id: pt_tag_fault
+    kind: tag
+    text: Endstop fault
+    tone: error
+    size: small
+    variant: filled
+    a11y: {label: Endstop fault tag}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag/small_viewport.png' | relative_url }}" alt="Tags on a small status strip: On a very small strip only a few short tags fit, so the small size with no dot keeps each label readable at the top of the strip." loading="lazy" width="248" height="178"><figcaption>cyberpunk-dark theme, 160 x 90 panel</figcaption></figure>
+<div class="shot-code"><h3>Tags on a small status strip</h3><p>On a very small strip only a few short tags fit, so the small size with no dot keeps each label readable at the top of the strip.</p><pre><code class="language-yaml">container: {direction: row, wrap: true, gap: 4, align: center, padding: 8}
+content:
+  - id: sv_tag_a
+    kind: tag
+    text: Beta
+    tone: accent
+    size: small
+    a11y: {label: Beta tag}
+  - id: sv_tag_b
+    kind: tag
+    text: Tuned
+    tone: success
+    size: small
+    variant: outlined
+    a11y: {label: Tuned tag}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `autocomplete` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `autocomplete` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -136,6 +136,72 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     a11y: {label: Job file}
   - {id: job_qty, kind: key_value, label: Copies, value: "4"}
   - {id: job_start, kind: button, text: Start job}</code></pre></div>
+</section>
+<section class="shot" id="shot-bottom_sheet_warning_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/bottom_sheet_warning_blueprint.png' | relative_url }}" alt="Pinned to the bottom with a warning tone: With placement bottom the list rises from the lower edge like a sheet, within thumb reach, and the warning tone marks a choice that needs care." loading="lazy" width="508" height="528"><figcaption>blueprint-dark theme, 420 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Pinned to the bottom with a warning tone</h3><p>With placement bottom the list rises from the lower edge like a sheet, within thumb reach, and the warning tone marks a choice that needs care.</p><pre><code class="language-yaml">content:
+  - {id: feed_label, kind: label, text: Feed override}
+  - id: feed_field
+    kind: autocomplete
+    label: Feed rate
+    show_label: false
+    variant: outlined
+    tone: warning
+    size: medium
+    placement: bottom
+    open: true
+    placeholder: Choose a rate
+    entry_hint: Or type a percent
+    max_length: 8
+    bind: feed_text
+    initial: "100%"
+    items:
+      - {key: p50, text: "50%"}
+      - {key: p100, text: "100%"}
+      - {key: p150, text: "150%"}
+    a11y: {label: Feed rate}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_error_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/disabled_error_light.png' | relative_url }}" alt="Disabled risky field in a settings panel: A disabled field is greyed out, ignores taps and keeps its text; the error tone on an enabled field would mark a risky choice, here it is locked by the controller." loading="lazy" width="448" height="308"><figcaption>light theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled risky field in a settings panel</h3><p>A disabled field is greyed out, ignores taps and keeps its text; the error tone on an enabled field would mark a risky choice, here it is locked by the controller.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - {id: limit_title, kind: label, text: Speed limit}
+  - id: speed_limit_field
+    kind: autocomplete
+    label: Speed limit
+    show_label: false
+    tone: error
+    size: medium
+    disabled: true
+    initial: Fast
+    bind: speed_limit_text
+    items:
+      - {key: fine, text: Fine}
+      - {key: fast, text: Fast}
+    a11y: {label: Speed limit}
+  - {id: limit_note, kind: label, text: Locked while a job runs.}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_open_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/autocomplete/small_open_cyberpunk.png' | relative_url }}" alt="Small field with its list opened by a tap: The small size keeps each suggestion row at 32 px, so the narrow panel shows the typed entry and the short list of names together." loading="lazy" width="288" height="388"><figcaption>cyberpunk-dark theme, 200 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Small field with its list opened by a tap</h3><p>The small size keeps each suggestion row at 32 px, so the narrow panel shows the typed entry and the short list of names together.</p><pre><code class="language-yaml">content:
+  - id: small_profile_field
+    kind: autocomplete
+    label: Profile
+    size: small
+    variant: plain
+    tone: accent
+    placement: top
+    placeholder: Pick one
+    entry_hint: Type a name
+    max_length: 12
+    bind: profile_text
+    initial: Default
+    items:
+      - {key: def, text: Default}
+      - {key: eco, text: Eco}
+      - {key: fast, text: Fast}
+    a11y: {label: Profile}
+after: [{tap: small_profile_field}]</code></pre></div>
 </section>
 </div>
 {% raw %}
@@ -320,6 +386,7 @@ children:
         part: caret
         text: "▾"
         layout: {shrink: 0}
+        bindings: {visible: "{{readonly}} == false"}
       - kind: button
         part: trigger
         if: "{{readonly}} == false"

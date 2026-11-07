@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `breadcrumbs` component with different settings, themes, panel shapes and neighbours.
+6 pictures of the real web renderer, each with the YAML it was made from. They show the `breadcrumbs` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -83,6 +83,40 @@ content:
     size: large
     items: [Settings, Network, Wi-Fi]
     a11y: {label: Location}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_slash_pill">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/breadcrumbs/small_slash_pill.png' | relative_url }}" alt="Small pill trail on a small panel: The small size with pill links and slash separators gives short segments a tap target a small panel can hold, and the trail stays within its narrow width." loading="lazy" width="308" height="184"><figcaption>light theme, 220 x 96 panel</figcaption></figure>
+<div class="shot-code"><h3>Small pill trail on a small panel</h3><p>The small size with pill links and slash separators gives short segments a tap target a small panel can hold, and the trail stays within its narrow width.</p><pre><code class="language-yaml">state_defaults: {small_path_trail: [SD, Gcode, Parts]}
+content:
+  - id: crumbs_small_pill
+    kind: breadcrumbs
+    variant: pill
+    separator: slash
+    size: small
+    items: [SD, Gcode, Parts, "", ""]
+    trail_key: small_path_trail
+    select_key: small_path_level
+    a11y: {label: Folder path}</code></pre></div>
+</section>
+<section class="shot" id="shot-file_browser_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/breadcrumbs/file_browser_context.png' | relative_url }}" alt="Trail above a file list in a panel: The trail sits above the file list it describes, with a back button and a label beside it, so the operator sees the current folder and the way up together." loading="lazy" width="488" height="388"><figcaption>material-dark theme, 400 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Trail above a file list in a panel</h3><p>The trail sits above the file list it describes, with a back button and a label beside it, so the operator sees the current folder and the way up together.</p><pre><code class="language-yaml">content:
+  - id: browser_column
+    kind: container
+    layout: {direction: column, gap: 8, align: stretch}
+    children:
+      - id: browser_back
+        kind: button
+        text: Back
+        a11y: {label: Go up one folder}
+      - id: browser_crumbs
+        kind: breadcrumbs
+        size: medium
+        separator: chevron
+        items: [SD, Projects, Benchy]
+        a11y: {label: Folder path}
+      - {id: browser_file_a, kind: label, text: Benchy.gcode}
+      - {id: browser_file_b, kind: label, text: Benchy_v2.gcode}</code></pre></div>
 </section>
 </div>
 {% raw %}

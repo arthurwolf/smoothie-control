@@ -54,3 +54,19 @@ shots:
       - {id: port_title, kind: text, text: Focus check, layout: {shrink: 0}, wrap: none}
       - {id: port_pad, kind: laser_test_fire, label: Dot, size: small, initial: 1, max_power: 3, rearm: true, a11y: {label: Portrait test fire pad}}
       - {id: port_sw, kind: switch, label: Air assist, value: true}
+  - id: armed_ready_light
+    title: Pad armed with the interlock closed
+    caption: After Arm is pressed and the interlock reports closed, the pad turns amber and reads HOLD TO FIRE; the Disarm button shows in place of Arm.
+    theme: light
+    viewport: {width: 300, height: 300, shape: rect}
+    content:
+      - {id: ready_pad, kind: laser_test_fire, label: Dot test, initial: 1, max_power: 5, bindings: {interlock_ok: "true"}, a11y: {label: Ready test fire pad}}
+    after:
+      - {tap: ready_pad.arm}
+  - id: small_viewport_material
+    title: Small pad in a compact viewport
+    caption: At 160 px wide the small size keeps its 40 px buttons and 72 px pad, so the power row and the pad still fit without horizontal scrolling.
+    theme: material-dark
+    viewport: {width: 160, height: 220, shape: rect}
+    content:
+      - {id: compact_pad, kind: laser_test_fire, label: Dot, size: small, initial: 1, max_power: 5, a11y: {label: Compact test fire pad}}

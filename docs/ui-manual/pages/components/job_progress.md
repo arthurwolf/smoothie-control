@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `job_progress` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `job_progress` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -109,6 +109,62 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     min_z: -20
     a11y: {label: Jog cluster while paused}</code></pre></div>
 </section>
+<section class="shot" id="shot-finished_success">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/job_progress/finished_success.png' | relative_url }}" alt="Finished job at 100 percent: At 100 percent the fill turns to the success color and the state reads idle. The file name stays under the bar so the operator can confirm which file finished." loading="lazy" width="508" height="218"><figcaption>light theme, 420 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Finished job at 100 percent</h3><p>At 100 percent the fill turns to the success color and the state reads idle. The file name stays under the bar so the operator can confirm which file finished.</p><pre><code class="language-yaml">content:
+  - id: jp_done
+    kind: job_progress
+    label: Printing
+    percent: 100
+    job_state: idle
+    file: gcode/benchy.gcode
+    a11y: {label: Print progress}</code></pre></div>
+</section>
+<section class="shot" id="shot-unknown_empty">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/job_progress/unknown_empty.png' | relative_url }}" alt="No percentage and no file size yet: When the machine reports neither a percentage nor a file size, the bar stays empty and the percentage reads two dashes instead of zero. The state falls back to idle and the file line is hidden because no file is known." loading="lazy" width="508" height="218"><figcaption>blueprint-dark theme, 420 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>No percentage and no file size yet</h3><p>When the machine reports neither a percentage nor a file size, the bar stays empty and the percentage reads two dashes instead of zero. The state falls back to idle and the file line is hidden because no file is known.</p><pre><code class="language-yaml">content:
+  - id: jp_unknown
+    kind: job_progress
+    label: Job
+    a11y: {label: Job progress}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/job_progress/small_viewport.png' | relative_url }}" alt="Small panel with a compact bar: On a 200 px wide strip the small size keeps the title, the percentage and the state in one readable column without clipping." loading="lazy" width="288" height="198"><figcaption>cyberpunk-dark theme, 200 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with a compact bar</h3><p>On a 200 px wide strip the small size keeps the title, the percentage and the state in one readable column without clipping.</p><pre><code class="language-yaml">content:
+  - id: jp_small_strip
+    kind: job_progress
+    label: Job
+    size: small
+    percent: 33
+    job_state: running
+    file: gcode/hook.gcode
+    a11y: {label: Job progress}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/job_progress/portrait_stack.png' | relative_url }}" alt="Portrait panel stacking two jobs: On a tall portrait panel the two bars stack under a heading, so each job keeps its own percentage, state and file name." loading="lazy" width="348" height="508"><figcaption>material-dark theme, 260 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait panel stacking two jobs</h3><p>On a tall portrait panel the two bars stack under a heading, so each job keeps its own percentage, state and file name.</p><pre><code class="language-yaml">content:
+  - id: jp_portrait_title
+    kind: text
+    text: Jobs
+    wrap: none
+    layout: {shrink: 0}
+  - id: jp_portrait_main
+    kind: job_progress
+    label: Main
+    percent: 61
+    job_state: running
+    file: gcode/frame.gcode
+    a11y: {label: Main job progress}
+  - id: jp_portrait_second
+    kind: job_progress
+    label: Spare
+    size: small
+    tone: info
+    percent: 12
+    job_state: paused
+    show_file: false
+    a11y: {label: Spare job progress}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -184,7 +240,7 @@ size: small
 tone: info
 total_bytes: 2000000
 bindings:
-  percent: "session.job_percent ?? 42"
+  percent: session.job_percent
   job_state: "session.job_state ?? 'running'"
   file: "session.job_file ?? 'gcode/benchy.gcode'"
 ```

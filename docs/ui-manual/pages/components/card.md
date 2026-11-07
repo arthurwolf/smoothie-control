@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `card` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `card` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -103,6 +103,81 @@ content:
         variant: filled
         size: small
         items: [{key: one, text: "1"}, {key: ten, text: "10"}]</code></pre></div>
+</section>
+<section class="shot" id="shot-icon_header_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/card/icon_header_light.png' | relative_url }}" alt="Card with a header icon and a live subtitle: The flame icon is tinted with the accent colour and sits before the title, while the subtitle is bound to the bed target so it reads as a live value." loading="lazy" width="448" height="268"><figcaption>light theme, 360 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Card with a header icon and a live subtitle</h3><p>The flame icon is tinted with the accent colour and sits before the title, while the subtitle is bound to the bed target so it reads as a live value.</p><pre><code class="language-yaml">state_defaults: {bed_target: 60}
+content:
+  - id: icon_bed_card
+    kind: card
+    title: Heated bed
+    icon: icons/flame.png
+    variant: filled
+    padding: medium
+    bindings: {subtitle: "unit(session.bed_target ?? 0, \"°C target\", 0)"}
+    children:
+      - {id: icon_bed_state, kind: label, text: Heating, tone: warning}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_rect_title_only">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/card/small_rect_title_only.png' | relative_url }}" alt="Small card with a title only: On a small panel the card uses small padding and leaves out the subtitle, so the title stays on one line above a single reading." loading="lazy" width="268" height="208"><figcaption>material-dark theme, 180 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small card with a title only</h3><p>On a small panel the card uses small padding and leaves out the subtitle, so the title stays on one line above a single reading.</p><pre><code class="language-yaml">content:
+  - id: small_nozzle_card
+    kind: card
+    title: Nozzle
+    variant: tonal
+    padding: small
+    children:
+      - {id: small_nozzle_state, kind: label, text: "210 °C"}</code></pre></div>
+</section>
+<section class="shot" id="shot-tap_updates_subtitle">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/card/tap_updates_subtitle.png' | relative_url }}" alt="Tap a button to change the bound subtitle: Tapping Heat to 60 °C writes the session target, and the card subtitle re-reads it in the same frame; the card itself holds no state." loading="lazy" width="508" height="308"><figcaption>blueprint-dark theme, 420 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Tap a button to change the bound subtitle</h3><p>Tapping Heat to 60 °C writes the session target, and the card subtitle re-reads it in the same frame; the card itself holds no state.</p><pre><code class="language-yaml">state_defaults: {bed_target: 0}
+content:
+  - id: heat_card
+    kind: card
+    title: Heated bed
+    variant: outlined
+    padding: large
+    bindings: {subtitle: "unit(session.bed_target ?? 0, \"°C target\", 0)"}
+    children: [{id: heat_state, kind: label, text: Idle}]
+    actions:
+      - id: heat_off
+        kind: button
+        text: "Off"
+        events:
+          activate:
+            - {kind: set_state, scope: session, key: bed_target, value: 0}
+      - id: heat_on
+        kind: button
+        text: "60 °C"
+        events:
+          activate:
+            - {kind: set_state, scope: session, key: bed_target, value: 60}
+after: [{tap: heat_on}]</code></pre></div>
+</section>
+<section class="shot" id="shot-landscape_panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/card/landscape_panel_context.png' | relative_url }}" alt="Card beside a coolant switch on a landscape panel: A tonal spindle card sits next to a coolant switch in one row, so the spindle reading and the switch that feeds it share a single group line on the wide screen." loading="lazy" width="728" height="328"><figcaption>cyberpunk-dark theme, 640 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Card beside a coolant switch on a landscape panel</h3><p>A tonal spindle card sits next to a coolant switch in one row, so the spindle reading and the switch that feeds it share a single group line on the wide screen.</p><pre><code class="language-yaml">content:
+  - id: landscape_row
+    kind: container
+    layout: {direction: row, gap: 12, align: center}
+    children:
+      - id: mill_spindle_card
+        kind: card
+        title: Spindle
+        subtitle: "12000 rpm"
+        variant: tonal
+        padding: large
+        children:
+          - {id: mill_spindle_load, kind: label, text: Load 18 %}
+      - id: coolant_switch
+        kind: switch
+        label: Coolant
+        size: medium
+        variant: outlined
+        initial: true
+        bind: landscape_coolant_on
+        a11y: {label: Coolant}</code></pre></div>
 </section>
 </div>
 {% raw %}

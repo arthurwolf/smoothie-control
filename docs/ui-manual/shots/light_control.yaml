@@ -56,3 +56,24 @@ shots:
           - {id: enclosure_led, kind: status_led, on: false, label: Door sensor, tone: success, a11y: {label: Door sensor idle}}
           - {id: enclosure_light, kind: light_control, label: Enclosure light, level_key: enclosure_light_level, step: 10, a11y: {label: Enclosure light brightness}}
           - {id: enclosure_note, kind: label, text: "Brightness is remembered on this screen", role: caption, tone: muted}
+  - id: portrait_small_pwm
+    title: Small control on a portrait panel
+    caption: A narrow portrait panel uses size small with a PWM unit, a 255 maximum and 15 steps, so the slider covers the remembered level in finer detail.
+    theme: cyberpunk-dark
+    viewport: {width: 240, height: 420}
+    state_defaults:
+      ring_level: 120
+    container: {padding: 12, gap: 10, direction: column}
+    content:
+      - {id: ring_light, kind: light_control, label: Ring light, size: small, tone: success, unit: pwm, max_level: 255, step: 15, level_key: ring_level, a11y: {label: Ring light brightness}}
+  - id: compact_measured_off
+    title: Measured lamp that is off
+    caption: The measured value is zero, so the switch shows the lamp as off and the slider fill turns to the dimmed off color, even though the remembered level is kept.
+    theme: blueprint-dark
+    viewport: {width: 180, height: 96}
+    state_defaults:
+      lamp_off_reading: 0
+      compact_level: 40
+    container: {padding: 8, gap: 6}
+    content:
+      - {id: compact_lamp, kind: light_control, label: Lamp, size: small, level_key: compact_level, bindings: {actual: "screen.lamp_off_reading ?? 0"}, a11y: {label: "Lamp brightness, measured"}}

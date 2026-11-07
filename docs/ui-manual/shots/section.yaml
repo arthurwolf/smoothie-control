@@ -76,3 +76,51 @@ shots:
             gap: small
             children:
               - {id: theme_label, kind: label, text: Theme Blueprint}
+  - id: small_panel_light
+    title: Small panel with a compact section
+    caption: On a small panel the small gap and the icon keep the heading compact, and the value line sits directly under the rule.
+    theme: light
+    viewport: {width: 180, height: 140, shape: rect}
+    content:
+      - id: hotend_section
+        kind: section
+        title: Hotend
+        icon: icons/settings.png
+        gap: small
+        children:
+          - {id: hotend_temp_label, kind: label, text: "215 °C", tone: muted}
+  - id: collapse_key_open_dark
+    title: Collapsible section held open by state
+    caption: The state default opens the section even though collapsed is true, because the screen state sets the shared key to false; the toggle shows the down triangle.
+    theme: material-dark
+    viewport: {width: 420, height: 260, shape: rect}
+    state_defaults:
+      fans_closed: false
+    content:
+      - id: fans_state_section
+        kind: section
+        title: Fans
+        icon: icons/settings.png
+        subtitle: 2 fans running
+        collapsible: true
+        collapsed: true
+        collapse_key: fans_closed
+        children:
+          - {id: fan_part_label, kind: label, text: Part fan 60 percent}
+          - {id: fan_hotend_label, kind: label, text: Hotend fan 100 percent}
+  - id: wide_desktop_large
+    title: Wide desktop section with large gap
+    caption: On a wide desktop viewport the large gap and a rule give each row of motion settings room to breathe.
+    theme: light
+    viewport: {width: 900, height: 240, shape: rect}
+    content:
+      - id: motion_section
+        kind: section
+        title: Motion
+        subtitle: Acceleration 800 mm/s2
+        collapsible: true
+        gap: large
+        children:
+          - {id: motion_x_label, kind: label, text: X max speed 300 mm/s}
+          - {id: motion_y_label, kind: label, text: Y max speed 300 mm/s}
+          - {id: motion_z_label, kind: label, text: Z max speed 5 mm/s}

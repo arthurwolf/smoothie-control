@@ -58,3 +58,42 @@ shots:
           - {id: nozzle_card, kind: card, title: Nozzle, subtitle: "Target 210 °C", variant: tonal, padding: small, children: [{id: nozzle_state, kind: label, text: Heating}]}
           - {id: group_motion, kind: heading, level: h4, text: Motion}
           - {id: motion_label, kind: label, text: "X 0.00  Y 0.00"}
+  - id: tones_with_icons_light
+    title: Heading tones with leading icons on a light screen
+    caption: Each heading takes a theme token for its text and icon, so success, warning and error groups read at a glance while the muted subtitle stays secondary.
+    theme: light
+    viewport: {width: 360, height: 260, shape: rect}
+    container: {direction: column, padding: 16, gap: 10, align: stretch}
+    content:
+      - {id: tone_ok, kind: heading, level: h3, icon: icons/player-play.png, tone: success, text: Probe ready, subtitle: "Offset 0.00 mm", layout: {shrink: 0}}
+      - {id: tone_warn, kind: heading, level: h3, icon: icons/player-pause.png, tone: warning, text: Bed slightly tilted, layout: {shrink: 0}}
+      - {id: tone_err, kind: heading, level: h3, icon: icons/player-stop.png, tone: error, text: Endstop not reached, layout: {shrink: 0}}
+      - {id: tone_muted, kind: heading, level: h4, tone: muted, text: Last checked 09:14, layout: {shrink: 0}}
+  - id: small_end_aligned_light
+    title: Small end-aligned heading on a compact display
+    caption: On a small strip the h4 caption heading fits one line at the end edge, with its rule and a short value below it, leaving room for the readout.
+    theme: light
+    viewport: {width: 160, height: 120, shape: rect}
+    container: {direction: column, padding: 8, gap: 6, align: stretch}
+    content:
+      - {id: small_axis_head, kind: heading, level: h4, align: end, text: Axis Z, subtitle: Homed, rule: true, layout: {shrink: 0}}
+      - {id: small_axis_value, kind: label, text: "Z 12.40 mm", layout: {shrink: 0}}
+  - id: panel_print_context_blueprint
+    title: Heading in a print screen with neighbour controls
+    caption: The group heading with its icon and subtitle opens the print settings, above a tonal card and a start button that share the same column edge.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {direction: column, padding: 14, gap: 10, align: stretch}
+    content:
+      - {id: print_head, kind: heading, level: h2, icon: icons/printer.png, text: Print settings, subtitle: "PLA 0.2 mm layers", rule: true, layout: {shrink: 0}}
+      - {id: print_nozzle, kind: card, title: Nozzle, subtitle: "Target 210 °C", variant: tonal, padding: small, children: [{id: print_nozzle_state, kind: label, text: "Heating 198 °C"}]}
+      - {id: print_start, kind: button, text: Start print, layout: {shrink: 0}}
+  - id: error_heading_portrait_light
+    title: Error heading on a portrait status panel
+    caption: An error heading in the error tone stops the eye at the top of a portrait status screen, and the subtitle explains what the machine did about it.
+    theme: light
+    viewport: {width: 240, height: 340, shape: rect}
+    container: {direction: column, padding: 12, gap: 8, align: stretch}
+    content:
+      - {id: error_head, kind: heading, level: h2, icon: icons/player-stop.png, tone: error, text: Y endstop missed, subtitle: "Motion stopped at 212 mm", rule: true, layout: {shrink: 0}}
+      - {id: error_hint, kind: label, text: "Check the Y switch wiring", layout: {shrink: 0}}

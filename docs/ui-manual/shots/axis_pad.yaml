@@ -42,3 +42,38 @@ shots:
         layout: {direction: column, gap: 6, padding: 8}
         children:
           - {id: pad_readout_axis, kind: axis_position, axes: [X, Y], orientation: horizontal, variant: tonal, size: small, a11y: {label: Axis positions}}
+  - id: disabled_warning
+    title: Disabled pad while a job runs
+    caption: With disabled set, touches and encoder input are ignored, so the pad stays visible as a reference while the job holds the machine.
+    theme: light
+    viewport: {width: 300, height: 260}
+    content:
+      - {id: xy_disabled, kind: axis_pad, disabled: true, tone: warning, variant: outlined, a11y: {label: XY jog pad disabled during job}}
+  - id: small_round_panel
+    title: Small pad on a small round panel
+    caption: The small size keeps the whole pad inside a 180 pixel round display, with the Home hub in the middle and the corner buttons at the rim.
+    theme: blueprint-dark
+    viewport: {width: 180, height: 180, shape: round}
+    container: {align: center, justify: center, padding: 0}
+    content:
+      - {id: xy_small_round, kind: axis_pad, size: small, variant: tonal, a11y: {label: XY jog pad small round}}
+  - id: fine_steps_no_home
+    title: Fine steps with the Home hub hidden
+    caption: Steps of 0.05, 0.5 and 5 millimetres with a 5 millimetre confirm limit and no Home hub; the middle becomes an empty ring.
+    theme: light
+    viewport: {width: 260, height: 260}
+    container: {align: center, justify: center, padding: 8}
+    content:
+      - id: xy_fine
+        kind: axis_pad
+        size: medium
+        variant: filled
+        tone: success
+        step_1: 0.05
+        step_2: 0.5
+        step_3: 5
+        confirm_above: 5
+        encoder_step: 0.05
+        feed_rate: 300
+        show_home: false
+        a11y: {label: XY jog pad fine steps}

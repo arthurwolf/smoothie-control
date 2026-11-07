@@ -41,3 +41,35 @@ shots:
         children:
           - {id: ctx_car, kind: carousel, variant: framed, size: medium, count: 3, loop: true, select_key: ctx_slide, a11y: {label: Quick start cards}, slide_1: [{id: ctx_a, kind: label, text: Level the bed with the four corner screws}], slide_2: [{id: ctx_b, kind: label, text: Heat the nozzle to 210 degrees before loading}], slide_3: [{id: ctx_c, kind: label, text: Start the print from the file list}]}
           - {id: ctx_chip, kind: chip, text: Printer connected, tone: success, variant: outlined, size: small}
+  - id: small_viewport
+    title: Small carousel on a compact panel
+    caption: On a 240 by 200 pixel panel the small size keeps a 96 pixel stage with narrow arrows, and the two dots stay under the slide text.
+    theme: light
+    viewport: {width: 240, height: 200, shape: rect}
+    container: {padding: 10, gap: 8, justify: center}
+    content:
+      - {id: sm_vp_car, kind: carousel, size: small, variant: plain, count: 2, a11y: {label: Compact tips}, slide_1: [{id: sm_vp_a, kind: label, text: Keep the lid closed}], slide_2: [{id: sm_vp_b, kind: label, text: Wait for the bed}]}
+  - id: last_slide_loop_off
+    title: Last slide with wrap-around off
+    caption: Opened on the third of three slides with loop off, the next arrow is greyed out, so the stage cannot advance past the end of the guide.
+    theme: material-dark
+    viewport: {width: 420, height: 300, shape: rect}
+    container: {padding: 16, gap: 10, justify: center}
+    content:
+      - {id: end_car, kind: carousel, variant: framed, size: medium, count: 3, initial: 2, loop: false, a11y: {label: Calibration steps}, slide_1: [{id: end_a, kind: label, text: "Step one: home the axes"}], slide_2: [{id: end_b, kind: label, text: "Step two: probe the bed"}], slide_3: [{id: end_c, kind: label, text: "Step three: print the test square"}]}
+  - id: text_arrows_no_dots
+    title: Word arrows without position dots
+    caption: The arrows carry the words Back and Next instead of angle brackets, and the dots are turned off, which suits a panel that shows its own page count.
+    theme: cyberpunk-dark
+    viewport: {width: 340, height: 260, shape: rect}
+    container: {padding: 14, gap: 10, justify: center}
+    content:
+      - {id: txt_car, kind: carousel, variant: filled, size: medium, count: 2, show_dots: false, prev_text: Back, next_text: Next, a11y: {label: Setup pages}, slide_1: [{id: txt_a, kind: label, text: Insert the spool}], slide_2: [{id: txt_b, kind: label, text: Route the tube}]}
+  - id: large_landscape_initial
+    title: Large stage on a desktop panel
+    caption: The large size gives a 200 pixel stage with 48 pixel arrows; the carousel opens on the second of four slides, with the dots showing that position.
+    theme: blueprint-dark
+    viewport: {width: 640, height: 300, shape: rect}
+    container: {padding: 16, gap: 10, justify: center}
+    content:
+      - {id: lg_car, kind: carousel, variant: plain, size: large, count: 4, initial: 1, loop: true, a11y: {label: Machine notes}, slide_1: [{id: lg_a, kind: label, text: Spindle warms for two minutes}], slide_2: [{id: lg_b, kind: label, text: Coolant flows before the first cut}], slide_3: [{id: lg_c, kind: label, text: Check the stock is clamped}], slide_4: [{id: lg_d, kind: label, text: Zero the work offset}]}

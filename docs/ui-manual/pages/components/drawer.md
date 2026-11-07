@@ -30,7 +30,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `drawer` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `drawer` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -109,6 +109,94 @@ after: [{tap: quick_button}, {wait_ms: 300}]</code></pre></div>
       - {id: set_feed, kind: label, text: Feed limit 3000 mm/min}
       - {id: set_sound, kind: label, text: Sound on}
 after: [{tap: settings_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-large_filled_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/large_filled_material.png' | relative_url }}" alt="Large filled drawer on material dark: The large filled panel covers most of the width, so the dimmed strip at the right is the only part of the screen still visible behind it." loading="lazy" width="568" height="388"><figcaption>material-dark theme, 480 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Large filled drawer on material dark</h3><p>The large filled panel covers most of the width, so the dimmed strip at the right is the only part of the screen still visible behind it.</p><pre><code class="language-yaml">content:
+  - id: filters_drawer
+    kind: drawer
+    title: Filters
+    open: true
+    size: large
+    variant: filled
+    children:
+      - {id: filter_done, kind: label, text: Done only}
+      - {id: filter_week, kind: label, text: Last 7 days}
+      - {id: filter_file, kind: label, text: Bracket v2}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_opened_by_button">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/portrait_opened_by_button.png' | relative_url }}" alt="Portrait panel opened by a button: On a tall portrait screen the drawer is closed at first; the Menu button opens the medium panel from the left over the full height of the screen." loading="lazy" width="348" height="568"><figcaption>light theme, 260 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait panel opened by a button</h3><p>On a tall portrait screen the drawer is closed at first; the Menu button opens the medium panel from the left over the full height of the screen.</p><pre><code class="language-yaml">content:
+  - id: menu_button
+    kind: button
+    text: Menu
+    layout: {height: 48}
+    a11y: {label: Open menu}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: menu_open, value: true}
+  - id: menu_drawer
+    kind: drawer
+    title: Menu
+    open_key: menu_open
+    size: medium
+    children:
+      - {id: menu_files, kind: label, text: Files}
+      - {id: menu_setup, kind: label, text: Setup}
+      - {id: menu_about, kind: label, text: About}
+after: [{tap: menu_button}, {wait_ms: 300}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_menu">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/small_viewport_menu.png' | relative_url }}" alt="Small screen with a small drawer: On a narrow 160 by 130 px screen the small drawer leaves a visible strip of the screen so the operator keeps their place." loading="lazy" width="248" height="218"><figcaption>blueprint-dark theme, 160 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Small screen with a small drawer</h3><p>On a narrow 160 by 130 px screen the small drawer leaves a visible strip of the screen so the operator keeps their place.</p><pre><code class="language-yaml">content:
+  - id: tiny_drawer
+    kind: drawer
+    title: Menu
+    open: true
+    size: small
+    variant: tonal
+    children:
+      - {id: tiny_files, kind: label, text: Files}
+      - {id: tiny_jobs, kind: label, text: Jobs}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context_with_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/drawer/panel_context_with_neighbours.png' | relative_url }}" alt="Menu drawer over a machine screen: The Menu button sits beside a status label and a heading; tapping it opens a left drawer whose buttons sit over the dimmed screen." loading="lazy" width="568" height="408"><figcaption>light theme, 480 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Menu drawer over a machine screen</h3><p>The Menu button sits beside a status label and a heading; tapping it opens a left drawer whose buttons sit over the dimmed screen.</p><pre><code class="language-yaml">container: {padding: 12, gap: 10}
+content:
+  - id: mill_title
+    kind: text
+    text: Mill control
+    layout: {height: 28}
+  - id: mill_menu_button
+    kind: button
+    text: Menu
+    layout: {height: 44}
+    a11y: {label: Open menu}
+    events:
+      activate:
+        - {kind: set_state, scope: screen, key: mill_menu_open, value: true}
+  - id: mill_status
+    kind: label
+    text: Machine idle
+    layout: {height: 28}
+  - id: mill_menu
+    kind: drawer
+    title: Menu
+    open_key: mill_menu_open
+    size: medium
+    variant: filled
+    children:
+      - id: mill_files
+        kind: button
+        text: Files
+        layout: {height: 40}
+        a11y: {label: Files}
+      - id: mill_setup
+        kind: button
+        text: Setup
+        layout: {height: 40}
+        a11y: {label: Setup}
+after: [{tap: mill_menu_button}, {wait_ms: 300}]</code></pre></div>
 </section>
 </div>
 {% raw %}

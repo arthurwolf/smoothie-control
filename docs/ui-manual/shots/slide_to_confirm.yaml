@@ -72,3 +72,24 @@ shots:
     after:
       - {focus: next_job_slide}
       - {adjust: 10}
+  - id: small_viewport_threshold
+    title: Small panel with a lower threshold
+    caption: On a small panel the handle is still a full-height target; a threshold of 80 arms the control after eight encoder steps, before the handle reaches the far end.
+    theme: cyberpunk-dark
+    viewport: {width: 200, height: 120}
+    content:
+      - {id: spindle_short, kind: label, text: Spindle off, layout: {shrink: 0}}
+      - {id: home_small, kind: slide_to_confirm, label: Slide to home, confirm_label: Home, cancel_label: Stop, size: small, tone: accent, threshold: 80, a11y: {label: Slide to home all axes}}
+    after:
+      - {focus: home_small}
+      - {adjust: 8}
+  - id: armed_outlined_no_timeout
+    title: Armed outlined control that never disarms by timer
+    caption: With arm_timeout_ms set to 0 the armed keys stay on screen until the operator taps Run or Back, so the timer is off for this control.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 200}
+    state_defaults:
+      probe_armed: true
+    content:
+      - {id: probe_hint, kind: label, text: Probe ready, layout: {shrink: 0}}
+      - {id: probe_slide, kind: slide_to_confirm, label: Slide to run probe, confirm_label: Run, cancel_label: Back, variant: outlined, tone: accent, bind: probe_armed, arm_timeout_ms: 0, a11y: {label: Slide to run probe}}

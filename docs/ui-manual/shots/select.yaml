@@ -120,3 +120,55 @@ shots:
           - {id: apply_button, kind: button, text: Apply, a11y: {label: Apply}}
     after:
       - {tap: filament_select}
+  - id: small_viewport_medium
+    title: Compact field on a small screen
+    caption: On a 180 by 150 pixel screen the small size keeps the field and its label inside the frame, and the plain variant saves space by drawing no border.
+    theme: material-dark
+    viewport: {width: 180, height: 150, shape: rect}
+    content:
+      - id: small_mode_select
+        kind: select
+        label: Mode
+        size: small
+        variant: plain
+        placeholder: Pick a mode
+        initial: auto
+        items:
+          - {key: auto, text: Auto}
+          - {key: manual, text: Manual}
+        a11y: {label: Mode}
+  - id: disabled_controlled_cyberpunk
+    title: Disabled and controlled fields beside a button
+    caption: The disabled field is greyed out and ignores taps, while the controlled field always shows the value passed in, so the list only changes the choice through its change event.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 300, shape: rect}
+    content:
+      - id: controlled_panel
+        kind: panel
+        children:
+          - {id: controlled_heading, kind: heading, text: Print job}
+          - id: material_locked_select
+            kind: select
+            label: Material
+            variant: outlined
+            tone: neutral
+            disabled: true
+            initial: pla
+            items:
+              - {key: pla, text: PLA}
+              - {key: petg, text: PETG}
+            a11y: {label: Material (disabled)}
+          - id: controlled_speed_select
+            kind: select
+            label: Speed profile
+            variant: filled
+            tone: success
+            value: fast
+            initial: normal
+            items:
+              - {key: normal, text: Normal}
+              - {key: fast, text: Fast}
+            a11y: {label: Speed profile}
+          - {id: controlled_apply, kind: button, text: Apply, a11y: {label: Apply}}
+    after:
+      - {tap: controlled_speed_select}

@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `console_log` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `console_log` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -161,6 +161,37 @@ content:
             X:0.00 Y:0.00 Z:12.50
             ok
 after: [{tap: reply_console.command.0}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_compact">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/small_viewport_compact.png' | relative_url }}" alt="Compact log on a small panel: On a small display the size small log keeps three lines in a short box, and one quick button stays readable beside it." loading="lazy" width="328" height="318"><figcaption>material-dark theme, 240 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact log on a small panel</h3><p>On a small display the size small log keeps three lines in a short box, and one quick button stays readable beside it.</p><pre><code class="language-yaml">content:
+  - id: compact_console
+    kind: console_log
+    label: Log
+    size: small
+    height: 90
+    max_lines: 3
+    text: |-
+      ok
+      X:0.00 Y:0.00 Z:12.50
+      ok
+    commands: [{key: pos, text: Position, value: M114}]</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_quick_command">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/console_log/disabled_quick_command.png' | relative_url }}" alt="A greyed quick button cannot be tapped: The Temps button is greyed out because its enabled value is false, so it cannot be tapped. The Position button stays live." loading="lazy" width="488" height="348"><figcaption>cyberpunk-dark theme, 400 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>A greyed quick button cannot be tapped</h3><p>The Temps button is greyed out because its enabled value is false, so it cannot be tapped. The Position button stays live.</p><pre><code class="language-yaml">content:
+  - id: busy_console
+    kind: console_log
+    label: Console
+    height: 110
+    max_lines: 4
+    text: |-
+      busy
+      T:208.0 /210.0
+      ok
+    commands:
+      - {key: pos, text: Position, value: M114}
+      - {key: temp, text: Temps, value: M105, enabled: false}</code></pre></div>
 </section>
 </div>
 {% raw %}

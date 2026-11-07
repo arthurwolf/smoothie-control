@@ -31,7 +31,7 @@ The start-of-text byte resets an interrupted request without executing its prefi
 | `input joystick X Y` | Normalized stick position, each axis -1..1 (used by the emulated board, which has no ADC) |
 | `input key NAME`, `input text TEXT` | Keyboard/editor input |
 | `snapshot` | Freeze a completed raster; returns generation, width and height |
-| `bmp GENERATION OFFSET COUNT` | Independently decodable base64 chunk of a top-down 24-bit BMP; maximum 384 decoded bytes |
+| `bmp GENERATION OFFSET COUNT` | Independently decodable base64 chunk of a top-down 24-bit BMP; maximum 1,152 decoded bytes |
 | `pixels GENERATION OFFSET COUNT` | Read-only RGB565 compatibility retrieval; maximum 128 pixels, four hexadecimal digits each |
 | `trace 0` / `trace 1` | Freeze/resume timing recording without clearing it |
 | `trace navigation` | Record navigation/frame stages while omitting scheduler and general drawing noise; preserves explicit cursor/loss semantics |
@@ -134,16 +134,16 @@ With a card inserted, both filesystems were verified simultaneously host-owned a
 
 The missing mount controls were resolved by `maintenance 1`, then `storage sd host` and `storage flash host`, allowing Linux media detection to finish, then mounting the SD **partition** and flash **disk**. No firmware or host driver change was required. SD/default volumes remain host-owned while mounted; the panel remains in maintenance until safe unmount and application reclaim. Mount paths and USB device letters can change on another machine or session.
 
-## Content on the SD card; flash holds only firmware
+## SD content and the embedded fallback
 
-The firmware image no longer embeds the demo screens, the interface sets, the icons or any font except one compiled-in Montserrat 14 face used for error screens. All of that is read from the SD card (FAT, label `SC-SDCARD`):
+ESP32-S3 and ESP32-C6 builds embed an immutable authored demo package in the firmware. The S3 embeds the 3D-printer demo with independently compressed members; the C6 embeds its compact demo. When SD content is absent or unavailable, the application can use this package without formatting, repairing or writing to the card. Most additional interface packages and user data remain on SD (FAT, label `SC-SDCARD`):
 
-- `interfaces/demo/` is the complete 3D-printer demo package (`package.yaml` plus exactly the files it lists, including its icons); every other bundled interface set lives in `interfaces/<name>/` (`universal`, `universal-small`, `universal-large`, `printer`, `cnc`, `plotter`, `laser`, `lathe`, `marlin`, `smoothie-glcd`, `prusa`). A revision named `interface-<name>` resolves to `interfaces/<name>`; host imports still use `revisions/`.
-- `data/fonts/montserrat-<size>.bin` (sizes 12, 14, 16, 18, 20, 22, 24, 28, 32) are LVGL binary fonts. `firmware/tools/generate_sd_fonts.py` converts the LVGL Montserrat sources unchanged and appends the symbols the old compiled-in fallback supplied.
+- `interfaces/demo/` is the complete 3D-printer demo package (`package.yaml` plus exactly the files it lists, including its icons); every other interface set lives in `interfaces/<name>` (`universal`, `universal-small`, `universal-large`, `printer`, `cnc`, `plotter`, `laser`, `lathe`, `marlin`, `smoothie-glcd`, `prusa`). A revision named `interface-<name>` resolves to `interfaces/<name>`; host imports still use `revisions/`.
+- `data/fonts/montserrat-<size>.bin` (sizes 12, 14, 16, 18, 20, 22, 24, 28, 32) are LVGL binary fonts for profiles that do not compile every size. The S3 profile compiles all nine Montserrat sizes and the generated SC Symbols fallback, so it does not need to load these font files from SD. `firmware/tools/generate_sd_fonts.py` generates the binary fallback fonts.
 - `firmware/tools/build_sd_content.py` stages this whole tree (checking every package against its manifest) so it can be copied to the SD card through `maintenance 1`, `storage sd host`.
 - A shared `data/icons/` folder does not exist: every icon belongs to a package and travels inside it.
 
-If the SD card is absent, or `interfaces/` or `data/fonts/` is missing or invalid, the panel shows a full-screen message that the Smoothie Control data folders must be copied onto the SD card, with a placeholder documentation URL (`kSdDataDocumentationUrl` in `main/composition.cpp`).
+If SD content is absent or cannot be selected, S3/C6 firmware can start its embedded demo and retain the SD failure for diagnostics. If the embedded package itself fails validation, startup reports that failure; it does not silently replace or repair SD files. Targets without an embedded demo may show the full-screen data-copy message (`kSdDataDocumentationUrl` in `main/composition.cpp`).
 
 The `interface` flash partition (3.875 MiB FAT at `0xc20000`) is now host-filled only: the firmware never seeds it. Existing nonblank media is never automatically reformatted. A mounted flash package keeps revision identity `interface-flash` and goes through normal package validation. SD is never automatically formatted. Firmware images must still fit a 6 MiB OTA slot.
 

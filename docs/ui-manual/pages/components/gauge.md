@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `gauge` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `gauge` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -192,6 +192,71 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
       - id: gp_text2
         kind: label
         text: "Chamber 38 °C of 80 °C"
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-tones_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gauge/tones_material.png' | relative_url }}" alt="Tone colors on small dials: The tone prop sets the arc color below any threshold, so a status row can use success, warning or error without a threshold, and the small dials keep their readings readable at a glance." loading="lazy" width="448" height="238"><figcaption>material-dark theme, 360 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Tone colors on small dials</h3><p>The tone prop sets the arc color below any threshold, so a status row can use success, warning or error without a threshold, and the small dials keep their readings readable at a glance.</p><pre><code class="language-yaml">content:
+  - id: gto_row
+    kind: container
+    layout: {direction: row, justify: space_between, align: center, gap: 6}
+    children:
+      - id: gto_accent
+        kind: gauge
+        value: 22
+        min: 0
+        max: 100
+        size: small
+        tone: accent
+        label: Fan
+        a11y: {label: Accent dial}
+      - id: gto_success
+        kind: gauge
+        value: 48
+        min: 0
+        max: 100
+        size: small
+        tone: success
+        label: Cool
+        a11y: {label: Success dial}
+      - id: gto_warning
+        kind: gauge
+        value: 71
+        min: 0
+        max: 100
+        size: small
+        tone: warning
+        label: Load
+        a11y: {label: Warning dial}
+      - id: gto_error
+        kind: gauge
+        value: 93
+        min: 0
+        max: 100
+        size: small
+        tone: error
+        label: Stop
+        a11y: {label: Error dial}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/gauge/small_viewport.png' | relative_url }}" alt="Small panel with a decimal reading: On a 160 by 120 panel only the small dial fits, so it shows a one-decimal reading and its short label next to a single line of text." loading="lazy" width="248" height="208"><figcaption>light theme, 160 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with a decimal reading</h3><p>On a 160 by 120 panel only the small dial fits, so it shows a one-decimal reading and its short label next to a single line of text.</p><pre><code class="language-yaml">content:
+  - id: gs_col
+    kind: container
+    layout: {direction: column, justify: center, align: center, gap: 4}
+    children:
+      - id: gs_dial
+        kind: gauge
+        value: 31.5
+        min: 0
+        max: 60
+        decimals: 1
+        size: small
+        label: mm/s
+        a11y: {label: Feed rate}
+      - id: gs_text
+        kind: label
+        text: Feed
         layout: {shrink: 0}</code></pre></div>
 </section>
 </div>

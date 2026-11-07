@@ -40,6 +40,31 @@ def render_reported_percentage_finding(finding):
 def presentation_evidence(browser_record):
     """Summarize retained observations without promoting them to full acceptance."""
     followups = browser_record.get('followups', [])
+    # Only promote a complete, successful two-viewport observation; malformed
+    # or partial later records must not erase the retained historical evidence.
+    for row in reversed(followups):
+        if row.get('subject') != 'Current 2107-record catalogue at desktop and mobile' or row.get('status') != 'pass':
+            continue
+        observations = row.get('observations', [])
+        if not isinstance(observations, list):
+            continue
+        desktop = next((item for item in observations if isinstance(item, dict) and item.get('viewport') == 1440), None)
+        mobile = next((item for item in observations if isinstance(item, dict) and item.get('viewport') == 390), None)
+        if not desktop or not mobile:
+            continue
+        if any(item.get('cards') != item.get('images_loaded') or item.get('cards') != item.get('dialogs')
+               or not isinstance(item.get('cards'), int) or item['cards'] <= 0
+               or item.get('errors') != [] or item.get('overflow_cards') != []
+               for item in (desktop, mobile)) or desktop['cards'] != mobile['cards']:
+            continue
+        return (f"Recorded browser observation on {row.get('checked_at', 'unknown date')}: "
+                f"{desktop.get('groups', 'unknown')} type groups and {desktop['cards']} cards; "
+                f"{desktop['images_loaded']} desktop images and {mobile['images_loaded']} mobile images loaded; "
+                f"{desktop['dialogs']} desktop and {mobile['dialogs']} mobile dialogs checked at "
+                f"{desktop['viewport']} and {mobile['viewport']} CSS-pixel widths. "
+                'Six research sections were checked at their initial states; configuration combinations, '
+                'historical dialogs and primary-source fidelity remain open. '
+                'These are retained loading/layout observations, not source-fidelity or native-runtime acceptance.')
     observed = next((row for row in reversed(followups)
                      if row.get('scope') == 'All catalogue image loading and layout; focused mobile note overflow regression'), None)
     if not observed:
@@ -358,26 +383,32 @@ def render(result):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--verify-only', action='store_true')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--verify-only', action='store_true')
+    modes.add_argument('--data-only', action='store_true',
+                       help='Update audit JSON without reading or changing historical HTML')
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent
     output = folder / 'completion-audit.json'
     document = folder.parent / 'panel-task-research.html'
     result = generate()
-    rendered = render(result)
-    text = document.read_text()
+    rendered = render(result) if not args.data_only else None
+    text = document.read_text() if not args.data_only else None
     if args.verify_only:
         assert json.loads(output.read_text()) == result, 'Requirement audit is stale'
         assert rendered in text, 'Requirement audit presentation is stale'
     else:
         output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n')
-        if '<!-- completion-audit:start -->' in text:
-            text, count = re.subn(r'<!-- completion-audit:start -->.*?<!-- completion-audit:end -->', lambda match: rendered, text, flags=re.S)
-            assert count == 1
+        if args.data_only:
+            pass  # Publication is appended separately so historical chapters stay intact.
+        elif '<!-- completion-audit:start -->' in text:
+            text, count = re.subn(r'<!-- completion-audit:start -->.*?<!-- completion-audit:end -->', lambda match: rendered, text, count=1, flags=re.S)
+            assert count == 1, 'Live requirement audit section was not found'
         else:
             assert text.count('<main id="research-app">') == 1
             text = text.replace('<main id="research-app">', rendered + '<main id="research-app">')
-        document.write_text(text)
+        if not args.data_only:
+            document.write_text(text)
     print(json.dumps({'type': 'result', 'requirements_audited': len(result['requirements']), 'complete': False,
                       'families_without_routes': result['families_without_any_individual_route_allocation']}))
 

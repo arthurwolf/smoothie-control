@@ -76,3 +76,51 @@ shots:
           - {id: jog_heading, kind: heading, text: Jog}
           - {id: jog_step, kind: label, text: "Step 10 mm", role: body}
           - {id: jog_button, kind: button, text: Home all axes}
+  - id: round_small
+    title: Small rail on a round panel
+    caption: On a round panel the rail sits inside the safe square; the recipe does not recommend it on round screens, so prefer bottom navigation there.
+    theme: material-dark
+    viewport: {width: 300, height: 300, shape: round}
+    container: {direction: row, align: stretch, gap: 6, padding: 10}
+    content:
+      - id: round_rail
+        kind: navigation_rail
+        size: small
+        initial: files
+        a11y: {label: Round navigation}
+        header: [{id: round_menu, kind: button, text: Menu}]
+        items:
+          - {key: home, text: Home}
+          - {key: jog, text: Jog}
+          - {key: files, text: Files}
+      - id: round_content
+        kind: panel
+        layout: {grow: 1, shrink: 1}
+        children:
+          - {id: round_heading, kind: heading, text: Files}
+          - {id: round_status, kind: label, text: "2 jobs stored", role: body}
+  - id: stored_key_wins
+    title: Stored selection overrides the initial destination
+    caption: The state key already holds files, so the rail marks Files even though initial is jog; the stored key always wins.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 260}
+    state_defaults: {rail_stored_current: files}
+    container: {direction: row, align: stretch, gap: 12, padding: 8}
+    content:
+      - id: rail_stored
+        kind: navigation_rail
+        select_key: rail_stored_current
+        initial: jog
+        tone: warning
+        variant: outlined
+        a11y: {label: Stored selection navigation}
+        items:
+          - {key: home, text: Home}
+          - {key: jog, text: Jog}
+          - {key: files, text: Files}
+      - id: stored_panel
+        kind: panel
+        layout: {grow: 1, shrink: 1}
+        children:
+          - {id: stored_heading, kind: heading, text: Files}
+          - {id: stored_hint, kind: label, text: "Opened from the stored key", role: body}

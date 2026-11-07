@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `toggle_button` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `toggle_button` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -192,6 +192,69 @@ content:
             layout: {shrink: 0}
     actions: [{id: cooling_purge, kind: button, text: Purge}]
 after: [{tap: flood_toggle}]</code></pre></div>
+</section>
+<section class="shot" id="shot-round_centred_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toggle_button/round_centred_column.png' | relative_url }}" alt="Toggles in a centred column on a round display: On a round display the two toggles sit in a centred column inside the safe square, away from the rim; the tint of the on toggle shows the state." loading="lazy" width="348" height="348"><figcaption>cyberpunk-dark theme, 260 x 260 round panel</figcaption></figure>
+<div class="shot-code"><h3>Toggles in a centred column on a round display</h3><p>On a round display the two toggles sit in a centred column inside the safe square, away from the rim; the tint of the on toggle shows the state.</p><pre><code class="language-yaml">container: {direction: column, gap: 10, padding: 12, align: center}
+content:
+  - id: round_title
+    kind: text
+    text: Modes
+    wrap: none
+    layout: {shrink: 0}
+  - id: round_mist
+    kind: toggle_button
+    label: Mist
+    bind: round_mist
+    initial: true
+    layout: {shrink: 0, min_width: 150}
+  - id: round_relative
+    kind: toggle_button
+    label: Relative
+    bind: round_relative
+    initial: false
+    layout: {shrink: 0, min_width: 150}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_small_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toggle_button/portrait_small_stack.png' | relative_url }}" alt="Small toggles stacked on a portrait screen: On a tall, narrow screen the small size keeps four mode toggles readable in one column; the on tint shows which ones are active, and the disabled one is greyed out." loading="lazy" width="408" height="648"><figcaption>light theme, 320 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Small toggles stacked on a portrait screen</h3><p>On a tall, narrow screen the small size keeps four mode toggles readable in one column; the on tint shows which ones are active, and the disabled one is greyed out.</p><pre><code class="language-yaml">container: {direction: column, gap: 10, padding: 12}
+content:
+  - id: portrait_title
+    kind: text
+    text: Motion and coolant
+    wrap: none
+    layout: {shrink: 0}
+  - id: portrait_relative
+    kind: toggle_button
+    label: Relative moves
+    size: small
+    bind: portrait_relative
+    initial: true
+    layout: {shrink: 0}
+  - id: portrait_probe
+    kind: toggle_button
+    label: Probe first
+    size: small
+    bind: portrait_probe
+    initial: false
+    layout: {shrink: 0}
+  - id: portrait_mist
+    kind: toggle_button
+    label: Mist coolant
+    size: small
+    variant: tonal
+    tone: success
+    bind: portrait_mist
+    initial: true
+    layout: {shrink: 0}
+  - id: portrait_locked
+    kind: toggle_button
+    label: Spindle lock
+    size: small
+    bind: portrait_locked
+    initial: true
+    disabled: true
+    layout: {shrink: 0}</code></pre></div>
 </section>
 </div>
 {% raw %}

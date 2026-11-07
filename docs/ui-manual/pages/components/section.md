@@ -30,7 +30,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `section` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `section` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -100,6 +100,47 @@ content:
         gap: small
         children:
           - {id: theme_label, kind: label, text: Theme Blueprint}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/section/small_panel_light.png' | relative_url }}" alt="Small panel with a compact section: On a small panel the small gap and the icon keep the heading compact, and the value line sits directly under the rule." loading="lazy" width="268" height="228"><figcaption>light theme, 180 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with a compact section</h3><p>On a small panel the small gap and the icon keep the heading compact, and the value line sits directly under the rule.</p><pre><code class="language-yaml">content:
+  - id: hotend_section
+    kind: section
+    title: Hotend
+    icon: icons/settings.png
+    gap: small
+    children:
+      - {id: hotend_temp_label, kind: label, text: "215 °C", tone: muted}</code></pre></div>
+</section>
+<section class="shot" id="shot-collapse_key_open_dark">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/section/collapse_key_open_dark.png' | relative_url }}" alt="Collapsible section held open by state: The state default opens the section even though collapsed is true, because the screen state sets the shared key to false; the toggle shows the down triangle." loading="lazy" width="508" height="348"><figcaption>material-dark theme, 420 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Collapsible section held open by state</h3><p>The state default opens the section even though collapsed is true, because the screen state sets the shared key to false; the toggle shows the down triangle.</p><pre><code class="language-yaml">state_defaults: {fans_closed: false}
+content:
+  - id: fans_state_section
+    kind: section
+    title: Fans
+    icon: icons/settings.png
+    subtitle: "2 fans running"
+    collapsible: true
+    collapsed: true
+    collapse_key: fans_closed
+    children:
+      - {id: fan_part_label, kind: label, text: Part fan 60 percent}
+      - {id: fan_hotend_label, kind: label, text: Hotend fan 100 percent}</code></pre></div>
+</section>
+<section class="shot" id="shot-wide_desktop_large">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/section/wide_desktop_large.png' | relative_url }}" alt="Wide desktop section with large gap: On a wide desktop viewport the large gap and a rule give each row of motion settings room to breathe." loading="lazy" width="988" height="328"><figcaption>light theme, 900 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Wide desktop section with large gap</h3><p>On a wide desktop viewport the large gap and a rule give each row of motion settings room to breathe.</p><pre><code class="language-yaml">content:
+  - id: motion_section
+    kind: section
+    title: Motion
+    subtitle: Acceleration 800 mm/s2
+    collapsible: true
+    gap: large
+    children:
+      - {id: motion_x_label, kind: label, text: X max speed 300 mm/s}
+      - {id: motion_y_label, kind: label, text: Y max speed 300 mm/s}
+      - {id: motion_z_label, kind: label, text: Z max speed 5 mm/s}</code></pre></div>
 </section>
 </div>
 {% raw %}

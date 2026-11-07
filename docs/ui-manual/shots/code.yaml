@@ -45,7 +45,7 @@ shots:
     title: Live G-code line in a job panel
     caption: A bound block shows the G-code line the machine is executing, inside a tonal panel under a heading on a phone-width portrait screen.
     theme: light
-    viewport: {width: 390, height: 300, shape: rect}
+    viewport: {width: 390, height: 560, shape: rect}
     content:
       - {id: ctx_heading, kind: heading, text: "Executing", a11y: {label: Executing heading}}
       - id: ctx_panel
@@ -56,3 +56,24 @@ shots:
         children:
           - {id: ctx_live, kind: code, variant: block, tone: accent, bindings: {text: "session.gcode_line ?? 'G1 X10 Y10 F3000'"}, a11y: {label: Live G-code line}}
           - {id: ctx_note, kind: label, text: "Line 1042 of 5310", a11y: {label: Line position}}
+  - id: small_viewport
+    title: Single G-code line at the small size on a small panel
+    caption: The small size with the block variant keeps one G-code line on a small monochrome panel. The line is longer than the panel, so it scrolls sideways and the command letters at the start stay in view.
+    theme: blueprint-dark
+    viewport: {width: 200, height: 120, shape: rect}
+    container: {padding: 10, gap: 6, justify: center}
+    content:
+      - {id: sm_label, kind: label, text: "Sending", a11y: {label: Sending label}}
+      - {id: sm_code, kind: code, variant: block, size: small, tone: accent, text: "G1 X120.500 Y84.250 F3000 ; outer wall", a11y: {label: Small G-code line}}
+  - id: portrait_queue
+    title: A queue of snippets on a portrait screen
+    caption: On a tall portrait screen several block snippets stack in a column, each with its own tone, so the operator can read the queued commands and their status at a glance.
+    theme: cyberpunk-dark
+    viewport: {width: 260, height: 440, shape: rect}
+    container: {padding: 12, gap: 8, justify: start}
+    content:
+      - {id: pq_heading, kind: heading, text: "Queue", a11y: {label: Queue heading}}
+      - {id: pq_done, kind: code, variant: block, tone: success, size: small, text: "M400 ; done", a11y: {label: Finished command}}
+      - {id: pq_now, kind: code, variant: block, tone: accent, size: medium, text: "G1 X10 Y10 F3000", a11y: {label: Running command}}
+      - {id: pq_next, kind: code, variant: block, tone: muted, size: small, text: "M104 S210", a11y: {label: Queued command}}
+      - {id: pq_warn, kind: code, variant: block, tone: warning, size: small, text: "M600 ; filament change", a11y: {label: Pending pause}}

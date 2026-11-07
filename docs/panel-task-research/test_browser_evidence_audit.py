@@ -7,7 +7,16 @@ class BrowserEvidenceAudit(unittest.TestCase):
  def test_full_image_loading_keeps_acceptance_limits(self):
   report=completion_audit.generate()
   row=next(r for r in report['requirements'] if r['id']=='html-presentation')
-  self.assertIn('2102 desktop images loaded',row['evidence'])
+  self.assertIn('2107 desktop images',row['evidence'])
   self.assertIn('not source-fidelity or native-runtime acceptance',row['evidence'])
   self.assertIn('cache freshness',row['remaining'])
   self.assertFalse(report['complete'])
+
+ def test_current_catalogue_observation_takes_precedence_without_claiming_fidelity(self):
+  import json
+  from pathlib import Path
+  record=json.loads(Path(__file__).with_name('browser-acceptance.json').read_text())
+  evidence=completion_audit.presentation_evidence(record)
+  self.assertIn('2107 desktop images',evidence)
+  self.assertIn('2107',evidence.split('desktop images',1)[1])
+  self.assertIn('not source-fidelity or native-runtime acceptance',evidence)

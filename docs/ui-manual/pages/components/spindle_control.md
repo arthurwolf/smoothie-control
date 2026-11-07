@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `spindle_control` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `spindle_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -108,6 +108,55 @@ content:
     initial: 100
     send: false
     a11y: {label: Spindle speed override}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spindle_control/small_viewport_cyber.png' | relative_url }}" alt="Small spindle on a compact screen: On a 260 by 180 pixel screen the small size keeps the minus, the speed and the plus on one row, with the Stopped status above them." loading="lazy" width="348" height="268"><figcaption>cyberpunk-dark theme, 260 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Small spindle on a compact screen</h3><p>On a 260 by 180 pixel screen the small size keeps the minus, the speed and the plus on one row, with the Stopped status above them.</p><pre><code class="language-yaml">content:
+  - id: small_spindle
+    kind: spindle_control
+    label: Spindle
+    unit: rpm
+    initial: 6000
+    max_speed: 12000
+    step: 500
+    size: small
+    a11y: {label: Compact spindle}</code></pre></div>
+</section>
+<section class="shot" id="shot-pending_confirm_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spindle_control/pending_confirm_blueprint.png' | relative_url }}" alt="Start waiting for Confirm: After one tap on Start the panel asks for confirmation and shows Confirm and Cancel, while the spindle has not received its speed yet." loading="lazy" width="468" height="318"><figcaption>blueprint-dark theme, 380 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Start waiting for Confirm</h3><p>After one tap on Start the panel asks for confirmation and shows Confirm and Cancel, while the spindle has not received its speed yet.</p><pre><code class="language-yaml">content:
+  - id: pending_spindle
+    kind: spindle_control
+    label: Router
+    output_id: spindle
+    reverse_output_id: spindle_reverse
+    unit: rpm
+    initial: 9000
+    max_speed: 24000
+    step: 1000
+    a11y: {label: Router spindle awaiting confirmation}
+after: [{tap: pending_spindle.start}]</code></pre></div>
+</section>
+<section class="shot" id="shot-job_context_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/spindle_control/job_context_material.png' | relative_url }}" alt="Spindle beside job progress and machine state: In a job screen the spindle block sits between the machine state badge and the job progress bar, so the operator sees the requested speed next to what the machine reports." loading="lazy" width="508" height="488"><figcaption>material-dark theme, 420 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Spindle beside job progress and machine state</h3><p>In a job screen the spindle block sits between the machine state badge and the job progress bar, so the operator sees the requested speed next to what the machine reports.</p><pre><code class="language-yaml">content:
+  - id: job_state
+    kind: machine_state_badge
+    a11y: {label: Machine state}
+  - id: job_spindle
+    kind: spindle_control
+    label: Mill spindle
+    output_id: spindle
+    unit: rpm
+    initial: 10000
+    max_speed: 24000
+    step: 1000
+    tone: success
+    running: true
+    a11y: {label: Mill spindle in job view}
+  - id: job_progress_bar
+    kind: job_progress
+    a11y: {label: Job progress}</code></pre></div>
 </section>
 </div>
 {% raw %}

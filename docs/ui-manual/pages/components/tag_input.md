@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `tag_input` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `tag_input` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -150,6 +150,43 @@ content:
         text: Start
         a11y: {label: Start}
 after: [{tap: card_tags.remove_key2}]</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_full_tags">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/portrait_full_tags.png' | relative_url }}" alt="Six filament tags on a portrait panel: With all six places full, further entries are ignored, and the small pills wrap into short rows on a tall narrow panel." loading="lazy" width="328" height="508"><figcaption>light theme, 240 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Six filament tags on a portrait panel</h3><p>With all six places full, further entries are ignored, and the small pills wrap into short rows on a tall narrow panel.</p><pre><code class="language-yaml">container: {justify: start}
+content:
+  - id: full_filaments
+    kind: tag_input
+    label: Filaments
+    placeholder: Add a filament
+    variant: plain
+    size: small
+    bind: full_filaments
+    max_tags: 6
+    tag1: PLA
+    tag2: PETG
+    tag3: ASA
+    tag4: Nylon
+    tag5: TPU
+    tag6: PC
+    a11y: {label: Filaments}</code></pre></div>
+</section>
+<section class="shot" id="shot-unlabelled_large">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/tag_input/unlabelled_large.png' | relative_url }}" alt="Large outlined field with the label hidden: With show_label off the name is not drawn above the pills, so the field relies on its accessible label and the placeholder to say what it holds." loading="lazy" width="448" height="268"><figcaption>material-dark theme, 360 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Large outlined field with the label hidden</h3><p>With show_label off the name is not drawn above the pills, so the field relies on its accessible label and the placeholder to say what it holds.</p><pre><code class="language-yaml">content:
+  - id: unlabelled_tags
+    kind: tag_input
+    label: Search tags
+    show_label: false
+    placeholder: Type a search tag
+    variant: outlined
+    size: large
+    bind: unlabelled_tags
+    max_tags: 3
+    max_length: 12
+    tag1: Warp
+    tag2: Bed
+    a11y: {label: Search tags}</code></pre></div>
 </section>
 </div>
 {% raw %}

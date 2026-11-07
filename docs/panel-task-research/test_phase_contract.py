@@ -22,7 +22,7 @@ class PhaseContract(unittest.TestCase):
     def test_all_canonical_owners_have_compatible_phase(self):
         tasks = {r['id']: r for r in read('tasks.json')['tasks']}
         owners = read('supplemental-model.json')['canonical_task_models']
-        self.assertEqual(len(tasks), 173)
+        self.assertEqual(len(tasks), 183)
         self.assertEqual(len(owners), 167)
         self.assertEqual({key for key, task in tasks.items() if task.get('usage_model_status') != 'unknown'}, {r['task_id'] for r in owners})
         self.assertEqual(set(tasks['emergency']['phases']),
@@ -48,7 +48,7 @@ class PhaseContract(unittest.TestCase):
             self.assertIn('saved-config', row['canonical_task_ids'])
             self.assertIn('alarm-history', row['canonical_task_ids'])
         represented = {id for r in rows for id in r['canonical_task_ids']}
-        self.assertEqual(len(read('tasks.json')['tasks']) - len(represented), 70)
+        self.assertEqual(len(read('tasks.json')['tasks']) - len(represented), 80)
         self.assertNotIn('emergency', represented)
         self.assertNotIn('production-reports', represented)
 

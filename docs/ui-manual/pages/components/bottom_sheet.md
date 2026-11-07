@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `bottom_sheet` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `bottom_sheet` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -117,6 +117,79 @@ after: [{tap: share_button}]</code></pre></div>
     children:
       - {id: portrait_pla, kind: label, text: PLA 60 / 210}
       - {id: portrait_abs, kind: label, text: ABS 100 / 245}</code></pre></div>
+</section>
+<section class="shot" id="shot-outlined_locked">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_sheet/outlined_locked.png' | relative_url }}" alt="Outlined medium sheet that ignores the scrim: The outlined variant draws a thin top border instead of a solid surface, and dismiss_on_scrim is off, so a tap on the dimmed area leaves the sheet open; only its own action closes it." loading="lazy" width="508" height="448"><figcaption>light theme, 420 x 360 panel</figcaption></figure>
+<div class="shot-code"><h3>Outlined medium sheet that ignores the scrim</h3><p>The outlined variant draws a thin top border instead of a solid surface, and dismiss_on_scrim is off, so a tap on the dimmed area leaves the sheet open; only its own action closes it.</p><pre><code class="language-yaml">state_defaults: {confirm_open: true}
+content:
+  - id: confirm_sheet
+    kind: bottom_sheet
+    open_key: confirm_open
+    title: Confirm reset
+    size: medium
+    variant: outlined
+    dismiss_on_scrim: false
+    children:
+      - {id: confirm_text, kind: label, text: "Reset the stored offsets?"}
+      - id: confirm_yes
+        kind: button
+        text: Reset
+        a11y: {label: Reset}
+        events:
+          activate:
+            - kind: set_state
+              scope: session
+              key: confirm_open
+              value: false</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_sheet/small_viewport.png' | relative_url }}" alt="Small sheet on a small panel: On a 220 by 170 panel the small size takes a third of the height, leaving a visible strip of the screen above the handle bar for context." loading="lazy" width="308" height="258"><figcaption>blueprint-dark theme, 220 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Small sheet on a small panel</h3><p>On a 220 by 170 panel the small size takes a third of the height, leaving a visible strip of the screen above the handle bar for context.</p><pre><code class="language-yaml">content:
+  - id: small_sheet
+    kind: bottom_sheet
+    open: true
+    title: Quick
+    size: small
+    children:
+      - {id: small_a, kind: label, text: Home XY}
+      - {id: small_b, kind: label, text: Pause job}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_sheet/panel_context.png' | relative_url }}" alt="Sheet beside status and controls on a job panel: A status label and a button row sit above the open sheet, which dims them, so the sheet reads as the next step after the Home button in a realistic job screen." loading="lazy" width="508" height="488"><figcaption>light theme, 420 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Sheet beside status and controls on a job panel</h3><p>A status label and a button row sit above the open sheet, which dims them, so the sheet reads as the next step after the Home button in a realistic job screen.</p><pre><code class="language-yaml">state_defaults: {home_menu_open: true}
+content:
+  - id: context_state
+    kind: label
+    text: "Idle at 24 °C, bed 60 / 60"
+    layout: {shrink: 0}
+  - id: context_row
+    kind: container
+    layout: {direction: row, gap: 8, shrink: 0}
+    children:
+      - id: context_home
+        kind: button
+        text: Home
+        a11y: {label: Home}
+        events:
+          activate:
+            - kind: set_state
+              scope: session
+              key: home_menu_open
+              value: true
+      - id: context_pause
+        kind: button
+        text: Pause
+        a11y: {label: Pause}
+  - id: context_sheet
+    kind: bottom_sheet
+    open_key: home_menu_open
+    title: Home axes
+    size: medium
+    closable: true
+    children:
+      - {id: context_x, kind: label, text: Home X only}
+      - {id: context_xy, kind: label, text: Home X and Y}
+      - {id: context_all, kind: label, text: Home all axes}</code></pre></div>
 </section>
 </div>
 {% raw %}

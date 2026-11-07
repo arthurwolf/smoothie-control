@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `power_status` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `power_status` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -109,6 +109,47 @@ content:
   - id: machine_note
     kind: label
     text: Amber means check the supply before a long job.
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-zero_thresholds">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/power_status/zero_thresholds.png' | relative_url }}" alt="Default thresholds switch the warnings off: With warn_below and fault_below left at zero, the lamp stays green for any reading, so a 0.4 V logic rail is shown as ok." loading="lazy" width="448" height="228"><figcaption>material-dark theme, 360 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Default thresholds switch the warnings off</h3><p>With warn_below and fault_below left at zero, the lamp stays green for any reading, so a 0.4 V logic rail is shown as ok.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 8}
+content:
+  - id: logic_rail
+    kind: power_status
+    label: Logic rail
+    voltage: 0.4
+    current: 0.05
+  - id: rail_note
+    kind: label
+    text: Set warn_below and fault_below to see warnings.
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-tiny_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/power_status/tiny_viewport.png' | relative_url }}" alt="Smallest viewport with a small supply lamp: At 160 by 90 pixels the small lamp and the status text fit on one row with no detail line." loading="lazy" width="248" height="178"><figcaption>light theme, 160 x 90 panel</figcaption></figure>
+<div class="shot-code"><h3>Smallest viewport with a small supply lamp</h3><p>At 160 by 90 pixels the small lamp and the status text fit on one row with no detail line.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 4}
+content:
+  - id: psu_tiny
+    kind: power_status
+    label: PSU
+    size: small
+    voltage: 24
+    current: 2.8
+    warn_below: 22
+    fault_below: 20</code></pre></div>
+</section>
+<section class="shot" id="shot-unbound_snapshot">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/power_status/unbound_snapshot.png' | relative_url }}" alt="No reported voltage shows dashes and a ring: With no voltage bound and no machine snapshot value, the lamp is a hollow ring and the status reads two dashes, never a green lamp." loading="lazy" width="468" height="268"><figcaption>cyberpunk-dark theme, 380 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>No reported voltage shows dashes and a ring</h3><p>With no voltage bound and no machine snapshot value, the lamp is a hollow ring and the status reads two dashes, never a green lamp.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: psu_unbound
+    kind: power_status
+    label: Machine supply
+    warn_below: 22
+    fault_below: 20
+  - id: spindle_note
+    kind: label
+    text: "Spindle power is read from the drive, not from this panel."
     layout: {shrink: 0}</code></pre></div>
 </section>
 </div>

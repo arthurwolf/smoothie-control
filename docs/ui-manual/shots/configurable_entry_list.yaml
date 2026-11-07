@@ -1,0 +1,115 @@
+kind: configurable_entry_list
+shots:
+  - id: favorites_light
+    title: Shortcut list on the light theme
+    caption: Each row shows a label from configuration; selecting one runs its gesture command, here going home or opening machine controls.
+    theme: light
+    viewport: {width: 420, height: 260}
+    state_defaults:
+      shortcut_entries:
+        - {key: home, text: Home, value: {kind: home}}
+        - {key: machine, text: Machine controls, value: {kind: machine_controls}}
+        - {key: previous, text: Previous screen, value: {kind: previous_screen}}
+        - {key: brightness, text: Brightness, value: {kind: brightness}}
+        - {key: help, text: Special presses, value: {kind: gesture_help}}
+    content:
+      - id: favorites_list
+        kind: configurable_entry_list
+        label: Favorite screens and macros
+        height: 200
+        bindings: {source: "screen.shortcut_entries"}
+        a11y: {label: Favorite screens and macros}
+  - id: small_cyberpunk
+    title: Short list on a small cyberpunk panel
+    caption: A height of 120 keeps the list compact on a small panel; the label names the list, and the rows that do not fit stay reachable by scrolling.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 200}
+    state_defaults:
+      quick_entries:
+        - {key: home, text: Home, value: {kind: home}}
+        - {key: parent, text: Up one level, value: {kind: parent, levels: 1}}
+        - {key: menu, text: Context menu, value: {kind: context_menu}}
+        - {key: fine, text: Fine or coarse, value: {kind: fine_coarse}}
+    content:
+      - id: quick_list
+        kind: configurable_entry_list
+        label: Quick actions
+        height: 120
+        bindings: {source: "screen.quick_entries"}
+        a11y: {label: Quick actions}
+  - id: round_blueprint
+    title: Round panel with a list
+    caption: On a round panel the list sits on the widest chord under a heading; the entries are laid out inside that chord.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    state_defaults:
+      round_entries:
+        - {key: home, text: Home, value: {kind: home}}
+        - {key: start, text: Start screen, value: {kind: open_screen, path: interface/start.yaml}}
+        - {key: last, text: Last item, value: {kind: last}}
+    content:
+      - {id: round_heading, kind: heading, text: Shortcuts, a11y: {label: Shortcuts heading}}
+      - id: round_list
+        kind: configurable_entry_list
+        label: Shortcuts
+        height: 160
+        bindings: {source: "screen.round_entries"}
+        a11y: {label: Shortcuts}
+  - id: portrait_material
+    title: Tall list on a portrait panel
+    caption: On a portrait panel the list takes a taller height, so more entries are visible before scrolling.
+    theme: material-dark
+    viewport: {width: 240, height: 420}
+    state_defaults:
+      portrait_entries:
+        - {key: home, text: Home, value: {kind: home}}
+        - {key: machine, text: Machine controls, value: {kind: machine_controls}}
+        - {key: brightness, text: Brightness, value: {kind: brightness}}
+        - {key: first, text: First item, value: {kind: first}}
+        - {key: last, text: Last item, value: {kind: last}}
+        - {key: back, text: History back, value: {kind: history_back}}
+    content:
+      - id: portrait_list
+        kind: configurable_entry_list
+        label: Shortcuts
+        height: 300
+        bindings: {source: "screen.portrait_entries"}
+        a11y: {label: Shortcuts}
+  - id: duplicate_keys_cleared
+    title: Duplicate keys clear and disable the list
+    caption: Two entries with the same key make the whole list empty and greyed out, so an old command never stays selectable.
+    theme: light
+    viewport: {width: 420, height: 180}
+    state_defaults:
+      broken_entries:
+        - {key: home, text: Home, value: {kind: home}}
+        - {key: home, text: Home again, value: {kind: home}}
+    content:
+      - id: broken_list
+        kind: configurable_entry_list
+        label: Shortcuts
+        height: 120
+        bindings: {source: "screen.broken_entries"}
+        a11y: {label: Shortcuts}
+  - id: panel_context
+    title: Favorites screen on a panel
+    caption: In a realistic panel screen the list sits under its heading and above a back button; the list is focused, so the first row shows the focus ring.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 340}
+    state_defaults:
+      panel_favorites:
+        - {key: home, text: Home, value: {kind: home}}
+        - {key: machine, text: Machine controls, value: {kind: machine_controls}}
+        - {key: help, text: Special presses, value: {kind: gesture_help}}
+    content:
+      - {id: panel_title, kind: heading, text: Favorites, a11y: {label: Favorites heading}}
+      - {id: panel_hint, kind: label, text: Chosen in Settings, tone: muted, layout: {shrink: 0}}
+      - id: panel_favorites
+        kind: configurable_entry_list
+        label: Favorite screens and macros
+        height: 180
+        bindings: {source: "screen.panel_favorites"}
+        a11y: {label: Favorite screens and macros}
+      - {id: panel_back, kind: button, text: Back, events: {activate: [{kind: back}]}}
+    after:
+      - {focus: panel_favorites}

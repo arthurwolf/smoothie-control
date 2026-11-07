@@ -110,3 +110,56 @@ shots:
               - {key: motors_off, text: Motors off, value: M84, color: error, confirm: true}
               - {key: light, text: Light, value: M106 S255}
           - {id: macro_status, kind: label, text: "Last run: Park", role: caption, tone: muted}
+  - id: large_tiles
+    title: Large tiles with two rows on a material panel
+    caption: The large size gives button labels and 28 px icons room on a panel that has space; two columns keep each tile wide enough for its label.
+    theme: material-dark
+    viewport: {width: 360, height: 260}
+    content:
+      - id: macros_large
+        kind: macro_grid
+        label: Motion macros
+        columns: two
+        rows: two
+        size: large
+        items:
+          - {key: home, text: Home, value: G28, color: accent}
+          - {key: probe, text: Probe, value: G30, color: success}
+          - {key: park, text: Park, value: "G0 X0 Y0", color: warning, confirm: true}
+          - {key: motors_off, text: Motors off, value: M84, color: error, confirm: true}
+  - id: small_viewport
+    title: Two tiles on a small screen
+    caption: On a small 200 by 160 screen two short tiles and the title fit side by side, with the small size keeping the label readable.
+    theme: light
+    viewport: {width: 200, height: 160}
+    content:
+      - id: macros_small
+        kind: macro_grid
+        label: Macros
+        columns: two
+        rows: one
+        size: small
+        items:
+          - {key: home, text: Home, value: G28, color: accent}
+          - {key: cool, text: Cool, value: M104 S0}
+  - id: round_outlined
+    title: Outlined tiles on a round blueprint panel
+    caption: The outlined variant on a round panel keeps tile outlines in their tone inside the circle, with the disabled Note tile greyed out.
+    theme: blueprint-dark
+    viewport: {width: 320, height: 320, shape: round}
+    content:
+      - id: macros_round_outlined
+        kind: macro_grid
+        label: Round macros
+        show_title: false
+        columns: three
+        rows: two
+        size: small
+        variant: outlined
+        items:
+          - {key: home, text: Home, value: G28, color: accent}
+          - {key: probe, text: Probe, value: G30, color: success}
+          - {key: park, text: Park, value: "G0 X0 Y0", color: warning, confirm: true}
+          - {key: fan, text: Fan off, value: M107}
+          - {key: light, text: Light, value: M106 S255}
+          - {key: note, text: Note, value: M117 Hi, enabled: false}

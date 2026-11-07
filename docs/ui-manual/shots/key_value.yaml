@@ -50,3 +50,53 @@ shots:
           - {id: kv_status_state, kind: key_value, label: State, value: Idle, tone: success, a11y: {label: Machine state}}
           - {id: kv_status_net, kind: key_value, label: Network, value: 192.168.1.40, mono: true, a11y: {label: Network address}}
           - {id: kv_status_wait, kind: key_value, label: Tool, value: Waiting, tone: muted, layout_mode: stacked, a11y: {label: Tool state}}
+  - id: icons_blueprint
+    title: Pairs with leading icons on a wide strip
+    caption: An icon before the label gives each property a quick visual anchor, while the value stays at the end of the row so the readings line up.
+    theme: blueprint-dark
+    viewport: {width: 360, height: 180}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: kv_icon_ruler, kind: key_value, label: Probe offset, value: 0.25 mm, icon: icons/ruler-measure.png, mono: true, a11y: {label: Probe offset}}
+      - {id: kv_icon_flame, kind: key_value, label: Nozzle heat, value: 212 C, icon: icons/flame.png, tone: warning, mono: true, a11y: {label: Nozzle heat}}
+      - {id: kv_icon_printer, kind: key_value, label: Printer, value: Ready, icon: icons/printer.png, tone: success, a11y: {label: Printer state}}
+  - id: round_stacked
+    title: Stacked pairs on a round display
+    caption: On a round display the stacked layout keeps each value under its label and away from the rim, so the column reads as one centred list.
+    theme: material-dark
+    viewport: {width: 260, height: 260, shape: round}
+    container: {direction: column, padding: 24, gap: 10, align: center}
+    content:
+      - {id: kv_round_title, kind: label, text: Spindle, layout: {shrink: 0}}
+      - {id: kv_round_speed, kind: key_value, label: Speed, value: 12000 rpm, layout_mode: stacked, mono: true, tone: accent, a11y: {label: Spindle speed}}
+      - {id: kv_round_load, kind: key_value, label: Load, value: 38 %, layout_mode: stacked, mono: true, a11y: {label: Spindle load}}
+      - {id: kv_round_state, kind: key_value, label: Mode, value: Hold, layout_mode: stacked, tone: muted, a11y: {label: Spindle mode}}
+  - id: portrait_column
+    title: A tall portrait screen with stacked pairs
+    caption: On a tall portrait screen the pairs stack in one column, and the long file name wraps under its label instead of running past the right edge.
+    theme: light
+    viewport: {width: 200, height: 320}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: kv_portrait_title, kind: label, text: Job, layout: {shrink: 0}}
+      - {id: kv_portrait_file, kind: key_value, label: File, value: bracket_mount_v2_final.gcode, layout_mode: stacked, a11y: {label: Job file}}
+      - {id: kv_portrait_layers, kind: key_value, label: Layers, value: 112 of 240, layout_mode: stacked, mono: true, a11y: {label: Layer progress}}
+      - {id: kv_portrait_eta, kind: key_value, label: Time left, value: 00:42:10, layout_mode: stacked, mono: true, tone: accent, a11y: {label: Time left}}
+      - {id: kv_portrait_fil, kind: key_value, label: Filament, value: 4.2 m, layout_mode: stacked, a11y: {label: Filament used}}
+  - id: panel_context_mixed
+    title: Status panel beside a button and a divider
+    caption: In a real controller screen the pairs sit in a panel with a divider and a button, so the eye moves from the status values down to the action.
+    theme: cyberpunk-dark
+    viewport: {width: 380, height: 260}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - kind: panel
+        id: kv_ctx_panel
+        layout: {direction: column, gap: 8, padding: 12}
+        children:
+          - {id: kv_ctx_title, kind: label, text: Machine, layout: {shrink: 0}}
+          - {id: kv_ctx_state, kind: key_value, label: State, value: Idle, tone: success, a11y: {label: Machine state}}
+          - {id: kv_ctx_pos, kind: key_value, label: Position Z, value: 0.20 mm, mono: true, a11y: {label: Position Z}}
+          - {id: kv_ctx_div, kind: divider, layout: {shrink: 0}}
+          - {id: kv_ctx_fw, kind: key_value, label: Firmware, value: 1.1.5, tone: muted, a11y: {label: Firmware version}}
+      - {id: kv_ctx_home, kind: button, text: Home all axes, layout: {shrink: 0}, a11y: {label: Home all axes}}

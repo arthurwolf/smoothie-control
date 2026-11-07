@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `coolant_control` component with different settings, themes, panel shapes and neighbours.
+6 pictures of the real web renderer, each with the YAML it was made from. They show the `coolant_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -78,6 +78,27 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     size: small
     mist_output_id: coolant_mist
     flood_on: false
+    mist_on: true</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/coolant_control/portrait_light.png' | relative_url }}" alt="Tall portrait screen: On a tall portrait screen the flood and mist switches sit side by side with the all-off button below them, and both states show their request." loading="lazy" width="408" height="648"><figcaption>light theme, 320 x 560 panel</figcaption></figure>
+<div class="shot-code"><h3>Tall portrait screen</h3><p>On a tall portrait screen the flood and mist switches sit side by side with the all-off button below them, and both states show their request.</p><pre><code class="language-yaml">content:
+  - id: portrait_coolant
+    kind: coolant_control
+    label: Coolant
+    mist_output_id: coolant_mist
+    flood_on: false
+    mist_on: false</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_blueprint">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/coolant_control/small_viewport_blueprint.png' | relative_url }}" alt="Small viewport with both outputs on: On a small screen the small size keeps both switches on and the all-off button readable, with mist shown as on." loading="lazy" width="288" height="258"><figcaption>blueprint-dark theme, 200 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with both outputs on</h3><p>On a small screen the small size keeps both switches on and the all-off button readable, with mist shown as on.</p><pre><code class="language-yaml">content:
+  - id: small_coolant
+    kind: coolant_control
+    label: Coolant
+    size: small
+    mist_output_id: coolant_mist
+    flood_on: true
     mist_on: true</code></pre></div>
 </section>
 </div>

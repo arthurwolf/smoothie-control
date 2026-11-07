@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `stepper_input` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `stepper_input` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -205,6 +205,102 @@ content:
         bindings: {disabled: "screen.feed_armed != true"}
         bind: feed_rate
         a11y: {label: Feed rate multiplier}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stepper_input/portrait_stack.png' | relative_url }}" alt="Four steppers in a portrait column: On a tall narrow panel the steppers stack in one column, each keeping its full row; wrap on the first one lets the plus button jump back to the minimum at the top of its range." loading="lazy" width="368" height="508"><figcaption>cyberpunk-dark theme, 280 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Four steppers in a portrait column</h3><p>On a tall narrow panel the steppers stack in one column, each keeping its full row; wrap on the first one lets the plus button jump back to the minimum at the top of its range.</p><pre><code class="language-yaml">container: {padding: 14, gap: 12}
+content:
+  - id: pt_copies
+    kind: stepper_input
+    label: Copies
+    variant: filled
+    initial: 9
+    min: 1
+    max: 9
+    wrap: true
+    tone: success
+    bind: pt_copies_v
+    a11y: {label: Copies}
+  - id: pt_layer
+    kind: stepper_input
+    label: Layer
+    variant: tonal
+    initial: 3
+    min: 0
+    max: 12
+    unit: " layer"
+    bind: pt_layer_v
+    a11y: {label: Layer number}
+  - id: pt_jog
+    kind: stepper_input
+    label: Jog
+    variant: outlined
+    initial: 0.5
+    min: 0.1
+    max: 10
+    step: 0.1
+    decimals: 1
+    unit: " mm"
+    tone: accent
+    bind: pt_jog_v
+    a11y: {label: Jog distance}
+  - id: pt_temp
+    kind: stepper_input
+    label: Nozzle
+    variant: text
+    initial: 210
+    min: 150
+    max: 260
+    step: 5
+    unit: " C"
+    tone: warning
+    bind: pt_temp_v
+    a11y: {label: Nozzle temperature}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stepper_input/small_viewport.png' | relative_url }}" alt="A small viewport with the label shown: On a 200 by 120 pixel panel only the small size fits; the label takes its own row above the stepper so the value keeps its full width." loading="lazy" width="288" height="208"><figcaption>material-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>A small viewport with the label shown</h3><p>On a 200 by 120 pixel panel only the small size fits; the label takes its own row above the stepper so the value keeps its full width.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6, justify: center}
+content:
+  - id: sm_copies
+    kind: stepper_input
+    label: Copies
+    size: small
+    initial: 2
+    max: 10
+    bind: sm_copies_v
+    a11y: {label: Copies}
+  - id: sm_flow
+    kind: stepper_input
+    label: Flow
+    size: small
+    initial: 100
+    min: 50
+    max: 150
+    step: 5
+    unit: " %"
+    variant: outlined
+    bind: sm_flow_v
+    a11y: {label: Flow percent}</code></pre></div>
+</section>
+<section class="shot" id="shot-controlled_value">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/stepper_input/controlled_value.png' | relative_url }}" alt="Value owned by the controller: The stepper shows the level the controller reports, not its own state; a tap raises change but the shown number only moves when the controller's value changes, so the status line beneath it reads the same source." loading="lazy" width="448" height="308"><figcaption>light theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Value owned by the controller</h3><p>The stepper shows the level the controller reports, not its own state; a tap raises change but the shown number only moves when the controller's value changes, so the status line beneath it reads the same source.</p><pre><code class="language-yaml">state_defaults: {ctrl_level: 6}
+container: {padding: 16, gap: 12}
+content:
+  - id: ct_stepper
+    kind: stepper_input
+    label: Fan level
+    initial: 0
+    min: 0
+    max: 10
+    tone: neutral
+    bindings: {value: screen.ctrl_level}
+    a11y: {label: Fan level}
+  - id: ct_status
+    kind: label
+    bindings:
+      text: "concat('Controller reports level ', fmt(screen.ctrl_level, 0))"
+    a11y: {label: Controller status}</code></pre></div>
 </section>
 </div>
 {% raw %}

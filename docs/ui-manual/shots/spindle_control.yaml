@@ -77,3 +77,55 @@ shots:
         tone: accent
         a11y: {label: Mill spindle}
       - {id: panel_speed, kind: speed_override, size: small, label: Speed, initial: 100, send: false, a11y: {label: Spindle speed override}}
+  - id: small_viewport_cyber
+    title: Small spindle on a compact screen
+    caption: On a 260 by 180 pixel screen the small size keeps the minus, the speed and the plus on one row, with the Stopped status above them.
+    theme: cyberpunk-dark
+    viewport: {width: 260, height: 180, shape: rect}
+    content:
+      - id: small_spindle
+        kind: spindle_control
+        label: Spindle
+        unit: rpm
+        initial: 6000
+        max_speed: 12000
+        step: 500
+        size: small
+        a11y: {label: Compact spindle}
+  - id: pending_confirm_blueprint
+    title: Start waiting for Confirm
+    caption: After one tap on Start the panel asks for confirmation and shows Confirm and Cancel, while the spindle has not received its speed yet.
+    theme: blueprint-dark
+    viewport: {width: 380, height: 230, shape: rect}
+    after:
+      - {tap: pending_spindle.start}
+    content:
+      - id: pending_spindle
+        kind: spindle_control
+        label: Router
+        output_id: spindle
+        reverse_output_id: spindle_reverse
+        unit: rpm
+        initial: 9000
+        max_speed: 24000
+        step: 1000
+        a11y: {label: Router spindle awaiting confirmation}
+  - id: job_context_material
+    title: Spindle beside job progress and machine state
+    caption: In a job screen the spindle block sits between the machine state badge and the job progress bar, so the operator sees the requested speed next to what the machine reports.
+    theme: material-dark
+    viewport: {width: 420, height: 400, shape: rect}
+    content:
+      - {id: job_state, kind: machine_state_badge, a11y: {label: Machine state}}
+      - id: job_spindle
+        kind: spindle_control
+        label: Mill spindle
+        output_id: spindle
+        unit: rpm
+        initial: 10000
+        max_speed: 24000
+        step: 1000
+        tone: success
+        running: true
+        a11y: {label: Mill spindle in job view}
+      - {id: job_progress_bar, kind: job_progress, a11y: {label: Job progress}}

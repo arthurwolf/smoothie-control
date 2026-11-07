@@ -73,3 +73,78 @@ shots:
           - {key: fit, text: Fit to view}
           - {key: reset, text: Reset camera}
           - {key: metric, text: Metric units, enabled: false}
+  - id: small_top_warning_light
+    title: Small trigger with a top-pinned list
+    caption: On a narrow panel the small size keeps the trigger at 32 px. A warning tone marks a choice that needs care, and the top placement keeps the list under the status area.
+    theme: light
+    viewport: {width: 200, height: 140}
+    content:
+      - id: spindle_menu
+        kind: context_menu
+        title: Spindle
+        size: small
+        tone: warning
+        placement: top
+        open: true
+        items:
+          - {key: cw, text: Clockwise}
+          - {key: ccw, text: Counter-clockwise}
+          - {key: stop, text: Stop}
+  - id: loading_neighbour_light
+    title: Busy trigger beside a start button
+    caption: While the command is busy the trigger shows an ellipsis instead of the gear and ignores taps. The start button beside it is still usable.
+    theme: light
+    viewport: {width: 420, height: 180}
+    content:
+      - id: spindle_row
+        kind: stack
+        direction: row
+        gap: small
+        children:
+          - {id: spindle_label, kind: label, text: Spindle, role: body}
+          - {id: spindle_start, kind: button, text: Start}
+          - id: spindle_busy_menu
+            kind: context_menu
+            title: Spindle actions
+            loading: true
+            items:
+              - {key: cw, text: Clockwise}
+              - {key: stop, text: Stop}
+  - id: round_large_success_cyberpunk
+    title: Large success trigger on a round panel
+    caption: A large filled trigger on a round panel gives the touch target room. The success tone marks a confirming choice such as Save and exit.
+    theme: cyberpunk-dark
+    viewport: {width: 300, height: 300, shape: round}
+    content:
+      - id: round_save_menu
+        kind: context_menu
+        title: Save options
+        variant: filled
+        size: large
+        tone: success
+        open: true
+        items:
+          - {key: save, text: Save}
+          - {key: save_as, text: Save as}
+          - {key: discard, text: Discard changes, enabled: false}
+  - id: disabled_neutral_text_light
+    title: Disabled trigger on a neutral text variant
+    caption: A disabled trigger is greyed out and its list cannot open. The neutral text variant shows only the icon, so the row keeps its density beside a status label.
+    theme: light
+    viewport: {width: 420, height: 180}
+    content:
+      - id: extruder_row
+        kind: stack
+        direction: row
+        gap: small
+        children:
+          - {id: extruder_label, kind: label, text: Extruder 2 offline, role: body}
+          - id: extruder_menu
+            kind: context_menu
+            title: Extruder 2
+            variant: text
+            tone: neutral
+            disabled: true
+            items:
+              - {key: heat, text: Heat}
+              - {key: unload, text: Unload filament}

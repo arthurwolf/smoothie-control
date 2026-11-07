@@ -35,7 +35,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `popover` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `popover` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -199,6 +199,81 @@ content:
     text: Tap the reading to see its detail.
     layout: {shrink: 0}
 after: [{tap: power_pop}]</code></pre></div>
+</section>
+<section class="shot" id="shot-tonal_success_large">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/tonal_success_large.png' | relative_url }}" alt="Tonal success panel at the large size: The tonal variant keeps a quiet page surface with a thin border, and the large size gives the success confirmation room beside its status line." loading="lazy" width="508" height="288"><figcaption>light theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Tonal success panel at the large size</h3><p>The tonal variant keeps a quiet page surface with a thin border, and the large size gives the success confirmation room beside its status line.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: sync_pop
+    kind: popover
+    title: Sync complete
+    placement: bottom
+    variant: tonal
+    tone: success
+    size: large
+    open: true
+    clearance: 110
+    children:
+      - id: sync_label
+        kind: label
+        text: Profile synced
+        layout: {shrink: 0}
+    body:
+      - id: sync_text
+        kind: label
+        text: "3 of 3 profiles written to the board"
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/portrait_error.png' | relative_url }}" alt="Error panel on a portrait screen: On a tall narrow screen the small filled popover opens above a fault reading, with the error tone marking the panel as a failure." loading="lazy" width="348" height="528"><figcaption>blueprint-dark theme, 260 x 440 panel</figcaption></figure>
+<div class="shot-code"><h3>Error panel on a portrait screen</h3><p>On a tall narrow screen the small filled popover opens above a fault reading, with the error tone marking the panel as a failure.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 16}
+content:
+  - id: fault_pop
+    kind: popover
+    title: Fault
+    placement: top
+    variant: filled
+    tone: error
+    size: small
+    open: true
+    clearance: 120
+    children:
+      - id: fault_label
+        kind: label
+        text: Hotend sensor
+        layout: {shrink: 0}
+    body:
+      - id: fault_text
+        kind: label
+        text: Open circuit
+        layout: {shrink: 0}
+  - id: fault_note
+    kind: label
+    text: Retry from the heater screen.
+    layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/popover/small_viewport.png' | relative_url }}" alt="Small square display: On a 140 by 120 display the small popover fits the wrapper width, and a short label with a reserved strip keeps its text readable." loading="lazy" width="228" height="208"><figcaption>cyberpunk-dark theme, 140 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small square display</h3><p>On a 140 by 120 display the small popover fits the wrapper width, and a short label with a reserved strip keeps its text readable.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 8}
+content:
+  - id: fan_mini_pop
+    kind: popover
+    title: Fan
+    placement: bottom
+    size: small
+    open: true
+    clearance: 70
+    min_width: 120
+    children:
+      - id: fan_mini_label
+        kind: label
+        text: Fan 80%
+        layout: {shrink: 0}
+    body:
+      - id: fan_mini_text
+        kind: label
+        text: Speed 80%
+        layout: {shrink: 0}</code></pre></div>
 </section>
 </div>
 {% raw %}

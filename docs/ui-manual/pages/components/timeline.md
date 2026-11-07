@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `timeline` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `timeline` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -175,6 +175,31 @@ content:
         a11y: {label: Print job steps}
     actions: [{id: pause_job, kind: button, text: Pause}]
 after: [{tap: step_timeline}]</code></pre></div>
+</section>
+<section class="shot" id="shot-plain_history">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/timeline/plain_history.png' | relative_url }}" alt="Plain history without progress: With current left at its default every dot is the same solid dot, so the list reads as a plain history with no done or upcoming state." loading="lazy" width="308" height="348"><figcaption>material-dark theme, 220 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Plain history without progress</h3><p>With current left at its default every dot is the same solid dot, so the list reads as a plain history with no done or upcoming state.</p><pre><code class="language-yaml">content:
+  - id: history_timeline
+    kind: timeline
+    size: small
+    items:
+      - {key: "07:30", text: Boot}
+      - {key: "07:42", text: Calibrate}
+      - {key: "08:15", text: Print}
+    a11y: {label: Plain print history}</code></pre></div>
+</section>
+<section class="shot" id="shot-all_done_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/timeline/all_done_small.png' | relative_url }}" alt="Every entry done on a small panel: When current equals the entry count every entry is done, so each dot carries a check and the line stays filled to the last entry." loading="lazy" width="288" height="328"><figcaption>blueprint-dark theme, 200 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Every entry done on a small panel</h3><p>When current equals the entry count every entry is done, so each dot carries a check and the line stays filled to the last entry.</p><pre><code class="language-yaml">content:
+  - id: done_timeline
+    kind: timeline
+    size: small
+    current: 3
+    items:
+      - {key: "06:00", text: Warm up}
+      - {key: "06:10", text: Print}
+      - {key: "07:05", text: Cool}
+    a11y: {label: Finished job timeline}</code></pre></div>
 </section>
 </div>
 {% raw %}

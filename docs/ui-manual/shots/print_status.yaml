@@ -33,3 +33,33 @@ shots:
       - {id: ps_panel_title, kind: text, text: Job control, wrap: none, layout: {shrink: 0}}
       - {id: ps_panel_card, kind: print_status, label: Bracket, percent: 55, job_state: running, file: gcode/bracket.gcode, layer: 44, layers: 80, remaining: 1260, a11y: {label: Bracket print}}
       - {id: ps_panel_jog, kind: jog_cluster, size: small, steps: [0.1, 1, 10], initial_step: 1, confirm_above: 10, disabled: true, min_z: -20, a11y: {label: Jog cluster while printing}}
+  - id: layer_only
+    title: Layer known, layer count and time unknown
+    caption: With only the layer given, the footer shows the layer alone. The total and the time left stay hidden because the machine did not report them, so no zero appears.
+    theme: material-dark
+    viewport: {width: 340, height: 170}
+    content:
+      - {id: ps_layer_only, kind: print_status, label: Vase, percent: 35, job_state: running, file: gcode/vase.gcode, layer: 9, a11y: {label: Vase print}}
+  - id: unknown_idle
+    title: No job reported yet
+    caption: With nothing bound and no machine job, the card reads idle, shows two dashes for the percentage and hides the file and footer lines. Unknown values never show as zero.
+    theme: light
+    viewport: {width: 340, height: 150}
+    content:
+      - {id: ps_unknown, kind: print_status, label: Print, a11y: {label: Print status without a job}}
+  - id: small_viewport
+    title: Small card in a small rectangular panel
+    caption: In a small rectangular panel the small card keeps the title, state and percentage on one row, and the bar and the layer line below it.
+    theme: blueprint-dark
+    viewport: {width: 180, height: 120}
+    container: {padding: 8, justify: center}
+    content:
+      - {id: ps_small_rect, kind: print_status, label: Mill, size: small, percent: 58, job_state: running, layer: 20, layers: 90, a11y: {label: Mill job in small panel}}
+  - id: paused_portrait
+    title: Paused job on a portrait panel
+    caption: A paused job turns the bar to the warning colour and labels the state as paused. The file name and the footer stay visible on a tall portrait panel.
+    theme: cyberpunk-dark
+    viewport: {width: 280, height: 360}
+    container: {padding: 12, justify: center}
+    content:
+      - {id: ps_paused_portrait, kind: print_status, label: Plotter, percent: 30, job_state: paused, file: jobs/plate-logo.nc, layer: 6, layers: 20, remaining: 540, a11y: {label: Plotter job paused}}

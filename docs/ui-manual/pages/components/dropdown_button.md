@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `dropdown_button` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `dropdown_button` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -192,6 +192,68 @@ content:
     kind: label
     text: Select a probing routine
     layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-loading_and_disabled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/dropdown_button/loading_and_disabled.png' | relative_url }}" alt="Busy and unavailable buttons side by side: While a sync runs the button shows an ellipsis and ignores taps; the disabled button is greyed out and its list cannot be opened." loading="lazy" width="448" height="288"><figcaption>cyberpunk-dark theme, 360 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Busy and unavailable buttons side by side</h3><p>While a sync runs the button shows an ellipsis and ignores taps; the disabled button is greyed out and its list cannot be opened.</p><pre><code class="language-yaml">container: {padding: 12, gap: 12}
+content:
+  - id: sync_label
+    kind: label
+    text: Network sync
+    layout: {shrink: 0}
+  - id: sync_row
+    kind: container
+    layout: {direction: row, gap: 8, shrink: 0, align: center}
+    children:
+      - id: sync_menu
+        kind: dropdown_button
+        label: Sync
+        variant: filled
+        tone: accent
+        loading: true
+        bind: sync_pick
+        items:
+          - {key: pull, text: Pull settings}
+          - {key: push, text: Push settings}
+        a11y: {label: Sync menu}
+      - id: restore_menu
+        kind: dropdown_button
+        label: Restore
+        variant: outlined
+        tone: neutral
+        disabled: true
+        bind: restore_pick
+        items:
+          - {key: last, text: Last backup}
+          - {key: factory, text: Factory defaults}
+        a11y: {label: Restore menu}</code></pre></div>
+</section>
+<section class="shot" id="shot-accent_medium_top_after_tap">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/dropdown_button/accent_medium_top_after_tap.png' | relative_url }}" alt="Accent list opened by a tap, pinned to the top: The accent tone at medium size opens its list under the status area after the operator taps the button; the list closes once a command is picked." loading="lazy" width="428" height="368"><figcaption>light theme, 340 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Accent list opened by a tap, pinned to the top</h3><p>The accent tone at medium size opens its list under the status area after the operator taps the button; the list closes once a command is picked.</p><pre><code class="language-yaml">container: {padding: 12, gap: 10}
+content:
+  - id: file_label
+    kind: label
+    text: Program
+    layout: {shrink: 0}
+  - id: program_menu
+    kind: dropdown_button
+    label: Load
+    variant: filled
+    tone: accent
+    size: medium
+    placement: top
+    bind: load_pick
+    items:
+      - {key: recent, text: Most recent file}
+      - {key: usb, text: USB stick}
+      - {key: sd, text: SD card}
+    a11y: {label: Load menu}
+  - id: load_hint
+    kind: label
+    text: Pick where the program is loaded from
+    layout: {shrink: 0}
+after: [{tap: program_menu}]</code></pre></div>
 </section>
 </div>
 {% raw %}

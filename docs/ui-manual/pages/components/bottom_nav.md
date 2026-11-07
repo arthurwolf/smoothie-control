@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `bottom_nav` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `bottom_nav` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -113,6 +113,111 @@ content:
       - id: portrait_nav
         kind: bottom_nav
         select_key: portrait_nav_current
+        variant: filled
+        items:
+          - {key: home, text: Home}
+          - {key: jog, text: Jog}
+          - {key: files, text: Files}
+          - {key: settings, text: Settings}
+        a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-warning_tone_disabled">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/warning_tone_disabled.png' | relative_url }}" alt="Warning marker with a greyed destination: The marker turns amber because the machine needs attention, and Settings is greyed out, so the operator cannot tap it while the job runs." loading="lazy" width="508" height="258"><figcaption>light theme, 420 x 170 panel</figcaption></figure>
+<div class="shot-code"><h3>Warning marker with a greyed destination</h3><p>The marker turns amber because the machine needs attention, and Settings is greyed out, so the operator cannot tap it while the job runs.</p><pre><code class="language-yaml">state_defaults: {warning_nav_current: files}
+content:
+  - id: warning_heading
+    kind: label
+    text: Files panel
+    tone: warning
+    layout: {shrink: 0}
+  - id: warning_status
+    kind: label
+    text: "Job paused, filament sensor"
+    layout: {shrink: 0}
+  - id: warning_spacer
+    kind: container
+    layout: {grow: 1, basis: 0}
+    children: []
+  - id: nav_warning
+    kind: bottom_nav
+    select_key: warning_nav_current
+    tone: warning
+    variant: filled
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+      - {key: settings, text: Settings, enabled: false}
+    a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_icons">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/small_viewport_icons.png' | relative_url }}" alt="Four destinations on a very small panel: On a 180 px panel the small size without labels keeps four equal cells, and the outlined bar separates itself with a thin top border." loading="lazy" width="268" height="198"><figcaption>material-dark theme, 180 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Four destinations on a very small panel</h3><p>On a 180 px panel the small size without labels keeps four equal cells, and the outlined bar separates itself with a thin top border.</p><pre><code class="language-yaml">state_defaults: {tiny_nav_current: jog}
+content:
+  - id: tiny_nav
+    kind: bottom_nav
+    select_key: tiny_nav_current
+    variant: outlined
+    size: small
+    show_labels: false
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+      - {key: tools, text: Tools}
+    a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-unset_state_first_marked">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/unset_state_first_marked.png' | relative_url }}" alt="No destination chosen yet: Nothing has been stored in the state key yet, so the first destination carries the success marker until the operator taps another one." loading="lazy" width="448" height="238"><figcaption>cyberpunk-dark theme, 360 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>No destination chosen yet</h3><p>Nothing has been stored in the state key yet, so the first destination carries the success marker until the operator taps another one.</p><pre><code class="language-yaml">content:
+  - id: unset_heading
+    kind: label
+    text: Welcome
+    tone: success
+    layout: {shrink: 0}
+  - id: unset_spacer
+    kind: container
+    layout: {grow: 1, basis: 0}
+    children: []
+  - id: nav_unset
+    kind: bottom_nav
+    select_key: unset_nav_current
+    tone: success
+    items:
+      - {key: home, text: Home}
+      - {key: jog, text: Jog}
+      - {key: files, text: Files}
+    a11y: {label: Main navigation}</code></pre></div>
+</section>
+<section class="shot" id="shot-jog_panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bottom_nav/jog_panel_context.png' | relative_url }}" alt="Bar under a jog screen with neighbours: The bar sits under a title, a status line and a Stop button on a landscape panel, and the Jog destination is marked as the current screen." loading="lazy" width="568" height="388"><figcaption>material-dark theme, 480 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Bar under a jog screen with neighbours</h3><p>The bar sits under a title, a status line and a Stop button on a landscape panel, and the Jog destination is marked as the current screen.</p><pre><code class="language-yaml">state_defaults: {jog_context_nav_current: jog}
+content:
+  - id: jog_context_column
+    kind: container
+    layout: {direction: column, gap: 8, align: stretch, grow: 1, basis: 0}
+    children:
+      - id: jog_context_heading
+        kind: label
+        text: Jog panel
+        tone: accent
+        layout: {shrink: 0}
+      - id: jog_context_status
+        kind: label
+        text: "Idle, X 12.5 Y -4.0 Z 0.2"
+        layout: {shrink: 0}
+      - id: jog_context_stop
+        kind: button
+        text: Stop motion
+        a11y: {label: Stop motion}
+        layout: {shrink: 0}
+      - id: jog_context_spacer
+        kind: container
+        layout: {grow: 1, basis: 0}
+        children: []
+      - id: jog_context_nav
+        kind: bottom_nav
+        select_key: jog_context_nav_current
         variant: filled
         items:
           - {key: home, text: Home}

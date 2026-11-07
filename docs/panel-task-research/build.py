@@ -76,8 +76,26 @@ def proxy_exclusion_reason(screen):
     return None
 
 
-def proxy_members(screens, machine_id, eligibility):
+def validate_screen_demand_holds(mapping, identities):
+    """Keep unmeasured screen demand separate from machine applicability."""
+    rows = mapping.get('screen_demand_holds', [])
+    assert isinstance(rows, list), 'Invalid screen demand hold list'
+    holds = {}
+    for row in rows:
+        assert isinstance(row, dict), 'Invalid screen demand hold record'
+        assert all(isinstance(row.get(key), str) and row[key].strip()
+                   for key in ('interface_id', 'screen_id', 'reason')), 'Invalid screen demand hold identity/reason'
+        identity = (row['interface_id'], row['screen_id'])
+        assert identity in identities and identity not in holds, 'Missing or duplicate screen demand hold identity'
+        assert row.get('status') == 'unknown', 'Invalid screen demand hold status'
+        holds[identity] = row
+    return holds
+
+
+def proxy_members(screens, machine_id, eligibility, demand_holds=None):
+    demand_holds = demand_holds or {}
     return [s for s in screens if not proxy_exclusion_reason(s)
+            and (s['interface_id'], s['screen_id']) not in demand_holds
             and machine_id in eligibility.get((s['interface_id'], s['screen_id']),
                                              {'machine_ids': [machine_id]})['machine_ids']]
 
@@ -95,6 +113,7 @@ def main():
     apply_entity_kind_overrides(screens, mapping)
     keys = {(s['interface_id'],s['screen_id']) for s in screens}
     assert len(keys) == len(screens) == catalog['coverage']['source_screens']
+    demand_holds = validate_screen_demand_holds(mapping, keys)
     categories = {c['id']: {t['id'] for t in c['types']} for c in catalog['categories']}
     types = set().union(*categories.values())
     canonical_ids = {t['id'] for t in tasks['tasks']}
@@ -135,11 +154,11 @@ def main():
     assert set(interface_screens)==set(reconciliation)
     scores=[];audit=[]
     for interface, members in interface_screens.items():
-        available={s['type_id'] for s in members if not proxy_exclusion_reason(s)}
+        available={s['type_id'] for s in members if not proxy_exclusion_reason(s) and (interface,s['screen_id']) not in demand_holds}
         for scenario in usage['scenarios']:
             if scenario['machine_id'] not in reconciliation[interface]:continue
             for phase in ('steady-state','setup'):
-                eligible_members=proxy_members(members, scenario['machine_id'], eligibility)
+                eligible_members=proxy_members(members, scenario['machine_id'], eligibility, demand_holds)
                 eligible_types={s['type_id'] for s in eligible_members}
                 values={t:{'visits':[0.,0.],'panel_minutes':[0.,0.],'task_ids':set()} for t in available}
                 rows=[r for p,rr in scenario['timelines'].items() if (p=='setup')==(phase=='setup') for r in rr]
@@ -189,6 +208,18 @@ def main():
                 for screen in members:
                     t=screen['type_id'];v=values.get(t,{'visits':[0.,0.],'panel_minutes':[0.,0.],'task_ids':set()});entity_reason=proxy_exclusion_reason(screen);eligible=not entity_reason and scenario['machine_id'] in eligibility.get((interface,screen['screen_id']),{'machine_ids':[scenario['machine_id']]})['machine_ids'];mapped=eligible and bool(v['task_ids']);bounds=variants.get(t,[]) if eligible else []
                     scores.append({'interface_id':interface,'screen_id':screen['screen_id'],'type_id':t,'machine_id':scenario['machine_id'],'profile_id':scenario['user_profile_id'],'phase':phase,'screen_score':None,'entity_kind':screen['entity_kind'],'entity_kind_review_status':screen['entity_kind_review_status'],'attention_surface':screen.get('attention_surface'),'screen_score_status':entity_reason or 'Unresolved: no canonical-state route or encounter allocation','functional_type_proxy_score':round(bounds[7],2) if mapped else None,'score_entity':'functional_type_proxy','score':round(bounds[7],2) if mapped else None,'score_low':round(min(bounds),2) if mapped else None,'score_high':round(max(bounds),2) if mapped else None,'rank_low':min(ranks[t]) if mapped else None,'rank_high':max(ranks[t]) if mapped else None,'visits':v['visits'] if mapped else None,'panel_minutes':v['panel_minutes'] if mapped else None,'eligibility_status':'excluded by entity/surface contract' if entity_reason else 'eligible under explicit module rule' if (interface,screen['screen_id']) in eligibility and eligible else 'excluded by explicit module rule' if not eligible else 'graph-level conditional applicability; node options/version unverified','unscored_reason':entity_reason or (None if mapped else 'Excluded: recorded printing-module screen does not belong to this machine scenario.' if not eligible else 'No applicable positive panel-demand mapping in this phase; support transitions and variant choice remain unknown.'), 'task_ids':sorted(v['task_ids']) if not entity_reason else [],'critical':type_mapping[t].get('critical'),'basis':'Conditional functional-type proxy inherited by this variant; equal allocation across matched types, not measured per-screen use. Unmapped means unknown, not zero. Fixed high-envelope denominators within this interface/scenario/phase.','mappings':type_mapping[t]})
+                    hold = demand_holds.get((interface, screen['screen_id']))
+                    if hold:
+                        # A documentary hold cannot inherit another variant's type demand.
+                        scores[-1].update({field: None for field in (
+                            'screen_score', 'functional_type_proxy_score', 'score', 'score_low',
+                            'score_high', 'rank_low', 'rank_high', 'visits', 'panel_minutes')})
+                        reason = 'Unknown demand: ' + hold['reason']
+                        scores[-1].update(task_ids=[], demand_status='unknown',
+                            machine_applicability_status=scores[-1]['eligibility_status'],
+                            eligibility_status='held: unknown demand',
+                            screen_score_status=reason, unscored_reason=reason,
+                            basis='Documentary state retained; task ownership, visits and attention demand remain unknown. No proxy allocation.')
                 assert all(allocated_panel[i]<=total_panel[i]+1e-7 for i in (0,1))
                 audit.append({'interface_id':interface,'scenario_id':scenario['id'],'phase':phase,'total_model_panel_minutes':total_panel,'allocated_panel_minutes':allocated_panel,'unresolved_panel_minutes':[total_panel[i]-allocated_panel[i] for i in (0,1)],'allocation_entity':'functional_type; not individual screen variants','unmapped_usage_tasks':unmapped,'scored_types':len(variants),'available_types':len(available),'normalizers_log1p_high':denominators})
     summary={'screens':len(screens),'entity_kind_counts':{kind:sum(s['entity_kind']==kind for s in screens) for kind in sorted({s['entity_kind'] for s in screens})},'entity_kind_unverified_records':sum(s['entity_kind_review_status']=='legacy-unverified' for s in screens),'external_attention_surface_records':sum(s.get('attention_surface',{}).get('kind')=='external' for s in screens),'interfaces':len(interface_screens),'screen_types':len(types),'tasks':len(tasks['tasks']),'scenarios':len(usage['scenarios']),'timelines':sum(len(s['timelines']) for s in usage['scenarios']),'score_records':len(scores),'unscored_records':sum(s['score'] is None for s in scores),'classification_corrections':len(corrected),'prevalence':'unknown','score_scope':'Within-interface functional-type scenario proxy; not a population estimate or navigation prescription','visit_allocation':'One analytical panel interaction budget per task, equally shared over matched distinct types; actual visits per task are unknown.','bounds':'Sensitivity envelope over frequency/time endpoints and frequency weights0.3/0.65/0.9; not statistical confidence.','rank_scope':'Ranks compare functional types, not duplicated variant nodes.','setup':'Commissioning episode kept separate from30-day steady state.','asset_manifest':'image-manifest.json','task_model_integration':'Composite timeline rows plus supplemental canonical tasks not already represented in that phase; physical-only tasks contribute no panel attention.'}
@@ -227,9 +258,11 @@ def main():
         document=ROOT.parent/'panel-task-research.html'
         text=document.read_text()
         count_text=f"{len(scores)-summary['unscored_records']:,} of {len(scores):,} records currently have numeric proxies and {summary['unscored_records']:,} remain explicitly unscored"
-        text, replacements=re.subn(r'[\d,]+ of [\d,]+ records currently have numeric proxies and [\d,]+ remain explicitly unscored', count_text, text)
+        # Historical chapters record their contemporary counts verbatim.
+        introduction, chapter_marker, history=text.partition('<details class="chapter"')
+        introduction, replacements=re.subn(r'[\d,]+ of [\d,]+ records currently have numeric proxies and [\d,]+ remain explicitly unscored', count_text, introduction)
         assert replacements==1, 'Missing unique score-coverage paragraph'
-        document.write_text(text)
+        document.write_text(introduction+chapter_marker+history)
     print(json.dumps({'type':'result',**summary}))
 
 if __name__=='__main__':main()

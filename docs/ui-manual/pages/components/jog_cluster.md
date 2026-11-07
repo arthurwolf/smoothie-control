@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `jog_cluster` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `jog_cluster` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -115,6 +115,37 @@ content:
     size: small
     tone: warning
     a11y: {label: Slow jog cluster}</code></pre></div>
+</section>
+<section class="shot" id="shot-filled_home_success">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/jog_cluster/filled_home_success.png' | relative_url }}" alt="Filled card with a success Home hub: The filled variant sits on a solid surface, and after the Home hub is pressed once its Sure look takes the success tone, so the operator sees the second press is the one that homes X and Y." loading="lazy" width="388" height="368"><figcaption>material-dark theme, 300 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled card with a success Home hub</h3><p>The filled variant sits on a solid surface, and after the Home hub is pressed once its Sure look takes the success tone, so the operator sees the second press is the one that homes X and Y.</p><pre><code class="language-yaml">content:
+  - id: jc_home
+    kind: jog_cluster
+    size: small
+    variant: filled
+    tone: success
+    steps: [0.1, 1, 10]
+    initial_step: 1
+    confirm_above: 10
+    min_z: -50
+    a11y: {label: Filled jog cluster}
+after: [{tap: jc_home.hub}]</code></pre></div>
+</section>
+<section class="shot" id="shot-text_small_armed">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/jog_cluster/text_small_armed.png' | relative_url }}" alt="Text variant with a step armed for a second press: With no card behind it, the text variant sits on the page; the step of 10 is above the confirm limit of 5, so the Y plus button reads Sure? until it is pressed again." loading="lazy" width="308" height="278"><figcaption>light theme, 220 x 190 panel</figcaption></figure>
+<div class="shot-code"><h3>Text variant with a step armed for a second press</h3><p>With no card behind it, the text variant sits on the page; the step of 10 is above the confirm limit of 5, so the Y plus button reads Sure? until it is pressed again.</p><pre><code class="language-yaml">container: {padding: 8}
+content:
+  - id: jc_small_text
+    kind: jog_cluster
+    size: small
+    variant: text
+    steps: [0.1, 1, 10]
+    initial_step: 10
+    confirm_above: 5
+    max_step: 100
+    min_z: -50
+    a11y: {label: Compact jog cluster}
+after: [{tap: jc_small_text.y_plus}]</code></pre></div>
 </section>
 </div>
 {% raw %}

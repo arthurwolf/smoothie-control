@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `wifi_status` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `wifi_status` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -96,6 +96,46 @@ content:
     quality: 64
     size: small
     a11y: {label: Printer link}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/small_viewport_material.png' | relative_url }}" alt="Compact link in a narrow strip: In a short strip the small size keeps the network name, the bars and the percentage on one line." loading="lazy" width="268" height="172"><figcaption>material-dark theme, 180 x 84 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact link in a narrow strip</h3><p>In a short strip the small size keeps the network name, the bars and the percentage on one line.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 6}
+content:
+  - id: wifi_strip
+    kind: wifi_status
+    ssid: Shop-5G
+    quality: 76
+    size: small</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/portrait_stack_light.png' | relative_url }}" alt="Link list on a tall portrait screen: On a portrait screen the indicators stack in one column, each keeping its own bars, name and dBm line." loading="lazy" width="348" height="508"><figcaption>light theme, 260 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Link list on a tall portrait screen</h3><p>On a portrait screen the indicators stack in one column, each keeping its own bars, name and dBm line.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: wifi_portrait_a
+    kind: wifi_status
+    ssid: Shop-5G
+    rssi: -48
+    size: medium
+  - id: wifi_portrait_b
+    kind: wifi_status
+    ssid: Shop-2G
+    rssi: -66
+    size: medium
+  - id: wifi_portrait_c
+    kind: wifi_status
+    ssid: Garage
+    rssi: -88
+    size: medium</code></pre></div>
+</section>
+<section class="shot" id="shot-label_fallback_zero_cyber">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/wifi_status/label_fallback_zero_cyber.png' | relative_url }}" alt="Zero quality and the label fallback: A quality of 0 fills no bars and reads 0 percent, while the empty name falls back to the label text, so the two cases are told apart." loading="lazy" width="428" height="208"><figcaption>cyberpunk-dark theme, 340 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Zero quality and the label fallback</h3><p>A quality of 0 fills no bars and reads 0 percent, while the empty name falls back to the label text, so the two cases are told apart.</p><pre><code class="language-yaml">content:
+  - id: wifi_zero
+    kind: wifi_status
+    label: Spare AP
+    ssid: ""
+    quality: 0
+    size: medium</code></pre></div>
 </section>
 </div>
 {% raw %}

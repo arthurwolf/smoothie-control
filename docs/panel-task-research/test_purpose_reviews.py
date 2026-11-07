@@ -244,5 +244,81 @@ class PurposeReviewsTest(unittest.TestCase):
         self.assertNotEqual(self.row(first)['status'], 'resolved')
 
 
+class MarlinConfigurationAcceptanceTest(unittest.TestCase):
+    def test_exact_configuration_purpose_preserves_other_acceptance_axes(self):
+        from classification_coverage import generate
+        report = generate(Path(__file__).resolve().parent)
+        row = next(row for row in report['screens'] if row['interface_id'] ==
+                   'fdm-marlin-reprapdiscount-fgsc-menu' and row['screen_id'] == 'configuration')
+        self.assertEqual(report['purpose_resolution_errors'], [])
+        self.assertEqual(row['effective_purpose_review']['status'], 'resolved')
+        self.assertTrue(row['effective_purpose_review']['historical_uncertainty_reasons'])
+        self.assertTrue(any(item['verdict'] == 'uncertain' for item in row['individual_review_records']))
+        self.assertEqual(row['current_type_id'], 'machine-settings')
+        self.assertEqual(row['entity_review_status'], 'legacy-unverified')
+        self.assertEqual(row['visual_acceptance'], 'unverified')
+
+
+class SourceDefinedPurposeAcceptanceTest(unittest.TestCase):
+    def test_configure_and_info_resolve_only_purpose(self):
+        from classification_coverage import generate
+        report = generate(Path(__file__).resolve().parent)
+        self.assertEqual(report['purpose_resolution_errors'], [])
+        for interface_id, screen_id, type_id in [
+            ('fdm-smoothieware-glcd-panel', 'configure_screen', 'machine-settings'),
+            ('fdm-creality-ender3-v2-knob', 'main.info', 'identity'),
+        ]:
+            with self.subTest(interface=interface_id):
+                row = next(row for row in report['screens'] if
+                           row['interface_id'] == interface_id and row['screen_id'] == screen_id)
+                self.assertEqual(row['effective_purpose_review']['status'], 'resolved')
+                self.assertTrue(row['effective_purpose_review']['historical_uncertainty_reasons'])
+                self.assertTrue(any(item['verdict'] == 'uncertain' for item in row['individual_review_records']))
+                self.assertEqual(row['current_type_id'], type_id)
+                self.assertEqual(row['entity_review_status'], 'legacy-unverified')
+                self.assertEqual(row['visual_acceptance'], 'unverified')
+
+
+class HaasFamilyPurposeAcceptanceTest(unittest.TestCase):
+    def test_manual_family_purposes_do_not_accept_diagnostics_or_native_entities(self):
+        from classification_coverage import generate
+        report = generate(Path(__file__).resolve().parent)
+        self.assertEqual(report['purpose_resolution_errors'], [])
+        rows = {row['screen_id']: row for row in report['screens']
+                if row['interface_id'] == 'cnc-haas-next-gen-control'}
+        for screen_id, type_id in [('alarms', 'alarms'), ('settings', 'machine-settings')]:
+            with self.subTest(screen=screen_id):
+                row = rows[screen_id]
+                review = row['effective_purpose_review']
+                self.assertEqual(review['status'], 'resolved')
+                self.assertTrue(review['historical_uncertainty_reasons'])
+                self.assertEqual(review['active_uncertainty_reasons'], [])
+                self.assertEqual(row['current_type_id'], type_id)
+                self.assertEqual(row['entity_review_status'], 'legacy-unverified')
+                self.assertEqual(row['visual_acceptance'], 'unverified')
+        self.assertEqual(rows['diagnostics']['effective_purpose_review']['status'], 'uncertain')
+
+
+class KlipperTuneFamilyPurposeAcceptanceTest(unittest.TestCase):
+    def test_printing_parameter_family_keeps_offset_overlap_and_entity_limits(self):
+        from classification_coverage import generate
+        folder = Path(__file__).resolve().parent
+        report = generate(folder)
+        row = next(row for row in report['screens'] if row['interface_id'] ==
+                   'fdm-klipper-lcd-menu-cfg' and row['screen_id'] == 'edit-main.tune')
+        review = row['effective_purpose_review']
+        self.assertEqual(report['purpose_resolution_errors'], [])
+        self.assertEqual(review['status'], 'resolved')
+        self.assertTrue(review['historical_uncertainty_reasons'])
+        self.assertEqual(row['current_type_id'], 'process-settings')
+        self.assertEqual(row['entity_review_status'], 'legacy-unverified')
+        self.assertEqual(row['visual_acceptance'], 'unverified')
+        resolutions = json.loads((folder / 'purpose-review-resolutions.json').read_text())
+        resolution = next(item for item in resolutions['resolutions']
+                          if item['id'] == 'klipper-tune-edit-organizing-purpose-20261024')
+        self.assertTrue(any('overlaps calibration/leveling' in note
+                            for note in resolution['feature_annotations']))
+
+
 if __name__ == '__main__':
     unittest.main()

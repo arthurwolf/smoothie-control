@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `bed_view` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `bed_view` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -131,6 +131,78 @@ content:
         variant: outlined
         a11y: {label: Bed with head position}
       - {id: pos, kind: label, text: X 100.0  Y 150.0 mm}</code></pre></div>
+</section>
+<section class="shot" id="shot-filled_clamped_warning">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bed_view/filled_clamped_warning.png' | relative_url }}" alt="Filled bed with the head reported past the bed edge: The head reads 230 millimetres on a 200 millimetre bed, so the crosshair is pinned to the right edge in the warning tone, and the coordinates still show the true reading." loading="lazy" width="508" height="388"><figcaption>light theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Filled bed with the head reported past the bed edge</h3><p>The head reads 230 millimetres on a 200 millimetre bed, so the crosshair is pinned to the right edge in the warning tone, and the coordinates still show the true reading.</p><pre><code class="language-yaml">content:
+  - id: bed
+    kind: bed_view
+    bed_x: 200
+    bed_y: 200
+    head_x: 230
+    head_y: 60
+    area_x: 0
+    area_y: 0
+    area_width: 200
+    area_height: 200
+    size: medium
+    variant: filled
+    tone: warning
+    a11y: {label: Bed with head outside the bed}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_text_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bed_view/small_text_cyberpunk.png' | relative_url }}" alt="Small bed with no card beside a label on a 320 by 240 panel: The small size with the text variant fits beside a jog pad on a 320 by 240 panel; the origin mark sits at the back right corner and the coordinates are turned off to save room." loading="lazy" width="408" height="328"><figcaption>cyberpunk-dark theme, 320 x 240 panel</figcaption></figure>
+<div class="shot-code"><h3>Small bed with no card beside a label on a 320 by 240 panel</h3><p>The small size with the text variant fits beside a jog pad on a 320 by 240 panel; the origin mark sits at the back right corner and the coordinates are turned off to save room.</p><pre><code class="language-yaml">container: {direction: row, padding: 8, gap: 8, align: center}
+content:
+  - id: bed
+    kind: bed_view
+    bed_x: 300
+    bed_y: 200
+    head_x: 210
+    head_y: 40
+    origin: back_right
+    area_x: 20
+    area_y: 20
+    area_width: 260
+    area_height: 160
+    size: small
+    variant: text
+    show_coordinates: false
+    a11y: {label: Small bed view}
+  - {id: pos, kind: label, text: X 210  Y 40}</code></pre></div>
+</section>
+<section class="shot" id="shot-mesh_grid_3x4_material">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/bed_view/mesh_grid_3x4_material.png' | relative_url }}" alt="A three by four probe mesh with a tight range on the material theme: Twelve probe points in three columns and four rows, with no grid lines; a deviation of plus or minus 0.1 mm already reaches the full colour, so small errors stand out." loading="lazy" width="388" height="388"><figcaption>material-dark theme, 300 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>A three by four probe mesh with a tight range on the material theme</h3><p>Twelve probe points in three columns and four rows, with no grid lines; a deviation of plus or minus 0.1 mm already reaches the full colour, so small errors stand out.</p><pre><code class="language-yaml">state_defaults:
+  mesh:
+    - 0.08
+    - 0.02
+    - -0.05
+    - 0.01
+    - 0
+    - -0.03
+    - -0.09
+    - 0.04
+    - 0.06
+    - 0.02
+    - -0.02
+    - -0.07
+content:
+  - id: bed
+    kind: bed_view
+    bed_x: 150
+    bed_y: 150
+    head_x: 75
+    head_y: 75
+    mesh_key: mesh
+    mesh_columns: 3
+    mesh_rows: 4
+    mesh_range: 0.1
+    show_grid: false
+    tone: success
+    size: medium
+    variant: outlined
+    a11y: {label: Bed with three by four mesh}</code></pre></div>
 </section>
 </div>
 {% raw %}

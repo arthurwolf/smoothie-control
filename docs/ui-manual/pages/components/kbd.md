@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `kbd` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `kbd` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -211,6 +211,44 @@ content:
         a11y: {label: Stop text}
   - {id: job_pause, kind: button, text: Pause}</code></pre></div>
 </section>
+<section class="shot" id="shot-small_viewport_hints">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/kbd/small_viewport_hints.png' | relative_url }}" alt="Key caps on a small screen: On a 160 by 100 pixel screen the small caps still fit beside each other, so a two-key hint stays readable without wrapping." loading="lazy" width="248" height="188"><figcaption>material-dark theme, 160 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>Key caps on a small screen</h3><p>On a 160 by 100 pixel screen the small caps still fit beside each other, so a two-key hint stays readable without wrapping.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  padding: 8
+  gap: 6
+content:
+  - id: small_key_enter
+    kind: kbd
+    text: Enter
+    variant: filled
+    size: small
+    a11y: {label: Enter key}
+  - id: small_key_back
+    kind: kbd
+    text: Back
+    variant: outlined
+    size: small
+    a11y: {label: Back key}</code></pre></div>
+</section>
+<section class="shot" id="shot-max_length_combination">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/kbd/max_length_combination.png' | relative_url }}" alt="Longest label in a combination: The label may hold up to twelve characters, so a full shortcut such as Ctrl+Shift+S fits in one medium cap without clipping." loading="lazy" width="388" height="208"><figcaption>cyberpunk-dark theme, 300 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Longest label in a combination</h3><p>The label may hold up to twelve characters, so a full shortcut such as Ctrl+Shift+S fits in one medium cap without clipping.</p><pre><code class="language-yaml">container:
+  direction: row
+  align: center
+  justify: center
+  padding: 12
+  gap: 8
+content:
+  - id: long_key_save
+    kind: kbd
+    text: Ctrl+Shift+S
+    variant: filled
+    size: medium
+    a11y: {label: Save shortcut}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -265,7 +303,7 @@ Small panels: Use size small beside caption text; a medium cap takes 26 px of a 
 
 ## Complete example
 
-An outlined Enter key and a filled key cap that follows a configured button name.
+A small filled key cap that follows a configured button name.
 
 ```yaml
 id: back_key

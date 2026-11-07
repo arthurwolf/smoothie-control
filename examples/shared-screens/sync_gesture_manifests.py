@@ -11,12 +11,12 @@ import tempfile
 from pathlib import Path
 import re
 
-NAMES = ('context', 'favorites', 'gesture-help', 'item-help', 'brightness', 'machine-controls')
+NAMES = ('context', 'favorites', 'gesture-help', 'item-help', 'brightness', 'machine-controls', 'reorder', 'settings', 'favorite-settings')
 PREFIX = 'shared/gestures-v1/'
 
 
 def library(project):
-    """Inventory the six explicitly supported ordinary authored utility screens."""
+    """Inventory all explicitly supported ordinary authored utility screens."""
     return {PREFIX + name + '.yaml': (project / 'examples/shared-screens/gestures-v1' / (name + '.yaml')).read_bytes() for name in NAMES}
 
 

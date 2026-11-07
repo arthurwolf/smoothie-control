@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `step_selector` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `step_selector` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -136,6 +136,52 @@ content:
         max: 200
         unit: " mm"
         a11y: {label: Distance}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_dial">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/step_selector/round_dial.png' | relative_url }}" alt="Three steps inside a round display: On a round display the three-step row sits inside the safe square, away from the rim; the padding keeps the buttons clear of the curved edge." loading="lazy" width="348" height="348"><figcaption>cyberpunk-dark theme, 260 x 260 round panel</figcaption></figure>
+<div class="shot-code"><h3>Three steps inside a round display</h3><p>On a round display the three-step row sits inside the safe square, away from the rim; the padding keeps the buttons clear of the curved edge.</p><pre><code class="language-yaml">container: {padding: 44, gap: 10, align: stretch}
+content:
+  - id: rd_selector
+    kind: step_selector
+    variant: tonal
+    size: small
+    steps: [0.1, 1, 10]
+    initial: 1
+    tone: accent
+    unit: mm
+    a11y: {label: Round jog step}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_degrees">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/step_selector/portrait_degrees.png' | relative_url }}" alt="Rotary axis steps on a portrait panel: A tall portrait panel for a rotary axis; the steps are shown in degrees, and the success marker sits under the 5 degree step." loading="lazy" width="328" height="488"><figcaption>material-dark theme, 240 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Rotary axis steps on a portrait panel</h3><p>A tall portrait panel for a rotary axis; the steps are shown in degrees, and the success marker sits under the 5 degree step.</p><pre><code class="language-yaml">container: {padding: 16, gap: 14}
+content:
+  - id: pd_heading
+    kind: heading
+    text: Rotary A axis
+    a11y: {label: Rotary heading}
+  - id: pd_selector
+    kind: step_selector
+    variant: outlined
+    size: medium
+    steps: [1, 5, 15]
+    initial: 5
+    tone: success
+    unit: degree
+    a11y: {label: Rotary step}</code></pre></div>
+</section>
+<section class="shot" id="shot-narrow_small_strip">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/step_selector/narrow_small_strip.png' | relative_url }}" alt="Small filled strip in a narrow panel: The small filled strip shows three fine steps at 240 px wide, the smallest panel this selector suits; the current step is the warning-coloured marker under 1 mm." loading="lazy" width="328" height="208"><figcaption>blueprint-dark theme, 240 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small filled strip in a narrow panel</h3><p>The small filled strip shows three fine steps at 240 px wide, the smallest panel this selector suits; the current step is the warning-coloured marker under 1 mm.</p><pre><code class="language-yaml">container: {padding: 12, gap: 8}
+content:
+  - id: ns_selector
+    kind: step_selector
+    variant: filled
+    size: small
+    steps: [0.1, 1, 10]
+    initial: 1
+    tone: warning
+    unit: mm
+    a11y: {label: Narrow step}</code></pre></div>
 </section>
 </div>
 {% raw %}

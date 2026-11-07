@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `context_menu` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `context_menu` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -99,6 +99,76 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
       - {key: fit, text: Fit to view}
       - {key: reset, text: Reset camera}
       - {key: metric, text: Metric units, enabled: false}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_top_warning_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/context_menu/small_top_warning_light.png' | relative_url }}" alt="Small trigger with a top-pinned list: On a narrow panel the small size keeps the trigger at 32 px. A warning tone marks a choice that needs care, and the top placement keeps the list under the status area." loading="lazy" width="288" height="228"><figcaption>light theme, 200 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Small trigger with a top-pinned list</h3><p>On a narrow panel the small size keeps the trigger at 32 px. A warning tone marks a choice that needs care, and the top placement keeps the list under the status area.</p><pre><code class="language-yaml">content:
+  - id: spindle_menu
+    kind: context_menu
+    title: Spindle
+    size: small
+    tone: warning
+    placement: top
+    open: true
+    items:
+      - {key: cw, text: Clockwise}
+      - {key: ccw, text: Counter-clockwise}
+      - {key: stop, text: Stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-loading_neighbour_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/context_menu/loading_neighbour_light.png' | relative_url }}" alt="Busy trigger beside a start button: While the command is busy the trigger shows an ellipsis instead of the gear and ignores taps. The start button beside it is still usable." loading="lazy" width="508" height="268"><figcaption>light theme, 420 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Busy trigger beside a start button</h3><p>While the command is busy the trigger shows an ellipsis instead of the gear and ignores taps. The start button beside it is still usable.</p><pre><code class="language-yaml">content:
+  - id: spindle_row
+    kind: stack
+    direction: row
+    gap: small
+    children:
+      - {id: spindle_label, kind: label, text: Spindle, role: body}
+      - {id: spindle_start, kind: button, text: Start}
+      - id: spindle_busy_menu
+        kind: context_menu
+        title: Spindle actions
+        loading: true
+        items:
+          - {key: cw, text: Clockwise}
+          - {key: stop, text: Stop}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_large_success_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/context_menu/round_large_success_cyberpunk.png' | relative_url }}" alt="Large success trigger on a round panel: A large filled trigger on a round panel gives the touch target room. The success tone marks a confirming choice such as Save and exit." loading="lazy" width="388" height="388"><figcaption>cyberpunk-dark theme, 300 x 300 round panel</figcaption></figure>
+<div class="shot-code"><h3>Large success trigger on a round panel</h3><p>A large filled trigger on a round panel gives the touch target room. The success tone marks a confirming choice such as Save and exit.</p><pre><code class="language-yaml">content:
+  - id: round_save_menu
+    kind: context_menu
+    title: Save options
+    variant: filled
+    size: large
+    tone: success
+    open: true
+    items:
+      - {key: save, text: Save}
+      - {key: save_as, text: Save as}
+      - {key: discard, text: Discard changes, enabled: false}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_neutral_text_light">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/context_menu/disabled_neutral_text_light.png' | relative_url }}" alt="Disabled trigger on a neutral text variant: A disabled trigger is greyed out and its list cannot open. The neutral text variant shows only the icon, so the row keeps its density beside a status label." loading="lazy" width="508" height="268"><figcaption>light theme, 420 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled trigger on a neutral text variant</h3><p>A disabled trigger is greyed out and its list cannot open. The neutral text variant shows only the icon, so the row keeps its density beside a status label.</p><pre><code class="language-yaml">content:
+  - id: extruder_row
+    kind: stack
+    direction: row
+    gap: small
+    children:
+      - id: extruder_label
+        kind: label
+        text: Extruder 2 offline
+        role: body
+      - id: extruder_menu
+        kind: context_menu
+        title: Extruder 2
+        variant: text
+        tone: neutral
+        disabled: true
+        items:
+          - {key: heat, text: Heat}
+          - {key: unload, text: Unload filament}</code></pre></div>
 </section>
 </div>
 {% raw %}

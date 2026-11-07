@@ -44,3 +44,31 @@ shots:
         children:
           - {id: pc_bed, kind: progress_circular, size: medium, value: 55, tone: warning, a11y: {label: Bed heating}}
           - {id: pc_nozzle, kind: progress_circular, size: medium, value: 80, tone: success, a11y: {label: Nozzle heating}}
+  - id: range_and_labels
+    title: Custom range and a fixed label on a temperature ring
+    caption: The ring uses min 20 and max 260, so value 180 fills about two thirds of it. The centre shows the fixed text Nozzle instead of a percentage, and the small ring beside it hides its label.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 170}
+    container: {direction: row, align: center, justify: center, gap: 18, padding: 12}
+    content:
+      - {id: pc_nozzle_range, kind: progress_circular, size: large, min: 20, max: 260, value: 180, label: Nozzle, tone: warning, a11y: {label: Nozzle temperature}}
+      - {id: pc_small_hidden, kind: progress_circular, size: small, min: 20, max: 260, value: 120, show_label: false, a11y: {label: Bed temperature}}
+  - id: small_viewport
+    title: Two rings on a small 160 by 120 screen
+    caption: On a small screen the medium ring still prints its percentage, and the small ring without a label fits beside it. Text next to the ring must stay short so it does not crowd the rings.
+    theme: blueprint-dark
+    viewport: {width: 160, height: 120}
+    container: {direction: row, align: center, justify: center, gap: 12, padding: 8}
+    content:
+      - {id: pc_small_view, kind: progress_circular, size: small, value: 40, show_label: false, a11y: {label: Small view progress}}
+      - {id: pc_medium_view, kind: progress_circular, size: medium, value: 75, tone: success, a11y: {label: Medium view progress}}
+  - id: portrait_stack
+    title: Stacked rings on a portrait screen with status text
+    caption: On a tall portrait screen the rings stack in one column, each with a text heading. The unknown spinner shows a quarter arc beside a ring that has a known value.
+    theme: light
+    viewport: {width: 260, height: 480}
+    container: {direction: column, align: center, justify: start, gap: 14, padding: 16}
+    content:
+      - {id: pc_portrait_heading, kind: heading, text: Job status, a11y: {label: Job status heading}}
+      - {id: pc_portrait_print, kind: progress_circular, size: large, value: 58, label: Printing, tone: accent, a11y: {label: Print progress}}
+      - {id: pc_portrait_spin, kind: progress_circular, size: medium, a11y: {label: Waiting for host}}

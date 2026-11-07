@@ -33,7 +33,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `carousel` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `carousel` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -167,6 +167,78 @@ content:
         variant: outlined
         size: small</code></pre></div>
 </section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/carousel/small_viewport.png' | relative_url }}" alt="Small carousel on a compact panel: On a 240 by 200 pixel panel the small size keeps a 96 pixel stage with narrow arrows, and the two dots stay under the slide text." loading="lazy" width="328" height="288"><figcaption>light theme, 240 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Small carousel on a compact panel</h3><p>On a 240 by 200 pixel panel the small size keeps a 96 pixel stage with narrow arrows, and the two dots stay under the slide text.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8, justify: center}
+content:
+  - id: sm_vp_car
+    kind: carousel
+    size: small
+    variant: plain
+    count: 2
+    a11y: {label: Compact tips}
+    slide_1:
+      - {id: sm_vp_a, kind: label, text: Keep the lid closed}
+    slide_2:
+      - {id: sm_vp_b, kind: label, text: Wait for the bed}</code></pre></div>
+</section>
+<section class="shot" id="shot-last_slide_loop_off">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/carousel/last_slide_loop_off.png' | relative_url }}" alt="Last slide with wrap-around off: Opened on the third of three slides with loop off, the next arrow is greyed out, so the stage cannot advance past the end of the guide." loading="lazy" width="508" height="388"><figcaption>material-dark theme, 420 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Last slide with wrap-around off</h3><p>Opened on the third of three slides with loop off, the next arrow is greyed out, so the stage cannot advance past the end of the guide.</p><pre><code class="language-yaml">container: {padding: 16, gap: 10, justify: center}
+content:
+  - id: end_car
+    kind: carousel
+    variant: framed
+    size: medium
+    count: 3
+    initial: 2
+    loop: false
+    a11y: {label: Calibration steps}
+    slide_1:
+      - {id: end_a, kind: label, text: "Step one: home the axes"}
+    slide_2:
+      - {id: end_b, kind: label, text: "Step two: probe the bed"}
+    slide_3:
+      - {id: end_c, kind: label, text: "Step three: print the test square"}</code></pre></div>
+</section>
+<section class="shot" id="shot-text_arrows_no_dots">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/carousel/text_arrows_no_dots.png' | relative_url }}" alt="Word arrows without position dots: The arrows carry the words Back and Next instead of angle brackets, and the dots are turned off, which suits a panel that shows its own page count." loading="lazy" width="428" height="348"><figcaption>cyberpunk-dark theme, 340 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>Word arrows without position dots</h3><p>The arrows carry the words Back and Next instead of angle brackets, and the dots are turned off, which suits a panel that shows its own page count.</p><pre><code class="language-yaml">container: {padding: 14, gap: 10, justify: center}
+content:
+  - id: txt_car
+    kind: carousel
+    variant: filled
+    size: medium
+    count: 2
+    show_dots: false
+    prev_text: Back
+    next_text: Next
+    a11y: {label: Setup pages}
+    slide_1:
+      - {id: txt_a, kind: label, text: Insert the spool}
+    slide_2: [{id: txt_b, kind: label, text: Route the tube}]</code></pre></div>
+</section>
+<section class="shot" id="shot-large_landscape_initial">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/carousel/large_landscape_initial.png' | relative_url }}" alt="Large stage on a desktop panel: The large size gives a 200 pixel stage with 48 pixel arrows; the carousel opens on the second of four slides, with the dots showing that position." loading="lazy" width="728" height="388"><figcaption>blueprint-dark theme, 640 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Large stage on a desktop panel</h3><p>The large size gives a 200 pixel stage with 48 pixel arrows; the carousel opens on the second of four slides, with the dots showing that position.</p><pre><code class="language-yaml">container: {padding: 16, gap: 10, justify: center}
+content:
+  - id: lg_car
+    kind: carousel
+    variant: plain
+    size: large
+    count: 4
+    initial: 1
+    loop: true
+    a11y: {label: Machine notes}
+    slide_1:
+      - {id: lg_a, kind: label, text: Spindle warms for two minutes}
+    slide_2:
+      - {id: lg_b, kind: label, text: Coolant flows before the first cut}
+    slide_3:
+      - {id: lg_c, kind: label, text: Check the stock is clamped}
+    slide_4:
+      - {id: lg_d, kind: label, text: Zero the work offset}</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -176,7 +248,7 @@ content:
 | --- | --- | --- | --- | --- |
 | `count` | `integer` (2 to 6) | required | no | Number of slides. It must match the number of slide slots that are filled. |
 | `select_key` | `state_key` | unset | no | State key that stores the zero-based number of the current slide. Name it to read the position or to jump from other nodes; the default is generated from the id. |
-| `initial` | `integer` (0 to 5) | `0` | no | Zero-based number of the slide shown before any arrow is pressed. It also covers a named select_key that has no value yet. |
+| `initial` | `integer` (0 to 5) | `0` | no | Zero-based number of the slide shown before any arrow is pressed. It also covers a named select_key that has no value yet. It must be less than count; otherwise no slide is shown. |
 | `loop` | `boolean` | `false` | no | Whether the arrows wrap around at the ends. When off, the previous arrow is greyed out on the first slide and the next arrow on the last. |
 | `show_arrows` | `boolean` | `true` | no | Whether the previous and next arrows are shown. Turn them off when your own buttons or an encoder move the position through select_key. |
 | `show_dots` | `boolean` | `true` | no | Whether the row of position dots is shown under the stage. |

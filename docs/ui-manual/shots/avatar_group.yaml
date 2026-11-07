@@ -53,3 +53,33 @@ shots:
         children:
           - {id: ops_label, kind: label, text: Operators on this panel, a11y: {label: Section}}
           - {id: ops_group, kind: avatar_group, label: Operators on this panel, max: 4, count: 6, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}, {name: Sam Ortiz, initials: SO}], a11y: {label: Operators on this panel}}
+  - id: tones_and_overlap
+    title: Tone and overlap variants in one column
+    caption: Four groups share the same three members; each shows another tone, and the last one uses no overlap so every disc has its own ring.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 300}
+    content:
+      - {id: tone_accent, kind: avatar_group, label: Accent tone, tone: accent, overlap: normal, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}], a11y: {label: Accent tone}}
+      - {id: tone_success, kind: avatar_group, label: Success tone, tone: success, overlap: normal, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}], a11y: {label: Success tone}}
+      - {id: tone_warning, kind: avatar_group, label: Warning tone, tone: warning, overlap: light, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}], a11y: {label: Warning tone}}
+      - {id: tone_error, kind: avatar_group, label: Error tone with no overlap, tone: error, overlap: none, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}], a11y: {label: Error tone with no overlap}}
+  - id: small_viewport
+    title: A small panel with a capped group
+    caption: On a small panel the small size and tight overlap keep three discs and the +4 badge under 120 px, so the group never pushes its neighbour off the screen.
+    theme: light
+    viewport: {width: 150, height: 100}
+    content:
+      - {id: small_ops, kind: avatar_group, label: Operators on this small panel, size: small, overlap: tight, max: 3, count: 7, items: [{name: Arthur Wolf, initials: AW}, {name: Mia Roth, initials: MR}, {name: Lee Chen, initials: LC}, {name: Sam Ortiz, initials: SO}], a11y: {label: Operators on this small panel}}
+  - id: portrait_roster
+    title: A tall portrait roster of six with a wide badge
+    caption: On a portrait panel six discs are drawn with the medium size, and the badge counts the eight connected machines that are not drawn.
+    theme: blueprint-dark
+    viewport: {width: 280, height: 380, shape: rect}
+    container: {justify: start}
+    content:
+      - kind: panel
+        id: roster_panel
+        layout: {direction: column, gap: 8, padding: 10}
+        children:
+          - {id: roster_label, kind: label, text: Connected machines, a11y: {label: Section}}
+          - {id: roster_group, kind: avatar_group, label: Connected machines, shape: rounded, max: 6, count: 14, items: [{name: Lathe, initials: LA}, {name: Mill, initials: MI}, {name: Laser, initials: LS}, {name: Printer, initials: PR}, {name: Router, initials: RT}, {name: Probe, initials: PB}], a11y: {label: Connected machines}}

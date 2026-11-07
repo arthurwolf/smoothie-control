@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `temperature_control` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `temperature_control` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -174,6 +174,34 @@ after: [{tap: preheat_hotend.plus}]</code></pre></div>
     tone: warning
     a11y: {label: Hotend temperature control}
 after: [{tap: round_tc.preset.1}]</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_filled_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/temperature_control/portrait_filled_error.png' | relative_url }}" alt="Portrait panel with a filled nozzle control in the error tone: On a tall narrow panel the filled control keeps its reading above the target row, and the error tone on Set marks a heater that should not be started from this screen." loading="lazy" width="388" height="548"><figcaption>light theme, 300 x 460 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait panel with a filled nozzle control in the error tone</h3><p>On a tall narrow panel the filled control keeps its reading above the target row, and the error tone on Set marks a heater that should not be started from this screen.</p><pre><code class="language-yaml">content:
+  - id: portrait_heading
+    kind: heading
+    level: h3
+    text: Nozzle
+    layout: {shrink: 0}
+  - id: portrait_tc
+    kind: temperature_control
+    label: Nozzle
+    source: hotend
+    output_id: hotend
+    value: 24
+    initial_target: 0
+    step: 10
+    presets: [200]
+    max_target: 260
+    variant: filled
+    size: medium
+    tone: error
+    a11y: {label: Nozzle temperature control}
+  - id: portrait_note
+    kind: text
+    text: Off sends 0 to the nozzle heater.
+    wrap: none
+    layout: {shrink: 0}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `machine_state_badge` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `machine_state_badge` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -131,6 +131,49 @@ content:
         tone: success
         a11y: {label: Motors enabled}</code></pre></div>
 </section>
+<section class="shot" id="shot-small_viewport_hold_alarm">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/machine_state_badge/small_viewport_hold_alarm.png' | relative_url }}" alt="Smallest panel strip: In a very small strip the small size keeps two pills side by side in a column, so the hold and alarm states still read at a glance." loading="lazy" width="268" height="178"><figcaption>cyberpunk-dark theme, 180 x 90 panel</figcaption></figure>
+<div class="shot-code"><h3>Smallest panel strip</h3><p>In a very small strip the small size keeps two pills side by side in a column, so the hold and alarm states still read at a glance.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6}
+content:
+  - id: strip_hold
+    kind: machine_state_badge
+    size: small
+    machine_state: "Hold:0"
+    label: Hold state
+    a11y: {label: Machine on hold}
+  - id: strip_alarm
+    kind: machine_state_badge
+    size: small
+    machine_state: Alarm
+    label: Alarm state
+    a11y: {label: Machine in alarm}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_door_home_check">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/machine_state_badge/portrait_door_home_check.png' | relative_url }}" alt="Tall portrait column: On a tall narrow screen the badges stack in one column; Door is amber because the door is open, Home is accent blue while homing, and Check falls to the grey other colour." loading="lazy" width="328" height="508"><figcaption>light theme, 240 x 420 panel</figcaption></figure>
+<div class="shot-code"><h3>Tall portrait column</h3><p>On a tall narrow screen the badges stack in one column; Door is amber because the door is open, Home is accent blue while homing, and Check falls to the grey other colour.</p><pre><code class="language-yaml">container: {padding: 16, gap: 12, direction: column}
+content:
+  - id: portrait_door
+    kind: machine_state_badge
+    machine_state: "Door:1"
+    label: Door state
+    a11y: {label: Door open}
+  - id: portrait_home
+    kind: machine_state_badge
+    machine_state: Home
+    label: Home state
+    a11y: {label: Machine homing}
+  - id: portrait_check
+    kind: machine_state_badge
+    size: small
+    machine_state: Check
+    label: Check state
+    a11y: {label: Check mode}
+  - id: portrait_note
+    kind: label
+    text: Check mode runs the program without moving
+    role: caption
+    tone: muted</code></pre></div>
+</section>
 </div>
 {% raw %}
 
@@ -189,7 +232,7 @@ A badge that reads the machine state, and a small badge showing a state word fro
 id: run_state
 kind: machine_state_badge
 size: small
-bindings: {machine_state: "session.machine_word ?? 'Hold:0'"}
+bindings: {machine_state: "session.machine_word ?? 'Unknown'"}
 ```
 
 ## How it expands

@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `toolpath_view` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `toolpath_view` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -183,6 +183,37 @@ content:
     text: Depth 10 mm above the bed
     layout: {shrink: 0}
 after: [{tap: switch_toolpath.tab.2}]</code></pre></div>
+</section>
+<section class="shot" id="shot-side_only_preselected">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolpath_view/side_only_preselected.png' | relative_url }}" alt="One view offered and preselected: With only the side view offered, the single tab sits under the title and the canvas opens on the side projection because the view state is set to side." loading="lazy" width="388" height="348"><figcaption>light theme, 300 x 260 panel</figcaption></figure>
+<div class="shot-code"><h3>One view offered and preselected</h3><p>With only the side view offered, the single tab sits under the title and the canvas opens on the side projection because the view state is set to side.</p><pre><code class="language-yaml">state_defaults: {view: side}
+container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: side_only_toolpath
+    kind: toolpath_view
+    label: Side
+    height: 150
+    views: [{key: side, text: Side, value: side}]
+    size_x: 100
+    size_y: 80
+    size_z: 30
+    path_side: M10 25 L70 25 M10 15 L70 15 M10 5 L70 5
+    tool_y: 40
+    tool_z: 12
+    a11y: {label: Side toolpath}</code></pre></div>
+</section>
+<section class="shot" id="shot-outline_only_medium">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/toolpath_view/outline_only_medium.png' | relative_url }}" alt="Empty volume at the default medium size: With no path data and no tool position the canvas draws only the working volume outline, and the tabs use the default medium size." loading="lazy" width="448" height="388"><figcaption>light theme, 360 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty volume at the default medium size</h3><p>With no path data and no tool position the canvas draws only the working volume outline, and the tabs use the default medium size.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: empty_toolpath
+    kind: toolpath_view
+    label: Travel
+    height: 170
+    size_x: 200
+    size_y: 150
+    size_z: 80
+    a11y: {label: Empty toolpath}</code></pre></div>
 </section>
 </div>
 {% raw %}

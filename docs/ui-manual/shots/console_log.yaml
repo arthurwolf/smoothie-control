@@ -109,3 +109,33 @@ shots:
             - {kind: set_state, scope: session, key: console, value: "ok\nT:21.4 /0.0\nX:0.00 Y:0.00 Z:12.50\nok"}
     after:
       - {tap: reply_console.command.0}
+  - id: small_viewport_compact
+    title: Compact log on a small panel
+    caption: On a small display the size small log keeps three lines in a short box, and one quick button stays readable beside it.
+    theme: material-dark
+    viewport: {width: 240, height: 230}
+    content:
+      - id: compact_console
+        kind: console_log
+        label: Log
+        size: small
+        height: 90
+        max_lines: 3
+        text: "ok\nX:0.00 Y:0.00 Z:12.50\nok"
+        commands:
+          - {key: pos, text: Position, value: M114}
+  - id: disabled_quick_command
+    title: A greyed quick button cannot be tapped
+    caption: The Temps button is greyed out because its enabled value is false, so it cannot be tapped. The Position button stays live.
+    theme: cyberpunk-dark
+    viewport: {width: 400, height: 260}
+    content:
+      - id: busy_console
+        kind: console_log
+        label: Console
+        height: 110
+        max_lines: 4
+        text: "busy\nT:208.0 /210.0\nok"
+        commands:
+          - {key: pos, text: Position, value: M114}
+          - {key: temp, text: Temps, value: M105, enabled: false}

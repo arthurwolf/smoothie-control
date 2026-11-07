@@ -27,7 +27,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `door_status` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `door_status` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -113,6 +113,63 @@ content:
         door: closed
         size: small
         a11y: {label: Exhaust hatch closed}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/door_status/small_viewport.png' | relative_url }}" alt="Smallest panel with the small size: The small size keeps the lamp, the lid name and the open status on one row in a 160 by 100 panel, so a door fits in a narrow side strip." loading="lazy" width="248" height="188"><figcaption>light theme, 160 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>Smallest panel with the small size</h3><p>The small size keeps the lamp, the lid name and the open status on one row in a 160 by 100 panel, so a door fits in a narrow side strip.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6}
+content:
+  - id: strip_lid
+    kind: door_status
+    label: Lid
+    door: open
+    size: small
+    a11y: {label: Lid open}
+  - id: strip_door
+    kind: door_status
+    label: Door
+    door: closed
+    size: small
+    a11y: {label: Door closed}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_small">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/door_status/round_small.png' | relative_url }}" alt="Round display with the small size: On a round panel the small size stays inside the safe square, so the locked lamp and its Locked word stay readable at the edge of the display." loading="lazy" width="308" height="308"><figcaption>material-dark theme, 220 x 220 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round display with the small size</h3><p>On a round panel the small size stays inside the safe square, so the locked lamp and its Locked word stay readable at the edge of the display.</p><pre><code class="language-yaml">content:
+  - id: round_interlock
+    kind: door_status
+    label: Interlock
+    door: locked
+    size: small
+    note: Laser interlock
+    a11y: {label: Interlock locked}</code></pre></div>
+</section>
+<section class="shot" id="shot-state_column_portrait">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/door_status/state_column_portrait.png' | relative_url }}" alt="Four states stacked in a narrow portrait column: A tall, narrow column of small door lamps shows closed, open, locked and unknown together, so the hollow ring is easy to tell apart from the filled lamps." loading="lazy" width="268" height="408"><figcaption>cyberpunk-dark theme, 180 x 320 panel</figcaption></figure>
+<div class="shot-code"><h3>Four states stacked in a narrow portrait column</h3><p>A tall, narrow column of small door lamps shows closed, open, locked and unknown together, so the hollow ring is easy to tell apart from the filled lamps.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8}
+content:
+  - id: col_closed
+    kind: door_status
+    label: Enclosure
+    door: closed
+    size: small
+    a11y: {label: Enclosure closed}
+  - id: col_open
+    kind: door_status
+    label: Lid
+    door: open
+    size: small
+    a11y: {label: Lid open}
+  - id: col_locked
+    kind: door_status
+    label: Interlock
+    door: locked
+    size: small
+    note: Laser interlock
+    a11y: {label: Interlock locked}
+  - id: col_unknown
+    kind: door_status
+    label: Hatch
+    size: small
+    a11y: {label: Hatch unknown}</code></pre></div>
 </section>
 </div>
 {% raw %}

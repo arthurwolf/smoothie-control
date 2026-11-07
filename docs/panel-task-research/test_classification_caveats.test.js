@@ -18,7 +18,7 @@ test('retained corpus preserves source-qualified resolutions and remaining mixed
   const review = await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
   const historical=review.screens.filter(row=>row.individual_review_records.some(decision=>decision.verdict==='uncertain'));
   const resolved=historical.filter(row=>row.effective_purpose_review?.status==='resolved');
-  expect(resolved.map(row=>`${row.interface_id}/${row.screen_id}`).sort()).toEqual(['cnc-fanuc-20ta-crt-mdi-1994/ofs-opr', 'cnc-fanuc-30i-lathe-2004/opr', 'cnc-fanuc-30i-lathe-2004/prog-program', 'cnc-fluidnc-or-grbl-pendant/about', 'cnc-heidenhain-itnc530/mod_functions', 'cnc-heidenhain-tnc426-iso-1995/mod', 'cnc-heidenhain-tnc640/mod', 'cnc-masso-g3-touch/f3-jog', 'cnc-masso-g3-touch/f4-tools', 'cnc-okuma-osp-e100-macman-2003/param-out1', 'cnc-okuma-osp-e100-macman-2003/param-out2', 'cnc-okuma-osp-e100-macman-2003/param-out3', 'cnc-siemens-808d-milling-ppu/tsm-window', 'cnc-siemens-840d-hmi-embedded-2004/channel_switch', 'cnc-siemens-sinumerik-one-or-840d-sl/tsm', 'cnc-tormach-pathpilot-touch/settings', 'embroidery-brother-pr1000e/embroidery-settings', 'embroidery-brother-pr1000e/pattern-edit', 'fdm-bambu-a1-touch/home.control', 'fdm-bambu-x1c-touch/controls.nozzle-extruder', 'fdm-duet-paneldue/setup', 'fdm-flashforge-adventurer-5m-pro-wiki/name', 'fdm-klipper-lcd-menu-cfg/main.setup.restart', 'fdm-klipper-lcd-menu-cfg/main.tune', 'fdm-lulzbot-taz5-glcd-2016/configuration', 'fdm-makerbot-replicator2-lcd/settings', 'fdm-marlin-btt-tft35-touch/print_summary', 'fdm-marlin-reprapdiscount-fgsc-menu/tune', 'fdm-qidi-q1-pro-touch/calibration', 'fdm-qidi-q1-pro-touch/settings', 'fdm-qidi-q2-touch/control', 'fdm-qidi-q2-touch/settings-common', 'fdm-smoothieware-glcd-panel/startup', 'fdm-ultimaker-s5-touch/main.preferences-overview.settings', 'fdm-ultimaker2-oled-knob/print_tune', 'laser-epilog-legend-36ext-2010/config_serial', 'laser-epilog-zing-keypad/machine-settings', 'laser-universal-vls-ucp-2008/diagnostics', 'laser-universal-vls-ucp-2008/printer-driver', 'laser-universal-vls-ucp-2008/system', 'plasma-hypertherm-powermax-sync-lcd/feature-config', 'plasma-hypertherm-powermax-sync-lcd/power-supply-data', 'plasma-hypertherm-powermax-sync-lcd/rf-data', 'plotter-hp-designjet-650c-lcd-quickref-1993/menu-demo-plots', 'pnp-ict-n6-neoden4-software/system', 'pnp-ict-n6-neoden4-software/vision-align', 'resin-anycubic-photon-touch/service', 'resin-anycubic-photon-touch/system', 'resin-elegoo-saturn3-ultra-touch/screen-exposure', 'resin-elegoo-saturn3-ultra-touch/system-settings']);
+  expect(resolved.map(row=>`${row.interface_id}/${row.screen_id}`).sort()).toEqual(['cnc-fanuc-20ta-crt-mdi-1994/ofs-opr', 'cnc-fanuc-30i-lathe-2004/opr', 'cnc-fanuc-30i-lathe-2004/prog-program', 'cnc-fluidnc-or-grbl-pendant/about', 'cnc-haas-next-gen-control/alarms', 'cnc-haas-next-gen-control/settings', 'cnc-heidenhain-itnc530/mod_functions', 'cnc-heidenhain-tnc426-iso-1995/mod', 'cnc-heidenhain-tnc640/mod', 'cnc-masso-g3-touch/f3-jog', 'cnc-masso-g3-touch/f4-tools', 'cnc-okuma-osp-e100-macman-2003/param-out1', 'cnc-okuma-osp-e100-macman-2003/param-out2', 'cnc-okuma-osp-e100-macman-2003/param-out3', 'cnc-siemens-808d-milling-ppu/tsm-window', 'cnc-siemens-840d-hmi-embedded-2004/channel_switch', 'cnc-siemens-sinumerik-one-or-840d-sl/tsm', 'cnc-tormach-pathpilot-touch/settings', 'embroidery-brother-pr1000e/embroidery-settings', 'embroidery-brother-pr1000e/pattern-edit', 'fdm-bambu-a1-touch/home.control', 'fdm-bambu-x1c-touch/controls.nozzle-extruder', 'fdm-creality-ender3-v2-knob/main.info', 'fdm-duet-paneldue/setup', 'fdm-flashforge-adventurer-5m-pro-wiki/name', 'fdm-klipper-lcd-menu-cfg/edit-main.tune', 'fdm-klipper-lcd-menu-cfg/main.setup.restart', 'fdm-klipper-lcd-menu-cfg/main.tune', 'fdm-lulzbot-taz5-glcd-2016/configuration', 'fdm-makerbot-replicator2-lcd/settings', 'fdm-marlin-btt-tft35-touch/print_summary', 'fdm-marlin-reprapdiscount-fgsc-menu/configuration', 'fdm-marlin-reprapdiscount-fgsc-menu/tune', 'fdm-qidi-q1-pro-touch/calibration', 'fdm-qidi-q1-pro-touch/settings', 'fdm-qidi-q2-touch/control', 'fdm-qidi-q2-touch/settings-common', 'fdm-smoothieware-glcd-panel/configure_screen', 'fdm-smoothieware-glcd-panel/startup', 'fdm-ultimaker-s5-touch/main.preferences-overview.settings', 'fdm-ultimaker2-oled-knob/print_tune', 'laser-epilog-legend-36ext-2010/config_serial', 'laser-epilog-zing-keypad/machine-settings', 'laser-universal-vls-ucp-2008/diagnostics', 'laser-universal-vls-ucp-2008/printer-driver', 'laser-universal-vls-ucp-2008/system', 'plasma-hypertherm-powermax-sync-lcd/feature-config', 'plasma-hypertherm-powermax-sync-lcd/power-supply-data', 'plasma-hypertherm-powermax-sync-lcd/rf-data', 'plotter-hp-designjet-650c-lcd-quickref-1993/menu-demo-plots', 'pnp-ict-n6-neoden4-software/system', 'pnp-ict-n6-neoden4-software/vision-align', 'resin-anycubic-photon-touch/service', 'resin-anycubic-photon-touch/system', 'resin-elegoo-saturn3-ultra-touch/screen-exposure', 'resin-elegoo-saturn3-ultra-touch/system-settings']);
   expect(review.screens.filter(row=>caveat(row)!==null).length).toBe(historical.length-resolved.length);
   const loaded = review.screens.find(row => row.interface_id === 'fdm-prusa-mk4-lcd' && row.screen_id === 'home.filament.manage-filaments.loaded-filament');
   expect(loaded.current_type_id).toBe('machine-settings');
@@ -136,14 +136,18 @@ test('Dimension sample build, chamber lighting and explicit extrusion diagnosis 
 });
 
 
-test('Siemens exact manual states and Klipper restart resolve while shared editors remain uncertain', async () => {
+test('Siemens exact states and Klipper printing family resolve while filament editor stays uncertain', async () => {
  const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
  const row=(iface,id)=>data.screens.find(x=>x.interface_id===iface&&x.screen_id===id);
  const siemens='lathe-siemens-802dsl-manual-machine-plus-2009';
  for(const [id,type] of [['limits_all','machine-settings'],['spindle_type','process-settings'],['gear_stage','process-settings'],['thread','process-settings'],['thread_infeed','job-control'],['thread_final_infeed','process-settings']]) {expect(row(siemens,id).current_type_id).toBe(type);expect(caveat(row(siemens,id))).toBe(null);}
  expect(caveat(row('fdm-klipper-lcd-menu-cfg','main.tune'))).toBe(null);
  expect(row('fdm-klipper-lcd-menu-cfg','main.tune').current_type_id).toBe('process-settings');
- for(const [id,reason] of [['edit-main.filament','selected'],['edit-main.tune','selected']]) expect(caveat(row('fdm-klipper-lcd-menu-cfg',id))).toContain(reason);
+ expect(caveat(row('fdm-klipper-lcd-menu-cfg','edit-main.filament'))).toContain('selected');
+ const tune=row('fdm-klipper-lcd-menu-cfg','edit-main.tune');
+ expect(caveat(tune)).toBe(null);expect(tune.current_type_id).toBe('process-settings');
+ expect(tune.entity_review_status).toBe('legacy-unverified');expect(tune.visual_acceptance).toBe('unverified');
+ expect(tune.effective_purpose_review.historical_uncertainty_reasons.length).toBeGreaterThan(0);
  for(const [iface,id,type] of [['fdm-klipper-lcd-menu-cfg','main.setup.restart','controller_restart'],['fdm-smoothieware-glcd-panel','startup','startup_presentation']]) {const state=row(iface,id);expect(state.current_type_id).toBe(type);expect(caveat(state)).toBe(null);expect(state.entity_review_status).toBe('legacy-unverified');expect(state.effective_purpose_review.historical_uncertainty_reasons.length).toBeGreaterThan(0);}
 });
 
@@ -167,7 +171,7 @@ test('validated purpose resolution retires historical caveat without erasing his
  expect(caveat({individual_review_records:historical,effective_purpose_review:{status:'resolved',active_uncertainty_reasons:[],validated_resolutions:['bound-review'],errors:['invalid edge']}})).toContain('invalid edge');
 });
 
-test('Marlin Tune resolves only purpose while Configuration and visual holds remain', async () => {
+test('Marlin Tune and Configuration resolve purpose while history, entity and visual limits remain', async () => {
  const data=await Bun.file(new URL('./classification-review-coverage.json',import.meta.url)).json();
  const row=id=>data.screens.find(x=>x.interface_id==='fdm-marlin-reprapdiscount-fgsc-menu'&&x.screen_id===id);
  expect(row('tune').current_type_id).toBe('process-settings');
@@ -175,8 +179,12 @@ test('Marlin Tune resolves only purpose while Configuration and visual holds rem
  expect(row('tune').individual_review_records.some(x=>x.verdict==='uncertain')).toBe(true);
  expect(caveat(row('tune'))).toBe(null);
  expect(row('tune').visual_acceptance).toBe('unverified');
- expect(row('configuration').effective_purpose_review.status).toBe('uncertain');
- expect(caveat(row('configuration'))).toContain('Functional classification uncertain');
+ expect(row('configuration').current_type_id).toBe('machine-settings');
+ expect(row('configuration').effective_purpose_review.status).toBe('resolved');
+ expect(caveat(row('configuration'))).toBe(null);
+ expect(row('configuration').individual_review_records.some(x=>x.verdict==='uncertain')).toBe(true);
+ expect(row('configuration').entity_review_status).toBe('legacy-unverified');
+ expect(row('configuration').visual_acceptance).toBe('unverified');
 });
 
  test('MASSO F3 purpose resolves while entity and visual acceptance remain open', async () => {

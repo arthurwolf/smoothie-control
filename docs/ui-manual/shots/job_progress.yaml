@@ -32,3 +32,33 @@ shots:
       - {id: jp_panel_title, kind: text, text: Job control, wrap: none, layout: {shrink: 0}}
       - {id: jp_panel_paused, kind: job_progress, label: Job, percent: 55, job_state: paused, file: gcode/bracket.gcode, a11y: {label: Paused job}}
       - {id: jp_panel_jog, kind: jog_cluster, size: small, steps: [0.1, 1, 10], initial_step: 1, confirm_above: 10, disabled: true, min_z: -20, a11y: {label: Jog cluster while paused}}
+  - id: finished_success
+    title: Finished job at 100 percent
+    caption: At 100 percent the fill turns to the success color and the state reads idle. The file name stays under the bar so the operator can confirm which file finished.
+    theme: light
+    viewport: {width: 420, height: 130}
+    content:
+      - {id: jp_done, kind: job_progress, label: Printing, percent: 100, job_state: idle, file: gcode/benchy.gcode, a11y: {label: Print progress}}
+  - id: unknown_empty
+    title: No percentage and no file size yet
+    caption: When the machine reports neither a percentage nor a file size, the bar stays empty and the percentage reads two dashes instead of zero. The state falls back to idle and the file line is hidden because no file is known.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 130}
+    content:
+      - {id: jp_unknown, kind: job_progress, label: Job, a11y: {label: Job progress}}
+  - id: small_viewport
+    title: Small panel with a compact bar
+    caption: On a 200 px wide strip the small size keeps the title, the percentage and the state in one readable column without clipping.
+    theme: cyberpunk-dark
+    viewport: {width: 200, height: 110}
+    content:
+      - {id: jp_small_strip, kind: job_progress, label: Job, size: small, percent: 33, job_state: running, file: gcode/hook.gcode, a11y: {label: Job progress}}
+  - id: portrait_stack
+    title: Portrait panel stacking two jobs
+    caption: On a tall portrait panel the two bars stack under a heading, so each job keeps its own percentage, state and file name.
+    theme: material-dark
+    viewport: {width: 260, height: 420, shape: rect}
+    content:
+      - {id: jp_portrait_title, kind: text, text: Jobs, wrap: none, layout: {shrink: 0}}
+      - {id: jp_portrait_main, kind: job_progress, label: Main, percent: 61, job_state: running, file: gcode/frame.gcode, a11y: {label: Main job progress}}
+      - {id: jp_portrait_second, kind: job_progress, label: Spare, size: small, tone: info, percent: 12, job_state: paused, show_file: false, a11y: {label: Spare job progress}}

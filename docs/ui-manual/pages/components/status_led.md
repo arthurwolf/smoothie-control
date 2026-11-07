@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `status_led` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `status_led` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -137,6 +137,100 @@ content:
         label: Door closed
         a11y: {label: Door state}
 after: [{tap: ctx_power}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_led/small_viewport.png' | relative_url }}" alt="Small lamps on a compact screen: On a 160 by 100 pixel screen the small caption-sized lamps fit in a column, and the labels name each condition so the lamp needs no separate text." loading="lazy" width="248" height="188"><figcaption>material-dark theme, 160 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>Small lamps on a compact screen</h3><p>On a 160 by 100 pixel screen the small caption-sized lamps fit in a column, and the labels name each condition so the lamp needs no separate text.</p><pre><code class="language-yaml">container: {padding: 8, gap: 6}
+content:
+  - id: sm_link
+    kind: status_led
+    size: small
+    on: true
+    tone: success
+    label: Link up
+    a11y: {label: Link state}
+  - id: sm_door
+    kind: status_led
+    size: small
+    on: false
+    tone: warning
+    label: Door open
+    a11y: {label: Door state}
+  - id: sm_fault
+    kind: status_led
+    size: small
+    on: true
+    tone: error
+    blink_ms: 1000
+    label: Fault
+    a11y: {label: Fault lamp}</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_led/portrait_column.png' | relative_url }}" alt="A tall column of indicators on a portrait panel: On a narrow portrait screen the lamps stack in one column, each with its label, with the warning lamp blinking to draw the eye to the stalled axis." loading="lazy" width="328" height="548"><figcaption>cyberpunk-dark theme, 240 x 460 panel</figcaption></figure>
+<div class="shot-code"><h3>A tall column of indicators on a portrait panel</h3><p>On a narrow portrait screen the lamps stack in one column, each with its label, with the warning lamp blinking to draw the eye to the stalled axis.</p><pre><code class="language-yaml">container: {padding: 16, gap: 14}
+content:
+  - id: pt_heading
+    kind: heading
+    text: Status
+    a11y: {label: Status heading}
+  - id: pt_power
+    kind: status_led
+    size: medium
+    tone: success
+    on: true
+    label: Power on
+    a11y: {label: Power state}
+  - id: pt_spindle
+    kind: status_led
+    size: medium
+    tone: accent
+    on: false
+    label: Spindle idle
+    a11y: {label: Spindle state}
+  - id: pt_axis
+    kind: status_led
+    size: medium
+    tone: warning
+    on: true
+    blink_ms: 1000
+    label: Y axis stalled
+    a11y: {label: Y axis lamp}
+  - id: pt_estop
+    kind: status_led
+    size: medium
+    tone: error
+    on: false
+    label: Emergency stop
+    a11y: {label: Emergency stop lamp}</code></pre></div>
+</section>
+<section class="shot" id="shot-blink_rate_row">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/status_led/blink_rate_row.png' | relative_url }}" alt="Blink periods side by side: Three lit lamps with blink periods of 0, 500 and 2000 milliseconds show a steady lamp, a quick flash and a slow pulse; all three are lit at the same moment." loading="lazy" width="508" height="288"><figcaption>blueprint-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Blink periods side by side</h3><p>Three lit lamps with blink periods of 0, 500 and 2000 milliseconds show a steady lamp, a quick flash and a slow pulse; all three are lit at the same moment.</p><pre><code class="language-yaml">container: {padding: 16, gap: 12}
+content:
+  - id: br_steady
+    kind: status_led
+    size: medium
+    tone: accent
+    on: true
+    blink_ms: 0
+    label: Steady
+    a11y: {label: Steady lamp}
+  - id: br_quick
+    kind: status_led
+    size: medium
+    tone: accent
+    on: true
+    blink_ms: 500
+    label: Quick flash
+    a11y: {label: Quick flash lamp}
+  - id: br_slow
+    kind: status_led
+    size: medium
+    tone: accent
+    on: true
+    blink_ms: 2000
+    label: Slow pulse
+    a11y: {label: Slow pulse lamp}</code></pre></div>
 </section>
 </div>
 {% raw %}

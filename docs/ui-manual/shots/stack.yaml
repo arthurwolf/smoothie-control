@@ -51,3 +51,37 @@ shots:
         children:
           - {id: r_temp, kind: stat, caption: Hotend, value: 214, unit: "C", trend: neutral, a11y: {label: Hotend temperature}}
           - {id: r_feed, kind: stat, caption: Feed, value: 100, unit: "%", decimals: 0, trend: neutral, a11y: {label: Feed rate}}
+  - id: end_alignment
+    title: Stack aligned and packed to the end edges
+    caption: With justify end the row packs its buttons against the right edge, and with align end the column pushes its labels to the right; the empty space on the left is the stack's free room.
+    theme: light
+    viewport: {width: 420, height: 220, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: end_row, kind: stack, direction: row, justify: end, gap: small, children: [{id: e_a, kind: button, text: "Save"}, {id: e_b, kind: button, text: "Discard"}]}
+      - {id: end_col, kind: stack, direction: column, align: end, gap: none, children: [{id: e_title, kind: label, text: "Last job", role: caption, tone: muted}, {id: e_value, kind: label, text: "42 min", role: metric}]}
+  - id: small_viewport_pair
+    title: Label pair in a small window
+    caption: On a 160 by 120 panel the column stack keeps the caption above its value with no gap, so both stay readable without overlapping.
+    theme: cyberpunk-dark
+    viewport: {width: 160, height: 120, shape: rect}
+    container: {direction: column, padding: 8, gap: 6}
+    content:
+      - {id: small_pair, kind: stack, direction: column, gap: none, children: [{id: sm_title, kind: label, text: "Nozzle", role: caption, tone: muted}, {id: sm_value, kind: label, text: "215 C", role: metric}]}
+  - id: portrait_stack_column
+    title: Tall column of readouts on a portrait panel
+    caption: On a tall portrait panel the column stack spreads its three readouts top to bottom with a large gap, and grow lets the stack take the extra height.
+    theme: blueprint-dark
+    viewport: {width: 260, height: 520, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: portrait_heading, kind: heading, text: "Probe", a11y: {label: Probe heading}}
+      - id: portrait_column
+        kind: stack
+        direction: column
+        gap: large
+        grow: 1
+        children:
+          - {id: p_x, kind: label, text: "X 10.000 mm", role: metric}
+          - {id: p_y, kind: label, text: "Y 20.500 mm", role: metric}
+          - {id: p_z, kind: label, text: "Z 0.120 mm", role: metric}

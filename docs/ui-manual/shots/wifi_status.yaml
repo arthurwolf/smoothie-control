@@ -61,3 +61,32 @@ shots:
         quality: 64
         size: small
         a11y: {label: Printer link}
+  - id: small_viewport_material
+    title: Compact link in a narrow strip
+    caption: In a short strip the small size keeps the network name, the bars and the percentage on one line.
+    theme: material-dark
+    viewport: {width: 180, height: 84, shape: rect}
+    container: {direction: column, padding: 8, gap: 6}
+    content:
+      - id: wifi_strip
+        kind: wifi_status
+        ssid: "Shop-5G"
+        quality: 76
+        size: small
+  - id: portrait_stack_light
+    title: Link list on a tall portrait screen
+    caption: On a portrait screen the indicators stack in one column, each keeping its own bars, name and dBm line.
+    theme: light
+    viewport: {width: 260, height: 420, shape: rect}
+    container: {direction: column, padding: 12, gap: 12}
+    content:
+      - {id: wifi_portrait_a, kind: wifi_status, ssid: "Shop-5G", rssi: -48, size: medium}
+      - {id: wifi_portrait_b, kind: wifi_status, ssid: "Shop-2G", rssi: -66, size: medium}
+      - {id: wifi_portrait_c, kind: wifi_status, ssid: "Garage", rssi: -88, size: medium}
+  - id: label_fallback_zero_cyber
+    title: Zero quality and the label fallback
+    caption: A quality of 0 fills no bars and reads 0 percent, while the empty name falls back to the label text, so the two cases are told apart.
+    theme: cyberpunk-dark
+    viewport: {width: 340, height: 120, shape: rect}
+    content:
+      - {id: wifi_zero, kind: wifi_status, label: Spare AP, ssid: "", quality: 0, size: medium}

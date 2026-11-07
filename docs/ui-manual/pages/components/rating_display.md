@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `rating_display` component with different settings, themes, panel shapes and neighbours.
+6 pictures of the real web renderer, each with the YAML it was made from. They show the `rating_display` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -141,6 +141,47 @@ content:
         initial: 4
         tone: warning
         a11y: {label: Your score}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_and_full">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating_display/empty_and_full.png' | relative_url }}" alt="Empty, half and full scores with the number: A score of 0 leaves every outline empty, 2.5 fills half of the third star, and 5 fills the whole row; the number shows the same value each time." loading="lazy" width="508" height="318"><figcaption>material-dark theme, 420 x 230 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty, half and full scores with the number</h3><p>A score of 0 leaves every outline empty, 2.5 fills half of the third star, and 5 fills the whole row; the number shows the same value each time.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 12}
+content:
+  - id: rd_empty
+    kind: rating_display
+    value: 0
+    size: medium
+    show_value: true
+    count: "(0)"
+    tone: warning
+    a11y: {label: Unrated score}
+  - id: rd_half
+    kind: rating_display
+    value: 2.5
+    size: medium
+    show_value: true
+    count: "(17)"
+    tone: warning
+    a11y: {label: Half score}
+  - id: rd_full
+    kind: rating_display
+    value: 5
+    size: medium
+    show_value: true
+    count: "(302)"
+    tone: success
+    a11y: {label: Full score}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_strip">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating_display/small_panel_strip.png' | relative_url }}" alt="Small stars on a narrow strip: On a narrow 160 px strip the small size and no number keep five stars and a count on one line, which suits a status row." loading="lazy" width="248" height="188"><figcaption>blueprint-dark theme, 160 x 100 panel</figcaption></figure>
+<div class="shot-code"><h3>Small stars on a narrow strip</h3><p>On a narrow 160 px strip the small size and no number keep five stars and a count on one line, which suits a status row.</p><pre><code class="language-yaml">container: {direction: row, align: center, padding: 8, gap: 8}
+content:
+  - id: rd_strip
+    kind: rating_display
+    value: 4.5
+    size: small
+    count: "(64)"
+    tone: accent
+    a11y: {label: Strip rating}</code></pre></div>
 </section>
 </div>
 {% raw %}

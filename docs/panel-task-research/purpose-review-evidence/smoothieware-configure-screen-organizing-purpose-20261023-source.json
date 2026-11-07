@@ -1,0 +1,43 @@
+{
+  "interface_id": "fdm-smoothieware-glcd-panel",
+  "records": [
+    {
+      "evidence": [
+        {
+          "line_ranges": [
+            [
+              46,
+              93
+            ],
+            [
+              130,
+              144
+            ]
+          ],
+          "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/screens_3dprinter_MainMenuScreen.cpp",
+          "sha256": "e6762f69fc578ea540859255daadfd65cfcabd2613f6bbc838b999099935d3dd"
+        },
+        {
+          "line_ranges": [
+            [
+              109,
+              170
+            ]
+          ],
+          "path": "docs/research/panel-research/sources/fdm-smoothieware-glcd-panel/src/screens_ModifyValuesScreen.cpp",
+          "sha256": "0202b8be09e5d10ddc7412ec7345a51fe4a58557cfff7fd259dd4b5c8aeb7d97"
+        }
+      ],
+      "limits": [
+        "Source function establishes configured operations, not a compiled or installed firmware state.",
+        "The screen source includes acceleration, X/Y/Z steps per millimetre, Z home offset and LCD contrast; the available evidence does not establish persistence or save semantics.",
+        "Retained reconstruction values and pixel layout are illustrative/unverified; no runtime or visual acceptance is asserted.",
+        "No frequency, time, attention-majority, or workload inference."
+      ],
+      "organizing_purpose": "A controller configuration list edits acceleration, X/Y/Z steps per millimetre, Z home offset, and display contrast.",
+      "rationale": "The retained source constructs the screen with controller and axis parameter setters for acceleration, X/Y/Z steps per millimetre and Z home offset, plus an LCD contrast control. The shared ModifyValues implementation applies each selected item’s setter to edited values. The values concern machine/controller configuration; contrast is a secondary display preference. No claim is made that values persist, that a single deployed build exposes every conditional item, or that the reconstruction is a native screenshot.",
+      "screen_id": "configure_screen"
+    }
+  ],
+  "schema": "smoothie.panel.purpose-source-evidence.v1"
+}

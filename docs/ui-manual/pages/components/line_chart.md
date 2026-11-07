@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `line_chart` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `line_chart` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -128,6 +128,110 @@ content:
     empty_text: Waiting for data
     show_grid: false
     a11y: {label: Trend with no samples yet}</code></pre></div>
+</section>
+<section class="shot" id="shot-three_series_state_cyberpunk">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/line_chart/three_series_state_cyberpunk.png' | relative_url }}" alt="Three live series on one scale: Three series share the 0 to 260 degree scale and are named in the legend; each one reads its own state key, so an action that rewrites the hotend key redraws only that line." loading="lazy" width="508" height="368"><figcaption>cyberpunk-dark theme, 420 x 280 panel</figcaption></figure>
+<div class="shot-code"><h3>Three live series on one scale</h3><p>Three series share the 0 to 260 degree scale and are named in the legend; each one reads its own state key, so an action that rewrites the hotend key redraws only that line.</p><pre><code class="language-yaml">state_defaults:
+  hotend_temp: [24, 58, 110, 165, 205, 224, 236, 240, 241, 240]
+  bed_temp: [24, 31, 44, 60, 74, 85, 92, 96, 98, 99]
+  chamber_temp: [23, 24, 25, 26, 27, 28, 28, 29, 29, 30]
+content:
+  - id: printer_temps
+    kind: line_chart
+    series_key: hotend_temp
+    series_key_2: bed_temp
+    series_key_3: chamber_temp
+    legend: [Hotend, Bed, Chamber]
+    labels: ["0 min", "2 min", "4 min", "6 min", "8 min"]
+    min: 0
+    max: 260
+    show_axis: true
+    decimals: 0
+    a11y: {label: "Hotend, bed and chamber temperature, degrees"}
+  - id: cool_down
+    kind: button
+    text: Cool hotend
+    events:
+      activate:
+        - kind: set_state
+          scope: screen
+          key: hotend_temp
+          value: [240, 228, 210, 180, 150, 120, 90, 60]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_mini_load">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/line_chart/small_viewport_mini_load.png' | relative_url }}" alt="Spindle load on a small panel: On a small panel a single series at size small, with no axis numbers and under thirty samples, stays readable beside its caption." loading="lazy" width="328" height="228"><figcaption>blueprint-dark theme, 240 x 140 panel</figcaption></figure>
+<div class="shot-code"><h3>Spindle load on a small panel</h3><p>On a small panel a single series at size small, with no axis numbers and under thirty samples, stays readable beside its caption.</p><pre><code class="language-yaml">state_defaults:
+  mini_load: [18, 22, 30, 41, 37, 52, 60, 58, 66, 71, 64, 69, 75, 72, 80]
+container: {padding: 8, gap: 6, direction: column}
+content:
+  - id: mini_caption
+    kind: label
+    text: "Spindle load, last 15 passes"
+    role: caption
+    tone: muted
+    a11y: {label: Spindle load caption}
+  - id: mini_load
+    kind: line_chart
+    series_key: mini_load
+    size: small
+    variant: line
+    min: 0
+    max: 100
+    show_grid: true
+    show_axis: false
+    show_dots: true
+    a11y: {label: "Spindle load percent, last 15 passes"}</code></pre></div>
+</section>
+<section class="shot" id="shot-preheat_panel_context">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/line_chart/preheat_panel_context.png' | relative_url }}" alt="Preheat chart beside its controls: In a light card the chart sits between a heading, a live readout and a button that writes a preheat ramp into the state key, so the trend redraws after a tap." loading="lazy" width="508" height="468"><figcaption>light theme, 420 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Preheat chart beside its controls</h3><p>In a light card the chart sits between a heading, a live readout and a button that writes a preheat ramp into the state key, so the trend redraws after a tap.</p><pre><code class="language-yaml">state_defaults: {preheat_temp: [25, 25, 25, 25]}
+container: {padding: 12, gap: 10}
+content:
+  - id: preheat_heading
+    kind: heading
+    text: Preheat
+    a11y: {label: Preheat heading}
+  - id: preheat_card
+    kind: card
+    title: PLA profile
+    subtitle: "Target 210 °C hotend, 60 °C bed"
+    variant: tonal
+    padding: medium
+    children:
+      - id: preheat_readout
+        kind: label
+        text: "Hotend 25 °C"
+        tone: accent
+        a11y: {label: Current hotend temperature}
+      - id: preheat_chart
+        kind: line_chart
+        series_key: preheat_temp
+        variant: step
+        size: medium
+        min: 0
+        max: 220
+        labels: [Start, Ramp, Hold]
+        show_dots: true
+        a11y: {label: "Preheat set point and hotend, degrees"}
+    actions:
+      - id: preheat_go
+        kind: button
+        text: Start preheat
+        events:
+          activate:
+            - kind: set_state
+              scope: screen
+              key: preheat_temp
+              value: [25, 90, 150, 210, 210, 210]
+      - id: preheat_stop
+        kind: button
+        text: Stop
+        events:
+          activate:
+            - kind: set_state
+              scope: screen
+              key: preheat_temp
+              value: [210, 120, 60, 25]</code></pre></div>
 </section>
 </div>
 {% raw %}

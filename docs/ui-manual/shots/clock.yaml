@@ -57,3 +57,30 @@ shots:
         children:
           - {id: ctx_clock, kind: clock, size: small, label: Current time, time: "14:35", date: "2026-10-14", a11y: {label: Current time}}
           - {id: ctx_chip, kind: chip, text: "Printing layer 42", tone: accent, variant: tonal, size: small, a11y: {label: Layer chip}}
+  - id: unbound_time
+    title: Clock before its time is bound
+    caption: Until the host binds time, the clock reads two dashes instead of a guessed hour. This is the state a panel shows before the controller sends the time.
+    theme: light
+    viewport: {width: 300, height: 150, shape: rect}
+    container: {padding: 14, gap: 8, justify: center, align: center}
+    content:
+      - {id: unb_clock, kind: clock, size: large, label: Unbound clock, date: "", a11y: {label: Unbound clock}}
+      - {id: unb_chip, kind: chip, text: "Waiting for time", tone: neutral, variant: outlined, size: small, a11y: {label: Waiting chip}}
+  - id: small_viewport
+    title: Small clock in a compact corner
+    caption: On a 180 by 110 panel a small clock with no date line fits a corner next to a status chip, and the digits keep their width.
+    theme: material-dark
+    viewport: {width: 180, height: 110, shape: rect}
+    container: {padding: 8, gap: 4, justify: center}
+    content:
+      - {id: sm_clock, kind: clock, size: small, label: Corner clock, time: "09:41", date: "", a11y: {label: Corner clock}}
+      - {id: sm_chip, kind: chip, text: "Idle", tone: accent, variant: tonal, size: small, a11y: {label: Idle chip}}
+  - id: elapsed_since
+    title: Elapsed time from a set start value
+    caption: With since set to ten minutes, elapsed mode counts H:MM:SS from that value on the panel clock. Before the panel clock reaches the since value it reads 0:00:00.
+    theme: cyberpunk-dark
+    viewport: {width: 320, height: 150, shape: rect}
+    container: {padding: 10, gap: 6, justify: center}
+    content:
+      - {id: es_heading, kind: heading, text: "Print uptime", a11y: {label: Print uptime heading}}
+      - {id: es_clock, kind: clock, mode: elapsed, size: medium, label: Print uptime, since: 600000, date: "", a11y: {label: Print uptime}}

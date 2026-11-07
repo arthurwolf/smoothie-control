@@ -106,3 +106,19 @@ shots:
       - {id: cfg_tree, kind: tree_view, variant: filled, tone: warning, initial: expanded, select_key: cfg_pick, a11y: {label: Heater settings}, nodes: [{key: heater, text: Heater, branch: true}, {key: pid, text: PID gains, depth: 1, parent: 0, root: 0}, {key: limits, text: Limits, depth: 1, parent: 0, root: 0}]}
     after:
       - {tap: cfg_switch}
+  - id: small_panel_collapsed
+    title: Small panel with a collapsed tree
+    caption: On a small panel the tree starts closed under its heading, so only the top-level rows show and the child rows stay hidden until their branch is opened.
+    theme: material-dark
+    viewport: {width: 200, height: 170, shape: rect}
+    content:
+      - {id: small_heading, kind: label, text: "Fans and temps", layout: {shrink: 0}}
+      - id: small_tree
+        kind: tree_view
+        size: small
+        initial: collapsed
+        a11y: {label: Temperature and fan menu}
+        nodes:
+          - {key: temps, text: Temperatures, branch: true}
+          - {key: hotend, text: Hotend, depth: 1, parent: 0, root: 0}
+          - {key: fans, text: Fans, branch: true}

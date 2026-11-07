@@ -49,3 +49,29 @@ shots:
     content:
       - {id: stick_disabled, kind: joystick, size: small, disabled: true, decimals: 2, show_readout: true, a11y: {label: Disabled joystick}}
       - {id: stick_disabled_note, kind: key_value, label: Stick, value: Off while running, tone: muted, layout_mode: stacked, a11y: {label: Stick state}}
+  - id: filled_small_deflected
+    title: Filled small stick held deflected
+    caption: The filled variant on a small 200 pixel panel, shown with the knob already pushed up and to the right, so the readout shows the distance that releasing would move.
+    theme: material-dark
+    viewport: {width: 200, height: 200, shape: rect}
+    state_defaults:
+      jx: 0.7
+      jy: -0.4
+    container: {align: center, justify: center, padding: 8}
+    content:
+      - {id: stick_filled, kind: joystick, size: small, variant: filled, tone: success, decimals: 1, a11y: {label: Filled joystick}}
+  - id: jog_neighbours_landscape
+    title: Stick beside a jog pad on a landscape panel
+    caption: The joystick sits between a small jog pad and a readout, the way a pendant places analog and fixed-step jogging side by side, so the two controls can be compared at a glance.
+    theme: cyberpunk-dark
+    viewport: {width: 520, height: 260}
+    container: {direction: row, align: center, justify: center, padding: 12, gap: 14}
+    content:
+      - {id: jog_side, kind: jog_pad, size: small, variant: tonal, a11y: {label: Jog pad}}
+      - {id: stick_side, kind: joystick, size: medium, variant: tonal, tone: accent, range: 5, a11y: {label: Joystick jog}}
+      - kind: panel
+        id: jog_side_panel
+        layout: {direction: column, gap: 6, padding: 8}
+        children:
+          - {id: side_feed, kind: key_value, label: Feed, value: 1000 mm/min, mono: true, layout_mode: stacked, a11y: {label: Feed rate}}
+          - {id: side_state, kind: machine_state_badge, machine_state: Idle, a11y: {label: Machine state}}

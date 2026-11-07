@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `label` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `label` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -152,6 +152,60 @@ after: [{tap: bed_60}]</code></pre></div>
     value: 0.35
     layout: {shrink: 0, min_height: 12}
   - {id: light_switch, kind: switch, label: Work light}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_panel_caption">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/label/small_panel_caption.png' | relative_url }}" alt="Caption and label on a small panel: On a small panel the label and caption roles keep the text readable without spending space on large titles or section headings." loading="lazy" width="248" height="198"><figcaption>material-dark theme, 160 x 110 panel</figcaption></figure>
+<div class="shot-code"><h3>Caption and label on a small panel</h3><p>On a small panel the label and caption roles keep the text readable without spending space on large titles or section headings.</p><pre><code class="language-yaml">container:
+  direction: column
+  align: start
+  justify: center
+  padding: 8
+  gap: 6
+content:
+  - {id: small_feed, kind: label, text: Feed rate, role: label, tone: muted}
+  - id: small_feed_value
+    kind: label
+    role: metric
+    tone: accent
+    bindings: {text: "unit(session.feed_rate ?? 1250, \" mm/min\", 0)"}
+  - id: small_updated
+    kind: label
+    text: "Updated 14:02"
+    role: caption
+    tone: muted</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_status_column">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/label/portrait_status_column.png' | relative_url }}" alt="Labels with icons in a tall portrait panel: A tall portrait panel stacks a heading, two icon labels with tones and a mono command line in one column, so each status row keeps its own line." loading="lazy" width="328" height="488"><figcaption>cyberpunk-dark theme, 240 x 400 panel</figcaption></figure>
+<div class="shot-code"><h3>Labels with icons in a tall portrait panel</h3><p>A tall portrait panel stacks a heading, two icon labels with tones and a mono command line in one column, so each status row keeps its own line.</p><pre><code class="language-yaml">container:
+  direction: column
+  align: start
+  justify: start
+  padding: 12
+  gap: 10
+content:
+  - {id: portrait_heading, kind: label, text: Machine status, role: title}
+  - id: portrait_door
+    kind: label
+    icon: icons/alert-triangle.png
+    text: Door open
+    role: label
+    tone: warning
+  - id: portrait_probe
+    kind: label
+    text: Probe ready
+    role: label
+    tone: success
+  - id: portrait_endstop
+    kind: label
+    icon: icons/alert-triangle.png
+    text: Endstop triggered
+    role: label
+    tone: error
+  - id: portrait_command
+    kind: label
+    text: G0 X10 Y0 Z5
+    role: mono
+    tone: muted</code></pre></div>
 </section>
 </div>
 {% raw %}

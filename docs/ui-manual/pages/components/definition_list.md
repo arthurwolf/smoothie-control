@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `definition_list` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `definition_list` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -134,6 +134,63 @@ content:
       - {key: eta, text: Remaining, value: "1 h 05 min"}
     a11y: {label: Current job details}
   - {id: job_open, kind: button, text: Open job}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_success_tight">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/small_success_tight.png' | relative_url }}" alt="Small viewport with the success tone: On a small rectangular screen the small size keeps all four rows visible; the success tone marks a list that reports a passed check." loading="lazy" width="328" height="238"><figcaption>light theme, 240 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with the success tone</h3><p>On a small rectangular screen the small size keeps all four rows visible; the success tone marks a list that reports a passed check.</p><pre><code class="language-yaml">content:
+  - id: check_result
+    kind: definition_list
+    variant: plain
+    size: small
+    orientation: side
+    tone: success
+    dividers: false
+    items:
+      - {key: probe, text: Probe, value: OK}
+      - {key: home, text: Homing, value: Done}
+      - {key: fan, text: Fan, value: "40 %"}
+      - {key: sd, text: SD card, value: Ready}
+    a11y: {label: Check result}</code></pre></div>
+</section>
+<section class="shot" id="shot-empty_placeholder_text">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/empty_placeholder_text.png' | relative_url }}" alt="Empty list showing placeholder text: With no items the component shows its empty text instead of rows, so a panel never looks broken before a job is loaded." loading="lazy" width="448" height="268"><figcaption>blueprint-dark theme, 360 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Empty list showing placeholder text</h3><p>With no items the component shows its empty text instead of rows, so a panel never looks broken before a job is loaded.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 8}
+content:
+  - id: job_head
+    kind: text
+    text: Current job
+    wrap: none
+    layout: {shrink: 0}
+  - id: no_job
+    kind: definition_list
+    variant: boxed
+    size: medium
+    orientation: side
+    items: []
+    empty_text: No job loaded
+    a11y: {label: Current job details}</code></pre></div>
+</section>
+<section class="shot" id="shot-error_portrait_with_button">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/definition_list/error_portrait_with_button.png' | relative_url }}" alt="Error tone in a portrait status panel: The error tone colours the whole list red, and the button under it stays readable as the action to take; the list is stacked to suit the tall narrow panel." loading="lazy" width="388" height="568"><figcaption>cyberpunk-dark theme, 300 x 480 panel</figcaption></figure>
+<div class="shot-code"><h3>Error tone in a portrait status panel</h3><p>The error tone colours the whole list red, and the button under it stays readable as the action to take; the list is stacked to suit the tall narrow panel.</p><pre><code class="language-yaml">container: {direction: column, padding: 14, gap: 12}
+content:
+  - id: fault_head
+    kind: text
+    text: Fault
+    wrap: none
+    layout: {shrink: 0}
+  - id: fault_list
+    kind: definition_list
+    variant: boxed
+    size: medium
+    orientation: stacked
+    tone: error
+    items:
+      - {key: code, text: Code, value: MAX_TEMP}
+      - {key: hot, text: Hotend, value: "288 °C"}
+      - {key: limit, text: Limit, value: "260 °C"}
+    a11y: {label: Fault details}
+  - {id: fault_clear, kind: button, text: Acknowledge}</code></pre></div>
 </section>
 </div>
 {% raw %}

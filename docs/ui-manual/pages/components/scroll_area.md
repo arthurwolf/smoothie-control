@@ -31,7 +31,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `scroll_area` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `scroll_area` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -252,6 +252,128 @@ content:
             value: "110 C"
             mono: true
             a11y: {label: Bed limit}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_vertical_no_fade">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/small_vertical_no_fade.png' | relative_url }}" alt="A compact vertical window with no fade and no gap: With gap none and fade off, the rows touch and the window shows a hard bottom edge, so the operator sees the list only as a clipped window on a small screen." loading="lazy" width="288" height="208"><figcaption>material-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>A compact vertical window with no fade and no gap</h3><p>With gap none and fade off, the rows touch and the window shows a hard bottom edge, so the operator sees the list only as a clipped window on a small screen.</p><pre><code class="language-yaml">container: {direction: column, padding: 6, gap: 6}
+content:
+  - id: small_scroll
+    kind: scroll_area
+    axis: vertical
+    gap: none
+    padding: 0
+    fade: false
+    a11y: {label: Small status list}
+    children:
+      - id: sv_1
+        kind: label
+        text: Nozzle 210 C
+        role: body
+        layout: {shrink: 0}
+      - id: sv_2
+        kind: label
+        text: Bed 60 C
+        role: body
+        layout: {shrink: 0}
+      - id: sv_3
+        kind: label
+        text: Fan 100 %
+        role: body
+        layout: {shrink: 0}
+      - id: sv_4
+        kind: label
+        text: Speed 100 %
+        role: body
+        layout: {shrink: 0}
+      - id: sv_5
+        kind: label
+        text: Flow 98 %
+        role: body
+        layout: {shrink: 0}</code></pre></div>
+</section>
+<section class="shot" id="shot-horizontal_large_gap_fade">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/horizontal_large_gap_fade.png' | relative_url }}" alt="A horizontal strip with a wide gap and the trailing fade: The horizontal axis fills the row, the wide gap separates the cards, and the fade at the right edge tells the operator that more cards lie off screen." loading="lazy" width="508" height="238"><figcaption>light theme, 420 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>A horizontal strip with a wide gap and the trailing fade</h3><p>The horizontal axis fills the row, the wide gap separates the cards, and the fade at the right edge tells the operator that more cards lie off screen.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10, justify: center}
+content:
+  - id: card_strip
+    kind: scroll_area
+    axis: horizontal
+    gap: large
+    padding: 4
+    fade: true
+    a11y: {label: Recent jobs}
+    children:
+      - {id: cs_1, kind: chip, text: Bracket v2}
+      - {id: cs_2, kind: chip, text: Lid print}
+      - {id: cs_3, kind: chip, text: Test cube}
+      - {id: cs_4, kind: chip, text: Calibration}
+      - {id: cs_5, kind: chip, text: Gear set}
+      - {id: cs_6, kind: chip, text: Spool holder}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_with_neighbours">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/scroll_area/panel_with_neighbours.png' | relative_url }}" alt="A content-sized list between a heading and a key value in a panel: The heading and the summary stay fixed, while the content-sized list takes only the room its rows need and scrolls once the panel runs out of height." loading="lazy" width="448" height="388"><figcaption>cyberpunk-dark theme, 360 x 300 panel</figcaption></figure>
+<div class="shot-code"><h3>A content-sized list between a heading and a key value in a panel</h3><p>The heading and the summary stay fixed, while the content-sized list takes only the room its rows need and scrolls once the panel runs out of height.</p><pre><code class="language-yaml">container: {direction: column, padding: 10, gap: 10}
+content:
+  - kind: panel
+    id: queue_panel
+    layout: {direction: column, gap: 8, padding: 10}
+    children:
+      - id: queue_heading
+        kind: heading
+        text: Job queue
+        level: h3
+        layout: {shrink: 0}
+      - id: queue_total
+        kind: key_value
+        label: Queued
+        value: "7 jobs"
+        mono: true
+        a11y: {label: Queued jobs}
+        layout: {shrink: 0}
+      - id: queue_scroll
+        kind: scroll_area
+        axis: vertical
+        sizing: content
+        gap: small
+        padding: 4
+        fade: true
+        a11y: {label: Queued job list}
+        children:
+          - id: qj_1
+            kind: label
+            text: "1. Bracket v2"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_2
+            kind: label
+            text: "2. Lid print"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_3
+            kind: label
+            text: "3. Test cube"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_4
+            kind: label
+            text: "4. Calibration"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_5
+            kind: label
+            text: "5. Gear set"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_6
+            kind: label
+            text: "6. Spool holder"
+            role: body
+            layout: {shrink: 0}
+          - id: qj_7
+            kind: label
+            text: "7. Cable clip"
+            role: body
+            layout: {shrink: 0}</code></pre></div>
 </section>
 </div>
 {% raw %}

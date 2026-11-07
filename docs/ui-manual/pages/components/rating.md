@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `rating` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `rating` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -210,6 +210,58 @@ content:
         value: bracket_v2.gcode
         mono: true
         a11y: {label: File}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_tight_viewport">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating/small_tight_viewport.png' | relative_url }}" alt="Half-step score on a small screen: On a 168 px wide screen the small size with five symbols is 144 px, so the row fits with an 8 px margin and the encoder can reach every half step without touch." loading="lazy" width="256" height="208"><figcaption>material-dark theme, 168 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Half-step score on a small screen</h3><p>On a 168 px wide screen the small size with five symbols is 144 px, so the row fits with an 8 px margin and the encoder can reach every half step without touch.</p><pre><code class="language-yaml">container: {direction: column, padding: 8, gap: 6}
+content:
+  - id: rt_tight_label
+    kind: label
+    text: Grade
+    role: label
+    layout: {shrink: 0}
+  - id: rt_tight
+    kind: rating
+    label: Grade
+    size: small
+    max: 5
+    allow_half: true
+    initial: 2.5
+    tone: warning
+    a11y: {label: Grade}</code></pre></div>
+</section>
+<section class="shot" id="shot-disabled_and_focus_step">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/rating/disabled_and_focus_step.png' | relative_url }}" alt="Disabled score beside a focused one: The disabled row is greyed out and ignores input, while the row below has the focus frame; the adjust step after the focus raises its score from 2 to 3." loading="lazy" width="448" height="308"><figcaption>cyberpunk-dark theme, 360 x 220 panel</figcaption></figure>
+<div class="shot-code"><h3>Disabled score beside a focused one</h3><p>The disabled row is greyed out and ignores input, while the row below has the focus frame; the adjust step after the focus raises its score from 2 to 3.</p><pre><code class="language-yaml">container: {direction: column, padding: 12, gap: 10}
+content:
+  - id: rt_dis_label
+    kind: label
+    text: Locked after printing
+    role: label
+    layout: {shrink: 0}
+  - id: rt_disabled
+    kind: rating
+    label: Locked score
+    size: medium
+    max: 5
+    initial: 4
+    tone: accent
+    disabled: true
+    a11y: {label: Locked score}
+  - id: rt_focus_label
+    kind: label
+    text: Open for scoring
+    role: label
+    layout: {shrink: 0}
+  - id: rt_focus
+    kind: rating
+    label: Open score
+    size: medium
+    max: 5
+    initial: 2
+    tone: success
+    a11y: {label: Open score}
+after: [{focus: rt_focus}, {adjust: 1}]</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `switch` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `switch` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -162,6 +162,85 @@ content:
         bind: ctx_probe_on
         a11y: {label: "Probe until bed is hot, disabled"}
 after: [{tap: ctx_power_loss}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_compact">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/small_compact.png' | relative_url }}" alt="Small viewport with compact rows: On a narrow strip the compact small switches stay one per row, and the whole row is the touch target. The first switch is flipped by the operator and its track changes in the same frame." loading="lazy" width="308" height="238"><figcaption>light theme, 220 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with compact rows</h3><p>On a narrow strip the compact small switches stay one per row, and the whole row is the touch target. The first switch is flipped by the operator and its track changes in the same frame.</p><pre><code class="language-yaml">container: {padding: 10, gap: 6}
+content:
+  - id: sm_fan
+    kind: switch
+    label: Fan
+    size: small
+    spacing: compact
+    bind: sm_fan_on
+    a11y: {label: Fan}
+  - id: sm_light
+    kind: switch
+    label: Light
+    size: small
+    spacing: compact
+    initial: true
+    variant: outlined
+    bind: sm_light_on
+    a11y: {label: Light}
+after: [{tap: sm_fan}]</code></pre></div>
+</section>
+<section class="shot" id="shot-portrait_stack">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/portrait_stack.png' | relative_url }}" alt="Portrait column of spacious switches: In a tall portrait panel the switches stack in one column with spacious spacing for glove use. Long labels wrap onto a second line instead of pushing the track off the row." loading="lazy" width="328" height="608"><figcaption>material-dark theme, 240 x 520 panel</figcaption></figure>
+<div class="shot-code"><h3>Portrait column of spacious switches</h3><p>In a tall portrait panel the switches stack in one column with spacious spacing for glove use. Long labels wrap onto a second line instead of pushing the track off the row.</p><pre><code class="language-yaml">container: {padding: 14, gap: 14}
+content:
+  - id: pt_heater
+    kind: switch
+    label: Enable heater
+    size: medium
+    spacing: spacious
+    tone: warning
+    bind: pt_heater_on
+    a11y: {label: Enable heater}
+  - id: pt_fan
+    kind: switch
+    label: Cooling fan after print
+    size: medium
+    spacing: spacious
+    initial: true
+    bind: pt_fan_on
+    a11y: {label: Cooling fan after print}
+  - id: pt_steps
+    kind: switch
+    label: Show millimeters
+    size: medium
+    spacing: spacious
+    variant: outlined
+    bind: pt_steps_on
+    a11y: {label: Show millimeters}
+  - id: pt_sound
+    kind: switch
+    label: Button sounds
+    size: medium
+    spacing: spacious
+    tone: success
+    initial: true
+    bind: pt_sound_on
+    a11y: {label: Button sounds}</code></pre></div>
+</section>
+<section class="shot" id="shot-controlled_value">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/switch/controlled_value.png' | relative_url }}" alt="Controlled switch that waits for its source: This pump switch is bound to a machine reading, so a tap raises change but the track keeps showing the reading until the source is updated. Use this pattern when the truth lives outside the switch." loading="lazy" width="448" height="268"><figcaption>cyberpunk-dark theme, 360 x 180 panel</figcaption></figure>
+<div class="shot-code"><h3>Controlled switch that waits for its source</h3><p>This pump switch is bound to a machine reading, so a tap raises change but the track keeps showing the reading until the source is updated. Use this pattern when the truth lives outside the switch.</p><pre><code class="language-yaml">container: {padding: 14, gap: 12}
+content:
+  - id: cv_pump
+    kind: switch
+    label: Pump running
+    value: true
+    tone: success
+    size: medium
+    a11y: {label: Pump running}
+  - id: cv_note
+    kind: text
+    text: Reading from pump sensor
+    wrap: none
+    layout: {shrink: 0}
+    a11y: {label: Sensor note}
+after: [{tap: cv_pump}]</code></pre></div>
 </section>
 </div>
 {% raw %}

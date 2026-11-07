@@ -138,3 +138,59 @@ shots:
             children:
               - {id: saved_status, kind: label, text: "Profile saved", layout: {shrink: 0}}
           - {id: saved_button, kind: button, text: Edit profile}
+  - id: small_viewport_light
+    title: Small success hint on a compact panel
+    caption: On a small two-hundred pixel panel the small size keeps a short success hint under the status label, with the clearance strip reserved so the bubble is not cut off.
+    theme: light
+    viewport: {width: 200, height: 120, shape: rect}
+    after:
+      - {tap: small_hint}
+      - {wait_ms: 300}
+    content:
+      - id: small_hint
+        kind: tooltip
+        text: Probe saved
+        size: small
+        tone: success
+        placement: bottom
+        clearance: 36
+        min_width: 120
+        max_width: 140
+        a11y: {label: Probe saved hint}
+        children:
+          - {id: small_status, kind: label, text: "Probe OK", layout: {shrink: 0}}
+  - id: set_state_accent_cyber
+    title: Accent hint opened by a button and kept open
+    caption: With trigger none the status label keeps its own touches, and the Show button sets the open flag to true; duration zero keeps the accent hint above the label until the Hide button clears it.
+    theme: cyberpunk-dark
+    viewport: {width: 420, height: 240, shape: rect}
+    state_defaults:
+      probe_open: false
+    content:
+      - id: probe_stack
+        kind: container
+        layout: {direction: column, gap: 10, align: stretch}
+        children:
+          - id: probe_row
+            kind: container
+            layout: {direction: row, gap: 10, align: center}
+            children:
+              - id: probe_hint
+                kind: tooltip
+                text: Mesh leveling is ready
+                trigger: none
+                open_key: probe_open
+                tone: accent
+                duration_ms: 0
+                placement: top
+                clearance: 40
+                min_width: 200
+                a11y: {label: Mesh leveling hint}
+                children:
+                  - {id: probe_label, kind: label, text: "Mesh 9 points", layout: {shrink: 0}}
+          - id: probe_buttons
+            kind: container
+            layout: {direction: row, gap: 8, align: center}
+            children:
+              - {id: show_probe, kind: button, text: Show hint, events: {activate: [{kind: set_state, scope: screen, key: probe_open, value: true}]}}
+              - {id: hide_probe, kind: button, text: Hide hint, events: {activate: [{kind: set_state, scope: screen, key: probe_open, value: false}]}}

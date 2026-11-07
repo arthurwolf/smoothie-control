@@ -38,3 +38,42 @@ shots:
     after:
       - {tap: settings_button}
       - {wait_ms: 300}
+  - id: large_filled_material
+    title: Large filled drawer on material dark
+    caption: The large filled panel covers most of the width, so the dimmed strip at the right is the only part of the screen still visible behind it.
+    theme: material-dark
+    viewport: {width: 480, height: 300}
+    content:
+      - {id: filters_drawer, kind: drawer, title: Filters, open: true, size: large, variant: filled, children: [{id: filter_done, kind: label, text: Done only}, {id: filter_week, kind: label, text: Last 7 days}, {id: filter_file, kind: label, text: Bracket v2}]}
+  - id: portrait_opened_by_button
+    title: Portrait panel opened by a button
+    caption: On a tall portrait screen the drawer is closed at first; the Menu button opens the medium panel from the left over the full height of the screen.
+    theme: light
+    viewport: {width: 260, height: 480}
+    content:
+      - {id: menu_button, kind: button, text: Menu, layout: {height: 48}, a11y: {label: Open menu}, events: {activate: [{kind: set_state, scope: screen, key: menu_open, value: true}]}}
+      - {id: menu_drawer, kind: drawer, title: Menu, open_key: menu_open, size: medium, children: [{id: menu_files, kind: label, text: Files}, {id: menu_setup, kind: label, text: Setup}, {id: menu_about, kind: label, text: About}]}
+    after:
+      - {tap: menu_button}
+      - {wait_ms: 300}
+  - id: small_viewport_menu
+    title: Small screen with a small drawer
+    caption: On a narrow 160 by 130 px screen the small drawer leaves a visible strip of the screen so the operator keeps their place.
+    theme: blueprint-dark
+    viewport: {width: 160, height: 130}
+    content:
+      - {id: tiny_drawer, kind: drawer, title: Menu, open: true, size: small, variant: tonal, children: [{id: tiny_files, kind: label, text: Files}, {id: tiny_jobs, kind: label, text: Jobs}]}
+  - id: panel_context_with_neighbours
+    title: Menu drawer over a machine screen
+    caption: The Menu button sits beside a status label and a heading; tapping it opens a left drawer whose buttons sit over the dimmed screen.
+    theme: light
+    viewport: {width: 480, height: 320}
+    container: {padding: 12, gap: 10}
+    content:
+      - {id: mill_title, kind: text, text: Mill control, layout: {height: 28}}
+      - {id: mill_menu_button, kind: button, text: Menu, layout: {height: 44}, a11y: {label: Open menu}, events: {activate: [{kind: set_state, scope: screen, key: mill_menu_open, value: true}]}}
+      - {id: mill_status, kind: label, text: Machine idle, layout: {height: 28}}
+      - {id: mill_menu, kind: drawer, title: Menu, open_key: mill_menu_open, size: medium, variant: filled, children: [{id: mill_files, kind: button, text: Files, layout: {height: 40}, a11y: {label: Files}}, {id: mill_setup, kind: button, text: Setup, layout: {height: 40}, a11y: {label: Setup}}]}
+    after:
+      - {tap: mill_menu_button}
+      - {wait_ms: 300}

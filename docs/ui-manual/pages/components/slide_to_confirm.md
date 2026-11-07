@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-6 pictures of the real web renderer, each with the YAML it was made from. They show the `slide_to_confirm` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `slide_to_confirm` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -149,6 +149,43 @@ after: [{focus: spindle_slide}, {adjust: 10}]</code></pre></div>
     tone: accent
     a11y: {label: Slide to run next job}
 after: [{focus: next_job_slide}, {adjust: 10}]</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_threshold">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/slide_to_confirm/small_viewport_threshold.png' | relative_url }}" alt="Small panel with a lower threshold: On a small panel the handle is still a full-height target; a threshold of 80 arms the control after eight encoder steps, before the handle reaches the far end." loading="lazy" width="288" height="208"><figcaption>cyberpunk-dark theme, 200 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Small panel with a lower threshold</h3><p>On a small panel the handle is still a full-height target; a threshold of 80 arms the control after eight encoder steps, before the handle reaches the far end.</p><pre><code class="language-yaml">content:
+  - id: spindle_short
+    kind: label
+    text: Spindle off
+    layout: {shrink: 0}
+  - id: home_small
+    kind: slide_to_confirm
+    label: Slide to home
+    confirm_label: Home
+    cancel_label: Stop
+    size: small
+    tone: accent
+    threshold: 80
+    a11y: {label: Slide to home all axes}
+after: [{focus: home_small}, {adjust: 8}]</code></pre></div>
+</section>
+<section class="shot" id="shot-armed_outlined_no_timeout">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/slide_to_confirm/armed_outlined_no_timeout.png' | relative_url }}" alt="Armed outlined control that never disarms by timer: With arm_timeout_ms set to 0 the armed keys stay on screen until the operator taps Run or Back, so the timer is off for this control." loading="lazy" width="448" height="288"><figcaption>blueprint-dark theme, 360 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Armed outlined control that never disarms by timer</h3><p>With arm_timeout_ms set to 0 the armed keys stay on screen until the operator taps Run or Back, so the timer is off for this control.</p><pre><code class="language-yaml">state_defaults: {probe_armed: true}
+content:
+  - id: probe_hint
+    kind: label
+    text: Probe ready
+    layout: {shrink: 0}
+  - id: probe_slide
+    kind: slide_to_confirm
+    label: Slide to run probe
+    confirm_label: Run
+    cancel_label: Back
+    variant: outlined
+    tone: accent
+    bind: probe_armed
+    arm_timeout_ms: 0
+    a11y: {label: Slide to run probe}</code></pre></div>
 </section>
 </div>
 {% raw %}

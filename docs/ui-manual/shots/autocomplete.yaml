@@ -125,3 +125,82 @@ shots:
       - id: job_start
         kind: button
         text: Start job
+  - id: bottom_sheet_warning_blueprint
+    title: Pinned to the bottom with a warning tone
+    caption: With placement bottom the list rises from the lower edge like a sheet, within thumb reach, and the warning tone marks a choice that needs care.
+    theme: blueprint-dark
+    viewport: {width: 420, height: 440}
+    content:
+      - id: feed_label
+        kind: label
+        text: Feed override
+      - id: feed_field
+        kind: autocomplete
+        label: Feed rate
+        show_label: false
+        variant: outlined
+        tone: warning
+        size: medium
+        placement: bottom
+        open: true
+        placeholder: Choose a rate
+        entry_hint: Or type a percent
+        max_length: 8
+        bind: feed_text
+        initial: 100%
+        items:
+          - {key: p50, text: 50%}
+          - {key: p100, text: 100%}
+          - {key: p150, text: 150%}
+        a11y: {label: Feed rate}
+  - id: disabled_error_light
+    title: Disabled risky field in a settings panel
+    caption: A disabled field is greyed out, ignores taps and keeps its text; the error tone on an enabled field would mark a risky choice, here it is locked by the controller.
+    theme: light
+    viewport: {width: 360, height: 220}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - id: limit_title
+        kind: label
+        text: Speed limit
+      - id: speed_limit_field
+        kind: autocomplete
+        label: Speed limit
+        show_label: false
+        tone: error
+        size: medium
+        disabled: true
+        initial: Fast
+        bind: speed_limit_text
+        items:
+          - {key: fine, text: Fine}
+          - {key: fast, text: Fast}
+        a11y: {label: Speed limit}
+      - id: limit_note
+        kind: label
+        text: Locked while a job runs.
+  - id: small_open_cyberpunk
+    title: Small field with its list opened by a tap
+    caption: The small size keeps each suggestion row at 32 px, so the narrow panel shows the typed entry and the short list of names together.
+    theme: cyberpunk-dark
+    viewport: {width: 200, height: 300}
+    content:
+      - id: small_profile_field
+        kind: autocomplete
+        label: Profile
+        size: small
+        variant: plain
+        tone: accent
+        placement: top
+        placeholder: Pick one
+        entry_hint: Type a name
+        max_length: 12
+        bind: profile_text
+        initial: Default
+        items:
+          - {key: def, text: Default}
+          - {key: eco, text: Eco}
+          - {key: fast, text: Fast}
+        a11y: {label: Profile}
+    after:
+      - {tap: small_profile_field}

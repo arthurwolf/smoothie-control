@@ -29,7 +29,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-4 pictures of the real web renderer, each with the YAML it was made from. They show the `pagination` component with different settings, themes, panel shapes and neighbours.
+7 pictures of the real web renderer, each with the YAML it was made from. They show the `pagination` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -109,6 +109,56 @@ content:
         initial: 2
         select_key: sd_page
         a11y: {label: SD file pages}</code></pre></div>
+</section>
+<section class="shot" id="shot-compact_small_panel">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pagination/compact_small_panel.png' | relative_url }}" alt="Compact pager on a small panel: On a small rectangular panel the compact variant at size small keeps the page count readable beside a single status label." loading="lazy" width="308" height="208"><figcaption>cyberpunk-dark theme, 220 x 120 panel</figcaption></figure>
+<div class="shot-code"><h3>Compact pager on a small panel</h3><p>On a small rectangular panel the compact variant at size small keeps the page count readable beside a single status label.</p><pre><code class="language-yaml">container: {padding: 10, gap: 8, justify: center, align: center}
+content:
+  - id: sp_label
+    kind: label
+    text: Files
+    a11y: {label: Files heading}
+  - id: sp_pages
+    kind: pagination
+    variant: compact
+    size: small
+    pages: 12
+    initial: 6
+    select_key: small_page
+    a11y: {label: Small panel file pages}</code></pre></div>
+</section>
+<section class="shot" id="shot-custom_labels_first_page">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pagination/custom_labels_first_page.png' | relative_url }}" alt="Custom Prev and Next labels on the first page: The words Prev and Next replace the angle brackets on a wide panel, and Prev is greyed out because page one is current." loading="lazy" width="508" height="238"><figcaption>light theme, 420 x 150 panel</figcaption></figure>
+<div class="shot-code"><h3>Custom Prev and Next labels on the first page</h3><p>The words Prev and Next replace the angle brackets on a wide panel, and Prev is greyed out because page one is current.</p><pre><code class="language-yaml">container: {padding: 16, gap: 10, justify: center, align: center}
+content:
+  - id: cl_label
+    kind: label
+    text: Page 1 of 3
+    a11y: {label: Page position}
+  - id: cl_pages
+    kind: pagination
+    size: large
+    pages: 3
+    initial: 1
+    prev_text: Prev
+    next_text: Next
+    select_key: cl_page
+    a11y: {label: Three pages of results}</code></pre></div>
+</section>
+<section class="shot" id="shot-last_page_next_greyed">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/pagination/last_page_next_greyed.png' | relative_url }}" alt="Last page with Next greyed out: On the last of eight pages the Next button is greyed out, and the window of page numbers shows the final five positions with page eight highlighted." loading="lazy" width="508" height="288"><figcaption>material-dark theme, 420 x 200 panel</figcaption></figure>
+<div class="shot-code"><h3>Last page with Next greyed out</h3><p>On the last of eight pages the Next button is greyed out, and the window of page numbers shows the final five positions with page eight highlighted.</p><pre><code class="language-yaml">content:
+  - id: lp_heading
+    kind: heading
+    text: Job history
+    a11y: {label: Job history heading}
+  - id: lp_pages
+    kind: pagination
+    size: medium
+    pages: 8
+    initial: 8
+    select_key: job_history_page
+    a11y: {label: Job history pages}</code></pre></div>
 </section>
 </div>
 {% raw %}

@@ -37,3 +37,29 @@ shots:
       - {id: machine_heading, kind: heading, text: Machine, a11y: {label: Machine heading}}
       - {id: psu_panel, kind: power_status, label: 24 V supply, size: medium, voltage: 21.4, current: 4.10, warn_below: 22, fault_below: 20}
       - {id: machine_note, kind: label, text: "Amber means check the supply before a long job.", layout: {shrink: 0}}
+  - id: zero_thresholds
+    title: Default thresholds switch the warnings off
+    caption: With warn_below and fault_below left at zero, the lamp stays green for any reading, so a 0.4 V logic rail is shown as ok.
+    theme: material-dark
+    viewport: {width: 360, height: 140, shape: rect}
+    container: {direction: column, padding: 12, gap: 8}
+    content:
+      - {id: logic_rail, kind: power_status, label: Logic rail, voltage: 0.4, current: 0.05}
+      - {id: rail_note, kind: label, text: "Set warn_below and fault_below to see warnings.", layout: {shrink: 0}}
+  - id: tiny_viewport
+    title: Smallest viewport with a small supply lamp
+    caption: At 160 by 90 pixels the small lamp and the status text fit on one row with no detail line.
+    theme: light
+    viewport: {width: 160, height: 90, shape: rect}
+    container: {direction: column, padding: 8, gap: 4}
+    content:
+      - {id: psu_tiny, kind: power_status, label: PSU, size: small, voltage: 24.0, current: 2.8, warn_below: 22, fault_below: 20}
+  - id: unbound_snapshot
+    title: No reported voltage shows dashes and a ring
+    caption: With no voltage bound and no machine snapshot value, the lamp is a hollow ring and the status reads two dashes, never a green lamp.
+    theme: cyberpunk-dark
+    viewport: {width: 380, height: 180, shape: rect}
+    container: {direction: column, padding: 12, gap: 10}
+    content:
+      - {id: psu_unbound, kind: power_status, label: Machine supply, warn_below: 22, fault_below: 20}
+      - {id: spindle_note, kind: label, text: "Spindle power is read from the drive, not from this panel.", layout: {shrink: 0}}

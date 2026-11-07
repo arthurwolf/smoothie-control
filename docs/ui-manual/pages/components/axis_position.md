@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `axis_position` component with different settings, themes, panel shapes and neighbours.
+6 pictures of the real web renderer, each with the YAML it was made from. They show the `axis_position` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -75,6 +75,19 @@ content:
     variant: filled
     unit: inch
     decimals: 4
+    a11y: {label: Axis positions}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_two_axis_plain">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/axis_position/small_two_axis_plain.png' | relative_url }}" alt="Two-axis readout on a small panel without homed dots: A 2D machine on a small panel uses the small size and the text variant with no unit suffix and no homed dots, because it has no endstops; the one-decimal positions still show two dashes until a machine is connected." loading="lazy" width="248" height="184"><figcaption>light theme, 160 x 96 panel</figcaption></figure>
+<div class="shot-code"><h3>Two-axis readout on a small panel without homed dots</h3><p>A 2D machine on a small panel uses the small size and the text variant with no unit suffix and no homed dots, because it has no endstops; the one-decimal positions still show two dashes until a machine is connected.</p><pre><code class="language-yaml">content:
+  - id: dro_small
+    kind: axis_position
+    axes: [X, Y]
+    size: small
+    variant: text
+    unit: none
+    decimals: 1
+    show_homed: false
     a11y: {label: Axis positions}</code></pre></div>
 </section>
 <section class="shot" id="shot-panel_context">

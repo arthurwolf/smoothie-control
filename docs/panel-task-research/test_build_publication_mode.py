@@ -65,6 +65,14 @@ class BuildPublicationModeTest(unittest.TestCase):
                     self.run_build(folder)
                 self.assertEqual((folder.parent / 'panel-task-research.html').read_bytes(), original)
 
+    def test_default_updates_current_coverage_without_rewriting_historical_chapters(self):
+        historical = '<details class="chapter" id="history">' + PARAGRAPH + '</details>'
+        folder = self.fixture(('<p>' + PARAGRAPH + '</p>' + historical).encode())
+        self.run_build(folder)
+        text = (folder.parent / 'panel-task-research.html').read_text()
+        self.assertTrue(text.startswith('<p>0 of 0 records currently have numeric proxies and 0 remain explicitly unscored</p>'))
+        self.assertTrue(text.endswith(historical))
+
     def test_data_only_does_not_require_a_publication_file(self):
         folder = self.fixture(b'')
         publication = folder.parent / 'panel-task-research.html'

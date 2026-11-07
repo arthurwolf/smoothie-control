@@ -28,7 +28,7 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
 
 ## Screenshots
 
-5 pictures of the real web renderer, each with the YAML it was made from. They show the `flow_override` component with different settings, themes, panel shapes and neighbours.
+8 pictures of the real web renderer, each with the YAML it was made from. They show the `flow_override` component with different settings, themes, panel shapes and neighbours.
 
 {% endraw %}
 <div class="shot-list">
@@ -103,6 +103,65 @@ content:
   - id: flow_readout
     kind: label
     bindings: {text: "concat('Requested ', number(screen.flow_value, 0))"}</code></pre></div>
+</section>
+<section class="shot" id="shot-small_viewport_error">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/flow_override/small_viewport_error.png' | relative_url }}" alt="Small viewport with a 5 percent step: On a small panel the small size fits in a short strip, and the error tone with a 5 percent step shows a flow pushed well above the reference." loading="lazy" width="328" height="218"><figcaption>material-dark theme, 240 x 130 panel</figcaption></figure>
+<div class="shot-code"><h3>Small viewport with a 5 percent step</h3><p>On a small panel the small size fits in a short strip, and the error tone with a 5 percent step shows a flow pushed well above the reference.</p><pre><code class="language-yaml">state_defaults: {flow_value: 112}
+content:
+  - id: flow_strip
+    kind: flow_override
+    value_key: flow_value
+    initial: 100
+    size: small
+    variant: tonal
+    tone: error
+    step: 5
+    min: 80
+    max: 120
+    reference: 100
+    label: Flow
+    a11y: {label: Strip flow override}</code></pre></div>
+</section>
+<section class="shot" id="shot-round_outlined_steps">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/flow_override/round_outlined_steps.png' | relative_url }}" alt="Round panel, outlined, 5 percent steps: On a round panel the medium outlined card stays inside the widest chord, and the tick mark at 100 percent shows how far the flow has moved from the reference." loading="lazy" width="368" height="368"><figcaption>light theme, 280 x 280 round panel</figcaption></figure>
+<div class="shot-code"><h3>Round panel, outlined, 5 percent steps</h3><p>On a round panel the medium outlined card stays inside the widest chord, and the tick mark at 100 percent shows how far the flow has moved from the reference.</p><pre><code class="language-yaml">state_defaults: {flow_value: 90}
+content:
+  - id: flow_round_outlined
+    kind: flow_override
+    value_key: flow_value
+    initial: 100
+    size: medium
+    variant: outlined
+    step: 5
+    min: 80
+    max: 120
+    reference: 100
+    label: Flow
+    a11y: {label: Round flow override}</code></pre></div>
+</section>
+<section class="shot" id="shot-panel_with_speed">
+<figure class="shot-image"><img src="{{ '/assets/component-shots/flow_override/panel_with_speed.png' | relative_url }}" alt="Beside speed and feed overrides: In a realistic print screen the flow sits between the speed and feed overrides, so the operator compares the three percentages in one view." loading="lazy" width="528" height="468"><figcaption>cyberpunk-dark theme, 440 x 380 panel</figcaption></figure>
+<div class="shot-code"><h3>Beside speed and feed overrides</h3><p>In a realistic print screen the flow sits between the speed and feed overrides, so the operator compares the three percentages in one view.</p><pre><code class="language-yaml">state_defaults: {flow_value: 104, speed_value: 110, feed_value: 100}
+content:
+  - {id: print_heading, kind: heading, text: Print overrides, level: h2}
+  - id: print_speed
+    kind: speed_override
+    value_key: speed_value
+    initial: 100
+    label: Speed
+    a11y: {label: Print speed override}
+  - id: print_flow
+    kind: flow_override
+    value_key: flow_value
+    initial: 100
+    label: Flow
+    a11y: {label: Print flow override}
+  - id: print_feed
+    kind: feed_override
+    value_key: feed_value
+    initial: 100
+    label: Feed
+    a11y: {label: Print feed override}</code></pre></div>
 </section>
 </div>
 {% raw %}

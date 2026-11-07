@@ -1,9 +1,19 @@
 """Focused byte-preservation tests for gesture-library inventory updates."""
 import unittest
-from sync_gesture_manifests import update_manifest
+from pathlib import Path
+from sync_gesture_manifests import update_manifest, library
 
 
 class GestureManifestTests(unittest.TestCase):
+    def test_refresh_keeps_device_editors_registered(self):
+        files = library(Path(__file__).resolve().parents[2])
+        updated = update_manifest('files:\n', files)
+        # Losing either record makes the Settings navigation target unreadable
+        # even though its authored YAML remains present on disk.
+        self.assertIn('path: "shared/gestures-v1/settings.yaml"', updated)
+        self.assertIn('path: "shared/gestures-v1/favorite-settings.yaml"', updated)
+        self.assertEqual(update_manifest(updated, files), updated)
+
     def test_preserves_unrelated_bytes_and_is_idempotent(self):
         original = '# user comment\npackage_id: "fixture"\nfiles:\n  -\n    path: "home.yaml"\n    byte_length: 2\n    sha256: "' + 'a' * 64 + '"\n    media_type: "application/yaml"\nextensions: {custom: true}\n'
         updated = update_manifest(original, {'shared/gestures-v1/context.yaml': b'new'})
