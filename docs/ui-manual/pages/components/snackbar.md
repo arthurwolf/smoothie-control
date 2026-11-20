@@ -337,7 +337,10 @@ The registry stores one template that the decoder expands into ordinary primitiv
 kind: container
 part: root
 bindings:
-  visible: "({{open}}) && !{{state.dismissed}} && ({{duration_ms}} == 0 || {{state.shown_at}} < 0 || (time.ms ?? 0) - {{state.shown_at}} < {{duration_ms}})"
+  visible: >-
+    ({{open}}) && !{{state.dismissed}} && ({{duration_ms}} == 0 ||
+    {{state.shown_at}} < 0 || (time.ms ?? 0) - {{state.shown_at}} <
+    {{duration_ms}})
 layout:
   position: absolute
   overlay: true

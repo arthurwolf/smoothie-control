@@ -276,7 +276,13 @@ children:
         part: percent
         text: "--"
         bindings:
-          text: "(({{percent}}) ?? machine.job.percent.value ?? ((({{total_bytes}}) ?? 0) > 0 ? clamp((machine.job.progress.value ?? 0) * 100 / {{total_bytes}}, 0, 100) : null)) == null ? '--' : concat(fmt(clamp(({{percent}}) ?? machine.job.percent.value ?? ((machine.job.progress.value ?? 0) * 100 / ({{total_bytes}} ?? 1)), 0, 100), 0), '%')"
+          text: >-
+            (({{percent}}) ?? machine.job.percent.value ?? ((({{total_bytes}})
+            ?? 0) > 0 ? clamp((machine.job.progress.value ?? 0) * 100 /
+            {{total_bytes}}, 0, 100) : null)) == null ? '--' :
+            concat(fmt(clamp(({{percent}}) ?? machine.job.percent.value ??
+            ((machine.job.progress.value ?? 0) * 100 / ({{total_bytes}} ?? 1)),
+            0, 100), 0), '%')
   - kind: text
     part: file
     text: ""
@@ -296,23 +302,44 @@ children:
         radius: "=h / 2"
         color: "part:track"
       - kind: rounded_rect
-        if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) != 'paused') && (({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) < 100"
+        if: >-
+          =(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ??
+          0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} :
+          0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) !=
+          'paused') && (({{percent}}) ?? machine.job.percent.value ??
+          (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100
+          / {{total_bytes}} : 0)) < 100
         x: 0
         y: 0
-        width: "=max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) / 100, 0, 1))"
+        width: >-
+          =max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ??
+          (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100
+          / {{total_bytes}} : 0)) / 100, 0, 1))
         height: "=h"
         radius: "=h / 2"
         color: "part:fill"
       - kind: rounded_rect
-        if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) == 'paused') && (({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) < 100"
+        if: >-
+          =(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ??
+          0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} :
+          0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) ==
+          'paused') && (({{percent}}) ?? machine.job.percent.value ??
+          (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100
+          / {{total_bytes}} : 0)) < 100
         x: 0
         y: 0
-        width: "=max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) / 100, 0, 1))"
+        width: >-
+          =max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ??
+          (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100
+          / {{total_bytes}} : 0)) / 100, 0, 1))
         height: "=h"
         radius: "=h / 2"
         color: "part:fill_paused"
       - kind: rounded_rect
-        if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) >= 100"
+        if: >-
+          =(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ??
+          0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} :
+          0)) >= 100
         x: 0
         y: 0
         width: "=w"
@@ -327,13 +354,29 @@ children:
         part: layer_text
         text: ""
         bindings:
-          text: "(((({{layer}}) ?? machine.job.layer.value ?? null)) == null || ((({{layer}}) ?? machine.job.layer.value ?? null)) < 1) ? '' : ((((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) > 0 ? concat('Layer ', fmt((({{layer}}) ?? machine.job.layer.value), 0), ' / ', fmt((({{layers}}) ?? machine.job.layer_count.value), 0)) : concat('Layer ', fmt((({{layer}}) ?? machine.job.layer.value), 0)))"
+          text: >-
+            (((({{layer}}) ?? machine.job.layer.value ?? null)) == null ||
+            ((({{layer}}) ?? machine.job.layer.value ?? null)) < 1) ? '' :
+            ((((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) >
+            0 ? concat('Layer ', fmt((({{layer}}) ?? machine.job.layer.value),
+            0), ' / ', fmt((({{layers}}) ?? machine.job.layer_count.value), 0))
+            : concat('Layer ', fmt((({{layer}}) ?? machine.job.layer.value),
+            0)))
           visible: "((({{layer}}) ?? machine.job.layer.value ?? null)) != null"
       - kind: text
         part: time_text
         text: ""
         bindings:
-          text: "(((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ? '' : concat(floor(max((({{remaining}}) ?? machine.job.remaining_s.value), 0) / 3600), ':', floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value), 0), 3600) / 60) < 10 ? '0' : '', floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value), 0), 3600) / 60), ':', floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value), 0), 60)) < 10 ? '0' : '', floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value), 0), 60)), ' left')"
+          text: >-
+            (((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) ==
+            null) ? '' : concat(floor(max((({{remaining}}) ??
+            machine.job.remaining_s.value), 0) / 3600), ':',
+            floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value),
+            0), 3600) / 60) < 10 ? '0' : '', floor(mod(max((({{remaining}}) ??
+            machine.job.remaining_s.value), 0), 3600) / 60), ':',
+            floor(mod(max((({{remaining}}) ?? machine.job.remaining_s.value),
+            0), 60)) < 10 ? '0' : '', floor(mod(max((({{remaining}}) ??
+            machine.job.remaining_s.value), 0), 60)), ' left')
           visible: "((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) != null"
 ```
 

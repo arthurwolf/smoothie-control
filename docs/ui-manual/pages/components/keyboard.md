@@ -400,7 +400,12 @@ children:
               scope: "{{state.text.scope}}"
               key: "{{state.text.key}}"
               value:
-                expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})) : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"
+                expr: >-
+                  len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) <
+                  {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ??
+                  {{opt.text}}) : {{opt.text}})) : (({{value}}) ??
+                  ({{state.text}}) ?? {{initial}})
             - kind: set_state
               scope: "{{state.shift.scope}}"
               key: "{{state.shift.key}}"
@@ -425,7 +430,12 @@ children:
               scope: "{{state.text.scope}}"
               key: "{{state.text.key}}"
               value:
-                expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})) : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"
+                expr: >-
+                  len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) <
+                  {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ??
+                  {{opt.text}}) : {{opt.text}})) : (({{value}}) ??
+                  ({{state.text}}) ?? {{initial}})
             - kind: set_state
               scope: "{{state.shift.scope}}"
               key: "{{state.shift.key}}"
@@ -450,7 +460,12 @@ children:
               scope: "{{state.text.scope}}"
               key: "{{state.text.key}}"
               value:
-                expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})) : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"
+                expr: >-
+                  len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) <
+                  {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ??
+                  {{opt.text}}) : {{opt.text}})) : (({{value}}) ??
+                  ({{state.text}}) ?? {{initial}})
             - kind: set_state
               scope: "{{state.shift.scope}}"
               key: "{{state.shift.key}}"
@@ -475,7 +490,12 @@ children:
               scope: "{{state.text.scope}}"
               key: "{{state.text.key}}"
               value:
-                expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ?? {{opt.text}}) : {{opt.text}})) : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"
+                expr: >-
+                  len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) <
+                  {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}}), (({{state.shift}}) == true ? (({{opt.value}}) ??
+                  {{opt.text}}) : {{opt.text}})) : (({{value}}) ??
+                  ({{state.text}}) ?? {{initial}})
             - kind: set_state
               scope: "{{state.shift.scope}}"
               key: "{{state.shift.key}}"
@@ -508,7 +528,11 @@ children:
               scope: "{{state.text.scope}}"
               key: "{{state.text.key}}"
               value:
-                expr: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) < {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ?? {{initial}}), ' ') : (({{value}}) ?? ({{state.text}}) ?? {{initial}})"
+                expr: >-
+                  len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) <
+                  {{max_length}} ? concat((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}}), ' ') : (({{value}}) ?? ({{state.text}}) ??
+                  {{initial}})
             - {emit: key}
       - kind: button
         part: back_key
@@ -521,7 +545,41 @@ children:
               scope: "{{state.text.scope}}"
               key: "{{state.text.key}}"
               value:
-                expr: "concat((len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 0 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 0) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 1 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 1) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 2 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 2) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 3 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 3) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 4 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 4) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 5 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 5) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 6 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 6) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 7 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 7) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 8 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 8) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 9 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 9) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 10 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 10) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 11 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 11) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 12 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 12) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 13 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 13) : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 14 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 14) : ''))"
+                expr: >-
+                  concat((len((({{value}}) ?? ({{state.text}}) ?? {{initial}}))
+                  - 1 > 0 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}),
+                  0) : ''), (len((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}})) - 1 > 1 ? at((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}}), 1) : ''), (len((({{value}}) ?? ({{state.text}})
+                  ?? {{initial}})) - 1 > 2 ? at((({{value}}) ?? ({{state.text}})
+                  ?? {{initial}}), 2) : ''), (len((({{value}}) ??
+                  ({{state.text}}) ?? {{initial}})) - 1 > 3 ? at((({{value}}) ??
+                  ({{state.text}}) ?? {{initial}}), 3) : ''), (len((({{value}})
+                  ?? ({{state.text}}) ?? {{initial}})) - 1 > 4 ? at((({{value}})
+                  ?? ({{state.text}}) ?? {{initial}}), 4) : ''),
+                  (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 > 5
+                  ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 5) :
+                  ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) -
+                  1 > 6 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}),
+                  6) : ''), (len((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}})) - 1 > 7 ? at((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}}), 7) : ''), (len((({{value}}) ?? ({{state.text}})
+                  ?? {{initial}})) - 1 > 8 ? at((({{value}}) ?? ({{state.text}})
+                  ?? {{initial}}), 8) : ''), (len((({{value}}) ??
+                  ({{state.text}}) ?? {{initial}})) - 1 > 9 ? at((({{value}}) ??
+                  ({{state.text}}) ?? {{initial}}), 9) : ''), (len((({{value}})
+                  ?? ({{state.text}}) ?? {{initial}})) - 1 > 10 ?
+                  at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 10) :
+                  ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) -
+                  1 > 11 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}),
+                  11) : ''), (len((({{value}}) ?? ({{state.text}}) ??
+                  {{initial}})) - 1 > 12 ? at((({{value}}) ?? ({{state.text}})
+                  ?? {{initial}}), 12) : ''), (len((({{value}}) ??
+                  ({{state.text}}) ?? {{initial}})) - 1 > 13 ? at((({{value}})
+                  ?? ({{state.text}}) ?? {{initial}}), 13) : ''),
+                  (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) - 1 >
+                  14 ? at((({{value}}) ?? ({{state.text}}) ?? {{initial}}), 14)
+                  : ''))
             - {emit: key}
       - kind: button
         part: ok_key

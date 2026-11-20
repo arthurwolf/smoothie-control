@@ -36,7 +36,7 @@ root:
       text: Local demonstration only; no machine command.
 ```
 
-Save it as `home.yaml`, generate its manifest, and import the folder. Type a new value and press Enter. The readback should change after commit. Type another value and press Escape; the unfinished edit should cancel before Back.
+Save it as `home.yaml`, write a `package.yaml` for it, and import the folder. Type a new value and press Enter. The readback should change after commit. Type another value and press Escape; the unfinished edit should cancel before Back.
 
 ## Entry screens on small panels
 

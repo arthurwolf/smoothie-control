@@ -388,17 +388,49 @@ events:
       scope: "{{state.active.scope}}"
       key: "{{state.active.key}}"
       value:
-        expr: "(({{orientation}} == 'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} + 2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y - ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})) <= (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) + clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}})) / 2 ? 0 : 1)"
+        expr: >-
+          (({{orientation}} == 'horizontal' ?
+          clamp(round(round((clamp((pointer.x - ({{size_grip}} + 2)) / (w - 2 *
+          ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) *
+          {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}}) :
+          clamp(round(round((1 - clamp((pointer.y - ({{size_grip}} + 2)) / (h -
+          2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) *
+          {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}}))
+          <= (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}},
+          {{min}}, {{max}}) + clamp(({{value_high}}) ?? ({{state.hi}}) ??
+          {{initial_high}}, {{min}}, {{max}})) / 2 ? 0 : 1)
     - kind: set_state
       scope: "{{state.lo.scope}}"
       key: "{{state.lo.key}}"
       value:
-        expr: "({{state.active}} == 0 ? max({{min}}, min(({{orientation}} == 'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} + 2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y - ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})), clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min_gap}})) : clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}))"
+        expr: >-
+          ({{state.active}} == 0 ? max({{min}}, min(({{orientation}} ==
+          'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} +
+          2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) /
+          {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000,
+          {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y -
+          ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) *
+          ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} *
+          1000000) / 1000000, {{min}}, {{max}})), clamp(({{value_high}}) ??
+          ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min_gap}}))
+          : clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}},
+          {{max}}))
     - kind: set_state
       scope: "{{state.hi.scope}}"
       key: "{{state.hi.key}}"
       value:
-        expr: "({{state.active}} == 1 ? min({{max}}, max(({{orientation}} == 'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} + 2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y - ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})), clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) + {{min_gap}})) : clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}))"
+        expr: >-
+          ({{state.active}} == 1 ? min({{max}}, max(({{orientation}} ==
+          'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} +
+          2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) /
+          {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000,
+          {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y -
+          ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) *
+          ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} *
+          1000000) / 1000000, {{min}}, {{max}})), clamp(({{value_low}}) ??
+          ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) + {{min_gap}})) :
+          clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}},
+          {{max}}))
     - kind: set_state
       scope: "{{state.tap.scope}}"
       key: "{{state.tap.key}}"
@@ -409,12 +441,34 @@ events:
       scope: "{{state.lo.scope}}"
       key: "{{state.lo.key}}"
       value:
-        expr: "({{state.active}} == 0 ? max({{min}}, min(({{orientation}} == 'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} + 2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y - ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})), clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min_gap}})) : clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}))"
+        expr: >-
+          ({{state.active}} == 0 ? max({{min}}, min(({{orientation}} ==
+          'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} +
+          2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) /
+          {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000,
+          {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y -
+          ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) *
+          ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} *
+          1000000) / 1000000, {{min}}, {{max}})), clamp(({{value_high}}) ??
+          ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min_gap}}))
+          : clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}},
+          {{max}}))
     - kind: set_state
       scope: "{{state.hi.scope}}"
       key: "{{state.hi.key}}"
       value:
-        expr: "({{state.active}} == 1 ? min({{max}}, max(({{orientation}} == 'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} + 2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y - ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})), clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) + {{min_gap}})) : clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}))"
+        expr: >-
+          ({{state.active}} == 1 ? min({{max}}, max(({{orientation}} ==
+          'horizontal' ? clamp(round(round((clamp((pointer.x - ({{size_grip}} +
+          2)) / (w - 2 * ({{size_grip}} + 2)), 0, 1)) * ({{max}} - {{min}}) /
+          {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000,
+          {{min}}, {{max}}) : clamp(round(round((1 - clamp((pointer.y -
+          ({{size_grip}} + 2)) / (h - 2 * ({{size_grip}} + 2)), 0, 1)) *
+          ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} *
+          1000000) / 1000000, {{min}}, {{max}})), clamp(({{value_low}}) ??
+          ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) + {{min_gap}})) :
+          clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}},
+          {{max}}))
     - {emit: change}
   release:
     - kind: set_state
@@ -437,12 +491,24 @@ events:
       scope: "{{state.lo.scope}}"
       key: "{{state.lo.key}}"
       value:
-        expr: "clamp(({{state.active}} == 0 ? round((clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) + delta * {{step}}) * 1000000) / 1000000 : clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}})), {{min}}, min({{max}}, clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min_gap}}))"
+        expr: >-
+          clamp(({{state.active}} == 0 ? round((clamp(({{value_low}}) ??
+          ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) + delta *
+          {{step}}) * 1000000) / 1000000 : clamp(({{value_low}}) ??
+          ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}})), {{min}},
+          min({{max}}, clamp(({{value_high}}) ?? ({{state.hi}}) ??
+          {{initial_high}}, {{min}}, {{max}}) - {{min_gap}}))
     - kind: set_state
       scope: "{{state.hi.scope}}"
       key: "{{state.hi.key}}"
       value:
-        expr: "clamp(({{state.active}} == 1 ? round((clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) + delta * {{step}}) * 1000000) / 1000000 : clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}})), max({{min}}, clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) + {{min_gap}}), {{max}})"
+        expr: >-
+          clamp(({{state.active}} == 1 ? round((clamp(({{value_high}}) ??
+          ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) + delta *
+          {{step}}) * 1000000) / 1000000 : clamp(({{value_high}}) ??
+          ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}})), max({{min}},
+          clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}},
+          {{max}}) + {{min_gap}}), {{max}})
     - {emit: change}
     - {emit: commit}
 draw:
@@ -459,7 +525,11 @@ draw:
     when: "{{orientation}} == 'horizontal' && {{show_value}} == true"
     x: "=w"
     y: 10
-    text: "=concat(fmt(clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}), {{decimals}}), ' - ', fmt(clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}), {{decimals}}), {{unit}})"
+    text: >-
+      =concat(fmt(clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}},
+      {{min}}, {{max}}), {{decimals}}), ' - ', fmt(clamp(({{value_high}}) ??
+      ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}), {{decimals}}),
+      {{unit}})
     text_role: label
     anchor: end
     baseline: middle
@@ -468,7 +538,11 @@ draw:
     when: "{{orientation}} == 'vertical' && {{show_value}} == true"
     x: "=w / 2"
     y: 8
-    text: "=concat(fmt(clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}), {{decimals}}), ' - ', fmt(clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}), {{decimals}}), {{unit}})"
+    text: >-
+      =concat(fmt(clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}},
+      {{min}}, {{max}}), {{decimals}}), ' - ', fmt(clamp(({{value_high}}) ??
+      ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}), {{decimals}}),
+      {{unit}})
     text_role: label
     anchor: middle
     baseline: middle
@@ -481,9 +555,13 @@ draw:
       - kind: line
         points:
           - x: "=({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * i / {{ticks}}"
-            y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2) - {{size_grip}} - 1"
+            y: >-
+              =(({{show_label}} == true || {{show_value}} == true) ? h -
+              {{size_grip}} - 3 : h / 2) - {{size_grip}} - 1
           - x: "=({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * i / {{ticks}}"
-            y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2) - {{size_grip}} + 3"
+            y: >-
+              =(({{show_label}} == true || {{show_value}} == true) ? h -
+              {{size_grip}} - 3 : h / 2) - {{size_grip}} + 3
         width: 1
         color: "part:tick"
   - kind: repeat
@@ -503,53 +581,95 @@ draw:
     when: "{{orientation}} == 'horizontal'"
     points:
       - x: "=({{size_grip}} + 2)"
-        y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"
+        y: >-
+          =(({{show_label}} == true || {{show_value}} == true) ? h -
+          {{size_grip}} - 3 : h / 2)
       - x: "=w - ({{size_grip}} + 2)"
-        y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"
+        y: >-
+          =(({{show_label}} == true || {{show_value}} == true) ? h -
+          {{size_grip}} - 3 : h / 2)
     width: "={{size_line}} * {{variant_track_k}}"
     cap: round
     color: "part:track"
   - kind: line
     when: "{{orientation}} == 'horizontal'"
     points:
-      - x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
-        y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"
-      - x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
-        y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"
+      - x: >-
+          =(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) *
+          (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}},
+          {{max}}) - {{min}}) / ({{max}} - {{min}}))
+        y: >-
+          =(({{show_label}} == true || {{show_value}} == true) ? h -
+          {{size_grip}} - 3 : h / 2)
+      - x: >-
+          =(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) *
+          (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}},
+          {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))
+        y: >-
+          =(({{show_label}} == true || {{show_value}} == true) ? h -
+          {{size_grip}} - 3 : h / 2)
     width: "={{size_line}} * {{variant_track_k}}"
     cap: round
     color: "part:fill"
   - kind: circle
     when: "{{orientation}} == 'horizontal' && {{variant}} != 'outlined'"
-    x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
-    y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"
+    x: >-
+      =(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) *
+      (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}},
+      {{max}}) - {{min}}) / ({{max}} - {{min}}))
+    y: >-
+      =(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} -
+      3 : h / 2)
     radius: "{{size_grip}}"
     color: "part:thumb"
   - kind: circle
     when: "{{orientation}} == 'horizontal' && {{variant}} != 'outlined'"
-    x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
-    y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"
+    x: >-
+      =(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) *
+      (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}},
+      {{max}}) - {{min}}) / ({{max}} - {{min}}))
+    y: >-
+      =(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} -
+      3 : h / 2)
     radius: "{{size_grip}}"
     color: "part:thumb"
   - kind: ring
     when: "{{orientation}} == 'horizontal' && {{variant}} == 'outlined'"
-    x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
-    y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"
+    x: >-
+      =(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) *
+      (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}},
+      {{max}}) - {{min}}) / ({{max}} - {{min}}))
+    y: >-
+      =(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} -
+      3 : h / 2)
     radius: "{{size_grip}}"
     thickness: 3
     color: "part:thumb"
   - kind: ring
     when: "{{orientation}} == 'horizontal' && {{variant}} == 'outlined'"
-    x: "=(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
-    y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"
+    x: >-
+      =(({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) *
+      (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}},
+      {{max}}) - {{min}}) / ({{max}} - {{min}}))
+    y: >-
+      =(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} -
+      3 : h / 2)
     radius: "{{size_grip}}"
     thickness: 3
     color: "part:thumb"
   - kind: ring
     when: "{{orientation}} == 'horizontal'"
     if: "=component.focused"
-    x: "=({{state.active}}) == 0 ? (({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})) : (({{size_grip}} + 2) + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
-    y: "=(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} - 3 : h / 2)"
+    x: >-
+      =({{state.active}}) == 0 ? (({{size_grip}} + 2) + (w - 2 * ({{size_grip}}
+      + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}},
+      {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})) : (({{size_grip}} + 2)
+      + (w - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ??
+      ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) /
+      ({{max}} - {{min}}))
+    y: >-
+      =(({{show_label}} == true || {{show_value}} == true) ? h - {{size_grip}} -
+      3 : h / 2)
     radius: "={{size_grip}} + 4"
     thickness: 2
     color: "part:focus"
@@ -565,35 +685,53 @@ draw:
     when: "{{orientation}} == 'vertical'"
     points:
       - x: "=(w / 2)"
-        y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
+        y: >-
+          =(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) *
+          (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}},
+          {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))
       - x: "=(w / 2)"
-        y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
+        y: >-
+          =(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) *
+          (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}},
+          {{max}}) - {{min}}) / ({{max}} - {{min}}))
     width: "={{size_line}} * {{variant_track_k}}"
     cap: round
     color: "part:fill"
   - kind: circle
     when: "{{orientation}} == 'vertical' && {{variant}} != 'outlined'"
     x: "=(w / 2)"
-    y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
+    y: >-
+      =(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) *
+      (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}},
+      {{max}}) - {{min}}) / ({{max}} - {{min}}))
     radius: "{{size_grip}}"
     color: "part:thumb"
   - kind: circle
     when: "{{orientation}} == 'vertical' && {{variant}} != 'outlined'"
     x: "=(w / 2)"
-    y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
+    y: >-
+      =(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) *
+      (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}},
+      {{max}}) - {{min}}) / ({{max}} - {{min}}))
     radius: "{{size_grip}}"
     color: "part:thumb"
   - kind: ring
     when: "{{orientation}} == 'vertical' && {{variant}} == 'outlined'"
     x: "=(w / 2)"
-    y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
+    y: >-
+      =(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) *
+      (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}},
+      {{max}}) - {{min}}) / ({{max}} - {{min}}))
     radius: "{{size_grip}}"
     thickness: 3
     color: "part:thumb"
   - kind: ring
     when: "{{orientation}} == 'vertical' && {{variant}} == 'outlined'"
     x: "=(w / 2)"
-    y: "=(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
+    y: >-
+      =(h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) *
+      (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}},
+      {{max}}) - {{min}}) / ({{max}} - {{min}}))
     radius: "{{size_grip}}"
     thickness: 3
     color: "part:thumb"
@@ -601,7 +739,13 @@ draw:
     when: "{{orientation}} == 'vertical'"
     if: "=component.focused"
     x: "=(w / 2)"
-    y: "=({{state.active}}) == 0 ? (h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ?? {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})) : (h - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) * (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))"
+    y: >-
+      =({{state.active}}) == 0 ? (h - ({{size_grip}} + 2) - (h - 2 *
+      ({{size_grip}} + 2)) * (clamp(({{value_low}}) ?? ({{state.lo}}) ??
+      {{initial_low}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})) : (h
+      - ({{size_grip}} + 2) - (h - 2 * ({{size_grip}} + 2)) *
+      (clamp(({{value_high}}) ?? ({{state.hi}}) ?? {{initial_high}}, {{min}},
+      {{max}}) - {{min}}) / ({{max}} - {{min}}))
     radius: "={{size_grip}} + 4"
     thickness: 2
     color: "part:focus"

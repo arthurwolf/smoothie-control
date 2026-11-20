@@ -443,7 +443,9 @@ children:
     if: "{{readonly}} == false"
     text: "-"
     a11y: {label: Decrease, role: button}
-    enabled_when: "!({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) > {{min}})"
+    enabled_when: >-
+      !({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}})
+      ?? {{initial}}, {{min}}, {{max}}) > {{min}})
     layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
     events:
       activate:
@@ -451,7 +453,11 @@ children:
           scope: "{{state.v.scope}}"
           key: "{{state.v.key}}"
           value:
-            expr: "(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{step}} < {{min}} ? ({{wrap}} == true ? {{max}} : {{min}}) : round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{step}}) * 1000000) / 1000000)"
+            expr: >-
+              (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}},
+              {{max}}) - {{step}} < {{min}} ? ({{wrap}} == true ? {{max}} :
+              {{min}}) : round((clamp(({{value}}) ?? ({{state.v}}) ??
+              {{initial}}, {{min}}, {{max}}) - {{step}}) * 1000000) / 1000000)
         - {emit: change}
   - kind: container
     part: display
@@ -466,13 +472,17 @@ children:
         part: value_text
         text: ""
         bindings:
-          text: "concat(fmt(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}), {{decimals}}), {{unit}})"
+          text: >-
+            concat(fmt(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}},
+            {{min}}, {{max}}), {{decimals}}), {{unit}})
   - kind: button
     part: plus
     if: "{{readonly}} == false"
     text: "+"
     a11y: {label: Increase, role: button}
-    enabled_when: "!({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) < {{max}})"
+    enabled_when: >-
+      !({{disabled}}) && ({{wrap}} == true || clamp(({{value}}) ?? ({{state.v}})
+      ?? {{initial}}, {{min}}, {{max}}) < {{max}})
     layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
     events:
       activate:
@@ -480,7 +490,11 @@ children:
           scope: "{{state.v.scope}}"
           key: "{{state.v.key}}"
           value:
-            expr: "(clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + {{step}} > {{max}} ? ({{wrap}} == true ? {{min}} : {{max}}) : round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + {{step}}) * 1000000) / 1000000)"
+            expr: >-
+              (clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}},
+              {{max}}) + {{step}} > {{max}} ? ({{wrap}} == true ? {{min}} :
+              {{max}}) : round((clamp(({{value}}) ?? ({{state.v}}) ??
+              {{initial}}, {{min}}, {{max}}) + {{step}}) * 1000000) / 1000000)
         - {emit: change}
 ```
 

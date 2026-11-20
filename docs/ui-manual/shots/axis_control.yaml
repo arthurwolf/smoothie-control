@@ -2,14 +2,20 @@ kind: axis_control
 shots:
   - id: default_x
     title: One axis with the default step
-    caption: The X control shows its position, a minus and a plus button for the current step, and a Home row; the position reads two dashes until the machine reports a value.
+    caption: >-
+      The X control shows its position, a minus and a plus button for the
+      current step, and a Home row; the position reads two dashes until the
+      machine reports a value.
     theme: light
     viewport: {width: 320, height: 240}
     content:
       - {id: x_default, kind: axis_control, axis: x, label: X, value: 12.5, a11y: {label: X axis control}}
   - id: steps_shared
     title: Confirm a large step on the cyberpunk theme
-    caption: The shared step is 50, above the confirm limit of 10, so the plus button reads +50 and its first press only arms it; the second press reads Confirm +50 and moves the axis.
+    caption: >-
+      The shared step is 50, above the confirm limit of 10, so the plus button
+      reads +50 and its first press only arms it; the second press reads Confirm
+      +50 and moves the axis.
     theme: cyberpunk-dark
     viewport: {width: 320, height: 300}
     state_defaults:
@@ -19,7 +25,9 @@ shots:
       - {id: step_pick, kind: step_selector, steps: [0.1, 1, 10, 50], initial: 50, step_key: jog_step, a11y: {label: Jog step}}
   - id: sizes_variants
     title: Variants and sizes
-    caption: Small buttons suit dense panels; the outlined and text variants drop the raised card when the control sits on a busy page.
+    caption: >-
+      Small buttons suit dense panels; the outlined and text variants drop the
+      raised card when the control sits on a busy page.
     theme: blueprint-dark
     viewport: {width: 420, height: 300}
     content:
@@ -27,7 +35,9 @@ shots:
       - {id: a_outlined, kind: axis_control, axis: a, label: A, value: 90, variant: outlined, unit: degree, steps: [1, 5, 15], initial_step: 1, a11y: {label: A axis outlined}}
   - id: panel_context
     title: Three axis controls in a machine panel
-    caption: Three controls stacked in a panel, with a shared step selector and a position readout, as on a mill with a shared jog step.
+    caption: >-
+      Three controls stacked in a panel, with a shared step selector and a
+      position readout, as on a mill with a shared jog step.
     theme: light
     viewport: {width: 360, height: 620, shape: rect}
     container: {direction: column, padding: 10, gap: 8}
@@ -44,28 +54,36 @@ shots:
           - {id: mill_z, kind: axis_control, axis: z, label: Z, value: -2.40, step_key: mill_step, show_home: false, a11y: {label: Z axis control}}
   - id: round_safe
     title: Round panel inside the safe square
-    caption: On a round panel the control sits in the safe square, and its three-button rows fill that area so the position and the Home row stay readable.
+    caption: >-
+      On a round panel the control sits in the safe square, and its three-button
+      rows fill that area so the position and the Home row stay readable.
     theme: cyberpunk-dark
     viewport: {width: 320, height: 320, shape: round}
     content:
       - {id: x_round, kind: axis_control, axis: x, label: X, value: 7.25, variant: outlined, decimals: 2, a11y: {label: X axis round panel}}
   - id: disabled_running
     title: Disabled while a job runs
-    caption: With disabled set, the minus, plus and Home buttons are inactive, so the control shows the Y position without offering a move during a job.
+    caption: >-
+      With disabled set, the minus, plus and Home buttons are inactive, so the
+      control shows the Y position without offering a move during a job.
     theme: blueprint-dark
     viewport: {width: 320, height: 240}
     content:
       - {id: y_disabled, kind: axis_control, axis: y, label: Y, value: 33.90, disabled: true, unit: none, a11y: {label: Y axis control while job runs}}
   - id: over_max_step
     title: Step above the maximum is refused
-    caption: The shared step is 50 but max_step is 20, so the plus and minus buttons are inactive; lowering the step in the selector brings them back.
+    caption: >-
+      The shared step is 50 but max_step is 20, so the plus and minus buttons
+      are inactive; lowering the step in the selector brings them back.
     theme: light
     viewport: {width: 360, height: 260}
     content:
       - {id: z_over_max, kind: axis_control, axis: z, label: Z, value: -2.40, variant: filled, initial_step: 50, steps: [0.1, 1, 10, 50], show_steps: true, max_step: 20, tone: error, a11y: {label: Z axis control above max step}}
   - id: elsewhere_home
     title: Small standalone axis A without Home
-    caption: On a dense panel the A axis uses small buttons in a filled card, and Home is left out because homing is offered elsewhere on the screen.
+    caption: >-
+      On a dense panel the A axis uses small buttons in a filled card, and Home
+      is left out because homing is offered elsewhere on the screen.
     theme: material-dark
     viewport: {width: 240, height: 200}
     content:

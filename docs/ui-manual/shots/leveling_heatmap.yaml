@@ -2,7 +2,11 @@ kind: leveling_heatmap
 shots:
   - id: default_mesh_light
     title: The default five by five mesh
-    caption: Each square is one probe point. Zero takes the success color, the lowest points take the accent color and the highest take the error color, reaching full color at plus or minus 0.3 mm; the legend on the right gives that range.
+    caption: >-
+      Each square is one probe point. Zero takes the success color, the lowest
+      points take the accent color and the highest take the error color,
+      reaching full color at plus or minus 0.3 mm; the legend on the right gives
+      that range.
     theme: light
     viewport: {width: 420, height: 300}
     state_defaults:
@@ -11,7 +15,10 @@ shots:
       - {id: bed_default, kind: leveling_heatmap, mesh_key: bed_mesh, a11y: {label: "Bed leveling mesh, five by five"}}
   - id: wide_outlined_cyberpunk
     title: Seven by five with values and a selected point
-    caption: The narrow 0.15 range makes small errors stand out, the first row is drawn at the top, and the selected point has a frame with its height printed in the readout.
+    caption: >-
+      The narrow 0.15 range makes small errors stand out, the first row is drawn
+      at the top, and the selected point has a frame with its height printed in
+      the readout.
     theme: cyberpunk-dark
     viewport: {width: 420, height: 330}
     state_defaults:
@@ -32,7 +39,9 @@ shots:
         a11y: {label: "Bed leveling mesh, seven by five"}
   - id: small_grid_blueprint
     title: Four by four on the small size without a legend
-    caption: The small size fits beside a jog pad on a compact panel, and turning the legend off gives the grid the whole width.
+    caption: >-
+      The small size fits beside a jog pad on a compact panel, and turning the
+      legend off gives the grid the whole width.
     theme: blueprint-dark
     viewport: {width: 300, height: 260}
     state_defaults:
@@ -42,7 +51,9 @@ shots:
       - {id: mesh_label, kind: label, text: "Probe points, millimetres", role: caption, tone: muted}
   - id: round_large_material
     title: Large mesh on a round panel
-    caption: On a round panel the large size gives the grid room, and the legend is off so the squares stay inside the circle.
+    caption: >-
+      On a round panel the large size gives the grid room, and the legend is off
+      so the squares stay inside the circle.
     theme: material-dark
     viewport: {width: 360, height: 360, shape: round}
     container: {padding: 40, gap: 10, direction: column}
@@ -52,7 +63,9 @@ shots:
       - {id: bed_round, kind: leveling_heatmap, mesh_key: round_mesh, size: large, show_legend: false, decimals: 2, variant: text, a11y: {label: "Bed leveling mesh on the round panel"}}
   - id: panel_context_light
     title: Beside the probing status
-    caption: In a tonal panel the mesh sits under a probe status light, so the operator sees that probing finished and the bed map together.
+    caption: >-
+      In a tonal panel the mesh sits under a probe status light, so the operator
+      sees that probing finished and the bed map together.
     theme: light
     viewport: {width: 390, height: 470}
     state_defaults:
@@ -69,14 +82,20 @@ shots:
           - {id: panel_mesh, kind: leveling_heatmap, mesh_key: panel_mesh, size: medium, unit: mm, a11y: {label: "Bed leveling mesh"}}
   - id: no_mesh_filled
     title: Before any probing run
-    caption: With no mesh in state the grid on the filled variant says No mesh, while the legend and the tap hint still show, so the empty state is clear before the first probe.
+    caption: >-
+      With no mesh in state the grid on the filled variant says No mesh, while
+      the legend and the tap hint still show, so the empty state is clear before
+      the first probe.
     theme: material-dark
     viewport: {width: 300, height: 260}
     content:
       - {id: bed_empty, kind: leveling_heatmap, mesh_key: empty_mesh, variant: filled, a11y: {label: "Bed leveling mesh, no probing run yet"}}
   - id: selected_inch_locked
     title: Selected point in inches, locked
-    caption: With disabled on, the grid ignores touch and the encoder, so the point selected in state stays framed and its height is read out in inches with three decimals.
+    caption: >-
+      With disabled on, the grid ignores touch and the encoder, so the point
+      selected in state stays framed and its height is read out in inches with
+      three decimals.
     theme: cyberpunk-dark
     viewport: {width: 420, height: 300}
     state_defaults:
@@ -86,7 +105,10 @@ shots:
       - {id: bed_inch, kind: leveling_heatmap, mesh_key: inch_mesh, selected_key: inch_sel, range: 0.01, unit: inch, decimals: 3, disabled: true, variant: text, a11y: {label: "Bed leveling mesh in inches, locked"}}
   - id: small_partial_tonal
     title: Partly probed mesh on a small panel
-    caption: On a small viewport the small size fits beside other controls, and a run that stopped after twelve of twenty-five points leaves the remaining squares empty.
+    caption: >-
+      On a small viewport the small size fits beside other controls, and a run
+      that stopped after twelve of twenty-five points leaves the remaining
+      squares empty.
     theme: blueprint-dark
     viewport: {width: 240, height: 180}
     state_defaults:

@@ -2,7 +2,9 @@ kind: line_chart
 shots:
   - id: two_heaters_light
     title: Hotend and bed on the light theme
-    caption: Two series share one scale from 0 to 260 degrees, with a legend naming each line and a dot on the latest sample of both.
+    caption: >-
+      Two series share one scale from 0 to 260 degrees, with a legend naming
+      each line and a dot on the latest sample of both.
     theme: light
     viewport: {width: 420, height: 260}
     content:
@@ -18,7 +20,10 @@ shots:
         a11y: {label: "Hotend and bed temperature, degrees"}
   - id: setpoint_step_cyberpunk
     title: A set point as stair steps
-    caption: The step variant holds each reading flat until the next sample jumps, which suits a target that changes only now and then; the state key feeds the series.
+    caption: >-
+      The step variant holds each reading flat until the next sample jumps,
+      which suits a target that changes only now and then; the state key feeds
+      the series.
     theme: cyberpunk-dark
     viewport: {width: 420, height: 170}
     state_defaults:
@@ -28,7 +33,9 @@ shots:
       - {id: feed_note, kind: label, text: "Feed override, percent, last ten readings", role: caption, tone: muted}
   - id: load_area_blueprint
     title: Spindle load as a filled area
-    caption: The area variant tints the space under the first series; the large size gives a dedicated chart area with axis numbers and a thicker line.
+    caption: >-
+      The area variant tints the space under the first series; the large size
+      gives a dedicated chart area with axis numbers and a thicker line.
     theme: blueprint-dark
     viewport: {width: 420, height: 300}
     state_defaults:
@@ -37,7 +44,9 @@ shots:
       - {id: load_area, kind: line_chart, variant: area, size: large, series_key: spindle_load, min: 0, max: 100, decimals: 0, show_axis: true, labels: ["1", "3", "5", "7", "9", "11"], a11y: {label: "Spindle load percent per pass"}}
   - id: portrait_material_panel
     title: Temperatures in a portrait panel
-    caption: Inside a tonal panel under a heading, the chart keeps its legend and the latest-sample dots while the rest of the screen stays readable.
+    caption: >-
+      Inside a tonal panel under a heading, the chart keeps its legend and the
+      latest-sample dots while the rest of the screen stays readable.
     theme: material-dark
     viewport: {width: 390, height: 520}
     container: {padding: 12, gap: 10}
@@ -53,7 +62,9 @@ shots:
           - {id: temp_led, kind: status_led, on: true, label: Heating, tone: warning, a11y: {label: Heating on}}
   - id: empty_round_blueprint
     title: No samples yet on a round panel
-    caption: Before any reading arrives the plot shows its short placeholder in the middle, and the round panel keeps the text inside the circle.
+    caption: >-
+      Before any reading arrives the plot shows its short placeholder in the
+      middle, and the round panel keeps the text inside the circle.
     theme: blueprint-dark
     viewport: {width: 320, height: 320, shape: round}
     container: {padding: 40, gap: 10, direction: column}
@@ -61,7 +72,10 @@ shots:
       - {id: empty_chart, kind: line_chart, size: small, min: 0, max: 100, empty_text: Waiting for data, show_grid: false, a11y: {label: Trend with no samples yet}}
   - id: three_series_state_cyberpunk
     title: Three live series on one scale
-    caption: Three series share the 0 to 260 degree scale and are named in the legend; each one reads its own state key, so an action that rewrites the hotend key redraws only that line.
+    caption: >-
+      Three series share the 0 to 260 degree scale and are named in the legend;
+      each one reads its own state key, so an action that rewrites the hotend
+      key redraws only that line.
     theme: cyberpunk-dark
     viewport: {width: 420, height: 280}
     state_defaults:
@@ -73,7 +87,9 @@ shots:
       - {id: cool_down, kind: button, text: "Cool hotend", events: {activate: [{kind: set_state, scope: screen, key: hotend_temp, value: [240, 228, 210, 180, 150, 120, 90, 60]}]}}
   - id: small_viewport_mini_load
     title: Spindle load on a small panel
-    caption: On a small panel a single series at size small, with no axis numbers and under thirty samples, stays readable beside its caption.
+    caption: >-
+      On a small panel a single series at size small, with no axis numbers and
+      under thirty samples, stays readable beside its caption.
     theme: blueprint-dark
     viewport: {width: 240, height: 140}
     container: {padding: 8, gap: 6, direction: column}
@@ -84,7 +100,10 @@ shots:
       - {id: mini_load, kind: line_chart, series_key: mini_load, size: small, variant: line, min: 0, max: 100, show_grid: true, show_axis: false, show_dots: true, a11y: {label: "Spindle load percent, last 15 passes"}}
   - id: preheat_panel_context
     title: Preheat chart beside its controls
-    caption: In a light card the chart sits between a heading, a live readout and a button that writes a preheat ramp into the state key, so the trend redraws after a tap.
+    caption: >-
+      In a light card the chart sits between a heading, a live readout and a
+      button that writes a preheat ramp into the state key, so the trend redraws
+      after a tap.
     theme: light
     viewport: {width: 420, height: 380}
     container: {padding: 12, gap: 10}

@@ -371,7 +371,12 @@ children:
         part: value
         text: "--"
         bindings:
-          text: "fmt({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'"
+          text: >-
+            fmt({{value}} ?? ({{source}} == 'hotend' ?
+            machine.temperatures.T.value : {{source}} == 'bed' ?
+            machine.temperatures.B.value : {{source}} == 'chamber' ?
+            machine.temperatures.C.value :
+            machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'
       - kind: text
         part: unit
         if: "{{unit_suffix}} != ''"

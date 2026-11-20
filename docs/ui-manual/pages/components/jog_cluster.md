@@ -316,7 +316,10 @@ children:
                 text: Y+
                 a11y: {label: Move the second axis up by one step}
                 layout: {width: {percent: 34}, height: "{{size_px}}"}
-                enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+                enabled_when: >-
+                  {{disabled}} == false && machine.connection_state ==
+                  'connected' && machine.machine_state == 'Idle' &&
+                  {{state.step}} <= {{max_step}}
                 bindings: {text: "{{state.armed}} == 'y+' ? 'Sure?' : 'Y+'"}
                 events:
                   activate:
@@ -342,7 +345,10 @@ children:
                 text: X-
                 a11y: {label: Move the first axis left by one step}
                 layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-                enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+                enabled_when: >-
+                  {{disabled}} == false && machine.connection_state ==
+                  'connected' && machine.machine_state == 'Idle' &&
+                  {{state.step}} <= {{max_step}}
                 bindings: {text: "{{state.armed}} == 'x-' ? 'Sure?' : 'X-'"}
                 events:
                   activate:
@@ -364,7 +370,9 @@ children:
                 text: Home
                 a11y: {label: Home X and Y}
                 layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-                enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+                enabled_when: >-
+                  {{disabled}} == false && machine.connection_state ==
+                  'connected' && machine.machine_state == 'Idle'
                 bindings: {visible: "{{state.home_armed}} == false"}
                 events:
                   activate:
@@ -377,7 +385,9 @@ children:
                 text: "Sure?"
                 a11y: {label: Confirm homing X and Y}
                 layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-                enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+                enabled_when: >-
+                  {{disabled}} == false && machine.connection_state ==
+                  'connected' && machine.machine_state == 'Idle'
                 bindings: {visible: "{{state.home_armed}} == true"}
                 events:
                   activate:
@@ -393,7 +403,10 @@ children:
                 text: X+
                 a11y: {label: Move the first axis right by one step}
                 layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-                enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+                enabled_when: >-
+                  {{disabled}} == false && machine.connection_state ==
+                  'connected' && machine.machine_state == 'Idle' &&
+                  {{state.step}} <= {{max_step}}
                 bindings: {text: "{{state.armed}} == 'x+' ? 'Sure?' : 'X+'"}
                 events:
                   activate:
@@ -419,7 +432,10 @@ children:
                 text: Y-
                 a11y: {label: Move the second axis down by one step}
                 layout: {width: {percent: 34}, height: "{{size_px}}"}
-                enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+                enabled_when: >-
+                  {{disabled}} == false && machine.connection_state ==
+                  'connected' && machine.machine_state == 'Idle' &&
+                  {{state.step}} <= {{max_step}}
                 bindings: {text: "{{state.armed}} == 'y-' ? 'Sure?' : 'Y-'"}
                 events:
                   activate:
@@ -445,7 +461,10 @@ children:
             text: Z+
             a11y: {label: Raise the third axis by one step}
             layout: {height: "{{size_px}}"}
-            enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+            enabled_when: >-
+              {{disabled}} == false && machine.connection_state == 'connected'
+              && machine.machine_state == 'Idle' && {{state.step}} <=
+              {{max_step}}
             bindings: {text: "{{state.armed}} == 'z+' ? 'Sure?' : 'Z+'"}
             events:
               activate:
@@ -467,7 +486,11 @@ children:
             text: Z-
             a11y: {label: Lower the third axis by one step}
             layout: {height: "{{size_px}}"}
-            enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999) - {{state.step}} >= {{min_z}}"
+            enabled_when: >-
+              {{disabled}} == false && machine.connection_state == 'connected'
+              && machine.machine_state == 'Idle' && {{state.step}} <=
+              {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999) -
+              {{state.step}} >= {{min_z}}
             bindings: {text: "{{state.armed}} == 'z-' ? 'Sure?' : 'Z-'"}
             events:
               activate:

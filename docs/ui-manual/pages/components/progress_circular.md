@@ -324,7 +324,9 @@ draw:
     y: 54
     anchor: middle
     baseline: middle
-    text: "=concat(fmt(100 * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1), 0), '%')"
+    text: >-
+      =concat(fmt(100 * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0,
+      1), 0), '%')
     text_role: "{{size_role}}"
     color: "part:label"
 ```

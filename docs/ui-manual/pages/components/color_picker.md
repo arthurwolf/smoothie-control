@@ -255,27 +255,43 @@ events:
       scope: "{{state.touch.scope}}"
       key: "{{state.touch.key}}"
       value:
-        expr: "pointer.y < (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 3 ? 1 : (pointer.y < (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 + {{size_strip}} + 4 ? 2 : 3)"
+        expr: >-
+          pointer.y < (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 :
+          0)) + 3 ? 1 : (pointer.y < (h - {{size_strip}} - 6 - ({{show_value}}
+          == true ? 20 : 0)) + 6 + {{size_strip}} + 4 ? 2 : 3)
     - kind: set_state
       scope: "{{state.s.scope}}"
       key: "{{state.s.key}}"
       value:
-        expr: "mod({{state.touch}}, 10) == 1 ? round(clamp(pointer.x / w, 0, 1) * 100) : {{state.s}}"
+        expr: >-
+          mod({{state.touch}}, 10) == 1 ? round(clamp(pointer.x / w, 0, 1) *
+          100) : {{state.s}}
     - kind: set_state
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "mod({{state.touch}}, 10) == 1 ? round(clamp(1 - pointer.y / (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)), 0, 1) * 100) : {{state.v}}"
+        expr: >-
+          mod({{state.touch}}, 10) == 1 ? round(clamp(1 - pointer.y / (h -
+          {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)), 0, 1) * 100)
+          : {{state.v}}
     - kind: set_state
       scope: "{{state.h.scope}}"
       key: "{{state.h.key}}"
       value:
-        expr: "mod({{state.touch}}, 10) == 2 ? round(clamp(pointer.x / w, 0, 1) * 360) : {{state.h}}"
+        expr: >-
+          mod({{state.touch}}, 10) == 2 ? round(clamp(pointer.x / w, 0, 1) *
+          360) : {{state.h}}
     - kind: set_state
       scope: "{{state.rgb.scope}}"
       key: "{{state.rgb.key}}"
       value:
-        expr: "round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(abs(mod(({{state.h}}) / 60, 6) - 3) - 1, 0, 1)))) * 65536 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 2), 0, 1)))) * 256 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 4), 0, 1))))"
+        expr: >-
+          round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 -
+          clamp(abs(mod(({{state.h}}) / 60, 6) - 3) - 1, 0, 1)))) * 65536 +
+          round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 -
+          clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 2), 0, 1)))) * 256 +
+          round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 -
+          clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 4), 0, 1))))
     - {emit: change}
   drag:
     - kind: set_state
@@ -286,22 +302,35 @@ events:
       scope: "{{state.s.scope}}"
       key: "{{state.s.key}}"
       value:
-        expr: "mod({{state.touch}}, 10) == 1 ? round(clamp(pointer.x / w, 0, 1) * 100) : {{state.s}}"
+        expr: >-
+          mod({{state.touch}}, 10) == 1 ? round(clamp(pointer.x / w, 0, 1) *
+          100) : {{state.s}}
     - kind: set_state
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "mod({{state.touch}}, 10) == 1 ? round(clamp(1 - pointer.y / (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)), 0, 1) * 100) : {{state.v}}"
+        expr: >-
+          mod({{state.touch}}, 10) == 1 ? round(clamp(1 - pointer.y / (h -
+          {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)), 0, 1) * 100)
+          : {{state.v}}
     - kind: set_state
       scope: "{{state.h.scope}}"
       key: "{{state.h.key}}"
       value:
-        expr: "mod({{state.touch}}, 10) == 2 ? round(clamp(pointer.x / w, 0, 1) * 360) : {{state.h}}"
+        expr: >-
+          mod({{state.touch}}, 10) == 2 ? round(clamp(pointer.x / w, 0, 1) *
+          360) : {{state.h}}
     - kind: set_state
       scope: "{{state.rgb.scope}}"
       key: "{{state.rgb.key}}"
       value:
-        expr: "round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(abs(mod(({{state.h}}) / 60, 6) - 3) - 1, 0, 1)))) * 65536 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 2), 0, 1)))) * 256 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 4), 0, 1))))"
+        expr: >-
+          round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 -
+          clamp(abs(mod(({{state.h}}) / 60, 6) - 3) - 1, 0, 1)))) * 65536 +
+          round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 -
+          clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 2), 0, 1)))) * 256 +
+          round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 -
+          clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 4), 0, 1))))
     - {emit: change}
   release:
     - kind: set_state
@@ -319,17 +348,27 @@ events:
       scope: "{{state.s.scope}}"
       key: "{{state.s.key}}"
       value:
-        expr: "{{state.mode}} == 1 ? clamp({{state.s}} + delta * {{step}}, 0, 100) : {{state.s}}"
+        expr: >-
+          {{state.mode}} == 1 ? clamp({{state.s}} + delta * {{step}}, 0, 100) :
+          {{state.s}}
     - kind: set_state
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "{{state.mode}} == 2 ? clamp({{state.v}} + delta * {{step}}, 0, 100) : {{state.v}}"
+        expr: >-
+          {{state.mode}} == 2 ? clamp({{state.v}} + delta * {{step}}, 0, 100) :
+          {{state.v}}
     - kind: set_state
       scope: "{{state.rgb.scope}}"
       key: "{{state.rgb.key}}"
       value:
-        expr: "round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(abs(mod(({{state.h}}) / 60, 6) - 3) - 1, 0, 1)))) * 65536 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 2), 0, 1)))) * 256 + round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 - clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 4), 0, 1))))"
+        expr: >-
+          round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 -
+          clamp(abs(mod(({{state.h}}) / 60, 6) - 3) - 1, 0, 1)))) * 65536 +
+          round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 -
+          clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 2), 0, 1)))) * 256 +
+          round(255 * ({{state.v}}) / 100 * (1 - ({{state.s}}) / 100 * (1 -
+          clamp(2 - abs(mod(({{state.h}}) / 60, 6) - 4), 0, 1))))
     - {emit: change}
     - {emit: commit}
   activate:
@@ -349,7 +388,22 @@ draw:
     width: "=w"
     height: "=max(0, (h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)))"
     from: "#ffffff"
-    to: "=(clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 60 ? mix_color('#ff0000', '#ffff00', clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) / 60) : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 120 ? mix_color('#ffff00', '#00ff00', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 60) / 60) : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 180 ? mix_color('#00ff00', '#00ffff', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 120) / 60) : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 240 ? mix_color('#00ffff', '#0000ff', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 180) / 60) : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 300 ? mix_color('#0000ff', '#ff00ff', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 240) / 60) : mix_color('#ff00ff', '#ff0000', (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 300) / 60))))))"
+    to: >-
+      =(clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 60 ?
+      mix_color('#ff0000', '#ffff00', clamp(({{hue}}) ?? ({{state.h}}) ??
+      {{initial_hue}}, 0, 360) / 60) : (clamp(({{hue}}) ?? ({{state.h}}) ??
+      {{initial_hue}}, 0, 360) < 120 ? mix_color('#ffff00', '#00ff00',
+      (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 60) / 60)
+      : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 180 ?
+      mix_color('#00ff00', '#00ffff', (clamp(({{hue}}) ?? ({{state.h}}) ??
+      {{initial_hue}}, 0, 360) - 120) / 60) : (clamp(({{hue}}) ?? ({{state.h}})
+      ?? {{initial_hue}}, 0, 360) < 240 ? mix_color('#00ffff', '#0000ff',
+      (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 180) / 60)
+      : (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) < 300 ?
+      mix_color('#0000ff', '#ff00ff', (clamp(({{hue}}) ?? ({{state.h}}) ??
+      {{initial_hue}}, 0, 360) - 240) / 60) : mix_color('#ff00ff', '#ff0000',
+      (clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360) - 300) /
+      60))))))
     direction: horizontal
   - kind: gradient_rect
     x: 0
@@ -422,14 +476,24 @@ draw:
     stroke: "part:frame"
     stroke_width: "={{variant_border}}"
   - kind: ring
-    x: "=w * clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100) / 100"
-    y: "=(h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) * (1 - clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100) / 100)"
+    x: >-
+      =w * clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0,
+      100) / 100
+    y: >-
+      =(h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) * (1 -
+      clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)
+      / 100)
     radius: 8
     thickness: 2
     color: "part:cursor_edge"
   - kind: ring
-    x: "=w * clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100) / 100"
-    y: "=(h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) * (1 - clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100) / 100)"
+    x: >-
+      =w * clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0,
+      100) / 100
+    y: >-
+      =(h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) * (1 -
+      clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)
+      / 100)
     radius: 6
     thickness: 2
     color: "part:cursor"
@@ -448,16 +512,82 @@ draw:
   - kind: rounded_rect
     when: "{{show_value}} == true"
     x: 0
-    y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 + {{size_strip}}) + 4"
+    y: >-
+      =((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 +
+      {{size_strip}}) + 4
     width: 14
     height: 14
     radius: 3
-    color: "=concat('#', at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 3) - 1, 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 3) - 1, 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 2), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 2), 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 4), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 4), 0, 1)))), 16)))"
+    color: >-
+      =concat('#', at('0123456789abcdef', floor(round(255 *
+      (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0,
+      100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ??
+      {{initial_saturation}}, 0, 100)) / 100 * (1 -
+      clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0,
+      360)) / 60, 6) - 3) - 1, 0, 1)))) / 16)), at('0123456789abcdef',
+      mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ??
+      {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ??
+      ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 -
+      clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0,
+      360)) / 60, 6) - 3) - 1, 0, 1)))), 16)), at('0123456789abcdef',
+      floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ??
+      {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ??
+      ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 -
+      abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) /
+      60, 6) - 2), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 *
+      (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0,
+      100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ??
+      {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 -
+      abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) /
+      60, 6) - 2), 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 *
+      (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0,
+      100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ??
+      {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 -
+      abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) /
+      60, 6) - 4), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 *
+      (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0,
+      100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ??
+      {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 -
+      abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) /
+      60, 6) - 4), 0, 1)))), 16)))
   - kind: text
     when: "{{show_value}} == true"
     x: 22
-    y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 + {{size_strip}}) + 11"
-    text: "=concat('#', at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 3) - 1, 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 3) - 1, 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 2), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 2), 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 4), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 - abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) / 60, 6) - 4), 0, 1)))), 16)))"
+    y: >-
+      =((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 +
+      {{size_strip}}) + 11
+    text: >-
+      =concat('#', at('0123456789abcdef', floor(round(255 *
+      (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0,
+      100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ??
+      {{initial_saturation}}, 0, 100)) / 100 * (1 -
+      clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0,
+      360)) / 60, 6) - 3) - 1, 0, 1)))) / 16)), at('0123456789abcdef',
+      mod(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ??
+      {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ??
+      ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 -
+      clamp(abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0,
+      360)) / 60, 6) - 3) - 1, 0, 1)))), 16)), at('0123456789abcdef',
+      floor(round(255 * (clamp(({{brightness}}) ?? ({{state.v}}) ??
+      {{initial_brightness}}, 0, 100)) / 100 * (1 - (clamp(({{saturation}}) ??
+      ({{state.s}}) ?? {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 -
+      abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) /
+      60, 6) - 2), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 *
+      (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0,
+      100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ??
+      {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 -
+      abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) /
+      60, 6) - 2), 0, 1)))), 16)), at('0123456789abcdef', floor(round(255 *
+      (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0,
+      100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ??
+      {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 -
+      abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) /
+      60, 6) - 4), 0, 1)))) / 16)), at('0123456789abcdef', mod(round(255 *
+      (clamp(({{brightness}}) ?? ({{state.v}}) ?? {{initial_brightness}}, 0,
+      100)) / 100 * (1 - (clamp(({{saturation}}) ?? ({{state.s}}) ??
+      {{initial_saturation}}, 0, 100)) / 100 * (1 - clamp(2 -
+      abs(mod((clamp(({{hue}}) ?? ({{state.h}}) ?? {{initial_hue}}, 0, 360)) /
+      60, 6) - 4), 0, 1)))), 16)))
     text_role: label
     anchor: start
     baseline: middle
@@ -466,8 +596,12 @@ draw:
     when: "{{show_value}} == true"
     if: "=component.focused"
     x: "=w"
-    y: "=((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 + {{size_strip}}) + 11"
-    text: "=({{state.mode}} == 0 ? 'Hue' : ({{state.mode}} == 1 ? 'Saturation' : 'Brightness'))"
+    y: >-
+      =((h - {{size_strip}} - 6 - ({{show_value}} == true ? 20 : 0)) + 6 +
+      {{size_strip}}) + 11
+    text: >-
+      =({{state.mode}} == 0 ? 'Hue' : ({{state.mode}} == 1 ? 'Saturation' :
+      'Brightness'))
     text_role: label
     anchor: end
     baseline: middle

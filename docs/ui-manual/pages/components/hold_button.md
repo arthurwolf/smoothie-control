@@ -332,7 +332,9 @@ draw:
     if: "={{state.held}} == false && w >= 300"
     x: "=w / 2"
     y: "=h / 2"
-    text: "={{state.held}} == true ? ({{held_label}} == '' ? {{label}} : {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})"
+    text: >-
+      ={{state.held}} == true ? ({{held_label}} == '' ? {{label}} :
+      {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})
     text_role: "{{size_role}}"
     anchor: middle
     baseline: middle
@@ -341,7 +343,9 @@ draw:
     if: "={{state.held}} == false && w < 300"
     x: "=w / 2"
     y: "=h / 2"
-    text: "={{state.held}} == true ? ({{held_label}} == '' ? {{label}} : {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})"
+    text: >-
+      ={{state.held}} == true ? ({{held_label}} == '' ? {{label}} :
+      {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})
     text_role: caption
     anchor: middle
     baseline: middle
@@ -350,7 +354,9 @@ draw:
     if: "={{state.held}} == true && w >= 300"
     x: "=w / 2"
     y: "=h / 2"
-    text: "={{state.held}} == true ? ({{held_label}} == '' ? {{label}} : {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})"
+    text: >-
+      ={{state.held}} == true ? ({{held_label}} == '' ? {{label}} :
+      {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})
     text_role: "{{size_role}}"
     anchor: middle
     baseline: middle
@@ -359,7 +365,9 @@ draw:
     if: "={{state.held}} == true && w < 300"
     x: "=w / 2"
     y: "=h / 2"
-    text: "={{state.held}} == true ? ({{held_label}} == '' ? {{label}} : {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})"
+    text: >-
+      ={{state.held}} == true ? ({{held_label}} == '' ? {{label}} :
+      {{held_label}}) : ({{state.hint}} == true ? {{hint}} : {{label}})
     text_role: caption
     anchor: middle
     baseline: middle

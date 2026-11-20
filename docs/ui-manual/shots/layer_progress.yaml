@@ -2,21 +2,27 @@ kind: layer_progress
 shots:
   - id: medium_light
     title: Layer and height on the default size
-    caption: The medium indicator shows the layer number out of the total above a bar, with the current height in millimetres on the right.
+    caption: >-
+      The medium indicator shows the layer number out of the total above a bar,
+      with the current height in millimetres on the right.
     theme: light
     viewport: {width: 380, height: 130, shape: rect}
     content:
       - {id: layer_mid, kind: layer_progress, size: medium, tone: accent, label: Layer, bindings: {layer: "session.layer ?? 12", layers: "session.layers ?? 140", height: "session.layer_height ?? 2.4"}, a11y: {label: Layer progress}}
   - id: unbound_material
     title: No layer data yet
-    caption: Without any bound layer the indicator reads two dashes and its bar stays empty, so an operator never sees a stale layer number.
+    caption: >-
+      Without any bound layer the indicator reads two dashes and its bar stays
+      empty, so an operator never sees a stale layer number.
     theme: material-dark
     viewport: {width: 340, height: 120, shape: rect}
     content:
       - {id: layer_empty, kind: layer_progress, size: medium, tone: success, a11y: {label: Layer progress without data}}
   - id: small_cyber_panel
     title: Small indicator above a job name
-    caption: The small size uses a thin bar and caption text, so the layer count fits in the header of a dense job panel above the file name.
+    caption: >-
+      The small size uses a thin bar and caption text, so the layer count fits
+      in the header of a dense job panel above the file name.
     theme: cyberpunk-dark
     viewport: {width: 320, height: 160, shape: rect}
     content:
@@ -25,7 +31,9 @@ shots:
       - {id: layer_warn, kind: layer_progress, size: small, tone: info, bindings: {layer: "session.layer ?? 3", layers: "session.layers ?? 140", height: "session.layer_height ?? 0.6"}, a11y: {label: Early layer progress}}
   - id: round_blueprint
     title: Small indicator inside a round panel
-    caption: On a round panel the small indicator stays inside the safe square, with its header and bar on two lines so neither is clipped by the circle.
+    caption: >-
+      On a round panel the small indicator stays inside the safe square, with
+      its header and bar on two lines so neither is clipped by the circle.
     theme: blueprint-dark
     viewport: {width: 240, height: 240, shape: round}
     container: {direction: column, align: center, justify: center, padding: 0, gap: 0}
@@ -33,7 +41,10 @@ shots:
       - {id: round_layer, kind: layer_progress, size: small, tone: success, label: Layer, bindings: {layer: "session.layer ?? 88", layers: "session.layers ?? 140", height: "session.layer_height ?? 22.0"}, a11y: {label: Round layer progress}}
   - id: print_card_context
     title: Layer progress in a print card
-    caption: A card groups the heading, the layer indicator, the job progress and the pause and cancel buttons, so the layer count reads next to the overall percentage.
+    caption: >-
+      A card groups the heading, the layer indicator, the job progress and the
+      pause and cancel buttons, so the layer count reads next to the overall
+      percentage.
     theme: light
     viewport: {width: 420, height: 300, shape: rect}
     content:
@@ -49,7 +60,10 @@ shots:
           - {id: card_pause, kind: button, text: Pause, a11y: {label: Pause print}}
   - id: step_layer_interaction
     title: Layer advancing after a tap
-    caption: A button writes the next layer into the session, and the indicator follows it, moving the bar and the height; the second image state is the result of the tap.
+    caption: >-
+      A button writes the next layer into the session, and the indicator follows
+      it, moving the bar and the height; the second image state is the result of
+      the tap.
     theme: material-dark
     viewport: {width: 380, height: 200, shape: rect}
     state_defaults: {session: {layer: 20, layers: 100, layer_height: 4.0}}
@@ -60,7 +74,10 @@ shots:
       - {tap: step_next}
   - id: portrait_stack
     title: Layer indicators in a portrait panel
-    caption: In a tall portrait panel two layer indicators stack, one for a finished bottom section and one for the current top layer, each with its own height.
+    caption: >-
+      In a tall portrait panel two layer indicators stack, one for a finished
+      bottom section and one for the current top layer, each with its own
+      height.
     theme: light
     viewport: {width: 240, height: 360, shape: rect}
     container: {direction: column, align: stretch, justify: start, padding: 12, gap: 10}
@@ -70,7 +87,10 @@ shots:
       - {id: portrait_layer_top, kind: layer_progress, size: medium, tone: info, label: Layer, bindings: {layer: "session.layer ?? 52", layers: "session.layers ?? 140", height: "session.layer_height ?? 10.4"}, a11y: {label: Top layer progress}}
   - id: small_viewport_info
     title: Small indicator on a small screen
-    caption: On a small 180 by 90 screen the small indicator keeps its layer text and thin bar readable without height, so the job stays legible on a compact panel.
+    caption: >-
+      On a small 180 by 90 screen the small indicator keeps its layer text and
+      thin bar readable without height, so the job stays legible on a compact
+      panel.
     theme: material-dark
     viewport: {width: 180, height: 90, shape: rect}
     content:

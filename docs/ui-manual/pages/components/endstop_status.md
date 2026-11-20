@@ -235,19 +235,26 @@ children:
     layout: {height: 52, shrink: 0}
     draw:
       - kind: circle
-        if: "=(({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ?? 'unknown'))) == 'triggered'"
+        if: >-
+          =(({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ??
+          'unknown'))) == 'triggered'
         x: "=w * 0 / 3 + {{size_px}} / 2"
         y: "=0 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
         color: "part:triggered"
       - kind: circle
-        if: "=(({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ?? 'unknown'))) == 'open'"
+        if: >-
+          =(({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ??
+          'unknown'))) == 'open'
         x: "=w * 0 / 3 + {{size_px}} / 2"
         y: "=0 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
         color: "part:open"
       - kind: ring
-        if: "=(({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ?? 'unknown'))) != 'triggered' && (({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ?? 'unknown'))) != 'open'"
+        if: >-
+          =(({{x_min}}) ?? (machine.endstops.X_min ?? (machine.endstops.X ??
+          'unknown'))) != 'triggered' && (({{x_min}}) ?? (machine.endstops.X_min
+          ?? (machine.endstops.X ?? 'unknown'))) != 'open'
         x: "=w * 0 / 3 + {{size_px}} / 2"
         y: "=0 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
@@ -276,7 +283,9 @@ children:
         color: "part:open"
         when: "{{show_max}} == true"
       - kind: ring
-        if: "=(({{x_max}}) ?? (machine.endstops.X_max ?? 'unknown')) != 'triggered' && (({{x_max}}) ?? (machine.endstops.X_max ?? 'unknown')) != 'open'"
+        if: >-
+          =(({{x_max}}) ?? (machine.endstops.X_max ?? 'unknown')) != 'triggered'
+          && (({{x_max}}) ?? (machine.endstops.X_max ?? 'unknown')) != 'open'
         x: "=w * 0 / 3 + {{size_px}} / 2"
         y: "=1 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
@@ -293,19 +302,26 @@ children:
         color: "part:label"
         when: "{{show_max}} == true"
       - kind: circle
-        if: "=(({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ?? 'unknown'))) == 'triggered'"
+        if: >-
+          =(({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ??
+          'unknown'))) == 'triggered'
         x: "=w * 1 / 3 + {{size_px}} / 2"
         y: "=0 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
         color: "part:triggered"
       - kind: circle
-        if: "=(({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ?? 'unknown'))) == 'open'"
+        if: >-
+          =(({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ??
+          'unknown'))) == 'open'
         x: "=w * 1 / 3 + {{size_px}} / 2"
         y: "=0 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
         color: "part:open"
       - kind: ring
-        if: "=(({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ?? 'unknown'))) != 'triggered' && (({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ?? 'unknown'))) != 'open'"
+        if: >-
+          =(({{y_min}}) ?? (machine.endstops.Y_min ?? (machine.endstops.Y ??
+          'unknown'))) != 'triggered' && (({{y_min}}) ?? (machine.endstops.Y_min
+          ?? (machine.endstops.Y ?? 'unknown'))) != 'open'
         x: "=w * 1 / 3 + {{size_px}} / 2"
         y: "=0 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
@@ -334,7 +350,9 @@ children:
         color: "part:open"
         when: "{{show_max}} == true"
       - kind: ring
-        if: "=(({{y_max}}) ?? (machine.endstops.Y_max ?? 'unknown')) != 'triggered' && (({{y_max}}) ?? (machine.endstops.Y_max ?? 'unknown')) != 'open'"
+        if: >-
+          =(({{y_max}}) ?? (machine.endstops.Y_max ?? 'unknown')) != 'triggered'
+          && (({{y_max}}) ?? (machine.endstops.Y_max ?? 'unknown')) != 'open'
         x: "=w * 1 / 3 + {{size_px}} / 2"
         y: "=1 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
@@ -351,19 +369,26 @@ children:
         color: "part:label"
         when: "{{show_max}} == true"
       - kind: circle
-        if: "=(({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ?? 'unknown'))) == 'triggered'"
+        if: >-
+          =(({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ??
+          'unknown'))) == 'triggered'
         x: "=w * 2 / 3 + {{size_px}} / 2"
         y: "=0 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
         color: "part:triggered"
       - kind: circle
-        if: "=(({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ?? 'unknown'))) == 'open'"
+        if: >-
+          =(({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ??
+          'unknown'))) == 'open'
         x: "=w * 2 / 3 + {{size_px}} / 2"
         y: "=0 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
         color: "part:open"
       - kind: ring
-        if: "=(({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ?? 'unknown'))) != 'triggered' && (({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ?? 'unknown'))) != 'open'"
+        if: >-
+          =(({{z_min}}) ?? (machine.endstops.Z_min ?? (machine.endstops.Z ??
+          'unknown'))) != 'triggered' && (({{z_min}}) ?? (machine.endstops.Z_min
+          ?? (machine.endstops.Z ?? 'unknown'))) != 'open'
         x: "=w * 2 / 3 + {{size_px}} / 2"
         y: "=0 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"
@@ -392,7 +417,9 @@ children:
         color: "part:open"
         when: "{{show_max}} == true"
       - kind: ring
-        if: "=(({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) != 'triggered' && (({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) != 'open'"
+        if: >-
+          =(({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) != 'triggered'
+          && (({{z_max}}) ?? (machine.endstops.Z_max ?? 'unknown')) != 'open'
         x: "=w * 2 / 3 + {{size_px}} / 2"
         y: "=1 * {{size_px}} + {{size_px}} / 2"
         radius: "={{size_px}} * 0.32"

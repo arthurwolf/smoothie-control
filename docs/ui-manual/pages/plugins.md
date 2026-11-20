@@ -21,7 +21,7 @@ plugins:
     limits: {max_queue_depth: 8}
 ```
 
-This is a manifest fragment, not a complete package. Include the actual Wasm file and digest in `files`. Requested limits are subject to supported names and host admission; inspect the SDK/host budget reference before choosing them. Declaration, host policy, user authorization, machine capability and active session intersect; a listed permission is not automatically granted.
+This is a `package.yaml` fragment, not a complete package. Include the actual Wasm file in the package folder. Requested limits are subject to supported names and host admission; inspect the SDK/host budget reference before choosing them. Declaration, host policy, user authorization, machine capability and active session intersect; a listed permission is not automatically granted.
 
 ## Starting a guest
 

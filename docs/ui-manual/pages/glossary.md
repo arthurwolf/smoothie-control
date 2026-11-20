@@ -24,7 +24,7 @@ permalink: /pages/glossary/
 | Delivery state | What is known about bytes/acknowledgement, separate from physical outcome |
 | Plugin | Admitted bounded Wasm guest using host operations |
 | ABI | Fixed binary import/export and message contract |
-| Activation | Publication and selection of a fully inspected candidate revision |
+| Activation | Selection of an interface and start of its runtime |
 | Host | Platform composition providing rendering, input, storage and services |
 | Setting | Persisted preference owned by the host, read as `settings.<key>` and written with `set_setting` |
 | Host root | `settings`, `network` or `live`: an object the host replaces as a whole and content reads |

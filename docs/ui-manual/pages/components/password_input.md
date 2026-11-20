@@ -336,7 +336,27 @@ children:
         part: value_text
         text: ""
         bindings:
-          text: "(({{state.shown}}) ?? false) ? (({{value}}) ?? ({{state.text}}) ?? {{initial}}) : concat((len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 0 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 1 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 2 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 3 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 4 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 5 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 6 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 7 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 8 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 9 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 10 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 11 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 12 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 13 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 14 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 15 ? '*' : ''))"
+          text: >-
+            (({{state.shown}}) ?? false) ? (({{value}}) ?? ({{state.text}}) ??
+            {{initial}}) : concat((len((({{value}}) ?? ({{state.text}}) ??
+            {{initial}})) > 0 ? '*' : ''), (len((({{value}}) ?? ({{state.text}})
+            ?? {{initial}})) > 1 ? '*' : ''), (len((({{value}}) ??
+            ({{state.text}}) ?? {{initial}})) > 2 ? '*' : ''), (len((({{value}})
+            ?? ({{state.text}}) ?? {{initial}})) > 3 ? '*' : ''),
+            (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 4 ? '*' :
+            ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 5 ?
+            '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) >
+            6 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ??
+            {{initial}})) > 7 ? '*' : ''), (len((({{value}}) ?? ({{state.text}})
+            ?? {{initial}})) > 8 ? '*' : ''), (len((({{value}}) ??
+            ({{state.text}}) ?? {{initial}})) > 9 ? '*' : ''), (len((({{value}})
+            ?? ({{state.text}}) ?? {{initial}})) > 10 ? '*' : ''),
+            (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 11 ? '*' :
+            ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 12 ?
+            '*' : ''), (len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) >
+            13 ? '*' : ''), (len((({{value}}) ?? ({{state.text}}) ??
+            {{initial}})) > 14 ? '*' : ''), (len((({{value}}) ??
+            ({{state.text}}) ?? {{initial}})) > 15 ? '*' : ''))
           visible: "len((({{value}}) ?? ({{state.text}}) ?? {{initial}})) > 0"
         layout: {grow: 1, shrink: 1}
       - kind: text

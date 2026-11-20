@@ -302,12 +302,37 @@ events:
       scope: "{{state.t.scope}}"
       key: "{{state.t.key}}"
       value:
-        expr: "{{state.touch}} == 1 ? (({{hour24}} == false && pointer.x >= w - 48) ? mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) + 720, 1440) : clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439)) : ({{state.mode}} == 0 ? ({{hour24}} == true ? (sqrt((pointer.x - w / 2) * (pointer.x - w / 2) + (pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)) * (pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2))) < ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.81 ? (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 0 : mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) + 12) : (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 12 : mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12))) : (clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) >= 720 ? 12 : 0) + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12)) * 60 + mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) : floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) * 60 + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 6 / {{minute_step}}) * {{minute_step}}, 60))"
+        expr: >-
+          {{state.touch}} == 1 ? (({{hour24}} == false && pointer.x >= w - 48) ?
+          mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) + 720,
+          1440) : clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439)) :
+          ({{state.mode}} == 0 ? ({{hour24}} == true ? (sqrt((pointer.x - w / 2)
+          * (pointer.x - w / 2) + (pointer.y - ({{size_hdr}} + (h -
+          {{size_hdr}}) / 2)) * (pointer.y - ({{size_hdr}} + (h - {{size_hdr}})
+          / 2))) < ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.81 ?
+          (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) /
+          2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 0 :
+          mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) /
+          2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) + 12) :
+          (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) /
+          2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 12 :
+          mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) /
+          2)), (pointer.x - w / 2)) + 90, 360) / 30), 12))) : (clamp(({{value}})
+          ?? ({{state.t}}) ?? {{initial}}, 0, 1439) >= 720 ? 12 : 0) +
+          mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) /
+          2)), (pointer.x - w / 2)) + 90, 360) / 30), 12)) * 60 +
+          mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) :
+          floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) /
+          60) * 60 + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h -
+          {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 6 /
+          {{minute_step}}) * {{minute_step}}, 60))
     - kind: set_state
       scope: "{{state.mode.scope}}"
       key: "{{state.mode.key}}"
       value:
-        expr: "{{state.touch}} == 1 ? (pointer.x < w / 2 ? 0 : (({{hour24}} == false && pointer.x >= w - 48) ? {{state.mode}} : 1)) : {{state.mode}}"
+        expr: >-
+          {{state.touch}} == 1 ? (pointer.x < w / 2 ? 0 : (({{hour24}} == false
+          && pointer.x >= w - 48) ? {{state.mode}} : 1)) : {{state.mode}}
     - {emit: change}
   drag:
     - kind: set_state
@@ -318,7 +343,28 @@ events:
       scope: "{{state.t.scope}}"
       key: "{{state.t.key}}"
       value:
-        expr: "mod({{state.touch}}, 10) == 2 ? ({{state.mode}} == 0 ? ({{hour24}} == true ? (sqrt((pointer.x - w / 2) * (pointer.x - w / 2) + (pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)) * (pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2))) < ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.81 ? (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 0 : mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) + 12) : (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 12 : mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12))) : (clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) >= 720 ? 12 : 0) + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12)) * 60 + mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) : floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) * 60 + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 6 / {{minute_step}}) * {{minute_step}}, 60)) : clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439)"
+        expr: >-
+          mod({{state.touch}}, 10) == 2 ? ({{state.mode}} == 0 ? ({{hour24}} ==
+          true ? (sqrt((pointer.x - w / 2) * (pointer.x - w / 2) + (pointer.y -
+          ({{size_hdr}} + (h - {{size_hdr}}) / 2)) * (pointer.y - ({{size_hdr}}
+          + (h - {{size_hdr}}) / 2))) < ((min(w, h - {{size_hdr}}) / 2 - 4) -
+          16) * 0.81 ? (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h -
+          {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ?
+          0 : mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h -
+          {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) + 12)
+          : (mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}})
+          / 2)), (pointer.x - w / 2)) + 90, 360) / 30), 12) == 0 ? 12 :
+          mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) /
+          2)), (pointer.x - w / 2)) + 90, 360) / 30), 12))) : (clamp(({{value}})
+          ?? ({{state.t}}) ?? {{initial}}, 0, 1439) >= 720 ? 12 : 0) +
+          mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h - {{size_hdr}}) /
+          2)), (pointer.x - w / 2)) + 90, 360) / 30), 12)) * 60 +
+          mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) :
+          floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) /
+          60) * 60 + mod(round(mod(atan2((pointer.y - ({{size_hdr}} + (h -
+          {{size_hdr}}) / 2)), (pointer.x - w / 2)) + 90, 360) / 6 /
+          {{minute_step}}) * {{minute_step}}, 60)) : clamp(({{value}}) ??
+          ({{state.t}}) ?? {{initial}}, 0, 1439)
     - {emit: change}
   release:
     - kind: set_state
@@ -336,7 +382,12 @@ events:
       scope: "{{state.t.scope}}"
       key: "{{state.t.key}}"
       value:
-        expr: "{{state.mode}} == 0 ? mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) + delta * 60, 1440) : floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) * 60 + mod(mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) + delta * {{minute_step}}, 60)"
+        expr: >-
+          {{state.mode}} == 0 ? mod(clamp(({{value}}) ?? ({{state.t}}) ??
+          {{initial}}, 0, 1439) + delta * 60, 1440) : floor(clamp(({{value}}) ??
+          ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) * 60 +
+          mod(mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439),
+          60) + delta * {{minute_step}}, 60)
     - {emit: change}
     - {emit: commit}
   activate:
@@ -360,7 +411,14 @@ draw:
   - kind: text
     x: "=w / 2 - 4 - {{size_hl}} / 2"
     y: "={{size_hdr}} / 2"
-    text: "=concat(at('0123456789', floor(({{hour24}} == true ? floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) : (mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) + 11, 12) + 1)) / 10)), at('0123456789', mod(({{hour24}} == true ? floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) : (mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) + 11, 12) + 1)), 10)))"
+    text: >-
+      =concat(at('0123456789', floor(({{hour24}} == true ?
+      floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) :
+      (mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) /
+      60) + 11, 12) + 1)) / 10)), at('0123456789', mod(({{hour24}} == true ?
+      floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) :
+      (mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) /
+      60) + 11, 12) + 1)), 10)))
     text_role: "{{size_role}}"
     anchor: middle
     baseline: middle
@@ -376,7 +434,11 @@ draw:
   - kind: text
     x: "=w / 2 + 4 + {{size_hl}} / 2"
     y: "={{size_hdr}} / 2"
-    text: "=concat(at('0123456789', floor((mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60)) / 10)), at('0123456789', mod((mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60)), 10)))"
+    text: >-
+      =concat(at('0123456789', floor((mod(clamp(({{value}}) ?? ({{state.t}}) ??
+      {{initial}}, 0, 1439), 60)) / 10)), at('0123456789',
+      mod((mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439),
+      60)), 10)))
     text_role: "{{size_role}}"
     anchor: middle
     baseline: middle
@@ -385,7 +447,9 @@ draw:
     when: "{{hour24}} == false"
     x: "=w - 4"
     y: "={{size_hdr}} / 2"
-    text: "=(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) < 12 ? 'AM' : 'PM')"
+    text: >-
+      =(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60)
+      < 12 ? 'AM' : 'PM')
     text_role: label
     anchor: end
     baseline: middle
@@ -406,13 +470,50 @@ draw:
   - kind: line
     points:
       - {x: "=(w / 2)", y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2)"}
-      - x: "=(w / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) * cos(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) * 6) - 90)"
-        y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) * sin(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) * 6) - 90)"
+      - x: >-
+          =(w / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true &&
+          (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) /
+          60) == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}},
+          0, 1439) / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) *
+          0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h -
+          {{size_hdr}}) / 2 - 4) - 16)) * cos(({{state.mode}} == 0 ?
+          mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439)
+          / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ??
+          {{initial}}, 0, 1439), 60) * 6) - 90)
+        y: >-
+          =({{size_hdr}} + (h - {{size_hdr}}) / 2) + ({{state.mode}} == 0 ?
+          (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ??
+          {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ??
+          ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h -
+          {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 -
+          4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) *
+          sin(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ??
+          ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 :
+          mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) *
+          6) - 90)
     width: 2
     color: "part:selector"
   - kind: circle
-    x: "=(w / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) * cos(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) * 6) - 90)"
-    y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) * sin(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) * 6) - 90)"
+    x: >-
+      =(w / 2) + ({{state.mode}} == 0 ? (({{hour24}} == true &&
+      (floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60)
+      == 0 || floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439)
+      / 60) > 12)) ? ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w,
+      h - {{size_hdr}}) / 2 - 4) - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) -
+      16)) * cos(({{state.mode}} == 0 ? mod(floor(clamp(({{value}}) ??
+      ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) * 30 :
+      mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) * 6)
+      - 90)
+    y: >-
+      =({{size_hdr}} + (h - {{size_hdr}}) / 2) + ({{state.mode}} == 0 ?
+      (({{hour24}} == true && (floor(clamp(({{value}}) ?? ({{state.t}}) ??
+      {{initial}}, 0, 1439) / 60) == 0 || floor(clamp(({{value}}) ??
+      ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) > 12)) ? ((min(w, h -
+      {{size_hdr}}) / 2 - 4) - 16) * 0.62 : ((min(w, h - {{size_hdr}}) / 2 - 4)
+      - 16)) : ((min(w, h - {{size_hdr}}) / 2 - 4) - 16)) * sin(({{state.mode}}
+      == 0 ? mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0,
+      1439) / 60), 12) * 30 : mod(clamp(({{value}}) ?? ({{state.t}}) ??
+      {{initial}}, 0, 1439), 60) * 6) - 90)
     radius: 14
     color: "part:selector"
   - kind: circle
@@ -425,19 +526,41 @@ draw:
     var: i
     items:
       - kind: text
-        if: "=(({{state.mode}} == 0 ? ({{hour24}} == true ? floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 12 : i) : mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) == i) : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) == i * 5)) == false"
+        if: >-
+          =(({{state.mode}} == 0 ? ({{hour24}} == true ? floor(clamp(({{value}})
+          ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 12 : i) :
+          mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439)
+          / 60), 12) == i) : mod(clamp(({{value}}) ?? ({{state.t}}) ??
+          {{initial}}, 0, 1439), 60) == i * 5)) == false
         x: "=(w / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * cos(i * 30 - 90)"
-        y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * sin(i * 30 - 90)"
-        text: "=({{state.mode}} == 0 ? (i == 0 ? '12' : concat(at('0123456789', floor((i) / 10)), at('0123456789', mod((i), 10)))) : concat(at('0123456789', floor((i * 5) / 10)), at('0123456789', mod((i * 5), 10))))"
+        y: >-
+          =({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}})
+          / 2 - 4) - 16) * sin(i * 30 - 90)
+        text: >-
+          =({{state.mode}} == 0 ? (i == 0 ? '12' : concat(at('0123456789',
+          floor((i) / 10)), at('0123456789', mod((i), 10)))) :
+          concat(at('0123456789', floor((i * 5) / 10)), at('0123456789', mod((i
+          * 5), 10))))
         text_role: label
         anchor: middle
         baseline: middle
         color: "part:text"
       - kind: text
-        if: "=(({{state.mode}} == 0 ? ({{hour24}} == true ? floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 12 : i) : mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60), 12) == i) : mod(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439), 60) == i * 5)) == true"
+        if: >-
+          =(({{state.mode}} == 0 ? ({{hour24}} == true ? floor(clamp(({{value}})
+          ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 12 : i) :
+          mod(floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439)
+          / 60), 12) == i) : mod(clamp(({{value}}) ?? ({{state.t}}) ??
+          {{initial}}, 0, 1439), 60) == i * 5)) == true
         x: "=(w / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * cos(i * 30 - 90)"
-        y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * sin(i * 30 - 90)"
-        text: "=({{state.mode}} == 0 ? (i == 0 ? '12' : concat(at('0123456789', floor((i) / 10)), at('0123456789', mod((i), 10)))) : concat(at('0123456789', floor((i * 5) / 10)), at('0123456789', mod((i * 5), 10))))"
+        y: >-
+          =({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}})
+          / 2 - 4) - 16) * sin(i * 30 - 90)
+        text: >-
+          =({{state.mode}} == 0 ? (i == 0 ? '12' : concat(at('0123456789',
+          floor((i) / 10)), at('0123456789', mod((i), 10)))) :
+          concat(at('0123456789', floor((i * 5) / 10)), at('0123456789', mod((i
+          * 5), 10))))
         text_role: label
         anchor: middle
         baseline: middle
@@ -448,20 +571,32 @@ draw:
     items:
       - kind: text
         when: "{{hour24}} == true"
-        if: "={{state.mode}} == 0 && ((floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 0 : i + 12))) == false"
+        if: >-
+          ={{state.mode}} == 0 && ((floor(clamp(({{value}}) ?? ({{state.t}}) ??
+          {{initial}}, 0, 1439) / 60) == (i == 0 ? 0 : i + 12))) == false
         x: "=(w / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * cos(i * 30 - 90)"
-        y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * sin(i * 30 - 90)"
-        text: "=(i == 0 ? '00' : concat(at('0123456789', floor((i + 12) / 10)), at('0123456789', mod((i + 12), 10))))"
+        y: >-
+          =({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}})
+          / 2 - 4) - 16) * 0.62 * sin(i * 30 - 90)
+        text: >-
+          =(i == 0 ? '00' : concat(at('0123456789', floor((i + 12) / 10)),
+          at('0123456789', mod((i + 12), 10))))
         text_role: caption
         anchor: middle
         baseline: middle
         color: "part:text"
       - kind: text
         when: "{{hour24}} == true"
-        if: "={{state.mode}} == 0 && ((floor(clamp(({{value}}) ?? ({{state.t}}) ?? {{initial}}, 0, 1439) / 60) == (i == 0 ? 0 : i + 12))) == true"
+        if: >-
+          ={{state.mode}} == 0 && ((floor(clamp(({{value}}) ?? ({{state.t}}) ??
+          {{initial}}, 0, 1439) / 60) == (i == 0 ? 0 : i + 12))) == true
         x: "=(w / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * cos(i * 30 - 90)"
-        y: "=({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}}) / 2 - 4) - 16) * 0.62 * sin(i * 30 - 90)"
-        text: "=(i == 0 ? '00' : concat(at('0123456789', floor((i + 12) / 10)), at('0123456789', mod((i + 12), 10))))"
+        y: >-
+          =({{size_hdr}} + (h - {{size_hdr}}) / 2) + ((min(w, h - {{size_hdr}})
+          / 2 - 4) - 16) * 0.62 * sin(i * 30 - 90)
+        text: >-
+          =(i == 0 ? '00' : concat(at('0123456789', floor((i + 12) / 10)),
+          at('0123456789', mod((i + 12), 10))))
         text_role: caption
         anchor: middle
         baseline: middle

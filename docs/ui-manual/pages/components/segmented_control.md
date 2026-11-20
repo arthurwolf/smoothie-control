@@ -344,7 +344,10 @@ children:
         part: highlight
         layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
         bindings:
-          visible: "(({{value}}) ?? ({{state.current}}) ?? {{initial}}) == {{opt.key}} || ((({{value}}) ?? ({{state.current}}) ?? {{initial}}) == '' && {{opt.index}} == 0)"
+          visible: >-
+            (({{value}}) ?? ({{state.current}}) ?? {{initial}}) == {{opt.key}}
+            || ((({{value}}) ?? ({{state.current}}) ?? {{initial}}) == '' &&
+            {{opt.index}} == 0)
       - kind: button
         part: button
         text: "{{opt.text}}"

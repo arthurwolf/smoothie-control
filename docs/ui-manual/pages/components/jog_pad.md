@@ -327,9 +327,13 @@ children:
         text: Z+
         a11y: {label: Raise Z by the large step}
         layout: {grow: 1, basis: 0}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{z_step_large}} <= {{max_step}}"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle' && {{z_step_large}} <= {{max_step}}
         bindings:
-          text: "{{state.z_armed}} == {{z_step_large}} ? concat('Sure Z+', fmt({{z_step_large}})) : concat('Z+', fmt({{z_step_large}}))"
+          text: >-
+            {{state.z_armed}} == {{z_step_large}} ? concat('Sure Z+',
+            fmt({{z_step_large}})) : concat('Z+', fmt({{z_step_large}}))
         events:
           activate:
             - kind: machine_request
@@ -343,16 +347,22 @@ children:
               scope: "{{state.z_armed.scope}}"
               key: "{{state.z_armed.key}}"
               value:
-                expr: "({{z_step_large}} > {{confirm_above}} && {{state.z_armed}} != {{z_step_large}}) ? {{z_step_large}} : 0"
+                expr: >-
+                  ({{z_step_large}} > {{confirm_above}} && {{state.z_armed}} !=
+                  {{z_step_large}}) ? {{z_step_large}} : 0
             - {emit: press}
       - kind: button
         part: z_up_small
         text: Z+
         a11y: {label: Raise Z by the small step}
         layout: {grow: 1, basis: 0}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{z_step_small}} <= {{max_step}}"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle' && {{z_step_small}} <= {{max_step}}
         bindings:
-          text: "{{state.z_armed}} == {{z_step_small}} ? concat('Sure Z+', fmt({{z_step_small}})) : concat('Z+', fmt({{z_step_small}}))"
+          text: >-
+            {{state.z_armed}} == {{z_step_small}} ? concat('Sure Z+',
+            fmt({{z_step_small}})) : concat('Z+', fmt({{z_step_small}}))
         events:
           activate:
             - kind: machine_request
@@ -366,14 +376,18 @@ children:
               scope: "{{state.z_armed.scope}}"
               key: "{{state.z_armed.key}}"
               value:
-                expr: "({{z_step_small}} > {{confirm_above}} && {{state.z_armed}} != {{z_step_small}}) ? {{z_step_small}} : 0"
+                expr: >-
+                  ({{z_step_small}} > {{confirm_above}} && {{state.z_armed}} !=
+                  {{z_step_small}}) ? {{z_step_small}} : 0
             - {emit: press}
       - kind: button
         part: z_home
         text: Home Z
         a11y: {label: Home Z}
         layout: {grow: 1, basis: 0}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.z_home_armed}} == false"}
         events:
           activate:
@@ -386,7 +400,9 @@ children:
         text: "Sure?"
         a11y: {label: Confirm homing Z}
         layout: {grow: 1, basis: 0}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.z_home_armed}} == true"}
         events:
           activate:
@@ -402,9 +418,15 @@ children:
         text: Z-
         a11y: {label: Lower Z by the small step}
         layout: {grow: 1, basis: 0}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{z_step_small}} <= {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999) - {{z_step_small}} >= {{min_z}}"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle' && {{z_step_small}} <= {{max_step}} &&
+          (({{value}} ?? machine.axes.z.value) ?? -99999) - {{z_step_small}} >=
+          {{min_z}}
         bindings:
-          text: "{{state.z_armed}} == -{{z_step_small}} ? concat('Sure Z-', fmt({{z_step_small}})) : concat('Z-', fmt({{z_step_small}}))"
+          text: >-
+            {{state.z_armed}} == -{{z_step_small}} ? concat('Sure Z-',
+            fmt({{z_step_small}})) : concat('Z-', fmt({{z_step_small}}))
         events:
           activate:
             - kind: machine_request
@@ -418,16 +440,24 @@ children:
               scope: "{{state.z_armed.scope}}"
               key: "{{state.z_armed.key}}"
               value:
-                expr: "({{z_step_small}} > {{confirm_above}} && {{state.z_armed}} != -{{z_step_small}}) ? -{{z_step_small}} : 0"
+                expr: >-
+                  ({{z_step_small}} > {{confirm_above}} && {{state.z_armed}} !=
+                  -{{z_step_small}}) ? -{{z_step_small}} : 0
             - {emit: press}
       - kind: button
         part: z_down_large
         text: Z-
         a11y: {label: Lower Z by the large step}
         layout: {grow: 1, basis: 0}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{z_step_large}} <= {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999) - {{z_step_large}} >= {{min_z}}"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle' && {{z_step_large}} <= {{max_step}} &&
+          (({{value}} ?? machine.axes.z.value) ?? -99999) - {{z_step_large}} >=
+          {{min_z}}
         bindings:
-          text: "{{state.z_armed}} == -{{z_step_large}} ? concat('Sure Z-', fmt({{z_step_large}})) : concat('Z-', fmt({{z_step_large}}))"
+          text: >-
+            {{state.z_armed}} == -{{z_step_large}} ? concat('Sure Z-',
+            fmt({{z_step_large}})) : concat('Z-', fmt({{z_step_large}}))
         events:
           activate:
             - kind: machine_request
@@ -441,7 +471,9 @@ children:
               scope: "{{state.z_armed.scope}}"
               key: "{{state.z_armed.key}}"
               value:
-                expr: "({{z_step_large}} > {{confirm_above}} && {{state.z_armed}} != -{{z_step_large}}) ? -{{z_step_large}} : 0"
+                expr: >-
+                  ({{z_step_large}} > {{confirm_above}} && {{state.z_armed}} !=
+                  -{{z_step_large}}) ? -{{z_step_large}} : 0
             - {emit: press}
 ```
 

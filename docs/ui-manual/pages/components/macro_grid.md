@@ -437,7 +437,10 @@ children:
             layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
             draw:
               - kind: rounded_rect
-                when: "{{variant}} == 'filled' && !({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error')"
+                when: >-
+                  {{variant}} == 'filled' && !({{m.color}} == 'accent' ||
+                  {{m.color}} == 'success' || {{m.color}} == 'warning' ||
+                  {{m.color}} == 'error')
                 x: 3
                 y: 3
                 width: "=max(0, w - 6)"
@@ -477,7 +480,10 @@ children:
                 radius: 8
                 color: "part:tone_error"
               - kind: rounded_rect
-                when: "{{variant}} == 'outlined' && !({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error')"
+                when: >-
+                  {{variant}} == 'outlined' && !({{m.color}} == 'accent' ||
+                  {{m.color}} == 'success' || {{m.color}} == 'warning' ||
+                  {{m.color}} == 'error')
                 x: 4
                 y: 4
                 width: "=max(0, w - 8)"
@@ -552,7 +558,10 @@ children:
                 height: "{{size_px}}"
                 asset: "{{m.icon}}"
               - kind: text
-                when: "{{m.icon}} == unset && !({{variant}} == 'filled' && ({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error'))"
+                when: >-
+                  {{m.icon}} == unset && !({{variant}} == 'filled' &&
+                  ({{m.color}} == 'accent' || {{m.color}} == 'success' ||
+                  {{m.color}} == 'warning' || {{m.color}} == 'error'))
                 if: "={{state.armed}} != {{m.key}}"
                 x: "=w / 2"
                 y: "=h / 2"
@@ -562,7 +571,10 @@ children:
                 baseline: middle
                 color: "part:label"
               - kind: text
-                when: "{{m.icon}} == unset && {{variant}} == 'filled' && ({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error')"
+                when: >-
+                  {{m.icon}} == unset && {{variant}} == 'filled' && ({{m.color}}
+                  == 'accent' || {{m.color}} == 'success' || {{m.color}} ==
+                  'warning' || {{m.color}} == 'error')
                 if: "={{state.armed}} != {{m.key}}"
                 x: "=w / 2"
                 y: "=h / 2"
@@ -572,7 +584,10 @@ children:
                 baseline: middle
                 color: "part:label_on"
               - kind: text
-                when: "{{m.icon}} != unset && !({{variant}} == 'filled' && ({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error'))"
+                when: >-
+                  {{m.icon}} != unset && !({{variant}} == 'filled' &&
+                  ({{m.color}} == 'accent' || {{m.color}} == 'success' ||
+                  {{m.color}} == 'warning' || {{m.color}} == 'error'))
                 if: "={{state.armed}} != {{m.key}}"
                 x: "=w / 2"
                 y: "=h - 7"
@@ -582,7 +597,10 @@ children:
                 baseline: bottom
                 color: "part:label"
               - kind: text
-                when: "{{m.icon}} != unset && {{variant}} == 'filled' && ({{m.color}} == 'accent' || {{m.color}} == 'success' || {{m.color}} == 'warning' || {{m.color}} == 'error')"
+                when: >-
+                  {{m.icon}} != unset && {{variant}} == 'filled' && ({{m.color}}
+                  == 'accent' || {{m.color}} == 'success' || {{m.color}} ==
+                  'warning' || {{m.color}} == 'error')
                 if: "={{state.armed}} != {{m.key}}"
                 x: "=w / 2"
                 y: "=h - 7"

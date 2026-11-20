@@ -374,7 +374,13 @@ children:
         part: display_text
         text: ""
         bindings:
-          text: "concat((((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true) ? '-' : ''), ({{state.dp}} == 0 ? fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} == 1 ? concat(fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})), '.') : fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}}), {{state.dp}} - 1))), {{unit}})"
+          text: >-
+            concat((((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+            {{state.neg}} == true) ? '-' : ''), ({{state.dp}} == 0 ?
+            fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}}
+            == 1 ? concat(fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}})),
+            '.') : fmt((({{value}}) ?? ({{state.v}}) ?? {{initial}}),
+            {{state.dp}} - 1))), {{unit}})
         layout: {shrink: 1}
   - kind: container
     part: row1
@@ -393,17 +399,36 @@ children:
               scope: "{{state.v.scope}}"
               key: "{{state.v.key}}"
               value:
-                expr: "{{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ?? {{initial}})) < pow(10, {{max_digits}} - 1) ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}}) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} <= {{decimals}} ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}} / pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}}))"
+                expr: >-
+                  {{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ??
+                  {{initial}})) < pow(10, {{max_digits}} - 1) ?
+                  round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 +
+                  (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}}) *
+                  1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ??
+                  {{initial}})) : ({{state.dp}} <= {{decimals}} ?
+                  round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) +
+                  (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}} /
+                  pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ??
+                  ({{state.v}}) ?? {{initial}}))
             - kind: set_state
               scope: "{{state.dp.scope}}"
               key: "{{state.dp.key}}"
               value:
-                expr: "{{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ? {{state.dp}} + 1 : {{state.dp}})"
+                expr: >-
+                  {{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ?
+                  {{state.dp}} + 1 : {{state.dp}})
             - kind: set_state
               scope: "{{state.neg.scope}}"
               key: "{{state.neg.key}}"
               value:
-                expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"
+                expr: >-
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? true : false
             - {emit: change}
   - kind: container
     part: row2
@@ -422,17 +447,36 @@ children:
               scope: "{{state.v.scope}}"
               key: "{{state.v.key}}"
               value:
-                expr: "{{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ?? {{initial}})) < pow(10, {{max_digits}} - 1) ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}}) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} <= {{decimals}} ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}} / pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}}))"
+                expr: >-
+                  {{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ??
+                  {{initial}})) < pow(10, {{max_digits}} - 1) ?
+                  round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 +
+                  (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}}) *
+                  1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ??
+                  {{initial}})) : ({{state.dp}} <= {{decimals}} ?
+                  round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) +
+                  (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}} /
+                  pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ??
+                  ({{state.v}}) ?? {{initial}}))
             - kind: set_state
               scope: "{{state.dp.scope}}"
               key: "{{state.dp.key}}"
               value:
-                expr: "{{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ? {{state.dp}} + 1 : {{state.dp}})"
+                expr: >-
+                  {{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ?
+                  {{state.dp}} + 1 : {{state.dp}})
             - kind: set_state
               scope: "{{state.neg.scope}}"
               key: "{{state.neg.key}}"
               value:
-                expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"
+                expr: >-
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? true : false
             - {emit: change}
   - kind: container
     part: row3
@@ -451,17 +495,36 @@ children:
               scope: "{{state.v.scope}}"
               key: "{{state.v.key}}"
               value:
-                expr: "{{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ?? {{initial}})) < pow(10, {{max_digits}} - 1) ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}}) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} <= {{decimals}} ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}} / pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}}))"
+                expr: >-
+                  {{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ??
+                  {{initial}})) < pow(10, {{max_digits}} - 1) ?
+                  round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 +
+                  (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}}) *
+                  1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ??
+                  {{initial}})) : ({{state.dp}} <= {{decimals}} ?
+                  round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) +
+                  (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? (0 - 1) : 1) * {{opt.value}} /
+                  pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ??
+                  ({{state.v}}) ?? {{initial}}))
             - kind: set_state
               scope: "{{state.dp.scope}}"
               key: "{{state.dp.key}}"
               value:
-                expr: "{{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ? {{state.dp}} + 1 : {{state.dp}})"
+                expr: >-
+                  {{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ?
+                  {{state.dp}} + 1 : {{state.dp}})
             - kind: set_state
               scope: "{{state.neg.scope}}"
               key: "{{state.neg.key}}"
               value:
-                expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"
+                expr: >-
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? true : false
             - {emit: change}
   - kind: container
     part: row4
@@ -479,7 +542,10 @@ children:
               scope: "{{state.neg.scope}}"
               key: "{{state.neg.key}}"
               value:
-                expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? false : true"
+                expr: >-
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? false : true
             - kind: set_state
               scope: "{{state.v.scope}}"
               key: "{{state.v.key}}"
@@ -501,17 +567,35 @@ children:
               scope: "{{state.v.scope}}"
               key: "{{state.v.key}}"
               value:
-                expr: "{{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ?? {{initial}})) < pow(10, {{max_digits}} - 1) ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * 0) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}})) : ({{state.dp}} <= {{decimals}} ? round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) + (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? (0 - 1) : 1) * 0 / pow(10, {{state.dp}})) * 1000000) / 1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}}))"
+                expr: >-
+                  {{state.dp}} == 0 ? (abs((({{value}}) ?? ({{state.v}}) ??
+                  {{initial}})) < pow(10, {{max_digits}} - 1) ?
+                  round(((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * 10 +
+                  (((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? (0 - 1) : 1) * 0) * 1000000) /
+                  1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}})) :
+                  ({{state.dp}} <= {{decimals}} ? round(((({{value}}) ??
+                  ({{state.v}}) ?? {{initial}}) + (((({{value}}) ??
+                  ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ??
+                  ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true))
+                  ? (0 - 1) : 1) * 0 / pow(10, {{state.dp}})) * 1000000) /
+                  1000000 : (({{value}}) ?? ({{state.v}}) ?? {{initial}}))
             - kind: set_state
               scope: "{{state.dp.scope}}"
               key: "{{state.dp.key}}"
               value:
-                expr: "{{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ? {{state.dp}} + 1 : {{state.dp}})"
+                expr: >-
+                  {{state.dp}} == 0 ? 0 : ({{state.dp}} <= {{decimals}} ?
+                  {{state.dp}} + 1 : {{state.dp}})
             - kind: set_state
               scope: "{{state.neg.scope}}"
               key: "{{state.neg.key}}"
               value:
-                expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"
+                expr: >-
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? true : false
             - {emit: change}
       - kind: button
         part: dot_key
@@ -565,12 +649,20 @@ children:
               scope: "{{state.neg.scope}}"
               key: "{{state.neg.key}}"
               value:
-                expr: "((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 || ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 && {{state.neg}} == true)) ? true : false"
+                expr: >-
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) < 0 ||
+                  ((({{value}}) ?? ({{state.v}}) ?? {{initial}}) == 0 &&
+                  {{state.neg}} == true)) ? true : false
             - kind: set_state
               scope: "{{state.v.scope}}"
               key: "{{state.v.key}}"
               value:
-                expr: "{{state.dp}} >= 2 ? round((trunc((({{value}}) ?? ({{state.v}}) ?? {{initial}}) * pow(10, {{state.dp}} - 2)) / pow(10, {{state.dp}} - 2)) * 1000000) / 1000000 : ({{state.dp}} == 1 ? (({{value}}) ?? ({{state.v}}) ?? {{initial}}) : trunc((({{value}}) ?? ({{state.v}}) ?? {{initial}}) / 10))"
+                expr: >-
+                  {{state.dp}} >= 2 ? round((trunc((({{value}}) ?? ({{state.v}})
+                  ?? {{initial}}) * pow(10, {{state.dp}} - 2)) / pow(10,
+                  {{state.dp}} - 2)) * 1000000) / 1000000 : ({{state.dp}} == 1 ?
+                  (({{value}}) ?? ({{state.v}}) ?? {{initial}}) :
+                  trunc((({{value}}) ?? ({{state.v}}) ?? {{initial}}) / 10))
             - kind: set_state
               scope: "{{state.dp.scope}}"
               key: "{{state.dp.key}}"

@@ -315,14 +315,20 @@ children:
           scope: "{{state.value.scope}}"
           key: "{{state.value.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.value}} : clamp(round(({{min}} + clamp((pointer.u * w - 10) / (w - 20), 0, 1) * ({{max}} - {{min}})) / {{step}}) * {{step}}, {{min}}, {{max}})"
+            expr: >-
+              {{disabled}} == true ? {{state.value}} : clamp(round(({{min}} +
+              clamp((pointer.u * w - 10) / (w - 20), 0, 1) * ({{max}} -
+              {{min}})) / {{step}}) * {{step}}, {{min}}, {{max}})
         - {emit: change}
       drag:
         - kind: set_state
           scope: "{{state.value.scope}}"
           key: "{{state.value.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.value}} : clamp(round(({{min}} + clamp((pointer.u * w - 10) / (w - 20), 0, 1) * ({{max}} - {{min}})) / {{step}}) * {{step}}, {{min}}, {{max}})"
+            expr: >-
+              {{disabled}} == true ? {{state.value}} : clamp(round(({{min}} +
+              clamp((pointer.u * w - 10) / (w - 20), 0, 1) * ({{max}} -
+              {{min}})) / {{step}}) * {{step}}, {{min}}, {{max}})
         - {emit: change}
       release:
         - kind: machine_request
@@ -337,7 +343,9 @@ children:
           scope: "{{state.value.scope}}"
           key: "{{state.value.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.value}} : clamp({{state.value}} + clamp(delta, -5, 5) * {{step}}, {{min}}, {{max}})"
+            expr: >-
+              {{disabled}} == true ? {{state.value}} : clamp({{state.value}} +
+              clamp(delta, -5, 5) * {{step}}, {{min}}, {{max}})
         - {emit: change}
         - kind: machine_request
           intent:
@@ -358,7 +366,9 @@ children:
       - kind: rounded_rect
         x: 10
         y: "=h / 2 - 4"
-        width: "=max(0, (w - 20) * clamp(({{state.value}} - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+        width: >-
+          =max(0, (w - 20) * clamp(({{state.value}} - {{min}}) / ({{max}} -
+          {{min}}), 0, 1))
         height: 8
         radius: 4
         color: "part:fill"

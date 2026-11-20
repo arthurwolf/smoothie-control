@@ -1,243 +1,181 @@
 # Changelog
 
-History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased entries remain unreleased in that archive.
+History: see [CHANGELOG.archive.md](CHANGELOG.archive.md). Earlier Unreleased entries remain unreleased in that archive. Further unreleased entries: [CHANGELOG.unreleased-history.md](CHANGELOG.unreleased-history.md).
 
 ## [Unreleased]
 
-### Fixed
-- Five-inch CrowPanel white screen on the double-framebuffer image: the display is back on the 8/4/8 blanking at 12 MHz (the 40/48/40 and 13/3/32 blanking made the panel show white). After the first flip the display now samples both framebuffers and, if the one shown is blank, logs an error and restarts once into a single framebuffer.
-- 3.49 bar board, RST button: the backlight pin is now driven dark as the first action of the application, the panel is blanked and put to sleep before a longer hardware reset (GPIO21 and, if the TCA9554 answers, EXIO5 for revision 2 boards) plus a software reset, with longer settle and sleep-out delays, so the panel is never lit while scanning stale memory.
-- 3.49 bar board buttons: a dedicated 5 ms level poller (15 ms debounce) now backs up the GPIO interrupts and injects an edge whenever the settled pin level disagrees with what the interrupt reported (missed or bounce-misread edges).
-
 ### Added
-- Waveshare ESP32-S3-Touch-AMOLED-2.41 board profile `waveshare-241-amoled` (600x450 landscape RM690B0 QSPI AMOLED, FT6336 touch, SD over SPI, BOOT key): panel driver variant in `display/sh8601.cpp`, FT6336 touch probe and orientation in `input/inputs.cpp`, `sdkconfig.waveshare-241-amoled.defaults`, `remote_validate.py target --confirmed-board-profile waveshare-241-amoled [--debug-usb]`, host profile test. The panel reset is pulsed on both GPIO21 and TCA9554 EXIO0 because this board is a V2-style revision that only resets through the expander (the screen stayed black with GPIO21 alone); EXIO1 (PWR_EN on V1) is never driven. Display and touch work on hardware; touch orientation still needs a careful eye check.
-- On-device button event log (interrupt edges, poller corrections, edges consumed with latency, UI actions) in the `buttons` debug reply, and `firmware/tools/button_watch.py` to print it live.
 
-- Added a `buttons` debug command (long-bar debug image) that reports live raw GPIO levels of BOOT (GPIO0) and PWR (GPIO16), interrupt edge counts, a gap histogram, the newest edge gaps, queue drops, edge-to-processing latency, the longest gap between input polls and the reset reason; with a host-tested lock-free edge statistics type.
-- Fixed the physical button interrupt (all boards): the GPIO edge handler and its interrupt service now live in internal RAM (service installed with the IRAM flag, `CONFIG_GPIO_CTRL_FUNC_IN_IRAM` on the long bar), so a press is no longer deferred or reduced to a lone release while flash writes disable the cache; per-edge navigation log lines no longer print at info level.
-- Fixed `bar_input_stress.py` reporting "trace records lost" at once: resuming with `trace 1` dropped the navigation filter and every scheduler turn flooded the 256-record ring; it now resumes with `trace navigation`.
-- Fixed (five-inch CrowPanel) screen flicker and repeated copies of text on screen switches: the display now uses two full PSRAM framebuffers with LVGL direct mode and a flip at the frame boundary, standard 40/48/40 and 13/3/32 blanking at a 12 MHz pixel clock, the RGB refill interrupt pinned to core 0, and cache-line-aligned dirty areas. Each defence has a `CONFIG_SC_CROW_*` switch. Added vsync, long-frame, max-period and flip-wait counters (`scan ...` line on UART every 30 s and with the autoswitch diagnostic), plus host tests in `firmware/tests/host/rgb_scanout.test.cpp`.
-- Fixed the long-bar touch panel never activating a tapped button: the AXS15231B lift event flag (report byte 2, bits 7..6) now reads as no finger, so the release arrives immediately instead of after the controller stops repeating the last point (which made every tap a long press).
-- Fixed the long-bar showing green bars after the RST button: GRAM is now cleared to black right after the panel init, while the backlight is still off, and only then is the backlight switched on.
-- Fixed the long-bar running out of PSRAM while navigating: its overlay now bounds the decoded-screen cache to two screens, disables decode-ahead and caps read-ahead (free PSRAM fell about 1 MiB per newly visited screen, 3.4 MB to 1.07 MB in five screens, then the board stopped answering). Added debug-trace records `nav_heap_int`, `nav_heap_psram`, `nav_turn_gap` and `nav_boot_backlight` (long-bar debug build), boot-time navigation trace on the long-bar, and `firmware/tools/bar_navigation_depth.py`. Physical verification pending.
+- Web console on the CrowPanel 5.0: Monaco editor (pinned jsDelivr copy, textarea fallback offline) with syntax colouring for the file editor and the Config tab; file viewer with image, video, audio, PDF, font and hex views and an "Open as web page" link for HTML; download / copy path / open raw for every file; file filter, sort, rename, new file, breadcrumbs, multi-select download, light/dark theme; screenshot download, copy and auto-refresh.
+- `GET /f?p=PATH[&dl=1]` streams a raw SD file with Content-Type, Content-Length and single-range support (video seeking). Pure helpers and tests in `http_file.hpp` and `http_file.test.cpp`.
+- `stages` console command lists the boot stages with milliseconds since reset (`stages --machine` for programs), with a man page; it showed that the firmware itself finishes starting in about 1 s.
+- `man`, `man -l`, `man -k`/`apropos` read plain-text pages from `/data/man/NAME.txt` on the card; 41 pages are in `data/man/` in the repository (copy the folder to the card's `/data/man`).
 
-- Fixed the five-inch CrowPanel freezing after about ten screen switches: the decoded-screen cache was bounded in source bytes only (six entries, 1 MiB of YAML), so each newly visited screen kept about 1 MiB of PSRAM until the 8 MB ran out and the firmware retired its services. The board now keeps two decoded screens (160 KiB of source), a 128 KiB compact-document cache and a 256 KiB read-ahead cache, and no longer decodes neighbouring screens ahead; new Kconfig options `SC_DEFINITION_CACHE_ENTRIES`, `SC_DEFINITION_CACHE_SOURCE_BYTES` and `SC_DEFINITION_CACHE_COMPILED_BYTES` keep the previous values on every other board. Added a bring-up self-test (`SC_DIAG_AUTOSWITCH_MS`) that switches screens automatically and logs free memory and decoded-cache counters. Physical confirmation of the display glitch on the board is pending.
-
-- Fixed long-bar touch producing no events: the AXS15231B reports X along the 640 px edge and Y along the 172 px edge (vendor `lvgl_port.c`), but the driver used them unswapped, so nearly every touch fell outside the 172 px width and was cancelled. Touch is now mapped to screen x = controller Y, y = 639 - controller X. Added a `button_edge_latency` trace record (edge to consumption, ms) for diagnosing physical button lag; physical verification pending.
-
-- Documented in the bring-up plan: the debug build's `trace 1` followed by an input burst reboots the round S3 (reproduced); cause not yet found.
-
-- Added a long-bar validation-worker stack headroom guard: the worker stack is raised to 68 KiB, free stack is traced as `validation_stack_free`, and worker validation is withdrawn below 8 KiB free; a long-bar `--debug-usb` build, a `touch_stats` trace record and `firmware/tools/bar_input_stress.py` (scripted 50-event button run with latency and reboot detection) support the bring-up. Not yet run on hardware.
-
-- Changed the long-bar touch reader to use the manufacturer's single-point request and separate write/read transactions; physical touch verification remains pending.
-
-- Moved built-in demo package-member validation off the long-bar input scheduler with a larger board-specific worker stack; other content retains the existing validation path. Physical input and crash behavior remain under qualification.
-
-- Fixed long-bar touch remaining unarmed after a repeated idle filler report; physical touch verification remains pending.
-
-- Registered the long-bar screen’s second onboard key for two-button navigation; physical button operation remains to be verified.
-
-- Changed the five-inch CrowPanel's experimental RGB rendering buffers to leave more internal memory for scanout, and restored its 14 MHz pixel clock. A diagnostic boot used 16-row bounce buffers; visible screen-switch stability remains under investigation.
-
-- Fixed corrupted images on the long-bar display by following its QSPI row transfer sequence.
-
-- Fixed startup on the long-bar screen when its touch reset and interrupt pins are not wired; touch uses polling. Display and physical touch qualification remain in progress.
-
-- Changed the CrowPanel display's experimental scan-out clock to 10 MHz to give framebuffer transfers more time during screen changes; physical stability remains under investigation.
-
-- Added bring-up board support for the Waveshare ESP32-S3-Touch-LCD-3.49 (172x640 native AXS15231B QSPI panel, AXS15231B I2C touch, ESP32-S3R8, 16 MB flash, no SD). Builds with `--confirmed-board-profile waveshare-349-bar`; the panel driver reuses the vendor init table, and touch uses a fixed-command report read repacked into the existing decoder. Native portrait only; landscape, SD, touch INT/RST and rescue are not implemented, and the board has no rescue bootloader. Compilation and on-device behaviour are unverified until the build and a physical check are done.
-
-- Fixed the square ESP32-C6 panel exhausting its internal memory when opening the About screen (event queue reduced from 16 to 8 entries, resolved theme chains shared between screens), and added its PWR key (read from the AXP2101 power-key input) as a select button beside BOOT.
-
-- Added board support for the Elecrow CrowPanel Advance 5.0 HMI (ESP32-S3, 800x480 parallel RGB panel, GT911 touch, STC8H1K28 backlight and touch recovery, CH340 serial only, no native-USB rescue). Builds with `--confirmed-board-profile elecrow-crowpanel-advance-50`; screen, touch and SD behaviour on the purchased unit are unverified until flashed and observed; the pixel clock runs at 16 MHz (vendor: 21 MHz) with internal bounce buffers to stop the display drifting, and the bootloader hardware watchdog is disabled for this UART-only board. Display stability work: 14 MHz pixel clock, scan-out bounce buffers of up to 10 rows (with a free-memory fallback) and 8-row drawing strips. Flashed; whether the periodic glitch is gone is awaiting the user's visual check.
-
-- Fixed debug firmware build variants overriding the selected board's partition layout; square-screen target and hardware qualification remain in progress.
-
-- Extended reorder feedback with original positions and added sibling-button menu reordering; integrated native and rendered qualification is in progress.
-
-- Added configurable extra presses for attached non-repeating Previous/arrow buttons, with device settings that explain unavailable and repeat-reserved controls.
-
-- Fixed device special-press parameter edits and Favorite retries after a rejected destination, preserving accepted pending edits.
-
-- Added validated package destination and macro pickers to the authored device gesture and Favorites editors; native storage-worker integration is under target qualification.
-
-- Updated the display regression to enforce scheduler-tick rendering and coalescing, matching the existing event-batch rendering contract.
-
-- Fixed gesture manifest refresh dropping device settings screens; both authored editors now remain in the nine-screen shared inventory across all twelve first-party packages.
-
-- Added persisted reduced-motion preferences for device gesture help, verified through native settings save/reload tests.
-
-- Added a native Favorites draft model and editable YAML template; integration and runtime qualification remain in progress.
-
-- Added the firmware gesture-settings workflow with debounced validated drafts, asynchronous save/readback and one-gesture test capture. Package registration and device UI qualification are still in progress.
-
-- Added an authored YAML gesture-settings template with continuous lists, physical control labels, timing fields and inert tester requests; firmware settings-service integration is still in development.
-
-- Fixed list change handlers in both cores reading a missing selection draft when an authored settings picker chooses a new entry.
-
-- Fixed wheel and directional-control gesture defaults to use the attached Back button capability; panels without Back use Enter-double for history Back and Next-long for Home.
-
-- Fixed repeated debug-client cleanup after failed emulator reconnection so the original connection error remains visible.
-
-- Resolved Ender-3 V2 Tune and Snapmaker 2.0 Select Mode as process settings from retained official sources; installed firmware, exact layout and usage demand remain unverified. Regenerated purpose coverage for all 2,107 states with zero rejected resolutions; 31 functional classifications remain uncertain.
-
-- Fixed contextual and Favorites entry lists collapsing to zero height in scrolling gesture screens, restoring focus, selection and reorder interaction.
-
-- Fixed native gesture-help animation frames to rebuild clock-driven drawings when an animated screen ticks.
-
-- Accelerated interface-flash initialization by checking one sector before mounting; existing filesystems skip the 4 MiB scan, and a blank partition is checked in 4 KiB chunks before formatting.
-
-- Avoided a duplicate SD mount attempt during automatic startup recovery; the embedded demo is selected immediately when the initial mount is unavailable, while the explicit recovery action can still retry.
-
-- Fixed startup and recovery painting by explicitly scheduling LVGL refreshes for renderer-owned frame invalidations instead of relying only on the display event callback.
-
-- Changed package frame presentation to render once in the scheduler's display tick, after queued UI events have staged their latest state; this avoids nested or premature LVGL refreshes and coalesces intermediate frames.
-
-- Fixed recovery on an empty mounted SD card to launch the immutable internal demo when no selection or interface package exists; storage discovery errors and SD-backed packages retain their existing recovery routes.
-
-- Enabled navigation tracing before application startup in trace-enabled emulation builds, preserving the first completed package frame when the QEMU host connects after boot begins; physical debug traces remain opt-in.
-
-- Changed internal-demo recovery to reuse its decoded manifest while indexing content, avoiding a second parse on startup.
-
-- Changed asset loading to repaint the current screen as each icon becomes available, so one slow read no longer keeps every other loaded icon hidden behind placeholders.
-
-- Added per-gate boot-health details to the machine-disabled S3 USB diagnostics so a failed OTA trial can be localized without inferring from the aggregate confirmation flag. Target compilation and the 16-case QEMU renderer suite pass; physical confirmation remains pending board custody.
-
-- Fixed panel-research audit publication to refresh the live summary while preserving archived snapshots; the current generated requirement audit reflects 33 active classification uncertainties after the source-backed Prusa Area Fill purpose resolution.
-
-- Fixed the SD-independent compiled font path to include the licensed SC Symbols fallback for middle dots, superscripts, multiplication, dashes, ellipsis and minus at matching sizes. Static owners preserve fallback lifetime without modifying LVGL global fonts. The 17-case SDK suite passes, including loading all compiled Montserrat faces without SD files; full-app qualification of this exact source remains pending.
-
-### Added
-- Bring-up diagnostics (off by default): `CONFIG_SC_DIAG_AUTOSWITCH_MS` injects a screen switch every N ms and logs internal and PSRAM heap on the console; `CONFIG_SC_DIAG_FBDUMP_EVERY` (CrowPanel only) dumps the RGB framebuffer run-length encoded on UART0; `remote_validate.py target --extra-config CONFIG_NAME=VALUE` overrides a Kconfig value for one build.
-
-- Added a source-cited Haas NGC Rev T monthly Emergency Stop inspection instruction to the panel task atlas; it remains manufacturer guidance, not an observed-use frequency, and modeled task scores are unchanged.
-
-- Added configurable long, double and triple presses across browser and ESP32, with scheme-specific bindings, a non-actuating tester, YAML contextual/Favorites/help screens, registry-derived reduced-motion-aware help, safe authored-screen editing, and manifest-verified browser YAML downloads.
-
-- Added explicit unknown-demand holds to panel-research scoring, keeping documentary screens unscored while preserving safety significance and separate machine applicability. All110 current generated projections remain byte-identical without holds; nineteen focused tests pass. Strictly unallocated documentary roles pass six tests. Historical source links and image originals now receive source/manifest-bound offline verification; eighteen focused tests pass. Current coverage is displayed separately from preserved historical chapters, with six publication tests passing. Five source-documented Brother settings pages now extend the catalogue to 2,107 states; all 58,875 existing result rows remain exact, with 150 new unknown rows and no original gap closed.
-
-- Added a source-verified mapping proposal for all28 Brother Settings Key callout groups, exposing missing embroidery task applicability and preserving unresolved owners without invented demand. Added readable mobile cards and a source-bound proposal for seven applicability extensions and ten distinct tasks; Application Check remains withheld. Integrated seven explicit embroidery applicability extensions and ten source-supported task units with unknown demand; all existing numerical results are conserved. Preserved a source-bound five-screen catalogue proposal and five individually inspected direct-PDF screen crops, pending catalogue integration.
-
-- Added a nonquantitative Brother PR1000e Settings Key control-to-task crosswalk for all 28 manual groups, linking 15 existing embroidery-applicable task definitions while leaving Close and Application Check unassigned and adding no routes, demand rows, frequencies, durations, prevalence or importance scores.
-
-- Accepted the retained Klipper Tune edit family as printing process settings, correcting the historical non-realtime Z-offset claim while preserving leveling overlap, native-entity uncertainty and unchanged numerical demand.
-
-- Added emulator-only virtual Ethernet with real address acquisition, DNS, HTTP, certificate-validated local/public HTTPS and failure/recovery checks: all32 real-firmware QEMU network cases pass. Full-app navigation and real IP display are verified; shared gesture-library admission is repaired with path isolation preserved. Simulated Wi-Fi does not qualify radio behavior.
-
-- Accepted manual-defined Haas Alarms and Settings family purposes with exact historical bindings; Diagnostics, native identity and numerical-demand uncertainty remain separate.
-
-- Added a source-bound inventory and original manual figures for all five Brother PR1000e Settings Key pages, distinct from the seven-state embroidery tutorial; catalogue and numerical integration remain explicit follow-up work.
-
-- Accepted source-bound Smoothieware Configure and Creality Info purpose resolutions after independent review; historical uncertainty, entity/image/runtime limits and numerical scores remain preserved. Klipper Tune stays unresolved pending an explicit editor-state scope.
-
-- Added primary Brother machine-settings counter evidence, correcting an unsupported absence claim and distinguishing that missing comparison surface from embroidery preparation; existing scores remain unchanged.
-
-### Fixed
-- CrowPanel Advance 5.0: the scan-out bounce-buffer chooser now reserves the first buffer and requires a second contiguous block before picking a row count. On a fragmented internal heap (largest block 47104 bytes, two 32000-byte buffers wanted) it picked 20 rows, the second allocation failed and the display never started; it now falls back to 16 rows or fewer.
-- Square ESP32-C6 screen: an idle all-zero CST9217 touch report is now a valid "no finger", and the controller's vendor command-mode configuration read at startup is restored, so touch presses are reported again instead of being delayed or lost.
-- Square ESP32-C6 screen: screens and render frames now share one resolved copy of the theme instead of each holding a full copy, freeing about 15 KB of internal RAM; previously the first touch exhausted the heap, the scheduler retired its services, and touch and buttons stopped working (the About button stayed selected).
-- Fixed offline portability of archived panel-task research figures by keeping their image paths inside the document’s own asset bundle.
-
-- Preserved unrelated edits when contextual screen customization is saved against a newer revision of the same package; native and browser commits now report both the opened base revision and the revision actually read. Firmware sanitizer regression and remote target qualification are pending.
-- Fixed gesture screen destinations staying empty when package activation committed selection metadata before the runtime revision was visible; the picker now waits for both revision views, including reselects. Tightened special-press help spacing so its full 360px round layout leaves a visible bottom margin while retaining the 44px Back control.
-- Fixed ESP32 navigation buttons losing debounced press edges when regular scheduler polls advanced the gesture clock before the recognizer received those timestamped edges.
+- Fractal round layout in the C++ engine: rows flow around corner squares packed into the circle, `round_depth` 1–4 levels deep, now on the ESP32 as well as in the browser, with parity fixtures.
+- Debug command `scan` (also `scan` in the web terminal): RGB scan-out counters (vsyncs, frames, long frames, longest frame period, framebuffer flips) on the CrowPanel 5.0.
+- CrowPanel 5-inch web console redesign: Lucide icons (ISC licence), status header (Wi-Fi, uptime, free RAM, card space), tree Files tab with file-type icons, drag a file or folder onto another folder to copy it on the card with a progress card (new `fs cp SRC DST OFFSET LEN` slice command), Config tab loads on opening, a real terminal in the Console tab (inline prompt, history, Tab completion, `cd`/`pwd`/`clear`, colours), one-request-at-a-time queue with timeouts and an automatic "board offline, reconnecting" banner.
+- CrowPanel 5-inch console commands print human-readable output over HTTP (`ls -lhaRS1tr`, `df -h`, `cat -n`, `rm -rf`, `cp -r`, `mv`, `stat`, `free`, `uptime`, `cksum`, `help`, the debug-link commands `hello`/`enable`/`input`/`trace`/`log`/`snapshot`/`capture`/`buttons`/`settings` with usage text, readable errors and tables for `info`/`network`/`health`); add `--machine` to any command for the compact machine reply that programs use. The serial framed protocol stays machine-format (host tools depend on it). `fs ls` items now carry the modification time.
+- Desktop app (`desktop/`, Electron): a standalone window showing only the control UI (round or rectangular, transparent and frameless, with optional title bar, shadow, opacity, always-on-top, Alt+drag, Ctrl+wheel and corner-grip scaling, full screen). Right click opens a menu with Settings, Controls, interface, display, theme, size and window options. Settings is a second window (interface gallery, SD/folder import, display and round layout, connection, theme, input, simulation, window, about); Controls is a third window with the simulated encoder, cross and two-button pads. Serial ports and the SD folder picker are handled natively, controller HTTP no longer needs CORS headers, and window layout, interface and display choices persist. Run with `bun run desktop:install` then `bun run desktop:start` after `bun run web:build`; package with `bun run desktop:dist`. Not yet built or run by the author.
+- CrowPanel 5-inch Wi-Fi web console (`CONFIG_SC_WEB_CONSOLE`, on for this board): once Wi-Fi is connected the board serves a single self-contained HTML page on port 80 to browse, upload, download and edit SD files, edit `/config.yaml`, upload and install firmware from the browser, and take screenshots. Everything goes through `POST /api/cmd`, which runs the same console commands as the serial link; a `reboot` console command was added and SD file chunks may be up to 1536 bytes over HTTP. The Files tab is a lazy-loading folder tree (spinner while a folder loads, human-readable sizes, modification dates, drag-and-drop upload), and screenshots paint progressively as data arrives. File-shell console commands also work without the `fs` prefix (`ls /`, `df`, `cat`, `reboot`...); `ls` replies now carry a modification time per entry, and the web page sets the board clock once when it is unset so new files get real dates. There is no authentication.
+- CrowPanel 5-inch serial SD file shell: the debug console gains `fs df|ls|stat|cat|put|crc|mkdir|rm|rmdir|mv|close` (one request line, one reply line, base64 chunks of up to 180 bytes, resumable and idempotent `put`, CRC32 verification) so files can be read and written over the CH340 UART without USB mass storage. Host client `firmware/tools/sd_shell_client.py` (`ls`, `get`, `put`, `push`, `shell`, ...) retries lost replies; host test suite `sd-shell`.
+- CrowPanel 5-inch firmware update from the SD card: `fs ota PATH SHA256`, `fs ota-status`, `fs ota-reboot` stage a verified image from the card into the inactive OTA slot through the existing update pipeline (same-project check, SHA256, SDK rollback health); enabled by `CONFIG_SC_FIRMWARE_RECEIVE`/`ACTIVATE` in the CrowPanel overlay.
+- CrowPanel 5-inch overlay enables the 460800-baud UART debug link by default (`CONFIG_SC_DEBUG_UART`, console off).
+- Restricted YAML block strings accept an explicit indentation indicator (`|2`, `>2-`, `>-2`) in the TypeScript and native readers, with identical shared conformance cases.
 
 ### Changed
 
-- Touch long-press now opens the contextual actions for the touched screen item using the configured hold duration; moving to scroll cancels it and the held release does not activate the item.
-- Consolidated agent instructions in CLAUDE.md, preserved project-specific recovery/research/design guidance and removed duplicate global monitor/chatroom procedures.
-- Component library pass (Goal D): doc/behaviour corrections in alert (close action order), banner, kbd, tooltip clearance, sheet, spacer, status_bar, divider, bar/pie/donut charts, tables, autocomplete (caret hidden when readonly), listbox and pin_input (readonly/disabled block activation). Every kind now has 6 to 8 documentation shots (small, round, portrait, states, panel context): 1,146 screenshots regenerated with the web renderer; fixtures regenerated.
+- CrowPanel 5-inch: Wi-Fi power save (modem sleep) is switched off, because the panel is mains-powered. Ping times drop from 40-150 ms (median about 70 ms) to a median of 4.4 ms.
+- Interfaces are plain folders on the SD card or interface flash: `data/screens/src/<folder>/` holds `package.yaml` (metadata only, no file list or hashes), `interface.yaml` and the screens, and `data/screens/src/shared/` holds the shared library. Screens are read by path, so a screen edited by hand (or over USB/Wi-Fi) loads without updating any manifest. The selected interface is stored as `v2:<root>:<folder>` (for example `v2:sd:cnc`); choosing a new interface restarts the panel, and if its first screen fails to show the previous choice is restored and the chooser opens. The built-in demo remains the last fallback. Old `interfaces/` and `revisions/` cards need migrating (compiled-screens plan, Task 1.9).
+- The SD file shell (`fs` console commands, `sd_shell_client.py`, the Wi-Fi web console Files tab), font uploads and `config.yaml` saves now write through the single content writer: a file written with `fs put` appears only after `fs close` (or the next command), never half-written, and out-of-order chunks are refused with `ERR offset`; `fs rm` on a folder answers `ERR is_directory`. Failed or aborted font uploads no longer leave staging files on the card.
+- Serial SD uploads (`sd_import_client.py upload`, `sd-import` console commands) send whole interface folders: `--folder NAME=DIR` or `--staged-root` uploads into `data/screens/src/.incoming-NAME/`, and publication checks `package.yaml`/`interface.yaml`, replaces `data/screens/src/NAME` as a whole and refreshes the panel's interface list without a restart. `sd-import begin` now takes the folder name instead of a package revision. The `inspect` command, the `storage-measure` console commands and the unused HTTP package download were removed.
+- SD content tools work on plain folders: `build_sd_content.py` copies each interface folder whole to `data/screens/src/<folder>/` and the shared library once to `data/screens/src/shared/` (generator scripts, `source/`, `tests/` and `*.md` files are left out), rejects a `package.yaml` that still lists files and an `interface.yaml` whose id differs from its folder. Its revision options (`--isolated`, `--publish-card`, `--revision`) are removed and `--publish-fonts` now takes the card root. The authored `package.yaml` files carry metadata only (no file list, no hashes); `audit_sd_links.py [STAGED]` and the embedded demo scan folders; `sync_gesture_manifests.py` is deleted. New `migrate_sd_layout.py` converts a card written for older firmware (`interfaces/`, `shared/`, complete `revisions/sc-*`) to `data/screens/src/` (dry run unless `--apply`; never overwrites; reports old files that are safe to delete).
+- The browser stores each interface as plain files under its interface id (`sd:<folder>`, `builtin:<family>`, `browser:<package>`), like the firmware: `package.yaml` is metadata only and an old `files:` list is ignored, screen edits rewrite the stored file, and package revisions, activation history and "select previous revision" are gone. The browser database moves to version 2 and drops the old package and revision tables.
+- The shared engine (C++ core, its WebAssembly build and the TypeScript wrapper) no longer contains the package-activation coordinator or the `package.yaml` file-inventory decoder; `decode_package_metadata` reads package metadata. Package-wide reference checks (missing navigation targets or assets across a whole package) are not performed until the screen compiler arrives; each screen is still validated when it opens. The package schema no longer requires a `files:` list.
+- The firmware embeds the component library as a compact binary registry and decodes each component kind only when a screen first uses it, instead of carrying the library as JSON text: the round panel's firmware image is about 449 KB smaller.
+- On-panel screen customization (remembered increment steps, reordering) edits the screen file in place and keeps the previous version beside it as `<screen>.yaml.bak`, instead of publishing a new package revision.
+- The browser, desktop app and editor now lay out and run screens with the C++ engine compiled to WebAssembly (`native/wasm`, about 779 KB, 344 KB gzipped (778,939 bytes)) instead of a separate TypeScript engine; `@smoothie-control/core` keeps its public API as a thin wrapper. One engine source now serves the ESP32 and the browser ([engine page](documentation/engine.md)).
+- Engine errors in the browser now use the native codes and wording (for example `invalid_path` or `unknown_field` instead of `invalid_content`); a failed text measurement commits the screen with a `measurement_failed` diagnostic.
+- Removed the TypeScript layout engine (the content, layout, render, runtime, state, input, components and packages folders of `packages/core/src`) and the TypeScript-versus-C++ differential tests.
+- Screen loading uses much less RAM on the device. Screens are decoded one node at a time from the YAML bytes, so neither the parsed document tree nor a line table or a text copy is held. Decoded screens no longer keep per-value source locations (error messages still give the exact line and column, by re-reading the file when a screen is invalid). The cache's compact copy of a screen is also built and read one node at a time. Nodes that set no input, list, drawing or animation fields keep those fields out of line (`NodeDefinition::widget`). On the ESP32 panels, screen variants whose size, shape or density conditions can never match the fixed panel are still validated but no longer kept in memory (`RuntimeConfig::prune_unreachable_variants`; with it on, a `ViewportChanged` that alters size, shape or density is refused).
+- CrowPanel 5-inch interface switching: choosing another interface in the chooser now saves the choice (NVS `interface`) and restarts into it instead of importing a second package next to the running one, which exhausted the 8 MB PSRAM and panicked the board. The boot path imports the chosen package alone and falls back to the other interfaces if it cannot load.
+- Five-inch Wi-Fi uses four static receive/transmit buffers and a four-frame receive window. That change alone still exhausted internal/DMA memory in the receive-buffer initializer; the next candidate places optional Wi-Fi fast paths in flash, preserving the 32 KiB emergency reserve and stack size. Throughput and physical radio qualification remain under verification.
+- Reusable authenticated screen-cache handoff and optional Executor admission primitives pass real-runtime/filesystem, allocation and foreground Executor checks; the changed Executor path also compiles in an original-S3 target with 25 SDK checks. Normal Application screen loading is unchanged; persistent-cache integration and physical cache timing remain pending.
+- Screenshot coverage uses one bit per pixel, reducing five-inch capture storage to 1,584,000 bytes while retaining complete-frame validation and full resolution. Focused tests, target SDK checks and inspected full-resolution Settings/Wi-Fi captures pass; radio startup and healthy boot remain separate unfinished checks.
+- Composite S3 USB services console receive/transmit queues between individual TinyUSB events instead of inheriting sixteen-event batches. The focused busy/idle console regression and original-S3 target with 25 SDK checks pass; physical verification is pending. Individual SD operations and host scheduling remain outside this bound.
+- Capture diagnostics retain the exact last acquisition stage, optional-scope rejection reason and per-stage PSRAM measurements through cleanup, without logging credentials or changing allocation policy. Host and physical verification are pending.
+- Five-inch screenshot leases allocate live, frozen and coverage storage separately to fit fragmented PSRAM; partial failures release every acquired block. The physical contiguous-block rejection is reproduced by a host regression; corrected checks and physical capture remain under qualification.
+- The 3.49-inch long-bar panel passed normal SD CNC Home → Files → Back and exact saved-revision restoration after reboot, with full health and machine control disabled on its preserved fallback. Four packages and nine fonts passed independent card readback; an interrupted Marlin publication was retained and excluded by the chooser. The other seven families and wider screen coverage remain unqualified.
+- A successfully committed SD interface choice now restores recovery readability after startup rejected incomplete catalogue content. Save, display, selection and rollback failures preserve prior health; 130 focused production-coordinator checks and the combined AMOLED application target with 25 SDK checks pass. Physical qualification is pending.
+- S3 optional allocations use an explicit internal-RAM critical section for ownership and failure state, addressing screenshot acquisition that was always refused by the target atomic workaround. Focused host ownership and fatal-boundary checks pass; strengthened target and physical capture qualification are pending.
+- S3 optional allocation uses an explicit internal-RAM critical section for capture/cache ownership instead of refusing work when the target compiler cannot promise lock-free atomics. Foreign-task and interrupt failures retain the global failure boundary. Host ownership tests pass; strengthened S3 execution and physical capture remain under qualification.
+- Composite USB reboot commands now wait for acknowledgement transfer completion and restore the Serial/JTAG PHY for normal, maintenance and download restarts. Preparation failures suppress reset; thirteen control/session cases and the focused debug suite pass. Sticky USB session epochs cancel incomplete acknowledgements even when disconnect/reconnect occurs between scheduler polls. The combined AMOLED target compiles and passes 25 SDK checks; physical USB qualification is pending.
+- The original 1.85-inch round panel passed a source-bound SD CNC pilot: create-only package publication and nine-font readback, exact chooser selection, automatic CNC restoration after a fresh boot, and CNC Home → Files → Back with inspected submitted framebuffers. Three matching SD/flash screen-file inspections measured median read-and-hash times of 682.057/44.895 ms; complete loading and cache timings remain unqualified. Existing card data and firmware were preserved. Exact stored-preference readback, other packages/displays and complete recovery remain under qualification.
+- Five-inch framed diagnostics lease screenshot buffers only during capture and release them afterward, avoiding 1.92 MB of persistent screenshot storage during Wi-Fi navigation. The focused debug suite and target SDK checks pass; physical Settings/Wi-Fi navigation stays responsive. Screenshot acquisition still reports unavailable, and SD initialization still prevents full startup health; diagnostic status now includes PSRAM free space and largest-block size under qualification.
+- Long-bar and 2.41-inch SD-only composite diagnostic trials require actual host heartbeats before sustained healthy startup can confirm the image. A task watchdog stops feeding on a lost trial host, and unsafe halt-on-panic configurations are rejected. Host watchdog, lease and rollback-configuration checks pass; a long-bar no-host trial autonomously returned to its healthy preserved fallback with the candidate aborted. Host-qualified confirmation and the 2.41-inch physical route remain under qualification.
+- CrowPanel serial diagnostics are gaining an explicit 460800-baud option for SD transfers while retaining 115200 as the default; automated and physical qualification are pending.
+- Confirmed S3 composite debug images can opt into SD-only USB storage that skips interface-flash access entirely, avoiding implicit wear-levelling initialization writes. The diagnostic option defaults off; host storage, compile-gate and AMOLED target checks pass. An AMOLED no-host trial autonomously rolled back with the complete interface flash unchanged; a later acknowledged maintenance reboot lost USB before card handoff, so storage and normal composite operation remain unqualified pending physical recovery.
+- SD interface selection revalidates only its pinned catalogue candidate, retaining selected-content and case-collision checks while avoiding repeated decoding of unrelated interfaces. The 6,308-check storage regression passes, including all 12 first-party packages and 1,913 decoded screens. The round target compiles and passes 25 SDK tests; physical verification of this change is pending.
+- Confirmed long-bar, 2.41-inch AMOLED and five-inch S3 debug builds can explicitly provision a missing machine-disabled local configuration before workers start. The option defaults off and preserves existing, unreadable and future records; compile gates and 352 settings checks pass. The AMOLED target and full healthy persisted startup are qualified; five-inch configuration health passes while its SD storage remains unavailable.
+- The SD serial import client now provides package/font upload, session status and correlated digest inspection commands, retaining validated input bytes and a create-only operation journal. Unknown operations stop without automatic replay or abort. An explicit baud option matches diagnostic UART firmware at 115,200 or 460,800 baud, and status queries start immediately with delays only between repeated pending results. The complete thirty-test host suite passes and counted font publications completed on AMOLED and long-bar; independent card readback and package transfer qualification remain pending.
+- Debug-capable S3 firmware connects serial font uploads to the existing create-only SD store and releases import dependencies after worker shutdown. Filesystem regression and the long-bar target's 25 SDK checks pass. Long-bar hardware completed all nine required font publications, including identical-content reuse, and independent read-only card readback matched all nine digests. Nonembedded CNC rendering exercised SD font admission; full glyph coverage and package-import stack qualification remain pending. Emulated font uploads remain disabled.
+- Wi-Fi reports handshake timeouts as timeouts, clears stale failure reasons when a retry starts, and excludes malformed Unicode network names; focused regressions reproduced the previous behavior, with verification and physical qualification pending.
+- Serial screenshots allow up to 900 seconds for a complete transfer, accommodating the observed five-inch UART capture; the debug host regressions pass.
+- The recovery client waits for the running application's rescue-entry acknowledgement before closing its serial connection; 39 host tests pass, while physical verification of the changed client remains pending.
+- Confirmed-board debug builds can opt into a smaller application-and-configuration export while still running SDK tests; host regression and a 2.41-inch target build pass.
+- Legacy USB and UART debug links expose the existing read-only settings and diagnostic status; host regression passes, and a 2.41-inch trial returned settings and diagnostics.
+- Wi-Fi network rows wrap names, signal and security details with more space on narrow displays; a native geometry regression passes, while physical qualification remains pending.
+- The printer demo home uses full-width action buttons on tall, narrow displays; native geometry regression passes, while rendered text and physical verification remain pending.
+- Emulated display navigation timeouts report whether input dispatch was seen and whether trace records were lost; tooling tests and a full-app emulator route to the interface selector pass.
+- Wi-Fi retains an authentication-stage failure when the driver follows it with a generic connection failure; corrected tests and physical verification are pending.
+- The shared SD interface selector uses one continuously scrollable list and displays installation folder names to distinguish matching titles; TypeScript and native checks and an emulator capture of the selector pass, while physical qualification remains pending.
+- Recovery messages and controls use display-sized coordinates shared by drawing and touch handling. Long messages can be scrolled with logical controls, preserve Unicode up to a marked 4,096-byte limit, and pass host interaction tests, including competing touch pointers. The chooser shows installation folder identity; readable rendering and physical touch remain pending.
+- Round-display SD transactions stop clocking when the expander cannot confirm chip-select release; focused host checks and round-target compilation pass, and one physical startup reported the SD volume ready. Intermittent mount reliability remains unverified.
+- Wi-Fi diagnostics retain up to eight recent disconnect reason codes, and startup preserves a connection established before a driver error returns; verification and physical qualification are pending.
+- SD content import uses smaller bounded buffers, dispatches manifest decoding to the storage worker while retaining publication ownership on the update worker, and exposes the current session's active and last completed transfer identities through a read-only debug query and client parser. Complete worker-stack, restart-safe identity and physical import qualification remain pending.
+- Diagnostic round-display builds retain a bounded, separate SD interface-selection worker trace across restart; host trace checks pass, with target and physical checks pending.
+- SD read diagnostics identify the requested component of a case-only path mismatch or a missing path when it fits the console's bounded character rules; protocol host checks pass and a 2.41-inch diagnostic identified the missing root component; storage host checks pass; broader device verification remains pending.
+- Package manifest parsing now limits nesting to the depth required by its schema, rejecting deeper malformed content before full validation. Focused host checks pass; device stack qualification remains pending.
+- Direct-framebuffer displays now feed complete presented frames to serial screenshot capture, with timeout and interrupt completion coordinated to prevent premature captures; host regressions pass, while physical verification is pending.
+- SD USB storage status reports its initialization failure stage separately from volume ownership; host regression checks pass, and a round-display trial identified a missing mounted-card handle without establishing the underlying cause.
+- SD staging help now describes isolated-revision catalogue support as under qualification.
+- SD package lookup distinguishes a missing path from a case-only spelling mismatch, and fails closed when directory scanning is incomplete. Host revision-store regression checks pass; physical verification is pending.
+- An explicit long-bar diagnostic build can create a missing machine-disabled host configuration before startup; normal builds remain unchanged and update-health checks still apply. Host preservation checks pass, and the physical long-bar trial confirmed and reconnected after reboot with machine control disabled.
+- The supervised debug console can time bounded, read-only SD and flash file inspections without changing the selected interface. Host protocol and client tests pass; on the round display three digest-matched reads per source completed, while other displays and complete screen-loading timings remain unverified.
+- Legacy serial debug transports expose read-only Wi-Fi and boot-health status for device qualification; host regression passes and the long-bar display reported live status during 20 completed scans.
+- Shared and printer-demo Wi-Fi controls wrap on narrow displays so labels and fields have room; shared-core layout regressions pass and the updated printer-demo controls were seen on the long-bar display.
+- The serial debug client recognizes a matching reply attached to an unterminated boot-log line, avoiding a lost handshake observed on the long-bar display; host regression and a physical recheck pass.
+- The five-inch CrowPanel has an opt-in serial diagnostic route on its CH340 pins with the ordinary console disabled; host protocol, pin-routing, initialization cleanup and nonblocking transmit checks pass, while physical qualification is pending.
+- Native debug driver initialization failures now leave a recovery diagnostic, and the long-bar diagnostic build records its first debug-service pass. Host regression checks pass; physical verification is pending.
+- The USB recovery supervisor accepts read-only flash handoff and return commands for SD-versus-flash inspection while continuing to reject writable flash handoff. Host client tests pass; the round panel exposed flash read-only, but a read timed out and reliable operation remains unverified.
+- The staged SD package importer can seal a verified revision without changing the selected interface; filesystem-backed host checks pass. An opt-in debug upload path is under development and is not yet integrated-tested or physically qualified.
+- Scanning while Wi-Fi is disabled now reports that Wi-Fi is off and discards pending scan results; the network regression and firmware SDK tests pass, and the original round display showed the error and reconnected afterward.
+- The Wi-Fi public-IP test distinguishes time synchronization startup failures, timeouts and other errors; host regression passes and physical verification is pending.
+- The USB recovery supervisor can explicitly opt in to a writable SD handoff while maintaining its watchdog lease; writable handoff remains disabled by default. Host client tests pass, and the original round panel has completed a writable handoff, verified file publication, unmount and application reclaim.
+- SD staging has an experimental isolated-revision mode and a single-revision publisher that preserves existing card files and retains an incomplete marker after write failure. A separate experimental font installer adds missing matching fonts without replacing existing files; host tests cover interrupted writes and concurrent conflicts. Browser discovery validates revision identity and rejects unfinished packages and name collisions. FAT behavior, power-loss durability, firmware discovery, card use and end-to-end qualification are pending.
+- Firmware catalogue and interface selection now include experimental self-contained SD revisions, with manifest identity and incomplete-install checks; regression and hardware qualification are pending.
+- The supervised round-display diagnostic build records interface-trial stages to narrow startup interruptions; physical qualification of these markers is pending.
+- SD content staging can compare a prepared tree or selected subtree with an existing card without writing either, reporting missing, identical and conflicting files by hash as they are checked; an interrupted comparison has no completion summary and it does not perform an upgrade.
+- USB maintenance adds an experimental read-only storage handoff and supervised SD inspection controls; host policy and client tests pass, but the embedded handoff and physical card protection remain unverified.
+- The interface installation guide now describes the recovery warning and chooser behavior for partially invalid SD catalogues, including its effect on reboot.
+- SD interface recovery reports the first rejected folder and validation stage, including in the startup diagnostic log. The storage regression passes; a supervised round-display trial identified a missing manifest entry, while the latest diagnostic and full card recovery remain unverified.
+- Board documentation now records successful SD mounts on the long-bar and 2.41-inch displays, while keeping interface loading and physical qualification open.
+- Board documentation marks the former ESP32-C6 profile as historical and unsupported, consistent with the current supported-display scope.
+- The long-bar build configuration now describes its SDMMC support and the remaining interface-loading qualification accurately.
+- Wi-Fi settings now expose connect, disconnect, forget and a continuously scrolling network list with signal and security indicators; panel Wi-Fi preferences use a separate versioned record. Physical display and reboot qualification is pending.
+- Fixed: the Waveshare 3.49-inch long bar defaults now carry the Wi-Fi buffer and internal-RAM reserve settings; without them a debug build halted about 20 s after boot on a board with saved Wi-Fi credentials.
+- Debug tooling: the boot-health line (`health`, and `info` on composite consoles) reports `screen=<id>`; the navigation walk uses it to leave settings screens at once, so long random runs never write to saved settings.
+- Debug tooling: the serial-only (2.41-inch and long-bar) debug console now answers `info` (free internal RAM and stack marks), and `firmware/tools/bar_navigation_depth.py` has an opt-in `--navigation-filter` for boards whose trace ring overflows. Strip height was measured on the 2.41-inch and long-bar boards and left unchanged (no clear gain, or too little free RAM with Wi-Fi on).
+- Round ESP32-S3 confirmed-profile builds now render with 24-line strips instead of 12: on a seeded 100-step navigation walk median step latency fell from 38.6 to 24.8 ms and the worst step from 87.1 to 41.7 ms, for about 17.5 KB less free internal RAM. With Wi-Fi up and a scan finished, free internal RAM is 34.4 KB (7 scans, no reboot). A 60 or 80 MHz pixel clock was slower and was not adopted. Details in `docs/plan/2026-11-07-display-easy-wins.md`.
+- Long text in generated and hand-written YAML is now written as folded `>-` blocks wrapped at 80 columns instead of one very long quoted line (interface-set generator, 3D-printer demo and shared-screen authoring scripts, the component-manual emitter, 305 hand-written registry, shot, theme and example files, and the regenerated manual pages). Decoded values are identical; the generated interface sets grow by about 1.1% in bytes. A shared helper, `examples/yaml_scalars.py`, writes the scalars for all three Python generators.
+- Multi-line plain and quoted YAML scalars are rejected by both readers with an error that points to `|` and `>` block strings. Identifier-like fields (`id`, `kind`, `key`, paths and similar) must be a single line without control characters, so a `|` block cannot add a trailing newline to an id.
+- Block strings record their full source extent (first to last line), so error locations and byte-offset edits cover the whole value.
 
-- Accepted Marlin Configuration’s source-bound organizing purpose while preserving historical uncertainty and unverified entity, visual, installed and usage claims; numerical models stay unchanged. Chapter91 preserves90 historical bodies and passes434 Python tests plus42 browser tests/859 assertions.
+### Fixed
 
-- Fixed the entity-reference builder test fixture to include optional fluid-scenario input while retaining exclusion and budget assertions.
+- Web console freeze: abandoned requests (browser timeout, closed tab, `curl -m`) were still executed by the single web-server task, so a few seconds of impatient clients froze the API for 45 s, and a steady stream froze it for 14 minutes (reproduced). The board now drops a request whose client has gone before running it, and the page waits 60 s and never retries on its own. The same flood now recovers in about 7 s.
+- Web console screenshot was upside down since the progressive painter was added: it assumed bottom-up rows while the board sends a top-down BMP. The BMP header is now honoured (both row orders, 16/24/32 bit).
 
-- Added a data-only research completion-audit update mode that preserves historical HTML chapters; three focused publication tests pass.
+- Folded (`>`) YAML block strings no longer double the newline at a blank line: one blank line is now one newline and n blank lines are n newlines, as in the YAML specification; leading blank lines, more-indented lines and keep-chomped trailing blank lines follow the specification in both the TypeScript and native readers.
+- Console `--machine` works for every command: `free`, `uptime`, `help`, `man`, `apropos`, `dir`, `crc`/`cksum` and the optional `fs` prefix were sent to the board as typed and rejected as unsupported; they now answer in the compact machine format (`free --machine` gives `OK int8_free=... int8_min=... int8_largest=... ext8_free=...`).
+- CrowPanel Advance 5.0: the screen glitched again after the Wi-Fi memory work of 2026-11-19. Wi-Fi code had been moved from IRAM to flash (`CONFIG_ESP_WIFI_IRAM_OPT=n`, `CONFIG_ESP_WIFI_RX_IRAM_OPT=n`), so every radio burst fetched code through the flash cache that the RGB scan-out DMA also uses to read the PSRAM framebuffer. Both options are back on; the internal RAM they need comes from a smaller main task stack (96 KiB to 68 KiB; measured peak use 46 KiB) instead. Free internal RAM rose from 15 KiB to 24 KiB. The cause is inferred from the change history, not proven on the panel: the new `scan` counters only see frame-timing stalls and read 0 before and after.
+- Web console on the CrowPanel: a request waited up to 25 s for the scheduler and one stalled request body blocked every client for about 20 s. Receive timeout is now 4 s, send timeout 8 s, and one request may run at most 36 sub-commands (so `ls -R /interfaces` stops with a note instead of blocking the single web-server task for 28 s). Unexplained: for roughly the first 10 minutes after some boots, `POST /api/cmd` answers only after tens of seconds while the serial link stays fast; it clears by itself.
+- Screen decoding reserves each node's exact child count up front, and an out-of-memory error while checking a selected interface returns a "resource_limit" failure instead of aborting the firmware.
+- Rescue application updates reconcile a lost data acknowledgement once through read-only status, continuing only at the exact committed offset with the original boot selection and held upload state; uncertain writes are never replayed.
+- Wi-Fi discards a signal-strength reading if the connection drops or changes while the driver is reading it; host race regressions pass, while physical verification remains pending.
+- Round-display rescue updates accept a verified image that fits the selected inactive slot, with distinct limits for the two provisioned slots; device-side validation remains authoritative.
 
-- Added source-bound Bambu speed-mode values and Klipper numeric-input bounds, keeping shared-editor field purposes and installed behavior qualified.
-
-- Fixed firmware runtime and package admission to use the generated shared component registry, so authored library components in the internal demo are decoded consistently. The emulator runner now fails background package rejection instead of accepting screenshots of an unnavigable Home screen. Qualification is pending.
-
-- Added a source-bound diagnostic description of Prusa Support’s Belt status destination, preserving firmware differences, measurement limits and unresolved aggregate purpose. Research chapter90 preserves89 historical bodies and passes desktop/mobile qualification.
-
-- Changed the current adaptive-input demos to continuous scrolling lists in chapter 12, including password styles, settings and GPIO routes; physical focus reveals offscreen rows. Added project-wide screen design instructions that prohibit list pagination. Historical chapters remain preserved.
-
-- Added research chapter89 with the Siemens802S/C manual’s Alarms destination and source-bound support/alarms description. Conflicting priority/chronological ordering statements stay explicit; primary classifications and numerical models remain unchanged.
-
-- Added a source-scoped Siemens 808D Tool list description and original manual figure in research chapter 88. Tool-management labels are distinguished from the broader OFFSET area; unresolved purpose, enabled-control state and importance remain explicit.
-
-- Added adaptive-input chapter 11 with isolated text/icon fitting, whole-row pagination, optional licensed French word assistance, direct G-code editing, borderless source-specific configuration controls and a zoomable Prime2660 GPIO picker. Motor coils remain informational; conflicting documentation pin-fixture data is explicitly qualified. Historical chapters and assets are preserved.
-
-- Added adaptive-input chapter 10 with 61,934 licensed English source words, 50,835 rule-generated additional forms and 112,880 total editor entries; includes reproducible generation, word lists, eligible-word groups, provenance and license notices. Historical demos remain unchanged.
-
-- Added two advanced adaptive-input documentation chapters: dictionary-driven text, orthogonal keyboards, icon controls, screen-filling actions, password examples, descriptive configuration editors and a source-based Smoothieboard v2 pin studio.
-
-- Fixed six CNC-fluid task cards claiming no frequency or duration estimates were available. The cards now show their existing 54 conditional analytical estimates, including small nonzero frequencies, while keeping panel attention, prevalence, screen bindings and importance unknown. The document now versions the viewer asset by its content hash so cached scripts cannot hide this correction.
-
-- Added a reproducible research audit separating configuration compatibility from task eligibility for all 600 unresolved score rows: 75 eligible, 150 compatible but excluded, and 375 incompatible. A recurring-attention example explains partial contributions without changing importance scores or numerical models.
-
-- Added an appended adaptive-input design chapter covering fitted button labels, weighted text and full keyboards, compact numeric presets, Wi-Fi styles, G0/G1 movement entry and typed Smoothieboard v2 configuration drafts. Documentation prototype only; no product or machine changes.
-
-- Fixed research status conflating six missing canonical demand owners with missing task estimates: their 54 separate conditional frequency/duration contexts remain available. Added a reconciliation chapter separating alternative waterjet results from the 600 original unresolved screen rows; historical chapters and numerical models are preserved.
-
-- Added physically qualified USB-only ESP32-S3 recovery: independent factory rescue, persistent host hold, verified inactive-slot updates, startup watchdog, rollback and host-heartbeat supervision. Real supervisor loss returns held rescue in 46.20 seconds without physical intervention. The restored, SDK-confirmed local-only application disables machine control; standalone boot and retained user-storage checks pass. Host launch handoff keeps USB control lines stable. Unrestricted firmware and hardware failures remain outside the recovery guarantee.
-- Added an explicit, default-off S3 USB-only local-health build for intentionally SD-free development, with persistent machine denial and missing-only immutable configuration. Remote and physical qualification remain pending; full-mode SD checks are retained.
-- Fixed native gesture-action serialization required by the integrated S3 build; preserves all descriptor parameters when plugin scenes are validated.
-
-- Restored the round ESP32-S3 internal demo fallback for missing or unreadable SD cards. The existing authored package is embedded with per-file compression and checksum verification; compiled antialiased font sizes preserve text roles without SD font files. Qualification is in progress.
-- Added research-only descriptions for all 42 purpose-held screen identities: 103 source-scoped claims, with explicit unknown evidence for Creality Tune. Chapters81–83 preserve classifications and numerical models; independent source/publication reviews and 26 focused/offline tests pass. Desktop/measured390px publication, images, Escape and keyboard scrolling are verified. Corrected source edition/caption precision. Chapter85 corrects our subsequent Haas interpretation: the 2020 manual explicitly names the disputed tabs; their native layout remains unverified.
-- Fixed the panel navigation capture client sending unsupported trace commands on trace-disabled firmware; screenshot/input capture and input cleanup remain available, with trace coverage explicitly unverified.
-- Changed the research classification of Siemens HMI Embedded 2004 configured channel selection to a narrow operating-channel overview type, with no invented task demand. Added chapter 80 with source evidence, six before/after rows, preserved historical chapters and 402 passing research regressions; desktop/mobile publication and keyboard table scrolling verified.
-- Added inert action-type metadata and distinct result labels to the shared special-press help illustration on browser and native runtimes.
-- Fixed screen-customization candidate readback ordering so a failed storage check cannot report failure after publishing edited content.
-- Fixed configurable entry selection so authored change actions run consistently in the TypeScript and native runtimes, including choosing and reordering entries in the YAML utility screen.
-- Added configurable-button gesture contracts and deterministic recognizers, with long/double/triple exclusivity, default bindings, isolated gesture previews, browser/device preference storage and authored YAML gesture actions. Browser controls now consume persisted per-scheme bindings, and authored context/help templates include origin-aware actions and inert animated binding previews. Firmware integration, favorites and persistent screen customization remain in progress; this is not yet a complete end-user feature.
-
-- Added a separately identified hypothetical WAZER recovery-clearance research specification, preserving documentary uncertainty and historical scores while declaring finite owner exclusions and attention-budget assumptions. Separate normalized results, timelines and accounting are qualified by398research regressions and independent score review; illustrated desktop/mobile comparison is available.
-
-- Added an exhaustive census of600unresolved panel-importance rows, retaining exact scope, reason and missing-owner fields while distinguishing repeated coverage gaps from screen importance.
-
-- Fixed the separate panel-demand overview omitting qualified FluidDial estimates:18existing cells now retain their alternative sensitivity scopes, unknown accepted-command counts and unresolved complete importance.
-
-- Added illustrated Prusa alternative-fan task qualification, separating intentionally unallocated analyst parameters from actual screen demand and preserving source applicability limits.
-
-- Improved full-app emulator qualification: capture Wi-Fi focus/navigation through debounced serial button commands and run the existing 16 SDK cases against the same snapshot. Real demo Home/Print/Settings rendering is now available; emulation does not qualify physical hardware.
-
-- Added a source-qualified FluidDial Tools participation review and18 explicitly hypothetical usage cases separating Idle tool-selection attempts from physical exchange, with joint-workload and fixed-host sensitivity views; complete importance remains unresolved.
-
-- Fixed panel research coverage omitting existing Brother partial contributions:69 reference contexts now preserve allocated task episodes, attention minutes and unknown owners without inferring complete scores or physical visits.
-
-- Added illustrated partial attention estimates for four more canonically unscored panel screens, preserving unknown accepted-action counts and complete-score gaps.
-
-- Added a source-fingerprinted supplemental demand overlay for panel research, attaching conditional Siemens estimates to retained screen identities while preserving complete-score gaps and canonical results.
-
-- Added illustrated Siemens optional final-thread infeed research estimates:18 explicitly hypothetical cases across three profiles and two phases, checked against existing action budgets without changing canonical scores or navigation.
-
-- Fixed partial-route research qualification totals to include all six models:24 conserved result records and81 states with unresolved complete scores; model values and HTML remain unchanged.
-
-- Added current-input replay of six partial research models for four canonically unscored screens, with illustrated conditional estimates and a keyboard-scrollable mobile results table. Complete scores remain unresolved.
-
-- Added a reproducible all-screen importance-coverage audit and illustrated gap inventory, distinguishing identities unscored everywhere from unresolved scenario-specific results without changing scores.
-
-- Added a source-bound BTT print-summary reporting-purpose resolution without numerical changes, and explicit data-only research generation that preserves historical HTML.
-
-- Added a documentation-only adaptive input interaction lab with six scenarios, screen/control switching, retained Smoothieware YAML, guided G-code and local review flows.
-
-- Fixed offline research validation for source-declared local primary citations, retaining runtime-asset restrictions and rejecting undeclared, missing, traversal and symlink-escape targets.
-
-- Corrected two source-qualified Siemens tool/spindle forms to manual-operation classification; generic proxy redistribution is explicitly audited, with unmet demand retained as unknown and individual-screen numerical results preserved.
-
-- Added a research-only multifunction screen review:48 individually triaged identities, two complete semantic proposals and explicit separation of organizing purpose, secondary features, whole-screen membership and numerical attention.
-
-- Added a source-bound PanelDue Setup organizing-purpose resolution with explicit secondary functions, conditional persistence and reconstruction limits; numerical outputs remain unchanged.
-
-- Added a source-bound LulzBot Configuration purpose resolution and manual-map comparison to panel research, preserving entity/reconstruction uncertainty and all numerical outputs.
-
-- Fixed research regression fixtures to test the Brother baseline independently of the selected published overlay, while retaining separate enabled-route and numerical-oracle checks.
-
-- Added a source-bound MakerBot General Settings purpose resolution to panel research, preserving reconstruction and physical-behavior limits and all numerical outputs.
-
-- Added a source-bound calibration procedure selection type to panel research, with the QIDI example, explicit unknown demand and a comparison of all50 held classifications.
-
-- Fixed repeated UI renders flooding the storage queue with duplicate icon reads. Outstanding reads are shared by pinned asset identity and complete against the latest requesting frame; queue limits remain bounded.
+- Report repeated immediate Wi-Fi connection failures instead of remaining indefinitely in the connecting state.
+- Include scan failures in Wi-Fi serial status so they can be distinguished from an empty result.
+- Experimental serial font uploads now report the staging identity after a lost reply or rejected write, so a retained partial file can be identified. Host client tests pass; device integration and card recovery remain unverified.
+- Experimental serial interface uploads report the selected revision after a lost reply or rejected write, allowing a partial installation to be identified without replaying it. Host client tests pass; device recovery remains unverified.
+- SD emulator renames now refuse to replace an existing destination, matching the card publication contract; the focused host regression passes, with end-to-end emulation still pending.
+- The SD emulator now reuses available host file handles and rejects exhaustion before reaching handles reserved for its flash overlay. Focused host regressions pass; complete emulated import and physical SD qualification remain pending.
+- The SD emulator has a file-access flag query for ESP32 stream opening; its host protocol regression passes, while guest compilation and end-to-end import are pending.
+- SD card staging now checks generated font structure as well as table framing before copying fonts; host tests cover malformed glyph counts and all nine generated sizes. Physical card publication remains unqualified.
+- The USB recovery client retries a specific transient Linux serial-enumeration failure when a device disappears during sysfs inspection; host tests pass, while recovery with this change on hardware remains unverified.
+- SD imports now verify staged file lengths and digests and honor cancellation before publishing; focused and filesystem-backed integrity, cancellation and expiry checks pass, including a pre-publication cancellation race. Device qualification is pending.
+- Failed SD interface activation now cancels its outstanding package inspections so retries do not wait behind stale reads; a focused executor regression passes, while target and physical qualification remain pending.
+- Text-entry, keyboard and default dialog labels use the loaded SD font, with the compiled recovery font as fallback; physical verification remains pending.
+- SD package inspection now uses the overall package deadline instead of expiring queued reads after 30 seconds. The host regression and one round-display interface selection passed; broader physical qualification remains pending.
+- Secret text inputs now mask their values on the panel and in the browser, and unlabeled secret inputs use their identifier rather than their value as an accessibility label. Native renderer, browser masking and shared-core regression checks pass; physical masking verification is pending.
+- Navigation-only diagnostics now omit frequent heap samples so they do not crowd out screen timing events; host regression checks pass and hardware verification is pending.
+- SD package and root configuration stream failures now report an I/O error instead of misclassifying content as truncated; host fault-injection checks pass, while physical verification is pending.
+- Background SD package validation now retries a timed-out read after a quiet interval instead of permanently rejecting the interface; host regression checks pass, while physical recovery remains unverified.
+- Background package validation also retries storage-unavailable, removed, busy and I/O errors without recording a permanent content verdict; focused host regression checks pass and physical recovery remains unverified.
+- Startup can restore an exactly pinned SD interface when other interface folders are damaged, while showing a repair warning; policy tests pass, and firmware and physical reboot qualification are pending.
+- A failed interface switch now attempts to restore the exact previous preference only if the stored value still matches the failed switch, preserving concurrent changes and an originally absent preference; regression and device qualification are pending.
+- Remembered device interfaces now include the full manifest digest, so a changed or unavailable package requires explicit recovery instead of an automatic substitute; focused host tests pass and device qualification is pending.
+- SD file reads now distinguish deadline expiry from explicit cancellation, including empty files and operations retired after the last read; host regression checks pass, while the physical failure remains under investigation.
+- SD staging and the content audit report interface directories with missing manifests and dangling links instead of silently omitting them.
+- Supervised USB debugging can retrieve timing trace records without giving up the recovery lease; host tests and round-display trace readback pass.
+- SD content staging rejects a symbolic link as its output directory before writing package or font files.
+- SD staging now rejects FAT-invalid path characters, trailing spaces or dots, and paths longer than the device can read, before publishing packages.
+- Rescue source now keeps explicit retry counts within the valid three-failure latch and rejects invalid counts; the revised rescue has not been installed or physically qualified.
+- SD startup now reports an unreadable, corrupt or unsupported remembered-interface record instead of silently treating it as missing; the host policy regression passes, while physical verification is pending.
+- The unconfirmed long-bar board profile leaves revision-dependent expander reset pin EXIO5 untouched; panel reset and physical display behavior remain unverified.
+- Nested screen decoding now builds nodes in their destination tree and limits recursive validation temporaries to reduce storage-worker stack use; regression and physical display qualification are pending.
+- Decoded-screen cache insertions now roll back their recency entry if allocation fails; fault injection and the shared native and TypeScript suites pass.
+- SD font loading now holds the storage volume lock against concurrent USB handoff or unmount; the host read/unmount regression and full-app emulation pass, while direct USB handoff and physical qualification remain pending.
+- A detected SD mount change now requires a restart before fonts from the previous mount can be used for a new interface; live replacement and physical qualification remain pending.
+- SD font admission checks generated font table, glyph, character-map and kerning bounds and decodes faces with checked, transactional allocation. SDK emulation covers injected allocation failures and one generated face against the LVGL decoder; real heap exhaustion and physical recovery remain unqualified.
+- Wi-Fi scans are being moved to a worker so a stalled driver does not block the display scheduler; timed-out scans discard late results and report an error. Driver timeout recovery, regression and physical qualification are pending.
+- Wi-Fi initialization failures now report a failed state and scan error instead of remaining indefinitely on connecting; host regression passes and device verification is pending.
+- The experimental SD screen-cache publisher now requires the FAT hidden attribute before writing an owned cache entry; host and target checks pass, while physical qualification is pending; the cache is not yet enabled for screen loading.
+- Wi-Fi scan result read failures now release the driver scan list so a later scan can recover; physical qualification is pending.
+- Screen-change tracing now includes prefetched screens without misreporting a foreground storage-read time; regression and physical timing verification are pending.
+- SD recovery now distinguishes missing and corrupt selection records, reports invalid interface folders while retaining available choices, checks for unselected content before using the embedded demo, and prevents USB handoff during selection-record reads; current-source and physical qualification are pending.
+- SD recovery instructions now name all required content folders and point to the installation guide instead of a placeholder web address; device qualification is pending.
+- Embedded recovery no longer requires SD font files merely because an otherwise empty card is mounted; host and physical qualification are pending.
+- Wi-Fi reconfiguration cleans up a partial startup before retrying, reports driver configuration failures, and coordinates radio operations with scheduler retries; physical qualification and the concurrency regression remain pending.
+- Wi-Fi status now requires association with the selected network before accepting an address event, preventing an old address from immediately labeling a newly selected network connected; regression and hardware verification are pending.
+- Supervised recovery can forward bounded debug input and screenshot commands through its existing serial connection while renewing the rescue lease; hardware qualification is pending.
+- The recovery client closes a partially opened serial port and retries when terminal configuration fails during USB re-enumeration; host tests pass and hardware verification is pending.
+- Supervised serial diagnostics now report a bounded set of device error codes without echoing entered text, helping diagnose failed screenshot captures.
+- Button-menu reordering now retains its labels safely while replacing the reorder state; shared runtime qualification passed.
+- Screen loading now retries the original content when an in-memory compiled screen decodes but fails validation; shared runtime qualification passed.
+- Normal interface font admission now reads the SD font files instead of silently using compiled fonts when all sizes are built in; compiled fonts remain available for recovery. Runtime and physical qualification are pending.
+- SD content staging rejects missing, empty, linked, oversized or incorrectly framed required fonts before publishing packages. Glyph contents and on-device recovery from corrupt fonts remain unqualified.
+- Five-inch CrowPanel white screen on the double-framebuffer image: the display is back on the 8/4/8 blanking at 12 MHz (the 40/48/40 and 13/3/32 blanking made the panel show white). After the first flip the display now samples both framebuffers and, if the one shown is blank, logs an error and restarts once into a single framebuffer.
+- 3.49 bar board, RST button: the backlight pin is driven dark at startup, and the panel is blanked and put to sleep around a longer hardware and software reset. The earlier EXIO5 reset behavior was subsequently disabled for the unconfirmed board profile, as noted above; physical reset behavior remains unverified.
+- 3.49 bar board buttons: a dedicated 5 ms level poller (15 ms debounce) now backs up the GPIO interrupts and injects an edge whenever the settled pin level disagrees with what the interrupt reported (missed or bounce-misread edges).
 

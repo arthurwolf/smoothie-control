@@ -358,44 +358,189 @@ events:
       scope: "{{state.year.scope}}"
       key: "{{state.year.key}}"
       value:
-        expr: "floor(clamp({{state.year}} * 12 + {{state.month}} - 1 + (floor(pointer.x / {{size_px}}) == 0 ? -12 : (floor(pointer.x / {{size_px}}) == 1 ? -1 : (floor(pointer.x / {{size_px}}) == 5 ? 1 : (floor(pointer.x / {{size_px}}) == 6 ? 12 : 0)))), ((floor({{min}} / 10000) + 2000) * 12 + mod(floor({{min}} / 100), 100) - 1), ((floor({{max}} / 10000) + 2000) * 12 + mod(floor({{max}} / 100), 100) - 1)) / 12)"
-      if: "pointer.y < {{size_hdr}} && (floor(pointer.x / {{size_px}}) == 0 ? -12 : (floor(pointer.x / {{size_px}}) == 1 ? -1 : (floor(pointer.x / {{size_px}}) == 5 ? 1 : (floor(pointer.x / {{size_px}}) == 6 ? 12 : 0)))) != 0"
+        expr: >-
+          floor(clamp({{state.year}} * 12 + {{state.month}} - 1 +
+          (floor(pointer.x / {{size_px}}) == 0 ? -12 : (floor(pointer.x /
+          {{size_px}}) == 1 ? -1 : (floor(pointer.x / {{size_px}}) == 5 ? 1 :
+          (floor(pointer.x / {{size_px}}) == 6 ? 12 : 0)))), ((floor({{min}} /
+          10000) + 2000) * 12 + mod(floor({{min}} / 100), 100) - 1),
+          ((floor({{max}} / 10000) + 2000) * 12 + mod(floor({{max}} / 100), 100)
+          - 1)) / 12)
+      if: >-
+        pointer.y < {{size_hdr}} && (floor(pointer.x / {{size_px}}) == 0 ? -12 :
+        (floor(pointer.x / {{size_px}}) == 1 ? -1 : (floor(pointer.x /
+        {{size_px}}) == 5 ? 1 : (floor(pointer.x / {{size_px}}) == 6 ? 12 :
+        0)))) != 0
     - kind: set_state
       scope: "{{state.month.scope}}"
       key: "{{state.month.key}}"
       value:
-        expr: "mod(clamp({{state.year}} * 12 + {{state.month}} - 1 + (floor(pointer.x / {{size_px}}) == 0 ? -12 : (floor(pointer.x / {{size_px}}) == 1 ? -1 : (floor(pointer.x / {{size_px}}) == 5 ? 1 : (floor(pointer.x / {{size_px}}) == 6 ? 12 : 0)))), ((floor({{min}} / 10000) + 2000) * 12 + mod(floor({{min}} / 100), 100) - 1), ((floor({{max}} / 10000) + 2000) * 12 + mod(floor({{max}} / 100), 100) - 1)), 12) + 1"
-      if: "pointer.y < {{size_hdr}} && (floor(pointer.x / {{size_px}}) == 0 ? -12 : (floor(pointer.x / {{size_px}}) == 1 ? -1 : (floor(pointer.x / {{size_px}}) == 5 ? 1 : (floor(pointer.x / {{size_px}}) == 6 ? 12 : 0)))) != 0"
+        expr: >-
+          mod(clamp({{state.year}} * 12 + {{state.month}} - 1 + (floor(pointer.x
+          / {{size_px}}) == 0 ? -12 : (floor(pointer.x / {{size_px}}) == 1 ? -1
+          : (floor(pointer.x / {{size_px}}) == 5 ? 1 : (floor(pointer.x /
+          {{size_px}}) == 6 ? 12 : 0)))), ((floor({{min}} / 10000) + 2000) * 12
+          + mod(floor({{min}} / 100), 100) - 1), ((floor({{max}} / 10000) +
+          2000) * 12 + mod(floor({{max}} / 100), 100) - 1)), 12) + 1
+      if: >-
+        pointer.y < {{size_hdr}} && (floor(pointer.x / {{size_px}}) == 0 ? -12 :
+        (floor(pointer.x / {{size_px}}) == 1 ? -1 : (floor(pointer.x /
+        {{size_px}}) == 5 ? 1 : (floor(pointer.x / {{size_px}}) == 6 ? 12 :
+        0)))) != 0
     - kind: set_state
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "(({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
-      if: "pointer.y >= {{size_hdr}} + {{size_wk}} && pointer.x >= 0 && pointer.x < 7 * {{size_px}} && (((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <= (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) && ((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} && (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}})"
+        expr: >-
+          (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 +
+          ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 +
+          floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 *
+          (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) / 4) +
+          floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+          / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100), 7) - {{week_start_index}} + 7, 7) + 1))
+      if: >-
+        pointer.y >= {{size_hdr}} + {{size_wk}} && pointer.x >= 0 && pointer.x <
+        7 * {{size_px}} && (((floor((pointer.y - {{size_hdr}} - {{size_wk}}) /
+        {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 +
+        floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) +
+        mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+        floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4)
+        + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+        / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+        100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && ((floor((pointer.y
+        - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x /
+        {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) +
+        1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+        100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+        100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+        0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1
+        : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <=
+        (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+        (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 :
+        0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}}
+        == 9 || {{state.month}} == 11) ? 30 : 31))) && ((({{state.year}} - 2000)
+        * 10000 + {{state.month}} * 100 + ((floor((pointer.y - {{size_hdr}} -
+        {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) -
+        mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) +
+        mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+        floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4)
+        + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+        / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+        100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} &&
+        (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 +
+        ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 +
+        floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 *
+        (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} -
+        (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} -
+        (({{state.month}} < 3) ? 1 : 0)), 100) / 4) +
+        floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) /
+        4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+        100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}})
     - emit: change
-      if: "pointer.y >= {{size_hdr}} + {{size_wk}} && pointer.x >= 0 && pointer.x < 7 * {{size_px}} && (((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <= (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) && ((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} && (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}})"
+      if: >-
+        pointer.y >= {{size_hdr}} + {{size_wk}} && pointer.x >= 0 && pointer.x <
+        7 * {{size_px}} && (((floor((pointer.y - {{size_hdr}} - {{size_wk}}) /
+        {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) - mod(mod(1 +
+        floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) +
+        mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+        floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4)
+        + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+        / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+        100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && ((floor((pointer.y
+        - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x /
+        {{size_px}})) - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) +
+        1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+        100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+        100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+        0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1
+        : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <=
+        (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+        (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 :
+        0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}}
+        == 9 || {{state.month}} == 11) ? 30 : 31))) && ((({{state.year}} - 2000)
+        * 10000 + {{state.month}} * 100 + ((floor((pointer.y - {{size_hdr}} -
+        {{size_wk}}) / {{size_px}}) * 7 + floor(pointer.x / {{size_px}})) -
+        mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) +
+        mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+        floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4)
+        + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+        / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+        100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} &&
+        (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 +
+        ((floor((pointer.y - {{size_hdr}} - {{size_wk}}) / {{size_px}}) * 7 +
+        floor(pointer.x / {{size_px}})) - mod(mod(1 + floor((26 *
+        (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} -
+        (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} -
+        (({{state.month}} < 3) ? 1 : 0)), 100) / 4) +
+        floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) /
+        4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+        100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}})
   adjust:
     - kind: set_state
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "clamp((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + clamp((floor((({{value}}) ?? ({{state.v}}) ?? {{initial}}) / 100) == ({{state.year}} - 2000) * 100 + {{state.month}} ? mod((({{value}}) ?? ({{state.v}}) ?? {{initial}}), 100) : (delta > 0 ? 0 : (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)) + 1)) + delta, 1, (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)))), {{min}}, {{max}})"
+        expr: >-
+          clamp((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 +
+          clamp((floor((({{value}}) ?? ({{state.v}}) ?? {{initial}}) / 100) ==
+          ({{state.year}} - 2000) * 100 + {{state.month}} ? mod((({{value}}) ??
+          ({{state.v}}) ?? {{initial}}), 100) : (delta > 0 ? 0 :
+          (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)) + 1)) +
+          delta, 1, (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) ==
+          0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0))
+          ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)))), {{min}},
+          {{max}})
     - kind: set_state
       scope: "{{state.year.scope}}"
       key: "{{state.year.key}}"
       value:
-        expr: "floor(clamp((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + clamp((floor((({{value}}) ?? ({{state.v}}) ?? {{initial}}) / 100) == ({{state.year}} - 2000) * 100 + {{state.month}} ? mod((({{value}}) ?? ({{state.v}}) ?? {{initial}}), 100) : (delta > 0 ? 0 : (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)) + 1)) + delta, 1, (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)))), {{min}}, {{max}}) / 10000) + 2000"
+        expr: >-
+          floor(clamp((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 +
+          clamp((floor((({{value}}) ?? ({{state.v}}) ?? {{initial}}) / 100) ==
+          ({{state.year}} - 2000) * 100 + {{state.month}} ? mod((({{value}}) ??
+          ({{state.v}}) ?? {{initial}}), 100) : (delta > 0 ? 0 :
+          (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)) + 1)) +
+          delta, 1, (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) ==
+          0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0))
+          ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)))), {{min}},
+          {{max}}) / 10000) + 2000
     - kind: set_state
       scope: "{{state.month.scope}}"
       key: "{{state.month.key}}"
       value:
-        expr: "mod(floor(clamp((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + clamp((floor((({{value}}) ?? ({{state.v}}) ?? {{initial}}) / 100) == ({{state.year}} - 2000) * 100 + {{state.month}} ? mod((({{value}}) ?? ({{state.v}}) ?? {{initial}}), 100) : (delta > 0 ? 0 : (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)) + 1)) + delta, 1, (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)))), {{min}}, {{max}}) / 100), 100)"
+        expr: >-
+          mod(floor(clamp((({{state.year}} - 2000) * 10000 + {{state.month}} *
+          100 + clamp((floor((({{value}}) ?? ({{state.v}}) ?? {{initial}}) /
+          100) == ({{state.year}} - 2000) * 100 + {{state.month}} ?
+          mod((({{value}}) ?? ({{state.v}}) ?? {{initial}}), 100) : (delta > 0 ?
+          0 : (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)) + 1)) +
+          delta, 1, (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) ==
+          0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0))
+          ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31)))), {{min}},
+          {{max}}) / 100), 100)
     - {emit: change}
 draw:
   - kind: text
     x: "=w / 2"
     y: "={{size_hdr}} / 2"
-    text: "=concat(substr('JanFebMarAprMayJunJulAugSepOctNovDec', ({{state.month}} - 1) * 3, 3), ' ', fmt({{state.year}}))"
+    text: >-
+      =concat(substr('JanFebMarAprMayJunJulAugSepOctNovDec', ({{state.month}} -
+      1) * 3, 3), ' ', fmt({{state.year}}))
     text_role: label
     anchor: middle
     baseline: middle
@@ -490,21 +635,94 @@ draw:
     items:
       - kind: circle
         when: "{{variant}} == 'filled'"
-        if: "=((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <= (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) && (({{value}}) ?? ({{state.v}}) ?? {{initial}}) == (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
+        if: >-
+          =((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2)
+          / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <=
+          (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) &&
+          (({{value}}) ?? ({{state.v}}) ?? {{initial}}) == (({{state.year}} -
+          2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 *
+          (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) / 4) +
+          floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+          / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100), 7) - {{week_start_index}} + 7, 7) + 1))
         x: "=(mod(i, 7) * {{size_px}} + {{size_px}} / 2)"
         y: "=({{size_hdr}} + {{size_wk}} + floor(i / 7) * {{size_px}} + {{size_px}} / 2)"
         radius: "={{size_px}} * 0.44"
         color: "part:selected"
       - kind: ring
         when: "{{variant}} == 'outlined'"
-        if: "=((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <= (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) && (({{value}}) ?? ({{state.v}}) ?? {{initial}}) == (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
+        if: >-
+          =((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2)
+          / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <=
+          (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) &&
+          (({{value}}) ?? ({{state.v}}) ?? {{initial}}) == (({{state.year}} -
+          2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 *
+          (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) / 4) +
+          floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+          / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100), 7) - {{week_start_index}} + 7, 7) + 1))
         x: "=(mod(i, 7) * {{size_px}} + {{size_px}} / 2)"
         y: "=({{size_hdr}} + {{size_wk}} + floor(i / 7) * {{size_px}} + {{size_px}} / 2)"
         radius: "={{size_px}} * 0.42"
         thickness: 2
         color: "part:selected"
       - kind: ring
-        if: "=component.focused && ((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <= (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) && (({{value}}) ?? ({{state.v}}) ?? {{initial}}) == (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
+        if: >-
+          =component.focused && ((i - mod(mod(1 + floor((26 *
+          (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) / 4) +
+          floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+          / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i - mod(mod(1 +
+          floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) +
+          mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <=
+          (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) &&
+          (({{value}}) ?? ({{state.v}}) ?? {{initial}}) == (({{state.year}} -
+          2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 *
+          (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) / 4) +
+          floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+          / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100), 7) - {{week_start_index}} + 7, 7) + 1))
         x: "=(mod(i, 7) * {{size_px}} + {{size_px}} / 2)"
         y: "=({{size_hdr}} + {{size_wk}} + floor(i / 7) * {{size_px}} + {{size_px}} / 2)"
         radius: "={{size_px}} * 0.48"
@@ -512,39 +730,199 @@ draw:
         color: "part:focus"
       - kind: text
         when: "{{variant}} == 'filled'"
-        if: "=((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <= (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) && ((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} && (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}}) && (({{value}}) ?? ({{state.v}}) ?? {{initial}}) == (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
+        if: >-
+          =((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2)
+          / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <=
+          (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) &&
+          ((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} &&
+          (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}}) &&
+          (({{value}}) ?? ({{state.v}}) ?? {{initial}}) == (({{state.year}} -
+          2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 *
+          (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) / 4) +
+          floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+          / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100), 7) - {{week_start_index}} + 7, 7) + 1))
         x: "=(mod(i, 7) * {{size_px}} + {{size_px}} / 2)"
         y: "=({{size_hdr}} + {{size_wk}} + floor(i / 7) * {{size_px}} + {{size_px}} / 2)"
-        text: "=fmt((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
+        text: >-
+          =fmt((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) -
+          2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+          100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+          100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ?
+          1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))
         text_role: "{{size_role}}"
         anchor: middle
         baseline: middle
         color: "part:selected_text"
       - kind: text
         when: "{{variant}} == 'filled'"
-        if: "=((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <= (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) && ((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} && (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}}) && (({{value}}) ?? ({{state.v}}) ?? {{initial}}) != (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
+        if: >-
+          =((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2)
+          / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <=
+          (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) &&
+          ((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} &&
+          (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}}) &&
+          (({{value}}) ?? ({{state.v}}) ?? {{initial}}) != (({{state.year}} -
+          2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 *
+          (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} -
+          (({{state.month}} < 3) ? 1 : 0)), 100) / 4) +
+          floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100)
+          / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100), 7) - {{week_start_index}} + 7, 7) + 1))
         x: "=(mod(i, 7) * {{size_px}} + {{size_px}} / 2)"
         y: "=({{size_hdr}} + {{size_wk}} + floor(i / 7) * {{size_px}} + {{size_px}} / 2)"
-        text: "=fmt((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
+        text: >-
+          =fmt((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) -
+          2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+          100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+          100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ?
+          1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))
         text_role: "{{size_role}}"
         anchor: middle
         baseline: middle
         color: "part:day_text"
       - kind: text
         when: "{{variant}} == 'outlined'"
-        if: "=((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <= (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) && ((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} && (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}})"
+        if: >-
+          =((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2)
+          / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <=
+          (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) &&
+          ((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} &&
+          (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}})
         x: "=(mod(i, 7) * {{size_px}} + {{size_px}} / 2)"
         y: "=({{size_hdr}} + {{size_wk}} + floor(i / 7) * {{size_px}} + {{size_px}} / 2)"
-        text: "=fmt((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
+        text: >-
+          =fmt((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) -
+          2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+          100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+          100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ?
+          1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))
         text_role: "{{size_role}}"
         anchor: middle
         baseline: middle
         color: "part:day_text"
       - kind: text
-        if: "=((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <= (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 && (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1 : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 || {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) && !((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} && (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}})"
+        if: >-
+          =((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2)
+          / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) >= 1 && (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1) <=
+          (({{state.month}} == 2) ? (28 + ((mod({{state.year}}, 4) == 0 &&
+          (mod({{state.year}}, 100) != 0 || mod({{state.year}}, 400) == 0)) ? 1
+          : 0)) : (({{state.month}} == 4 || {{state.month}} == 6 ||
+          {{state.month}} == 9 || {{state.month}} == 11) ? 30 : 31))) &&
+          !((({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) >= {{min}} &&
+          (({{state.year}} - 2000) * 10000 + {{state.month}} * 100 + (i -
+          mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10)
+          + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) +
+          floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) /
+          4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) /
+          100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1)) <= {{max}})
         x: "=(mod(i, 7) * {{size_px}} + {{size_px}} / 2)"
         y: "=({{size_hdr}} + {{size_wk}} + floor(i / 7) * {{size_px}} + {{size_px}} / 2)"
-        text: "=fmt((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) - 2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)), 100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))"
+        text: >-
+          =fmt((i - mod(mod(1 + floor((26 * (mod({{state.month}} - 3, 12) + 1) -
+          2) / 10) + mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+          100) + floor(mod(({{state.year}} - (({{state.month}} < 3) ? 1 : 0)),
+          100) / 4) + floor(floor(({{state.year}} - (({{state.month}} < 3) ? 1 :
+          0)) / 100) / 4) - 2 * floor(({{state.year}} - (({{state.month}} < 3) ?
+          1 : 0)) / 100), 7) - {{week_start_index}} + 7, 7) + 1))
         text_role: "{{size_role}}"
         anchor: middle
         baseline: middle

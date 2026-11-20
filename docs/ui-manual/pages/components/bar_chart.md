@@ -340,41 +340,73 @@ children:
         var: i
         items:
           - kind: rounded_rect
-            if: "=at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+            if: >-
+              =at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) &&
+              at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)
             x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-            y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1)
             width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-            height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+            height: >-
+              =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1))
             radius: "=({{rounded}}) ? 3 : 0"
             fill: "part:bar"
             opacity: "{{variant_fill_opacity}}"
           - kind: rounded_rect
             when: "{{variant}} == 'outline'"
-            if: "=at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+            if: >-
+              =at({{state.series}}, i) < (({{warn_at}}) ?? 1000000000) &&
+              at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)
             x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-            y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1)
             width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-            height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+            height: >-
+              =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1))
             radius: "=({{rounded}}) ? 3 : 0"
             fill: none
             stroke: "part:bar"
             stroke_width: "{{variant_stroke_width}}"
           - kind: rounded_rect
-            if: "=at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+            if: >-
+              =at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) &&
+              at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)
             x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-            y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1)
             width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-            height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+            height: >-
+              =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1))
             radius: "=({{rounded}}) ? 3 : 0"
             fill: "part:warn_bar"
             opacity: "{{variant_fill_opacity}}"
           - kind: rounded_rect
             when: "{{variant}} == 'outline'"
-            if: "=at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) && at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)"
+            if: >-
+              =at({{state.series}}, i) >= (({{warn_at}}) ?? 1000000000) &&
+              at({{state.series}}, i) < (({{error_at}}) ?? 1000000000)
             x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-            y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1)
             width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-            height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+            height: >-
+              =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1))
             radius: "=({{rounded}}) ? 3 : 0"
             fill: none
             stroke: "part:warn_bar"
@@ -382,9 +414,15 @@ children:
           - kind: rounded_rect
             if: "=at({{state.series}}, i) >= (({{error_at}}) ?? 1000000000)"
             x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-            y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1)
             width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-            height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+            height: >-
+              =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1))
             radius: "=({{rounded}}) ? 3 : 0"
             fill: "part:error_bar"
             opacity: "{{variant_fill_opacity}}"
@@ -392,9 +430,15 @@ children:
             when: "{{variant}} == 'outline'"
             if: "=at({{state.series}}, i) >= (({{error_at}}) ?? 1000000000)"
             x: "=w * i / len({{state.series}}) + {{size_gap}} / 2"
-            y: "=h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 1 - (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1)
             width: "=max(w / len({{state.series}}) - {{size_gap}}, 1)"
-            height: "=max(0, (h - 1 - ({{show_values}} ? 14 : 2)) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))"
+            height: >-
+              =max(0, (h - 1 - ({{show_values}} ? 14 : 2)) *
+              clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}),
+              0, 1))
             radius: "=({{rounded}}) ? 3 : 0"
             fill: none
             stroke: "part:error_bar"
@@ -406,7 +450,9 @@ children:
         items:
           - kind: text
             x: "=w * (i + 0.5) / len({{state.series}})"
-            y: "=h - 3 - (h - 1 - 14) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 3 - (h - 1 - 14) * clamp((at({{state.series}}, i) - {{min}})
+              / ({{max}} - {{min}}), 0, 1)
             text: "=fmt(at({{state.series}}, i), {{decimals}})"
             text_role: micro
             anchor: middle

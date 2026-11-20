@@ -260,25 +260,67 @@ children:
         layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
         draw:
           - kind: circle
-            if: "=((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connecting' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'disconnected') ? 'bad' : 'unknown'))) == 'ok'"
+            if: >-
+              =((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ??
+              'unknown')) == 'connecting' || (({{link}}) ??
+              (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' :
+              (((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown'))
+              == 'disconnected') ? 'bad' : 'unknown'))) == 'ok'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_ok"
           - kind: circle
-            if: "=((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connecting' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'disconnected') ? 'bad' : 'unknown'))) == 'warn'"
+            if: >-
+              =((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ??
+              'unknown')) == 'connecting' || (({{link}}) ??
+              (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' :
+              (((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown'))
+              == 'disconnected') ? 'bad' : 'unknown'))) == 'warn'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_warn"
           - kind: circle
-            if: "=((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connecting' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'disconnected') ? 'bad' : 'unknown'))) == 'bad'"
+            if: >-
+              =((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ??
+              'unknown')) == 'connecting' || (({{link}}) ??
+              (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' :
+              (((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown'))
+              == 'disconnected') ? 'bad' : 'unknown'))) == 'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_bad"
           - kind: ring
-            if: "=((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connecting' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'disconnected') ? 'bad' : 'unknown'))) != 'ok' && ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connecting' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'disconnected') ? 'bad' : 'unknown'))) != 'warn' && ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connecting' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'disconnected') ? 'bad' : 'unknown'))) != 'bad'"
+            if: >-
+              =((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'connected' ? 'ok' : (((({{link}}) ?? (machine.connection_state ??
+              'unknown')) == 'connecting' || (({{link}}) ??
+              (machine.connection_state ?? 'unknown')) == 'closing') ? 'warn' :
+              (((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'error' || (({{link}}) ?? (machine.connection_state ?? 'unknown'))
+              == 'disconnected') ? 'bad' : 'unknown'))) != 'ok' && ((({{link}})
+              ?? (machine.connection_state ?? 'unknown')) == 'connected' ? 'ok'
+              : (((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'connecting' || (({{link}}) ?? (machine.connection_state ??
+              'unknown')) == 'closing') ? 'warn' : (((({{link}}) ??
+              (machine.connection_state ?? 'unknown')) == 'error' || (({{link}})
+              ?? (machine.connection_state ?? 'unknown')) == 'disconnected') ?
+              'bad' : 'unknown'))) != 'warn' && ((({{link}}) ??
+              (machine.connection_state ?? 'unknown')) == 'connected' ? 'ok' :
+              (((({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+              'connecting' || (({{link}}) ?? (machine.connection_state ??
+              'unknown')) == 'closing') ? 'warn' : (((({{link}}) ??
+              (machine.connection_state ?? 'unknown')) == 'error' || (({{link}})
+              ?? (machine.connection_state ?? 'unknown')) == 'disconnected') ?
+              'bad' : 'unknown'))) != 'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
@@ -292,7 +334,15 @@ children:
         part: status
         text: "--"
         bindings:
-          text: "(({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connected' ? 'Connected' : ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'connecting' ? 'Connecting' : ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'closing' ? 'Closing' : ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'disconnected' ? 'Disconnected' : ((({{link}}) ?? (machine.connection_state ?? 'unknown')) == 'error' ? 'Error' : 'Unknown'))))"
+          text: >-
+            (({{link}}) ?? (machine.connection_state ?? 'unknown')) ==
+            'connected' ? 'Connected' : ((({{link}}) ??
+            (machine.connection_state ?? 'unknown')) == 'connecting' ?
+            'Connecting' : ((({{link}}) ?? (machine.connection_state ??
+            'unknown')) == 'closing' ? 'Closing' : ((({{link}}) ??
+            (machine.connection_state ?? 'unknown')) == 'disconnected' ?
+            'Disconnected' : ((({{link}}) ?? (machine.connection_state ??
+            'unknown')) == 'error' ? 'Error' : 'Unknown'))))
   - kind: text
     part: detail
     text: ""

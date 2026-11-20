@@ -504,7 +504,9 @@ children:
                     part: cell_text
                     text: "-"
                     bindings:
-                      text: "fmt(at(({{state.cells}}) ?? '', {{row.index}} * len(({{state.headers}}) ?? '') + {{col.index}})) ?? ''"
+                      text: >-
+                        fmt(at(({{state.cells}}) ?? '', {{row.index}} *
+                        len(({{state.headers}}) ?? '') + {{col.index}})) ?? ''
               - kind: container
                 part: divider
                 if: "{{dividers}} == true"

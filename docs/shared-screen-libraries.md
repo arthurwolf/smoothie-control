@@ -51,18 +51,18 @@ The eleven selectable machine families use `examples/shared-screens/` as their
 common source tree. `examples/shared-screens/author.py` authors Wi-Fi setup,
 network selection and interface selection. The Wi-Fi controls reuse the established
 demo controls, with machine navigation replaced by a stack-based Back action.
-`examples/interface-sets/generate.py` regenerates the common files and pins their
-exact bytes into every consuming manifest.
+`examples/interface-sets/generate.py` regenerates the common files; on the card they
+are read by path from `data/screens/src/shared/`.
 
 ```text
-shared/device-v1/responsive/wifi.yaml
-shared/device-v1/responsive/wifi-networks.yaml
-shared/device-v1/responsive/interfaces.yaml
-shared/device-v1/responsive/icons/...
-interfaces/printer/package.yaml
-interfaces/printer/settings.yaml
-interfaces/cnc/package.yaml
-interfaces/cnc/settings.yaml
+data/screens/src/shared/device-v1/responsive/wifi.yaml
+data/screens/src/shared/device-v1/responsive/wifi-networks.yaml
+data/screens/src/shared/device-v1/responsive/interfaces.yaml
+data/screens/src/shared/device-v1/responsive/icons/...
+data/screens/src/printer/package.yaml
+data/screens/src/printer/settings.yaml
+data/screens/src/cnc/package.yaml
+data/screens/src/cnc/settings.yaml
 ```
 
 A caller uses an ordinary navigation action:

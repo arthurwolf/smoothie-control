@@ -266,7 +266,9 @@ children:
         text: Home All
         a11y: {label: Home all axes}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         events:
           activate:
             - kind: set_state
@@ -280,9 +282,13 @@ children:
         text: Home X
         a11y: {label: Home X}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings:
-          text: "concat('Home X', ({{show_status}} == true && (machine.homed.x ?? 'unknown') == 'known_homed') ? ' ●' : '')"
+          text: >-
+            concat('Home X', ({{show_status}} == true && (machine.homed.x ??
+            'unknown') == 'known_homed') ? ' ●' : '')
         events:
           activate:
             - kind: set_state
@@ -296,9 +302,13 @@ children:
         text: Home Y
         a11y: {label: Home Y}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings:
-          text: "concat('Home Y', ({{show_status}} == true && (machine.homed.y ?? 'unknown') == 'known_homed') ? ' ●' : '')"
+          text: >-
+            concat('Home Y', ({{show_status}} == true && (machine.homed.y ??
+            'unknown') == 'known_homed') ? ' ●' : '')
         events:
           activate:
             - kind: set_state
@@ -312,9 +322,13 @@ children:
         text: Home Z
         a11y: {label: Home Z}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings:
-          text: "concat('Home Z', ({{show_status}} == true && (machine.homed.z ?? 'unknown') == 'known_homed') ? ' ●' : '')"
+          text: >-
+            concat('Home Z', ({{show_status}} == true && (machine.homed.z ??
+            'unknown') == 'known_homed') ? ' ●' : '')
         events:
           activate:
             - kind: set_state
@@ -332,7 +346,9 @@ children:
         text: Confirm all
         a11y: {label: Confirm homing all axes}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.armed}} == 'all'"}
         events:
           activate:
@@ -350,7 +366,9 @@ children:
         text: Confirm X
         a11y: {label: Confirm homing the first axis}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.armed}} == 'x'"}
         events:
           activate:
@@ -366,7 +384,9 @@ children:
         text: Confirm Y
         a11y: {label: Confirm homing the second axis}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.armed}} == 'y'"}
         events:
           activate:
@@ -382,7 +402,9 @@ children:
         text: Confirm Z
         a11y: {label: Confirm homing the third axis}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.armed}} == 'z'"}
         events:
           activate:

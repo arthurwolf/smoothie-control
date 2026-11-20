@@ -312,9 +312,13 @@ children:
     text: Z+
     a11y: {label: Raise Z by one step}
     layout: {height: "{{size_px}}"}
-    enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+    enabled_when: >-
+      {{disabled}} == false && machine.connection_state == 'connected' &&
+      machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}
     bindings:
-      text: "{{state.armed}} == {{state.step}} ? concat('Confirm Z+', fmt({{state.step}})) : concat('Z+', fmt({{state.step}}))"
+      text: >-
+        {{state.armed}} == {{state.step}} ? concat('Confirm Z+',
+        fmt({{state.step}})) : concat('Z+', fmt({{state.step}}))
     events:
       activate:
         - kind: machine_request
@@ -328,7 +332,9 @@ children:
           scope: "{{state.armed.scope}}"
           key: "{{state.armed.key}}"
           value:
-            expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != {{state.step}}) ? {{state.step}} : 0"
+            expr: >-
+              ({{state.step}} > {{confirm_above}} && {{state.armed}} !=
+              {{state.step}}) ? {{state.step}} : 0
         - {emit: press}
   - kind: container
     part: readout
@@ -349,9 +355,15 @@ children:
     text: Z-
     a11y: {label: Lower Z by one step}
     layout: {height: "{{size_px}}"}
-    enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}} && (({{value}} ?? machine.axes.z.value) ?? -99999) - {{state.step}} >= {{min_z}}"
+    enabled_when: >-
+      {{disabled}} == false && machine.connection_state == 'connected' &&
+      machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}} &&
+      (({{value}} ?? machine.axes.z.value) ?? -99999) - {{state.step}} >=
+      {{min_z}}
     bindings:
-      text: "{{state.armed}} == -{{state.step}} ? concat('Confirm Z-', fmt({{state.step}})) : concat('Z-', fmt({{state.step}}))"
+      text: >-
+        {{state.armed}} == -{{state.step}} ? concat('Confirm Z-',
+        fmt({{state.step}})) : concat('Z-', fmt({{state.step}}))
     events:
       activate:
         - kind: machine_request
@@ -365,7 +377,9 @@ children:
           scope: "{{state.armed.scope}}"
           key: "{{state.armed.key}}"
           value:
-            expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != -{{state.step}}) ? -{{state.step}} : 0"
+            expr: >-
+              ({{state.step}} > {{confirm_above}} && {{state.armed}} !=
+              -{{state.step}}) ? -{{state.step}} : 0
         - {emit: press}
   - kind: step_selector
     part: steps
@@ -385,7 +399,9 @@ children:
         text: Home Z
         a11y: {label: Home Z}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.home_armed}} == false"}
         events:
           activate:
@@ -398,7 +414,9 @@ children:
         text: Confirm home
         a11y: {label: Confirm homing Z}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.home_armed}} == true"}
         events:
           activate:

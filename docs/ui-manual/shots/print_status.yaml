@@ -2,14 +2,20 @@ kind: print_status
 shots:
   - id: running_medium
     title: A running print with layers and time left
-    caption: The bar fills to 42 percent, the header shows the state, and the footer gives the layer and the time left. The accent tone colors the fill while the job runs.
+    caption: >-
+      The bar fills to 42 percent, the header shows the state, and the footer
+      gives the layer and the time left. The accent tone colors the fill while
+      the job runs.
     theme: light
     viewport: {width: 420, height: 170}
     content:
       - {id: ps_benchy, kind: print_status, label: Benchy, percent: 42, job_state: running, file: gcode/benchy.gcode, layer: 12, layers: 140, remaining: 3909, a11y: {label: Benchy print}}
   - id: small_states
     title: Small cards in info, paused and done states
-    caption: Small cards use an 8 px bar and caption text. A paused job turns the bar to the warning colour, and a finished job fills the bar in the success colour at 100 percent.
+    caption: >-
+      Small cards use an 8 px bar and caption text. A paused job turns the bar
+      to the warning colour, and a finished job fills the bar in the success
+      colour at 100 percent.
     theme: cyberpunk-dark
     viewport: {width: 420, height: 320}
     content:
@@ -18,7 +24,9 @@ shots:
       - {id: ps_small_done, kind: print_status, label: Engraver, size: small, tone: success, percent: 100, job_state: done, file: jobs/tag.nc, a11y: {label: Engraver job}}
   - id: round_small
     title: Small card on a round panel
-    caption: On a round panel the card stays inside the safe square. With no file, layer or time given, the file line and the footer texts are hidden.
+    caption: >-
+      On a round panel the card stays inside the safe square. With no file,
+      layer or time given, the file line and the footer texts are hidden.
     theme: blueprint-dark
     viewport: {width: 300, height: 300, shape: round}
     container: {padding: 24, justify: center}
@@ -26,7 +34,10 @@ shots:
       - {id: ps_round, kind: print_status, label: Job, size: small, percent: 73, job_state: running, a11y: {label: Job print}}
   - id: panel_context
     title: Job card above jog controls in a panel
-    caption: The print card sits above the jog cluster, so the operator sees the job state and layer before moving the head. The jog cluster is disabled while the job runs.
+    caption: >-
+      The print card sits above the jog cluster, so the operator sees the job
+      state and layer before moving the head. The jog cluster is disabled while
+      the job runs.
     theme: material-dark
     viewport: {width: 360, height: 560}
     content:
@@ -35,21 +46,29 @@ shots:
       - {id: ps_panel_jog, kind: jog_cluster, size: small, steps: [0.1, 1, 10], initial_step: 1, confirm_above: 10, disabled: true, min_z: -20, a11y: {label: Jog cluster while printing}}
   - id: layer_only
     title: Layer known, layer count and time unknown
-    caption: With only the layer given, the footer shows the layer alone. The total and the time left stay hidden because the machine did not report them, so no zero appears.
+    caption: >-
+      With only the layer given, the footer shows the layer alone. The total and
+      the time left stay hidden because the machine did not report them, so no
+      zero appears.
     theme: material-dark
     viewport: {width: 340, height: 170}
     content:
       - {id: ps_layer_only, kind: print_status, label: Vase, percent: 35, job_state: running, file: gcode/vase.gcode, layer: 9, a11y: {label: Vase print}}
   - id: unknown_idle
     title: No job reported yet
-    caption: With nothing bound and no machine job, the card reads idle, shows two dashes for the percentage and hides the file and footer lines. Unknown values never show as zero.
+    caption: >-
+      With nothing bound and no machine job, the card reads idle, shows two
+      dashes for the percentage and hides the file and footer lines. Unknown
+      values never show as zero.
     theme: light
     viewport: {width: 340, height: 150}
     content:
       - {id: ps_unknown, kind: print_status, label: Print, a11y: {label: Print status without a job}}
   - id: small_viewport
     title: Small card in a small rectangular panel
-    caption: In a small rectangular panel the small card keeps the title, state and percentage on one row, and the bar and the layer line below it.
+    caption: >-
+      In a small rectangular panel the small card keeps the title, state and
+      percentage on one row, and the bar and the layer line below it.
     theme: blueprint-dark
     viewport: {width: 180, height: 120}
     container: {padding: 8, justify: center}
@@ -57,7 +76,10 @@ shots:
       - {id: ps_small_rect, kind: print_status, label: Mill, size: small, percent: 58, job_state: running, layer: 20, layers: 90, a11y: {label: Mill job in small panel}}
   - id: paused_portrait
     title: Paused job on a portrait panel
-    caption: A paused job turns the bar to the warning colour and labels the state as paused. The file name and the footer stay visible on a tall portrait panel.
+    caption: >-
+      A paused job turns the bar to the warning colour and labels the state as
+      paused. The file name and the footer stay visible on a tall portrait
+      panel.
     theme: cyberpunk-dark
     viewport: {width: 280, height: 360}
     container: {padding: 12, justify: center}

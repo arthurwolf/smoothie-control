@@ -405,7 +405,9 @@ children:
             wrap: none
             layout: {shrink: 0}
             bindings:
-              visible: "mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) == 0"
+              visible: >-
+                mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2,
+                {{= len(items)}})) == 0
           - kind: text
             part: count_text
             if: "{{summary}} == 'count'"
@@ -413,15 +415,44 @@ children:
             wrap: none
             layout: {shrink: 0}
             bindings:
-              text: "concat(fmt(mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 4), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 8), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 16), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 32), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 64), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 128), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 256), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 512), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1024), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2048), 2), 0), ' selected')"
-              visible: "mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) != 0"
+              text: >-
+                concat(fmt(mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 1), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 2), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 4), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 8), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 16), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 32), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 64), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 128), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 256), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 512), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 1024), 2) +
+                mod(floor(mod((({{value}}) ?? ({{state.picked}}) ??
+                {{initial}}), pow(2, {{= len(items)}})) / 2048), 2), 0), '
+                selected')
+              visible: >-
+                mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2,
+                {{= len(items)}})) != 0
           - kind: container
             part: chip
             if: "{{summary}} == 'chips'"
             for: {each: items, as: opt}
             layout: {direction: row, align: center, padding: 6, shrink: 0}
             bindings:
-              visible: "mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1"
+              visible: >-
+                mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) /
+                pow(2, {{opt.index}})), 2) == 1
             children:
               - kind: text
                 part: chip_text
@@ -532,7 +563,9 @@ children:
                               top: "{{size_inset}}"
                               bottom: "{{size_inset}}"
                             bindings:
-                              visible: "mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1"
+                              visible: >-
+                                mod(floor((({{value}}) ?? ({{state.picked}}) ??
+                                {{initial}}) / pow(2, {{opt.index}})), 2) == 1
                       - kind: text
                         part: row_text
                         text: "{{opt.text}}"
@@ -554,9 +587,88 @@ children:
                               scope: "{{state.picked.scope}}"
                               key: "{{state.picked.key}}"
                               value:
-                                expr: "(mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1 || (mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 4), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 8), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 16), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 32), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 64), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 128), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 256), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 512), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1024), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2048), 2)) < {{max_selected}}) ? (mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1 ? (({{value}}) ?? ({{state.picked}}) ?? {{initial}}) - pow(2, {{opt.index}}) : (({{value}}) ?? ({{state.picked}}) ?? {{initial}}) + pow(2, {{opt.index}})) : (({{value}}) ?? ({{state.picked}}) ?? {{initial}})"
+                                expr: >-
+                                  (mod(floor((({{value}}) ?? ({{state.picked}})
+                                  ?? {{initial}}) / pow(2, {{opt.index}})), 2)
+                                  == 1 || (mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 1), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 2), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 4), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 8), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 16), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 32), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 64), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 128), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 256), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 512), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 1024), 2) +
+                                  mod(floor(mod((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                  len(items)}})) / 2048), 2)) <
+                                  {{max_selected}}) ? (mod(floor((({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}) / pow(2,
+                                  {{opt.index}})), 2) == 1 ? (({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}) - pow(2,
+                                  {{opt.index}}) : (({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}}) + pow(2,
+                                  {{opt.index}})) : (({{value}}) ??
+                                  ({{state.picked}}) ?? {{initial}})
                             - emit: change
-                              if: "mod(floor((({{value}}) ?? ({{state.picked}}) ?? {{initial}}) / pow(2, {{opt.index}})), 2) == 1 || (mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 4), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 8), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 16), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 32), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 64), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 128), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 256), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 512), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 1024), 2) + mod(floor(mod((({{value}}) ?? ({{state.picked}}) ?? {{initial}}), pow(2, {{= len(items)}})) / 2048), 2)) < {{max_selected}}"
+                              if: >-
+                                mod(floor((({{value}}) ?? ({{state.picked}}) ??
+                                {{initial}}) / pow(2, {{opt.index}})), 2) == 1
+                                || (mod(floor(mod((({{value}}) ??
+                                ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                len(items)}})) / 1), 2) +
+                                mod(floor(mod((({{value}}) ?? ({{state.picked}})
+                                ?? {{initial}}), pow(2, {{= len(items)}})) / 2),
+                                2) + mod(floor(mod((({{value}}) ??
+                                ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                len(items)}})) / 4), 2) +
+                                mod(floor(mod((({{value}}) ?? ({{state.picked}})
+                                ?? {{initial}}), pow(2, {{= len(items)}})) / 8),
+                                2) + mod(floor(mod((({{value}}) ??
+                                ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                len(items)}})) / 16), 2) +
+                                mod(floor(mod((({{value}}) ?? ({{state.picked}})
+                                ?? {{initial}}), pow(2, {{= len(items)}})) /
+                                32), 2) + mod(floor(mod((({{value}}) ??
+                                ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                len(items)}})) / 64), 2) +
+                                mod(floor(mod((({{value}}) ?? ({{state.picked}})
+                                ?? {{initial}}), pow(2, {{= len(items)}})) /
+                                128), 2) + mod(floor(mod((({{value}}) ??
+                                ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                len(items)}})) / 256), 2) +
+                                mod(floor(mod((({{value}}) ?? ({{state.picked}})
+                                ?? {{initial}}), pow(2, {{= len(items)}})) /
+                                512), 2) + mod(floor(mod((({{value}}) ??
+                                ({{state.picked}}) ?? {{initial}}), pow(2, {{=
+                                len(items)}})) / 1024), 2) +
+                                mod(floor(mod((({{value}}) ?? ({{state.picked}})
+                                ?? {{initial}}), pow(2, {{= len(items)}})) /
+                                2048), 2)) < {{max_selected}}
           - kind: container
             part: actions
             layout: {direction: row, gap: 8, align: center, shrink: 0}

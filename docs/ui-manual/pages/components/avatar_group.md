@@ -344,7 +344,10 @@ The registry stores one template that the decoder expands into ordinary primitiv
 kind: container
 part: root
 layout:
-  width: "{{= (min(max, len(items)) + if(max(count, len(items)) > min(max, len(items)), 1, 0) - 1) * round(size_px * (100 - overlap_pct) / 100) + size_px}}"
+  width: >-
+    {{= (min(max, len(items)) + if(max(count, len(items)) > min(max,
+    len(items)), 1, 0) - 1) * round(size_px * (100 - overlap_pct) / 100) +
+    size_px}}
   height: "{{size_px}}"
   shrink: 0
 children:
@@ -430,7 +433,9 @@ children:
         baseline: middle
         color: "part:badge_text"
       - kind: text
-        when: "{{= max(count, len(items)) - min(max, len(items))}} >= 10 && {{= max(count, len(items)) - min(max, len(items))}} < 100"
+        when: >-
+          {{= max(count, len(items)) - min(max, len(items))}} >= 10 && {{=
+          max(count, len(items)) - min(max, len(items))}} < 100
         x: 50
         y: 50
         text: "{{= '+' + (max(count, len(items)) - min(max, len(items)))}}"

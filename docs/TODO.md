@@ -2,6 +2,13 @@
 
 History: see TODO.archive.md
 
+## Four-display Wi-Fi (2026-11-10)
+- [ ] IN PROGRESS: qualify the round display first, then long-bar, five-inch and 2.41-inch. Expanded allowance: at least 12 hours per screen; current milestone, source/receipt reconciliation and evidence are tracked in docs/plan/2026-11-16-wifi-four-display-bounded.md; broader history remains in docs/plan/2026-11-07-wifi-round-screen.md.
+
+## SD support on all displays (2026-11-10)
+Plans: docs/plan/2026-11-10-sd-card-all-displays.md and docs/plan/2026-11-16-sd-card-four-display-constrained.md.
+- [ ] Four-panel SD feature remains incomplete after bounded pass; see docs/plan/2026-11-16-sd-card-twelve-hour-results.md. CNC navigation/reboot restoration demonstrated on round/long-bar; round now held rescue attempts4 and needs qualified repair. Five-inch K1 and AMOLED button recovery pending. Shared fixes tested, cache Application wiring unfinished. Complete packages, all-screen coverage, recovery and physical qualification remain open.
+
 ## Configurable button gestures (2026-10-23)
 Plan: docs/plan/2026-10-23-configurable-button-gestures.md. Owner: this goal; feature-local source, isolated fixtures/emulators and remote builds are authorized. No flashing, deployment or machine actuation. Preserve concurrent changes.
 - [ ] IN PROGRESS: integrated configurable gestures, native/browser settings, authoritative YAML customization and final qualification. Input inventory, source ownership, implementation history and exact receipts are recorded in the plan. Current work: sibling-button menu reordering and rendered Save/Cancel checks; current-source firmware builds/emulator remain open.
@@ -123,7 +130,7 @@ Current qualification: real-demo emulator receipt `2ad4f9c342f04cd686f5d1422c03b
 - [ ] Measure press-to-LCD time on hardware for the input-before-render change (edge-time stamped BOOT/PWR events, input dispatched and its frame handed over before the display tick, touch read back-off; host inputs 240 checks and button gesture 57 checks passed, ESP32 target build receipt d8eccba9153b48978ecd4ccc592cd9ba compiled); the scene-rebuild dispatch time and the 25 ms release debounce are unchanged and still bound the latency.
 
 ## Content and fonts on the SD card (2026-10-16)
-- [ ] Build, copy SD tree (`firmware/tools/build_sd_content.py`), flash, and verify on hardware: demo from `interfaces/demo`, chooser lists demo + 11 sets, missing-data full-screen message (placeholder URL `kSdDataDocumentationUrl`), then restore. Replace the placeholder URL when real documentation exists.
+- [ ] Build and verify the SD tree on hardware: demo, all 12 interface choices and recovery. The recovery text now names the content folders and installation guide; device verification remains open.
 - [ ] Code-size follow-ups outside this change: 184 KB `esp_app_desc` rodata and 117 KB `floating_to_chars` are code trimming, not content.
 
 - [ ] Retained scene (native core, scene_cache.{hpp,cpp}): implemented and host-qualified (18 differential cases, sanitizer clean; focus-move frames run 0 layout passes). Remaining: measure press-to-LCD on the ESP32 with a target build, and let the prefetch lane build neighbour scenes through `produce_scene`/`commit_scene`.
@@ -232,7 +239,6 @@ Completed adaptive input refinement (2026-10-23): see TODO.archive.md and adapti
 - [ ] Qualify all remaining physical behavior, including round-screen operation; the user reports the round screen works.
 
 ## CrowPanel 5.0 display glitch (2026-10-31)
-- [x] Stack stabilizers: 14 MHz clock, 10-row bounce buffers, 8-row strips; compile and flash (build 15, 40 s stable boot)
 - [ ] User visual check of the two-framebuffer experiment and touch; loop on feedback and resolve its input-latency regression before integration.
 - [ ] Host tests via remote_validate.py host: run once, FAILED on a heap-use-after-free in native/core/src/runtime.cpp:170 (gesture reorder code, not the CrowPanel work); board_profiles.test.cpp result not seen; rerun after that is fixed
 - [ ] End-of-work size measurement (flash/RAM, optimized and unoptimized), then delete scratch builds 1-15
@@ -244,3 +250,12 @@ Completed adaptive input refinement (2026-10-23): see TODO.archive.md and adapti
 - [ ] Detect the board on USB (not enumerated at 20:24 on 2026-10-31); `esptool flash_id`, back up the full vendor flash to scratch, then flash bootloader, partition table and app after reserving `long-bar-esp32-s3`
 - [ ] Physical check of the panel (screen, orientation, touch) through the framed debug client; release the resource and post the chatroom release
 - [ ] End-of-work size measurement against mainstream Smoothie (optimized and unoptimized), then delete scratch builds
+
+## Screen YAML RAM reductions, items 1-5 (2026-11-20)
+Owner: this goal. Item 6 (shared variant subtrees, a content-format change) was dropped by the user; no YAML or SD-card content changes. Native core only; TypeScript semantics unchanged.
+- [x] 1. Device decode path (load_screen) keeps no source locations; on failure re-run the legacy whole-tree path with locations for the exact error.
+- [x] 3. Cursor line reader over the original bytes: no text copy, no per-line table.
+- [x] 4. Streaming node-at-a-time screen decode (success-only fast path, legacy fallback for errors); differential test against the legacy path over all corpus YAML.
+- [x] 2. Opt-in viewport variant filtering: impossible variants are validated then kept as empty placeholders (indices unchanged); prune viewport fixed per runtime (not in the cache key); ViewportChanged altering size/shape/density refused while pruning; firmware enables it.
+- [x] 5. Compact NodeDefinition: rare fields out of line (host sizeof 1,760 -> 1,312 B; static default widget costs 304 B DRAM on the S3).
+- [x] Qualification (run_remote.py, check_native, TS parity), heap probe before/after, firmware size before/after, CHANGELOG.

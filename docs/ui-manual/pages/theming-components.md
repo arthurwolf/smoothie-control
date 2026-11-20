@@ -119,7 +119,7 @@ Pick ramp stops for the theme's background. Blueprint's `heat` begins at a mid b
 3. Add the optional tokens you want to differ from the fallbacks. At minimum choose `outline`, `on_accent`, `success`, `warning`, `info` and the four axis colors.
 4. Add the five ramps.
 5. Add `components` overrides last, starting with the parts people see most: `root` of `card`, `panel`, `button`-like components, and the `track`/`fill` parts of progress and slider controls.
-6. Include the theme's digest in the manifest and set `theme:` in the manifest or screen.
+6. Set `theme:` in the manifest or screen.
 7. Check contrast. Text parts need 4.5:1 and every other part 3:1 against what is behind it. The repository test `packages/core/src/test/090-theme-components.test.ts` computes this for every library component in the four shipped themes; extend its list when you ship a fifth theme.
 8. Look at the component laboratory and the gallery in a dark and a light variant, on a round and a rectangular viewport, and in the narrowest layout.
 

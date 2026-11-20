@@ -497,10 +497,20 @@ draw:
     items:
       - kind: line
         points:
-          - x: "=(w - 6) - (w - 40) * (min(len({{state.targets}}), {{samples}}) - 1 - i) / ({{samples}} - 1)"
-            y: "=(h - 14) - (h - 22) * clamp((at({{state.targets}}, max(len({{state.targets}}) - {{samples}}, 0) + i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
-          - x: "=(w - 6) - (w - 40) * (min(len({{state.targets}}), {{samples}}) - 2 - i) / ({{samples}} - 1)"
-            y: "=(h - 14) - (h - 22) * clamp((at({{state.targets}}, max(len({{state.targets}}) - {{samples}}, 0) + i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+          - x: >-
+              =(w - 6) - (w - 40) * (min(len({{state.targets}}), {{samples}}) -
+              1 - i) / ({{samples}} - 1)
+            y: >-
+              =(h - 14) - (h - 22) * clamp((at({{state.targets}},
+              max(len({{state.targets}}) - {{samples}}, 0) + i) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
+          - x: >-
+              =(w - 6) - (w - 40) * (min(len({{state.targets}}), {{samples}}) -
+              2 - i) / ({{samples}} - 1)
+            y: >-
+              =(h - 14) - (h - 22) * clamp((at({{state.targets}},
+              max(len({{state.targets}}) - {{samples}}, 0) + i + 1) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
         width: 1
         color: "part:target_line"
   - kind: repeat
@@ -510,13 +520,27 @@ draw:
     items:
       - kind: polygon
         points:
-          - x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 1 - i) / ({{samples}} - 1)"
+          - x: >-
+              =(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 1
+              - i) / ({{samples}} - 1)
             y: "=h - 14"
-          - x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 1 - i) / ({{samples}} - 1)"
-            y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, max(len({{state.series}}) - {{samples}}, 0) + i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
-          - x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 2 - i) / ({{samples}} - 1)"
-            y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, max(len({{state.series}}) - {{samples}}, 0) + i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
-          - x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 2 - i) / ({{samples}} - 1)"
+          - x: >-
+              =(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 1
+              - i) / ({{samples}} - 1)
+            y: >-
+              =(h - 14) - (h - 22) * clamp((at({{state.series}},
+              max(len({{state.series}}) - {{samples}}, 0) + i) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
+          - x: >-
+              =(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 2
+              - i) / ({{samples}} - 1)
+            y: >-
+              =(h - 14) - (h - 22) * clamp((at({{state.series}},
+              max(len({{state.series}}) - {{samples}}, 0) + i + 1) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
+          - x: >-
+              =(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 2
+              - i) / ({{samples}} - 1)
             y: "=h - 14"
         color: "part:area"
         opacity: 0.18
@@ -526,17 +550,29 @@ draw:
     items:
       - kind: line
         points:
-          - x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 1 - i) / ({{samples}} - 1)"
-            y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, max(len({{state.series}}) - {{samples}}, 0) + i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
-          - x: "=(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 2 - i) / ({{samples}} - 1)"
-            y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, max(len({{state.series}}) - {{samples}}, 0) + i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+          - x: >-
+              =(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 1
+              - i) / ({{samples}} - 1)
+            y: >-
+              =(h - 14) - (h - 22) * clamp((at({{state.series}},
+              max(len({{state.series}}) - {{samples}}, 0) + i) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
+          - x: >-
+              =(w - 6) - (w - 40) * (min(len({{state.series}}), {{samples}}) - 2
+              - i) / ({{samples}} - 1)
+            y: >-
+              =(h - 14) - (h - 22) * clamp((at({{state.series}},
+              max(len({{state.series}}) - {{samples}}, 0) + i + 1) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
         width: "{{size_width}}"
         cap: round
         color: "part:line"
   - kind: circle
     if: "=len({{state.series}} ?? '') >= 2"
     x: "=w - 6"
-    y: "=(h - 14) - (h - 22) * clamp((at({{state.series}}, len({{state.series}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+    y: >-
+      =(h - 14) - (h - 22) * clamp((at({{state.series}}, len({{state.series}}) -
+      1) - {{min}}) / ({{max}} - {{min}}), 0, 1)
     radius: 3
     color: "part:dot"
   - kind: text
@@ -544,7 +580,9 @@ draw:
     if: "=len({{state.series}} ?? '') >= 1"
     x: "=w - 8"
     y: 20
-    text: "=concat(fmt(at({{state.series}}, len({{state.series}}) - 1), 0), {{unit_suffix}})"
+    text: >-
+      =concat(fmt(at({{state.series}}, len({{state.series}}) - 1), 0),
+      {{unit_suffix}})
     text_role: caption
     anchor: end
     baseline: middle

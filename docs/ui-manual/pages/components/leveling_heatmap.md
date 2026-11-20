@@ -467,14 +467,26 @@ events:
       scope: "{{state.sel.scope}}"
       key: "{{state.sel.key}}"
       value:
-        expr: "{{disabled}} == true ? {{state.sel}} : ((pointer.u * 120 >= 4 && pointer.u * 120 < 88 && pointer.v * 100 >= 6 && pointer.v * 100 < 90 && ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor((pointer.v * 100 - 6) / (84 / {{rows}}))) : floor((pointer.v * 100 - 6) / (84 / {{rows}}))) * {{columns}} + floor((pointer.u * 120 - 4) / (84 / {{columns}})) < len({{state.mesh}} ?? '')) ? ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor((pointer.v * 100 - 6) / (84 / {{rows}}))) : floor((pointer.v * 100 - 6) / (84 / {{rows}}))) * {{columns}} + floor((pointer.u * 120 - 4) / (84 / {{columns}})) : -1)"
+        expr: >-
+          {{disabled}} == true ? {{state.sel}} : ((pointer.u * 120 >= 4 &&
+          pointer.u * 120 < 88 && pointer.v * 100 >= 6 && pointer.v * 100 < 90
+          && ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor((pointer.v * 100 -
+          6) / (84 / {{rows}}))) : floor((pointer.v * 100 - 6) / (84 /
+          {{rows}}))) * {{columns}} + floor((pointer.u * 120 - 4) / (84 /
+          {{columns}})) < len({{state.mesh}} ?? '')) ? ({{row_order_flip}} == 1
+          ? ({{rows}} - 1 - floor((pointer.v * 100 - 6) / (84 / {{rows}}))) :
+          floor((pointer.v * 100 - 6) / (84 / {{rows}}))) * {{columns}} +
+          floor((pointer.u * 120 - 4) / (84 / {{columns}})) : -1)
     - {emit: select}
   adjust:
     - kind: set_state
       scope: "{{state.sel.scope}}"
       key: "{{state.sel.key}}"
       value:
-        expr: "({{disabled}} == true || len({{state.mesh}} ?? '') < 1) ? {{state.sel}} : clamp({{state.sel}} + clamp(delta, -3, 3), 0, min(len({{state.mesh}} ?? ''), {{columns}} * {{rows}}) - 1)"
+        expr: >-
+          ({{disabled}} == true || len({{state.mesh}} ?? '') < 1) ?
+          {{state.sel}} : clamp({{state.sel}} + clamp(delta, -3, 3), 0,
+          min(len({{state.mesh}} ?? ''), {{columns}} * {{rows}}) - 1)
     - {emit: select}
 draw:
   - kind: repeat
@@ -483,15 +495,25 @@ draw:
     items:
       - kind: rounded_rect
         x: "=(4 + mod(i, {{columns}}) * (84 / {{columns}})) + 0.4"
-        y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor(i / {{columns}})) : floor(i / {{columns}})) * (84 / {{rows}})) + 0.4"
+        y: >-
+          =(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor(i /
+          {{columns}})) : floor(i / {{columns}})) * (84 / {{rows}})) + 0.4
         width: "=max(0, (84 / {{columns}}) - 0.8)"
         height: "=max(0, (84 / {{rows}}) - 0.8)"
         radius: 1
-        color: "=(clamp((at({{state.mesh}}, i) / {{range}} + 1) / 2, 0, 1)) < 0.5 ? mix_color(token('accent'), token('success'), 2 * (clamp((at({{state.mesh}}, i) / {{range}} + 1) / 2, 0, 1))) : mix_color(token('success'), token('error'), 2 * ((clamp((at({{state.mesh}}, i) / {{range}} + 1) / 2, 0, 1)) - 0.5))"
+        color: >-
+          =(clamp((at({{state.mesh}}, i) / {{range}} + 1) / 2, 0, 1)) < 0.5 ?
+          mix_color(token('accent'), token('success'), 2 *
+          (clamp((at({{state.mesh}}, i) / {{range}} + 1) / 2, 0, 1))) :
+          mix_color(token('success'), token('error'), 2 *
+          ((clamp((at({{state.mesh}}, i) / {{range}} + 1) / 2, 0, 1)) - 0.5))
       - kind: text
         when: "{{show_values}} == true"
         x: "=(4 + mod(i, {{columns}}) * (84 / {{columns}})) + (84 / {{columns}}) / 2"
-        y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor(i / {{columns}})) : floor(i / {{columns}})) * (84 / {{rows}})) + (84 / {{rows}}) / 2"
+        y: >-
+          =(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor(i /
+          {{columns}})) : floor(i / {{columns}})) * (84 / {{rows}})) + (84 /
+          {{rows}}) / 2
         text: "=fmt(at({{state.mesh}}, i), 2)"
         text_role: micro
         anchor: middle
@@ -510,15 +532,27 @@ draw:
     if: "={{state.sel}} >= 0 && {{state.sel}} < len({{state.mesh}} ?? '')"
     points:
       - x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}}))"
-        y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))"
+        y: >-
+          =(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} /
+          {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))
       - x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}})) + (84 / {{columns}})"
-        y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))"
+        y: >-
+          =(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} /
+          {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))
       - x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}})) + (84 / {{columns}})"
-        y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}})) + (84 / {{rows}})"
+        y: >-
+          =(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} /
+          {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))
+          + (84 / {{rows}})
       - x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}}))"
-        y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}})) + (84 / {{rows}})"
+        y: >-
+          =(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} /
+          {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))
+          + (84 / {{rows}})
       - x: "=(4 + mod({{state.sel}}, {{columns}}) * (84 / {{columns}}))"
-        y: "=(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} / {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))"
+        y: >-
+          =(6 + ({{row_order_flip}} == 1 ? ({{rows}} - 1 - floor({{state.sel}} /
+          {{columns}})) : floor({{state.sel}} / {{columns}})) * (84 / {{rows}}))
     width: 1.6
     color: "part:selected"
   - kind: line
@@ -542,7 +576,9 @@ draw:
         width: 8
         height: 10.5
         radius: 0
-        color: "=k < 4 ? mix_color(token('accent'), token('success'), k / 3) : mix_color(token('success'), token('error'), (k - 4) / 3)"
+        color: >-
+          =k < 4 ? mix_color(token('accent'), token('success'), k / 3) :
+          mix_color(token('success'), token('error'), (k - 4) / 3)
   - kind: text
     when: "{{show_legend}} == true"
     x: 106
@@ -573,7 +609,12 @@ draw:
   - kind: text
     x: 46
     y: 93
-    text: "={{state.sel}} < 0 ? 'Tap a point' : concat('Row ', fmt(floor({{state.sel}} / {{columns}}) + 1, 0), ' column ', fmt(mod({{state.sel}}, {{columns}}) + 1, 0), ': ', (at({{state.mesh}}, {{state.sel}})) > 0 ? '+' : '', fmt(at({{state.mesh}}, {{state.sel}}), {{decimals}}), {{unit_suffix}})"
+    text: >-
+      ={{state.sel}} < 0 ? 'Tap a point' : concat('Row ',
+      fmt(floor({{state.sel}} / {{columns}}) + 1, 0), ' column ',
+      fmt(mod({{state.sel}}, {{columns}}) + 1, 0), ': ', (at({{state.mesh}},
+      {{state.sel}})) > 0 ? '+' : '', fmt(at({{state.mesh}}, {{state.sel}}),
+      {{decimals}}), {{unit_suffix}})
     text_role: micro
     anchor: middle
     baseline: middle

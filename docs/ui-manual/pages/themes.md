@@ -29,7 +29,7 @@ states: {disabled_opacity: 0.55, busy_label: Busy, error_label: Error}
 sound: {enabled: false, volume: 0.5}
 ```
 
-Save it as `themes/workshop.yaml`, include its digest in the manifest, then set `theme: themes/workshop.yaml` in the manifest or screen as appropriate. Colors are literal six/eight-digit hex in themes; they cannot contain actions or permissions.
+Save it as `themes/workshop.yaml`, then set `theme: themes/workshop.yaml` in the manifest or screen as appropriate. Colors are literal six/eight-digit hex in themes; they cannot contain actions or permissions.
 
 ## Use tokens on nodes
 

@@ -2,14 +2,19 @@ kind: z_control
 shots:
   - id: default_light
     title: Default Z column at 12.5 mm
-    caption: Up and Down sit above and below the live height, and Home sits at the bottom. Down stays active because the height is known and the default floor is open.
+    caption: >-
+      Up and Down sit above and below the live height, and Home sits at the
+      bottom. Down stays active because the height is known and the default
+      floor is open.
     theme: light
     viewport: {width: 240, height: 320}
     content:
       - {id: z_default, kind: z_control, value: 12.5, a11y: {label: Z axis control}}
   - id: steps_cyberpunk_floor
     title: Step row with a floor and a confirmation limit
-    caption: The step row lists the four steps. Steps above 0.5 mm need two presses, and Down is refused below the minus 2 mm floor.
+    caption: >-
+      The step row lists the four steps. Steps above 0.5 mm need two presses,
+      and Down is refused below the minus 2 mm floor.
     theme: cyberpunk-dark
     viewport: {width: 220, height: 400}
     content:
@@ -31,14 +36,18 @@ shots:
         a11y: {label: Z axis control with a floor}
   - id: round_small_material
     title: Compact column on a round display
-    caption: Without the Home row, the small Z column fits inside a round display and keeps the height readable at its center.
+    caption: >-
+      Without the Home row, the small Z column fits inside a round display and
+      keeps the height readable at its center.
     theme: material-dark
     viewport: {width: 340, height: 340, shape: round}
     content:
       - {id: z_round, kind: z_control, value: 5, show_home: false, size: small, variant: text, a11y: {label: Z axis on round panel}}
   - id: panel_context_blueprint
     title: Beside a step selector and the XY map
-    caption: In a panel, the Z column shares its step key with a step selector and sits next to the XY map. Its unit line shows the height in millimetres.
+    caption: >-
+      In a panel, the Z column shares its step key with a step selector and sits
+      next to the XY map. Its unit line shows the height in millimetres.
     theme: blueprint-dark
     viewport: {width: 420, height: 560}
     content:
@@ -56,21 +65,27 @@ shots:
           - {id: motion_status, kind: label, text: "Z is 0.75 mm above the bed", role: caption, tone: muted}
   - id: disabled_during_job
     title: Disabled while a job runs
-    caption: With disabled on, Up, Down and Home are all inactive, and the filled card keeps the height readable while the job runs.
+    caption: >-
+      With disabled on, Up, Down and Home are all inactive, and the filled card
+      keeps the height readable while the job runs.
     theme: light
     viewport: {width: 360, height: 240}
     content:
       - {id: z_disabled, kind: z_control, value: 1.25, disabled: true, variant: filled, decimals: 3, a11y: {label: Z axis control while job runs}}
   - id: unknown_height_small
     title: Unknown height on a small panel
-    caption: Before the machine reports a height the readout shows two dashes, and Down is refused, so the small text column never shows a made-up value.
+    caption: >-
+      Before the machine reports a height the readout shows two dashes, and Down
+      is refused, so the small text column never shows a made-up value.
     theme: material-dark
     viewport: {width: 160, height: 300}
     content:
       - {id: z_unknown, kind: z_control, size: small, variant: text, unit: none, a11y: {label: Z axis control with unknown height}}
   - id: large_step_confirm_outlined
     title: Large step needs a second press
-    caption: The step is 10, above the confirm limit of 5, so Up reads Z+10 and its first press only arms it; the step row shows the shared step.
+    caption: >-
+      The step is 10, above the confirm limit of 5, so Up reads Z+10 and its
+      first press only arms it; the step row shows the shared step.
     theme: cyberpunk-dark
     viewport: {width: 200, height: 360}
     state_defaults:
@@ -79,7 +94,9 @@ shots:
       - {id: z_big, kind: z_control, value: 30, step_key: z_big_step, steps: [1, 10, 20], show_steps: true, confirm_above: 5, max_step: 50, variant: outlined, size: medium, tone: error, a11y: {label: Z axis control with large step}}
   - id: inch_unit_success
     title: Imperial machine in inches
-    caption: The same column on an imperial machine prints the height in inches, with a success-toned Home confirm and a 1 inch step.
+    caption: >-
+      The same column on an imperial machine prints the height in inches, with a
+      success-toned Home confirm and a 1 inch step.
     theme: blueprint-dark
     viewport: {width: 240, height: 320}
     content:

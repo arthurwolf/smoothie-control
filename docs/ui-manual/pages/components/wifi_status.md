@@ -226,7 +226,11 @@ children:
             var: i
             items:
               - kind: rounded_rect
-                if: "=(({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1)) > i * 25"
+                if: >-
+                  =(({{quality}}) ?? ((((({{rssi}}) ??
+                  machine.network.rssi.value ?? null)) != null) ? clamp(2 *
+                  (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100),
+                  0, 100) : -1)) > i * 25
                 x: "=i * w / 4"
                 y: "=h - h * (i + 1) / 4"
                 width: "=max(0, w / 4 - 2)"
@@ -234,7 +238,11 @@ children:
                 radius: 1
                 color: "part:bar_on"
               - kind: rounded_rect
-                if: "=!((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1)) > i * 25)"
+                if: >-
+                  =!((({{quality}}) ?? ((((({{rssi}}) ??
+                  machine.network.rssi.value ?? null)) != null) ? clamp(2 *
+                  (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100),
+                  0, 100) : -1)) > i * 25)
                 x: "=i * w / 4"
                 y: "=h - h * (i + 1) / 4"
                 width: "=max(0, w / 4 - 2)"
@@ -246,17 +254,29 @@ children:
         text: "{{label}}"
         layout: {grow: 1, basis: 0}
         bindings:
-          text: "(((({{ssid}}) ?? machine.network.ssid ?? null)) ?? '') == '' ? {{label}} : (({{ssid}}) ?? machine.network.ssid ?? null)"
+          text: >-
+            (((({{ssid}}) ?? machine.network.ssid ?? null)) ?? '') == '' ?
+            {{label}} : (({{ssid}}) ?? machine.network.ssid ?? null)
       - kind: text
         part: status
         text: No signal
         bindings:
-          text: "((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1))) < 0 ? 'No signal' : concat(fmt((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null) ? clamp(2 * (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0, 100) : -1)), 0), '%')"
+          text: >-
+            ((({{quality}}) ?? ((((({{rssi}}) ?? machine.network.rssi.value ??
+            null)) != null) ? clamp(2 * (((({{rssi}}) ??
+            machine.network.rssi.value ?? null)) + 100), 0, 100) : -1))) < 0 ?
+            'No signal' : concat(fmt((({{quality}}) ?? ((((({{rssi}}) ??
+            machine.network.rssi.value ?? null)) != null) ? clamp(2 *
+            (((({{rssi}}) ?? machine.network.rssi.value ?? null)) + 100), 0,
+            100) : -1)), 0), '%')
   - kind: text
     part: detail
     text: ""
     bindings:
-      text: "(((({{rssi}}) ?? machine.network.rssi.value ?? null)) == null) ? '' : concat(fmt((({{rssi}}) ?? machine.network.rssi.value ?? null), 0), ' dBm')"
+      text: >-
+        (((({{rssi}}) ?? machine.network.rssi.value ?? null)) == null) ? '' :
+        concat(fmt((({{rssi}}) ?? machine.network.rssi.value ?? null), 0), '
+        dBm')
       visible: "((({{rssi}}) ?? machine.network.rssi.value ?? null)) != null"
 ```
 

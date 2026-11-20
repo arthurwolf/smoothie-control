@@ -304,12 +304,33 @@ children:
         part: hot_badge
         text: " HOT "
         bindings:
-          visible: "({{target}} ?? 0) <= 0 && (({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value)) ?? 0) >= {{hot_at}}"
+          visible: >-
+            ({{target}} ?? 0) <= 0 && (({{value}} ?? ({{source}} == 'hotend' ?
+            machine.temperatures.T.value : {{source}} == 'bed' ?
+            machine.temperatures.B.value : {{source}} == 'chamber' ?
+            machine.temperatures.C.value :
+            machine.temperatures.custom_unbound.value)) ?? 0) >= {{hot_at}}
       - kind: text
         part: status
         text: No data
         bindings:
-          text: "(({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value)) ?? -1000) < -500 ? 'No data' : (({{target}} ?? 0) <= 0 ? 'Off' : (abs((({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value))) - {{target}}) <= {{tolerance}} ? 'Ready' : ((({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value))) < {{target}} ? 'Heating' : 'Cooling')))"
+          text: >-
+            (({{value}} ?? ({{source}} == 'hotend' ?
+            machine.temperatures.T.value : {{source}} == 'bed' ?
+            machine.temperatures.B.value : {{source}} == 'chamber' ?
+            machine.temperatures.C.value :
+            machine.temperatures.custom_unbound.value)) ?? -1000) < -500 ? 'No
+            data' : (({{target}} ?? 0) <= 0 ? 'Off' : (abs((({{value}} ??
+            ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}}
+            == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ?
+            machine.temperatures.C.value :
+            machine.temperatures.custom_unbound.value))) - {{target}}) <=
+            {{tolerance}} ? 'Ready' : ((({{value}} ?? ({{source}} == 'hotend' ?
+            machine.temperatures.T.value : {{source}} == 'bed' ?
+            machine.temperatures.B.value : {{source}} == 'chamber' ?
+            machine.temperatures.C.value :
+            machine.temperatures.custom_unbound.value))) < {{target}} ?
+            'Heating' : 'Cooling')))
   - kind: container
     part: row
     layout: {direction: row, align: end, gap: 4}
@@ -318,7 +339,12 @@ children:
         part: value
         text: "--"
         bindings:
-          text: "fmt({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'"
+          text: >-
+            fmt({{value}} ?? ({{source}} == 'hotend' ?
+            machine.temperatures.T.value : {{source}} == 'bed' ?
+            machine.temperatures.B.value : {{source}} == 'chamber' ?
+            machine.temperatures.C.value :
+            machine.temperatures.custom_unbound.value), {{decimals}}) ?? '--'
       - {kind: text, part: unit, text: "°C"}
       - kind: text
         part: target
@@ -343,7 +369,13 @@ children:
       - kind: rounded_rect
         x: 0
         y: 0
-        width: "=100 * clamp((({{value}} ?? ({{source}} == 'hotend' ? machine.temperatures.T.value : {{source}} == 'bed' ? machine.temperatures.B.value : {{source}} == 'chamber' ? machine.temperatures.C.value : machine.temperatures.custom_unbound.value)) ?? 0) / max({{target}} ?? 1, 1), 0, 1)"
+        width: >-
+          =100 * clamp((({{value}} ?? ({{source}} == 'hotend' ?
+          machine.temperatures.T.value : {{source}} == 'bed' ?
+          machine.temperatures.B.value : {{source}} == 'chamber' ?
+          machine.temperatures.C.value :
+          machine.temperatures.custom_unbound.value)) ?? 0) / max({{target}} ??
+          1, 1), 0, 1)
         height: 6
         radius: 3
         color: "part:fill"

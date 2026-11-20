@@ -2,14 +2,19 @@ kind: bottom_sheet
 shots:
   - id: open_presets
     title: Open preset sheet
-    caption: The sheet rises over a dimmed screen with a handle bar, a title and its content; it is open because the open flag starts true.
+    caption: >-
+      The sheet rises over a dimmed screen with a handle bar, a title and its
+      content; it is open because the open flag starts true.
     theme: light
     viewport: {width: 420, height: 320, shape: rect}
     content:
       - {id: presets_sheet, kind: bottom_sheet, open: true, title: Presets, size: small, children: [{id: presets_pla, kind: label, text: PLA 60 / 210}, {id: presets_petg, kind: label, text: PETG 80 / 240}]}
   - id: closable_tonal
     title: Large tonal sheet with a close button
-    caption: The closable option adds a multiplication sign in the title row, and the tonal panel is raised above the scrim so the three actions read as one list.
+    caption: >-
+      The closable option adds a multiplication sign in the title row, and the
+      tonal panel is raised above the scrim so the three actions read as one
+      list.
     theme: cyberpunk-dark
     viewport: {width: 420, height: 420, shape: rect}
     state_defaults:
@@ -18,7 +23,9 @@ shots:
       - {id: more_sheet, kind: bottom_sheet, open_key: more_open, title: More actions, size: large, variant: tonal, closable: true, children: [{id: more_a, kind: label, text: Rename}, {id: more_b, kind: label, text: Duplicate}, {id: more_c, kind: label, text: Delete}]}
   - id: closed_with_trigger
     title: Closed sheet beside its opening button
-    caption: The sheet starts closed and shares its open flag with the Share button; a tap on the button opens it over the dimmed job screen.
+    caption: >-
+      The sheet starts closed and shares its open flag with the Share button; a
+      tap on the button opens it over the dimmed job screen.
     theme: blueprint-dark
     viewport: {width: 420, height: 380, shape: rect}
     state_defaults:
@@ -32,14 +39,18 @@ shots:
       - {tap: share_button}
   - id: round_small_sheet
     title: Small sheet on a round panel
-    caption: On a round panel the sheet keeps its share of the screen height and stays inside the circle, with the handle bar in view.
+    caption: >-
+      On a round panel the sheet keeps its share of the screen height and stays
+      inside the circle, with the handle bar in view.
     theme: material-dark
     viewport: {width: 300, height: 300, shape: round}
     content:
       - {id: round_sheet, kind: bottom_sheet, open: true, title: Quick, size: small, children: [{id: round_a, kind: label, text: Home}, {id: round_b, kind: label, text: Park}]}
   - id: portrait_panel
     title: Sheet over a portrait panel
-    caption: A portrait panel shows the sheet at medium height over a status label, and the scrim dims the status behind it.
+    caption: >-
+      A portrait panel shows the sheet at medium height over a status label, and
+      the scrim dims the status behind it.
     theme: material-dark
     viewport: {width: 240, height: 400, shape: rect}
     content:
@@ -47,7 +58,10 @@ shots:
       - {id: portrait_sheet, kind: bottom_sheet, open: true, title: Presets, size: medium, children: [{id: portrait_pla, kind: label, text: PLA 60 / 210}, {id: portrait_abs, kind: label, text: ABS 100 / 245}]}
   - id: outlined_locked
     title: Outlined medium sheet that ignores the scrim
-    caption: The outlined variant draws a thin top border instead of a solid surface, and dismiss_on_scrim is off, so a tap on the dimmed area leaves the sheet open; only its own action closes it.
+    caption: >-
+      The outlined variant draws a thin top border instead of a solid surface,
+      and dismiss_on_scrim is off, so a tap on the dimmed area leaves the sheet
+      open; only its own action closes it.
     theme: light
     viewport: {width: 420, height: 360, shape: rect}
     state_defaults:
@@ -56,14 +70,19 @@ shots:
       - {id: confirm_sheet, kind: bottom_sheet, open_key: confirm_open, title: Confirm reset, size: medium, variant: outlined, dismiss_on_scrim: false, children: [{id: confirm_text, kind: label, text: Reset the stored offsets?}, {id: confirm_yes, kind: button, text: Reset, a11y: {label: Reset}, events: {activate: [{kind: set_state, scope: session, key: confirm_open, value: false}]}}]}
   - id: small_viewport
     title: Small sheet on a small panel
-    caption: On a 220 by 170 panel the small size takes a third of the height, leaving a visible strip of the screen above the handle bar for context.
+    caption: >-
+      On a 220 by 170 panel the small size takes a third of the height, leaving
+      a visible strip of the screen above the handle bar for context.
     theme: blueprint-dark
     viewport: {width: 220, height: 170, shape: rect}
     content:
       - {id: small_sheet, kind: bottom_sheet, open: true, title: Quick, size: small, children: [{id: small_a, kind: label, text: Home XY}, {id: small_b, kind: label, text: Pause job}]}
   - id: panel_context
     title: Sheet beside status and controls on a job panel
-    caption: A status label and a button row sit above the open sheet, which dims them, so the sheet reads as the next step after the Home button in a realistic job screen.
+    caption: >-
+      A status label and a button row sit above the open sheet, which dims them,
+      so the sheet reads as the next step after the Home button in a realistic
+      job screen.
     theme: light
     viewport: {width: 420, height: 400, shape: rect}
     state_defaults:

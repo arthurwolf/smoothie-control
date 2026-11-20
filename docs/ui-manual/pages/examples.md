@@ -1,13 +1,13 @@
 ---
 title: Complete example packages
 section: Examples
-description: Download, extract and import real packages with generated manifests.
+description: Download, extract and import real packages.
 permalink: /pages/examples/
 ---
 
 ## Start with a small package
 
-Each download contains a complete manifest with actual byte lengths and SHA-256 digests. Extract the ZIP, then select the resulting folder in Setup → Package setup. The current browser folder loader does not import ZIPs directly. None of these examples includes a plugin or machine request.
+Each download contains a complete package: `package.yaml` (metadata only) and its screens and assets. Extract the ZIP, then select the resulting folder in Setup → Package setup. The current browser folder loader does not import ZIPs directly. None of these examples includes a plugin or machine request.
 
 | Package | Download | What to try |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Paste one into Setup → Package setup → Load from a permitted web origin. The
 
 ## Read and change the files
 
-The same sources are served under `examples/<name>/`. Open [Hello screen]({{ '/examples/hello/home.yaml' | relative_url }}) and [its manifest]({{ '/examples/hello/package.yaml' | relative_url }}) to inspect exact bytes. Change content, run the documented manifest generator and import a new candidate. The repository helper `scripts/build_examples.py` regenerates deterministic ZIPs from these sources.
+The same sources are served under `examples/<name>/`. Open [Hello screen]({{ '/examples/hello/home.yaml' | relative_url }}) and [its package.yaml]({{ '/examples/hello/package.yaml' | relative_url }}) to inspect exact bytes. Change content and import the folder again. The repository helper `scripts/build_examples.py` regenerates deterministic ZIPs from these sources.
 
 ## Settings and Wi-Fi example
 

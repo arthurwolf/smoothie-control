@@ -386,7 +386,9 @@ children:
               scope: "{{state.index.scope}}"
               key: "{{state.index.key}}"
               value:
-                expr: "{{state.index}} <= 0 ? ({{loop}} == true ? {{count}} - 1 : 0) : {{state.index}} - 1"
+                expr: >-
+                  {{state.index}} <= 0 ? ({{loop}} == true ? {{count}} - 1 : 0)
+                  : {{state.index}} - 1
             - {emit: change}
       - kind: container
         part: slides
@@ -425,7 +427,9 @@ children:
               scope: "{{state.index.scope}}"
               key: "{{state.index.key}}"
               value:
-                expr: "{{state.index}} >= {{count}} - 1 ? ({{loop}} == true ? 0 : {{count}} - 1) : {{state.index}} + 1"
+                expr: >-
+                  {{state.index}} >= {{count}} - 1 ? ({{loop}} == true ? 0 :
+                  {{count}} - 1) : {{state.index}} + 1
             - {emit: change}
   - kind: canvas
     part: dots

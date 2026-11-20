@@ -344,7 +344,11 @@ children:
     for: {each: nodes, as: node}
     layout: {direction: row, align: stretch, height: "{{size_px}}", shrink: 0}
     bindings:
-      visible: "{{node.depth}} == 0 || ({{node.depth}} == 1 && mod(floor({{state.open}} / pow(2, {{node.parent}})), 2) == 1) || ({{node.depth}} == 2 && mod(floor({{state.open}} / pow(2, {{node.parent}})), 2) == 1 && mod(floor({{state.open}} / pow(2, {{node.root}})), 2) == 1)"
+      visible: >-
+        {{node.depth}} == 0 || ({{node.depth}} == 1 && mod(floor({{state.open}}
+        / pow(2, {{node.parent}})), 2) == 1) || ({{node.depth}} == 2 &&
+        mod(floor({{state.open}} / pow(2, {{node.parent}})), 2) == 1 &&
+        mod(floor({{state.open}} / pow(2, {{node.root}})), 2) == 1)
     children:
       - kind: container
         part: highlight
@@ -374,7 +378,10 @@ children:
               scope: "{{state.open.scope}}"
               key: "{{state.open.key}}"
               value:
-                expr: "mod(floor({{state.open}} / pow(2, {{node.index}})), 2) == 1 ? {{state.open}} - pow(2, {{node.index}}) : {{state.open}} + pow(2, {{node.index}})"
+                expr: >-
+                  mod(floor({{state.open}} / pow(2, {{node.index}})), 2) == 1 ?
+                  {{state.open}} - pow(2, {{node.index}}) : {{state.open}} +
+                  pow(2, {{node.index}})
             - {emit: toggle}
       - kind: button
         part: leaf

@@ -8,17 +8,11 @@ permalink: /pages/assets/
 <figure><img src="{{ '/assets/screenshots/design-light-720p-prepare.png' | relative_url }}" alt="The same PNG masks follow theme foreground colors instead of fixed black pixels."><figcaption>The same PNG masks follow theme foreground colors instead of fixed black pixels. Captured in headless Chromium from the compiled application; click to enlarge.</figcaption></figure>
 
 
-## Asset records
+## Asset files
 
-```yaml
-# A file record has this shape; generate real byte_length and sha256 values.
-# path: icons/printer.png
-# byte_length: <actual byte count>
-# sha256: <actual lowercase digest>
-# media_type: image/png
-```
+An asset is a file in the package folder, for example `icons/printer.png`. There is no file list or hash to maintain; the media type comes from the file itself.
 
-Paths are package-root-relative and must be listed in the active manifest. The loader pins an immutable package revision, reads bounded bytes and checks integrity. A URL in `asset` is invalid. Browser blob URLs are an internal renderer detail; do not author them.
+Paths are package-root-relative and the file must exist in the selected interface's folder. The loader reads bounded bytes and decodes them when the image is first needed. A URL in `asset` is invalid. Browser blob URLs are an internal renderer detail; do not author them.
 
 ## Portable image choice
 
@@ -45,7 +39,7 @@ A `play_sound` action asks the platform to play a declared asset or bounded tone
 
 ## Resource cleanup
 
-Changing revisions, replacing screens and disposing the host must release asset leases and blob URLs. The renderer guards late loads so a retired node cannot acquire a visible stale image. Authors help by using a small shared asset vocabulary rather than generating a separate bitmap for every state.
+Changing interfaces, replacing screens and disposing the host must release asset leases and blob URLs. The renderer guards late loads so a retired node cannot acquire a visible stale image. Authors help by using a small shared asset vocabulary rather than generating a separate bitmap for every state.
 
 ## Licensing
 

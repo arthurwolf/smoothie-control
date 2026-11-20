@@ -293,14 +293,18 @@ children:
         text: "--"
         layout: {grow: 1}
         bindings:
-          text: "concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}}, {{decimals}}), {{unit_suffix}})"
+          text: >-
+            concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}},
+            {{decimals}}), {{unit_suffix}})
           visible: "{{state.offset}} == 0"
       - kind: text
         part: value_active
         text: "--"
         layout: {grow: 1}
         bindings:
-          text: "concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}}, {{decimals}}), {{unit_suffix}})"
+          text: >-
+            concat(({{state.offset}}) > 0 ? '+' : '', fmt({{state.offset}},
+            {{decimals}}), {{unit_suffix}})
           visible: "{{state.offset}} != 0"
   - kind: container
     part: step_row
@@ -319,12 +323,17 @@ children:
               scope: "{{state.last.scope}}"
               key: "{{state.last.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + (-{{step_large}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 - {{state.offset}}"
+                expr: >-
+                  round(clamp({{state.offset}} + (-{{step_large}}),
+                  -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 -
+                  {{state.offset}}
             - kind: set_state
               scope: "{{state.offset.scope}}"
               key: "{{state.offset.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + (-{{step_large}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000"
+                expr: >-
+                  round(clamp({{state.offset}} + (-{{step_large}}),
+                  -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000
             - kind: machine_request
               intent:
                 kind: set_babystep
@@ -345,12 +354,17 @@ children:
               scope: "{{state.last.scope}}"
               key: "{{state.last.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + (-{{step_small}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 - {{state.offset}}"
+                expr: >-
+                  round(clamp({{state.offset}} + (-{{step_small}}),
+                  -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 -
+                  {{state.offset}}
             - kind: set_state
               scope: "{{state.offset.scope}}"
               key: "{{state.offset.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + (-{{step_small}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000"
+                expr: >-
+                  round(clamp({{state.offset}} + (-{{step_small}}),
+                  -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000
             - kind: machine_request
               intent:
                 kind: set_babystep
@@ -371,12 +385,17 @@ children:
               scope: "{{state.last.scope}}"
               key: "{{state.last.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + ({{step_small}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 - {{state.offset}}"
+                expr: >-
+                  round(clamp({{state.offset}} + ({{step_small}}),
+                  -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 -
+                  {{state.offset}}
             - kind: set_state
               scope: "{{state.offset.scope}}"
               key: "{{state.offset.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + ({{step_small}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000"
+                expr: >-
+                  round(clamp({{state.offset}} + ({{step_small}}),
+                  -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000
             - kind: machine_request
               intent:
                 kind: set_babystep
@@ -397,12 +416,17 @@ children:
               scope: "{{state.last.scope}}"
               key: "{{state.last.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + ({{step_large}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 - {{state.offset}}"
+                expr: >-
+                  round(clamp({{state.offset}} + ({{step_large}}),
+                  -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000 -
+                  {{state.offset}}
             - kind: set_state
               scope: "{{state.offset.scope}}"
               key: "{{state.offset.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + ({{step_large}}), -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000"
+                expr: >-
+                  round(clamp({{state.offset}} + ({{step_large}}),
+                  -{{max_offset}}, {{max_offset}}) * 1000000) / 1000000
             - kind: machine_request
               intent:
                 kind: set_babystep

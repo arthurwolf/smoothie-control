@@ -53,6 +53,8 @@ Rust, C, C++ and TypeScript were mentioned as possible authoring languages. Rese
 
 ## Layout, themes and inputs
 
+One C++ engine lays out and runs every screen. The ESP32 firmware compiles `native/core` natively; the browser, desktop app and editor load the same source compiled to WebAssembly through `@smoothie-control/core`, so a screen behaves the same on the panel and in the browser. Only text and image measurement come from each host. See [the engine page](documentation/engine.md) for the build and test routes.
+
 - Layout should adapt in a CSS-flex-like way to different screen sizes and shapes, including round panels. Information density may change with available space. Authors can optionally supply different definitions for different screen sizes. Exact breakpoints and shape constraints remain open.
 - Themes are fully configurable: shared primitives and content should adapt to theme changes. Four defaults are intended: one light theme and three dark themes — Material/Google-like, cyberpunk and engineering/blueprint. The earlier “edgy riggy” transcription was subsequently clarified as engineering/blueprint; retain the original wording in the transcript without treating it as an unresolved theme choice.
 - Support touch, rotary encoders, physical buttons and a joystick. Research navigation that works across these inputs; do not assume a touch-only experience.

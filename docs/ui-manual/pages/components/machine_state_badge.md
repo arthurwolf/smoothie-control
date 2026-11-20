@@ -259,7 +259,13 @@ children:
     layout: {min_height: "{{size_px}}", shrink: 0}
     bindings:
       text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
-      visible: "at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'R' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'J' || (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') == 'm')"
+      visible: >-
+        at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) ==
+        'R' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')),
+        0) == 'J' || (at((({{machine_state}}) ?? (machine.machine_state ??
+        'Unknown')), 0) == 'H' && (len((({{machine_state}}) ??
+        (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ??
+        (machine.machine_state ?? 'Unknown')), 2) : '') == 'm')
   - kind: text
     part: hold
     text: Hold
@@ -267,7 +273,12 @@ children:
     layout: {min_height: "{{size_px}}", shrink: 0}
     bindings:
       text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
-      visible: "(at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') != 'm') || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'D'"
+      visible: >-
+        (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) ==
+        'H' && (len((({{machine_state}}) ?? (machine.machine_state ??
+        'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ??
+        'Unknown')), 2) : '') != 'm') || at((({{machine_state}}) ??
+        (machine.machine_state ?? 'Unknown')), 0) == 'D'
   - kind: text
     part: alarm
     text: Alarm
@@ -283,7 +294,21 @@ children:
     layout: {min_height: "{{size_px}}", shrink: 0}
     bindings:
       text: "concat(' ', ({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'), ' ')"
-      visible: "!(at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'I' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'R' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'J' || (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') == 'm') || (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'H' && (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) : '') != 'm') || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'D' || at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) == 'A')"
+      visible: >-
+        !(at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0)
+        == 'I' || at((({{machine_state}}) ?? (machine.machine_state ??
+        'Unknown')), 0) == 'R' || at((({{machine_state}}) ??
+        (machine.machine_state ?? 'Unknown')), 0) == 'J' ||
+        (at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 0) ==
+        'H' && (len((({{machine_state}}) ?? (machine.machine_state ??
+        'Unknown'))) > 2 ? at((({{machine_state}}) ?? (machine.machine_state ??
+        'Unknown')), 2) : '') == 'm') || (at((({{machine_state}}) ??
+        (machine.machine_state ?? 'Unknown')), 0) == 'H' &&
+        (len((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown'))) > 2
+        ? at((({{machine_state}}) ?? (machine.machine_state ?? 'Unknown')), 2) :
+        '') != 'm') || at((({{machine_state}}) ?? (machine.machine_state ??
+        'Unknown')), 0) == 'D' || at((({{machine_state}}) ??
+        (machine.machine_state ?? 'Unknown')), 0) == 'A')
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

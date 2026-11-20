@@ -291,7 +291,9 @@ children:
         part: status
         text: Stopped
         bindings:
-          text: "({{running}}) == true ? 'Running' : (({{running}}) == false ? 'Stopped' : ({{state.commanded}} ? 'Start requested' : 'Stopped'))"
+          text: >-
+            ({{running}}) == true ? 'Running' : (({{running}}) == false ?
+            'Stopped' : ({{state.commanded}} ? 'Start requested' : 'Stopped'))
   - kind: container
     part: setpoint_row
     layout: {direction: row, align: center, gap: 6}

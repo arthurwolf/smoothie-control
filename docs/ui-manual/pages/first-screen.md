@@ -24,13 +24,13 @@ You will make a screen with a heading, a **Mark ready** button and a label that 
 <figcaption>The finished Hello screen after a button press. This inline view shows the top of the capture; click to enlarge the full image, including Package setup.</figcaption>
 </figure>
 
-If the package does not load, check that you extracted the ZIP and selected the folder containing the manifest. The folder picker needs the files inside the package, rather than the ZIP itself. The [troubleshooting guide](../troubleshooting/) explains validation errors.
+If the package does not load, check that you extracted the ZIP and selected the folder containing `package.yaml`. The folder picker needs the files inside the package, rather than the ZIP itself. The [troubleshooting guide](../troubleshooting/) explains validation errors.
 
 ## Make the screen your own
 
-Open `home.yaml` in a text editor and change `Hello, workshop` to a heading of your choice. Save the file, regenerate its manifest with the helper below, and import the folder again. You should see your new heading. The manifest records each file's size and fingerprint, so you must regenerate it after editing a file.
+Open `home.yaml` in a text editor and change `Hello, workshop` to a heading of your choice. Save the file and import the folder again. You should see your new heading.
 
-The remaining steps show how to create the same package from scratch. If you started with the download, use its extracted folder instead of creating another one; change the helper's `root` path to that folder.
+The remaining steps show how to create the same package from scratch. If you started with the download, use its extracted folder instead of creating another one.
 
 ## Make a package folder from scratch
 
@@ -68,44 +68,32 @@ root:
 
 The `result` node is absent until the button changes `screen.ready`. An absent node takes no layout space. This screen starts no [timer](../timers-animation/) and makes no controller connection.
 
-## Build the inventory
+## Write package.yaml
 
-The host requires a `package.yaml` manifest with each file's **actual byte length and SHA-256 digest**. Do not paste an example digest. Save this Python authoring helper beside the package directory and run it after saving the screen:
+The package needs a `package.yaml` that holds metadata only. There is no file list and no byte lengths or hashes to generate. Save this beside `home.yaml`:
 
-```python
-from pathlib import Path
-import hashlib, json
-root = Path("hello-panel")
-files = []
-for path in sorted(root.rglob("*")):
-    if not path.is_file() or path.name == "package.yaml":
-        continue
-    data = path.read_bytes()
-    name = path.relative_to(root).as_posix()
-    media = "application/yaml" if name.endswith(".yaml") else "application/octet-stream"
-    files.append({"path": name, "byte_length": len(data),
-                  "sha256": hashlib.sha256(data).hexdigest(), "media_type": media})
-manifest = {"schema_version": "0.1", "package_id": "workshop.hello",
-            "package_version": "1.0.0", "entry_screen": "home.yaml", "files": files}
-# A single-line JSON mapping is a supported YAML flow mapping.
-(root / "package.yaml").write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
+```yaml
+schema_version: "0.1"
+package_id: workshop.hello
+package_version: "1.0.0"
+entry_screen: home.yaml
 ```
 
-Do not include the manifest in its own `files` inventory. Changing a byte in `home.yaml` requires a new digest. For image or sound files, use the correct media type; see [assets](../assets/).
+Editing a file never requires touching `package.yaml`. An old `files:` list is ignored with a warning. The browser's **Package setup** imports a picked folder that has only this `package.yaml`; it gets the interface id `browser:<package>`. A folder that you copy to an SD card also needs an `interface.yaml` (whose `id` equals the folder name, under `data/screens/src/<folder>/`); see [packages](../packages/).
 
 ## Import and activate
 
 1. Open the local browser preview.
 2. Open **Setup**, then **Package setup**.
 3. Select the package folder using **Choose directory** or the folder input.
-4. Wait for validation and activation. The current panel remains available while the candidate is inspected.
+4. The browser copies the folder into its storage and starts it. If it fails to start, the previous interface is restarted.
 5. Press **Mark ready**. The Ready label should appear once.
 
 A ZIP download is convenient for distribution, but the browser folder picker imports an extracted folder. It does not interpret arbitrary ZIP files.
 
 ## Change and retry
 
-Change the heading, regenerate the manifest, and import again. If you see a digest or byte-length error, confirm the generator ran after the last edit and that the folder picker included every file. A failed candidate should not replace a verified active revision.
+Change the heading and import again. If the screen fails to load, confirm that the folder picker included every file and that `package.yaml` is in the folder you picked. If the new package fails to start, the previous interface is restarted.
 
 ## Next experiment
 

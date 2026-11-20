@@ -374,7 +374,9 @@ children:
     if: "{{show_counter}} == true"
     text: ""
     bindings:
-      text: "concat(len((({{value}}) ?? ({{state.text}}) ?? {{initial}}) ?? ''), ' / ', {{max_length}})"
+      text: >-
+        concat(len((({{value}}) ?? ({{state.text}}) ?? {{initial}}) ?? ''), ' /
+        ', {{max_length}})
     layout: {shrink: 0}
 ```
 

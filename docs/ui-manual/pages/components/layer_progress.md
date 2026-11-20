@@ -287,7 +287,14 @@ children:
         part: title
         text: "--"
         bindings:
-          text: "(((({{layer}}) ?? machine.job.layer.value ?? null)) == null || ((({{layer}}) ?? machine.job.layer.value ?? null)) < 1) ? '--' : ((((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) > 0 ? concat({{label}}, ' ', fmt((({{layer}}) ?? machine.job.layer.value), 0), ' / ', fmt((({{layers}}) ?? machine.job.layer_count.value), 0)) : concat({{label}}, ' ', fmt((({{layer}}) ?? machine.job.layer.value), 0)))"
+          text: >-
+            (((({{layer}}) ?? machine.job.layer.value ?? null)) == null ||
+            ((({{layer}}) ?? machine.job.layer.value ?? null)) < 1) ? '--' :
+            ((((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) >
+            0 ? concat({{label}}, ' ', fmt((({{layer}}) ??
+            machine.job.layer.value), 0), ' / ', fmt((({{layers}}) ??
+            machine.job.layer_count.value), 0)) : concat({{label}}, ' ',
+            fmt((({{layer}}) ?? machine.job.layer.value), 0)))
       - kind: text
         part: height
         text: ""
@@ -307,10 +314,15 @@ children:
         radius: "=h / 2"
         color: "part:track"
       - kind: rounded_rect
-        if: "=(((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) > 0 && (((({{layer}}) ?? machine.job.layer.value ?? null)) ?? 0) > 0"
+        if: >-
+          =(((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 0) > 0
+          && (((({{layer}}) ?? machine.job.layer.value ?? null)) ?? 0) > 0
         x: 0
         y: 0
-        width: "=max(h, w * clamp(((({{layer}}) ?? machine.job.layer.value ?? null)) / (((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 1), 0, 1))"
+        width: >-
+          =max(h, w * clamp(((({{layer}}) ?? machine.job.layer.value ?? null)) /
+          (((({{layers}}) ?? machine.job.layer_count.value ?? null)) ?? 1), 0,
+          1))
         height: "=h"
         radius: "=h / 2"
         color: "part:fill"

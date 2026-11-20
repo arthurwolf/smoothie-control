@@ -246,7 +246,9 @@ children:
             layout: {height: "{{size_px}}", shrink: 0}
             bindings:
               text: "at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? ''"
-              visible: "(at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? '') != '' && (at((({{state.trail}}) ?? ''), {{crumb.index}} + 1) ?? '') != ''"
+              visible: >-
+                (at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? '') != '' &&
+                (at((({{state.trail}}) ?? ''), {{crumb.index}} + 1) ?? '') != ''
             events:
               activate:
                 - kind: set_state
@@ -258,14 +260,18 @@ children:
             part: separator
             text: "{{separator_glyph}}"
             bindings:
-              visible: "(at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? '') != '' && (at((({{state.trail}}) ?? ''), {{crumb.index}} + 1) ?? '') != ''"
+              visible: >-
+                (at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? '') != '' &&
+                (at((({{state.trail}}) ?? ''), {{crumb.index}} + 1) ?? '') != ''
           - kind: text
             part: current
             text: "{{crumb}}"
             wrap: none
             bindings:
               text: "at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? ''"
-              visible: "(at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? '') != '' && (at((({{state.trail}}) ?? ''), {{crumb.index}} + 1) ?? '') == ''"
+              visible: >-
+                (at((({{state.trail}}) ?? ''), {{crumb.index}}) ?? '') != '' &&
+                (at((({{state.trail}}) ?? ''), {{crumb.index}} + 1) ?? '') == ''
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

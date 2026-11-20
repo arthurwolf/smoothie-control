@@ -42,4 +42,4 @@ A button's asset is a leading visual cue; its text and accessible label remain t
 
 ## Add a symbol
 
-Select an SVG from the pinned upstream family, retain its license and provenance, rasterize to transparent PNG at a suitable size, and regenerate the package manifest. The repository's `rasterize.py` is an authoring tool requiring CairoSVG; it is not executed by the browser or panel runtime. Changing the curated set does not require changing the content schema.
+Select an SVG from the pinned upstream family, retain its license and provenance, rasterize to transparent PNG at a suitable size, and copy it into the package folder. The repository's `rasterize.py` is an authoring tool requiring CairoSVG; it is not executed by the browser or panel runtime. Changing the curated set does not require changing the content schema.

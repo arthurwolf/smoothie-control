@@ -14,7 +14,7 @@ This small menu has one trip: **Workshop → Prepare → Back → Workshop**. Op
 3. Press **Prepare**, then **Back**. You should return to Workshop.
 4. Repeat using keyboard focus and activation. The route should behave the same way.
 
-The two YAML files below show how the route works. For package creation and manifest inventory, follow [your first screen]({{ '/pages/first-screen/' | relative_url }}).
+The two YAML files below show how the route works. For package creation, follow [your first screen]({{ '/pages/first-screen/' | relative_url }}).
 
 ## Home screen
 

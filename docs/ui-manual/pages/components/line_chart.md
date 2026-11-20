@@ -407,7 +407,9 @@ children:
         baseline: bottom
         color: "part:axis_text"
       - kind: text
-        if: "=len({{state.series}} ?? '') < 2 && len({{state.series_2}} ?? '') < 2 && len({{state.series_3}} ?? '') < 2"
+        if: >-
+          =len({{state.series}} ?? '') < 2 && len({{state.series_2}} ?? '') < 2
+          && len({{state.series_3}} ?? '') < 2
         x: "=w / 2"
         y: "=h / 2"
         text: "{{empty_text}}"
@@ -422,15 +424,39 @@ children:
         items:
           - kind: polygon
             points:
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1)"
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i) / (len({{state.series}}) - 1)
                 y: "=h - 4"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1)"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1) + ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1))) * {{variant_mid_x}}"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1) - (h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))) * {{variant_mid_y}}"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1)"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1)"
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i) / (len({{state.series}}) - 1)
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) /
+                  ({{max}} - {{min}}), 0, 1)
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i) / (len({{state.series}}) - 1) + ((({{show_axis}} ?
+                  28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) /
+                  (len({{state.series}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w
+                  - (({{show_axis}} ? 28 : 4)) - 4) * (i) /
+                  (len({{state.series}}) - 1))) * {{variant_mid_x}}
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) /
+                  ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) *
+                  clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} -
+                  {{min}}), 0, 1) - (h - 4 - (h - 8) *
+                  clamp((at({{state.series}}, i) - {{min}}) / ({{max}} -
+                  {{min}}), 0, 1))) * {{variant_mid_y}}
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i + 1) / (len({{state.series}}) - 1)
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) -
+                  {{min}}) / ({{max}} - {{min}}), 0, 1)
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i + 1) / (len({{state.series}}) - 1)
                 y: "=h - 4"
             color: "part:area"
             opacity: 0.2
@@ -440,12 +466,32 @@ children:
         items:
           - kind: polyline
             points:
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1)"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1) + ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series}}) - 1))) * {{variant_mid_x}}"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1) - (h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))) * {{variant_mid_y}}"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series}}) - 1)"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i) / (len({{state.series}}) - 1)
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) /
+                  ({{max}} - {{min}}), 0, 1)
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i) / (len({{state.series}}) - 1) + ((({{show_axis}} ?
+                  28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) /
+                  (len({{state.series}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w
+                  - (({{show_axis}} ? 28 : 4)) - 4) * (i) /
+                  (len({{state.series}}) - 1))) * {{variant_mid_x}}
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series}}, i) - {{min}}) /
+                  ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) *
+                  clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} -
+                  {{min}}), 0, 1) - (h - 4 - (h - 8) *
+                  clamp((at({{state.series}}, i) - {{min}}) / ({{max}} -
+                  {{min}}), 0, 1))) * {{variant_mid_y}}
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i + 1) / (len({{state.series}}) - 1)
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series}}, i + 1) -
+                  {{min}}) / ({{max}} - {{min}}), 0, 1)
             width: "{{size_width}}"
             cap: round
             join: round
@@ -456,12 +502,32 @@ children:
         items:
           - kind: polyline
             points:
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_2}}) - 1)"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series_2}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_2}}) - 1) + ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series_2}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_2}}) - 1))) * {{variant_mid_x}}"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series_2}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) * clamp((at({{state.series_2}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1) - (h - 4 - (h - 8) * clamp((at({{state.series_2}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))) * {{variant_mid_y}}"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series_2}}) - 1)"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series_2}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i) / (len({{state.series_2}}) - 1)
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series_2}}, i) - {{min}})
+                  / ({{max}} - {{min}}), 0, 1)
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i) / (len({{state.series_2}}) - 1) + ((({{show_axis}}
+                  ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) /
+                  (len({{state.series_2}}) - 1) - ((({{show_axis}} ? 28 : 4)) +
+                  (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) /
+                  (len({{state.series_2}}) - 1))) * {{variant_mid_x}}
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series_2}}, i) - {{min}})
+                  / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) *
+                  clamp((at({{state.series_2}}, i + 1) - {{min}}) / ({{max}} -
+                  {{min}}), 0, 1) - (h - 4 - (h - 8) *
+                  clamp((at({{state.series_2}}, i) - {{min}}) / ({{max}} -
+                  {{min}}), 0, 1))) * {{variant_mid_y}}
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i + 1) / (len({{state.series_2}}) - 1)
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series_2}}, i + 1) -
+                  {{min}}) / ({{max}} - {{min}}), 0, 1)
             width: "{{size_width}}"
             cap: round
             join: round
@@ -472,12 +538,32 @@ children:
         items:
           - kind: polyline
             points:
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_3}}) - 1)"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series_3}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_3}}) - 1) + ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series_3}}) - 1) - ((({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) / (len({{state.series_3}}) - 1))) * {{variant_mid_x}}"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series_3}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) * clamp((at({{state.series_3}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1) - (h - 4 - (h - 8) * clamp((at({{state.series_3}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1))) * {{variant_mid_y}}"
-              - x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) / (len({{state.series_3}}) - 1)"
-                y: "=h - 4 - (h - 8) * clamp((at({{state.series_3}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i) / (len({{state.series_3}}) - 1)
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series_3}}, i) - {{min}})
+                  / ({{max}} - {{min}}), 0, 1)
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i) / (len({{state.series_3}}) - 1) + ((({{show_axis}}
+                  ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (i + 1) /
+                  (len({{state.series_3}}) - 1) - ((({{show_axis}} ? 28 : 4)) +
+                  (w - (({{show_axis}} ? 28 : 4)) - 4) * (i) /
+                  (len({{state.series_3}}) - 1))) * {{variant_mid_x}}
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series_3}}, i) - {{min}})
+                  / ({{max}} - {{min}}), 0, 1) + (h - 4 - (h - 8) *
+                  clamp((at({{state.series_3}}, i + 1) - {{min}}) / ({{max}} -
+                  {{min}}), 0, 1) - (h - 4 - (h - 8) *
+                  clamp((at({{state.series_3}}, i) - {{min}}) / ({{max}} -
+                  {{min}}), 0, 1))) * {{variant_mid_y}}
+              - x: >-
+                  =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4))
+                  - 4) * (i + 1) / (len({{state.series_3}}) - 1)
+                y: >-
+                  =h - 4 - (h - 8) * clamp((at({{state.series_3}}, i + 1) -
+                  {{min}}) / ({{max}} - {{min}}), 0, 1)
             width: "{{size_width}}"
             cap: round
             join: round
@@ -485,22 +571,34 @@ children:
       - kind: circle
         when: "{{show_dots}} == true"
         if: "=len({{state.series}} ?? '') >= 2"
-        x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (len({{state.series}}) - 1) / (len({{state.series}}) - 1)"
-        y: "=h - 4 - (h - 8) * clamp((at({{state.series}}, len({{state.series}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+        x: >-
+          =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) *
+          (len({{state.series}}) - 1) / (len({{state.series}}) - 1)
+        y: >-
+          =h - 4 - (h - 8) * clamp((at({{state.series}}, len({{state.series}}) -
+          1) - {{min}}) / ({{max}} - {{min}}), 0, 1)
         radius: "{{size_dot}}"
         color: "part:dot"
       - kind: circle
         when: "{{show_dots}} == true"
         if: "=len({{state.series_2}} ?? '') >= 2"
-        x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (len({{state.series_2}}) - 1) / (len({{state.series_2}}) - 1)"
-        y: "=h - 4 - (h - 8) * clamp((at({{state.series_2}}, len({{state.series_2}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+        x: >-
+          =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) *
+          (len({{state.series_2}}) - 1) / (len({{state.series_2}}) - 1)
+        y: >-
+          =h - 4 - (h - 8) * clamp((at({{state.series_2}},
+          len({{state.series_2}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)
         radius: "{{size_dot}}"
         color: "part:dot_2"
       - kind: circle
         when: "{{show_dots}} == true"
         if: "=len({{state.series_3}} ?? '') >= 2"
-        x: "=(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) * (len({{state.series_3}}) - 1) / (len({{state.series_3}}) - 1)"
-        y: "=h - 4 - (h - 8) * clamp((at({{state.series_3}}, len({{state.series_3}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+        x: >-
+          =(({{show_axis}} ? 28 : 4)) + (w - (({{show_axis}} ? 28 : 4)) - 4) *
+          (len({{state.series_3}}) - 1) / (len({{state.series_3}}) - 1)
+        y: >-
+          =h - 4 - (h - 8) * clamp((at({{state.series_3}},
+          len({{state.series_3}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)
         radius: "{{size_dot}}"
         color: "part:dot_3"
   - kind: container

@@ -247,25 +247,43 @@ children:
         layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
         draw:
           - kind: circle
-            if: "=((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) == 'ok'"
+            if: >-
+              =((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') ==
+              'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ??
+              'unknown') == 'triggered' ? 'warn' : 'unknown')) == 'ok'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_ok"
           - kind: circle
-            if: "=((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) == 'warn'"
+            if: >-
+              =((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') ==
+              'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ??
+              'unknown') == 'triggered' ? 'warn' : 'unknown')) == 'warn'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_warn"
           - kind: circle
-            if: "=((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) == 'bad'"
+            if: >-
+              =((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') ==
+              'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ??
+              'unknown') == 'triggered' ? 'warn' : 'unknown')) == 'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_bad"
           - kind: ring
-            if: "=((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) != 'ok' && ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) != 'warn' && ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'warn' : 'unknown')) != 'bad'"
+            if: >-
+              =((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') ==
+              'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ??
+              'unknown') == 'triggered' ? 'warn' : 'unknown')) != 'ok' &&
+              ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') ==
+              'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ??
+              'unknown') == 'triggered' ? 'warn' : 'unknown')) != 'warn' &&
+              ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') ==
+              'open' ? 'ok' : ((((({{reading}}) ?? machine.probe ?? null)) ??
+              'unknown') == 'triggered' ? 'warn' : 'unknown')) != 'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
@@ -279,13 +297,20 @@ children:
         part: status
         text: "--"
         bindings:
-          text: "(((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open' ? 'Open' : ((((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'triggered' ? 'Triggered' : 'Unknown')"
+          text: >-
+            (((({{reading}}) ?? machine.probe ?? null)) ?? 'unknown') == 'open'
+            ? 'Open' : ((((({{reading}}) ?? machine.probe ?? null)) ??
+            'unknown') == 'triggered' ? 'Triggered' : 'Unknown')
   - kind: text
     part: detail
     text: ""
     bindings:
-      text: "(({{result}}) == null) ? '' : concat('Last result ', fmt({{result}}, 3), ' ', {{unit}})"
-      visible: "((({{result}}) == null) ? '' : concat('Last result ', fmt({{result}}, 3), ' ', {{unit}})) != ''"
+      text: >-
+        (({{result}}) == null) ? '' : concat('Last result ', fmt({{result}}, 3),
+        ' ', {{unit}})
+      visible: >-
+        ((({{result}}) == null) ? '' : concat('Last result ', fmt({{result}},
+        3), ' ', {{unit}})) != ''
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

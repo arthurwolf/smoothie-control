@@ -27,7 +27,21 @@ root:
 
 Double-quoted strings use JSON-style escaping. Single-quoted strings use doubled single quotes. Quote versions, numeric-looking labels and strings containing structural punctuation. `3D printer` begins like a number and should be quoted. A schema version written as `0.1` is a number and fails the required string check.
 
-Literal `|` and folded `>` block strings support ordinary, strip (`-`) and keep (`+`) chomping. Folded strings join suitable adjacent lines with spaces; use literal strings when line breaks matter. Comments outside quoted strings begin with `#`.
+Literal `|` and folded `>` block strings support ordinary, strip (`-`) and keep (`+`) chomping, and an optional indentation indicator (`|2`, `>2-`, `>-2`): the digit is the number of spaces of text indentation relative to the key, which keeps leading spaces on the first line. Comments outside quoted strings and block strings begin with `#`.
+
+Use a folded strip block (`>-`) for any text that does not fit comfortably on one line, such as an expression in `enabled_when`, `visible_when` or `disabled_reason`, or a long caption. The reader joins the lines with single spaces and drops the final newline, so the value is exactly what the one-line quoted form would give, and expressions need no `\"` escapes:
+
+```yaml
+enabled_when: >-
+  machine.connection_state == "connected" &&
+  machine.capabilities.set_output == true
+```
+
+Folding follows the YAML specification. A single line break between two ordinary lines becomes one space; n blank lines become n newlines; lines that start with a space or are indented further keep their line breaks. Use a literal `|` block when line breaks matter, for example in SVG markup or text with several lines. A literal block keeps its final newline unless you write `|-`.
+
+Identifier-like fields (`id`, `kind`, `key`, paths, package and plugin names, units and similar) must stay on one line without control characters. A `|` block would end in a newline and is rejected there; use `>-` or a plain scalar.
+
+Multi-line plain, single-quoted and double-quoted scalars (a string continued on the next line without `|` or `>`) are not supported and fail with an error that suggests a block string.
 
 ## Unsupported constructs
 

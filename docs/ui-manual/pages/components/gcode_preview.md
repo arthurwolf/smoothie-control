@@ -40,7 +40,9 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     bed_width: 200
     bed_depth: 200
     height: 180
-    path: M20 20 L180 20 L180 180 L20 180 Z M40 40 L160 40 L160 160 L40 160 Z M60 60 L140 60 L140 140 L60 140 Z
+    path: &gt;-
+      M20 20 L180 20 L180 180 L20 180 Z M40 40 L160 40 L160 160 L40 160 Z M60 60
+      L140 60 L140 140 L60 140 Z
     layer_path: M20 20 L180 20 L180 180 L20 180 Z
     layer: 12
     layers: 140
@@ -245,7 +247,9 @@ bed_depth: 120
 height: 140
 size: small
 bindings:
-  path: "session.job_path ?? 'M20 20 L100 20 L100 100 L20 100 Z M30 30 L90 30 L90 90 L30 90 Z'"
+  path: >-
+    session.job_path ?? 'M20 20 L100 20 L100 100 L20 100 Z M30 30 L90 30 L90 90
+    L30 90 Z'
   layer_path: "session.layer_path ?? 'M40 40 L80 40 L80 80 L40 80 Z'"
   tool_x: "session.tool_x ?? 60"
   tool_y: "session.tool_y ?? 40"
@@ -308,24 +312,32 @@ children:
             height: "{{bed_depth}}"
             fill: transparent
             stroke: "part:bed_edge"
-            stroke_width: "=max(0, 1 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}))"
+            stroke_width: >-
+              =max(0, 1 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}})
+              * {{state.zoom}}))
           - kind: path
             if: "=(({{path}}) ?? '') != ''"
             d: "=({{path}}) ?? ''"
             fill: transparent
             stroke: "part:path"
-            stroke_width: "=max(0, 1.2 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}))"
+            stroke_width: >-
+              =max(0, 1.2 / (min((w - 8) / {{bed_width}}, (h - 8) /
+              {{bed_depth}}) * {{state.zoom}}))
           - kind: path
             if: "=(({{layer_path}}) ?? '') != ''"
             d: "=({{layer_path}}) ?? ''"
             fill: transparent
             stroke: "part:layer"
-            stroke_width: "=max(0, 2 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}))"
+            stroke_width: >-
+              =max(0, 2 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}})
+              * {{state.zoom}}))
           - kind: circle
             if: "=({{tool_x}}) != null && ({{tool_y}}) != null"
             x: "=({{tool_x}}) ?? 0"
             y: "=({{tool_y}}) ?? 0"
-            radius: "=max(0, 4 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}}) * {{state.zoom}}))"
+            radius: >-
+              =max(0, 4 / (min((w - 8) / {{bed_width}}, (h - 8) / {{bed_depth}})
+              * {{state.zoom}}))
             color: "part:tool"
       - kind: rect
         if: "=component.focused"
@@ -340,7 +352,10 @@ children:
     part: layer_text
     text: ""
     bindings:
-      text: "(({{layer}}) == null) ? '' : ((({{layers}}) ?? 0) > 0 ? concat('Layer ', fmt({{layer}}, 0), ' / ', fmt({{layers}}, 0)) : concat('Layer ', fmt({{layer}}, 0)))"
+      text: >-
+        (({{layer}}) == null) ? '' : ((({{layers}}) ?? 0) > 0 ? concat('Layer ',
+        fmt({{layer}}, 0), ' / ', fmt({{layers}}, 0)) : concat('Layer ',
+        fmt({{layer}}, 0)))
       visible: "({{layer}}) != null"
   - kind: container
     part: controls

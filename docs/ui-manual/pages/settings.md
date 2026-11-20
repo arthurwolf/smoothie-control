@@ -115,7 +115,7 @@ Changing any `wifi.*` key or the host name restarts the connection after a short
 
 ## config.yaml on the SD card
 
-On the device every accepted setting is saved in `/sd/config.yaml`, at the root of the SD card. It is outside the package folder and outside the package inventory, so replacing or removing a package never touches it, and the package loader never reads it. The file is a flat list of dotted keys:
+On the device every accepted setting is saved in `/sd/config.yaml`, at the root of the SD card. It is outside the package folder, so replacing or removing a package never touches it, and the package loader never reads it. The file is a flat list of dotted keys:
 
 ```yaml
 # Smoothie Control settings (edited on the panel or by hand)

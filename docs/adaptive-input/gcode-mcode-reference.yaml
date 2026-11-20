@@ -42,7 +42,9 @@ gcodes:
       - Standard RepRap rapid movement command.
       - Does not guarantee linear interpolation on non-Cartesian machines (delta, SCARA).
       - Most firmwares move at maximum configured feedrate.
-      - "LASER MODE: When used with laser cutters, G0 keeps the laser OFF during movement (rapid positioning/travel moves)."
+      - >-
+          LASER MODE: When used with laser cutters, G0 keeps the laser OFF
+          during movement (rapid positioning/travel moves).
     related_codes:
       - G1
       - G90
@@ -107,12 +109,16 @@ gcodes:
       - G0 and G1 have independent modal feedrates.
       - Default feedrate set by default_feed_rate config.
       - Modal command (can omit G1 on subsequent lines).
-      - "WARNING: Use spaces between parameters (G1 X10 E10 not G1X10E10) to avoid scientific notation interpretation."
+      - >-
+          WARNING: Use spaces between parameters (G1 X10 E10 not G1X10E10) to
+          avoid scientific notation interpretation.
       - Supports absolute (G90) and relative (G91) motion modes.
       - Coordinates can be absolute (G90) or relative (G91).
       - Feedrate (F) is modal - once set, it persists until changed.
       - This is the most frequently used G-code in print files.
-      - "LASER MODE: When used with laser cutters, G1 turns the laser ON during movement (cutting/engraving moves)."
+      - >-
+          LASER MODE: When used with laser cutters, G1 turns the laser ON during
+          movement (cutting/engraving moves).
       - Laser power can be controlled with the S parameter.
     related_codes:
       - G0
@@ -166,13 +172,18 @@ gcodes:
         unit: mm/min
         required: false
     example:
-      - "`G2 X10 Y20 I30 J40 F100` - Move to X position 10, Y position 20, while maintaining a constant distance from the point of relative coordinates X 30 and Y 40, at a speed of 100 millimeters/minute."
+      - >-
+          `G2 X10 Y20 I30 J40 F100` - Move to X position 10, Y position 20,
+          while maintaining a constant distance from the point of relative
+          coordinates X 30 and Y 40, at a speed of 100 millimeters/minute.
       - "Alternative: `G2 X10 Y20 R50 F100` uses radius instead of I/J offsets."
     notes:
       - Clockwise arc motion.
       - G2's counterclockwise twin is G3.
       - Used for arc cutting operations on CNC machines.
-      - Can specify arc center using either I/J/K offsets from current position or R radius parameter.
+      - >-
+          Can specify arc center using either I/J/K offsets from current
+          position or R radius parameter.
     related_codes:
       - G1
       - G3
@@ -227,8 +238,12 @@ gcodes:
     notes:
       - Counter-clockwise arc motion.
       - "Related command: G2 (clockwise arc)."
-      - Both commands use the same parameters and syntax, differing only in the direction of the arc movement.
-      - Can specify arc center using either I/J/K offsets from current position or R radius parameter.
+      - >-
+          Both commands use the same parameters and syntax, differing only in
+          the direction of the arc movement.
+      - >-
+          Can specify arc center using either I/J/K offsets from current
+          position or R radius parameter.
     related_codes:
       - G1
       - G2
@@ -236,7 +251,9 @@ gcodes:
   G4:
     description:
       - Pause for a given duration of time.
-      - Useful for waiting for spindles to ramp up to speed or for small layers to cool down on 3D printers.
+      - >-
+          Useful for waiting for spindles to ramp up to speed or for small
+          layers to cool down on 3D printers.
     parameters:
       - letter: S
         description: Duration to wait
@@ -251,9 +268,14 @@ gcodes:
     example:
       - "`G4 S5` - Pause for 5 seconds."
     notes:
-      - If <setting v1="grbl_mode" v2="general.grbl_mode"></setting> is set to `true`, then the `P` parameter is the duration to wait in seconds (as a float value), not milliseconds, to conform to G-Code standards.
+      - >-
+          If <setting v1="grbl_mode" v2="general.grbl_mode"></setting> is set to
+          `true`, then the `P` parameter is the duration to wait in seconds (as
+          a float value), not milliseconds, to conform to G-Code standards.
       - Otherwise, `P` is in milliseconds.
-      - Commonly used to allow ooze prevention, wait for spindle speed stabilization, or allow small layers to cool.
+      - >-
+          Commonly used to allow ooze prevention, wait for spindle speed
+          stabilization, or allow small layers to cool.
       - Some firmwares may process other commands during dwell; behavior varies.
     related_codes: []
   G10:
@@ -272,7 +294,9 @@ gcodes:
         unit: none
         required: false
     notes:
-      - Firmware retraction simplifies G-code by using configured retract settings rather than explicit E moves.
+      - >-
+          Firmware retraction simplifies G-code by using configured retract
+          settings rather than explicit E moves.
       - Settings defined by M207 (retract length, speed, Z-lift).
       - Some firmwares support L2/P for tool offset configuration (CNC-specific).
     related_codes:
@@ -301,9 +325,13 @@ gcodes:
       - XY plane select (standard gcode modal command)
     parameters: []
     example:
-      - "`GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in host command response)"
+      - >-
+          `GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in
+          host command response)
     notes:
-      - Standard modal command; indicates active plane for circular interpolation Selects XY plane for arc commands (G2/G3).
+      - >-
+          Standard modal command; indicates active plane for circular
+          interpolation Selects XY plane for arc commands (G2/G3).
       - Also affects plane selection for G81-G89 canned cycles on CNC firmwares.
       - Default plane on most machines.
     related_codes:
@@ -312,7 +340,9 @@ gcodes:
   G20:
     description:
       - Set units to inches.
-      - Switches to British/Imperial measurement system where coordinates are in inches instead of millimeters.
+      - >-
+          Switches to British/Imperial measurement system where coordinates are
+          in inches instead of millimeters.
     parameters: []
     notes:
       - Less common in 3D printing (metric is standard).
@@ -328,9 +358,13 @@ gcodes:
       - Metric units mode (millimeters)
     parameters: []
     example:
-      - "`GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in host command response)"
+      - >-
+          `GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in
+          host command response)
     notes:
-      - Standard gcode modal; Smoothie uses metric units Default mode for most RepRap firmwares.
+      - >-
+          Standard gcode modal; Smoothie uses metric units Default mode for most
+          RepRap firmwares.
       - All coordinates interpreted as millimeters.
       - Standard for 3D printing globally.
     related_codes:
@@ -338,8 +372,12 @@ gcodes:
   G28:
     description:
       - The meaning depends on machine type.
-      - "On CNC mills: Go to the recorded origin point in the machine coordinates workspace."
-      - "On 3D printers (RepRap): Seek the endstops for each axis, stop once they are found and this position is now the origin for the machine."
+      - >-
+          On CNC mills: Go to the recorded origin point in the machine
+          coordinates workspace.
+      - >-
+          On 3D printers (RepRap): Seek the endstops for each axis, stop once
+          they are found and this position is now the origin for the machine.
     parameters:
       - letter: X
         description: Home X axis
@@ -357,7 +395,9 @@ gcodes:
         unit: none
         required: false
     notes:
-      - After homing, the machine's position is set to `gamma_max` or `gamma_min` values depending on whether machine homes to max or min.
+      - >-
+          After homing, the machine's position is set to `gamma_max` or
+          `gamma_min` values depending on whether machine homes to max or min.
       - Essential first command before starting work.
       - Required before using probe operations or setting homing offsets.
       - "RepRap interpretation: homes to endstops and sets that position as origin."
@@ -393,7 +433,9 @@ gcodes:
         unit: mm
         required: false
     example:
-      - "`G28.1 X10 Y10` - Record the origin position as being at the X position 10 and Y position 10"
+      - >-
+          `G28.1 X10 Y10` - Record the origin position as being at the X
+          position 10 and Y position 10
     notes:
       - Can be saved permanently with M500 command.
       - Used to set park position when alpha_homing.home_to_origin is enabled.
@@ -463,7 +505,9 @@ gcodes:
   G28.4:
     description:
       - Manual Homing based on actuator position.
-      - Sets home position manually based on actuator position rather than machine coordinates.
+      - >-
+          Sets home position manually based on actuator position rather than
+          machine coordinates.
       - Used primarily for rotary delta machines.
     parameters:
       - letter: X
@@ -536,7 +580,9 @@ gcodes:
       - Bed probe test command.
       - Behavior depends on the configured leveling strategy.
       - "ThreePointStrategy: Probes three probe points and reports Z at each point."
-      - "DeltaGridStrategy: Test probes in a spiral pattern within radius, producing a map of offsets."
+      - >-
+          DeltaGridStrategy: Test probes in a spiral pattern within radius,
+          producing a map of offsets.
       - "CartGridStrategy: Test probes a rectangle and reports bed heights."
     parameters:
       - letter: X
@@ -563,7 +609,9 @@ gcodes:
       - "G29"
       - "G29 X100 Y100 I7 J7"
     notes:
-      - Requires a leveling strategy to be configured (ThreePoint, DeltaGrid, or CartGrid).
+      - >-
+          Requires a leveling strategy to be configured (ThreePoint, DeltaGrid,
+          or CartGrid).
       - Does not activate compensation - use G31/G32 for that.
       - Used for testing and visualizing bed topology.
       - See ZProbe module documentation for leveling strategy configuration.
@@ -626,8 +674,12 @@ gcodes:
   G30:
     description:
       - Move the probe until it hits something in the Z axis.
-      - Used on CNC mills to find workpiece location, tool length, or touch point between tool and workpiece.
-      - On 3D printers, used to find touch point of bed and actuator, calibrate Delta machines, or automatically level beds.
+      - >-
+          Used on CNC mills to find workpiece location, tool length, or touch
+          point between tool and workpiece.
+      - >-
+          On 3D printers, used to find touch point of bed and actuator,
+          calibrate Delta machines, or automatically level beds.
     parameters:
       - letter: Z
         description: Z height to set after probe triggers
@@ -641,9 +693,13 @@ gcodes:
         required: false
     notes:
       - Reports the distance traveled by the probe.
-      - When Z parameter is used, sets current Z height to that value (performs G92 Z value internally).
+      - >-
+          When Z parameter is used, sets current Z height to that value
+          (performs G92 Z value internally).
       - Can be automated in slicing software for automatic bed leveling at print start.
-      - Probe offset is the distance between probe triggering point and actual bed surface.
+      - >-
+          Probe offset is the distance between probe triggering point and actual
+          bed surface.
       - If 'save_g92 true' is set in config, `G30 Z0` saves the offset.
     related_codes:
       - G28
@@ -653,11 +709,16 @@ gcodes:
       - G30 Z0 F100
   G32:
     description:
-      - Bed leveling or calibration command. Triggers the configured calibration strategy for the machine.
+      - >-
+          Bed leveling or calibration command. Triggers the configured
+          calibration strategy for the machine.
     parameters: []
     notes:
       - Requires a calibration strategy to be configured and enabled.
-      - Common error "No strategy found to handle G32" means config and firmware are out of sync - requires updating both firmware and example configuration file.
+      - >-
+          Common error "No strategy found to handle G32" means config and
+          firmware are out of sync - requires updating both firmware and example
+          configuration file.
       - Must enable calibration strategy via zprobe module configuration.
     related_codes:
       - G30
@@ -847,10 +908,14 @@ gcodes:
   G54:
     description:
       - Select work coordinate system 1.
-      - Allows you to define different coordinate systems for different work pieces or setups.
+      - >-
+          Allows you to define different coordinate systems for different work
+          pieces or setups.
     parameters: []
     example:
-      - "`G54` - Select work coordinate system 1; `GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in host command response)"
+      - >-
+          `G54` - Select work coordinate system 1; `GC:G0 G54 G17 G21 G90 G94 M0
+          M5 M9 T0 F15000.0 S0.8000` (appears in host command response)
     notes:
       - Standard WCS selection; appears in host state reporting via `$G` command
       - Default work coordinate system on most machines.
@@ -964,10 +1029,14 @@ gcodes:
   G90:
     description:
       - Set all moves starting now to use absolute coordinates.
-      - Positions are given relative to the 0,0,0 point of the current workspace coordinate system, not relative to the current position.
+      - >-
+          Positions are given relative to the 0,0,0 point of the current
+          workspace coordinate system, not relative to the current position.
     parameters: []
     example:
-      - "`G90` - Enable absolute coordinate mode; `G91G0E20G90` (switches to absolute mode after relative extrusion)"
+      - >-
+          `G90` - Enable absolute coordinate mode; `G91G0E20G90` (switches to
+          absolute mode after relative extrusion)
     notes:
       - Standard modal command; used in configuration and gcode sequences.
       - Smoothie supports this code.
@@ -981,13 +1050,21 @@ gcodes:
   G91:
     description:
       - Set all moves starting now to use relative coordinates.
-      - Positions are given relative to the current position, not relative to the 0,0,0 point of the current workspace coordinate system.
+      - >-
+          Positions are given relative to the current position, not relative to
+          the 0,0,0 point of the current workspace coordinate system.
     parameters: []
     example:
-      - "`G91` - Enable relative coordinate mode; `G91G0E20G90` (used for relative extrusion in suspend/resume sequences)"
+      - >-
+          `G91` - Enable relative coordinate mode; `G91G0E20G90` (used for
+          relative extrusion in suspend/resume sequences)
     notes:
-      - Standard modal command; used in extruder control and manual adjustments Useful for manual jogging and relative adjustments.
-      - Some slicers use relative E-axis mode (M83) for extrusion while keeping X/Y/Z in absolute mode.
+      - >-
+          Standard modal command; used in extruder control and manual
+          adjustments Useful for manual jogging and relative adjustments.
+      - >-
+          Some slicers use relative E-axis mode (M83) for extrusion while
+          keeping X/Y/Z in absolute mode.
       - Be cautious mixing positioning modes.
     related_codes:
       - G90
@@ -997,7 +1074,10 @@ gcodes:
     description:
       - Set an offset for all coordinate systems.
       - Makes the current point have the coordinates you want (without motion).
-      - When G92 is executed, the origins of all coordinate systems move such that the value of the current controlled point becomes the specified value.
+      - >-
+          When G92 is executed, the origins of all coordinate systems move such
+          that the value of the current controlled point becomes the specified
+          value.
     parameters:
       - letter: X
         description: Set current X position to this value
@@ -1025,8 +1105,12 @@ gcodes:
       - Used to establish reference points after manual positioning.
       - Can be saved with M500 if 'save_g92 true' is configured.
       - Does NOT move any axes - only changes coordinate system.
-      - Commonly used as 'G92 E0' to reset extruder position at start of print or after retraction.
-      - Can create confusion if not properly managed - prefer G28 for establishing true machine origin.
+      - >-
+          Commonly used as 'G92 E0' to reset extruder position at start of print
+          or after retraction.
+      - >-
+          Can create confusion if not properly managed - prefer G28 for
+          establishing true machine origin.
     related_codes:
       - G28
       - G92.1
@@ -1086,7 +1170,9 @@ gcodes:
       - Feedrate mode (motion per minute)
     parameters: []
     example:
-      - "`GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in host command response)"
+      - >-
+          `GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in
+          host command response)
     notes:
       - Standard modal command for feedrate units (mm/min)
     related_codes: []
@@ -1098,7 +1184,9 @@ mcodes:
       - Machine waits for user intervention to continue.
     parameters: []
     example:
-      - "`GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in host command response)"
+      - >-
+          `GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in
+          host command response)
     notes:
       - Behavior varies by firmware.
       - Some require button press, others accept M108 command to continue.
@@ -1111,7 +1199,9 @@ mcodes:
   M104:
     description:
       - Set extruder temperature without waiting.
-      - Sets the target temperature for the hotend and continues executing commands immediately.
+      - >-
+          Sets the target temperature for the hotend and continues executing
+          commands immediately.
     parameters:
       - letter: S
         description: Target temperature
@@ -1149,7 +1239,9 @@ mcodes:
   M109:
     description:
       - Set extruder temperature and wait.
-      - Sets the target temperature for the hotend and waits until that temperature is reached before continuing.
+      - >-
+          Sets the target temperature for the hotend and waits until that
+          temperature is reached before continuing.
     parameters:
       - letter: S
         description: Target temperature
@@ -1169,12 +1261,16 @@ mcodes:
   M1:
     description:
       - Sleep or Conditional Stop.
-      - Pauses program execution until user provides input via button press or resume command.
+      - >-
+          Pauses program execution until user provides input via button press or
+          resume command.
     parameters: []
     example:
       - Not explicitly shown, but referenced as alternative to M600
     notes:
-      - Similar to M0 but may be ignored if 'optional stop' is disabled in firmware settings.
+      - >-
+          Similar to M0 but may be ignored if 'optional stop' is disabled in
+          firmware settings.
       - Support for M1 is planned in Smoothieware v1.
       - May be partially implemented using M600 instead.
       - See `/project/news/todo`.
@@ -1208,7 +1304,9 @@ mcodes:
       - Spindle/tool stop command
     parameters: []
     example:
-      - "`GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in host command response)"
+      - >-
+          `GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in
+          host command response)
     notes:
       - Part of standard gcode state; appears in host responses via `$G` command
     related_codes:
@@ -1220,7 +1318,9 @@ mcodes:
       - Turn off coolant/auxiliary output
     parameters: []
     example:
-      - "`GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in host command response)"
+      - >-
+          `GC:G0 G54 G17 G21 G90 G94 M0 M5 M9 T0 F15000.0 S0.8000` (appears in
+          host command response)
     notes:
       - Standard gcode command; appears in host state reporting
     related_codes: []
@@ -1253,7 +1353,9 @@ mcodes:
   M20:
     description:
       - List the contents of the SD card connected to your Smoothieboard.
-      - When issued, Smoothie reads the SD card contents and outputs the file list to the serial port.
+      - >-
+          When issued, Smoothie reads the SD card contents and outputs the file
+          list to the serial port.
     parameters:
       - letter: S
         description: Output style (0=default)
@@ -1314,7 +1416,9 @@ mcodes:
       - M23 print.gcode
   M24:
     description:
-      - Start or resume SD print. Begins printing the file selected with M23, or resumes a paused print.
+      - >-
+          Start or resume SD print. Begins printing the file selected with M23,
+          or resumes a paused print.
     parameters: []
     notes:
       - If no file selected with M23, command may fail.
@@ -1344,7 +1448,9 @@ mcodes:
       - M25
   M26:
     description:
-      - Abort SDCARD print. Stops execution of a file being played from SD card immediately.
+      - >-
+          Abort SDCARD print. Stops execution of a file being played from SD
+          card immediately.
     parameters:
       - letter: S
         description: Byte position in file
@@ -1457,7 +1563,9 @@ mcodes:
       - M84 S600
   M92:
     description:
-      - Set axis steps per unit. Calibrates how many motor steps equal one millimeter of movement.
+      - >-
+          Set axis steps per unit. Calibrates how many motor steps equal one
+          millimeter of movement.
     parameters:
       - letter: X
         description: Steps per mm for X axis
@@ -1501,7 +1609,9 @@ mcodes:
       - File playing aborted.
       - Position is LOST - homing required before further operation.
       - System enters Halt state until M999 is sent.
-      - This is a destructive stop - only use in emergencies as position cannot be recovered.
+      - >-
+          This is a destructive stop - only use in emergencies as position
+          cannot be recovered.
       - Implemented as highest priority command in most firmwares.
       - May not wait for buffer if implemented correctly.
       - Emergency use only - all motion halts, heaters off, position lost.
@@ -1512,14 +1622,20 @@ mcodes:
       - M112
   M114:
     description:
-      - Report position of all axes. Returns the current position of X, Y, Z and other axes.
+      - >-
+          Report position of all axes. Returns the current position of X, Y, Z
+          and other axes.
     parameters: []
     notes:
       - Useful for determining current position after manual jogging.
-      - The Z position returned is used to set `gamma_max` value when calibrating Z height.
+      - >-
+          The Z position returned is used to set `gamma_max` value when
+          calibrating Z height.
       - Returns all axis positions in current workspace coordinates.
       - "Output format varies by firmware but typically: 'X:10.00 Y:20.00 Z:5.00 E:0.00'."
-      - Some firmwares include additional information like stepper positions or live coordinates.
+      - >-
+          Some firmwares include additional information like stepper positions
+          or live coordinates.
       - Essential for debugging positioning issues.
     related_codes:
       - G28
@@ -1544,7 +1660,9 @@ mcodes:
   M140:
     description:
       - Set bed temperature without waiting.
-      - Sets the target temperature for the heated bed and continues executing commands immediately.
+      - >-
+          Sets the target temperature for the heated bed and continues executing
+          commands immediately.
     parameters:
       - letter: S
         description: Target temperature
@@ -1579,7 +1697,9 @@ mcodes:
   M190:
     description:
       - Set bed temperature and wait.
-      - Sets the target temperature for the heated bed and waits until that temperature is reached before continuing.
+      - >-
+          Sets the target temperature for the heated bed and waits until that
+          temperature is reached before continuing.
     parameters:
       - letter: S
         description: Target temperature
@@ -1718,7 +1838,9 @@ mcodes:
       - M208 S0 F3000
   M220:
     description:
-      - Set speed factor override. Adjusts feedrate by specified percentage without modifying G-code.
+      - >-
+          Set speed factor override. Adjusts feedrate by specified percentage
+          without modifying G-code.
     parameters:
       - letter: S
         description: Speed percentage
@@ -1744,7 +1866,9 @@ mcodes:
         unit: "%"
         required: true
     notes:
-      - Found in source code, documentation pending S100 = 100% flow (normal), S95 = 5% under-extrusion, S105 = 5% over-extrusion.
+      - >-
+          Found in source code, documentation pending S100 = 100% flow (normal),
+          S95 = 5% under-extrusion, S105 = 5% over-extrusion.
       - Useful for fine-tuning extrusion without reslicing.
       - Does not affect travel moves or retractions.
       - For lasers, may control power percentage.
@@ -1782,7 +1906,9 @@ mcodes:
       - M301 P22.2 I1.08 D114.0
   M303:
     description:
-      - PID autotune - automatically calibrate PID parameters for a temperature control module.
+      - >-
+          PID autotune - automatically calibrate PID parameters for a
+          temperature control module.
       - Runs a heating/cooling cycle to determine optimal PID values.
     parameters:
       - letter: E
@@ -1850,7 +1976,9 @@ mcodes:
       - Cannot be used unless machine has Z homing endstops.
       - Saves the current Z position as the homing offset.
       - Must be followed by M500 to persist to SD card.
-      - Preferred method over manual `gamma_max` configuration as it uses current position directly.
+      - >-
+          Preferred method over manual `gamma_max` configuration as it uses
+          current position directly.
     related_codes:
       - M665
       - M500
@@ -1878,10 +2006,14 @@ mcodes:
   M500:
     description:
       - Save configuration to SD card.
-      - Writes current configuration and calibration data to the SD card for persistence across reboots.
+      - >-
+          Writes current configuration and calibration data to the SD card for
+          persistence across reboots.
     parameters: []
     notes:
-      - Essential for saving calibration values like Z height offsets (set via M306 or M665), probe offsets, and saved G92 positions.
+      - >-
+          Essential for saving calibration values like Z height offsets (set via
+          M306 or M665), probe offsets, and saved G92 positions.
       - Without M500, configuration changes are lost on power cycle.
       - Can save both Z height and delta calibration data together.
     related_codes:
@@ -1915,13 +2047,19 @@ mcodes:
       - M503
   M600:
     description:
-      - Suspend print. Pauses execution of file being played from SD card or streamed from host.
+      - >-
+          Suspend print. Pauses execution of file being played from SD card or
+          streamed from host.
     parameters: []
     example:
       - M600
     notes:
-      - Used as pause/user-input mechanism; possibly related to or alternative to M1 support.
-      - Mentioned in `/project/news/todo` Stops once movement queue is empty (not instant).
+      - >-
+          Used as pause/user-input mechanism; possibly related to or alternative
+          to M1 support.
+      - >-
+          Mentioned in `/project/news/todo` Stops once movement queue is empty
+          (not instant).
       - All state is saved.
       - Heaters turned off by default (configurable).
       - Jogging and extruding allowed during suspension.
@@ -1972,7 +2110,9 @@ mcodes:
     notes:
       - Delta-specific command.
       - Allows setting `gamma_max` value without editing configuration file.
-      - Values set with M665 override the `gamma_max` value in the configuration file if saved.
+      - >-
+          Values set with M665 override the `gamma_max` value in the
+          configuration file if saved.
       - Must be followed by M500 to persist to SD card.
       - Commonly used for Z height and delta calibration data.
     related_codes:
@@ -2033,7 +2173,9 @@ mcodes:
       - M958 P50
   M999:
     description:
-      - Clear halt state. Restores normal operation after emergency stop (M112) or kill button press.
+      - >-
+          Clear halt state. Restores normal operation after emergency stop
+          (M112) or kill button press.
     parameters: []
     example:
       - "`@power off` or after hitting a hard endstop, user may send `M999`"
@@ -2041,8 +2183,12 @@ mcodes:
       - Used to recover from hard or soft endstop hits.
       - Can also be used with `reset` command as alternative.
       - See `/troubleshooting/error` Required to exit Halt state after emergency stop.
-      - "Three ways to clear Halt state: issue M999 from host, hold physical kill button for 2 seconds, or use LCD panel."
-      - Position remains lost after emergency stop - must home all axes before attempting further movement.
+      - >-
+          Three ways to clear Halt state: issue M999 from host, hold physical
+          kill button for 2 seconds, or use LCD panel.
+      - >-
+          Position remains lost after emergency stop - must home all axes before
+          attempting further movement.
       - Do not resume work without verifying machine state.
     related_codes:
       - M112
@@ -2058,13 +2204,17 @@ mcodes:
     example:
       - "`M1000 command` or `M1000 fire 50`"
     notes:
-      - Used to send non-gcode commands (like `fire`, `suspend`, `resume`) when not using Pronterface.
+      - >-
+          Used to send non-gcode commands (like `fire`, `suspend`, `resume`)
+          when not using Pronterface.
       - In Pronterface, prefix commands with `@` instead.
       - See `/software/console/console-commands`
     related_codes: []
   M1234:
     description:
-      - Undocumented M-code supported by Smoothie firmware. Purpose unknown; documentation needed.
+      - >-
+          Undocumented M-code supported by Smoothie firmware. Purpose unknown;
+          documentation needed.
     parameters: []
     example:
       - M1234

@@ -451,7 +451,9 @@ children:
                   bottom: 0
                   height: 3
                 bindings:
-                  visible: "{{state.selected}} == {{tab.key}} || ({{state.selected}} == '' && {{tab.index}} == 0)"
+                  visible: >-
+                    {{state.selected}} == {{tab.key}} || ({{state.selected}} ==
+                    '' && {{tab.index}} == 0)
               - kind: button
                 part: tab
                 text: "{{tab.text}}"
@@ -460,7 +462,9 @@ children:
                 wrap: none
                 layout: {grow: 1, shrink: 0}
                 bindings:
-                  visible: "!({{state.selected}} == {{tab.key}} || ({{state.selected}} == '' && {{tab.index}} == 0))"
+                  visible: >-
+                    !({{state.selected}} == {{tab.key}} || ({{state.selected}}
+                    == '' && {{tab.index}} == 0))
                 events:
                   activate:
                     - kind: set_state
@@ -476,7 +480,9 @@ children:
                 wrap: none
                 layout: {grow: 1, shrink: 0}
                 bindings:
-                  visible: "{{state.selected}} == {{tab.key}} || ({{state.selected}} == '' && {{tab.index}} == 0)"
+                  visible: >-
+                    {{state.selected}} == {{tab.key}} || ({{state.selected}} ==
+                    '' && {{tab.index}} == 0)
                 events:
                   activate:
                     - kind: set_state
@@ -502,7 +508,9 @@ children:
         for: {each: items, as: view}
         layout: {direction: column, gap: 6, align: stretch}
         bindings:
-          visible: "{{state.selected}} == {{view.key}} || ({{state.selected}} == '' && {{view.index}} == 0)"
+          visible: >-
+            {{state.selected}} == {{view.key}} || ({{state.selected}} == '' &&
+            {{view.index}} == 0)
         children:
           - {slot: panel_1, if: "{{view.index}} == 0"}
           - {slot: panel_2, if: "{{view.index}} == 1"}

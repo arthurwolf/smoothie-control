@@ -22,15 +22,14 @@ Something not showing up? Start with what you can see. Keep the diagnostic messa
 
 For a package, rendering or button problem, try the [Hello walkthrough]({{ '/pages/first-screen/' | relative_url }}). It uses local screen state and needs no machine connection. Press **Mark ready**: **Ready** should appear.
 
-If Hello works, compare your package with that small example. Change one thing, regenerate the manifest after saving, then import again. If Hello also fails, keep its diagnostic and check package admission or host setup before changing your screen layout. This check tells you nothing about whether a machine command reached a controller; use the machine section below for that.
+If Hello works, compare your package with that small example. Change one thing, save, then import again. If Hello also fails, keep its diagnostic and check package admission or host setup before changing your screen layout. This check tells you nothing about whether a machine command reached a controller; use the machine section below for that.
 
 ## Package does not activate
 
-First check that you selected the extracted package folder containing `package.yaml`, rather than its parent folder or the ZIP file. Then match the diagnostic to this table. The [package guide]({{ '/pages/packages/' | relative_url }}) explains the manifest and inventory.
+First check that you selected the extracted package folder containing `package.yaml`, rather than its parent folder or the ZIP file. Then match the diagnostic to this table. The [package guide]({{ '/pages/packages/' | relative_url }}) explains the package metadata.
 
 | Symptom | Inspect | Correction |
 | --- | --- | --- |
-| Digest or byte-length mismatch | Saved file bytes versus manifest | Regenerate inventory after the final edit |
 | Missing file | Exact path and folder picker selection | Include the complete extracted package |
 | Invalid path | Slash direction, root relativity, case collisions | Use normalized package-root paths |
 | Unsupported capability | Manifest and host capability policy | Remove only genuinely optional requirements or use a capable host |
@@ -43,7 +42,7 @@ Check visibility expressions, variant winner and safe-area geometry. Unknown vis
 
 ## Invalid YAML or fields
 
-Quote `schema_version: "0.1"`. Use spaces, unique keys and supported primitive fields. Do not use general YAML aliases/includes or CSS strings. A button does not accept children; an icon requires a real asset path. Fix the reported line/column and reimport after regenerating digests.
+Quote `schema_version: "0.1"`. Use spaces, unique keys and supported primitive fields. Do not use general YAML aliases/includes or CSS strings. A button does not accept children; an icon requires a real asset path. Fix the reported line/column and reimport.
 
 ## Editor value disappears
 
@@ -51,7 +50,7 @@ Determine whether the screen was retained or replaced. Drafts belong to an insta
 
 ## Asset invisible
 
-Check the active revision, exact path, media type, decoded dimensions and actual transparency. A monochrome icon with an opaque background becomes a filled mask. A late failed image load should report a diagnostic without replacing a newer node. SVG is not admitted by the browser raster loader.
+Check the selected interface, exact path, media type, decoded dimensions and actual transparency. A monochrome icon with an opaque background becomes a filled mask. A late failed image load should report a diagnostic without replacing a newer node. SVG is not admitted by the browser raster loader.
 
 ## Sound absent
 
@@ -63,4 +62,4 @@ Inspect connection state, selected profile, current grant/capabilities and the t
 
 ## Plugin rejected or retired
 
-Check Wasm ABI version, fixed imports/exports, bounded memory, supported instructions, declared asset digest and effective permissions. A positive local request ID is not completion. A trap or Worker termination retires the scope; do not replay mutating requests automatically.
+Check Wasm ABI version, fixed imports/exports, bounded memory, supported instructions, declared asset path and effective permissions. A positive local request ID is not completion. A trap or Worker termination retires the scope; do not replay mutating requests automatically.

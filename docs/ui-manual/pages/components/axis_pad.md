@@ -288,38 +288,61 @@ children:
           scope: "{{state.sel.scope}}"
           key: "{{state.sel.key}}"
           value:
-            expr: "(sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2)) >= 18 && sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2)) < 48) ? floor((sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2)) - 18) / (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3))) * 4 + mod(floor((atan2(pointer.v * 100 - 50, pointer.u * 100 - 50) + 45) / 90), 4) : -1"
+            expr: >-
+              (sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 - 50, 2))
+              >= 18 && sqrt(pow(pointer.u * 100 - 50, 2) + pow(pointer.v * 100 -
+              50, 2)) < 48) ? floor((sqrt(pow(pointer.u * 100 - 50, 2) +
+              pow(pointer.v * 100 - 50, 2)) - 18) / (30 / (({{step_4}} ?? 0) > 0
+              ? 4 : 3))) * 4 + mod(floor((atan2(pointer.v * 100 - 50, pointer.u
+              * 100 - 50) + 45) / 90), 4) : -1
         - kind: set_state
           scope: "{{state.step_used.scope}}"
           key: "{{state.step_used.key}}"
           value:
-            expr: "{{state.sel}} < 0 ? 0 : (floor({{state.sel}} / 4) == 0 ? {{step_1}} : floor({{state.sel}} / 4) == 1 ? {{step_2}} : floor({{state.sel}} / 4) == 2 ? {{step_3}} : {{step_4}})"
+            expr: >-
+              {{state.sel}} < 0 ? 0 : (floor({{state.sel}} / 4) == 0 ?
+              {{step_1}} : floor({{state.sel}} / 4) == 1 ? {{step_2}} :
+              floor({{state.sel}} / 4) == 2 ? {{step_3}} : {{step_4}})
         - kind: set_state
           scope: "{{state.go.scope}}"
           key: "{{state.go.key}}"
           value:
-            expr: "({{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.sel}} >= 0 && {{state.step_used}} <= {{max_step}} && ({{state.step_used}} <= {{confirm_above}} || {{state.armed}} == {{state.sel}})) ? 1 : 0"
+            expr: >-
+              ({{disabled}} == false && machine.connection_state == 'connected'
+              && machine.machine_state == 'Idle' && {{state.sel}} >= 0 &&
+              {{state.step_used}} <= {{max_step}} && ({{state.step_used}} <=
+              {{confirm_above}} || {{state.armed}} == {{state.sel}})) ? 1 : 0
         - kind: machine_request
-          if: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) || ({{state.go}} == 1 && mod({{state.sel}}, 4) == 2)"
+          if: >-
+            ({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) || ({{state.go}}
+            == 1 && mod({{state.sel}}, 4) == 2)
           intent:
             kind: jog
             axis: "{{axis_x}}"
             delta:
-              expr: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) ? {{state.step_used}} : -{{state.step_used}}"
+              expr: >-
+                ({{state.go}} == 1 && mod({{state.sel}}, 4) == 0) ?
+                {{state.step_used}} : -{{state.step_used}}
             feed_rate: {expr: "{{feed_rate}}"}
         - kind: machine_request
-          if: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) || ({{state.go}} == 1 && mod({{state.sel}}, 4) == 1)"
+          if: >-
+            ({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) || ({{state.go}}
+            == 1 && mod({{state.sel}}, 4) == 1)
           intent:
             kind: jog
             axis: "{{axis_y}}"
             delta:
-              expr: "({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) ? {{state.step_used}} : -{{state.step_used}}"
+              expr: >-
+                ({{state.go}} == 1 && mod({{state.sel}}, 4) == 3) ?
+                {{state.step_used}} : -{{state.step_used}}
             feed_rate: {expr: "{{feed_rate}}"}
         - kind: set_state
           scope: "{{state.armed.scope}}"
           key: "{{state.armed.key}}"
           value:
-            expr: "({{state.sel}} >= 0 && {{state.step_used}} > {{confirm_above}} && {{state.armed}} != {{state.sel}}) ? {{state.sel}} : -1"
+            expr: >-
+              ({{state.sel}} >= 0 && {{state.step_used}} > {{confirm_above}} &&
+              {{state.armed}} != {{state.sel}}) ? {{state.sel}} : -1
         - kind: set_state
           scope: "{{state.home_armed.scope}}"
           key: "{{state.home_armed.key}}"
@@ -327,14 +350,18 @@ children:
         - {emit: press}
       adjust:
         - kind: machine_request
-          if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.axis_sel}} == 0"
+          if: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && {{state.axis_sel}} == 0
           intent:
             kind: jog
             axis: "{{axis_x}}"
             delta: {expr: "clamp(delta, -5, 5) * {{encoder_step}}"}
             feed_rate: {expr: "{{feed_rate}}"}
         - kind: machine_request
-          if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.axis_sel}} == 1"
+          if: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && {{state.axis_sel}} == 1
           intent:
             kind: jog
             axis: "{{axis_y}}"
@@ -357,7 +384,9 @@ children:
                 start_angle: "=-45 + 90 * j + 1.5"
                 end_angle: "=45 + 90 * j - 1.5"
                 color: "part:sector"
-                opacity: "=({{variant_sector_opacity}}) * (0.5 + 0.5 * (i + 1) / (({{step_4}} ?? 0) > 0 ? 4 : 3))"
+                opacity: >-
+                  =({{variant_sector_opacity}}) * (0.5 + 0.5 * (i + 1) /
+                  (({{step_4}} ?? 0) > 0 ? 4 : 3))
               - kind: ring
                 if: "={{state.armed}} == i * 4 + j"
                 x: 50
@@ -371,7 +400,10 @@ children:
                 when: "{{show_labels}} == true"
                 x: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * cos(90 * j)"
                 y: "=50 + (18 + (30 / (({{step_4}} ?? 0) > 0 ? 4 : 3)) * (i + 0.5)) * sin(90 * j)"
-                text: "=concat((j == 0 || j == 3) ? '+' : '-', fmt(i == 0 ? {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} : {{step_4}}))"
+                text: >-
+                  =concat((j == 0 || j == 3) ? '+' : '-', fmt(i == 0 ?
+                  {{step_1}} : i == 1 ? {{step_2}} : i == 2 ? {{step_3}} :
+                  {{step_4}}))
                 text_role: micro
                 anchor: middle
                 baseline: middle
@@ -395,7 +427,9 @@ children:
       width: {percent: 28}
       height: {percent: 28}
       z: 2
-    enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+    enabled_when: >-
+      {{disabled}} == false && machine.connection_state == 'connected' &&
+      machine.machine_state == 'Idle'
     bindings: {visible: "{{state.home_armed}} == false"}
     events:
       activate:
@@ -415,7 +449,9 @@ children:
       width: {percent: 28}
       height: {percent: 28}
       z: 2
-    enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+    enabled_when: >-
+      {{disabled}} == false && machine.connection_state == 'connected' &&
+      machine.machine_state == 'Idle'
     bindings: {visible: "{{state.home_armed}} == true"}
     events:
       activate:

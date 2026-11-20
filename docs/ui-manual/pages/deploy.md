@@ -7,7 +7,7 @@ permalink: /pages/deploy/
 
 ## Browser folder import
 
-Extract a complete example package. Open Setup → Package setup and select its directory. Use the folder input when the native directory picker is unavailable. The browser validates immutable bytes before activation and keeps a verified previous revision as a recovery option.
+Extract a complete example package. Open Setup → Package setup and select its directory. Use the folder input when the native directory picker is unavailable. The browser copies the folder into its storage and starts it; if it fails to start, the previous interface is restarted.
 
 ## Browser URL import
 
@@ -17,13 +17,13 @@ Do not disable browser security to make an import work. Use a server configured 
 
 ## SD/package delivery
 
-Copy the complete package according to the embedded host's documented installation/activation path. Preserve exact filenames, digests and assets. The content manifest is shared; SD mount points, package roots, fallback content and recovery are firmware configuration, not invented YAML directives.
+Copy the complete package according to the embedded host's documented installation/activation path. Preserve exact filenames and assets. On an SD card the package goes in its own folder under `data/screens/src/<folder>/` with an `interface.yaml` (id equal to the folder name); SD mount points, package roots, fallback content and recovery are firmware configuration, not invented YAML directives.
 
 Never assume copying one edited screen onto an active SD card is an atomic package update. A host should validate a complete candidate and publish/activate it through its package service.
 
 ## Updating authoring sources
 
-Regenerate manifests after every byte change. Keep a human-readable version and package identity. For generated demos, edit the authoring model and regenerate all documents together. Retain attribution files with redistributed icons.
+Keep a human-readable version and package identity. For generated demos, edit the authoring model and regenerate all documents together. Retain attribution files with redistributed icons.
 
 ## GitHub Pages documentation
 

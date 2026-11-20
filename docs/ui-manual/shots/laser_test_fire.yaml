@@ -2,21 +2,29 @@ kind: laser_test_fire
 shots:
   - id: locked_light
     title: Test pad locked without an interlock
-    caption: With no interlock bound the pad stays locked, so a touch on it sends zero power rather than the test power, and the operator sees the lock before anything can fire.
+    caption: >-
+      With no interlock bound the pad stays locked, so a touch on it sends zero
+      power rather than the test power, and the operator sees the lock before
+      anything can fire.
     theme: light
     viewport: {width: 300, height: 260, shape: rect}
     content:
       - {id: pad_locked, kind: laser_test_fire, label: Dot test, initial: 1, a11y: {label: Locked test fire pad}}
   - id: low_dot_cyber
     title: Low dot test with a power cap
-    caption: The test power starts at 2 percent and the plus button stops at 8 percent; the pad stays locked until the interlock reports safe, and rearm is off for this long alignment session.
+    caption: >-
+      The test power starts at 2 percent and the plus button stops at 8 percent;
+      the pad stays locked until the interlock reports safe, and rearm is off
+      for this long alignment session.
     theme: cyberpunk-dark
     viewport: {width: 300, height: 280, shape: rect}
     content:
       - {id: pad_alignment, kind: laser_test_fire, label: Alignment, output_id: laser, unit: percent, initial: 2, max_power: 8, step: 0.5, rearm: false, power_key: alignment_power, bindings: {interlock_ok: "session.door_closed ?? false"}, a11y: {label: Alignment test fire pad}}
   - id: small_round_blueprint
     title: Small pad alone in a round panel
-    caption: Place the small pad alone in the middle of a round panel; it stays at least 72 px high so a thumb can hold it.
+    caption: >-
+      Place the small pad alone in the middle of a round panel; it stays at
+      least 72 px high so a thumb can hold it.
     theme: blueprint-dark
     viewport: {width: 220, height: 220, shape: round}
     container: {direction: column, align: center, justify: center, padding: 0, gap: 0}
@@ -24,7 +32,9 @@ shots:
       - {id: pad_round, kind: laser_test_fire, label: Dot, size: small, initial: 1, a11y: {label: Round test fire pad}}
   - id: panel_context_material
     title: Test pad in a laser setup panel
-    caption: The pad keeps its power under a named key, so a laser control placed with the same key would read and change the same test power.
+    caption: >-
+      The pad keeps its power under a named key, so a laser control placed with
+      the same key would read and change the same test power.
     theme: material-dark
     viewport: {width: 320, height: 440, shape: rect}
     content:
@@ -35,7 +45,9 @@ shots:
       - {focus: setup_power}
   - id: card_alignment_cyber
     title: Test pad in a card with a toolbar and switches
-    caption: The pad sits in a card under a heading, a safety switch and a status label; the power rises by one step per tap on plus and stops at the cap.
+    caption: >-
+      The pad sits in a card under a heading, a safety switch and a status
+      label; the power rises by one step per tap on plus and stops at the cap.
     theme: cyberpunk-dark
     viewport: {width: 360, height: 520, shape: rect}
     content:
@@ -47,7 +59,9 @@ shots:
       - {tap: card_pad.plus}
   - id: portrait_blueprint
     title: Small pad in a narrow portrait panel
-    caption: In a narrow panel the small pad shares the column with a switch and a note, and keeps its full width and 72 px height.
+    caption: >-
+      In a narrow panel the small pad shares the column with a switch and a
+      note, and keeps its full width and 72 px height.
     theme: blueprint-dark
     viewport: {width: 240, height: 420, shape: rect}
     content:
@@ -56,7 +70,9 @@ shots:
       - {id: port_sw, kind: switch, label: Air assist, value: true}
   - id: armed_ready_light
     title: Pad armed with the interlock closed
-    caption: After Arm is pressed and the interlock reports closed, the pad turns amber and reads HOLD TO FIRE; the Disarm button shows in place of Arm.
+    caption: >-
+      After Arm is pressed and the interlock reports closed, the pad turns amber
+      and reads HOLD TO FIRE; the Disarm button shows in place of Arm.
     theme: light
     viewport: {width: 300, height: 300, shape: rect}
     content:
@@ -65,7 +81,9 @@ shots:
       - {tap: ready_pad.arm}
   - id: small_viewport_material
     title: Small pad in a compact viewport
-    caption: At 160 px wide the small size keeps its 40 px buttons and 72 px pad, so the power row and the pad still fit without horizontal scrolling.
+    caption: >-
+      At 160 px wide the small size keeps its 40 px buttons and 72 px pad, so
+      the power row and the pad still fit without horizontal scrolling.
     theme: material-dark
     viewport: {width: 160, height: 220, shape: rect}
     content:

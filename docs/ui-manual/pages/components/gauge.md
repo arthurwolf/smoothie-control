@@ -372,7 +372,9 @@ draw:
     radius: 46
     thickness: "{{size_thickness}}"
     start_angle: "{{variant_start}}"
-    end_angle: "=({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+    end_angle: >-
+      =({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) /
+      ({{max}} - {{min}}), 0, 1)
     color: "part:indicator"
   - kind: ring
     when: "{{value}} != unset && {{warn_at}} != unset"
@@ -382,7 +384,9 @@ draw:
     radius: 46
     thickness: "{{size_thickness}}"
     start_angle: "{{variant_start}}"
-    end_angle: "=({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+    end_angle: >-
+      =({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) /
+      ({{max}} - {{min}}), 0, 1)
     color: "part:warn_indicator"
   - kind: ring
     when: "{{value}} != unset && {{error_at}} != unset"
@@ -392,7 +396,9 @@ draw:
     radius: 46
     thickness: "{{size_thickness}}"
     start_angle: "{{variant_start}}"
-    end_angle: "=({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+    end_angle: >-
+      =({{variant_start}}) + ({{variant_sweep}}) * clamp(({{value}} - {{min}}) /
+      ({{max}} - {{min}}), 0, 1)
     color: "part:error_indicator"
   - kind: text
     when: "{{show_value}} == true && {{value}} != unset"

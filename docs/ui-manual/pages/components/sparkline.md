@@ -345,9 +345,13 @@ draw:
         points:
           - {x: "=w * i / (len({{state.series}}) - 1)", y: "=h"}
           - x: "=w * i / (len({{state.series}}) - 1)"
-            y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 3 - (h - 6) * clamp((at({{state.series}}, i) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
           - x: "=w * (i + 1) / (len({{state.series}}) - 1)"
-            y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 3 - (h - 6) * clamp((at({{state.series}}, i + 1) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
           - {x: "=w * (i + 1) / (len({{state.series}}) - 1)", y: "=h"}
         color: "part:area"
         opacity: 0.2
@@ -358,9 +362,13 @@ draw:
       - kind: line
         points:
           - x: "=w * i / (len({{state.series}}) - 1)"
-            y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, i) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 3 - (h - 6) * clamp((at({{state.series}}, i) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
           - x: "=w * (i + 1) / (len({{state.series}}) - 1)"
-            y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, i + 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+            y: >-
+              =h - 3 - (h - 6) * clamp((at({{state.series}}, i + 1) - {{min}}) /
+              ({{max}} - {{min}}), 0, 1)
         width: "{{size_width}}"
         cap: round
         color: "part:line"
@@ -368,7 +376,9 @@ draw:
     when: "{{dot}} == true"
     if: "=len({{state.series}}) >= 2"
     x: "=w - 3"
-    y: "=h - 3 - (h - 6) * clamp((at({{state.series}}, len({{state.series}}) - 1) - {{min}}) / ({{max}} - {{min}}), 0, 1)"
+    y: >-
+      =h - 3 - (h - 6) * clamp((at({{state.series}}, len({{state.series}}) - 1)
+      - {{min}}) / ({{max}} - {{min}}), 0, 1)
     radius: 3
     color: "part:dot"
 ```

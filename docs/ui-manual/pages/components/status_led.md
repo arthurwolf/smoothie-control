@@ -324,7 +324,9 @@ children:
     layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
     draw:
       - kind: ring
-        if: "=({{on}}) && (mod(time.ms ?? 0, {{= max(1, blink_ms)}}) < {{= max(1, blink_ms)}} / 2 || {{blink_ms}} == 0)"
+        if: >-
+          =({{on}}) && (mod(time.ms ?? 0, {{= max(1, blink_ms)}}) < {{= max(1,
+          blink_ms)}} / 2 || {{blink_ms}} == 0)
         x: 50
         y: 50
         radius: 50
@@ -332,13 +334,17 @@ children:
         color: "part:halo"
         opacity: 0.45
       - kind: circle
-        if: "=({{on}}) && (mod(time.ms ?? 0, {{= max(1, blink_ms)}}) < {{= max(1, blink_ms)}} / 2 || {{blink_ms}} == 0)"
+        if: >-
+          =({{on}}) && (mod(time.ms ?? 0, {{= max(1, blink_ms)}}) < {{= max(1,
+          blink_ms)}} / 2 || {{blink_ms}} == 0)
         x: 50
         y: 50
         radius: 38
         color: "part:lit"
       - kind: circle
-        if: "=!(({{on}}) && (mod(time.ms ?? 0, {{= max(1, blink_ms)}}) < {{= max(1, blink_ms)}} / 2 || {{blink_ms}} == 0))"
+        if: >-
+          =!(({{on}}) && (mod(time.ms ?? 0, {{= max(1, blink_ms)}}) < {{= max(1,
+          blink_ms)}} / 2 || {{blink_ms}} == 0))
         x: 50
         y: 50
         radius: 38

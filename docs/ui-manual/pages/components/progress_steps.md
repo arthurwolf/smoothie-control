@@ -300,10 +300,18 @@ draw:
       - kind: line
         if: "=i < {{current}}"
         points:
-          - x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-            y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
-          - x: "=(({{orientation_h}}) ? w * (i + 1 + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-            y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 1 + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+          - x: >-
+              =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+              len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+            y: >-
+              =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+              (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
+          - x: >-
+              =(({{orientation_h}}) ? w * (i + 1 + 0.5) / (clamp((({{steps}}) ??
+              len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+            y: >-
+              =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 1 + 0.5) /
+              (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         width: 3
         cap: round
         color: "part:progress"
@@ -314,10 +322,18 @@ draw:
       - kind: line
         if: "=i >= {{current}}"
         points:
-          - x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-            y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
-          - x: "=(({{orientation_h}}) ? w * (i + 1 + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-            y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 1 + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+          - x: >-
+              =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+              len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+            y: >-
+              =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+              (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
+          - x: >-
+              =(({{orientation_h}}) ? w * (i + 1 + 0.5) / (clamp((({{steps}}) ??
+              len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+            y: >-
+              =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 1 + 0.5) /
+              (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         width: 3
         cap: round
         color: "part:track"
@@ -327,16 +343,24 @@ draw:
     items:
       - kind: circle
         if: "=i < {{current}}"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         radius: "={{size_r}}"
         fill: "part:done"
         stroke: none
         opacity: "{{variant_fill}}"
       - kind: circle
         if: "=i < {{current}}"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         radius: "=max(0, {{size_r}} - 1)"
         fill: none
         stroke: "part:done"
@@ -344,28 +368,53 @@ draw:
       - kind: polyline
         if: "=i < {{current}}"
         points:
-          - x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4) - {{size_r}} * 0.4"
-            y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
-          - x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4) - {{size_r}} * 0.1"
-            y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) + {{size_r}} * 0.3"
-          - x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4) + {{size_r}} * 0.45"
-            y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) - {{size_r}} * 0.3"
+          - x: >-
+              =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+              len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4) -
+              {{size_r}} * 0.4
+            y: >-
+              =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+              (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
+          - x: >-
+              =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+              len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4) -
+              {{size_r}} * 0.1
+            y: >-
+              =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+              (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) +
+              {{size_r}} * 0.3
+          - x: >-
+              =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+              len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4) +
+              {{size_r}} * 0.45
+            y: >-
+              =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+              (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) -
+              {{size_r}} * 0.3
         width: 2
         cap: round
         join: round
         color: "part:check"
       - kind: circle
         if: "=i == {{current}} && !({{failed}})"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         radius: "={{size_r}}"
         fill: "part:active"
         stroke: none
         opacity: 0.2
       - kind: circle
         if: "=i == {{current}} && !({{failed}})"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         radius: "=max(0, {{size_r}} - 1)"
         fill: none
         stroke: "part:active"
@@ -373,23 +422,35 @@ draw:
       - kind: circle
         when: "{{show_numbers}} == false"
         if: "=i == {{current}} && !({{failed}})"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         radius: "={{size_r}} * 0.35"
         fill: "part:active"
         stroke: none
       - kind: circle
         if: "=i == {{current}} && ({{failed}})"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         radius: "={{size_r}}"
         fill: "part:failed"
         stroke: none
         opacity: 0.2
       - kind: circle
         if: "=i == {{current}} && ({{failed}})"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         radius: "=max(0, {{size_r}} - 1)"
         fill: none
         stroke: "part:failed"
@@ -397,24 +458,43 @@ draw:
       - kind: line
         if: "=i == {{current}} && ({{failed}})"
         points:
-          - x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-            y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) - {{size_r}} * 0.4"
-          - x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-            y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) + {{size_r}} * 0.1"
+          - x: >-
+              =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+              len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+            y: >-
+              =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+              (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) -
+              {{size_r}} * 0.4
+          - x: >-
+              =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+              len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+            y: >-
+              =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+              (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) +
+              {{size_r}} * 0.1
         width: 2.5
         cap: round
         color: "part:failed"
       - kind: circle
         if: "=i == {{current}} && ({{failed}})"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) + {{size_r}} * 0.45"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10))) +
+          {{size_r}} * 0.45
         radius: 1.5
         fill: "part:failed"
         stroke: none
       - kind: circle
         if: "=i > {{current}}"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         radius: "=max(0, {{size_r}} - 1)"
         fill: none
         stroke: "part:pending"
@@ -426,8 +506,12 @@ draw:
       - kind: text
         when: "{{show_numbers}} == true"
         if: "=i >= {{current}} && !(i == {{current}} && ({{failed}}))"
-        x: "=(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)"
-        y: "=(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) / (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))"
+        x: >-
+          =(({{orientation_h}}) ? w * (i + 0.5) / (clamp((({{steps}}) ??
+          len(({{state.names}}) ?? '')), 0, 10)) : {{size_r}} + 4)
+        y: >-
+          =(({{orientation_h}}) ? {{size_r}} + 4 : h * (i + 0.5) /
+          (clamp((({{steps}}) ?? len(({{state.names}}) ?? '')), 0, 10)))
         text: "=fmt(i + 1)"
         text_role: "{{size_role}}"
         anchor: middle

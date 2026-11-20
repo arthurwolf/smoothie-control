@@ -307,7 +307,10 @@ children:
               shrink: 0
             bindings:
               text: "fmt((clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}))"
-              visible: "(clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) <= {{pages}} && (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) != {{state.page}}"
+              visible: >-
+                (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}})
+                <= {{pages}} && (clamp({{state.page}} - 2, 1, max({{pages}} - 4,
+                1)) + {{slot}}) != {{state.page}}
             events:
               activate:
                 - kind: set_state
@@ -325,7 +328,10 @@ children:
               shrink: 0
             bindings:
               text: "fmt((clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}))"
-              visible: "(clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) <= {{pages}} && (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}}) == {{state.page}}"
+              visible: >-
+                (clamp({{state.page}} - 2, 1, max({{pages}} - 4, 1)) + {{slot}})
+                <= {{pages}} && (clamp({{state.page}} - 2, 1, max({{pages}} - 4,
+                1)) + {{slot}}) == {{state.page}}
             events: {activate: [{emit: change}]}
   - kind: button
     part: next

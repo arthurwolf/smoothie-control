@@ -434,9 +434,15 @@ draw:
     items:
       - kind: line
         points:
-          - x: "=(len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * j / {{ticks}}"
+          - x: >-
+              =(len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w -
+              4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * j
+              / {{ticks}}
             y: 0
-          - x: "=(len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * j / {{ticks}}"
+          - x: >-
+              =(len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w -
+              4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * j
+              / {{ticks}}
             y: "=h - ({{show_axis}} ? 16 : 0)"
         width: 1
         color: "part:grid"
@@ -447,9 +453,14 @@ draw:
     var: j
     items:
       - kind: text
-        x: "=clamp((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * j / {{ticks}}, 14, w - 14)"
+        x: >-
+          =clamp((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w
+          - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * j /
+          {{ticks}}, 14, w - 14)
         y: "=h - 1"
-        text: "=fmt(({{t_start}}) + (({{t_end}}) - ({{t_start}})) * j / {{ticks}}, {{decimals}})"
+        text: >-
+          =fmt(({{t_start}}) + (({{t_end}}) - ({{t_start}})) * j / {{ticks}},
+          {{decimals}})
         text_role: micro
         anchor: middle
         baseline: bottom
@@ -460,54 +471,132 @@ draw:
     items:
       - kind: rounded_rect
         if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 0"
-        x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))"
-        y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4"
-        width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))"
+        x: >-
+          =((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4)
+          - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) *
+          clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1))
+        y: >-
+          =at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16
+          : 0)) / {{lanes_n}}) + 4
+        width: >-
+          =max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)
+          + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0))
+          * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4
+          * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))
         height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)"
         radius: "{{radius}}"
         fill: "part:tone_0"
         opacity: "{{variant_opacity}}"
       - kind: rounded_rect
         if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 1"
-        x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))"
-        y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4"
-        width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))"
+        x: >-
+          =((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4)
+          - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) *
+          clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1))
+        y: >-
+          =at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16
+          : 0)) / {{lanes_n}}) + 4
+        width: >-
+          =max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)
+          + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0))
+          * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4
+          * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))
         height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)"
         radius: "{{radius}}"
         fill: "part:tone_1"
         opacity: "{{variant_opacity}}"
       - kind: rounded_rect
         if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 2"
-        x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))"
-        y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4"
-        width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))"
+        x: >-
+          =((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4)
+          - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) *
+          clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1))
+        y: >-
+          =at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16
+          : 0)) / {{lanes_n}}) + 4
+        width: >-
+          =max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)
+          + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0))
+          * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4
+          * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))
         height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)"
         radius: "{{radius}}"
         fill: "part:tone_2"
         opacity: "{{variant_opacity}}"
       - kind: rounded_rect
         if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 3"
-        x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))"
-        y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4"
-        width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))"
+        x: >-
+          =((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4)
+          - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) *
+          clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1))
+        y: >-
+          =at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16
+          : 0)) / {{lanes_n}}) + 4
+        width: >-
+          =max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)
+          + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0))
+          * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4
+          * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))
         height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)"
         radius: "{{radius}}"
         fill: "part:tone_3"
         opacity: "{{variant_opacity}}"
       - kind: rounded_rect
         if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 4"
-        x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))"
-        y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4"
-        width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))"
+        x: >-
+          =((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4)
+          - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) *
+          clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1))
+        y: >-
+          =at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16
+          : 0)) / {{lanes_n}}) + 4
+        width: >-
+          =max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)
+          + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0))
+          * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4
+          * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))
         height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)"
         radius: "{{radius}}"
         fill: "part:tone_4"
         opacity: "{{variant_opacity}}"
       - kind: rounded_rect
         if: "=at(({{state.segments}}) ?? '', 4 * i + 3) == 5"
-        x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))"
-        y: "=at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + 4"
-        width: "=max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))"
+        x: >-
+          =((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4)
+          - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) *
+          clamp((at(({{state.segments}}) ?? '', 4 * i + 1) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1))
+        y: >-
+          =at(({{state.segments}}) ?? '', 4 * i + 0) * ((h - ({{show_axis}} ? 16
+          : 0)) / {{lanes_n}}) + 4
+        width: >-
+          =max(0, max(((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)
+          + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0))
+          * clamp((at(({{state.segments}}) ?? '', 4 * i + 2) - ({{t_start}})) /
+          (({{t_end}}) - ({{t_start}})), 0, 1)) - ((len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '')
+          > 0 ? {{label_width}} : 0)) * clamp((at(({{state.segments}}) ?? '', 4
+          * i + 1) - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1)), 2))
         height: "=max(0, ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) - 8)"
         radius: "{{radius}}"
         fill: "part:tone_5"
@@ -516,9 +605,17 @@ draw:
     when: "{{now}} != unset"
     if: "={{now}} >= {{t_start}} && {{now}} <= {{t_end}}"
     points:
-      - x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp(({{now}} - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))"
+      - x: >-
+          =((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4)
+          - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) *
+          clamp(({{now}} - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0,
+          1))
         y: 0
-      - x: "=((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4) - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) * clamp(({{now}} - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0, 1))"
+      - x: >-
+          =((len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0) + ((w - 4)
+          - (len(({{state.names}}) ?? '') > 0 ? {{label_width}} : 0)) *
+          clamp(({{now}} - ({{t_start}})) / (({{t_end}}) - ({{t_start}})), 0,
+          1))
         y: "=h - ({{show_axis}} ? 16 : 0)"
     width: 2
     color: "part:now"
@@ -528,7 +625,9 @@ draw:
     items:
       - kind: text
         x: 2
-        y: "=j * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) / 2"
+        y: >-
+          =j * ((h - ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) + ((h -
+          ({{show_axis}} ? 16 : 0)) / {{lanes_n}}) / 2
         text: "=at(({{state.names}}) ?? '', j) ?? ''"
         text_role: micro
         anchor: start

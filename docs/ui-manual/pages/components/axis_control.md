@@ -337,7 +337,11 @@ children:
         text: "--"
         layout: {grow: 1}
         bindings:
-          text: "fmt({{value}} ?? ({{axis}} == 'x' ? machine.axes.x.value : {{axis}} == 'y' ? machine.axes.y.value : {{axis}} == 'z' ? machine.axes.z.value : {{axis}} == 'a' ? machine.axes.a.value : machine.axes.custom_unbound.value), {{decimals}}) ?? '--'"
+          text: >-
+            fmt({{value}} ?? ({{axis}} == 'x' ? machine.axes.x.value : {{axis}}
+            == 'y' ? machine.axes.y.value : {{axis}} == 'z' ?
+            machine.axes.z.value : {{axis}} == 'a' ? machine.axes.a.value :
+            machine.axes.custom_unbound.value), {{decimals}}) ?? '--'
       - kind: text
         part: unit
         if: "{{unit_suffix}} != ''"
@@ -351,9 +355,13 @@ children:
         text: "-"
         a11y: {label: "Move {{label}} down by one step"}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}
         bindings:
-          text: "{{state.armed}} == -{{state.step}} ? concat('Confirm -', fmt({{state.step}})) : concat('-', fmt({{state.step}}))"
+          text: >-
+            {{state.armed}} == -{{state.step}} ? concat('Confirm -',
+            fmt({{state.step}})) : concat('-', fmt({{state.step}}))
         events:
           activate:
             - kind: machine_request
@@ -367,16 +375,22 @@ children:
               scope: "{{state.armed.scope}}"
               key: "{{state.armed.key}}"
               value:
-                expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != -{{state.step}}) ? -{{state.step}} : 0"
+                expr: >-
+                  ({{state.step}} > {{confirm_above}} && {{state.armed}} !=
+                  -{{state.step}}) ? -{{state.step}} : 0
             - {emit: press}
       - kind: button
         part: plus
         text: "+"
         a11y: {label: "Move {{label}} up by one step"}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle' && {{state.step}} <= {{max_step}}
         bindings:
-          text: "{{state.armed}} == {{state.step}} ? concat('Confirm +', fmt({{state.step}})) : concat('+', fmt({{state.step}}))"
+          text: >-
+            {{state.armed}} == {{state.step}} ? concat('Confirm +',
+            fmt({{state.step}})) : concat('+', fmt({{state.step}}))
         events:
           activate:
             - kind: machine_request
@@ -390,7 +404,9 @@ children:
               scope: "{{state.armed.scope}}"
               key: "{{state.armed.key}}"
               value:
-                expr: "({{state.step}} > {{confirm_above}} && {{state.armed}} != {{state.step}}) ? {{state.step}} : 0"
+                expr: >-
+                  ({{state.step}} > {{confirm_above}} && {{state.armed}} !=
+                  {{state.step}}) ? {{state.step}} : 0
             - {emit: press}
   - kind: container
     part: home_row
@@ -402,7 +418,9 @@ children:
         text: Home
         a11y: {label: "Home {{label}}"}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.home_armed}} == false"}
         events:
           activate:
@@ -415,7 +433,9 @@ children:
         text: Confirm home
         a11y: {label: "Confirm homing {{label}}"}
         layout: {grow: 1, basis: 0, height: "{{size_px}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle'"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle'
         bindings: {visible: "{{state.home_armed}} == true"}
         events:
           activate:

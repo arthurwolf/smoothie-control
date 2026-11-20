@@ -11,7 +11,7 @@ Use `schema_version: "0.1"` in manifests, screens and themes. A newer-looking fi
 
 ## Own the authoring source
 
-For hand-authored packages, YAML is authoritative. For the printer demo, the JSON model and Python generator are authoritative and YAML is generated output. Document that choice beside the package. Keep generated manifest digests aligned with the final files.
+For hand-authored packages, YAML is authoritative. For the printer demo, the JSON model and Python generator are authoritative and YAML is generated output. Document that choice beside the package. Keep generated files and their screens in step.
 
 ## Review semantic changes
 
@@ -19,7 +19,7 @@ Changing IDs can discard drafts or focus continuity. Reusing IDs with different 
 
 ## Upgrade assets responsibly
 
-Keep licensed sources and provenance. Regenerate PNG masks and manifests together. Verify alpha tint and labels on both host renderers before claiming parity. Do not leave a package referencing assets that were omitted from an embedded fallback's generated inventory.
+Keep licensed sources and provenance. Regenerate PNG masks together with their screens. Verify alpha tint and labels on both host renderers before claiming parity. Do not leave a package referencing assets that were omitted from an embedded fallback.
 
 ## Host compatibility
 
@@ -27,4 +27,4 @@ A package's required capabilities, resource budgets, guest ABI and machine inten
 
 ## Regression route
 
-After a change: import from a clean candidate, traverse every route, exercise empty/unknown/disabled states, test keyboard and pointer, change variants/themes, retry a failed import and verify previous-revision recovery. Physical machine behavior needs separate controlled qualification.
+After a change: import from a clean candidate, traverse every route, exercise empty/unknown/disabled states, test keyboard and pointer, change variants/themes, retry a failed import and verify that a failed start restarts the previous interface. Physical machine behavior needs separate controlled qualification.

@@ -2,28 +2,39 @@ kind: laser_control
 shots:
   - id: default_light
     title: Default laser panel with the interlock open
-    caption: With no interlock bound the panel shows the interlock as open, and the power slider and mode cells only change stored state; the panel cannot fire the laser by itself.
+    caption: >-
+      With no interlock bound the panel shows the interlock as open, and the
+      power slider and mode cells only change stored state; the panel cannot
+      fire the laser by itself.
     theme: light
     viewport: {width: 420, height: 380, shape: rect}
     content:
       - {id: laser_default, kind: laser_control, label: Laser, a11y: {label: Default laser control}}
   - id: small_cyber_dynamic
     title: Small panel in dynamic power mode
-    caption: The small size fits a dense panel, and the dynamic cell is marked as the current mode, so the operator sees which power mode the stored key holds.
+    caption: >-
+      The small size fits a dense panel, and the dynamic cell is marked as the
+      current mode, so the operator sees which power mode the stored key holds.
     theme: cyberpunk-dark
     viewport: {width: 340, height: 320, shape: rect}
     content:
       - {id: laser_small, kind: laser_control, label: Engraver, size: small, output_id: laser, initial: 20, step: 5, power_key: engraver_power, mode_key: engraver_mode, initial_mode: dynamic, show_frame: false, show_air: false, a11y: {label: Small laser control}}
   - id: test_fire_material
     title: Guarded test fire inside the panel
-    caption: The test fire pad stays locked because no door interlock reports safe here; it unlocks only when Arm is pressed and the interlock reports safe, and it never fires from a bare touch.
+    caption: >-
+      The test fire pad stays locked because no door interlock reports safe
+      here; it unlocks only when Arm is pressed and the interlock reports safe,
+      and it never fires from a bare touch.
     theme: material-dark
     viewport: {width: 420, height: 560, shape: rect}
     content:
       - {id: laser_guarded, kind: laser_control, label: Laser test, test_fire: true, test_max: 3, initial: 2, step: 1, power_key: laser_power, mode_key: laser_mode, a11y: {label: Laser control with test fire}}
   - id: panel_context_blueprint
     title: Laser beside a layer readout on a portrait panel
-    caption: Beside a layer readout, the laser panel stores its own power and mode under job-specific keys, so a job screen can read the chosen power without a separate control.
+    caption: >-
+      Beside a layer readout, the laser panel stores its own power and mode
+      under job-specific keys, so a job screen can read the chosen power without
+      a separate control.
     theme: blueprint-dark
     viewport: {width: 320, height: 500, shape: rect}
     content:
@@ -34,7 +45,10 @@ shots:
       - {adjust: 2}
   - id: engrave_card_context
     title: Laser inside an engraving job card
-    caption: The laser panel sits in a card under a heading, beside a job progress bar and a toolbar of buttons; the power set here is stored for the job and the progress bar is a separate readout.
+    caption: >-
+      The laser panel sits in a card under a heading, beside a job progress bar
+      and a toolbar of buttons; the power set here is stored for the job and the
+      progress bar is a separate readout.
     theme: light
     viewport: {width: 440, height: 520, shape: rect}
     content:
@@ -50,7 +64,10 @@ shots:
           - {id: engrave_pause, kind: button, text: Pause job, a11y: {label: Pause engraving job}}
   - id: interlock_closes_after_tap
     title: Interlock reported safe after the door closes
-    caption: A door button writes a session flag that is bound to the interlock, so the indicator changes to closed and the armed test fire pad can unlock; the second image state follows the tap.
+    caption: >-
+      A door button writes a session flag that is bound to the interlock, so the
+      indicator changes to closed and the armed test fire pad can unlock; the
+      second image state follows the tap.
     theme: blueprint-dark
     viewport: {width: 420, height: 600, shape: rect}
     state_defaults: {session: {door_closed: false}}
@@ -62,14 +79,20 @@ shots:
       - {tap: door_toggle}
   - id: round_dial_panel
     title: Laser on a round display
-    caption: On a round display the medium panel keeps its power readout and mode cells inside the circle, and the Frame and Air buttons stay reachable as a row below.
+    caption: >-
+      On a round display the medium panel keeps its power readout and mode cells
+      inside the circle, and the Frame and Air buttons stay reachable as a row
+      below.
     theme: light
     viewport: {width: 380, height: 380, shape: round}
     content:
       - {id: laser_round, kind: laser_control, label: Round laser, size: medium, initial: 60, step: 5, power_key: round_power, mode_key: round_mode, initial_mode: dynamic, a11y: {label: Round display laser control}}
   - id: small_viewport_single_mode
     title: Small viewport with one fixed power mode
-    caption: A small viewport holds the small laser panel, and with a single entry in modes the mode choice is hidden, so only the power slider and the stored constant mode remain.
+    caption: >-
+      A small viewport holds the small laser panel, and with a single entry in
+      modes the mode choice is hidden, so only the power slider and the stored
+      constant mode remain.
     theme: blueprint-dark
     viewport: {width: 240, height: 230, shape: rect}
     content:

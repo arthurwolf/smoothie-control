@@ -241,25 +241,89 @@ children:
         layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
         draw:
           - kind: circle
-            if: "=((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) == 'ok'"
+            if: >-
+              =((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null :
+              (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'ready' ? 'ok' : (((((({{card}}) ??
+              ((machine.sd_present ?? null) == null ? null : (machine.sd_present
+              == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ?
+              'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null
+              ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present
+              ?? null) == null ? null : (machine.sd_present == true ? 'ready' :
+              'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) ==
+              'ok'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_ok"
           - kind: circle
-            if: "=((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) == 'warn'"
+            if: >-
+              =((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null :
+              (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'ready' ? 'ok' : (((((({{card}}) ??
+              ((machine.sd_present ?? null) == null ? null : (machine.sd_present
+              == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ?
+              'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null
+              ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present
+              ?? null) == null ? null : (machine.sd_present == true ? 'ready' :
+              'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) ==
+              'warn'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_warn"
           - kind: circle
-            if: "=((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) == 'bad'"
+            if: >-
+              =((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null :
+              (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'ready' ? 'ok' : (((((({{card}}) ??
+              ((machine.sd_present ?? null) == null ? null : (machine.sd_present
+              == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ?
+              'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null
+              ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present
+              ?? null) == null ? null : (machine.sd_present == true ? 'ready' :
+              'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) ==
+              'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_bad"
           - kind: ring
-            if: "=((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) != 'ok' && ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) != 'warn' && ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'ok' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ? 'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) != 'bad'"
+            if: >-
+              =((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null :
+              (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'ready' ? 'ok' : (((((({{card}}) ??
+              ((machine.sd_present ?? null) == null ? null : (machine.sd_present
+              == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ?
+              'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null
+              ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present
+              ?? null) == null ? null : (machine.sd_present == true ? 'ready' :
+              'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) !=
+              'ok' && ((((({{card}}) ?? ((machine.sd_present ?? null) == null ?
+              null : (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'ready' ? 'ok' : (((((({{card}}) ??
+              ((machine.sd_present ?? null) == null ? null : (machine.sd_present
+              == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ?
+              'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null
+              ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present
+              ?? null) == null ? null : (machine.sd_present == true ? 'ready' :
+              'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) !=
+              'warn' && ((((({{card}}) ?? ((machine.sd_present ?? null) == null
+              ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'ready' ? 'ok' : (((((({{card}}) ??
+              ((machine.sd_present ?? null) == null ? null : (machine.sd_present
+              == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy') ?
+              'warn' : (((((({{card}}) ?? ((machine.sd_present ?? null) == null
+              ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ??
+              'unknown') == 'missing' || (((({{card}}) ?? ((machine.sd_present
+              ?? null) == null ? null : (machine.sd_present == true ? 'ready' :
+              'missing')))) ?? 'unknown') == 'error') ? 'bad' : 'unknown'))) !=
+              'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
@@ -273,13 +337,25 @@ children:
         part: status
         text: "--"
         bindings:
-          text: "(((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'ready' ? 'Ready' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'busy' ? 'Busy' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' ? 'Missing' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown') == 'error' ? 'Error' : 'Unknown')))"
+          text: >-
+            (((({{card}}) ?? ((machine.sd_present ?? null) == null ? null :
+            (machine.sd_present == true ? 'ready' : 'missing')))) ?? 'unknown')
+            == 'ready' ? 'Ready' : ((((({{card}}) ?? ((machine.sd_present ??
+            null) == null ? null : (machine.sd_present == true ? 'ready' :
+            'missing')))) ?? 'unknown') == 'busy' ? 'Busy' : ((((({{card}}) ??
+            ((machine.sd_present ?? null) == null ? null : (machine.sd_present
+            == true ? 'ready' : 'missing')))) ?? 'unknown') == 'missing' ?
+            'Missing' : ((((({{card}}) ?? ((machine.sd_present ?? null) == null
+            ? null : (machine.sd_present == true ? 'ready' : 'missing')))) ??
+            'unknown') == 'error' ? 'Error' : 'Unknown')))
   - kind: text
     part: detail
     text: ""
     bindings:
       text: "(({{used}}) == null) ? '' : concat(fmt(clamp({{used}}, 0, 100), 0), '% used')"
-      visible: "((({{used}}) == null) ? '' : concat(fmt(clamp({{used}}, 0, 100), 0), '% used')) != ''"
+      visible: >-
+        ((({{used}}) == null) ? '' : concat(fmt(clamp({{used}}, 0, 100), 0), '%
+        used')) != ''
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

@@ -2,7 +2,9 @@ kind: pin_input
 shots:
   - id: variants
     title: The three key variants
-    caption: Filled keys are raised, tonal keys sit on the surface with a thin border and outlined keys are transparent with a border.
+    caption: >-
+      Filled keys are raised, tonal keys sit on the surface with a thin border
+      and outlined keys are transparent with a border.
     theme: light
     viewport: {width: 300, height: 340, shape: rect}
     content:
@@ -11,7 +13,9 @@ shots:
       - {wait_ms: 100}
   - id: small_partial
     title: Partly typed code on a dense panel
-    caption: The cells show stars for the digits already typed and underscores for the rest; OK stays off until every digit is in.
+    caption: >-
+      The cells show stars for the digits already typed and underscores for the
+      rest; OK stays off until every digit is in.
     theme: material-dark
     viewport: {width: 240, height: 300, shape: rect}
     state_defaults:
@@ -20,14 +24,18 @@ shots:
       - {id: pin_small, kind: pin_input, label: Unlock code, length: 4, size: small, variant: tonal, initial: "12", bind: unlock_small_text, a11y: {label: Unlock code small}}
   - id: round_revealed
     title: Six digits revealed on a round panel
-    caption: On a round panel the pad sits inside the safe circle; reveal shows the six typed digits and the success tone marks the OK key.
+    caption: >-
+      On a round panel the pad sits inside the safe circle; reveal shows the six
+      typed digits and the success tone marks the OK key.
     theme: cyberpunk-dark
     viewport: {width: 320, height: 320, shape: round}
     content:
       - {id: pin_round, kind: pin_input, label: Service code, length: 6, reveal: true, tone: success, size: small, variant: outlined, initial: "4821", ok_label: Enter, a11y: {label: Service code round}}
   - id: panel_context
     title: In a machine access panel
-    caption: Beside a heading and a status line, the pad sits below the label, so the operator sees what the code unlocks before typing it.
+    caption: >-
+      Beside a heading and a status line, the pad sits below the label, so the
+      operator sees what the code unlocks before typing it.
     theme: blueprint-dark
     viewport: {width: 340, height: 520, shape: rect}
     container: {direction: column, padding: 12, gap: 12}
@@ -37,7 +45,9 @@ shots:
       - {id: access_pin, kind: pin_input, label: Unlock code, length: 4, size: medium, variant: filled, tone: accent, a11y: {label: Unlock code panel}}
   - id: disabled_locked
     title: Disabled pad while the machine is busy
-    caption: When disabled is true every key is greyed out and ignores taps, so the code already entered stays visible but cannot change.
+    caption: >-
+      When disabled is true every key is greyed out and ignores taps, so the
+      code already entered stays visible but cannot change.
     theme: light
     viewport: {width: 260, height: 300, shape: rect}
     state_defaults:
@@ -46,14 +56,18 @@ shots:
       - {id: pin_disabled, kind: pin_input, label: Locked code, length: 4, size: small, variant: tonal, tone: neutral, disabled: true, initial: "42", bind: locked_pin_text, a11y: {label: Locked code pad}}
   - id: large_warning_desktop
     title: Large outlined pad with a warning key
-    caption: The large size gives 52 px keys for a desktop screen, and the warning tone marks the OK key as a choice that needs care, here an override.
+    caption: >-
+      The large size gives 52 px keys for a desktop screen, and the warning tone
+      marks the OK key as a choice that needs care, here an override.
     theme: material-dark
     viewport: {width: 420, height: 440, shape: rect}
     content:
       - {id: pin_large, kind: pin_input, label: Override code, length: 3, size: large, variant: outlined, tone: warning, ok_label: Override, a11y: {label: Override code pad}}
   - id: long_code_error
     title: Eight-digit code with a risky key
-    caption: An eight-digit code uses the widest cell row; seven digits are typed here, so OK stays off, and the error tone shows the key is risky once enabled.
+    caption: >-
+      An eight-digit code uses the widest cell row; seven digits are typed here,
+      so OK stays off, and the error tone shows the key is risky once enabled.
     theme: blueprint-dark
     viewport: {width: 300, height: 360, shape: rect}
     content:

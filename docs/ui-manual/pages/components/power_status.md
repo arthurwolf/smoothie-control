@@ -244,25 +244,55 @@ children:
         layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
         draw:
           - kind: circle
-            if: "=((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) == 'ok'"
+            if: >-
+              =((((({{voltage}}) ?? machine.power.voltage.value ?? null)) ==
+              null) ? 'unknown' : ((((({{voltage}}) ??
+              machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' :
+              ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) <
+              {{warn_below}}) ? 'warn' : 'ok'))) == 'ok'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_ok"
           - kind: circle
-            if: "=((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) == 'warn'"
+            if: >-
+              =((((({{voltage}}) ?? machine.power.voltage.value ?? null)) ==
+              null) ? 'unknown' : ((((({{voltage}}) ??
+              machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' :
+              ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) <
+              {{warn_below}}) ? 'warn' : 'ok'))) == 'warn'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_warn"
           - kind: circle
-            if: "=((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) == 'bad'"
+            if: >-
+              =((((({{voltage}}) ?? machine.power.voltage.value ?? null)) ==
+              null) ? 'unknown' : ((((({{voltage}}) ??
+              machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' :
+              ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) <
+              {{warn_below}}) ? 'warn' : 'ok'))) == 'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_bad"
           - kind: ring
-            if: "=((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) != 'ok' && ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) != 'warn' && ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? 'unknown' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' : ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' : 'ok'))) != 'bad'"
+            if: >-
+              =((((({{voltage}}) ?? machine.power.voltage.value ?? null)) ==
+              null) ? 'unknown' : ((((({{voltage}}) ??
+              machine.power.voltage.value ?? null)) < {{fault_below}}) ? 'bad' :
+              ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) <
+              {{warn_below}}) ? 'warn' : 'ok'))) != 'ok' && ((((({{voltage}}) ??
+              machine.power.voltage.value ?? null)) == null) ? 'unknown' :
+              ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) <
+              {{fault_below}}) ? 'bad' : ((((({{voltage}}) ??
+              machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' :
+              'ok'))) != 'warn' && ((((({{voltage}}) ??
+              machine.power.voltage.value ?? null)) == null) ? 'unknown' :
+              ((((({{voltage}}) ?? machine.power.voltage.value ?? null)) <
+              {{fault_below}}) ? 'bad' : ((((({{voltage}}) ??
+              machine.power.voltage.value ?? null)) < {{warn_below}}) ? 'warn' :
+              'ok'))) != 'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
@@ -276,13 +306,22 @@ children:
         part: status
         text: "--"
         bindings:
-          text: "(((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ? '--' : concat(fmt((({{voltage}}) ?? machine.power.voltage.value ?? null), 1), ' V')"
+          text: >-
+            (((({{voltage}}) ?? machine.power.voltage.value ?? null)) == null) ?
+            '--' : concat(fmt((({{voltage}}) ?? machine.power.voltage.value ??
+            null), 1), ' V')
   - kind: text
     part: detail
     text: ""
     bindings:
-      text: "(((({{current}}) ?? machine.power.current.value ?? null)) == null) ? '' : concat(fmt((({{current}}) ?? machine.power.current.value ?? null), 2), ' A')"
-      visible: "((((({{current}}) ?? machine.power.current.value ?? null)) == null) ? '' : concat(fmt((({{current}}) ?? machine.power.current.value ?? null), 2), ' A')) != ''"
+      text: >-
+        (((({{current}}) ?? machine.power.current.value ?? null)) == null) ? ''
+        : concat(fmt((({{current}}) ?? machine.power.current.value ?? null), 2),
+        ' A')
+      visible: >-
+        ((((({{current}}) ?? machine.power.current.value ?? null)) == null) ? ''
+        : concat(fmt((({{current}}) ?? machine.power.current.value ?? null), 2),
+        ' A')) != ''
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

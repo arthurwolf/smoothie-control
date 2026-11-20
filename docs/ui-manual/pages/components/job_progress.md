@@ -263,7 +263,13 @@ children:
         part: percent
         text: "--"
         bindings:
-          text: "(({{percent}}) ?? machine.job.percent.value ?? ((({{total_bytes}}) ?? 0) > 0 ? clamp((machine.job.progress.value ?? 0) * 100 / {{total_bytes}}, 0, 100) : null)) == null ? '--' : concat(fmt(clamp(({{percent}}) ?? machine.job.percent.value ?? ((machine.job.progress.value ?? 0) * 100 / ({{total_bytes}} ?? 1)), 0, 100), 0), '%')"
+          text: >-
+            (({{percent}}) ?? machine.job.percent.value ?? ((({{total_bytes}})
+            ?? 0) > 0 ? clamp((machine.job.progress.value ?? 0) * 100 /
+            {{total_bytes}}, 0, 100) : null)) == null ? '--' :
+            concat(fmt(clamp(({{percent}}) ?? machine.job.percent.value ??
+            ((machine.job.progress.value ?? 0) * 100 / ({{total_bytes}} ?? 1)),
+            0, 100), 0), '%')
   - kind: canvas
     part: bar
     a11y: {label: Job progress}
@@ -277,23 +283,44 @@ children:
         radius: "=h / 2"
         color: "part:track"
       - kind: rounded_rect
-        if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) != 'paused') && (({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) < 100"
+        if: >-
+          =(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ??
+          0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} :
+          0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) !=
+          'paused') && (({{percent}}) ?? machine.job.percent.value ??
+          (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100
+          / {{total_bytes}} : 0)) < 100
         x: 0
         y: 0
-        width: "=max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) / 100, 0, 1))"
+        width: >-
+          =max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ??
+          (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100
+          / {{total_bytes}} : 0)) / 100, 0, 1))
         height: "=h"
         radius: "=h / 2"
         color: "part:fill"
       - kind: rounded_rect
-        if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) == 'paused') && (({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) < 100"
+        if: >-
+          =(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ??
+          0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} :
+          0)) > 0 && ((({{job_state}}) ?? (machine.job.state ?? 'idle')) ==
+          'paused') && (({{percent}}) ?? machine.job.percent.value ??
+          (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100
+          / {{total_bytes}} : 0)) < 100
         x: 0
         y: 0
-        width: "=max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) / 100, 0, 1))"
+        width: >-
+          =max(h, w * clamp((({{percent}}) ?? machine.job.percent.value ??
+          (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100
+          / {{total_bytes}} : 0)) / 100, 0, 1))
         height: "=h"
         radius: "=h / 2"
         color: "part:fill_paused"
       - kind: rounded_rect
-        if: "=(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ?? 0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} : 0)) >= 100"
+        if: >-
+          =(({{percent}}) ?? machine.job.percent.value ?? (({{total_bytes}} ??
+          0) > 0 ? (machine.job.progress.value ?? 0) * 100 / {{total_bytes}} :
+          0)) >= 100
         x: 0
         y: 0
         width: "=w"

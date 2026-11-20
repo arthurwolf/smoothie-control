@@ -298,7 +298,13 @@ layout:
   shrink: 0
 draw:
   - kind: text
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) <= 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) <= 0
     x: "=w / 2"
     y: "=h / 2"
     text: "{{empty_text}}"
@@ -307,7 +313,13 @@ draw:
     baseline: middle
     color: "part:empty"
   - kind: ring
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) <= 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) <= 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
     radius: "=max(0, h / 2 - 2)"
@@ -316,101 +328,326 @@ draw:
     end_angle: 360
     color: "part:track"
   - kind: ring
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 && max(at(({{state.series}}) ?? '', 0) ?? 0, 0) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 &&
+      max(at(({{state.series}}) ?? '', 0) ?? 0, 0) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
     radius: "=max(0, h / 2 - 2)"
     thickness: "=(h / 2 - 2) * {{size_ratio}}"
-    start_angle: "={{start_angle}} + 360 * 0 / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2"
-    end_angle: "={{start_angle}} + 360 * (0 + max(at(({{state.series}}) ?? '', 0) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2"
+    start_angle: >-
+      ={{start_angle}} + 360 * 0 / ((max(at(({{state.series}}) ?? '', 0) ?? 0,
+      0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) +
+      {{gap}} / 2
+    end_angle: >-
+      ={{start_angle}} + 360 * (0 + max(at(({{state.series}}) ?? '', 0) ?? 0,
+      0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2
     color: "part:slice_1"
     opacity: "{{variant_opacity}}"
   - kind: ring
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 && max(at(({{state.series}}) ?? '', 1) ?? 0, 0) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 &&
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
     radius: "=max(0, h / 2 - 2)"
     thickness: "=(h / 2 - 2) * {{size_ratio}}"
-    start_angle: "={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2"
-    end_angle: "={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0)) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2"
+    start_angle: >-
+      ={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) + {{gap}} / 2
+    end_angle: >-
+      ={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0)) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) - {{gap}} / 2
     color: "part:slice_2"
     opacity: "{{variant_opacity}}"
   - kind: ring
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 && max(at(({{state.series}}) ?? '', 2) ?? 0, 0) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 &&
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
     radius: "=max(0, h / 2 - 2)"
     thickness: "=(h / 2 - 2) * {{size_ratio}}"
-    start_angle: "={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2"
-    end_angle: "={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0)) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2"
+    start_angle: >-
+      ={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) + {{gap}} / 2
+    end_angle: >-
+      ={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0)) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2
     color: "part:slice_3"
     opacity: "{{variant_opacity}}"
   - kind: ring
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 && max(at(({{state.series}}) ?? '', 3) ?? 0, 0) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 &&
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
     radius: "=max(0, h / 2 - 2)"
     thickness: "=(h / 2 - 2) * {{size_ratio}}"
-    start_angle: "={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2"
-    end_angle: "={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0)) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2"
+    start_angle: >-
+      ={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2
+    end_angle: >-
+      ={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0)) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) - {{gap}} / 2
     color: "part:slice_4"
     opacity: "{{variant_opacity}}"
   - kind: ring
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 && max(at(({{state.series}}) ?? '', 4) ?? 0, 0) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 &&
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
     radius: "=max(0, h / 2 - 2)"
     thickness: "=(h / 2 - 2) * {{size_ratio}}"
-    start_angle: "={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2"
-    end_angle: "={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0)) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2"
+    start_angle: >-
+      ={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) + {{gap}} / 2
+    end_angle: >-
+      ={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0)) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) - {{gap}} / 2
     color: "part:slice_5"
     opacity: "{{variant_opacity}}"
   - kind: ring
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 && max(at(({{state.series}}) ?? '', 5) ?? 0, 0) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 &&
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
     radius: "=max(0, h / 2 - 2)"
     thickness: "=(h / 2 - 2) * {{size_ratio}}"
-    start_angle: "={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2"
-    end_angle: "={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0)) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2"
+    start_angle: >-
+      ={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) + {{gap}} / 2
+    end_angle: >-
+      ={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0)) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2
     color: "part:slice_6"
     opacity: "{{variant_opacity}}"
   - kind: ring
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 && max(at(({{state.series}}) ?? '', 6) ?? 0, 0) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 &&
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
     radius: "=max(0, h / 2 - 2)"
     thickness: "=(h / 2 - 2) * {{size_ratio}}"
-    start_angle: "={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2"
-    end_angle: "={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0)) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2"
+    start_angle: >-
+      ={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2
+    end_angle: >-
+      ={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0)) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) - {{gap}} / 2
     color: "part:slice_7"
     opacity: "{{variant_opacity}}"
   - kind: ring
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 && max(at(({{state.series}}) ?? '', 7) ?? 0, 0) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 &&
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
     radius: "=max(0, h / 2 - 2)"
     thickness: "=(h / 2 - 2) * {{size_ratio}}"
-    start_angle: "={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) + {{gap}} / 2"
-    end_angle: "={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0)) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0)) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) - {{gap}} / 2"
+    start_angle: >-
+      ={{start_angle}} + 360 * (max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) + {{gap}} / 2
+    end_angle: >-
+      ={{start_angle}} + 360 * ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0)) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0)) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) - {{gap}} / 2
     color: "part:slice_8"
     opacity: "{{variant_opacity}}"
   - kind: text
     when: "{{show_total}} == true && {{center_label}} == unset"
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2"
-    text: "=fmt((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0)), {{decimals}})"
+    text: >-
+      =fmt((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0)), {{decimals}})
     text_role: "{{size_role}}"
     anchor: middle
     baseline: middle
     color: "part:center_text"
   - kind: text
     when: "{{show_total}} == true && {{center_label}} != unset"
-    if: "=((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0"
+    if: >-
+      =((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0
     x: "=h / 2 + (w / 2 - h / 2) * {{legend_center}}"
     y: "=h / 2 - 6"
-    text: "=fmt((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0)), {{decimals}})"
+    text: >-
+      =fmt((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 7) ?? 0, 0)), {{decimals}})
     text_role: "{{size_role}}"
     anchor: middle
     baseline: middle
@@ -428,7 +665,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 0"
     x: "=h + 4"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 0 * {{size_row}} + {{size_row}} / 2 - 4"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 0 *
+      {{size_row}} + {{size_row}} / 2 - 4
     width: 8
     height: 8
     color: "part:slice_1"
@@ -436,7 +675,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 0"
     x: "=h + 16"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 0 * {{size_row}} + {{size_row}} / 2"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 0 *
+      {{size_row}} + {{size_row}} / 2
     text: "=at(({{state.names}}) ?? '', 0) ?? concat('#', 1)"
     text_role: micro
     anchor: start
@@ -446,8 +687,24 @@ draw:
     when: "{{legend}} == 'right' && {{legend_detail}} != 'none'"
     if: "=len(({{state.series}}) ?? '') > 0"
     x: "=w - 2"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 0 * {{size_row}} + {{size_row}} / 2"
-    text: "={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ? 100 * max(at(({{state.series}}) ?? '', 0) ?? 0, 0) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') : fmt(max(at(({{state.series}}) ?? '', 0) ?? 0, 0), {{decimals}})"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 0 *
+      {{size_row}} + {{size_row}} / 2
+    text: >-
+      ={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}})
+      ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ?
+      100 * max(at(({{state.series}}) ?? '', 0) ?? 0, 0) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') :
+      fmt(max(at(({{state.series}}) ?? '', 0) ?? 0, 0), {{decimals}})
     text_role: micro
     anchor: end
     baseline: middle
@@ -456,7 +713,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 1"
     x: "=h + 4"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 1 * {{size_row}} + {{size_row}} / 2 - 4"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 1 *
+      {{size_row}} + {{size_row}} / 2 - 4
     width: 8
     height: 8
     color: "part:slice_2"
@@ -464,7 +723,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 1"
     x: "=h + 16"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 1 * {{size_row}} + {{size_row}} / 2"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 1 *
+      {{size_row}} + {{size_row}} / 2
     text: "=at(({{state.names}}) ?? '', 1) ?? concat('#', 2)"
     text_role: micro
     anchor: start
@@ -474,8 +735,24 @@ draw:
     when: "{{legend}} == 'right' && {{legend_detail}} != 'none'"
     if: "=len(({{state.series}}) ?? '') > 1"
     x: "=w - 2"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 1 * {{size_row}} + {{size_row}} / 2"
-    text: "={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ? 100 * max(at(({{state.series}}) ?? '', 1) ?? 0, 0) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') : fmt(max(at(({{state.series}}) ?? '', 1) ?? 0, 0), {{decimals}})"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 1 *
+      {{size_row}} + {{size_row}} / 2
+    text: >-
+      ={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}})
+      ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ?
+      100 * max(at(({{state.series}}) ?? '', 1) ?? 0, 0) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') :
+      fmt(max(at(({{state.series}}) ?? '', 1) ?? 0, 0), {{decimals}})
     text_role: micro
     anchor: end
     baseline: middle
@@ -484,7 +761,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 2"
     x: "=h + 4"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 2 * {{size_row}} + {{size_row}} / 2 - 4"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 2 *
+      {{size_row}} + {{size_row}} / 2 - 4
     width: 8
     height: 8
     color: "part:slice_3"
@@ -492,7 +771,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 2"
     x: "=h + 16"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 2 * {{size_row}} + {{size_row}} / 2"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 2 *
+      {{size_row}} + {{size_row}} / 2
     text: "=at(({{state.names}}) ?? '', 2) ?? concat('#', 3)"
     text_role: micro
     anchor: start
@@ -502,8 +783,24 @@ draw:
     when: "{{legend}} == 'right' && {{legend_detail}} != 'none'"
     if: "=len(({{state.series}}) ?? '') > 2"
     x: "=w - 2"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 2 * {{size_row}} + {{size_row}} / 2"
-    text: "={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ? 100 * max(at(({{state.series}}) ?? '', 2) ?? 0, 0) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') : fmt(max(at(({{state.series}}) ?? '', 2) ?? 0, 0), {{decimals}})"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 2 *
+      {{size_row}} + {{size_row}} / 2
+    text: >-
+      ={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}})
+      ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ?
+      100 * max(at(({{state.series}}) ?? '', 2) ?? 0, 0) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') :
+      fmt(max(at(({{state.series}}) ?? '', 2) ?? 0, 0), {{decimals}})
     text_role: micro
     anchor: end
     baseline: middle
@@ -512,7 +809,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 3"
     x: "=h + 4"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 3 * {{size_row}} + {{size_row}} / 2 - 4"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 3 *
+      {{size_row}} + {{size_row}} / 2 - 4
     width: 8
     height: 8
     color: "part:slice_4"
@@ -520,7 +819,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 3"
     x: "=h + 16"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 3 * {{size_row}} + {{size_row}} / 2"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 3 *
+      {{size_row}} + {{size_row}} / 2
     text: "=at(({{state.names}}) ?? '', 3) ?? concat('#', 4)"
     text_role: micro
     anchor: start
@@ -530,8 +831,24 @@ draw:
     when: "{{legend}} == 'right' && {{legend_detail}} != 'none'"
     if: "=len(({{state.series}}) ?? '') > 3"
     x: "=w - 2"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 3 * {{size_row}} + {{size_row}} / 2"
-    text: "={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ? 100 * max(at(({{state.series}}) ?? '', 3) ?? 0, 0) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') : fmt(max(at(({{state.series}}) ?? '', 3) ?? 0, 0), {{decimals}})"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 3 *
+      {{size_row}} + {{size_row}} / 2
+    text: >-
+      ={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}})
+      ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ?
+      100 * max(at(({{state.series}}) ?? '', 3) ?? 0, 0) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') :
+      fmt(max(at(({{state.series}}) ?? '', 3) ?? 0, 0), {{decimals}})
     text_role: micro
     anchor: end
     baseline: middle
@@ -540,7 +857,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 4"
     x: "=h + 4"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 4 * {{size_row}} + {{size_row}} / 2 - 4"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 4 *
+      {{size_row}} + {{size_row}} / 2 - 4
     width: 8
     height: 8
     color: "part:slice_5"
@@ -548,7 +867,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 4"
     x: "=h + 16"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 4 * {{size_row}} + {{size_row}} / 2"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 4 *
+      {{size_row}} + {{size_row}} / 2
     text: "=at(({{state.names}}) ?? '', 4) ?? concat('#', 5)"
     text_role: micro
     anchor: start
@@ -558,8 +879,24 @@ draw:
     when: "{{legend}} == 'right' && {{legend_detail}} != 'none'"
     if: "=len(({{state.series}}) ?? '') > 4"
     x: "=w - 2"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 4 * {{size_row}} + {{size_row}} / 2"
-    text: "={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ? 100 * max(at(({{state.series}}) ?? '', 4) ?? 0, 0) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') : fmt(max(at(({{state.series}}) ?? '', 4) ?? 0, 0), {{decimals}})"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 4 *
+      {{size_row}} + {{size_row}} / 2
+    text: >-
+      ={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}})
+      ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ?
+      100 * max(at(({{state.series}}) ?? '', 4) ?? 0, 0) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') :
+      fmt(max(at(({{state.series}}) ?? '', 4) ?? 0, 0), {{decimals}})
     text_role: micro
     anchor: end
     baseline: middle
@@ -568,7 +905,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 5"
     x: "=h + 4"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 5 * {{size_row}} + {{size_row}} / 2 - 4"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 5 *
+      {{size_row}} + {{size_row}} / 2 - 4
     width: 8
     height: 8
     color: "part:slice_6"
@@ -576,7 +915,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 5"
     x: "=h + 16"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 5 * {{size_row}} + {{size_row}} / 2"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 5 *
+      {{size_row}} + {{size_row}} / 2
     text: "=at(({{state.names}}) ?? '', 5) ?? concat('#', 6)"
     text_role: micro
     anchor: start
@@ -586,8 +927,24 @@ draw:
     when: "{{legend}} == 'right' && {{legend_detail}} != 'none'"
     if: "=len(({{state.series}}) ?? '') > 5"
     x: "=w - 2"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 5 * {{size_row}} + {{size_row}} / 2"
-    text: "={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ? 100 * max(at(({{state.series}}) ?? '', 5) ?? 0, 0) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') : fmt(max(at(({{state.series}}) ?? '', 5) ?? 0, 0), {{decimals}})"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 5 *
+      {{size_row}} + {{size_row}} / 2
+    text: >-
+      ={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}})
+      ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ?
+      100 * max(at(({{state.series}}) ?? '', 5) ?? 0, 0) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') :
+      fmt(max(at(({{state.series}}) ?? '', 5) ?? 0, 0), {{decimals}})
     text_role: micro
     anchor: end
     baseline: middle
@@ -596,7 +953,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 6"
     x: "=h + 4"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 6 * {{size_row}} + {{size_row}} / 2 - 4"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 6 *
+      {{size_row}} + {{size_row}} / 2 - 4
     width: 8
     height: 8
     color: "part:slice_7"
@@ -604,7 +963,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 6"
     x: "=h + 16"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 6 * {{size_row}} + {{size_row}} / 2"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 6 *
+      {{size_row}} + {{size_row}} / 2
     text: "=at(({{state.names}}) ?? '', 6) ?? concat('#', 7)"
     text_role: micro
     anchor: start
@@ -614,8 +975,24 @@ draw:
     when: "{{legend}} == 'right' && {{legend_detail}} != 'none'"
     if: "=len(({{state.series}}) ?? '') > 6"
     x: "=w - 2"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 6 * {{size_row}} + {{size_row}} / 2"
-    text: "={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ? 100 * max(at(({{state.series}}) ?? '', 6) ?? 0, 0) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') : fmt(max(at(({{state.series}}) ?? '', 6) ?? 0, 0), {{decimals}})"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 6 *
+      {{size_row}} + {{size_row}} / 2
+    text: >-
+      ={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}})
+      ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ?
+      100 * max(at(({{state.series}}) ?? '', 6) ?? 0, 0) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') :
+      fmt(max(at(({{state.series}}) ?? '', 6) ?? 0, 0), {{decimals}})
     text_role: micro
     anchor: end
     baseline: middle
@@ -624,7 +1001,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 7"
     x: "=h + 4"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 7 * {{size_row}} + {{size_row}} / 2 - 4"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 7 *
+      {{size_row}} + {{size_row}} / 2 - 4
     width: 8
     height: 8
     color: "part:slice_8"
@@ -632,7 +1011,9 @@ draw:
     when: "{{legend}} == 'right'"
     if: "=len(({{state.series}}) ?? '') > 7"
     x: "=h + 16"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 7 * {{size_row}} + {{size_row}} / 2"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 7 *
+      {{size_row}} + {{size_row}} / 2
     text: "=at(({{state.names}}) ?? '', 7) ?? concat('#', 8)"
     text_role: micro
     anchor: start
@@ -642,8 +1023,24 @@ draw:
     when: "{{legend}} == 'right' && {{legend_detail}} != 'none'"
     if: "=len(({{state.series}}) ?? '') > 7"
     x: "=w - 2"
-    y: "=(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 7 * {{size_row}} + {{size_row}} / 2"
-    text: "={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ? 100 * max(at(({{state.series}}) ?? '', 7) ?? 0, 0) / ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') : fmt(max(at(({{state.series}}) ?? '', 7) ?? 0, 0), {{decimals}})"
+    y: >-
+      =(h - clamp(len(({{state.series}}) ?? ''), 0, 8) * {{size_row}}) / 2 + 7 *
+      {{size_row}} + {{size_row}} / 2
+    text: >-
+      ={{legend_detail}} == 'percent' ? concat(fmt(((max(at(({{state.series}})
+      ?? '', 0) ?? 0, 0) + max(at(({{state.series}}) ?? '', 1) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 2) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 3) ?? 0, 0) + max(at(({{state.series}}) ?? '', 4) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 5) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 6) ?? 0, 0) + max(at(({{state.series}}) ?? '', 7) ?? 0, 0))) > 0 ?
+      100 * max(at(({{state.series}}) ?? '', 7) ?? 0, 0) /
+      ((max(at(({{state.series}}) ?? '', 0) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 1) ?? 0, 0) + max(at(({{state.series}}) ?? '', 2) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 3) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 4) ?? 0, 0) + max(at(({{state.series}}) ?? '', 5) ?? 0, 0) +
+      max(at(({{state.series}}) ?? '', 6) ?? 0, 0) + max(at(({{state.series}})
+      ?? '', 7) ?? 0, 0))) : 0, {{decimals}}), '%') :
+      fmt(max(at(({{state.series}}) ?? '', 7) ?? 0, 0), {{decimals}})
     text_role: micro
     anchor: end
     baseline: middle

@@ -2,14 +2,18 @@ kind: job_progress
 shots:
   - id: running_default
     title: A running job with its file name
-    caption: The bar fills to the percentage and the state and file name appear under it. The accent tone colors the fill while the job runs.
+    caption: >-
+      The bar fills to the percentage and the state and file name appear under
+      it. The accent tone colors the fill while the job runs.
     theme: light
     viewport: {width: 420, height: 130}
     content:
       - {id: jp_running, kind: job_progress, label: Printing, percent: 42, job_state: running, file: gcode/benchy.gcode, a11y: {label: Print progress}}
   - id: tones_small
     title: Small bars in three tones
-    caption: The small size uses an 8 px bar with caption text for dense panels. The info, success and accent tones color the fill.
+    caption: >-
+      The small size uses an 8 px bar with caption text for dense panels. The
+      info, success and accent tones color the fill.
     theme: cyberpunk-dark
     viewport: {width: 360, height: 260}
     content:
@@ -18,14 +22,18 @@ shots:
       - {id: jp_accent, kind: job_progress, label: Engraver, size: small, percent: 18, job_state: running, show_file: false, a11y: {label: Engraver progress}}
   - id: round_compact
     title: Compact bar on a round panel
-    caption: On a round panel the file line is hidden and the small bar stays in a narrow column inside the safe square.
+    caption: >-
+      On a round panel the file line is hidden and the small bar stays in a
+      narrow column inside the safe square.
     theme: blueprint-dark
     viewport: {width: 300, height: 300, shape: round}
     content:
       - {id: jp_round, kind: job_progress, label: Job, size: small, show_file: false, percent: 73, job_state: running, a11y: {label: Job progress}}
   - id: panel_paused_context
     title: Paused job in a control panel
-    caption: A paused job turns the bar to the warning color, and it sits above the jog cluster so the operator sees the state before moving the head.
+    caption: >-
+      A paused job turns the bar to the warning color, and it sits above the jog
+      cluster so the operator sees the state before moving the head.
     theme: material-dark
     viewport: {width: 420, height: 320}
     content:
@@ -34,28 +42,38 @@ shots:
       - {id: jp_panel_jog, kind: jog_cluster, size: small, steps: [0.1, 1, 10], initial_step: 1, confirm_above: 10, disabled: true, min_z: -20, a11y: {label: Jog cluster while paused}}
   - id: finished_success
     title: Finished job at 100 percent
-    caption: At 100 percent the fill turns to the success color and the state reads idle. The file name stays under the bar so the operator can confirm which file finished.
+    caption: >-
+      At 100 percent the fill turns to the success color and the state reads
+      idle. The file name stays under the bar so the operator can confirm which
+      file finished.
     theme: light
     viewport: {width: 420, height: 130}
     content:
       - {id: jp_done, kind: job_progress, label: Printing, percent: 100, job_state: idle, file: gcode/benchy.gcode, a11y: {label: Print progress}}
   - id: unknown_empty
     title: No percentage and no file size yet
-    caption: When the machine reports neither a percentage nor a file size, the bar stays empty and the percentage reads two dashes instead of zero. The state falls back to idle and the file line is hidden because no file is known.
+    caption: >-
+      When the machine reports neither a percentage nor a file size, the bar
+      stays empty and the percentage reads two dashes instead of zero. The state
+      falls back to idle and the file line is hidden because no file is known.
     theme: blueprint-dark
     viewport: {width: 420, height: 130}
     content:
       - {id: jp_unknown, kind: job_progress, label: Job, a11y: {label: Job progress}}
   - id: small_viewport
     title: Small panel with a compact bar
-    caption: On a 200 px wide strip the small size keeps the title, the percentage and the state in one readable column without clipping.
+    caption: >-
+      On a 200 px wide strip the small size keeps the title, the percentage and
+      the state in one readable column without clipping.
     theme: cyberpunk-dark
     viewport: {width: 200, height: 110}
     content:
       - {id: jp_small_strip, kind: job_progress, label: Job, size: small, percent: 33, job_state: running, file: gcode/hook.gcode, a11y: {label: Job progress}}
   - id: portrait_stack
     title: Portrait panel stacking two jobs
-    caption: On a tall portrait panel the two bars stack under a heading, so each job keeps its own percentage, state and file name.
+    caption: >-
+      On a tall portrait panel the two bars stack under a heading, so each job
+      keeps its own percentage, state and file name.
     theme: material-dark
     viewport: {width: 260, height: 420, shape: rect}
     content:

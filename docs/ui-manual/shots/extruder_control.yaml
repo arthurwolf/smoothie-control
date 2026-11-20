@@ -2,28 +2,38 @@ kind: extruder_control
 shots:
   - id: unlocked_light
     title: Unlocked at a hot nozzle
-    caption: With the hotend at 215 degrees, above the 170 degree minimum, the Extrude and Retract buttons are active and the distance is set to 5 mm.
+    caption: >-
+      With the hotend at 215 degrees, above the 170 degree minimum, the Extrude
+      and Retract buttons are active and the distance is set to 5 mm.
     theme: light
     viewport: {width: 420, height: 230, shape: rect}
     content:
       - {id: ext_hot, kind: extruder_control, temperature: 215, initial: 5, a11y: {label: Extruder at hot nozzle}}
   - id: locked_small_cyber
     title: Locked while the nozzle is cold
-    caption: At 90 degrees the buttons stay disabled and the line of text explains that the nozzle must reach the minimum first, in the small size for dense panels.
+    caption: >-
+      At 90 degrees the buttons stay disabled and the line of text explains that
+      the nozzle must reach the minimum first, in the small size for dense
+      panels.
     theme: cyberpunk-dark
     viewport: {width: 380, height: 180, shape: rect}
     content:
       - {id: ext_cold, kind: extruder_control, size: small, temperature: 90, initial: 1, distances: [0.5, 1, 5], a11y: {label: Extruder locked}}
   - id: round_blueprint
     title: Round panel with short distances
-    caption: A fine-feed setup for a round panel, with 0.5 mm, 1 mm and 5 mm steps and a 240 degree nozzle that is ready to move filament.
+    caption: >-
+      A fine-feed setup for a round panel, with 0.5 mm, 1 mm and 5 mm steps and
+      a 240 degree nozzle that is ready to move filament.
     theme: blueprint-dark
     viewport: {width: 300, height: 300, shape: round}
     content:
       - {id: ext_round, kind: extruder_control, temperature: 240, distances: [0.5, 1, 5], initial: 1, min_temp: 200, a11y: {label: Round extruder}}
   - id: panel_material
     title: Beside a filament change panel
-    caption: On a portrait panel the extruder control sits under a heading and above a load button, so the operator can push a short length before loading filament.
+    caption: >-
+      On a portrait panel the extruder control sits under a heading and above a
+      load button, so the operator can push a short length before loading
+      filament.
     theme: material-dark
     viewport: {width: 300, height: 420, shape: rect}
     content:
@@ -32,28 +42,37 @@ shots:
       - {id: load_filament, kind: button, text: Load filament, layout: {shrink: 0}, a11y: {label: Load filament}}
   - id: no_temperature_bound
     title: Locked with no temperature bound
-    caption: With no temperature bound the readout shows dashes and both buttons stay disabled, with the hint saying the buttons unlock at 170 degrees.
+    caption: >-
+      With no temperature bound the readout shows dashes and both buttons stay
+      disabled, with the hint saying the buttons unlock at 170 degrees.
     theme: blueprint-dark
     viewport: {width: 360, height: 200, shape: rect}
     content:
       - {id: ext_unbound, kind: extruder_control, initial: 5, a11y: {label: Extruder with no temperature}}
   - id: at_min_temp_edge
     title: Unlocked exactly at the minimum
-    caption: At 170 degrees, the same value as the minimum, the buttons unlock and the hint line disappears, so the 10 mm distance can be pushed.
+    caption: >-
+      At 170 degrees, the same value as the minimum, the buttons unlock and the
+      hint line disappears, so the 10 mm distance can be pushed.
     theme: light
     viewport: {width: 420, height: 230, shape: rect}
     content:
       - {id: ext_edge, kind: extruder_control, temperature: 170, min_temp: 170, initial: 10, a11y: {label: Extruder at minimum temperature}}
   - id: small_viewport
     title: Small viewport with four distances
-    caption: In a 200 by 150 pixel viewport the small size keeps all four distance cells and both action buttons on one readable panel at 230 degrees.
+    caption: >-
+      In a 200 by 150 pixel viewport the small size keeps all four distance
+      cells and both action buttons on one readable panel at 230 degrees.
     theme: cyberpunk-dark
     viewport: {width: 200, height: 150, shape: rect}
     content:
       - {id: ext_small_view, kind: extruder_control, size: small, temperature: 230, distances: [0.5, 1, 5, 10], initial: 1, a11y: {label: Small extruder}}
   - id: capped_long_move
     title: Longest distance capped by max_distance
-    caption: The 20 mm cell is selected but max_distance is 10, so each press sends a 10 mm move; the cap is applied when the request is sent, not in the cell label.
+    caption: >-
+      The 20 mm cell is selected but max_distance is 10, so each press sends a
+      10 mm move; the cap is applied when the request is sent, not in the cell
+      label.
     theme: light
     viewport: {width: 420, height: 230, shape: rect}
     content:

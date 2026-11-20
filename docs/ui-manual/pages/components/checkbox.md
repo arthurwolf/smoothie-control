@@ -472,7 +472,9 @@ children:
           top: "{{size_inset}}"
           bottom: "{{size_inset}}"
         bindings:
-          visible: "((({{value}}) ?? ({{state.checked}}) ?? {{initial}}) == true) && ({{indeterminate}}) != true"
+          visible: >-
+            ((({{value}}) ?? ({{state.checked}}) ?? {{initial}}) == true) &&
+            ({{indeterminate}}) != true
       - kind: container
         part: dash
         layout: {width: "{{size_bar}}", height: 3, shrink: 0}
@@ -498,7 +500,9 @@ children:
           scope: "{{state.checked.scope}}"
           key: "{{state.checked.key}}"
           value:
-            expr: "(({{indeterminate}}) == true) || ((({{value}}) ?? ({{state.checked}}) ?? {{initial}}) != true)"
+            expr: >-
+              (({{indeterminate}}) == true) || ((({{value}}) ??
+              ({{state.checked}}) ?? {{initial}}) != true)
         - {emit: change}
 ```
 

@@ -321,24 +321,45 @@ draw:
       - kind: circle
         when: "{{variant}} == 'dots'"
         if: "=i != clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)"
-        x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i * ({{size_d}} + {{size_gap}}) : w / 2)"
-        y: "=(({{orientation_h}}) ? h / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i * ({{size_d}} + {{size_gap}}))"
+        x: >-
+          =(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) *
+          ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i *
+          ({{size_d}} + {{size_gap}}) : w / 2)
+        y: >-
+          =(({{orientation_h}}) ? h / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1)
+          * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i *
+          ({{size_d}} + {{size_gap}}))
         radius: "={{size_d}} / 2"
         fill: "part:dot"
         stroke: none
       - kind: circle
         when: "{{variant}} == 'dots'"
         if: "=i == clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)"
-        x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i * ({{size_d}} + {{size_gap}}) : w / 2)"
-        y: "=(({{orientation_h}}) ? h / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i * ({{size_d}} + {{size_gap}}))"
+        x: >-
+          =(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) *
+          ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i *
+          ({{size_d}} + {{size_gap}}) : w / 2)
+        y: >-
+          =(({{orientation_h}}) ? h / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1)
+          * ({{size_d}} + {{size_gap}}) + {{size_d}}) / 2 + {{size_d}} / 2 + i *
+          ({{size_d}} + {{size_gap}}))
         radius: "={{size_d}} / 2 + 1"
         fill: "part:dot_current"
         stroke: none
       - kind: rounded_rect
         when: "{{variant}} == 'pills'"
         if: "=i != clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)"
-        x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0) : w / 2 - {{size_d}} / 2)"
-        y: "=(({{orientation_h}}) ? h / 2 - {{size_d}} / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0))"
+        x: >-
+          =(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) *
+          ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}}
+          + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) -
+          1) ? {{size_d}} * 1.5 : 0) : w / 2 - {{size_d}} / 2)
+        y: >-
+          =(({{orientation_h}}) ? h / 2 - {{size_d}} / 2 : h / 2 -
+          ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) +
+          {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i >
+          clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5
+          : 0))
         width: "=(({{orientation_h}}) ? {{size_d}} : {{size_d}})"
         height: "=(({{orientation_h}}) ? {{size_d}} : {{size_d}})"
         radius: "={{size_d}} / 2"
@@ -346,8 +367,17 @@ draw:
       - kind: rounded_rect
         when: "{{variant}} == 'pills'"
         if: "=i == clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1)"
-        x: "=(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0) : w / 2 - {{size_d}} / 2)"
-        y: "=(({{orientation_h}}) ? h / 2 - {{size_d}} / 2 : h / 2 - ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5 : 0))"
+        x: >-
+          =(({{orientation_h}}) ? w / 2 - ((clamp({{count}}, 1, 24) - 1) *
+          ({{size_d}} + {{size_gap}}) + {{size_d}} * 2.5) / 2 + i * ({{size_d}}
+          + {{size_gap}}) + (i > clamp({{current}}, 0, clamp({{count}}, 1, 24) -
+          1) ? {{size_d}} * 1.5 : 0) : w / 2 - {{size_d}} / 2)
+        y: >-
+          =(({{orientation_h}}) ? h / 2 - {{size_d}} / 2 : h / 2 -
+          ((clamp({{count}}, 1, 24) - 1) * ({{size_d}} + {{size_gap}}) +
+          {{size_d}} * 2.5) / 2 + i * ({{size_d}} + {{size_gap}}) + (i >
+          clamp({{current}}, 0, clamp({{count}}, 1, 24) - 1) ? {{size_d}} * 1.5
+          : 0))
         width: "=(({{orientation_h}}) ? {{size_d}} * 2.5 : {{size_d}})"
         height: "=(({{orientation_h}}) ? {{size_d}} : {{size_d}} * 2.5)"
         radius: "={{size_d}} / 2"

@@ -334,41 +334,81 @@ children:
           scope: "{{state.jx.scope}}"
           key: "{{state.jx.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.jx}} : ((pointer.u * 100 - 50) / 40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)"
+            expr: >-
+              {{disabled}} == true ? {{state.jx}} : ((pointer.u * 100 - 50) /
+              40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v *
+              100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) /
+              40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)
         - kind: set_state
           scope: "{{state.jy.scope}}"
           key: "{{state.jy.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.jy}} : ((pointer.v * 100 - 50) / 40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)"
+            expr: >-
+              {{disabled}} == true ? {{state.jy}} : ((pointer.v * 100 - 50) /
+              40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v *
+              100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) /
+              40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)
         - {emit: change}
       drag:
         - kind: set_state
           scope: "{{state.jx.scope}}"
           key: "{{state.jx.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.jx}} : ((pointer.u * 100 - 50) / 40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)"
+            expr: >-
+              {{disabled}} == true ? {{state.jx}} : ((pointer.u * 100 - 50) /
+              40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v *
+              100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) /
+              40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)
         - kind: set_state
           scope: "{{state.jy.scope}}"
           key: "{{state.jy.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.jy}} : ((pointer.v * 100 - 50) / 40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)"
+            expr: >-
+              {{disabled}} == true ? {{state.jy}} : ((pointer.v * 100 - 50) /
+              40) * (sqrt(pow((pointer.u * 100 - 50) / 40, 2) + pow((pointer.v *
+              100 - 50) / 40, 2)) > 1 ? 1 / sqrt(pow((pointer.u * 100 - 50) /
+              40, 2) + pow((pointer.v * 100 - 50) / 40, 2)) : 1)
         - {emit: change}
       release:
         - kind: machine_request
-          if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+          if: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
+            ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2)
+            + pow({{state.jy}}, 2))) * 100) / 100) != 0
           intent:
             kind: jog
             axis: "{{axis_x}}"
             delta:
-              expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"
+              expr: >-
+                round({{range}} * ({{response}} == 'fine' ?
+                pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) :
+                sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) *
+                ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}},
+                2))) * 100) / 100
             feed_rate: {expr: "{{feed_rate}}"}
         - kind: machine_request
-          if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+          if: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
+            ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}},
+            2) + pow({{state.jy}}, 2))) * 100) / 100) != 0
           intent:
             kind: jog
             axis: "{{axis_y}}"
             delta:
-              expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"
+              expr: >-
+                round({{range}} * ({{response}} == 'fine' ?
+                pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) :
+                sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) *
+                (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}},
+                2))) * 100) / 100
             feed_rate: {expr: "{{feed_rate}}"}
         - kind: set_state
           scope: "{{state.jx.scope}}"
@@ -381,20 +421,44 @@ children:
         - {emit: commit}
       activate:
         - kind: machine_request
-          if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+          if: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
+            ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2)
+            + pow({{state.jy}}, 2))) * 100) / 100) != 0
           intent:
             kind: jog
             axis: "{{axis_x}}"
             delta:
-              expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"
+              expr: >-
+                round({{range}} * ({{response}} == 'fine' ?
+                pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) :
+                sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) *
+                ({{state.jx}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}},
+                2))) * 100) / 100
             feed_rate: {expr: "{{feed_rate}}"}
         - kind: machine_request
-          if: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100) != 0"
+          if: >-
+            {{disabled}} == false && machine.connection_state == 'connected' &&
+            machine.machine_state == 'Idle' && sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2)) > {{deadzone}} && (round({{range}} *
+            ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) +
+            pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}},
+            2) + pow({{state.jy}}, 2))) * 100) / 100) != 0
           intent:
             kind: jog
             axis: "{{axis_y}}"
             delta:
-              expr: "round({{range}} * ({{response}} == 'fine' ? pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) : sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) * 100) / 100"
+              expr: >-
+                round({{range}} * ({{response}} == 'fine' ?
+                pow(sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2)), 2) :
+                sqrt(pow({{state.jx}}, 2) + pow({{state.jy}}, 2))) *
+                (-{{state.jy}}) / (sqrt(pow({{state.jx}}, 2) + pow({{state.jy}},
+                2))) * 100) / 100
             feed_rate: {expr: "{{feed_rate}}"}
         - kind: set_state
           scope: "{{state.jx.scope}}"
@@ -410,12 +474,16 @@ children:
           scope: "{{state.jx.scope}}"
           key: "{{state.jx.key}}"
           value:
-            expr: "({{disabled}} == true || {{state.axis_sel}} != 0) ? {{state.jx}} : clamp({{state.jx}} + clamp(delta, -4, 4) * 0.25, -1, 1)"
+            expr: >-
+              ({{disabled}} == true || {{state.axis_sel}} != 0) ? {{state.jx}} :
+              clamp({{state.jx}} + clamp(delta, -4, 4) * 0.25, -1, 1)
         - kind: set_state
           scope: "{{state.jy.scope}}"
           key: "{{state.jy.key}}"
           value:
-            expr: "({{disabled}} == true || {{state.axis_sel}} != 1) ? {{state.jy}} : clamp({{state.jy}} - clamp(delta, -4, 4) * 0.25, -1, 1)"
+            expr: >-
+              ({{disabled}} == true || {{state.axis_sel}} != 1) ? {{state.jy}} :
+              clamp({{state.jy}} - clamp(delta, -4, 4) * 0.25, -1, 1)
         - {emit: change}
     draw:
       - kind: circle

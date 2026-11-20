@@ -284,7 +284,15 @@ children:
     part: time
     text: "--:--"
     bindings:
-      text: "{{mode}} == 'elapsed' ? concat(fmt(floor(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)) / 3600000)), ':', substr(concat('00', fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 3600000) / 60000))), len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 3600000) / 60000)))), ':', substr(concat('00', fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 60000) / 1000))), len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 60000) / 1000))))) : ((({{time}}) ?? '') == '' ? '--:--' : {{time}})"
+      text: >-
+        {{mode}} == 'elapsed' ? concat(fmt(floor(max(0, (time.ms ?? 0) -
+        (({{since}}) ?? 0)) / 3600000)), ':', substr(concat('00',
+        fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 3600000) /
+        60000))), len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)),
+        3600000) / 60000)))), ':', substr(concat('00', fmt(floor(mod(max(0,
+        (time.ms ?? 0) - (({{since}}) ?? 0)), 60000) / 1000))),
+        len(fmt(floor(mod(max(0, (time.ms ?? 0) - (({{since}}) ?? 0)), 60000) /
+        1000))))) : ((({{time}}) ?? '') == '' ? '--:--' : {{time}})
   - kind: text
     part: date
     text: ""

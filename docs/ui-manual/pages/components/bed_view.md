@@ -375,8 +375,12 @@ draw:
         opacity: 0.6
   - kind: rounded_rect
     when: "{{area_width}} != unset && {{area_height}} != unset"
-    x: "=8 + 84 * clamp(({{origin_flip_x}} == 1 ? ({{bed_x}} - ({{area_x}} ?? 0) - {{area_width}}) : ({{area_x}} ?? 0)) / {{bed_x}}, 0, 1)"
-    y: "=8 + 84 * clamp(({{origin_flip_y}} == 1 ? ({{bed_y}} - ({{area_y}} ?? 0) - {{area_height}}) : ({{area_y}} ?? 0)) / {{bed_y}}, 0, 1)"
+    x: >-
+      =8 + 84 * clamp(({{origin_flip_x}} == 1 ? ({{bed_x}} - ({{area_x}} ?? 0) -
+      {{area_width}}) : ({{area_x}} ?? 0)) / {{bed_x}}, 0, 1)
+    y: >-
+      =8 + 84 * clamp(({{origin_flip_y}} == 1 ? ({{bed_y}} - ({{area_y}} ?? 0) -
+      {{area_height}}) : ({{area_y}} ?? 0)) / {{bed_y}}, 0, 1)
     width: "=84 * clamp({{area_width}} / {{bed_x}}, 0, 1)"
     height: "=84 * clamp({{area_height}} / {{bed_y}}, 0, 1)"
     radius: 1
@@ -388,15 +392,27 @@ draw:
     items:
       - kind: circle
         if: "=at({{state.mesh}}, i) < 0"
-        x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - mod(i, {{mesh_columns}}) / ({{mesh_columns}} - 1)) : mod(i, {{mesh_columns}}) / ({{mesh_columns}} - 1))"
-        y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - floor(i / {{mesh_columns}}) / ({{mesh_rows}} - 1)) : floor(i / {{mesh_columns}}) / ({{mesh_rows}} - 1))"
+        x: >-
+          =8 + 84 * ({{origin_flip_x}} == 1 ? (1 - mod(i, {{mesh_columns}}) /
+          ({{mesh_columns}} - 1)) : mod(i, {{mesh_columns}}) / ({{mesh_columns}}
+          - 1))
+        y: >-
+          =8 + 84 * ({{origin_flip_y}} == 1 ? (1 - floor(i / {{mesh_columns}}) /
+          ({{mesh_rows}} - 1)) : floor(i / {{mesh_columns}}) / ({{mesh_rows}} -
+          1))
         radius: 2
         color: "part:mesh_low"
         opacity: "=0.25 + 0.75 * clamp(abs(at({{state.mesh}}, i)) / {{mesh_range}}, 0, 1)"
       - kind: circle
         if: "=at({{state.mesh}}, i) >= 0"
-        x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - mod(i, {{mesh_columns}}) / ({{mesh_columns}} - 1)) : mod(i, {{mesh_columns}}) / ({{mesh_columns}} - 1))"
-        y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - floor(i / {{mesh_columns}}) / ({{mesh_rows}} - 1)) : floor(i / {{mesh_columns}}) / ({{mesh_rows}} - 1))"
+        x: >-
+          =8 + 84 * ({{origin_flip_x}} == 1 ? (1 - mod(i, {{mesh_columns}}) /
+          ({{mesh_columns}} - 1)) : mod(i, {{mesh_columns}}) / ({{mesh_columns}}
+          - 1))
+        y: >-
+          =8 + 84 * ({{origin_flip_y}} == 1 ? (1 - floor(i / {{mesh_columns}}) /
+          ({{mesh_rows}} - 1)) : floor(i / {{mesh_columns}}) / ({{mesh_rows}} -
+          1))
         radius: 2
         color: "part:mesh_high"
         opacity: "=0.25 + 0.75 * clamp(abs(at({{state.mesh}}, i)) / {{mesh_range}}, 0, 1)"
@@ -410,60 +426,144 @@ draw:
         y: "={{origin_flip_y}} == 1 ? 84 : 16"
     color: "part:origin_mark"
   - kind: repeat
-    count: "=((({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) ?? -99999) > -99999) && !(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) < 0 || ({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) > {{bed_x}} || ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) < 0 || ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) > {{bed_y}}) ? 1 : 0"
+    count: >-
+      =((({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value :
+      machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ?? ({{space}}
+      == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) ??
+      -99999) > -99999) && !(({{head_x}} ?? ({{space}} == 'machine' ?
+      machine.machine_axes.x.value : machine.axes.x.value)) < 0 || ({{head_x}}
+      ?? ({{space}} == 'machine' ? machine.machine_axes.x.value :
+      machine.axes.x.value)) > {{bed_x}} || ({{head_y}} ?? ({{space}} ==
+      'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) < 0 ||
+      ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value :
+      machine.axes.y.value)) > {{bed_y}}) ? 1 : 0
     var: k
     items:
       - kind: line
         points:
-          - x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))"
+          - x: >-
+              =8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ??
+              ({{space}} == 'machine' ? machine.machine_axes.x.value :
+              machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}}
+              ?? ({{space}} == 'machine' ? machine.machine_axes.x.value :
+              machine.axes.x.value)) / {{bed_x}}, 0, 1)))
             y: 8
-          - x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))"
+          - x: >-
+              =8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ??
+              ({{space}} == 'machine' ? machine.machine_axes.x.value :
+              machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}}
+              ?? ({{space}} == 'machine' ? machine.machine_axes.x.value :
+              machine.axes.x.value)) / {{bed_x}}, 0, 1)))
             y: 92
         width: 0.8
         color: "part:head"
       - kind: line
         points:
           - x: 8
-            y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))"
+            y: >-
+              =8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ??
+              ({{space}} == 'machine' ? machine.machine_axes.y.value :
+              machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}}
+              ?? ({{space}} == 'machine' ? machine.machine_axes.y.value :
+              machine.axes.y.value)) / {{bed_y}}, 0, 1)))
           - x: 92
-            y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))"
+            y: >-
+              =8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ??
+              ({{space}} == 'machine' ? machine.machine_axes.y.value :
+              machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}}
+              ?? ({{space}} == 'machine' ? machine.machine_axes.y.value :
+              machine.axes.y.value)) / {{bed_y}}, 0, 1)))
         width: 0.8
         color: "part:head"
       - kind: circle
-        x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))"
-        y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))"
+        x: >-
+          =8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ??
+          ({{space}} == 'machine' ? machine.machine_axes.x.value :
+          machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ??
+          ({{space}} == 'machine' ? machine.machine_axes.x.value :
+          machine.axes.x.value)) / {{bed_x}}, 0, 1)))
+        y: >-
+          =8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ??
+          ({{space}} == 'machine' ? machine.machine_axes.y.value :
+          machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ??
+          ({{space}} == 'machine' ? machine.machine_axes.y.value :
+          machine.axes.y.value)) / {{bed_y}}, 0, 1)))
         radius: 3
         color: "part:head"
         opacity: 0.35
   - kind: repeat
-    count: "=((({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) ?? -99999) > -99999) && (({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) < 0 || ({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) > {{bed_x}} || ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) < 0 || ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) > {{bed_y}}) ? 1 : 0"
+    count: >-
+      =((({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value :
+      machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ?? ({{space}}
+      == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) ??
+      -99999) > -99999) && (({{head_x}} ?? ({{space}} == 'machine' ?
+      machine.machine_axes.x.value : machine.axes.x.value)) < 0 || ({{head_x}}
+      ?? ({{space}} == 'machine' ? machine.machine_axes.x.value :
+      machine.axes.x.value)) > {{bed_x}} || ({{head_y}} ?? ({{space}} ==
+      'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) < 0 ||
+      ({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value :
+      machine.axes.y.value)) > {{bed_y}}) ? 1 : 0
     var: k
     items:
       - kind: line
         points:
-          - x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))"
+          - x: >-
+              =8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ??
+              ({{space}} == 'machine' ? machine.machine_axes.x.value :
+              machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}}
+              ?? ({{space}} == 'machine' ? machine.machine_axes.x.value :
+              machine.axes.x.value)) / {{bed_x}}, 0, 1)))
             y: 8
-          - x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))"
+          - x: >-
+              =8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ??
+              ({{space}} == 'machine' ? machine.machine_axes.x.value :
+              machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}}
+              ?? ({{space}} == 'machine' ? machine.machine_axes.x.value :
+              machine.axes.x.value)) / {{bed_x}}, 0, 1)))
             y: 92
         width: 0.8
         color: "part:head_out"
       - kind: line
         points:
           - x: 8
-            y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))"
+            y: >-
+              =8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ??
+              ({{space}} == 'machine' ? machine.machine_axes.y.value :
+              machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}}
+              ?? ({{space}} == 'machine' ? machine.machine_axes.y.value :
+              machine.axes.y.value)) / {{bed_y}}, 0, 1)))
           - x: 92
-            y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))"
+            y: >-
+              =8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ??
+              ({{space}} == 'machine' ? machine.machine_axes.y.value :
+              machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}}
+              ?? ({{space}} == 'machine' ? machine.machine_axes.y.value :
+              machine.axes.y.value)) / {{bed_y}}, 0, 1)))
         width: 0.8
         color: "part:head_out"
       - kind: circle
-        x: "=8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) / {{bed_x}}, 0, 1)))"
-        y: "=8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) / {{bed_y}}, 0, 1)))"
+        x: >-
+          =8 + 84 * ({{origin_flip_x}} == 1 ? (1 - (clamp(({{head_x}} ??
+          ({{space}} == 'machine' ? machine.machine_axes.x.value :
+          machine.axes.x.value)) / {{bed_x}}, 0, 1))) : (clamp(({{head_x}} ??
+          ({{space}} == 'machine' ? machine.machine_axes.x.value :
+          machine.axes.x.value)) / {{bed_x}}, 0, 1)))
+        y: >-
+          =8 + 84 * ({{origin_flip_y}} == 1 ? (1 - (clamp(({{head_y}} ??
+          ({{space}} == 'machine' ? machine.machine_axes.y.value :
+          machine.axes.y.value)) / {{bed_y}}, 0, 1))) : (clamp(({{head_y}} ??
+          ({{space}} == 'machine' ? machine.machine_axes.y.value :
+          machine.axes.y.value)) / {{bed_y}}, 0, 1)))
         radius: 3
         color: "part:head_out"
         opacity: 0.35
   - kind: text
     when: "{{show_coordinates}} == true"
-    if: "=(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) ?? -99999) > -99999"
+    if: >-
+      =(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value :
+      machine.axes.x.value)) ?? -99999) > -99999 && (({{head_y}} ?? ({{space}}
+      == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)) ??
+      -99999) > -99999
     x: 50
     y: 96
     text: "=concat('X ', fmt(({{head_x}} ?? ({{space}} == 'machine' ? machine.machine_axes.x.value : machine.axes.x.value)), 1), '  Y ', fmt(({{head_y}} ?? ({{space}} == 'machine' ? machine.machine_axes.y.value : machine.axes.y.value)), 1))"

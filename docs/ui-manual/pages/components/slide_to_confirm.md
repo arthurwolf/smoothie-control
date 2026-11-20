@@ -325,13 +325,17 @@ children:
           scope: "{{state.grab.scope}}"
           key: "{{state.grab.key}}"
           value:
-            expr: "{{state.armed}} == false && abs(pointer.x - (({{state.pos}} / 100 * (w - h)) + h / 2)) <= h / 2 + 8 ? 1 : 0"
+            expr: >-
+              {{state.armed}} == false && abs(pointer.x - (({{state.pos}} / 100
+              * (w - h)) + h / 2)) <= h / 2 + 8 ? 1 : 0
       drag:
         - kind: set_state
           scope: "{{state.pos.scope}}"
           key: "{{state.pos.key}}"
           value:
-            expr: "{{state.grab}} == 1 ? clamp((pointer.x - h / 2) / (w - h) * 100, 0, 100) : {{state.pos}}"
+            expr: >-
+              {{state.grab}} == 1 ? clamp((pointer.x - h / 2) / (w - h) * 100,
+              0, 100) : {{state.pos}}
       release:
         - kind: set_state
           scope: "{{state.armed.scope}}"

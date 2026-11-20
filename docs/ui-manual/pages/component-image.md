@@ -31,10 +31,10 @@ The current browser pre-decode header guard admits PNG, JPEG and GIF. Although i
 
 ## Authoring recipe
 
-An asset cannot be loaded merely because a filename exists: the active revision must contain verified bytes. A missing or unsupported image reports a diagnostic. Use an icon when foreground tint should follow the theme.
+An asset cannot be loaded merely because a filename exists: the selected interface's folder must contain the file and it must decode. A missing or unsupported image reports a diagnostic. Use an icon when foreground tint should follow the theme.
 
 ## Check the result
 
-Import a complete package, select a narrow and a desktop display, then try keyboard focus and pointer interaction. Switch themes to check contrast. If the component is missing, inspect visibility expressions and clipping before changing its coordinates. If an asset is missing, check the inventory and exact path spelling.
+Import a complete package, select a narrow and a desktop display, then try keyboard focus and pointer interaction. Switch themes to check contrast. If the component is missing, inspect visibility expressions and clipping before changing its coordinates. If an asset is missing, check that the file exists in the package folder and the exact path spelling.
 
 See [layout](../layout/), [input](../input/), [accessibility](../accessibility/) and the [example packages](../examples/).

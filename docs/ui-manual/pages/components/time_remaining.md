@@ -260,18 +260,48 @@ children:
     if: "{{format}} == 'clock'"
     text: "--:--:--"
     bindings:
-      text: "(((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ? '--:--:--' : concat(floor((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) / 3600), ':', (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60), ':', (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60))) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60)))"
+      text: >-
+        (((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ?
+        '--:--:--' : concat(floor((max((({{remaining}}) ??
+        machine.job.remaining_s.value), 0)) / 3600), ':',
+        (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)),
+        3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ??
+        machine.job.remaining_s.value), 0)), 3600) / 60), ':',
+        (floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)),
+        60))) < 10 ? '0' : '', floor(mod((max((({{remaining}}) ??
+        machine.job.remaining_s.value), 0)), 60)))
   - kind: text
     part: time_words
     if: "{{format}} == 'words'"
     text: "--"
     bindings:
-      text: "(((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ? '--' : ((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) >= 3600) ? concat(floor((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) / 3600), 'h ', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60), 'm') : (((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) >= 60) ? concat(floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 3600) / 60), 'm ', floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60)), 's') : concat(floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)), 60)), 's'))"
+      text: >-
+        (((({{remaining}}) ?? machine.job.remaining_s.value ?? null)) == null) ?
+        '--' : ((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)) >=
+        3600) ? concat(floor((max((({{remaining}}) ??
+        machine.job.remaining_s.value), 0)) / 3600), 'h ',
+        floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)),
+        3600) / 60), 'm') : (((max((({{remaining}}) ??
+        machine.job.remaining_s.value), 0)) >= 60) ?
+        concat(floor(mod((max((({{remaining}}) ??
+        machine.job.remaining_s.value), 0)), 3600) / 60), 'm ',
+        floor(mod((max((({{remaining}}) ?? machine.job.remaining_s.value), 0)),
+        60)), 's') : concat(floor(mod((max((({{remaining}}) ??
+        machine.job.remaining_s.value), 0)), 60)), 's'))
   - kind: text
     part: elapsed
     text: ""
     bindings:
-      text: "(((({{elapsed}}) ?? machine.job.elapsed_s.value ?? null)) == null) ? '' : concat('Elapsed ', concat(floor((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)) / 3600), ':', (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 3600) / 60), ':', (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 60))) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)), 60))))"
+      text: >-
+        (((({{elapsed}}) ?? machine.job.elapsed_s.value ?? null)) == null) ? ''
+        : concat('Elapsed ', concat(floor((max((({{elapsed}}) ??
+        machine.job.elapsed_s.value), 0)) / 3600), ':',
+        (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)),
+        3600) / 60)) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ??
+        machine.job.elapsed_s.value), 0)), 3600) / 60), ':',
+        (floor(mod((max((({{elapsed}}) ?? machine.job.elapsed_s.value), 0)),
+        60))) < 10 ? '0' : '', floor(mod((max((({{elapsed}}) ??
+        machine.job.elapsed_s.value), 0)), 60))))
       visible: "((({{elapsed}}) ?? machine.job.elapsed_s.value ?? null)) != null"
   - kind: text
     part: eta

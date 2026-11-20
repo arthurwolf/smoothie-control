@@ -375,7 +375,12 @@ children:
                   scope: "{{state.open.scope}}"
                   key: "{{state.open.key}}"
                   value:
-                    expr: "mod(floor({{state.open}} / pow(2, {{sec.index}})), 2) == 1 ? ({{multiple}} == true ? {{state.open}} - pow(2, {{sec.index}}) : 0) : ({{multiple}} == true ? {{state.open}} + pow(2, {{sec.index}}) : pow(2, {{sec.index}}))"
+                    expr: >-
+                      mod(floor({{state.open}} / pow(2, {{sec.index}})), 2) == 1
+                      ? ({{multiple}} == true ? {{state.open}} - pow(2,
+                      {{sec.index}}) : 0) : ({{multiple}} == true ?
+                      {{state.open}} + pow(2, {{sec.index}}) : pow(2,
+                      {{sec.index}}))
                 - {emit: toggle}
       - kind: container
         part: body

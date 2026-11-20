@@ -248,20 +248,31 @@ children:
         if: "{{show_homed}} == true"
         text: "●"
         bindings:
-          visible: "({{a}} == 'X' ? machine.homed.x : {{a}} == 'Y' ? machine.homed.y : {{a}} == 'Z' ? machine.homed.z : machine.homed.a) == 'known_homed'"
+          visible: >-
+            ({{a}} == 'X' ? machine.homed.x : {{a}} == 'Y' ? machine.homed.y :
+            {{a}} == 'Z' ? machine.homed.z : machine.homed.a) == 'known_homed'
       - kind: text
         part: unhomed
         if: "{{show_homed}} == true"
         text: "●"
         bindings:
-          visible: "({{a}} == 'X' ? machine.homed.x : {{a}} == 'Y' ? machine.homed.y : {{a}} == 'Z' ? machine.homed.z : machine.homed.a) != 'known_homed'"
+          visible: >-
+            ({{a}} == 'X' ? machine.homed.x : {{a}} == 'Y' ? machine.homed.y :
+            {{a}} == 'Z' ? machine.homed.z : machine.homed.a) != 'known_homed'
       - {kind: text, part: name, text: "{{a}}"}
       - kind: text
         part: value
         text: "--"
         layout: {grow: 1}
         bindings:
-          text: "fmt({{space}} == 'machine' ? ({{a}} == 'X' ? machine.machine_axes.x.value : {{a}} == 'Y' ? machine.machine_axes.y.value : {{a}} == 'Z' ? machine.machine_axes.z.value : machine.machine_axes.a.value) : ({{a}} == 'X' ? machine.axes.x.value : {{a}} == 'Y' ? machine.axes.y.value : {{a}} == 'Z' ? machine.axes.z.value : machine.axes.a.value), {{decimals}}) ?? '--'"
+          text: >-
+            fmt({{space}} == 'machine' ? ({{a}} == 'X' ?
+            machine.machine_axes.x.value : {{a}} == 'Y' ?
+            machine.machine_axes.y.value : {{a}} == 'Z' ?
+            machine.machine_axes.z.value : machine.machine_axes.a.value) :
+            ({{a}} == 'X' ? machine.axes.x.value : {{a}} == 'Y' ?
+            machine.axes.y.value : {{a}} == 'Z' ? machine.axes.z.value :
+            machine.axes.a.value), {{decimals}}) ?? '--'
       - kind: text
         part: unit
         if: "{{unit_suffix}} != ''"

@@ -260,25 +260,53 @@ children:
         layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
         draw:
           - kind: circle
-            if: "=((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) == 'ok'"
+            if: >-
+              =((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') ==
+              'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown')
+              == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ??
+              'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') :
+              'unknown')) == 'ok'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_ok"
           - kind: circle
-            if: "=((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) == 'warn'"
+            if: >-
+              =((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') ==
+              'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown')
+              == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ??
+              'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') :
+              'unknown')) == 'warn'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_warn"
           - kind: circle
-            if: "=((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) == 'bad'"
+            if: >-
+              =((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') ==
+              'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown')
+              == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ??
+              'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') :
+              'unknown')) == 'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
             color: "part:lamp_bad"
           - kind: ring
-            if: "=((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) != 'ok' && ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) != 'warn' && ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) != 'bad'"
+            if: >-
+              =((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') ==
+              'closed' || (((({{door}}) ?? machine.door ?? null)) ?? 'unknown')
+              == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door ?? null)) ??
+              'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' : 'warn') :
+              'unknown')) != 'ok' && ((((({{door}}) ?? machine.door ?? null)) ??
+              'unknown') == 'closed' || (((({{door}}) ?? machine.door ?? null))
+              ?? 'unknown') == 'locked' ? 'ok' : ((((({{door}}) ?? machine.door
+              ?? null)) ?? 'unknown') == 'open' ? ({{open_is_alarm}} ? 'bad' :
+              'warn') : 'unknown')) != 'warn' && ((((({{door}}) ?? machine.door
+              ?? null)) ?? 'unknown') == 'closed' || (((({{door}}) ??
+              machine.door ?? null)) ?? 'unknown') == 'locked' ? 'ok' :
+              ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ?
+              ({{open_is_alarm}} ? 'bad' : 'warn') : 'unknown')) != 'bad'
             x: "=w / 2"
             y: "=h / 2"
             radius: "={{size_px}} * 0.4"
@@ -292,7 +320,11 @@ children:
         part: status
         text: "--"
         bindings:
-          text: "(((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' ? 'Closed' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'open' ? 'Open' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'locked' ? 'Locked' : 'Unknown'))"
+          text: >-
+            (((({{door}}) ?? machine.door ?? null)) ?? 'unknown') == 'closed' ?
+            'Closed' : ((((({{door}}) ?? machine.door ?? null)) ?? 'unknown') ==
+            'open' ? 'Open' : ((((({{door}}) ?? machine.door ?? null)) ??
+            'unknown') == 'locked' ? 'Locked' : 'Unknown'))
   - kind: text
     part: detail
     text: ""

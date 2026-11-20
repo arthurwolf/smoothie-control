@@ -361,7 +361,19 @@ children:
                   scope: "{{state.joined.scope}}"
                   key: "{{state.joined.key}}"
                   value:
-                    expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"
+                    expr: >-
+                      concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ?
+                      concat((({{state.s1}}) ?? {{tag1}}), ',') : ''),
+                      (len((({{state.s2}}) ?? {{tag2}})) > 0 ?
+                      concat((({{state.s2}}) ?? {{tag2}}), ',') : ''),
+                      (len((({{state.s3}}) ?? {{tag3}})) > 0 ?
+                      concat((({{state.s3}}) ?? {{tag3}}), ',') : ''),
+                      (len((({{state.s4}}) ?? {{tag4}})) > 0 ?
+                      concat((({{state.s4}}) ?? {{tag4}}), ',') : ''),
+                      (len((({{state.s5}}) ?? {{tag5}})) > 0 ?
+                      concat((({{state.s5}}) ?? {{tag5}}), ',') : ''),
+                      (len((({{state.s6}}) ?? {{tag6}})) > 0 ?
+                      concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))
                 - {emit: change}
                 - {emit: remove}
       - kind: container
@@ -390,7 +402,19 @@ children:
                   scope: "{{state.joined.scope}}"
                   key: "{{state.joined.key}}"
                   value:
-                    expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"
+                    expr: >-
+                      concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ?
+                      concat((({{state.s1}}) ?? {{tag1}}), ',') : ''),
+                      (len((({{state.s2}}) ?? {{tag2}})) > 0 ?
+                      concat((({{state.s2}}) ?? {{tag2}}), ',') : ''),
+                      (len((({{state.s3}}) ?? {{tag3}})) > 0 ?
+                      concat((({{state.s3}}) ?? {{tag3}}), ',') : ''),
+                      (len((({{state.s4}}) ?? {{tag4}})) > 0 ?
+                      concat((({{state.s4}}) ?? {{tag4}}), ',') : ''),
+                      (len((({{state.s5}}) ?? {{tag5}})) > 0 ?
+                      concat((({{state.s5}}) ?? {{tag5}}), ',') : ''),
+                      (len((({{state.s6}}) ?? {{tag6}})) > 0 ?
+                      concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))
                 - {emit: change}
                 - {emit: remove}
       - kind: container
@@ -419,7 +443,19 @@ children:
                   scope: "{{state.joined.scope}}"
                   key: "{{state.joined.key}}"
                   value:
-                    expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"
+                    expr: >-
+                      concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ?
+                      concat((({{state.s1}}) ?? {{tag1}}), ',') : ''),
+                      (len((({{state.s2}}) ?? {{tag2}})) > 0 ?
+                      concat((({{state.s2}}) ?? {{tag2}}), ',') : ''),
+                      (len((({{state.s3}}) ?? {{tag3}})) > 0 ?
+                      concat((({{state.s3}}) ?? {{tag3}}), ',') : ''),
+                      (len((({{state.s4}}) ?? {{tag4}})) > 0 ?
+                      concat((({{state.s4}}) ?? {{tag4}}), ',') : ''),
+                      (len((({{state.s5}}) ?? {{tag5}})) > 0 ?
+                      concat((({{state.s5}}) ?? {{tag5}}), ',') : ''),
+                      (len((({{state.s6}}) ?? {{tag6}})) > 0 ?
+                      concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))
                 - {emit: change}
                 - {emit: remove}
       - kind: container
@@ -448,7 +484,19 @@ children:
                   scope: "{{state.joined.scope}}"
                   key: "{{state.joined.key}}"
                   value:
-                    expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"
+                    expr: >-
+                      concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ?
+                      concat((({{state.s1}}) ?? {{tag1}}), ',') : ''),
+                      (len((({{state.s2}}) ?? {{tag2}})) > 0 ?
+                      concat((({{state.s2}}) ?? {{tag2}}), ',') : ''),
+                      (len((({{state.s3}}) ?? {{tag3}})) > 0 ?
+                      concat((({{state.s3}}) ?? {{tag3}}), ',') : ''),
+                      (len((({{state.s4}}) ?? {{tag4}})) > 0 ?
+                      concat((({{state.s4}}) ?? {{tag4}}), ',') : ''),
+                      (len((({{state.s5}}) ?? {{tag5}})) > 0 ?
+                      concat((({{state.s5}}) ?? {{tag5}}), ',') : ''),
+                      (len((({{state.s6}}) ?? {{tag6}})) > 0 ?
+                      concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))
                 - {emit: change}
                 - {emit: remove}
       - kind: container
@@ -477,7 +525,19 @@ children:
                   scope: "{{state.joined.scope}}"
                   key: "{{state.joined.key}}"
                   value:
-                    expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"
+                    expr: >-
+                      concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ?
+                      concat((({{state.s1}}) ?? {{tag1}}), ',') : ''),
+                      (len((({{state.s2}}) ?? {{tag2}})) > 0 ?
+                      concat((({{state.s2}}) ?? {{tag2}}), ',') : ''),
+                      (len((({{state.s3}}) ?? {{tag3}})) > 0 ?
+                      concat((({{state.s3}}) ?? {{tag3}}), ',') : ''),
+                      (len((({{state.s4}}) ?? {{tag4}})) > 0 ?
+                      concat((({{state.s4}}) ?? {{tag4}}), ',') : ''),
+                      (len((({{state.s5}}) ?? {{tag5}})) > 0 ?
+                      concat((({{state.s5}}) ?? {{tag5}}), ',') : ''),
+                      (len((({{state.s6}}) ?? {{tag6}})) > 0 ?
+                      concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))
                 - {emit: change}
                 - {emit: remove}
       - kind: container
@@ -506,7 +566,19 @@ children:
                   scope: "{{state.joined.scope}}"
                   key: "{{state.joined.key}}"
                   value:
-                    expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"
+                    expr: >-
+                      concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ?
+                      concat((({{state.s1}}) ?? {{tag1}}), ',') : ''),
+                      (len((({{state.s2}}) ?? {{tag2}})) > 0 ?
+                      concat((({{state.s2}}) ?? {{tag2}}), ',') : ''),
+                      (len((({{state.s3}}) ?? {{tag3}})) > 0 ?
+                      concat((({{state.s3}}) ?? {{tag3}}), ',') : ''),
+                      (len((({{state.s4}}) ?? {{tag4}})) > 0 ?
+                      concat((({{state.s4}}) ?? {{tag4}}), ',') : ''),
+                      (len((({{state.s5}}) ?? {{tag5}})) > 0 ?
+                      concat((({{state.s5}}) ?? {{tag5}}), ',') : ''),
+                      (len((({{state.s6}}) ?? {{tag6}})) > 0 ?
+                      concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))
                 - {emit: change}
                 - {emit: remove}
   - kind: container
@@ -530,37 +602,113 @@ children:
               scope: "{{state.s6.scope}}"
               key: "{{state.s6.key}}"
               value:
-                expr: "(6 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}}) ?? {{tag5}})) > 0 && len((({{state.s6}}) ?? {{tag6}})) == 0) ? {{state.draft}} : (({{state.s6}}) ?? {{tag6}})"
+                expr: >-
+                  (6 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 &&
+                  len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}})
+                  ?? {{tag5}})) > 0 && len((({{state.s6}}) ?? {{tag6}})) == 0) ?
+                  {{state.draft}} : (({{state.s6}}) ?? {{tag6}})
             - kind: set_state
               scope: "{{state.s5.scope}}"
               key: "{{state.s5.key}}"
               value:
-                expr: "(5 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}}) ?? {{tag5}})) == 0) ? {{state.draft}} : (({{state.s5}}) ?? {{tag5}})"
+                expr: >-
+                  (5 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 &&
+                  len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}})
+                  ?? {{tag5}})) == 0) ? {{state.draft}} : (({{state.s5}}) ??
+                  {{tag5}})
             - kind: set_state
               scope: "{{state.s4.scope}}"
               key: "{{state.s4.key}}"
               value:
-                expr: "(4 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) == 0) ? {{state.draft}} : (({{state.s4}}) ?? {{tag4}})"
+                expr: >-
+                  (4 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 &&
+                  len((({{state.s4}}) ?? {{tag4}})) == 0) ? {{state.draft}} :
+                  (({{state.s4}}) ?? {{tag4}})
             - kind: set_state
               scope: "{{state.s3.scope}}"
               key: "{{state.s3.key}}"
               value:
-                expr: "(3 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) == 0) ? {{state.draft}} : (({{state.s3}}) ?? {{tag3}})"
+                expr: >-
+                  (3 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) == 0) ?
+                  {{state.draft}} : (({{state.s3}}) ?? {{tag3}})
             - kind: set_state
               scope: "{{state.s2.scope}}"
               key: "{{state.s2.key}}"
               value:
-                expr: "(2 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) == 0) ? {{state.draft}} : (({{state.s2}}) ?? {{tag2}})"
+                expr: >-
+                  (2 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) == 0) ? {{state.draft}} : (({{state.s2}}) ??
+                  {{tag2}})
             - kind: set_state
               scope: "{{state.s1.scope}}"
               key: "{{state.s1.key}}"
               value:
-                expr: "(1 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) == 0) ? {{state.draft}} : (({{state.s1}}) ?? {{tag1}})"
+                expr: >-
+                  (1 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) == 0) ? {{state.draft}} :
+                  (({{state.s1}}) ?? {{tag1}})
             - kind: set_state
               scope: "{{state.joined.scope}}"
               key: "{{state.joined.key}}"
               value:
-                expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"
+                expr: >-
+                  concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ?
+                  concat((({{state.s1}}) ?? {{tag1}}), ',') : ''),
+                  (len((({{state.s2}}) ?? {{tag2}})) > 0 ?
+                  concat((({{state.s2}}) ?? {{tag2}}), ',') : ''),
+                  (len((({{state.s3}}) ?? {{tag3}})) > 0 ?
+                  concat((({{state.s3}}) ?? {{tag3}}), ',') : ''),
+                  (len((({{state.s4}}) ?? {{tag4}})) > 0 ?
+                  concat((({{state.s4}}) ?? {{tag4}}), ',') : ''),
+                  (len((({{state.s5}}) ?? {{tag5}})) > 0 ?
+                  concat((({{state.s5}}) ?? {{tag5}}), ',') : ''),
+                  (len((({{state.s6}}) ?? {{tag6}})) > 0 ?
+                  concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))
             - {emit: change}
             - {emit: add}
           submit:
@@ -568,37 +716,113 @@ children:
               scope: "{{state.s6.scope}}"
               key: "{{state.s6.key}}"
               value:
-                expr: "(6 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}}) ?? {{tag5}})) > 0 && len((({{state.s6}}) ?? {{tag6}})) == 0) ? {{state.draft}} : (({{state.s6}}) ?? {{tag6}})"
+                expr: >-
+                  (6 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 &&
+                  len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}})
+                  ?? {{tag5}})) > 0 && len((({{state.s6}}) ?? {{tag6}})) == 0) ?
+                  {{state.draft}} : (({{state.s6}}) ?? {{tag6}})
             - kind: set_state
               scope: "{{state.s5.scope}}"
               key: "{{state.s5.key}}"
               value:
-                expr: "(5 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}}) ?? {{tag5}})) == 0) ? {{state.draft}} : (({{state.s5}}) ?? {{tag5}})"
+                expr: >-
+                  (5 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 &&
+                  len((({{state.s4}}) ?? {{tag4}})) > 0 && len((({{state.s5}})
+                  ?? {{tag5}})) == 0) ? {{state.draft}} : (({{state.s5}}) ??
+                  {{tag5}})
             - kind: set_state
               scope: "{{state.s4.scope}}"
               key: "{{state.s4.key}}"
               value:
-                expr: "(4 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 && len((({{state.s4}}) ?? {{tag4}})) == 0) ? {{state.draft}} : (({{state.s4}}) ?? {{tag4}})"
+                expr: >-
+                  (4 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) > 0 &&
+                  len((({{state.s4}}) ?? {{tag4}})) == 0) ? {{state.draft}} :
+                  (({{state.s4}}) ?? {{tag4}})
             - kind: set_state
               scope: "{{state.s3.scope}}"
               key: "{{state.s3.key}}"
               value:
-                expr: "(3 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) == 0) ? {{state.draft}} : (({{state.s3}}) ?? {{tag3}})"
+                expr: >-
+                  (3 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) > 0 && len((({{state.s3}}) ?? {{tag3}})) == 0) ?
+                  {{state.draft}} : (({{state.s3}}) ?? {{tag3}})
             - kind: set_state
               scope: "{{state.s2.scope}}"
               key: "{{state.s2.key}}"
               value:
-                expr: "(2 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}}) ?? {{tag2}})) == 0) ? {{state.draft}} : (({{state.s2}}) ?? {{tag2}})"
+                expr: >-
+                  (2 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) > 0 && len((({{state.s2}})
+                  ?? {{tag2}})) == 0) ? {{state.draft}} : (({{state.s2}}) ??
+                  {{tag2}})
             - kind: set_state
               scope: "{{state.s1.scope}}"
               key: "{{state.s1.key}}"
               value:
-                expr: "(1 <= {{max_tags}} && len({{state.draft}}) > 0 && {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) && {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) && {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) && {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) && {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) && {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) && len((({{state.s1}}) ?? {{tag1}})) == 0) ? {{state.draft}} : (({{state.s1}}) ?? {{tag1}})"
+                expr: >-
+                  (1 <= {{max_tags}} && len({{state.draft}}) > 0 &&
+                  {{state.draft}} != (({{state.s1}}) ?? {{tag1}}) &&
+                  {{state.draft}} != (({{state.s2}}) ?? {{tag2}}) &&
+                  {{state.draft}} != (({{state.s3}}) ?? {{tag3}}) &&
+                  {{state.draft}} != (({{state.s4}}) ?? {{tag4}}) &&
+                  {{state.draft}} != (({{state.s5}}) ?? {{tag5}}) &&
+                  {{state.draft}} != (({{state.s6}}) ?? {{tag6}}) &&
+                  len((({{state.s1}}) ?? {{tag1}})) == 0) ? {{state.draft}} :
+                  (({{state.s1}}) ?? {{tag1}})
             - kind: set_state
               scope: "{{state.joined.scope}}"
               key: "{{state.joined.key}}"
               value:
-                expr: "concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ? concat((({{state.s1}}) ?? {{tag1}}), ',') : ''), (len((({{state.s2}}) ?? {{tag2}})) > 0 ? concat((({{state.s2}}) ?? {{tag2}}), ',') : ''), (len((({{state.s3}}) ?? {{tag3}})) > 0 ? concat((({{state.s3}}) ?? {{tag3}}), ',') : ''), (len((({{state.s4}}) ?? {{tag4}})) > 0 ? concat((({{state.s4}}) ?? {{tag4}}), ',') : ''), (len((({{state.s5}}) ?? {{tag5}})) > 0 ? concat((({{state.s5}}) ?? {{tag5}}), ',') : ''), (len((({{state.s6}}) ?? {{tag6}})) > 0 ? concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))"
+                expr: >-
+                  concat((len((({{state.s1}}) ?? {{tag1}})) > 0 ?
+                  concat((({{state.s1}}) ?? {{tag1}}), ',') : ''),
+                  (len((({{state.s2}}) ?? {{tag2}})) > 0 ?
+                  concat((({{state.s2}}) ?? {{tag2}}), ',') : ''),
+                  (len((({{state.s3}}) ?? {{tag3}})) > 0 ?
+                  concat((({{state.s3}}) ?? {{tag3}}), ',') : ''),
+                  (len((({{state.s4}}) ?? {{tag4}})) > 0 ?
+                  concat((({{state.s4}}) ?? {{tag4}}), ',') : ''),
+                  (len((({{state.s5}}) ?? {{tag5}})) > 0 ?
+                  concat((({{state.s5}}) ?? {{tag5}}), ',') : ''),
+                  (len((({{state.s6}}) ?? {{tag6}})) > 0 ?
+                  concat((({{state.s6}}) ?? {{tag6}}), ',') : ''))
             - {emit: change}
             - {emit: add}
 ```

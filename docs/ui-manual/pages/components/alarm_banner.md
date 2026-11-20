@@ -358,14 +358,18 @@ kind: container
 part: root
 layout: {direction: column, shrink: 0}
 bindings:
-  visible: "({{always_visible}}) || (({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0)))"
+  visible: >-
+    ({{always_visible}}) || (({{active}}) ?? (((machine.machine_state ?? '') ==
+    'Alarm') || ((len(machine.alarms) ?? 0) > 0)))
 children:
   - kind: canvas
     part: backdrop
     enabled_when: "false"
     layout: {position: absolute, left: 0, right: 0, top: 0, bottom: 0}
     bindings:
-      visible: "({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0))"
+      visible: >-
+        ({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||
+        ((len(machine.alarms) ?? 0) > 0))
     draw:
       - kind: rounded_rect
         when: "{{variant}} == 'outlined'"
@@ -377,7 +381,10 @@ children:
         color: "part:panel.background"
       - kind: rounded_rect
         when: "{{variant}} == 'filled'"
-        if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')"
+        if: >-
+          =!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ??
+          'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' ||
+          (({{severity}}) ?? 'alarm') == 'info')
         x: 0
         y: 0
         width: "=w"
@@ -422,7 +429,10 @@ children:
         color: "part:info"
       - kind: rounded_rect
         when: "{{variant}} == 'outlined'"
-        if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')"
+        if: >-
+          =!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ??
+          'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' ||
+          (({{severity}}) ?? 'alarm') == 'info')
         x: 1.5
         y: 1.5
         width: "=max(0, w - 3)"
@@ -479,7 +489,9 @@ children:
     part: content
     layout: {direction: column, gap: 6, padding: 10, shrink: 0}
     bindings:
-      visible: "({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0))"
+      visible: >-
+        ({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||
+        ((len(machine.alarms) ?? 0) > 0))
     children:
       - kind: container
         part: header
@@ -493,20 +505,29 @@ children:
             layout: {width: "{{size_px}}", height: "{{size_px}}", shrink: 0}
             draw:
               - kind: polygon
-                if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')"
+                if: >-
+                  =!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}})
+                  ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') ==
+                  'warning' || (({{severity}}) ?? 'alarm') == 'info')
                 points: [{x: 12, y: 3}, {x: 22, y: 21}, {x: 2, y: 21}]
                 fill: none
                 stroke: "part:title"
                 stroke_width: 2
                 join: round
               - kind: line
-                if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')"
+                if: >-
+                  =!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}})
+                  ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') ==
+                  'warning' || (({{severity}}) ?? 'alarm') == 'info')
                 points: [{x: 12, y: 9}, {x: 12, y: 15}]
                 width: 2
                 color: "part:title"
                 cap: round
               - kind: circle
-                if: "=!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}}) ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') == 'warning' || (({{severity}}) ?? 'alarm') == 'info')"
+                if: >-
+                  =!((({{severity}}) ?? 'alarm') == 'error' || (({{severity}})
+                  ?? 'alarm') == 'limit' || (({{severity}}) ?? 'alarm') ==
+                  'warning' || (({{severity}}) ?? 'alarm') == 'info')
                 x: 12
                 y: 18
                 radius: 1.3
@@ -598,7 +619,11 @@ children:
             text: ALARM
             layout: {grow: 1}
             bindings:
-              text: "({{title}}) ?? ((({{severity}}) ?? 'alarm') == 'error' ? 'ERROR' : ((({{severity}}) ?? 'alarm') == 'limit' ? 'LIMIT' : ((({{severity}}) ?? 'alarm') == 'warning' ? 'WARNING' : ((({{severity}}) ?? 'alarm') == 'info' ? 'INFO' : 'ALARM'))))"
+              text: >-
+                ({{title}}) ?? ((({{severity}}) ?? 'alarm') == 'error' ? 'ERROR'
+                : ((({{severity}}) ?? 'alarm') == 'limit' ? 'LIMIT' :
+                ((({{severity}}) ?? 'alarm') == 'warning' ? 'WARNING' :
+                ((({{severity}}) ?? 'alarm') == 'info' ? 'INFO' : 'ALARM'))))
           - kind: text
             part: code
             text: ""
@@ -612,7 +637,11 @@ children:
         max_lines: 3
         overflow: ellipsis
         bindings:
-          text: "({{message}}) ?? (len(machine.alarms.0.message ?? '') > 0 ? machine.alarms.0.message : (((len(machine.alarms) ?? 0) > 0) ? concat(fmt(len(machine.alarms)), ' active alarm(s)') : 'Machine is in alarm'))"
+          text: >-
+            ({{message}}) ?? (len(machine.alarms.0.message ?? '') > 0 ?
+            machine.alarms.0.message : (((len(machine.alarms) ?? 0) > 0) ?
+            concat(fmt(len(machine.alarms)), ' active alarm(s)') : 'Machine is
+            in alarm'))
       - kind: container
         part: panel
         if: "{{show_details}} == true"
@@ -626,7 +655,9 @@ children:
             max_lines: 4
             overflow: ellipsis
             bindings:
-              text: "({{details}}) ?? concat('State: ', machine.machine_state ?? 'unknown', ', alarms: ', fmt(len(machine.alarms) ?? 0))"
+              text: >-
+                ({{details}}) ?? concat('State: ', machine.machine_state ??
+                'unknown', ', alarms: ', fmt(len(machine.alarms) ?? 0))
           - kind: text
             part: hint
             text: ""
@@ -730,7 +761,9 @@ children:
     text: No active alarms
     layout: {padding: 8}
     bindings:
-      visible: "!(({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') || ((len(machine.alarms) ?? 0) > 0)))"
+      visible: >-
+        !(({{active}}) ?? (((machine.machine_state ?? '') == 'Alarm') ||
+        ((len(machine.alarms) ?? 0) > 0)))
 ```
 
 See the [component gallery](../../component-gallery/), the [catalogue](../), the [theme reference](../../theme-reference/) and the [accessibility guide](../../accessibility/).

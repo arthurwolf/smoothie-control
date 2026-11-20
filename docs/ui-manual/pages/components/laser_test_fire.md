@@ -324,7 +324,9 @@ children:
         text: "1%"
         layout: {grow: 1, basis: 0}
         bindings:
-          text: "concat(fmt(min({{state.power}}, {{max_power}}), 1), '% of max ', fmt({{max_power}}, 0), '%')"
+          text: >-
+            concat(fmt(min({{state.power}}, {{max_power}}), 1), '% of max ',
+            fmt({{max_power}}, 0), '%')
       - kind: button
         part: plus
         text: "+"
@@ -377,7 +379,9 @@ children:
             kind: set_output
             output_id: "{{output_id}}"
             value:
-              expr: "({{state.armed}} && {{interlock_ok}}) ? min(clamp({{state.power}}, 0, {{max_power}}), {{max_power}}) : 0"
+              expr: >-
+                ({{state.armed}} && {{interlock_ok}}) ?
+                min(clamp({{state.power}}, 0, {{max_power}}), {{max_power}}) : 0
             unit: "{{unit}}"
         - kind: set_state
           scope: "{{state.firing.scope}}"

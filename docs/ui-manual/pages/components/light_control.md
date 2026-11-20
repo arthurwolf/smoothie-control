@@ -324,26 +324,34 @@ children:
           scope: "{{state.level.scope}}"
           key: "{{state.level.key}}"
           value:
-            expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) * {{step}}, {{step}}, {{max_level}})"
+            expr: >-
+              clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) *
+              {{step}}, {{step}}, {{max_level}})
       drag:
         - kind: set_state
           scope: "{{state.level.scope}}"
           key: "{{state.level.key}}"
           value:
-            expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) * {{step}}, {{step}}, {{max_level}})"
+            expr: >-
+              clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) *
+              {{step}}, {{step}}, {{max_level}})
       release:
         - kind: machine_request
           intent:
             kind: set_output
             output_id: "{{output_id}}"
             value:
-              expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) * {{step}}, {{step}}, {{max_level}})"
+              expr: >-
+                clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) *
+                {{step}}, {{step}}, {{max_level}})
             unit: "{{unit}}"
         - kind: set_state
           scope: "{{state.level.scope}}"
           key: "{{state.level.key}}"
           value:
-            expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) * {{step}}, {{step}}, {{max_level}})"
+            expr: >-
+              clamp(round(clamp(pointer.u, 0, 1) * {{max_level}} / {{step}}) *
+              {{step}}, {{step}}, {{max_level}})
         - kind: set_state
           scope: "{{state.on.scope}}"
           key: "{{state.on.key}}"
@@ -379,7 +387,9 @@ children:
         if: "=(({{actual}}) != null) ? (({{actual}}) > 0) : {{state.on}}"
         points:
           - {x: "{{size_grip}}", y: "=h / 2"}
-          - x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)"
+          - x: >-
+              ={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} /
+              {{max_level}}, 0, 1)
             y: "=h / 2"
         width: "{{size_line}}"
         cap: round
@@ -388,19 +398,25 @@ children:
         if: "=!((({{actual}}) != null) ? (({{actual}}) > 0) : {{state.on}})"
         points:
           - {x: "{{size_grip}}", y: "=h / 2"}
-          - x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)"
+          - x: >-
+              ={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} /
+              {{max_level}}, 0, 1)
             y: "=h / 2"
         width: "{{size_line}}"
         cap: round
         color: "part:fill_off"
       - kind: circle
-        x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)"
+        x: >-
+          ={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} /
+          {{max_level}}, 0, 1)
         y: "=h / 2"
         radius: "{{size_grip}}"
         color: "part:grip"
       - kind: ring
         if: "=component.focused"
-        x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} / {{max_level}}, 0, 1)"
+        x: >-
+          ={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.level}} /
+          {{max_level}}, 0, 1)
         y: "=h / 2"
         radius: "={{size_grip}} + 3"
         thickness: 2

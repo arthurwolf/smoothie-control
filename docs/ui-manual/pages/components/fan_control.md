@@ -301,7 +301,9 @@ children:
         part: readout
         text: "0"
         bindings:
-          text: "concat(fmt({{state.speed}}, 0), {{unit}} == 'percent' ? '%' : concat(' ', {{unit}}))"
+          text: >-
+            concat(fmt({{state.speed}}, 0), {{unit}} == 'percent' ? '%' :
+            concat(' ', {{unit}}))
   - kind: canvas
     part: slider
     a11y: {label: "{{label}}"}
@@ -312,25 +314,33 @@ children:
           scope: "{{state.speed.scope}}"
           key: "{{state.speed.key}}"
           value:
-            expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) * {{step}}, 0, {{max_speed}})"
+            expr: >-
+              clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) *
+              {{step}}, 0, {{max_speed}})
       drag:
         - kind: set_state
           scope: "{{state.speed.scope}}"
           key: "{{state.speed.key}}"
           value:
-            expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) * {{step}}, 0, {{max_speed}})"
+            expr: >-
+              clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) *
+              {{step}}, 0, {{max_speed}})
       release:
         - kind: set_state
           scope: "{{state.speed.scope}}"
           key: "{{state.speed.key}}"
           value:
-            expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) * {{step}}, 0, {{max_speed}})"
+            expr: >-
+              clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) *
+              {{step}}, 0, {{max_speed}})
         - kind: machine_request
           intent:
             kind: set_output
             output_id: "{{output_id}}"
             value:
-              expr: "clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) * {{step}}, 0, {{max_speed}})"
+              expr: >-
+                clamp(round(clamp(pointer.u, 0, 1) * {{max_speed}} / {{step}}) *
+                {{step}}, 0, {{max_speed}})
             unit: "{{unit}}"
         - {emit: change}
       adjust:
@@ -358,7 +368,9 @@ children:
       - kind: line
         points:
           - {x: "{{size_grip}}", y: "=h / 2"}
-          - x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.speed}} / {{max_speed}}, 0, 1)"
+          - x: >-
+              ={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.speed}} /
+              {{max_speed}}, 0, 1)
             y: "=h / 2"
         width: "{{size_line}}"
         cap: round
@@ -366,20 +378,28 @@ children:
       - kind: line
         if: "=(({{actual}}) ?? -1) >= 0"
         points:
-          - x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp(({{actual}}) / {{max_speed}}, 0, 1)"
+          - x: >-
+              ={{size_grip}} + (w - 2 * {{size_grip}}) * clamp(({{actual}}) /
+              {{max_speed}}, 0, 1)
             y: "=h / 2 - {{size_grip}}"
-          - x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp(({{actual}}) / {{max_speed}}, 0, 1)"
+          - x: >-
+              ={{size_grip}} + (w - 2 * {{size_grip}}) * clamp(({{actual}}) /
+              {{max_speed}}, 0, 1)
             y: "=h / 2 + {{size_grip}}"
         width: 2
         color: "part:actual_mark"
       - kind: circle
-        x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.speed}} / {{max_speed}}, 0, 1)"
+        x: >-
+          ={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.speed}} /
+          {{max_speed}}, 0, 1)
         y: "=h / 2"
         radius: "{{size_grip}}"
         color: "part:grip"
       - kind: ring
         if: "=component.focused"
-        x: "={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.speed}} / {{max_speed}}, 0, 1)"
+        x: >-
+          ={{size_grip}} + (w - 2 * {{size_grip}}) * clamp({{state.speed}} /
+          {{max_speed}}, 0, 1)
         y: "=h / 2"
         radius: "={{size_grip}} + 3"
         thickness: 2

@@ -393,14 +393,30 @@ events:
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "clamp(round(round(((mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) <= 270 ? mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) / 270 : (mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) < 315 ? 1 : 0))) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})"
+        expr: >-
+          clamp(round(round(((mod(atan2(pointer.y - (({{show_label}} == true ||
+          {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2))
+          - 135, 360) <= 270 ? mod(atan2(pointer.y - (({{show_label}} == true ||
+          {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2))
+          - 135, 360) / 270 : (mod(atan2(pointer.y - (({{show_label}} == true ||
+          {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2))
+          - 135, 360) < 315 ? 1 : 0))) * ({{max}} - {{min}}) / {{step}}) *
+          {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})
     - {emit: change}
   drag:
     - kind: set_state
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "clamp(round(round(((mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) <= 270 ? mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) / 270 : (mod(atan2(pointer.y - (({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2)) - 135, 360) < 315 ? 1 : 0))) * ({{max}} - {{min}}) / {{step}}) * {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})"
+        expr: >-
+          clamp(round(round(((mod(atan2(pointer.y - (({{show_label}} == true ||
+          {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2))
+          - 135, 360) <= 270 ? mod(atan2(pointer.y - (({{show_label}} == true ||
+          {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2))
+          - 135, 360) / 270 : (mod(atan2(pointer.y - (({{show_label}} == true ||
+          {{show_value}} == true) ? (h - 18) / 2 : h / 2), pointer.x - (w / 2))
+          - 135, 360) < 315 ? 1 : 0))) * ({{max}} - {{min}}) / {{step}}) *
+          {{step}} * 1000000 + {{min}} * 1000000) / 1000000, {{min}}, {{max}})
     - {emit: change}
   release: [{emit: commit}]
   adjust:
@@ -408,26 +424,37 @@ events:
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "clamp(round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) + delta * {{step}}) * 1000000) / 1000000, {{min}}, {{max}})"
+        expr: >-
+          clamp(round((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}},
+          {{min}}, {{max}}) + delta * {{step}}) * 1000000) / 1000000, {{min}},
+          {{max}})
     - {emit: change}
     - {emit: commit}
 draw:
   - kind: ring
     x: "=(w / 2)"
     y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)"
-    radius: "=max(0, (min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10))"
+    radius: >-
+      =max(0, (min(w, ({{show_label}} == true || {{show_value}} == true) ? h -
+      18 : h) / 2 - 10))
     thickness: "={{size_track}} * {{variant_track_k}}"
     start_angle: 135
     end_angle: 405
     color: "part:track"
   - kind: ring
-    if: "=((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})) > 0.002"
+    if: >-
+      =((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) -
+      {{min}}) / ({{max}} - {{min}})) > 0.002
     x: "=(w / 2)"
     y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)"
-    radius: "=max(0, (min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10))"
+    radius: >-
+      =max(0, (min(w, ({{show_label}} == true || {{show_value}} == true) ? h -
+      18 : h) / 2 - 10))
     thickness: "={{size_track}} * {{variant_track_k}}"
     start_angle: 135
-    end_angle: "=(135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})))"
+    end_angle: >-
+      =(135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}},
+      {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}})))
     color: "part:fill"
   - kind: repeat
     when: "{{ticks}} > 0"
@@ -436,31 +463,67 @@ draw:
     items:
       - kind: line
         points:
-          - x: "=(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 3) * cos(135 + 270 * i / {{ticks}})"
-            y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 3) * sin(135 + 270 * i / {{ticks}})"
-          - x: "=(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 7) * cos(135 + 270 * i / {{ticks}})"
-            y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 7) * sin(135 + 270 * i / {{ticks}})"
+          - x: >-
+              =(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} ==
+              true) ? h - 18 : h) / 2 - 10) + 3) * cos(135 + 270 * i /
+              {{ticks}})
+            y: >-
+              =(({{show_label}} == true || {{show_value}} == true) ? (h - 18) /
+              2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} ==
+              true) ? h - 18 : h) / 2 - 10) + 3) * sin(135 + 270 * i /
+              {{ticks}})
+          - x: >-
+              =(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} ==
+              true) ? h - 18 : h) / 2 - 10) + 7) * cos(135 + 270 * i /
+              {{ticks}})
+            y: >-
+              =(({{show_label}} == true || {{show_value}} == true) ? (h - 18) /
+              2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} ==
+              true) ? h - 18 : h) / 2 - 10) + 7) * sin(135 + 270 * i /
+              {{ticks}})
         width: 1
         color: "part:tick"
   - kind: circle
     when: "{{variant}} != 'outlined'"
     x: "=(w / 2)"
     y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)"
-    radius: "=max(0, ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4))"
+    radius: >-
+      =max(0, ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h -
+      18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4))
     color: "part:body"
   - kind: ring
     when: "{{variant}} == 'outlined'"
     x: "=(w / 2)"
     y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)"
-    radius: "=max(0, ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4))"
+    radius: >-
+      =max(0, ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h -
+      18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4))
     thickness: 2
     color: "part:body"
   - kind: line
     points:
-      - x: "=(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) * 0.45 * cos((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))"
-        y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) * 0.45 * sin((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))"
-      - x: "=(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) * 0.9 * cos((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))"
-        y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) * 0.9 * sin((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))"
+      - x: >-
+          =(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true)
+          ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) *
+          0.45 * cos((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ??
+          {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))
+        y: >-
+          =(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 :
+          h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ?
+          h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) *
+          0.45 * sin((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ??
+          {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))
+      - x: >-
+          =(w / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true)
+          ? h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) *
+          0.9 * cos((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ??
+          {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))
+        y: >-
+          =(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 :
+          h / 2) + ((min(w, ({{show_label}} == true || {{show_value}} == true) ?
+          h - 18 : h) / 2 - 10) - {{size_track}} * {{variant_track_k}} - 4) *
+          0.9 * sin((135 + 270 * ((clamp(({{value}}) ?? ({{state.v}}) ??
+          {{initial}}, {{min}}, {{max}}) - {{min}}) / ({{max}} - {{min}}))))
     width: 3
     cap: round
     color: "part:pointer"
@@ -468,7 +531,9 @@ draw:
     if: "=component.focused"
     x: "=(w / 2)"
     y: "=(({{show_label}} == true || {{show_value}} == true) ? (h - 18) / 2 : h / 2)"
-    radius: "=max(0, (min(w, ({{show_label}} == true || {{show_value}} == true) ? h - 18 : h) / 2 - 10) + 12)"
+    radius: >-
+      =max(0, (min(w, ({{show_label}} == true || {{show_value}} == true) ? h -
+      18 : h) / 2 - 10) + 12)
     thickness: 2
     color: "part:focus"
   - kind: text

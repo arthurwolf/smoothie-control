@@ -442,7 +442,9 @@ children:
             children:
               - kind: text
                 part: lead_label
-                if: "{{show_labels}} == true && {{direction_labels}} == true && {{corner_label_first}} == true"
+                if: >-
+                  {{show_labels}} == true && {{direction_labels}} == true &&
+                  {{corner_label_first}} == true
                 text: "{{opt.text}}"
                 layout: {shrink: 0}
               - kind: button
@@ -470,7 +472,9 @@ children:
                     - {emit: close, if: "{{close_on_select}} == true"}
               - kind: text
                 part: lead_label_end
-                if: "{{show_labels}} == true && {{direction_labels}} == true && {{corner_label_first}} == false"
+                if: >-
+                  {{show_labels}} == true && {{direction_labels}} == true &&
+                  {{corner_label_first}} == false
                 text: "{{opt.text}}"
                 layout: {shrink: 0}
       - kind: button
@@ -526,7 +530,9 @@ children:
             children:
               - kind: text
                 part: trail_label
-                if: "{{show_labels}} == true && {{direction_labels}} == true && {{corner_label_first}} == true"
+                if: >-
+                  {{show_labels}} == true && {{direction_labels}} == true &&
+                  {{corner_label_first}} == true
                 text: "{{opt.text}}"
                 layout: {shrink: 0}
               - kind: button
@@ -554,7 +560,9 @@ children:
                     - {emit: close, if: "{{close_on_select}} == true"}
               - kind: text
                 part: trail_label_end
-                if: "{{show_labels}} == true && {{direction_labels}} == true && {{corner_label_first}} == false"
+                if: >-
+                  {{show_labels}} == true && {{direction_labels}} == true &&
+                  {{corner_label_first}} == false
                 text: "{{opt.text}}"
                 layout: {shrink: 0}
 ```

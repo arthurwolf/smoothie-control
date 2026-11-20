@@ -147,7 +147,10 @@ This is a node fragment. Put it in a screen's `root` or in the `children` of a c
     variant: outlined
     size: medium
     title: Spindle temperature limit reached
-    text: "The spindle housing exceeded its configured limit while the tool path was still running. Let the spindle cool, check the coolant flow, then resume the job from the last completed layer."
+    text: &gt;-
+      The spindle housing exceeded its configured limit while the tool path was
+      still running. Let the spindle cool, check the coolant flow, then resume
+      the job from the last completed layer.
     action_text: Details
     closable: true
     a11y: {label: Spindle temperature alert}</code></pre></div>

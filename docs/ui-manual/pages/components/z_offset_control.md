@@ -327,7 +327,9 @@ children:
               scope: "{{state.offset.scope}}"
               key: "{{state.offset.key}}"
               value:
-                expr: "round(clamp({{state.offset}} - {{step_coarse}}, {{min}}, {{max}}) * 1000000) / 1000000"
+                expr: >-
+                  round(clamp({{state.offset}} - {{step_coarse}}, {{min}},
+                  {{max}}) * 1000000) / 1000000
             - {emit: change}
       - kind: button
         part: down_fine
@@ -342,7 +344,9 @@ children:
               scope: "{{state.offset.scope}}"
               key: "{{state.offset.key}}"
               value:
-                expr: "round(clamp({{state.offset}} - {{step_fine}}, {{min}}, {{max}}) * 1000000) / 1000000"
+                expr: >-
+                  round(clamp({{state.offset}} - {{step_fine}}, {{min}},
+                  {{max}}) * 1000000) / 1000000
             - {emit: change}
       - kind: button
         part: up_fine
@@ -357,7 +361,9 @@ children:
               scope: "{{state.offset.scope}}"
               key: "{{state.offset.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + {{step_fine}}, {{min}}, {{max}}) * 1000000) / 1000000"
+                expr: >-
+                  round(clamp({{state.offset}} + {{step_fine}}, {{min}},
+                  {{max}}) * 1000000) / 1000000
             - {emit: change}
       - kind: button
         part: up_coarse
@@ -372,7 +378,9 @@ children:
               scope: "{{state.offset.scope}}"
               key: "{{state.offset.key}}"
               value:
-                expr: "round(clamp({{state.offset}} + {{step_coarse}}, {{min}}, {{max}}) * 1000000) / 1000000"
+                expr: >-
+                  round(clamp({{state.offset}} + {{step_coarse}}, {{min}},
+                  {{max}}) * 1000000) / 1000000
             - {emit: change}
   - kind: container
     part: action_row

@@ -388,14 +388,20 @@ events:
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "clamp(ceil(pointer.x / {{size_step}} * ({{allow_half}} == true ? 2 : 1)) / ({{allow_half}} == true ? 2 : 1), 1 / ({{allow_half}} == true ? 2 : 1), {{max}})"
+        expr: >-
+          clamp(ceil(pointer.x / {{size_step}} * ({{allow_half}} == true ? 2 :
+          1)) / ({{allow_half}} == true ? 2 : 1), 1 / ({{allow_half}} == true ?
+          2 : 1), {{max}})
     - {emit: change}
   drag:
     - kind: set_state
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "clamp(ceil(pointer.x / {{size_step}} * ({{allow_half}} == true ? 2 : 1)) / ({{allow_half}} == true ? 2 : 1), 1 / ({{allow_half}} == true ? 2 : 1), {{max}})"
+        expr: >-
+          clamp(ceil(pointer.x / {{size_step}} * ({{allow_half}} == true ? 2 :
+          1)) / ({{allow_half}} == true ? 2 : 1), 1 / ({{allow_half}} == true ?
+          2 : 1), {{max}})
     - {emit: change}
   release: [{emit: commit}]
   adjust:
@@ -403,7 +409,9 @@ events:
       scope: "{{state.v.scope}}"
       key: "{{state.v.key}}"
       value:
-        expr: "clamp((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, 0, {{max}})) + delta / ({{allow_half}} == true ? 2 : 1), 0, {{max}})"
+        expr: >-
+          clamp((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, 0, {{max}}))
+          + delta / ({{allow_half}} == true ? 2 : 1), 0, {{max}})
     - {emit: change}
     - {emit: commit}
 draw:
@@ -429,7 +437,9 @@ draw:
             clip:
               x: 0
               y: 0
-              width: "=max(0, 24 * clamp((clamp(({{value}}) ?? ({{state.v}}) ?? {{initial}}, 0, {{max}})) - i, 0, 1))"
+              width: >-
+                =max(0, 24 * clamp((clamp(({{value}}) ?? ({{state.v}}) ??
+                {{initial}}, 0, {{max}})) - i, 0, 1))
               height: 24
             draw:
               - kind: path

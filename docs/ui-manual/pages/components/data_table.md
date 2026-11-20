@@ -477,7 +477,10 @@ children:
             part: head_text
             text: "-"
             bindings:
-              text: "concat({{head.text}}, (({{state.sort}}) ?? 0) == {{head.index}} + 1 ? ' ▲' : ((({{state.sort}}) ?? 0) == -({{head.index}} + 1) ? ' ▼' : ''))"
+              text: >-
+                concat({{head.text}}, (({{state.sort}}) ?? 0) == {{head.index}}
+                + 1 ? ' ▲' : ((({{state.sort}}) ?? 0) == -({{head.index}} + 1) ?
+                ' ▼' : ''))
           - kind: button
             part: sort_hit
             if: "{{sortable}} == true"
@@ -491,7 +494,10 @@ children:
                   scope: "{{state.sort.scope}}"
                   key: "{{state.sort.key}}"
                   value:
-                    expr: "(({{state.sort}}) ?? 0) == {{head.index}} + 1 ? -({{head.index}} + 1) : ((({{state.sort}}) ?? 0) == -({{head.index}} + 1) ? 0 : {{head.index}} + 1)"
+                    expr: >-
+                      (({{state.sort}}) ?? 0) == {{head.index}} + 1 ?
+                      -({{head.index}} + 1) : ((({{state.sort}}) ?? 0) ==
+                      -({{head.index}} + 1) ? 0 : {{head.index}} + 1)
                 - {emit: sort}
   - kind: text
     part: loading
@@ -559,7 +565,9 @@ children:
                     part: cell_text
                     text: "-"
                     bindings:
-                      text: "fmt(at(({{state.cells}}) ?? '', {{row.index}} * len(({{state.headers}}) ?? '') + {{col.index}})) ?? ''"
+                      text: >-
+                        fmt(at(({{state.cells}}) ?? '', {{row.index}} *
+                        len(({{state.headers}}) ?? '') + {{col.index}})) ?? ''
               - kind: container
                 part: divider
                 if: "{{dividers}} == true"

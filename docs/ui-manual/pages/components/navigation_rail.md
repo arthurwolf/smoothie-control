@@ -321,7 +321,9 @@ children:
       - kind: container
         part: indicator
         bindings:
-          visible: "{{state.selected}} == {{nav.key}} || ({{state.selected}} == '' && {{nav.index}} == 0)"
+          visible: >-
+            {{state.selected}} == {{nav.key}} || ({{state.selected}} == '' &&
+            {{nav.index}} == 0)
         layout: {position: absolute, left: 0, top: 0, bottom: 0, width: 3}
 ```
 

@@ -1,6 +1,6 @@
-import {decode_manifest,decode_screen,read_restricted_yaml,decode_theme,decode_screen_value} from '../../../packages/core/src/index.ts';
+import {decode_package_metadata,decode_screen,read_restricted_yaml,decode_theme,decode_screen_value} from '../../../packages/core/src/index.ts';
 import {COMPONENT_REGISTRY,DEFAULT_LIMITS,type JsonValue} from '../../../packages/contracts/src/index.ts';
-import {readdir} from 'node:fs/promises';
+import {readdir,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 if(!process.env.NI_BUILD_REMOTE_JOB)throw new Error('Run through the isolated remote whole-job route.');
 // Library components (chip, card, ...) expand only when the decoder is given the generated registry.
@@ -9,13 +9,15 @@ const root='docs/ui-manual';let packages=0,screens=0,snippets=0;
 for(const folder of await readdir(root+'/examples',{withFileTypes:true})){
  if(!folder.isDirectory())continue;
  const base=root+'/examples/'+folder.name;
- const manifest=decode_manifest(new Uint8Array(await Bun.file(base+'/package.yaml').arrayBuffer()),DEFAULT_LIMITS);
- if(!manifest.ok)throw new Error(base+': '+manifest.error.message);
- const inventory=new Set(manifest.value.files.map(file=>file.path));
- for(const file of manifest.value.files){
+ // package.yaml is metadata only: the files in the folder are the content (no inventory or hashes).
+ const metadata=decode_package_metadata(new Uint8Array(await Bun.file(base+'/package.yaml').arrayBuffer()),DEFAULT_LIMITS);
+ if(!metadata.ok)throw new Error(base+': '+metadata.error.message);
+ const present:string[]=[];
+ for(const name of (await readdir(base,{recursive:true})).map(item=>item.split('\\').join('/')).sort()){if((await stat(base+'/'+name)).isFile()&&name!=='package.yaml')present.push(name);}
+ const inventory=new Set(present);
+ for(const path of present){
+  const file={path};
   const bytes=new Uint8Array(await Bun.file(base+'/'+file.path).arrayBuffer());
-  const digest=new Bun.CryptoHasher('sha256').update(bytes).digest('hex');
-  if(bytes.length!==file.byte_length||digest!==file.sha256)throw new Error('Inventory mismatch '+base+'/'+file.path);
   if(!file.path.endsWith('.yaml'))continue;
   const decoded=decode_screen(bytes,DEFAULT_LIMITS,file.path,decode_options);if(!decoded.ok)throw new Error(base+'/'+file.path+': '+decoded.error.message);
   const visit=(value:unknown):void=>{if(!value||typeof value!=='object')return;if(Array.isArray(value)){for(const item of value)visit(item);return;}const object=value as Record<string,unknown>;if(typeof object.asset==='string'&&!inventory.has(object.asset))throw new Error('Missing asset '+object.asset);if(object.kind==='navigate'&&typeof object.target==='string'&&!inventory.has(object.target))throw new Error('Missing target '+object.target);if(object.kind==='machine_request'||object.kind==='run_plugin')throw new Error('Learning package unexpectedly requests a machine or plugin');for(const item of Object.values(object))visit(item);};

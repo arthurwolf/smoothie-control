@@ -340,7 +340,9 @@ children:
         part: indicator
         layout: {position: absolute, left: 0, right: 0, top: 0, height: 3}
         bindings:
-          visible: "{{state.selected}} == {{nav.key}} || ({{state.selected}} == '' && {{nav.index}} == 0)"
+          visible: >-
+            {{state.selected}} == {{nav.key}} || ({{state.selected}} == '' &&
+            {{nav.index}} == 0)
       - kind: button
         part: destination
         text: "{{nav.text}}"

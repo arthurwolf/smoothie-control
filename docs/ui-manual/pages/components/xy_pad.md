@@ -283,12 +283,18 @@ children:
           scope: "{{state.tx.scope}}"
           key: "{{state.tx.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.tx}} : round(({{x_min}} + clamp((pointer.u * 100 - 4) / 92, 0, 1) * ({{x_max}} - {{x_min}})) * 10) / 10"
+            expr: >-
+              {{disabled}} == true ? {{state.tx}} : round(({{x_min}} +
+              clamp((pointer.u * 100 - 4) / 92, 0, 1) * ({{x_max}} - {{x_min}}))
+              * 10) / 10
         - kind: set_state
           scope: "{{state.ty.scope}}"
           key: "{{state.ty.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.ty}} : round(({{y_min}} + clamp((96 - pointer.v * 100) / 92, 0, 1) * ({{y_max}} - {{y_min}})) * 10) / 10"
+            expr: >-
+              {{disabled}} == true ? {{state.ty}} : round(({{y_min}} + clamp((96
+              - pointer.v * 100) / 92, 0, 1) * ({{y_max}} - {{y_min}})) * 10) /
+              10
         - kind: set_state
           scope: "{{state.has.scope}}"
           key: "{{state.has.key}}"
@@ -300,12 +306,18 @@ children:
           scope: "{{state.tx.scope}}"
           key: "{{state.tx.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.tx}} : round(({{x_min}} + clamp((pointer.u * 100 - 4) / 92, 0, 1) * ({{x_max}} - {{x_min}})) * 10) / 10"
+            expr: >-
+              {{disabled}} == true ? {{state.tx}} : round(({{x_min}} +
+              clamp((pointer.u * 100 - 4) / 92, 0, 1) * ({{x_max}} - {{x_min}}))
+              * 10) / 10
         - kind: set_state
           scope: "{{state.ty.scope}}"
           key: "{{state.ty.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.ty}} : round(({{y_min}} + clamp((96 - pointer.v * 100) / 92, 0, 1) * ({{y_max}} - {{y_min}})) * 10) / 10"
+            expr: >-
+              {{disabled}} == true ? {{state.ty}} : round(({{y_min}} + clamp((96
+              - pointer.v * 100) / 92, 0, 1) * ({{y_max}} - {{y_min}})) * 10) /
+              10
         - kind: set_state
           scope: "{{state.has.scope}}"
           key: "{{state.has.key}}"
@@ -317,7 +329,9 @@ children:
           scope: "{{state.tx.scope}}"
           key: "{{state.tx.key}}"
           value:
-            expr: "{{disabled}} == true ? {{state.tx}} : clamp({{state.tx}} + clamp(delta, -5, 5), {{x_min}}, {{x_max}})"
+            expr: >-
+              {{disabled}} == true ? {{state.tx}} : clamp({{state.tx}} +
+              clamp(delta, -5, 5), {{x_min}}, {{x_max}})
         - kind: set_state
           scope: "{{state.has.scope}}"
           key: "{{state.has.key}}"
@@ -352,10 +366,17 @@ children:
             color: "part:grid_line"
             opacity: 0.6
       - kind: line
-        if: "={{state.has}} == true && (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999"
+        if: >-
+          ={{state.has}} == true && (({{head_x}} ?? machine.axes.x.value) ??
+          -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) >
+          -99999
         points:
-          - x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))"
-            y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"
+          - x: >-
+              =(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) -
+              {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))
+            y: >-
+              =(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) -
+              {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))
           - x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))"
             y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"
         width: 0.8
@@ -364,9 +385,13 @@ children:
       - kind: line
         if: "={{state.has}} == true"
         points:
-          - x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) - 4"
+          - x: >-
+              =(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} -
+              {{x_min}}), 0, 1)) - 4
             y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"
-          - x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) + 4"
+          - x: >-
+              =(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} -
+              {{x_min}}), 0, 1)) + 4
             y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"
         width: 1.4
         color: "part:target"
@@ -374,33 +399,63 @@ children:
         if: "={{state.has}} == true"
         points:
           - x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))"
-            y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) - 4"
+            y: >-
+              =(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} -
+              {{y_min}}), 0, 1)) - 4
           - x: "=(4 + 92 * clamp(({{state.tx}} - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))"
-            y: "=(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) + 4"
+            y: >-
+              =(96 - 92 * clamp(({{state.ty}} - {{y_min}}) / ({{y_max}} -
+              {{y_min}}), 0, 1)) + 4
         width: 1.4
         color: "part:target"
       - kind: line
-        if: "=(({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999"
+        if: >-
+          =(({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 &&
+          (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999
         points:
-          - x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) - 6"
-            y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"
-          - x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) + 6"
-            y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"
+          - x: >-
+              =(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) -
+              {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) - 6
+            y: >-
+              =(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) -
+              {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))
+          - x: >-
+              =(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) -
+              {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1)) + 6
+            y: >-
+              =(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) -
+              {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))
         width: 1
         color: "part:head"
       - kind: line
-        if: "=(({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999"
+        if: >-
+          =(({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 &&
+          (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999
         points:
-          - x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))"
-            y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) - 6"
-          - x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))"
-            y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) + 6"
+          - x: >-
+              =(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) -
+              {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))
+            y: >-
+              =(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) -
+              {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) - 6
+          - x: >-
+              =(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) -
+              {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))
+            y: >-
+              =(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) -
+              {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1)) + 6
         width: 1
         color: "part:head"
       - kind: circle
-        if: "=(({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999"
-        x: "=(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) / ({{x_max}} - {{x_min}}), 0, 1))"
-        y: "=(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) / ({{y_max}} - {{y_min}}), 0, 1))"
+        if: >-
+          =(({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 &&
+          (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999
+        x: >-
+          =(4 + 92 * clamp((({{head_x}} ?? machine.axes.x.value) - {{x_min}}) /
+          ({{x_max}} - {{x_min}}), 0, 1))
+        y: >-
+          =(96 - 92 * clamp((({{head_y}} ?? machine.axes.y.value) - {{y_min}}) /
+          ({{y_max}} - {{y_min}}), 0, 1))
         radius: 2.5
         color: "part:head"
       - kind: line
@@ -431,7 +486,14 @@ children:
         text: Go
         a11y: {label: Move the head to the target}
         layout: {grow: 1, basis: 0, height: "{{size_button}}"}
-        enabled_when: "{{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.has}} == true && (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999 && sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) + pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) <= {{max_move}}"
+        enabled_when: >-
+          {{disabled}} == false && machine.connection_state == 'connected' &&
+          machine.machine_state == 'Idle' && {{state.has}} == true &&
+          (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 &&
+          (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999 &&
+          sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) +
+          pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) <=
+          {{max_move}}
         events:
           activate:
             - kind: machine_request
@@ -439,14 +501,36 @@ children:
                 kind: jog
                 axis: "{{axis_x}}"
                 delta:
-                  expr: "({{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.has}} == true && (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999 && sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) + pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) <= {{max_move}}) && abs(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value))) > 0.0005 ? ({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)) : sqrt(-1)"
+                  expr: >-
+                    ({{disabled}} == false && machine.connection_state ==
+                    'connected' && machine.machine_state == 'Idle' &&
+                    {{state.has}} == true && (({{head_x}} ??
+                    machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ??
+                    machine.axes.y.value) ?? -99999) > -99999 &&
+                    sqrt(pow(({{state.tx}} - ({{head_x}} ??
+                    machine.axes.x.value)), 2) + pow(({{state.ty}} - ({{head_y}}
+                    ?? machine.axes.y.value)), 2)) <= {{max_move}}) &&
+                    abs(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value))) >
+                    0.0005 ? ({{state.tx}} - ({{head_x}} ??
+                    machine.axes.x.value)) : sqrt(-1)
                 feed_rate: {expr: "{{feed_rate}}"}
             - kind: machine_request
               intent:
                 kind: jog
                 axis: "{{axis_y}}"
                 delta:
-                  expr: "({{disabled}} == false && machine.connection_state == 'connected' && machine.machine_state == 'Idle' && {{state.has}} == true && (({{head_x}} ?? machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ?? machine.axes.y.value) ?? -99999) > -99999 && sqrt(pow(({{state.tx}} - ({{head_x}} ?? machine.axes.x.value)), 2) + pow(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)), 2)) <= {{max_move}}) && abs(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value))) > 0.0005 ? ({{state.ty}} - ({{head_y}} ?? machine.axes.y.value)) : sqrt(-1)"
+                  expr: >-
+                    ({{disabled}} == false && machine.connection_state ==
+                    'connected' && machine.machine_state == 'Idle' &&
+                    {{state.has}} == true && (({{head_x}} ??
+                    machine.axes.x.value) ?? -99999) > -99999 && (({{head_y}} ??
+                    machine.axes.y.value) ?? -99999) > -99999 &&
+                    sqrt(pow(({{state.tx}} - ({{head_x}} ??
+                    machine.axes.x.value)), 2) + pow(({{state.ty}} - ({{head_y}}
+                    ?? machine.axes.y.value)), 2)) <= {{max_move}}) &&
+                    abs(({{state.ty}} - ({{head_y}} ?? machine.axes.y.value))) >
+                    0.0005 ? ({{state.ty}} - ({{head_y}} ??
+                    machine.axes.y.value)) : sqrt(-1)
                 feed_rate: {expr: "{{feed_rate}}"}
             - kind: set_state
               scope: "{{state.has.scope}}"

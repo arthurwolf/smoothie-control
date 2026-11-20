@@ -18,21 +18,14 @@ Unknown ordinary fields are rejected.
 | `package_id` | yes | string; min characters 1; max characters 16384 |
 | `package_version` | yes | string; min characters 1; max characters 16384 |
 | `entry_screen` | yes | string; min characters 1; max characters 1024; pattern constrained (see schema download) |
-| `files` | yes | array; min items 1; max items 4096; items: object; max properties 256 |
+| `files` | no | legacy list from older packages; ignored with a warning (see the next section) |
 | `theme` | no | string; min characters 1; max characters 1024; pattern constrained (see schema download) |
 | `required_capabilities` | no | array; max items 4096; items: string; min characters 1; max characters 16384 |
 | `plugins` | no | array; max items 4096; items: object; max properties 256 |
 
-## package.files item
+## package.files (legacy)
 
-Unknown ordinary fields are rejected.
-
-| Field | Required | Shape and constraints |
-| --- | --- | --- |
-| `path` | yes | string; min characters 1; max characters 1024; pattern constrained (see schema download) |
-| `byte_length` | yes | integer; min 0; max 9007199254740991 |
-| `sha256` | yes | string; pattern constrained (see schema download) |
-| `media_type` | yes | string; min characters 1; max characters 16384 |
+`files` is optional and ignored. Older packages listed every file with `path`, `byte_length`, `sha256` and `media_type`; none of those values is checked or required now, and the files in the folder are the content. The key is accepted with a warning so old packages still load; new packages should omit it.
 
 ## package.plugins item
 

@@ -2,28 +2,37 @@ kind: endstop_status
 shots:
   - id: lamp_states
     title: The three lamp states
-    caption: A filled red lamp is a triggered switch, an empty green lamp is an open switch, and a hollow grey ring means the machine did not report that switch.
+    caption: >-
+      A filled red lamp is a triggered switch, an empty green lamp is an open
+      switch, and a hollow grey ring means the machine did not report that
+      switch.
     theme: light
     viewport: {width: 380, height: 200, shape: rect}
     content:
       - {id: lamps, kind: endstop_status, x_min: triggered, x_max: open, y_min: open, y_max: unknown, z_min: open, z_max: triggered, a11y: {label: Endstop states}}
   - id: min_only_cyber
     title: Small panel with min switches only
-    caption: The small size fits beside other readouts, and show_max false keeps the second row empty for a machine that has only min switches.
+    caption: >-
+      The small size fits beside other readouts, and show_max false keeps the
+      second row empty for a machine that has only min switches.
     theme: cyberpunk-dark
     viewport: {width: 300, height: 150, shape: rect}
     content:
       - {id: lamps_small, kind: endstop_status, size: small, show_max: false, label: Limits, x_min: open, y_min: triggered, z_min: open, a11y: {label: Min limits}}
   - id: round_blueprint
     title: Round display with a bound switch
-    caption: On a round panel the grid keeps its place, and a switch with no bound value still reads the machine report for the other axes.
+    caption: >-
+      On a round panel the grid keeps its place, and a switch with no bound
+      value still reads the machine report for the other axes.
     theme: blueprint-dark
     viewport: {width: 260, height: 260, shape: round}
     content:
       - {id: lamps_round, kind: endstop_status, label: Endstops, x_min: triggered, x_max: open, y_min: open, y_max: open, z_min: unknown, z_max: unknown, a11y: {label: Round endstops}}
   - id: panel_material
     title: Next to homing controls on a portrait panel
-    caption: In a control column the endstop readout sits above the homing button, so the operator sees which switch is triggered before homing.
+    caption: >-
+      In a control column the endstop readout sits above the homing button, so
+      the operator sees which switch is triggered before homing.
     theme: material-dark
     viewport: {width: 300, height: 360, shape: rect}
     content:
@@ -32,21 +41,29 @@ shots:
       - {id: home_all, kind: button, text: Home all, layout: {shrink: 0}, a11y: {label: Home all axes}}
   - id: all_unreported_cyber
     title: No switch report yet
-    caption: Every lamp is a hollow grey ring, so the operator can tell that the machine has not reported its switches yet, which is not the same as all switches being open.
+    caption: >-
+      Every lamp is a hollow grey ring, so the operator can tell that the
+      machine has not reported its switches yet, which is not the same as all
+      switches being open.
     theme: cyberpunk-dark
     viewport: {width: 340, height: 190, shape: rect}
     content:
       - {id: lamps_unreported, kind: endstop_status, label: Endstops, a11y: {label: Endstop states unreported}}
   - id: small_round_material
     title: Small round panel, min switches only
-    caption: On a round display the small size keeps the lamps inside the safe area, and show_max false leaves the second row empty for a machine with min switches only.
+    caption: >-
+      On a round display the small size keeps the lamps inside the safe area,
+      and show_max false leaves the second row empty for a machine with min
+      switches only.
     theme: material-dark
     viewport: {width: 220, height: 220, shape: round}
     content:
       - {id: lamps_round_small, kind: endstop_status, size: small, show_max: false, label: Limits, x_min: triggered, y_min: open, z_min: unknown, a11y: {label: Round min limits}}
   - id: portrait_light_panel
     title: Two endstop readouts in a homing column
-    caption: Above a homing button the operator compares the full machine report with a small second readout that shows only the min switches of a session check.
+    caption: >-
+      Above a homing button the operator compares the full machine report with a
+      small second readout that shows only the min switches of a session check.
     theme: light
     viewport: {width: 320, height: 420, shape: rect}
     content:

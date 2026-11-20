@@ -362,8 +362,12 @@ children:
             points:
               - x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)"
                 y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))"
-              - x: "=(true ? w * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)"
-                y: "=(true ? {{size_r}} + 4 : h * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0, 8)))"
+              - x: >-
+                  =(true ? w * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0,
+                  8)) : {{size_r}} + 4)
+                y: >-
+                  =(true ? {{size_r}} + 4 : h * (i + 1 + 0.5) /
+                  (clamp(len({{state.names}}), 0, 8)))
             width: 3
             cap: round
             color: "part:progress"
@@ -376,8 +380,12 @@ children:
             points:
               - x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)"
                 y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))"
-              - x: "=(true ? w * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)"
-                y: "=(true ? {{size_r}} + 4 : h * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0, 8)))"
+              - x: >-
+                  =(true ? w * (i + 1 + 0.5) / (clamp(len({{state.names}}), 0,
+                  8)) : {{size_r}} + 4)
+                y: >-
+                  =(true ? {{size_r}} + 4 : h * (i + 1 + 0.5) /
+                  (clamp(len({{state.names}}), 0, 8)))
             width: 3
             cap: round
             color: "part:track"
@@ -404,12 +412,22 @@ children:
           - kind: polyline
             if: "=i < {{state.current}}"
             points:
-              - x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4) - {{size_r}} * 0.4"
+              - x: >-
+                  =(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) :
+                  {{size_r}} + 4) - {{size_r}} * 0.4
                 y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)))"
-              - x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4) - {{size_r}} * 0.1"
-                y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) + {{size_r}} * 0.3"
-              - x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4) + {{size_r}} * 0.45"
-                y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) - {{size_r}} * 0.3"
+              - x: >-
+                  =(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) :
+                  {{size_r}} + 4) - {{size_r}} * 0.1
+                y: >-
+                  =(true ? {{size_r}} + 4 : h * (i + 0.5) /
+                  (clamp(len({{state.names}}), 0, 8))) + {{size_r}} * 0.3
+              - x: >-
+                  =(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) :
+                  {{size_r}} + 4) + {{size_r}} * 0.45
+                y: >-
+                  =(true ? {{size_r}} + 4 : h * (i + 0.5) /
+                  (clamp(len({{state.names}}), 0, 8))) - {{size_r}} * 0.3
             width: 2
             cap: round
             join: round
@@ -458,16 +476,22 @@ children:
             if: "=i == {{state.current}} && ({{failed}})"
             points:
               - x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)"
-                y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) - {{size_r}} * 0.4"
+                y: >-
+                  =(true ? {{size_r}} + 4 : h * (i + 0.5) /
+                  (clamp(len({{state.names}}), 0, 8))) - {{size_r}} * 0.4
               - x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)"
-                y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) + {{size_r}} * 0.1"
+                y: >-
+                  =(true ? {{size_r}} + 4 : h * (i + 0.5) /
+                  (clamp(len({{state.names}}), 0, 8))) + {{size_r}} * 0.1
             width: 2.5
             cap: round
             color: "part:failed"
           - kind: circle
             if: "=i == {{state.current}} && ({{failed}})"
             x: "=(true ? w * (i + 0.5) / (clamp(len({{state.names}}), 0, 8)) : {{size_r}} + 4)"
-            y: "=(true ? {{size_r}} + 4 : h * (i + 0.5) / (clamp(len({{state.names}}), 0, 8))) + {{size_r}} * 0.45"
+            y: >-
+              =(true ? {{size_r}} + 4 : h * (i + 0.5) /
+              (clamp(len({{state.names}}), 0, 8))) + {{size_r}} * 0.45
             radius: 1.5
             fill: "part:failed"
             stroke: none
